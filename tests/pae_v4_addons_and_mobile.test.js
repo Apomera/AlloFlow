@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -17,6 +18,7 @@ const Addons = require(addonsPath);
 const GuidedPaths = require(guidedPathsPath);
 const guidedPathsData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/guided_learning_paths.json'), 'utf8'));
 const prelitData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/preliterate_phonics.json'), 'utf8'));
+const esolLabData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/esol_pronunciation_grammar.json'), 'utf8'));
 
 const welcomeData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/waitlist_welcome_12lang.json'), 'utf8'));
 const casasData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/casas_steps_goals_practice.json'), 'utf8'));
@@ -1158,7 +1160,9 @@ describe('Phase 10 — LESLLA Survival Numeracy Interactive Visual Studio', () =
     expect(ctrl.getState()).toMatchObject({ total: 25, completed: 1, correct: 0 });
 
     mount.querySelector('[data-choice-idx="' + firstMoney.answerIndex + '"]').click();
-    expect(mount.querySelector('.pae-num-fb').textContent).toContain(firstMoney.choiceRationales[firstMoney.answerIndex]);
+    const okFb = mount.querySelector('.pae-num-fb').textContent;
+    expect(okFb).toContain(firstMoney.choiceRationales[firstMoney.answerIndex].replace(/^Correct:\s*/i, ''));
+    expect(okFb).not.toMatch(/Correct!\s*Correct:/i);
     expect(ctrl.getState()).toMatchObject({ total: 25, completed: 1, correct: 1 });
     expect(changes.length).toBeGreaterThanOrEqual(2);
 
@@ -1197,5 +1201,277 @@ describe('Phase 10 — LESLLA Survival Numeracy Interactive Visual Studio', () =
     standalone.cleanup();
     expect(nodes[0].stop).toHaveBeenCalledOnce();
     expect(closeSpy).toHaveBeenCalledOnce();
+  }, 15000);
+});
+
+describe('Phase 11 — Exam Toolkit, Voice Compare, Pronunciation Lab, Sentence/Grammar Studio & SHA-256 Slip Checksum', () => {
+  it('computes pure-JS FIPS 180-4 SHA-256 and deterministic PAE-XXXX-XXXX verification codes matching Node crypto', () => {
+    const vectors = ['', 'abc', 'pae-slip-v1|{"a":1,"b":"سلام"}', 'The quick brown fox jumps over the lazy dog'];
+    for (const v of vectors) {
+      const expected = createHash('sha256').update(v, 'utf8').digest('hex');
+      expect(Addons.sha256Hex(v)).toBe(expected);
+    }
+
+    const payloadA = {
+      type: 'pae-waitlist-summary-slip-v1',
+      date: '2026-12-30',
+      activeMinutes: 12,
+      loggedMinutes: 15,
+      totalMinutes: 27,
+      sessions: 1,
+      tracks: { hiset: { tried: 5, correct: 4, mastered: 4, due: 1 } },
+      lessonsCompleted: 2,
+    };
+    const payloadB = {
+      lessonsCompleted: 2,
+      tracks: { hiset: { due: 1, mastered: 4, correct: 4, tried: 5 } },
+      sessions: 1,
+      totalMinutes: 27,
+      loggedMinutes: 15,
+      activeMinutes: 12,
+      date: '2026-12-30',
+      type: 'pae-waitlist-summary-slip-v1',
+      verificationCode: 'PAE-FFFF-FFFF',
+    };
+    const codeA = Addons.computeSlipVerificationCode(payloadA);
+    const codeB = Addons.computeSlipVerificationCode(payloadB);
+    expect(codeA).toMatch(/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    expect(codeB).toBe(codeA);
+    const canonical = Addons.canonicalJson(payloadA);
+    const nodeHex = createHash('sha256').update('pae-slip-v1|' + canonical, 'utf8').digest('hex');
+    expect(codeA).toBe('PAE-' + nodeHex.slice(0, 4).toUpperCase() + '-' + nodeHex.slice(4, 8).toUpperCase());
+  });
+
+  it('mounts collapsible Exam Toolkit (Calculator, Formula Sheet + Clinical Conversions, Scratchpad), resets cleanly, and passes axe-core', async () => {
+    const { win, doc, mount } = createTestHost();
+    const tk = Addons.mountExamToolkit(mount, hisetTools.hisetFormulaSheet);
+    tk.open();
+    tk.setExpression('sqrt(144)+8');
+    const res = tk.evaluate();
+    expect(res.ok).toBe(true);
+    expect(res.formatted).toBe('20');
+    expect(tk.getState().result).toBe('20');
+
+    // Formula Sheet tab includes HiSET formulas + Clinical Conversions
+    tk.setTab('formulas');
+    expect(mount.textContent).toContain('Clinical & Workplace Conversions');
+    expect(mount.textContent).toContain('30 mL');
+
+    // Scratchpad tab stores in-memory notes and clears on reset()
+    tk.setTab('scratchpad');
+    tk.setScratchpad('Step 1: 12 + 8 = 20');
+    expect(tk.getScratchpad()).toBe('Step 1: 12 + 8 = 20');
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    tk.reset();
+    expect(tk.getScratchpad()).toBe('');
+    expect(tk.getState()).toMatchObject({ open: false, activeTab: 'calc', expression: '' });
+  });
+
+  it('handles RAM-only Voice Compare gracefully without mic and revokes Object URLs on erase/reset with 0 axe violations', async () => {
+    const { win, doc, mount } = createTestHost();
+    const modelPlayed = [];
+    const vc = Addons.createVoiceCompareWidget(mount, {
+      label: 'Test phrase',
+      playModel: onDone => { modelPlayed.push('model'); if (typeof onDone === 'function') onDone(); },
+    });
+    cleanups.push(() => vc.cleanup());
+
+    // Graceful no-mic fallback
+    mount.querySelector('.pae-vc-record-btn').click();
+    expect(mount.textContent).toMatch(/unavailable|not available/i);
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Mock MediaRecorder + getUserMedia RAM capture -> play -> compare -> erase revokes URL
+    const trackStop = vi.fn();
+    const revokeSpy = vi.fn();
+    win.URL.createObjectURL = vi.fn(() => 'blob:voice-compare-1');
+    win.URL.revokeObjectURL = revokeSpy;
+    win.Audio = class {
+      constructor(src) { this.src = src; }
+      play = vi.fn(async () => { if (typeof this.onended === 'function') this.onended(); });
+      pause = vi.fn();
+    };
+    win.Blob = Blob;
+    Object.defineProperty(win.navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: trackStop }] })) },
+    });
+    win.MediaRecorder = class {
+      constructor() { this.state = 'inactive'; }
+      start() { this.state = 'recording'; }
+      stop() {
+        this.state = 'inactive';
+        if (typeof this.ondataavailable === 'function') this.ondataavailable({ data: new Blob(['abc']) });
+        if (typeof this.onstop === 'function') this.onstop();
+      }
+    };
+
+    mount.querySelector('.pae-vc-record-btn').click();
+    await vi.waitFor(() => expect(vc.getState().recording).toBe(true));
+    mount.querySelector('.pae-vc-record-btn').click();
+    await vi.waitFor(() => expect(vc.getState().hasRecording).toBe(true));
+    expect(trackStop).toHaveBeenCalledOnce();
+
+    mount.querySelector('.pae-vc-compare-btn').click();
+    expect(modelPlayed).toContain('model');
+
+    mount.querySelector('.pae-vc-erase-btn').click();
+    expect(vc.getState().hasRecording).toBe(false);
+    expect(revokeSpy).toHaveBeenCalledWith('blob:voice-compare-1');
+  });
+
+  it('mounts Pronunciation Lab (20 pairs) and Sentence Builder + Workplace Grammar Studio (20 + 25) with studio audio, feedback, reset, and 0 axe violations', async () => {
+    const { win, doc, mount } = createTestHost();
+    const pronHost = doc.createElement('div');
+    const sgHost = doc.createElement('div');
+    mount.append(pronHost, sgHost);
+    const played = [];
+
+    const pron = Addons.mountPronunciationLab(pronHost, esolLabData.minimalPairs, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => pron.cleanup());
+    expect(pron.getState().total).toBe(20);
+    const firstPair = esolLabData.minimalPairs[0];
+    pronHost.querySelector('.pae-pron-listen-btn').click();
+    pronHost.querySelector('.pae-pron-slow-btn').click();
+    expect(played).toEqual([
+      { url: './pae_bridge_audio/pron-' + firstPair.id + '.mp3', rate: 1 },
+      { url: './pae_bridge_audio/pron-' + firstPair.id + '.mp3', rate: 0.75 },
+    ]);
+    pronHost.querySelector('[data-ear-side="' + firstPair.earTarget + '"]').click();
+    expect(pron.getState()).toMatchObject({ total: 20, completed: 1, correct: 1 });
+
+    const sg = Addons.mountSentenceAndGrammarStudio(sgHost, esolLabData, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => sg.cleanup());
+    expect(sg.getState()).toMatchObject({ totalSentences: 20, totalGrammar: 25, sentencesCompleted: 0, grammarCompleted: 0 });
+    const firstSent = esolLabData.sentenceBuilder[0];
+    sgHost.querySelector('.pae-sent-listen-btn').click();
+    expect(played.at(-1).url).toBe('./pae_bridge_audio/esol-' + firstSent.id + '.mp3');
+    for (const word of firstSent.tiles) {
+      const btn = Array.from(sgHost.querySelectorAll('.pae-sent-bank button')).find(b => !b.disabled && b.dataset.tileWord === word);
+      expect(btn, 'tile ' + word).toBeDefined();
+      btn.click();
+    }
+    sgHost.querySelector('.pae-sent-check-btn').click();
+    expect(sg.getState().sentencesCompleted).toBe(1);
+
+    // Switch to Workplace Grammar tab and answer item 1
+    sgHost.querySelector('[data-sg-mode="grammar"]').click();
+    const firstGram = esolLabData.grammarCloze[0];
+    sgHost.querySelector('.pae-gram-listen-btn').click();
+    expect(played.at(-1).url).toBe('./pae_bridge_audio/esol-' + firstGram.id + '.mp3');
+    sgHost.querySelector('[data-choice-idx="' + firstGram.answerIndex + '"]').click();
+    expect(sg.getState()).toMatchObject({ grammarCompleted: 1, grammarCorrect: 1 });
+    expect(sgHost.querySelector('.pae-num-fb').textContent).toContain(firstGram.choiceRationales[firstGram.answerIndex]);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    pron.reset();
+    sg.reset();
+    expect(pron.getState()).toMatchObject({ completed: 0, correct: 0 });
+    expect(sg.getState()).toMatchObject({ sentencesCompleted: 0, grammarCompleted: 0, grammarCorrect: 0 });
+  }, 15000);
+});
+
+describe('Phase 12 — Leveled Read-Along Portland Stories Studio & Duplicate Correct! Guard', () => {
+  it('strips leading Correct: prefixes across Survival Numeracy, Grammar Cloze, and Read-Along Stories', () => {
+    expect(Addons.stripLeadingCorrectPrefix('Correct: $5 + $3 = $8.')).toBe('$5 + $3 = $8.');
+    expect(Addons.stripLeadingCorrectPrefix('correct:   Exact match.')).toBe('Exact match.');
+    expect(Addons.stripLeadingCorrectPrefix('Already clean.')).toBe('Already clean.');
+
+    const { mount } = createTestHost();
+    const numHost = mount.ownerDocument.createElement('div');
+    const sgHost = mount.ownerDocument.createElement('div');
+    mount.append(numHost, sgHost);
+
+    const firstNum = prelitData.survivalNumeracy[0];
+    Addons.mountSurvivalNumeracy(numHost, [firstNum], {});
+    numHost.querySelector('[data-choice-idx="' + firstNum.answerIndex + '"]').click();
+    expect(numHost.querySelector('.pae-num-fb').textContent).toContain('Correct! ');
+    expect(numHost.querySelector('.pae-num-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+
+    const firstGram = esolLabData.grammarCloze[0];
+    const sg = Addons.mountSentenceAndGrammarStudio(sgHost, { sentenceBuilder: [], grammarCloze: [firstGram] }, {});
+    cleanups.push(() => sg.cleanup());
+    sg.setMode('grammar');
+    sgHost.querySelector('[data-choice-idx="' + firstGram.answerIndex + '"]').click();
+    expect(sgHost.querySelector('.pae-num-fb').textContent).toContain('Correct! ');
+    expect(sgHost.querySelector('.pae-num-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+  });
+
+  it('mounts all 12 Read-Along Portland Stories (EFL 1-4) with audio, follow mode, pure-DOM vocab pills, comprehension checks, voice compare, reset, and 0 axe violations', async () => {
+    const storiesData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/read_along_stories.json'), 'utf8'));
+    expect(storiesData.stories).toHaveLength(12);
+
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+    const spokenWords = [];
+    const changes = [];
+
+    const ctrl = Addons.mountReadAlongStudio(mount, storiesData, {
+      initialDone: { 'story-efl4-workforce': true },
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate, slow: opts.slow }),
+      speakWord: word => spokenWords.push(word),
+      onChange: st => changes.push(st),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    expect(ctrl.getState()).toMatchObject({ total: 12, completed: 1, eflFilter: 'all', activeSentenceIdx: 0, followMode: true });
+    expect(mount.querySelectorAll('[data-ra-efl]')).toHaveLength(5);
+
+    // Filter to EFL 1 (3 stories) and test Listen 1.0x / Slow 0.75x
+    mount.querySelector('[data-ra-efl="1"]').click();
+    expect(mount.querySelectorAll('select option')).toHaveLength(3);
+    const firstStory = storiesData.stories.find(s => s.eflLevel === 1);
+    expect(mount.querySelector('.pae-ra-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/' + firstStory.id + '.mp3');
+    mount.querySelector('.pae-ra-listen-btn').click();
+    mount.querySelector('.pae-ra-slow-btn').click();
+    expect(played).toEqual([
+      { url: './pae_bridge_audio/' + firstStory.id + '.mp3', rate: 1, slow: false },
+      { url: './pae_bridge_audio/' + firstStory.id + '.mp3', rate: 0.75, slow: true },
+    ]);
+
+    // Sentence-by-sentence follow mode stepping
+    expect(mount.querySelector('.read-along-sentence.is-active').dataset.sentenceIdx).toBe('0');
+    mount.querySelector('.pae-ra-sent-next').click();
+    expect(mount.querySelector('.read-along-sentence.is-active').dataset.sentenceIdx).toBe('1');
+    expect(mount.querySelector('.pae-ra-sent-pos').textContent).toContain('Sentence 2 of');
+
+    // Pure-DOM clickable vocabulary pill -> inline definition + Hear word
+    const inlineVocabBtn = mount.querySelector('.read-along-sentence .read-along-vocab-btn');
+    expect(inlineVocabBtn).not.toBeNull();
+    const targetWord = inlineVocabBtn.dataset.vocabWord;
+    inlineVocabBtn.click();
+    const vocabCard = mount.querySelector('.read-along-vocab-card');
+    expect(vocabCard.hidden).toBe(false);
+    expect(vocabCard.textContent).toContain(targetWord);
+    vocabCard.querySelector('.read-along-hear-word-btn').click();
+    expect(spokenWords).toEqual([targetWord]);
+
+    // Embedded Voice Compare widget present
+    expect(mount.querySelector('.pae-vc-box')).not.toBeNull();
+
+    // Answer both comprehension MCQs -> zero double Correct!, story auto-marks completed
+    for (const q of firstStory.questions) {
+      const qCard = mount.querySelector('[data-ra-qid="' + q.id + '"]');
+      qCard.querySelector('[data-choice-idx="' + q.answerIndex + '"]').click();
+      const fbText = qCard.querySelector('.pae-num-fb').textContent;
+      expect(fbText).toContain('Correct! ');
+      expect(fbText).not.toMatch(/Correct!\s*Correct:/i);
+    }
+    expect(ctrl.getState().completed).toBe(2);
+    expect(ctrl.getState().storiesDone[firstStory.id]).toBe(true);
+    expect(changes.length).toBeGreaterThanOrEqual(2);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Reset wipes all completion & answers cleanly
+    ctrl.reset();
+    expect(ctrl.getState()).toMatchObject({ total: 12, completed: 0, answeredQuestions: 0, activeSentenceIdx: 0 });
   }, 15000);
 });

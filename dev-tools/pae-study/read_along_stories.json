@@ -1,0 +1,938 @@
+{
+  "version": "1.0.0",
+  "title": "Leveled Read-Along Portland Stories (EFL 1–4)",
+  "stories": [
+    {
+      "id": "story-efl1-metro",
+      "eflLevel": 1,
+      "eflLabel": "Beginning Literacy (EFL 1)",
+      "title": "Taking the METRO Bus to Class",
+      "setting": "Congress Street, Portland, Maine",
+      "sentences": [
+        "Amina wakes up early for her morning English class at Portland Adult Education.",
+        "She puts two one-dollar bills in her pocket for the exact bus fare.",
+        "At eight o clock, she walks to the METRO stop on Congress Street.",
+        "Route One arrives on time, and Amina pays at the front farebox.",
+        "She pulls the yellow cord one block before India Street to signal the driver.",
+        "After a short two-minute walk to Locust Street, Amina arrives with a smile."
+      ],
+      "vocab": [
+        {
+          "word": "fare",
+          "plainDef": "The money you pay to ride a bus or train.",
+          "example": "The adult bus fare is two dollars."
+        },
+        {
+          "word": "arrives",
+          "plainDef": "Reaches a place at a set time.",
+          "example": "The morning bus arrives at eight o clock."
+        },
+        {
+          "word": "farebox",
+          "plainDef": "The coin and bill machine at the front of the bus.",
+          "example": "Put exact cash into the farebox when you board."
+        },
+        {
+          "word": "signal",
+          "plainDef": "To show or tell someone to act, like asking the driver to stop.",
+          "example": "Pull the yellow cord to signal the bus driver."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl1-metro-q1",
+          "prompt": "How much cash does Amina put in her pocket to ride the bus to class?",
+          "choices": [
+            "Two one-dollar bills for exact fare",
+            "Five one-dollar bills for extra change",
+            "One five-dollar bill for a weekly pass",
+            "Three silver quarters for a short ride"
+          ],
+          "answerIndex": 0,
+          "rationale": "Amina puts two one-dollar bills ($2.00) in her pocket for the exact METRO bus fare.",
+          "choiceRationales": [
+            "The story directly says Amina puts two one-dollar bills in her pocket so she has exact fare ready for the METRO bus.",
+            "Five dollars is more than double the bus cost, and METRO drivers do not make cash change at the front farebox.",
+            "Amina does not buy a five-dollar weekly pass in the story; she brings two single dollar bills to pay one ride.",
+            "Three quarters equal seventy-five cents, which is well short of the two-dollar adult fare Amina places in her pocket."
+          ]
+        },
+        {
+          "id": "story-efl1-metro-q2",
+          "prompt": "What does Amina do one block before India Street so the bus stops?",
+          "choices": [
+            "She knocks on the front door glass",
+            "She pulls the yellow cord to signal",
+            "She calls the school office by phone",
+            "She stands beside the driver seat"
+          ],
+          "answerIndex": 1,
+          "rationale": "Amina pulls the yellow cord one block before India Street to signal the driver to stop.",
+          "choiceRationales": [
+            "Knocking on the front door glass is not mentioned in the story and is unsafe while a city bus is still moving.",
+            "Pulling the yellow cord one block ahead lets the METRO driver know to stop smoothly at India Street.",
+            "Calling Portland Adult Education cannot stop a public bus; Amina signals the driver directly using the yellow cord.",
+            "Standing beside the driver distracts the operator and is not how Amina requests her stop in the story."
+          ]
+        }
+      ],
+      "audioText": "Taking the METRO Bus to Class. Amina wakes up early for her morning English class at Portland Adult Education. She puts two one-dollar bills in her pocket for the exact bus fare. At eight o clock, she walks to the METRO stop on Congress Street. Route One arrives on time, and Amina pays at the front farebox. She pulls the yellow cord one block before India Street to signal the driver. After a short two-minute walk to Locust Street, Amina arrives with a smile."
+    },
+    {
+      "id": "story-efl1-clinic",
+      "eflLevel": 1,
+      "eflLabel": "Beginning Literacy (EFL 1)",
+      "title": "Checking In at the Clinic",
+      "setting": "Community Health Clinic, Portland",
+      "sentences": [
+        "David has a doctor appointment at two o clock on Tuesday afternoon.",
+        "His reminder card asks him to arrive fifteen minutes early for check-in.",
+        "David brings his photo ID, his MaineCare card, and his medicine bottles.",
+        "At the front desk, he gives his full name and date of birth.",
+        "He politely asks the receptionist if his free Portuguese interpreter is ready.",
+        "Five minutes later, the nurse calls David and the interpreter into the exam room."
+      ],
+      "vocab": [
+        {
+          "word": "appointment",
+          "plainDef": "A planned date and time to meet a doctor or office.",
+          "example": "My clinic appointment is on Tuesday at two."
+        },
+        {
+          "word": "check-in",
+          "plainDef": "Telling the front desk that you have arrived.",
+          "example": "Arrive fifteen minutes early for clinic check-in."
+        },
+        {
+          "word": "receptionist",
+          "plainDef": "The staff person who greets visitors at the front desk.",
+          "example": "Give your photo ID to the receptionist."
+        },
+        {
+          "word": "interpreter",
+          "plainDef": "A trained person who translates spoken words between two languages.",
+          "example": "The clinic provides a free medical interpreter."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl1-clinic-q1",
+          "prompt": "Why does David arrive fifteen minutes before his two o clock doctor visit?",
+          "choices": [
+            "The clinic front desk locks early",
+            "His medicine bottles need refills",
+            "His reminder card asks for check-in",
+            "The nurse leaves work at two o clock"
+          ],
+          "answerIndex": 2,
+          "rationale": "David’s reminder card asks him to arrive fifteen minutes early so he has time for check-in at the front desk.",
+          "choiceRationales": [
+            "The story never says the clinic desk locks early; David arrives ahead of two o clock specifically to complete check-in.",
+            "David brings his current medicine bottles for the doctor to review rather than arriving early to refill them at reception.",
+            "Arriving fifteen minutes early matches the reminder card’s check-in rule so reception can verify his ID and insurance.",
+            "The nurse calls David into the exam room after he checks in, showing staff are working normally during the afternoon."
+          ]
+        },
+        {
+          "id": "story-efl1-clinic-q2",
+          "prompt": "What personal items does David bring to the clinic front desk?",
+          "choices": [
+            "A library card and a bus ticket",
+            "A work badge and a grocery list",
+            "A passport and two blank forms",
+            "Photo ID, MaineCare, and medicines"
+          ],
+          "answerIndex": 3,
+          "rationale": "David brings his photo ID, his MaineCare card, and his medicine bottles to the appointment.",
+          "choiceRationales": [
+            "Library cards and bus tickets are not listed on the reminder card and do not verify medical insurance or prescriptions.",
+            "A workplace badge and shopping list are unrelated to clinic registration and are not mentioned in David’s story.",
+            "The story does not mention blank forms or a passport; David carries his photo ID, insurance card, and medicine bottles.",
+            "Bringing photo ID, MaineCare coverage, and current medicine bottles gives the front desk and doctor accurate health details."
+          ]
+        }
+      ],
+      "audioText": "Checking In at the Clinic. David has a doctor appointment at two o clock on Tuesday afternoon. His reminder card asks him to arrive fifteen minutes early for check-in. David brings his photo ID, his MaineCare card, and his medicine bottles. At the front desk, he gives his full name and date of birth. He politely asks the receptionist if his free Portuguese interpreter is ready. Five minutes later, the nurse calls David and the interpreter into the exam room."
+    },
+    {
+      "id": "story-efl1-grocery",
+      "eflLevel": 1,
+      "eflLabel": "Beginning Literacy (EFL 1)",
+      "title": "Shopping at the Portland Market",
+      "setting": "Neighborhood Market, Forest Avenue",
+      "sentences": [
+        "Nadia walks to the neighborhood grocery store with two reusable bags.",
+        "She checks the shelf tags to compare the price per pound of rice.",
+        "A five-pound bag costs seven dollars, and a ten-pound bag costs twelve dollars.",
+        "Nadia picks the larger bag because each pound costs less money.",
+        "At checkout, she pays with a twenty-dollar bill and counts her eight dollars in change.",
+        "She puts her paper receipt inside her wallet before walking home."
+      ],
+      "vocab": [
+        {
+          "word": "reusable",
+          "plainDef": "Made to be used again many times instead of thrown away.",
+          "example": "Bring reusable bags when you shop for groceries."
+        },
+        {
+          "word": "compare",
+          "plainDef": "To look at two items side by side to see the difference.",
+          "example": "Compare shelf tags to find the lower price."
+        },
+        {
+          "word": "checkout",
+          "plainDef": "The counter where you pay for your groceries.",
+          "example": "Check your total carefully at checkout."
+        },
+        {
+          "word": "receipt",
+          "plainDef": "The printed paper showing what you bought and paid.",
+          "example": "Keep your receipt in case an item needs a return."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl1-grocery-q1",
+          "prompt": "Why does Nadia choose the ten-pound bag of rice instead of the five-pound bag?",
+          "choices": [
+            "Each pound costs less money",
+            "Her cloth bag holds big items",
+            "The five-pound bag is sold out",
+            "The cashier asks her to buy two"
+          ],
+          "answerIndex": 0,
+          "rationale": "Nadia compares shelf tags and chooses the ten-pound bag because the cost per pound ($1.20) is lower than the five-pound bag ($1.40).",
+          "choiceRationales": [
+            "Comparing unit prices on the shelf tags shows that each pound in the ten-pound bag saves money over the five-pound bag.",
+            "Nadia brings two flexible reusable shopping bags and chooses the bigger rice bag for better value, not bag shape.",
+            "Both bag sizes are priced on the shelf in the story; neither bag is described as sold out or missing.",
+            "Nadia makes her own smart budget decision in the aisle before she ever reaches the cashier at checkout."
+          ]
+        },
+        {
+          "id": "story-efl1-grocery-q2",
+          "prompt": "How much change does Nadia count after paying for the twelve-dollar rice with twenty dollars?",
+          "choices": [
+            "Five dollars in cash",
+            "Seven dollars in cash",
+            "Eight dollars in cash",
+            "Twelve dollars in cash"
+          ],
+          "answerIndex": 2,
+          "rationale": "Subtracting the twelve-dollar bag of rice from a twenty-dollar bill leaves Nadia with eight dollars in change.",
+          "choiceRationales": [
+            "Five dollars is three dollars short of the true difference between a twenty-dollar bill and a twelve-dollar rice bag.",
+            "Seven dollars matches the price of the smaller five-pound bag of rice rather than the change from twenty dollars.",
+            "Twenty dollars minus twelve dollars equals eight dollars, which Nadia carefully counts before leaving checkout.",
+            "Twelve dollars is the cost of the ten-pound rice bag itself rather than the change handed back to Nadia."
+          ]
+        }
+      ],
+      "audioText": "Shopping at the Portland Market. Nadia walks to the neighborhood grocery store with two reusable bags. She checks the shelf tags to compare the price per pound of rice. A five-pound bag costs seven dollars, and a ten-pound bag costs twelve dollars. Nadia picks the larger bag because each pound costs less money. At checkout, she pays with a twenty-dollar bill and counts her eight dollars in change. She puts her paper receipt inside her wallet before walking home."
+    },
+    {
+      "id": "story-efl2-school",
+      "eflLevel": 2,
+      "eflLabel": "Low Beginning (EFL 2)",
+      "title": "A Snow Delay Morning for School",
+      "setting": "East End, Portland, Maine",
+      "sentences": [
+        "Heavy snow falls across Portland overnight, and Carlos checks his phone at six in the morning.",
+        "A text alert from Portland Public Schools announces a two-hour delay for all elementary grades.",
+        "Normally, his fourth-grade daughter catches the yellow school bus at seven twenty-five.",
+        "Because of the winter delay, morning bus pickup shifts two hours later to nine twenty-five.",
+        "The alert reminds families that afternoon dismissal still stays at the regular two-forty time.",
+        "Carlos texts his supervisor to explain he will arrive after the bus picks up his daughter."
+      ],
+      "vocab": [
+        {
+          "word": "alert",
+          "plainDef": "A quick official message warning about a schedule or weather change.",
+          "example": "Check your phone for a winter weather alert."
+        },
+        {
+          "word": "delay",
+          "plainDef": "Starting later than the usual scheduled time.",
+          "example": "A two-hour delay gives plows time to clear roads."
+        },
+        {
+          "word": "pickup",
+          "plainDef": "The time and place where a bus collects riders.",
+          "example": "Morning bus pickup moves two hours later on delay days."
+        },
+        {
+          "word": "dismissal",
+          "plainDef": "The time when students leave school at the end of the day.",
+          "example": "School dismissal remains at two-forty in the afternoon."
+        },
+        {
+          "word": "supervisor",
+          "plainDef": "The manager who oversees your schedule and job tasks.",
+          "example": "Message your supervisor right away if winter snow slows you down."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl2-school-q1",
+          "prompt": "What time will Carlos’s daughter catch the school bus on this snow delay morning?",
+          "choices": [
+            "At seven twenty-five in the morning",
+            "At nine twenty-five in the morning",
+            "At six o clock in the morning",
+            "At two-forty in the afternoon"
+          ],
+          "answerIndex": 1,
+          "rationale": "A two-hour delay moves her normal 7:25 a.m. bus pickup exactly two hours later to 9:25 a.m.",
+          "choiceRationales": [
+            "Seven twenty-five is her usual weekday pickup time, which shifts two full hours later when a two-hour delay is called.",
+            "Adding two hours to seven twenty-five puts morning bus pickup right at nine twenty-five on a snow delay day.",
+            "Six o clock is simply when Carlos wakes up to read the text alert on his phone, not when the bus arrives.",
+            "Two-forty in the afternoon is the regular school dismissal time rather than the morning bus pickup hour."
+          ]
+        },
+        {
+          "id": "story-efl2-school-q2",
+          "prompt": "What happens to afternoon school dismissal on a two-hour delay day according to the alert?",
+          "choices": [
+            "Afternoon dismissal moves two hours earlier",
+            "Students stay two hours later until four-forty",
+            "Elementary classes are canceled for the week",
+            "Dismissal stays at the regular two-forty time"
+          ],
+          "answerIndex": 3,
+          "rationale": "The Portland Public Schools alert states that afternoon dismissal does not change and remains at 2:40 p.m.",
+          "choiceRationales": [
+            "Leaving two hours early happens on early-release Wednesdays, not on snow delay days when school opens late.",
+            "Delaying morning opening does not extend the afternoon end time; buses still dismiss children at two-forty.",
+            "A two-hour delay keeps elementary schools open on a shifted morning schedule rather than canceling classes all week.",
+            "Even when morning buses start two hours late, afternoon dismissal stays fixed at the regular two-forty schedule."
+          ]
+        }
+      ],
+      "audioText": "A Snow Delay Morning for School. Heavy snow falls across Portland overnight, and Carlos checks his phone at six in the morning. A text alert from Portland Public Schools announces a two-hour delay for all elementary grades. Normally, his fourth-grade daughter catches the yellow school bus at seven twenty-five. Because of the winter delay, morning bus pickup shifts two hours later to nine twenty-five. The alert reminds families that afternoon dismissal still stays at the regular two-forty time. Carlos texts his supervisor to explain he will arrive after the bus picks up his daughter."
+    },
+    {
+      "id": "story-efl2-shift",
+      "eflLevel": 2,
+      "eflLabel": "Low Beginning (EFL 2)",
+      "title": "Trading a Work Shift on Time",
+      "setting": "Harborview Senior Living, Portland",
+      "sentences": [
+        "Fatima works in dining services at a senior living home near the waterfront.",
+        "Next Friday she has a family dentist visit, so she asks her coworker Sam to trade shifts.",
+        "The staff handbook states that both workers must sign a written shift-swap form.",
+        "They need to turn in the signed form at least forty-eight hours before the Friday shift.",
+        "On Tuesday afternoon, Fatima and Sam sign the paper and hand it to their manager Marcus.",
+        "Once Marcus approves and posts the updated schedule, Fatima knows her Friday is covered."
+      ],
+      "vocab": [
+        {
+          "word": "coworker",
+          "plainDef": "Another person who works at the same company or department.",
+          "example": "Ask a trained coworker in your role before swapping shifts."
+        },
+        {
+          "word": "handbook",
+          "plainDef": "A guide listing workplace rules, pay policies, and safety steps.",
+          "example": "Check the employee handbook for the time-off policy."
+        },
+        {
+          "word": "written",
+          "plainDef": "Put down on paper or a form rather than just spoken aloud.",
+          "example": "Shift trades need written approval from a supervisor."
+        },
+        {
+          "word": "approves",
+          "plainDef": "Officially agrees to and signs off on a request.",
+          "example": "Keep your original shift until the manager approves the swap."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl2-shift-q1",
+          "prompt": "Why do Fatima and Sam hand their signed shift-swap form to Marcus on Tuesday?",
+          "choices": [
+            "The handbook requires forty-eight hours of advance notice",
+            "The dining room closes every Wednesday and Thursday for deep cleaning",
+            "Marcus collects weekly timecards from all dining workers on Tuesdays",
+            "Sam wants to cancel his shift swap before Friday morning arrives"
+          ],
+          "answerIndex": 0,
+          "rationale": "Turning in the signed form on Tuesday meets the handbook rule requiring at least 48 hours of advance notice before Friday.",
+          "choiceRationales": [
+            "Submitting the form on Tuesday gives Marcus more than forty-eight hours before Friday and follows the written handbook policy.",
+            "The story mentions no midweek dining room closure; Tuesday is chosen specifically to satisfy the forty-eight-hour deadline.",
+            "Fatima and Sam meet Marcus to get shift-swap approval rather than to turn in routine payroll timecards.",
+            "Sam agreed to cover Fatima’s Friday shift and signed the form willingly rather than asking to cancel the trade."
+          ]
+        },
+        {
+          "id": "story-efl2-shift-q2",
+          "prompt": "When does Fatima know for sure that her Friday shift is officially covered?",
+          "choices": [
+            "Right when she books the dentist visit on her phone",
+            "As soon as Sam says yes during a break room chat",
+            "After she writes a quick sticky note on the fridge",
+            "Once Marcus approves and posts the updated schedule"
+          ],
+          "answerIndex": 3,
+          "rationale": "Fatima knows her shift is covered once manager Marcus approves the signed form and posts the updated schedule.",
+          "choiceRationales": [
+            "Booking a dental appointment does not notify the employer or arrange coverage for a scheduled Friday shift.",
+            "A casual break room agreement is not enough under workplace rules until the signed swap form receives manager approval.",
+            "Leaving an informal fridge note skips the written shift-swap form and supervisor sign-off required by the handbook.",
+            "Supervisor approval and an updated posted schedule formally transfer responsibility for the Friday shift to Sam."
+          ]
+        }
+      ],
+      "audioText": "Trading a Work Shift on Time. Fatima works in dining services at a senior living home near the waterfront. Next Friday she has a family dentist visit, so she asks her coworker Sam to trade shifts. The staff handbook states that both workers must sign a written shift-swap form. They need to turn in the signed form at least forty-eight hours before the Friday shift. On Tuesday afternoon, Fatima and Sam sign the paper and hand it to their manager Marcus. Once Marcus approves and posts the updated schedule, Fatima knows her Friday is covered."
+    },
+    {
+      "id": "story-efl2-library",
+      "eflLevel": 2,
+      "eflLabel": "Low Beginning (EFL 2)",
+      "title": "Getting a Free Portland Library Card",
+      "setting": "Monument Square, Portland, Maine",
+      "sentences": [
+        "Jean wants a quiet place to practice English and borrow a laptop after work.",
+        "He visits the Portland Public Library at Five Monument Square on a sunny Wednesday.",
+        "A friendly librarian explains that library cards are free for anyone who lives or works in Portland.",
+        "Jean shows his state photo ID and a recent electric bill displaying his local address.",
+        "Within five minutes, the librarian hands Jean his new card and shows him the study tables.",
+        "Jean borrows an English grammar book and learns he can also borrow a free Wi-Fi hotspot."
+      ],
+      "vocab": [
+        {
+          "word": "borrow",
+          "plainDef": "To use something for free for a set time and then return it.",
+          "example": "You can borrow books and Chromebooks at the public library."
+        },
+        {
+          "word": "librarian",
+          "plainDef": "A trained staff member who helps visitors find books and services.",
+          "example": "Ask the librarian how to reserve a quiet study room."
+        },
+        {
+          "word": "recent",
+          "plainDef": "From a short time ago, such as the past month.",
+          "example": "Bring a recent utility bill with your street address."
+        },
+        {
+          "word": "hotspot",
+          "plainDef": "A small portable box that shares wireless internet at home.",
+          "example": "A library Wi-Fi hotspot helps learners study online at home."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl2-library-q1",
+          "prompt": "What two documents does Jean show the librarian to get his free library card?",
+          "choices": [
+            "A job application and a METRO bus pass",
+            "A photo ID and a recent electric bill",
+            "A school workbook and a rent receipt",
+            "A clinic card and a bank statement"
+          ],
+          "answerIndex": 1,
+          "rationale": "Jean shows his state photo ID along with a recent electric bill displaying his Portland address.",
+          "choiceRationales": [
+            "A bus pass does not prove a street address, and Jean does not bring a job application to the library desk.",
+            "Showing photo identification plus a recent local utility bill confirms both Jean’s identity and his Portland address.",
+            "The story specifies a recent electric bill rather than a rent receipt or school workbook as proof of address.",
+            "Neither a clinic card nor a bank statement is mentioned; Jean uses his state photo ID and electric bill."
+          ]
+        },
+        {
+          "id": "story-efl2-library-q2",
+          "prompt": "Besides books and study tables, what technology can Jean borrow for free with his card?",
+          "choices": [
+            "A new smartphone with unlimited talk",
+            "A desktop printer for his apartment",
+            "A laptop and a portable Wi-Fi hotspot",
+            "A television for weekend English movies"
+          ],
+          "answerIndex": 2,
+          "rationale": "The story notes that Jean wants to borrow a laptop and learns he can also borrow a free Wi-Fi hotspot.",
+          "choiceRationales": [
+            "Public libraries do not issue personal smartphones with calling plans in this story; they lend study devices like laptops.",
+            "Home printers are not mentioned anywhere among the free technology items Jean can check out at the Monument Square library.",
+            "Borrowing a laptop and a free Wi-Fi hotspot lets Portland learners practice online courses from home at zero cost.",
+            "Televisions are not lent by the library in Jean’s visit; he checks out an English book and learns about hotspots."
+          ]
+        }
+      ],
+      "audioText": "Getting a Free Portland Library Card. Jean wants a quiet place to practice English and borrow a laptop after work. He visits the Portland Public Library at Five Monument Square on a sunny Wednesday. A friendly librarian explains that library cards are free for anyone who lives or works in Portland. Jean shows his state photo ID and a recent electric bill displaying his local address. Within five minutes, the librarian hands Jean his new card and shows him the study tables. Jean borrows an English grammar book and learns he can also borrow a free Wi-Fi hotspot."
+    },
+    {
+      "id": "story-efl3-bmv",
+      "eflLevel": 3,
+      "eflLabel": "High Beginning (EFL 3)",
+      "title": "Preparing for the Maine BMV Permit Test",
+      "setting": "Maine Bureau of Motor Vehicles, South Portland",
+      "sentences": [
+        "Marie works a second-shift warehouse job and wants a Maine driver license to shorten her winter commute.",
+        "For three weeks, she practices road signs and Maine traffic laws for twenty minutes each evening.",
+        "She learns that sign shapes matter in blowing snow: an octagon means stop, and a five-sided pentagon warns of a school zone.",
+        "Marie also studies Maine’s winter Move-Over Law, which requires slowing down and changing lanes for stopped emergency vehicles.",
+        "On exam morning, she brings her legal presence documents, proof of Maine residency, and her glasses for the vision screening.",
+        "After passing the written permit exam, Marie schedules supervised practice drives with a licensed friend."
+      ],
+      "vocab": [
+        {
+          "word": "commute",
+          "plainDef": "The regular daily trip between your home and your job.",
+          "example": "A reliable car can cut a long winter commute in half."
+        },
+        {
+          "word": "octagon",
+          "plainDef": "An eight-sided shape used specifically for red STOP signs.",
+          "example": "You can spot an octagon stop sign even when snow covers the letters."
+        },
+        {
+          "word": "residency",
+          "plainDef": "Official proof that you live at an address in a state.",
+          "example": "Bring two documents showing Maine residency to the BMV."
+        },
+        {
+          "word": "screening",
+          "plainDef": "A quick standard check, such as testing how clearly you see.",
+          "example": "Every driver takes a short vision screening at the BMV counter."
+        },
+        {
+          "word": "supervised",
+          "plainDef": "Done while a qualified licensed adult sits beside you and guides you.",
+          "example": "Permit holders complete supervised driving hours before the road test."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl3-bmv-q1",
+          "prompt": "Why does Marie study road sign shapes like octagons and pentagons before her Maine BMV exam?",
+          "choices": [
+            "Shapes help drivers recognize rules even when blowing snow covers words",
+            "Maine road signs no longer print English words during winter months",
+            "Examiners ask permit applicants to draw five sign shapes from memory",
+            "Highway signs change colors between summer and winter driving seasons"
+          ],
+          "answerIndex": 0,
+          "rationale": "Learning shapes lets drivers recognize stop signs (octagons) and school zones (pentagons) even when heavy Maine snow blocks the lettering.",
+          "choiceRationales": [
+            "Recognizing sign shapes at a glance gives drivers an instant warning even when snow or glare makes words hard to read.",
+            "Maine traffic signs still carry printed words year-round; shapes act as an extra visual safety backup in winter weather.",
+            "The written BMV permit test checks sign recognition and traffic laws rather than asking drivers to sketch shapes freehand.",
+            "Traffic sign colors stay standardized year-round under federal rules and do not swap between summer and winter."
+          ]
+        },
+        {
+          "id": "story-efl3-bmv-q2",
+          "prompt": "What does Maine’s Move-Over Law require when approaching a stopped emergency vehicle?",
+          "choices": [
+            "Honk twice and keep steady highway speed",
+            "Slow down and change lanes when safe",
+            "Pull over right behind the emergency lights",
+            "Turn off headlights until passing the scene"
+          ],
+          "answerIndex": 1,
+          "rationale": "Maine’s Move-Over Law instructs drivers to slow down and move over a lane to protect stopped emergency responders.",
+          "choiceRationales": [
+            "Maintaining full highway speed beside stopped responders puts emergency crews in grave danger and breaks Maine law.",
+            "Slowing down and shifting into an adjacent lane creates a safe buffer around stopped police, fire, or tow vehicles.",
+            "Stopping right behind an emergency vehicle blocks rescue access rather than moving safely past in another lane.",
+            "Turning off headlights while passing emergency vehicles reduces nighttime visibility at a hazard scene and violates Maine road safety laws."
+          ]
+        }
+      ],
+      "audioText": "Preparing for the Maine BMV Permit Test. Marie works a second-shift warehouse job and wants a Maine driver license to shorten her winter commute. For three weeks, she practices road signs and Maine traffic laws for twenty minutes each evening. She learns that sign shapes matter in blowing snow: an octagon means stop, and a five-sided pentagon warns of a school zone. Marie also studies Maine’s winter Move-Over Law, which requires slowing down and changing lanes for stopped emergency vehicles. On exam morning, she brings her legal presence documents, proof of Maine residency, and her glasses for the vision screening. After passing the written permit exam, Marie schedules supervised practice drives with a licensed friend."
+    },
+    {
+      "id": "story-efl3-lease",
+      "eflLevel": 3,
+      "eflLabel": "High Beginning (EFL 3)",
+      "title": "Understanding a Maine Apartment Lease",
+      "setting": "Bayside Neighborhood, Portland",
+      "sentences": [
+        "Before signing a twelve-month apartment lease in Portland, Hassan reads every page slowly with a housing counselor.",
+        "The lease lists monthly rent of one thousand four hundred dollars due on the first of each month.",
+        "The counselor highlights Maine’s tenant protection: a landlord cannot charge a late fee until rent is at least fifteen days overdue.",
+        "Hassan also checks which utilities are included, noting that heat and water are covered while electricity is billed separately.",
+        "Before moving boxes inside, Hassan takes dated photos of small hallway paint scuffs so normal wear is documented.",
+        "Keeping copies of his signed lease and rent receipts gives Hassan peace of mind throughout the winter."
+      ],
+      "vocab": [
+        {
+          "word": "lease",
+          "plainDef": "A written legal agreement between a renter and a landlord.",
+          "example": "Read every section of your apartment lease before signing."
+        },
+        {
+          "word": "overdue",
+          "plainDef": "Past the scheduled due date and still unpaid.",
+          "example": "Under Maine law, late fees start after rent is fifteen days overdue."
+        },
+        {
+          "word": "utilities",
+          "plainDef": "Essential home services like heat, water, trash, and electricity.",
+          "example": "Ask which utilities are included in the monthly rent."
+        },
+        {
+          "word": "documented",
+          "plainDef": "Recorded in writing or photos as clear proof for later.",
+          "example": "Move-in photos keep existing floor scratches clearly documented."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl3-lease-q1",
+          "prompt": "Under the Maine tenant protection explained in the story, when may a landlord charge a late rent fee?",
+          "choices": [
+            "On the second morning of the month right after rent is due",
+            "Five calendar days past the first of the rental month",
+            "After rent has been overdue for at least fifteen days",
+            "Whenever the separate monthly electricity bill arrives late"
+          ],
+          "answerIndex": 2,
+          "rationale": "Maine tenant law establishes a 15-day grace period, forbidding late rent fees until rent is at least fifteen days overdue.",
+          "choiceRationales": [
+            "Charging a fee on the second day violates Maine’s statutory grace period protecting renters for fifteen full days.",
+            "Five days past the first still leaves ten days remaining inside Maine’s required fifteen-day grace window.",
+            "Maine law forbids landlords from assessing a rent late fee until payment is at least fifteen days past due.",
+            "Electricity is billed directly by the utility company to Hassan and does not trigger a landlord’s rent late penalty."
+          ]
+        },
+        {
+          "id": "story-efl3-lease-q2",
+          "prompt": "Why does Hassan take dated photos of minor hallway paint scuffs before moving in?",
+          "choices": [
+            "To ask the landlord for a free paint discount on rent",
+            "To send decorating ideas to his housing counselor",
+            "To prove his heating system works during winter",
+            "To document existing normal wear at move-in"
+          ],
+          "answerIndex": 3,
+          "rationale": "Taking dated move-in photos documents pre-existing scuffs so Hassan is protected against unfair security deposit deductions later.",
+          "choiceRationales": [
+            "The story does not suggest asking for a rent discount; move-in photos protect a renter’s security deposit at move-out.",
+            "Hassan meets with the housing counselor to review lease protections and tenant rights rather than sharing apartment decorating plans.",
+            "Photos of wall scuffs do not test radiator heat; they create a dated visual record of the apartment’s starting condition.",
+            "Documenting ordinary wear before unpacking gives clear proof that those scuffs existed prior to Hassan’s tenancy."
+          ]
+        }
+      ],
+      "audioText": "Understanding a Maine Apartment Lease. Before signing a twelve-month apartment lease in Portland, Hassan reads every page slowly with a housing counselor. The lease lists monthly rent of one thousand four hundred dollars due on the first of each month. The counselor highlights Maine’s tenant protection: a landlord cannot charge a late fee until rent is at least fifteen days overdue. Hassan also checks which utilities are included, noting that heat and water are covered while electricity is billed separately. Before moving boxes inside, Hassan takes dated photos of small hallway paint scuffs so normal wear is documented. Keeping copies of his signed lease and rent receipts gives Hassan peace of mind throughout the winter."
+    },
+    {
+      "id": "story-efl3-cna",
+      "eflLevel": 3,
+      "eflLabel": "High Beginning (EFL 3)",
+      "title": "Starting CNA Training at a Portland Clinic",
+      "setting": "Bayside Clinical Skills Lab, Portland",
+      "sentences": [
+        "Sofia dreamed of working in healthcare, so she enrolled in a Maine Certified Nursing Assistant class through Portland Adult Education.",
+        "During the first lab week, her instructor emphasizes that thorough hand hygiene is the strongest way to stop germs from spreading.",
+        "Sofia practices locking wheelchair brakes and securing a gait belt snugly over clothing before assisting a classmate during a transfer drill.",
+        "She also learns to convert liquid ounces into milliliters by multiplying by thirty so fluid intake charts stay exact.",
+        "Each clinical trainee must submit TB screening and background clearance at least ten business days before hospital rotations start.",
+        "By organizing her paperwork early and practicing medical terms daily, Sofia feels confident heading into her first hospital shift."
+      ],
+      "vocab": [
+        {
+          "word": "hygiene",
+          "plainDef": "Cleanliness habits, like washing hands, that keep people healthy.",
+          "example": "Perform hand hygiene before and after caring for every resident."
+        },
+        {
+          "word": "transfer",
+          "plainDef": "Safely helping a patient move from one surface, like a bed, to a chair.",
+          "example": "Lock both wheelchair brakes before starting a transfer."
+        },
+        {
+          "word": "convert",
+          "plainDef": "To change a measurement from one unit into another unit.",
+          "example": "Multiply fluid ounces by thirty to convert them into milliliters."
+        },
+        {
+          "word": "clearance",
+          "plainDef": "Official approval showing you passed a required safety or background check.",
+          "example": "Submit your Maine background clearance ten business days before clinicals."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl3-cna-q1",
+          "prompt": "What safety steps does Sofia practice before helping someone move into a wheelchair?",
+          "choices": [
+            "Locking wheelchair brakes and securing a snug gait belt",
+            "Converting liquid intake ounces into exact milliliters",
+            "Submitting TB screening forms to the clinical hospital",
+            "Checking wheelchair armrests and afternoon shift schedules"
+          ],
+          "answerIndex": 0,
+          "rationale": "Sofia locks the wheelchair brakes and secures a gait belt snugly over clothing before assisting with a transfer drill.",
+          "choiceRationales": [
+            "Locking wheelchair brakes keeps the chair from rolling away, while a snug gait belt gives safe support during transfers.",
+            "Converting ounces into milliliters is used for fluid intake charts rather than physically stabilizing a wheelchair transfer.",
+            "TB screening is required paperwork before hospital rotations start, not a bedside step right before lifting or pivoting.",
+            "Reading afternoon shift schedules does not prevent a rolling chair or patient fall; Sofia practices locking brakes and fitting a gait belt."
+          ]
+        },
+        {
+          "id": "story-efl3-cna-q2",
+          "prompt": "When must clinical trainees submit TB screening and background clearance paperwork?",
+          "choices": [
+            "On the morning of the first hospital shift",
+            "Two weeks after finishing clinical hours",
+            "Ten business days before rotations start",
+            "During the final exam of the CNA course"
+          ],
+          "answerIndex": 2,
+          "rationale": "The program requires TB screening and background clearance at least ten business days before hospital rotations begin.",
+          "choiceRationales": [
+            "Turning in health and background records on the first morning misses the cutoff and defers placement to a later cohort.",
+            "Hospitals require health and safety clearance prior to patient contact—not after clinical rotations are already finished.",
+            "Submitting complete files at least ten business days early gives partner hospitals time to verify clearance before rotations.",
+            "Waiting until the final exam happens long after hospital clinical rotations have started and fails credentialing rules."
+          ]
+        }
+      ],
+      "audioText": "Starting CNA Training at a Portland Clinic. Sofia dreamed of working in healthcare, so she enrolled in a Maine Certified Nursing Assistant class through Portland Adult Education. During the first lab week, her instructor emphasizes that thorough hand hygiene is the strongest way to stop germs from spreading. Sofia practices locking wheelchair brakes and securing a gait belt snugly over clothing before assisting a classmate during a transfer drill. She also learns to convert liquid ounces into milliliters by multiplying by thirty so fluid intake charts stay exact. Each clinical trainee must submit TB screening and background clearance at least ten business days before hospital rotations start. By organizing her paperwork early and practicing medical terms daily, Sofia feels confident heading into her first hospital shift."
+    },
+    {
+      "id": "story-efl4-hiset",
+      "eflLevel": 4,
+      "eflLabel": "Intermediate (EFL 4)",
+      "title": "Building a Weekly HiSET Study Plan",
+      "setting": "Portland Adult Education Learning Lab",
+      "sentences": [
+        "After working full time in hospitality for four years, Devon decided to finish his high school equivalency credential through the HiSET exam.",
+        "Because he had forty minutes free on weekday evenings, his teacher helped him design a focused study routine instead of cramming on weekends.",
+        "First, Devon took a short diagnostic check to pinpoint which subtests—especially Algebra and Writing mechanics—needed the most review.",
+        "Each study session followed a clear rhythm: review one short domain lesson, work five targeted questions, and read every answer explanation carefully.",
+        "Whenever Devon missed a math problem with high confidence, he revisited it two days later until he could explain each step aloud.",
+        "Within two months, steady twenty-minute sessions raised his practice accuracy above eighty percent and prepared him to book his first official subtest."
+      ],
+      "vocab": [
+        {
+          "word": "equivalency",
+          "plainDef": "An official diploma that counts the same as a standard high school diploma.",
+          "example": "Passing all five HiSET subtests earns a Maine high school equivalency diploma."
+        },
+        {
+          "word": "diagnostic",
+          "plainDef": "A quick starting check that shows your strengths and what to study first.",
+          "example": "A short diagnostic highlights which math skills need extra practice."
+        },
+        {
+          "word": "pinpoint",
+          "plainDef": "To find the exact place or cause of a problem.",
+          "example": "Reviewing missed questions helps you pinpoint grammar gaps."
+        },
+        {
+          "word": "targeted",
+          "plainDef": "Aimed closely at one specific skill instead of random topics.",
+          "example": "Five targeted algebra questions beat an hour of unfocused reading."
+        },
+        {
+          "word": "accuracy",
+          "plainDef": "How often your answers are correct and free of errors.",
+          "example": "Checking worked steps carefully steadily raises math accuracy."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl4-hiset-q1",
+          "prompt": "Why did Devon take a short diagnostic check at the start of his HiSET study routine?",
+          "choices": [
+            "To earn official high school diploma credit right away",
+            "To pinpoint which subtest skills needed focused review",
+            "To skip reading answer explanations during practice",
+            "To replace all five official HiSET subtest bookings"
+          ],
+          "answerIndex": 1,
+          "rationale": "Devon used the diagnostic check to pinpoint his weakest subtests—especially Algebra and Writing mechanics—so his evening study stayed focused.",
+          "choiceRationales": [
+            "Practice diagnostic checks only guide what to review next and never award official high school equivalency credit or replace state testing.",
+            "Identifying specific weak strands like Algebra and Writing mechanics let Devon aim his limited evening minutes where they mattered most.",
+            "Devon intentionally read every single answer explanation carefully during his evening study sessions rather than skipping over feedback.",
+            "Finishing practice checks builds real exam readiness so Devon can schedule official subtests rather than replacing or skipping them."
+          ]
+        },
+        {
+          "id": "story-efl4-hiset-q2",
+          "prompt": "How did Devon handle a math problem that he missed even though he felt confident?",
+          "choices": [
+            "He stopped studying algebra until the final weekend",
+            "He memorized the choice letter without checking steps",
+            "He moved straight to social studies for two months",
+            "He revisited it two days later and explained each step"
+          ],
+          "answerIndex": 3,
+          "rationale": "Devon revisited missed high-confidence math items two days later until he could explain every solution step aloud.",
+          "choiceRationales": [
+            "Devon deliberately avoided weekend cramming and stuck to calm weekday evening sessions instead of putting tough algebra practice off.",
+            "Memorizing a letter does not build problem-solving skill; Devon verified and explained every step of the math aloud.",
+            "Ignoring tough math for two months would not raise his algebra readiness; he spaced out quick return checks.",
+            "Returning to high-confidence misses after a two-day gap locks in the right method through spaced retrieval."
+          ]
+        }
+      ],
+      "audioText": "Building a Weekly HiSET Study Plan. After working full time in hospitality for four years, Devon decided to finish his high school equivalency credential through the HiSET exam. Because he had forty minutes free on weekday evenings, his teacher helped him design a focused study routine instead of cramming on weekends. First, Devon took a short diagnostic check to pinpoint which subtests—especially Algebra and Writing mechanics—needed the most review. Each study session followed a clear rhythm: review one short domain lesson, work five targeted questions, and read every answer explanation carefully. Whenever Devon missed a math problem with high confidence, he revisited it two days later until he could explain each step aloud. Within two months, steady twenty-minute sessions raised his practice accuracy above eighty percent and prepared him to book his first official subtest."
+    },
+    {
+      "id": "story-efl4-citizenship",
+      "eflLevel": 4,
+      "eflLabel": "Intermediate (EFL 4)",
+      "title": "Getting Ready for the U.S. Citizenship Interview",
+      "setting": "South Portland USCIS Field Office Prep",
+      "sentences": [
+        "After five years as a lawful permanent resident in Maine, Layla scheduled her naturalization interview to become a U.S. citizen.",
+        "To build speaking confidence, she practiced ten oral civics questions each morning while listening to studio audio recordings.",
+        "She grouped related topics together—connecting the Constitution, the three federal branches, and checks and balances—instead of memorizing scattered facts.",
+        "Layla also practiced reading short civics sentences aloud and writing dictated sentences cleanly using official USCIS vocabulary.",
+        "During mock interviews with a volunteer tutor, she learned she may politely ask an officer to repeat or slow down any question.",
+        "Walking into the appointment with organized documents and calm listening habits helped Layla answer every section clearly."
+      ],
+      "vocab": [
+        {
+          "word": "naturalization",
+          "plainDef": "The legal process through which a permanent resident becomes a U.S. citizen.",
+          "example": "Form N-400 is the official application for U.S. naturalization."
+        },
+        {
+          "word": "oral",
+          "plainDef": "Spoken out loud rather than written down on paper.",
+          "example": "The USCIS civics test is an oral question-and-answer interview."
+        },
+        {
+          "word": "dictated",
+          "plainDef": "Spoken aloud by one person so another person can write it down.",
+          "example": "Listen carefully before writing a dictated English sentence."
+        },
+        {
+          "word": "mock",
+          "plainDef": "A realistic practice run that prepares you for the real event.",
+          "example": "Mock interviews with a tutor reduce test-day nervousness."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl4-citizenship-q1",
+          "prompt": "What study strategy helped Layla remember U.S. civics concepts instead of scattered facts?",
+          "choices": [
+            "Grouping linked topics like the Constitution and three branches",
+            "Reading long legal textbooks silently late every Sunday night",
+            "Skipping oral listening drills to focus strictly on silent spelling",
+            "Studying geography capitals while ignoring federal government rules"
+          ],
+          "answerIndex": 0,
+          "rationale": "Layla connected related civics ideas—such as the Constitution, the three federal branches, and checks and balances—while practicing aloud.",
+          "choiceRationales": [
+            "Linking connected civics concepts helps learners recall accurate spoken answers smoothly during a real oral interview.",
+            "Layla studied in short daily morning bursts with studio audio rather than cramming silent textbooks on Sundays.",
+            "Because the USCIS civics check is spoken aloud, Layla practiced oral listening every morning alongside dictation.",
+            "Layla deliberately grouped and practiced federal government rules, the Constitution, and checks and balances rather than leaving them out."
+          ]
+        },
+        {
+          "id": "story-efl4-citizenship-q2",
+          "prompt": "What helpful interview habit did Layla learn during mock practice with her volunteer tutor?",
+          "choices": [
+            "Answer every question within two seconds without pausing",
+            "Bring a family member into the interview room to translate",
+            "Skip any spoken sentence that sounds unfamiliar at first",
+            "Politely ask the officer to repeat or slow down a question"
+          ],
+          "answerIndex": 3,
+          "rationale": "Layla learned that applicants are allowed to politely ask the USCIS officer to repeat or slow down any question.",
+          "choiceRationales": [
+            "Rushing answers in two seconds causes avoidable slips; calm listening and clear replies serve applicants much better.",
+            "Unless an applicant qualifies for an official age/residency language exemption, English testing is completed independently without family translation.",
+            "Skipping a question throws away an opportunity to answer accurately when asking for repetition is completely permitted.",
+            "Asking politely for a repeat or slower pace ensures you understand the exact question before giving your answer."
+          ]
+        }
+      ],
+      "audioText": "Getting Ready for the U.S. Citizenship Interview. After five years as a lawful permanent resident in Maine, Layla scheduled her naturalization interview to become a U.S. citizen. To build speaking confidence, she practiced ten oral civics questions each morning while listening to studio audio recordings. She grouped related topics together—connecting the Constitution, the three federal branches, and checks and balances—instead of memorizing scattered facts. Layla also practiced reading short civics sentences aloud and writing dictated sentences cleanly using official USCIS vocabulary. During mock interviews with a volunteer tutor, she learned she may politely ask an officer to repeat or slow down any question. Walking into the appointment with organized documents and calm listening habits helped Layla answer every section clearly."
+    },
+    {
+      "id": "story-efl4-workforce",
+      "eflLevel": 4,
+      "eflLabel": "Intermediate (EFL 4)",
+      "title": "Applying for a Portland CareerCenter Training Voucher",
+      "setting": "Greater Portland CareerCenter & NMRC",
+      "sentences": [
+        "When Jean-Luc wanted to move from dishwashing into a commercial driving career, an advisor told him about Maine workforce training vouchers.",
+        "Approved funding can cover CDL Class B tuition, exam fees, and required safety gear for high-demand occupations across Maine.",
+        "Before any tuition is authorized, applicants complete an intake assessment, attend an orientation session, and conduct two employer informational interviews.",
+        "During his informational interviews with local transit and delivery supervisors, Jean-Luc asked about winter routes, shift schedules, and entry-level pay.",
+        "His career coach emphasized one critical rule: vouchers pay the training school directly, so learners should wait for written authorization before paying out of pocket.",
+        "By completing every prerequisite in order and tracking deadlines in a notebook, Jean-Luc secured approval without taking on personal debt."
+      ],
+      "vocab": [
+        {
+          "word": "vouchers",
+          "plainDef": "Official funding approvals that pay an approved school for your training.",
+          "example": "Maine workforce training vouchers can cover CNA or CDL tuition."
+        },
+        {
+          "word": "authorized",
+          "plainDef": "Officially approved in writing before money is spent.",
+          "example": "Wait until funding is authorized in writing before paying tuition."
+        },
+        {
+          "word": "informational",
+          "plainDef": "Designed to gather honest career facts and advice rather than ask for a job.",
+          "example": "Two informational interviews help you confirm a career fits your schedule."
+        },
+        {
+          "word": "prerequisite",
+          "plainDef": "A required step you must finish before moving to the next stage.",
+          "example": "Attending orientation is a prerequisite for grant approval."
+        },
+        {
+          "word": "debt",
+          "plainDef": "Money you owe and must pay back later.",
+          "example": "Workforce grants help adult learners earn credentials without heavy debt."
+        }
+      ],
+      "questions": [
+        {
+          "id": "story-efl4-workforce-q1",
+          "prompt": "Why did the career coach warn Jean-Luc not to pay school tuition out of pocket early?",
+          "choices": [
+            "Commercial driving schools in Maine refuse checks from students",
+            "Vouchers pay the training provider directly after written approval",
+            "Applicants must finish two full years of work before starting class",
+            "Orientation sessions refund cash fees at the end of every semester"
+          ],
+          "answerIndex": 1,
+          "rationale": "Workforce vouchers are paid directly to the approved training provider after written authorization, so paying early out of pocket violates the procedure.",
+          "choiceRationales": [
+            "Driving schools do accept normal payments, yet workforce voucher rules forbid paying out of pocket prior to written funding approval.",
+            "Because CareerCenter funds go directly to the approved provider once authorized in writing, waiting protects learners from unrecoverable costs.",
+            "Applicants complete an intake assessment, orientation, and two informational interviews—not two years of job experience—before funding approval.",
+            "CareerCenter orientation explains grant eligibility and steps rather than handing out semester cash refunds for unauthorized upfront tuition."
+          ]
+        },
+        {
+          "id": "story-efl4-workforce-q2",
+          "prompt": "What practical topics did Jean-Luc ask supervisors about during his informational interviews?",
+          "choices": [
+            "Apartment lease deadlines and Maine utility discounts",
+            "High school essay rubrics and library laptop loans",
+            "Winter driving routes, shift schedules, and starting pay",
+            "Hospital hand hygiene rules and liquid dosage charts"
+          ],
+          "answerIndex": 2,
+          "rationale": "During his interviews with local transit and delivery supervisors, Jean-Luc asked about winter routes, shift schedules, and entry-level pay.",
+          "choiceRationales": [
+            "Housing leases and utility bills are tenant-rights topics rather than the commercial driving career questions Jean-Luc asked.",
+            "Essay rubrics and library loans belong to HiSET and general ESOL study rather than Jean-Luc’s transit supervisor interviews.",
+            "Asking supervisors about winter routes, schedules, and starting pay gave Jean-Luc realistic facts about Maine CDL Class B jobs.",
+            "Hand hygiene and dosage charts are clinical CNA skills rather than questions for commercial transit and delivery managers."
+          ]
+        }
+      ],
+      "audioText": "Applying for a Portland CareerCenter Training Voucher. When Jean-Luc wanted to move from dishwashing into a commercial driving career, an advisor told him about Maine workforce training vouchers. Approved funding can cover CDL Class B tuition, exam fees, and required safety gear for high-demand occupations across Maine. Before any tuition is authorized, applicants complete an intake assessment, attend an orientation session, and conduct two employer informational interviews. During his informational interviews with local transit and delivery supervisors, Jean-Luc asked about winter routes, shift schedules, and entry-level pay. His career coach emphasized one critical rule: vouchers pay the training school directly, so learners should wait for written authorization before paying out of pocket. By completing every prerequisite in order and tracking deadlines in a notebook, Jean-Luc secured approval without taking on personal debt."
+    }
+  ]
+}

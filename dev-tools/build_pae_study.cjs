@@ -684,6 +684,170 @@ function validateGuidedPaths(gp) {
   return gp;
 }
 
+function validateDomainLessons(dl, allTracks) {
+  if (!dl || !Array.isArray(dl.lessons) || dl.lessons.length !== 30) {
+    throw Error('Expected 30 domain mini-lessons in domain_mini_lessons.json.');
+  }
+  const expectedDomains = new Map();
+  for (const tr of allTracks) {
+    for (const dom of (tr.domains || [])) expectedDomains.set(dom.id, tr.id);
+  }
+  if (expectedDomains.size !== 30) {
+    throw Error('Expected 30 unique foundation pack domains for mini-lesson validation.');
+  }
+  const seenDomains = new Set();
+  for (const l of dl.lessons) {
+    const we = l && l.workedExample;
+    const gc = l && l.guidedCheck;
+    if (!l || typeof l !== 'object' ||
+        typeof l.domainId !== 'string' || !expectedDomains.has(l.domainId) || seenDomains.has(l.domainId) ||
+        l.id !== 'lesson-' + l.domainId || l.trackId !== expectedDomains.get(l.domainId) ||
+        typeof l.title !== 'string' || !l.title.trim() ||
+        typeof l.plainSummary !== 'string' || !l.plainSummary.trim() ||
+        typeof l.keyRule !== 'string' || !l.keyRule.trim() ||
+        typeof l.audioText !== 'string' || !l.audioText.trim() ||
+        !we || typeof we.problem !== 'string' || !we.problem.trim() ||
+        !Array.isArray(we.steps) || we.steps.length < 3 || we.steps.length > 4 ||
+        we.steps.some(s => typeof s !== 'string' || !s.trim()) ||
+        typeof we.takeaway !== 'string' || !we.takeaway.trim() ||
+        !gc || typeof gc.prompt !== 'string' || !gc.prompt.trim() ||
+        !Array.isArray(gc.choices) || gc.choices.length !== 4 || new Set(gc.choices).size !== 4 ||
+        gc.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+        !Number.isInteger(gc.answerIndex) || gc.answerIndex < 0 || gc.answerIndex > 3 ||
+        typeof gc.rationale !== 'string' || !gc.rationale.trim()) {
+      throw Error('Invalid domain mini-lesson ' + String(l && (l.id || l.domainId)));
+    }
+    validateChoiceRationales(gc.choiceRationales, 4, 'domain lesson ' + l.id);
+    seenDomains.add(l.domainId);
+  }
+  if (seenDomains.size !== 30) {
+    throw Error('Domain mini-lessons must cover all 30 foundation pack domains.');
+  }
+  return dl;
+}
+
+function validateEsolLab(el) {
+  if (!el || !Array.isArray(el.minimalPairs) || el.minimalPairs.length !== 20 ||
+      !Array.isArray(el.sentenceBuilder) || el.sentenceBuilder.length !== 20 ||
+      !Array.isArray(el.grammarCloze) || el.grammarCloze.length !== 25) {
+    throw Error('Expected 20 minimal pairs, 20 sentence builders, and 25 grammar cloze items in esol_pronunciation_grammar.json.');
+  }
+  const pairIds = new Set();
+  for (const p of el.minimalPairs) {
+    if (!p || typeof p.id !== 'string' || !/^pair-(?:0[1-9]|1\d|20)$/.test(p.id) || pairIds.has(p.id) ||
+        typeof p.contrast !== 'string' || !p.contrast.trim() ||
+        typeof p.wordA !== 'string' || !p.wordA.trim() ||
+        typeof p.wordB !== 'string' || !p.wordB.trim() ||
+        typeof p.tip !== 'string' || !p.tip.trim() ||
+        typeof p.sentence !== 'string' || !p.sentence.trim() ||
+        typeof p.earPrompt !== 'string' || !p.earPrompt.trim() ||
+        !['A', 'B'].includes(p.earTarget) ||
+        typeof p.audioText !== 'string' || !p.audioText.trim()) {
+      throw Error('Invalid ESOL minimal pair ' + String(p && p.id));
+    }
+    pairIds.add(p.id);
+  }
+  const sentIds = new Set();
+  for (const s of el.sentenceBuilder) {
+    if (!s || typeof s.id !== 'string' || !/^sent-(?:0[1-9]|1\d|20)$/.test(s.id) || sentIds.has(s.id) ||
+        typeof s.context !== 'string' || !s.context.trim() ||
+        typeof s.prompt !== 'string' || !s.prompt.trim() ||
+        !Array.isArray(s.tiles) || s.tiles.length < 5 || s.tiles.length > 9 ||
+        s.tiles.some(t => typeof t !== 'string' || !t.trim()) ||
+        !Array.isArray(s.distractorTiles) || s.distractorTiles.length > 1 ||
+        s.distractorTiles.some(t => typeof t !== 'string' || !t.trim()) ||
+        typeof s.targetSentence !== 'string' || s.tiles.join(' ') !== s.targetSentence ||
+        typeof s.hint !== 'string' || !s.hint.trim() ||
+        typeof s.audioText !== 'string' || !s.audioText.trim()) {
+      throw Error('Invalid ESOL sentence builder drill ' + String(s && s.id));
+    }
+    sentIds.add(s.id);
+  }
+  const gramCats = new Set(['be_do_have', 'prepositions', 'tenses', 'polite_requests', 'questions_negatives']);
+  const gramCatCounts = { be_do_have: 0, prepositions: 0, tenses: 0, polite_requests: 0, questions_negatives: 0 };
+  const gramIds = new Set();
+  for (const g of el.grammarCloze) {
+    if (!g || typeof g.id !== 'string' || !/^gram-(?:0[1-9]|1\d|2[0-5])$/.test(g.id) || gramIds.has(g.id) ||
+        !gramCats.has(g.category) ||
+        typeof g.title !== 'string' || !g.title.trim() ||
+        typeof g.prompt !== 'string' || !g.prompt.trim() ||
+        !Array.isArray(g.choices) || g.choices.length !== 4 || new Set(g.choices).size !== 4 ||
+        g.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+        !Number.isInteger(g.answerIndex) || g.answerIndex < 0 || g.answerIndex > 3 ||
+        typeof g.rationale !== 'string' || !g.rationale.trim() ||
+        typeof g.audioText !== 'string' || !g.audioText.trim()) {
+      throw Error('Invalid ESOL grammar cloze item ' + String(g && g.id));
+    }
+    validateChoiceRationales(g.choiceRationales, 4, 'ESOL grammar ' + g.id);
+    gramIds.add(g.id);
+    gramCatCounts[g.category] += 1;
+  }
+  for (const [cat, count] of Object.entries(gramCatCounts)) {
+    if (count !== 5) throw Error('Expected 5 ESOL grammar cloze items in category ' + cat + ', got ' + count);
+  }
+  return el;
+}
+
+function validateReadAlongStories(rs) {
+  if (!rs || typeof rs.title !== 'string' || !rs.title.trim() || !Array.isArray(rs.stories) || rs.stories.length !== 12) {
+    throw Error('Expected 12 leveled Read-Along stories in read_along_stories.json.');
+  }
+  const levelCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  const storyIds = new Set();
+  const qIds = new Set();
+  let totalQ = 0;
+  for (const s of rs.stories) {
+    if (!s || typeof s.id !== 'string' || !/^story-efl[1-4]-[a-z0-9-]+$/.test(s.id) || storyIds.has(s.id) ||
+        !Number.isInteger(s.eflLevel) || s.eflLevel < 1 || s.eflLevel > 4 ||
+        !s.id.startsWith('story-efl' + s.eflLevel + '-') ||
+        typeof s.eflLabel !== 'string' || !s.eflLabel.trim() ||
+        typeof s.title !== 'string' || !s.title.trim() ||
+        typeof s.setting !== 'string' || !s.setting.trim() ||
+        !Array.isArray(s.sentences) || s.sentences.length < 5 || s.sentences.length > 7 ||
+        s.sentences.some(line => typeof line !== 'string' || !line.trim()) ||
+        typeof s.audioText !== 'string' || s.audioText !== s.title + '. ' + s.sentences.join(' ') ||
+        !Array.isArray(s.vocab) || s.vocab.length < 4 || s.vocab.length > 5 ||
+        !Array.isArray(s.questions) || s.questions.length !== 2) {
+      throw Error('Invalid Read-Along story ' + String(s && s.id));
+    }
+    const bodyLower = s.sentences.join(' ').toLowerCase();
+    const seenWords = new Set();
+    for (const v of s.vocab) {
+      if (!v || typeof v.word !== 'string' || !v.word.trim() ||
+          typeof v.plainDef !== 'string' || !v.plainDef.trim() ||
+          typeof v.example !== 'string' || !v.example.trim()) {
+        throw Error('Invalid Read-Along vocab entry in ' + s.id);
+      }
+      const wLower = v.word.trim().toLowerCase();
+      if (seenWords.has(wLower) || !bodyLower.includes(wLower)) {
+        throw Error('Read-Along vocab word not found verbatim in sentences: ' + v.word + ' (' + s.id + ')');
+      }
+      seenWords.add(wLower);
+    }
+    s.questions.forEach((q, idx) => {
+      const expectedId = s.id + '-q' + (idx + 1);
+      if (!q || q.id !== expectedId || qIds.has(q.id) ||
+          typeof q.prompt !== 'string' || !q.prompt.trim() ||
+          !Array.isArray(q.choices) || q.choices.length !== 4 || new Set(q.choices).size !== 4 ||
+          q.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+          !Number.isInteger(q.answerIndex) || q.answerIndex < 0 || q.answerIndex > 3 ||
+          typeof q.rationale !== 'string' || !q.rationale.trim()) {
+        throw Error('Invalid Read-Along comprehension MCQ ' + String(q && q.id));
+      }
+      validateChoiceRationales(q.choiceRationales, 4, 'read-along ' + q.id);
+      qIds.add(q.id);
+      totalQ += 1;
+    });
+    storyIds.add(s.id);
+    levelCounts[s.eflLevel] += 1;
+  }
+  for (const lvl of [1, 2, 3, 4]) {
+    if (levelCounts[lvl] !== 3) throw Error('Expected 3 Read-Along stories for EFL ' + lvl + ', got ' + levelCounts[lvl]);
+  }
+  if (totalQ !== 24) throw Error('Expected 24 Read-Along comprehension MCQs, got ' + totalQ);
+  return rs;
+}
+
 // Keep the reader and reflow controls inside the one-file, hash-pinned page.
 // Only the browser preference fallback is omitted. The page provides a
 // session-only quiet toggle and listens for the host's UDL events.
@@ -729,6 +893,9 @@ function buildPaeStudy() {
   const casasPractice = validateCasasPractice(JSON.parse(source('casas_steps_goals_practice.json')));
   const hisetWorkforceTools = validateHisetWorkforceTools(JSON.parse(source('hiset_workforce_tools.json')));
   const guidedPaths = validateGuidedPaths(JSON.parse(source('guided_learning_paths.json')));
+  const domainLessons = validateDomainLessons(JSON.parse(source('domain_mini_lessons.json')), [...bank, ...credentials]);
+  const esolLab = validateEsolLab(JSON.parse(source('esol_pronunciation_grammar.json')));
+  const readAlongStories = validateReadAlongStories(JSON.parse(source('read_along_stories.json')));
   // Use the bundled Kazuhiko Arase encoder (MIT), excluding its HTML/image
   // renderers. The study library draws its own accessible SVG from the matrix.
   const qr = fs.readFileSync(path.join(root, 'qrcode.js'), 'utf8').replace(/\r\n/g, '\n')
@@ -775,6 +942,7 @@ function buildPaeStudy() {
     esolRoleplays, phrasebook, diglitSandboxes, workforceSpecials,
     prelitPhonics, diagnosticTvm,
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
+    domainLessons, esolLab, readAlongStories,
   };
   content.extraBridgeAudio = buildExtraLibraryAudioMap(content);
   const data = JSON.stringify(content).replace(/</g, '\\u003c');

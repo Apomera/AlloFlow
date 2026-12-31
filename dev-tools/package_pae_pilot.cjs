@@ -110,7 +110,7 @@ async function pack() {
     'On Wi-Fi, download Guided learning (~8-9 MB). Tap Check download, then Test saved audio.',
     'With permission, turn off Wi-Fi and mobile data. Reopen the link in the same browser.',
     'Finish a lesson and check the saved progress. Restore the original connection settings.',
-    'Download a single selective track (~9-33 MB) or the Full study library (~71-73 MB) separately if you need its larger collection (857 audited MCQs, 3,997 site recordings, LESLLA Survival Numeracy) offline.',
+    'Download a single selective track (~9-36 MB) or the Full study library (~80 MB) separately if you need its larger collection (936 audited MCQs across 18 banks, 4,104 site recordings, 30 Quick Lessons, 12 Leveled Read-Along Portland Stories, ESOL Voice/Sentence/Grammar labs, LESLLA Survival Numeracy) offline.',
     'The shared-device link is /pae-study.html?shared=1. Use guest visits on loaners.',
     'Use a dedicated browser profile. The loaner link hides unlocked profiles without locking them.',
     'End guest practice with Switch learner. Use Next Student separately in the library.',

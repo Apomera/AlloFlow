@@ -451,12 +451,17 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
   it('computes the exact edition hash matching language-review.cjs', () => {
     const { tmp } = makeTempWorkspace();
     const builtPrompts = JSON.parse(files['pae_bridge_audio/manifest.json']);
-    expect(Object.keys(builtPrompts.clips).length).toBeGreaterThanOrEqual(2512);
+    expect(Object.keys(builtPrompts.clips).length).toBeGreaterThanOrEqual(2619);
     expect(builtPrompts.clips['casas-doc-q-casas-doc-01-q1']).toBeTruthy();
     expect(builtPrompts.clips['esol-q-esol-l1-01-1']).toBeTruthy();
     expect(builtPrompts.clips['mcq-hiset-001']).toBeTruthy();
     expect(builtPrompts.clips['hiset-passage-hiset-transit-a']).toBeTruthy();
     expect(builtPrompts.clips['leslla-num-money-01']).toBeTruthy();
+    expect(builtPrompts.clips['lesson-hiset-reading']).toBeTruthy();
+    expect(builtPrompts.clips['pron-pair-01']).toBeTruthy();
+    expect(builtPrompts.clips['esol-sent-01']).toBeTruthy();
+    expect(builtPrompts.clips['esol-gram-01']).toBeTruthy();
+    expect(builtPrompts.clips['story-efl1-metro']).toBeTruthy();
     const expectedFromBuilt = JSON.parse(review.match(/id="content">(.+?)<\/script>/)[1]).edition;
     expect(reviewCli.computeCurrentEdition(tmp)).toBe(expectedFromBuilt);
 

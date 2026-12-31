@@ -44,13 +44,13 @@ function fileTrack(file) {
   const entry = manifest.files[file];
   const core = entry ? entry[2] : 0;
   const language = entry ? entry[3] : '';
-  if (/^pae_bridge_audio\/(?:mcq-hiset-|mcq-acc-|hiset-passage-|hiset-write-|ch-hiset-)/.test(file)) return 'hiset';
-  if (/^pae_bridge_audio\/(?:mcq-uscis-|uscis-civics-|uscis-ans-|uscis-n400-)/.test(file) ||
+  if (/^pae_bridge_audio\/(?:mcq-hiset-|mcq-acc-|lesson-hiset-|lesson-acc-|hiset-passage-|hiset-write-|ch-hiset-)/.test(file)) return 'hiset';
+  if (/^pae_bridge_audio\/(?:mcq-uscis-|lesson-uscis-|uscis-civics-|uscis-ans-|uscis-n400-)/.test(file) ||
       /^pae_audio\/uscis-(?:read|write)-/.test(file)) return 'uscis';
-  if (/^pae_bridge_audio\/(?:mcq-cna-|mcq-cdl-|cna-exam-|cdl-exam-|cna-math-|bmv-sign-|ch-sign-|nmrc-ans-)/.test(file) ||
+  if (/^pae_bridge_audio\/(?:mcq-cna-|mcq-cdl-|lesson-cna-|lesson-cdl-|cna-exam-|cdl-exam-|cna-math-|bmv-sign-|ch-sign-|nmrc-ans-)/.test(file) ||
       /^pae_audio\/nmrc-/.test(file)) return 'workforce';
   if (/^pae_bridge_audio\/diglit-(?:mod|task)-/.test(file)) return 'diglit';
-  if (/^pae_bridge_audio\/(?:mcq-casas-|casas-prac-|casas-doc-|diag-|esol-q-|rp-model-|leslla-num-)/.test(file) ||
+  if (/^pae_bridge_audio\/(?:mcq-casas-|lesson-casas-|pron-pair-|esol-sent-|esol-gram-|story-|casas-prac-|casas-doc-|diag-|esol-q-|rp-model-|leslla-num-)/.test(file) ||
       /^pae_audio\/(?:casas-|esol-|prelit-|roleplay-|shadow-)/.test(file) ||
       /^pae_prelit_audio\//.test(file) ||
       /^pae_bridge_audio\/[a-z]{2}\/lib-/.test(file)) return 'esol';

@@ -22627,6 +22627,969 @@
       "text": "You take your morning capsule at seven o clock a.m. The label says wait eight hours before the next dose. Count forward eight hours. When should you take the next capsule?",
       "bytes": 38976,
       "sha256": "9343e630e56f12c24443dc84ac9e306945dd896172c5006506765a4b49f0503e"
+    },
+    "lesson-hiset-reading": {
+      "file": "lesson-hiset-reading.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to HiSET Reading. Every right answer is backed by exact evidence in the passage. Look for the big idea that connects all the examples, rather than one small detail. Check the author’s tone and purpose, then reject any choice that adds outside claims.",
+      "bytes": 64608,
+      "sha256": "6d9ca121cb00fdece65f07fd451d3aa59e1d67676e23cce08975fd732b35c64a"
+    },
+    "lesson-hiset-writing": {
+      "file": "lesson-hiset-writing.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to HiSET Writing. Strong editing fixes run-on sentences, keeps subjects and verbs aligned, and picks exact transition words. Remember that two complete sentences need a period, a semicolon, or a comma plus a linking word like but, so, or yet.",
+      "bytes": 72576,
+      "sha256": "f929ea8e01edc0f438cb2743327afb78f7658db986f3e6bff950291aadfe84ea"
+    },
+    "lesson-hiset-math": {
+      "file": "lesson-hiset-math.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to HiSET Mathematics. Turn each word problem into a clear equation before calculating. To solve a linear equation, undo addition or subtraction first, then undo multiplication or division, and plug your answer back in to verify the total.",
+      "bytes": 67584,
+      "sha256": "070c00cbf71037bc14dd93b7b24a23964761f5b8f0edd818cc757923350e5062"
+    },
+    "lesson-hiset-science": {
+      "file": "lesson-hiset-science.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to HiSET Science. In every experiment question, sort the three parts right away. The independent variable is what researchers change on purpose, the dependent variable is the result they measure, and controlled variables stay the same across groups.",
+      "bytes": 61056,
+      "sha256": "3d743d6de7e79a7002af43ff594bf5a852dacf0285a2b540f1cb0ea5b9d3c8c6"
+    },
+    "lesson-hiset-social-studies": {
+      "file": "lesson-hiset-social-studies.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to HiSET Social Studies. Read every historical document and civics scenario for author, date, and evidence. Primary sources are firsthand records from the time of an event, like letters or laws, while textbooks and encyclopedias are secondary sources.",
+      "bytes": 63744,
+      "sha256": "3386ce5bd45bcd7139bc994ed2b734cd2b3bda98dec5409d050bd0157f8658ab"
+    },
+    "lesson-casas-basic-comm": {
+      "file": "lesson-casas-basic-comm.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to CASAS Basic Communication. When reading a door sign, flyer, or memo, read the question first and scan for the exact day, time, and deadline. Watch closely for shorter Friday hours, holiday changes, and advance request rules.",
+      "bytes": 62688,
+      "sha256": "30ea220d7014ea2b5732ff2822b3ee0bf3d5d34d1ac02575668442fc6a8b9415"
+    },
+    "lesson-casas-consumer-econ": {
+      "file": "lesson-casas-consumer-econ.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to CASAS Consumer Economics. To compare two grocery sizes fairly, divide the total price by the number of pounds or items to find the unit price. On Maine leases and bills, check grace periods, fee caps, and due dates carefully.",
+      "bytes": 70464,
+      "sha256": "09dd534550635642cc8edd8ceb8cd5ee43d7d98645a70da6aa53a3522a764293"
+    },
+    "lesson-casas-community-health": {
+      "file": "lesson-casas-community-health.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to CASAS Community Health and Navigation. Always read prescription labels slowly from top to bottom. Check the amount per dose, the hours between doses, the daily limit, and any special warnings like finishing all capsules or calling your clinic.",
+      "bytes": 66816,
+      "sha256": "1ba939b76e3b107714324017c4143e57b101d51d082be957a057786d46e15504"
+    },
+    "lesson-casas-employment": {
+      "file": "lesson-casas-employment.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to CASAS Employment and Workplace Safety. On every paystub, add regular earnings and overtime earnings to get gross pay, then subtract taxes and benefits to verify net take-home pay. Follow posted safety and call-out rules closely.",
+      "bytes": 64224,
+      "sha256": "425eb9fd364d957ea672f5865804483bf8e6d6521586dff79e06fe7cd08116ec"
+    },
+    "lesson-casas-goals-math": {
+      "file": "lesson-casas-goals-math.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to CASAS GOALS Applied Math. For percent discounts and sales tax, turn the percent into a decimal by moving the decimal two places left, then multiply. Check whether the question asks for the savings or the final price.",
+      "bytes": 60768,
+      "sha256": "9acf2d6d651dd20c31914b5a3a1321b6bb02943f07ae27edacbc26b73909ad1c"
+    },
+    "lesson-uscis-democracy": {
+      "file": "lesson-uscis-democracy.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Principles of American Democracy. The U.S. Constitution is the supreme law of the land, and the rule of law means no one is above the law. Remember that the first ten amendments are the Bill of Rights, protecting core freedoms.",
+      "bytes": 57696,
+      "sha256": "f18872033de66387262d832658c558cd02572fb569968a85591b291394617577"
+    },
+    "lesson-uscis-government": {
+      "file": "lesson-uscis-government.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to System of Government. Remember the three federal branches: Congress makes laws, the President signs and enforces laws, and the courts review laws. Also learn which powers belong to states, like schools and driver’s licenses.",
+      "bytes": 62976,
+      "sha256": "617fe4f03b72572aa5bde1c2ae62b73f7d4817e3709ac22689ac169fb09eabe9"
+    },
+    "lesson-uscis-history": {
+      "file": "lesson-uscis-history.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to American History. Build a simple mental timeline across four eras: Independence in seventeen seventy-six, Abraham Lincoln and the Civil War in the eighteen sixties, World War Two in the nineteen forties, and the Civil Rights Movement.",
+      "bytes": 60384,
+      "sha256": "288a2febd5e8b5b65452da98f67180a4144a442a488eca05031de4297f7dddd8"
+    },
+    "lesson-uscis-geography-symbols": {
+      "file": "lesson-uscis-geography-symbols.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to U.S. Geography, Symbols, and Holidays. Start with Maine: it sits on the Atlantic Ocean and borders Canada. Remember that the flag has thirteen stripes for the original colonies and fifty stars for the fifty states.",
+      "bytes": 62304,
+      "sha256": "f61dd329e70c978487698a54b598cd6061843edabd813a5fe14ab1be3ffc1baa"
+    },
+    "lesson-uscis-n400-interview": {
+      "file": "lesson-uscis-n400-interview.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to N-400 Reading, Writing, and Interview Readiness. Practice reading and writing short civics sentences like Citizens can vote. During the interview, you have three tries, and you may politely ask the officer to repeat any sentence.",
+      "bytes": 65856,
+      "sha256": "fd7896272d5145ef8e5308c6936ea29d80bdc1665d28088699df84b49e938c9b"
+    },
+    "lesson-cna-role-rights": {
+      "file": "lesson-cna-role-rights.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Maine CNA Role and Resident Rights. Protect resident privacy under HIPAA, honor resident choices, and stay inside CNA scope. Remember that CNAs observe and report to the nurse right away, and are mandated reporters for suspected abuse.",
+      "bytes": 64416,
+      "sha256": "b76235b4699dfedc9e635661df7fd6a078a177cb2245bdd0a195c8a3ad243bde"
+    },
+    "lesson-cna-infection-safety": {
+      "file": "lesson-cna-infection-safety.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Infection Prevention and Safety. Hand hygiene is the number one way to stop germs. Use soap and water for visible dirt or C. diff. Put on gown before gloves, take off gloves first, and follow R A C E in a fire: Rescue first.",
+      "bytes": 60864,
+      "sha256": "77bd0bd0167e298a31bf76fa2db5182cbe28dc6e0b5a0768df796e4c0f47ce6e"
+    },
+    "lesson-cna-personal-care": {
+      "file": "lesson-cna-personal-care.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Basic Nursing Skills and Personal Care. Convert ounces to milliliters by multiplying by thirty. Before every bed-to-wheelchair transfer, lock both brakes, swing away footrests, use a gait belt, and place the chair on the resident’s strong side.",
+      "bytes": 62496,
+      "sha256": "8c3b97cb90f8c2f567785bf134d56c51f510a455dd228df2a74086b2bc716604"
+    },
+    "lesson-cna-psychosocial": {
+      "file": "lesson-cna-psychosocial.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Psychosocial and Dementia Care. Speak calmly at eye level and encourage residents to do everything they safely can during restorative care. When a resident with dementia feels confused, validate their feelings and gently redirect instead of arguing.",
+      "bytes": 65088,
+      "sha256": "88f96bc1f191ccacd3cedb79fed38fbb40cf651b04848e5a7214efeb18fa8ec9"
+    },
+    "lesson-cna-med-term": {
+      "file": "lesson-cna-med-term.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Medical Terminology and Documentation. Break long medical words into prefix, root, and suffix—like brady for slow and cardi for heart. Always chart objective facts you measure or quote, and add twelve to afternoon hours for military time.",
+      "bytes": 67296,
+      "sha256": "04fcff1ed0f497573bad124b2946fbbd7fedb4938713bb5ab25f229b15bbac3b"
+    },
+    "lesson-cdl-maine-rules": {
+      "file": "lesson-cdl-maine-rules.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Maine Road Rules and Winter Safety. Learn sign shapes so you recognize them even in blowing snow: octagon means stop, triangle means yield, diamond warns of hazards, and a five-sided pentagon marks a school zone. Watch for black ice and stopped school buses.",
+      "bytes": 69408,
+      "sha256": "7742214377e52d2769234d92dbf8fdd48e5771eafb36834262c8b969d63ca76f"
+    },
+    "lesson-cdl-safe-driving": {
+      "file": "lesson-cdl-safe-driving.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Safe Driving and Space Management. For a large truck or bus, count one second of following space for every ten feet of length, and add one second over forty miles per hour. Remember that the legal commercial BAC limit is zero point zero four percent.",
+      "bytes": 65568,
+      "sha256": "8269a46a310fe7d564c032d917a3ddac91d99dca2997f75e2863a27cc2b77069"
+    },
+    "lesson-cdl-inspection-control": {
+      "file": "lesson-cdl-inspection-control.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to CDL Pre-Trip Inspection and Vehicle Control. Walk around your bus or truck in the same order every day. Check fluid levels, belts, lights, three reflective triangles, and tire tread: at least four thirty-seconds on front steer tires and two thirty-seconds on other tires.",
+      "bytes": 74304,
+      "sha256": "5f28ecc5301d063be867cebab9d700aaa9d5163ef43c720908a497489796898c"
+    },
+    "lesson-cdl-air-brakes": {
+      "file": "lesson-cdl-air-brakes.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Air Brakes. Memorize the three-part cab check: L, A, B. Applied air loss on a single vehicle must stay at three p s i per minute or less, low-air warnings must sound by fifty-five to sixty p s i, and spring brakes pop out between twenty and forty-five p s i.",
+      "bytes": 72864,
+      "sha256": "60a4726b1a0823125be9d93aba26c6d75256b1d4652e2baaab36d66ac300b348"
+    },
+    "lesson-cdl-passenger-cargo": {
+      "file": "lesson-cdl-passenger-cargo.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to Passenger, Cargo, and Hours of Service. Check cargo tie-downs within the first fifty miles, then every one hundred fifty miles or three hours. On buses, stop fifteen to fifty feet before railroad tracks, open the door to listen, and cross without shifting gears.",
+      "bytes": 72768,
+      "sha256": "47da70fbd42cbe98e1737d9e7097379736991311d7dad8c749636feb4f9e5528"
+    },
+    "lesson-acc-reading": {
+      "file": "lesson-acc-reading.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to ACCUPLACER Next-Generation Reading. For vocabulary in context, ignore the first dictionary meaning that pops into your head and read the surrounding clues. Plug each option back into the sentence to see which keeps the author’s exact meaning.",
+      "bytes": 60768,
+      "sha256": "10f5da599135f13c8e645e06136b3607ee6522628a46b114731938837e0c6d05"
+    },
+    "lesson-acc-writing": {
+      "file": "lesson-acc-writing.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to ACCUPLACER Next-Generation Writing. Strong academic editing cuts wordy filler and fixes misplaced modifiers. Whenever a sentence opens with an action phrase like Walking down the street, make sure the person doing that action comes right after the comma.",
+      "bytes": 72288,
+      "sha256": "226bca26cd0fa3577211287a2d873595164c5abf9e111ed707e986c00fd36ba6"
+    },
+    "lesson-acc-arithmetic": {
+      "file": "lesson-acc-arithmetic.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to ACCUPLACER Arithmetic. Keep order of operations sharp: parentheses first, then exponents, then multiply and divide from left to right, then add and subtract. For fractions, always find a common denominator before adding or subtracting.",
+      "bytes": 61824,
+      "sha256": "b93ee462544afc0d3e04fe2e994ea2e842f3fffc436d7632624e199222959e7d"
+    },
+    "lesson-acc-qas": {
+      "file": "lesson-acc-qas.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to ACCUPLACER Quantitative Reasoning, Algebra, and Statistics. In y equals m x plus b, m is the slope or rate of change, and b is the starting y-intercept. When solving inequalities, remember to flip the inequality sign if you multiply or divide by a negative.",
+      "bytes": 72768,
+      "sha256": "656276e331e75a69263748390585fb04485bb28c9af20cde3484534e978d34b4"
+    },
+    "lesson-acc-aaf": {
+      "file": "lesson-acc-aaf.mp3",
+      "lang": "en",
+      "category": "library-domain-lesson",
+      "core": 0,
+      "text": "Welcome to ACCUPLACER Advanced Algebra and Functions. To solve a quadratic like x squared plus b x plus c equals zero, find two numbers that multiply to c and add to b, factor the expression, and set each factor equal to zero.",
+      "bytes": 61728,
+      "sha256": "f3af3663f28789cad922a96e26153c47cf5e06a432d5397294995cdd9f898fdd"
+    },
+    "pron-pair-01": {
+      "file": "pron-pair-01.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Sheep. Sheep. We saw a white sheep in the Maine pasture.",
+      "bytes": 19968,
+      "sha256": "8289b5da832049c2d5c2d5c23c52812474de842fb2e922ce7be679312b9c51ee"
+    },
+    "pron-pair-02": {
+      "file": "pron-pair-02.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Live. Live. I live on Congress Street near the library.",
+      "bytes": 25728,
+      "sha256": "ed719606f246187effe4609a693796b5f4e4522bd8314cc8b850d0238fe97909"
+    },
+    "pron-pair-03": {
+      "file": "pron-pair-03.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Vest. Vest. Please wear your bright safety vest on the dock.",
+      "bytes": 24576,
+      "sha256": "36c724a94f9b7f4567f6d1367bc01b3b63a5e87d9d851db90415b1f85527874e"
+    },
+    "pron-pair-04": {
+      "file": "pron-pair-04.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Boat. Boat. The ferry boat leaves Portland harbor at eight.",
+      "bytes": 21696,
+      "sha256": "042847dfbc7211c76b7a0b104ad58bb315c26eb692e26bd9f38c0650ba10cf31"
+    },
+    "pron-pair-05": {
+      "file": "pron-pair-05.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Thank. Thank. Thank you for helping me check my bus schedule.",
+      "bytes": 23328,
+      "sha256": "43669b36eccb6c2f241ac636497d24eb40c65e9ebbe0f9135d2f615eaca8bdae"
+    },
+    "pron-pair-06": {
+      "file": "pron-pair-06.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Day. Day. My morning English class meets every other day.",
+      "bytes": 27168,
+      "sha256": "e199b56c55aa2c2436e9c70597ca1a1d43ddc3dc0eee0dee04d60e0aefc006ee"
+    },
+    "pron-pair-07": {
+      "file": "pron-pair-07.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Light. Light. Please press the call light if you need help.",
+      "bytes": 22944,
+      "sha256": "5a821dc380a4be6b6cc6cdaed6094a2412fb77e9f1d92f449d22f9455bd23819"
+    },
+    "pron-pair-08": {
+      "file": "pron-pair-08.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Grass. Grass. The maintenance crew mowed the front grass today.",
+      "bytes": 23328,
+      "sha256": "c5abbd4895fccbd8f42eeac88c8c358fcc2c7fd89f9b8a5a8f678a752c1b3296"
+    },
+    "pron-pair-09": {
+      "file": "pron-pair-09.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Pay. Pay. Check the net pay line at the bottom of your stub.",
+      "bytes": 25824,
+      "sha256": "db685b96e5bbb406eb91542fd4f46b349752aa80f6f1258f2b878560dd2d527d"
+    },
+    "pron-pair-10": {
+      "file": "pron-pair-10.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Back. Back. Bend your knees instead of your back when lifting.",
+      "bytes": 22656,
+      "sha256": "f88625ae89c9d89345fb88c9ba154adf69d4c9bbe5fd5c671ca82d343577520b"
+    },
+    "pron-pair-11": {
+      "file": "pron-pair-11.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Fan. Fan. Turn on the kitchen fan before cooking dinner.",
+      "bytes": 23136,
+      "sha256": "65f344e26c71c54addefba80d5640f72fe1b11000238663d399910036837928f"
+    },
+    "pron-pair-12": {
+      "file": "pron-pair-12.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Copy. Copy. Please bring a copy of your work certificate.",
+      "bytes": 21984,
+      "sha256": "efb8050fdda44d4fd1918348935a84d51869406037c4380023cff3ff8beebc90"
+    },
+    "pron-pair-13": {
+      "file": "pron-pair-13.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Share. Share. You choose whether to share your study record.",
+      "bytes": 24576,
+      "sha256": "f7e3d67d2cabd879bf5db0afdb1f685078cbc59875cb4239d3ed8724fb473c9a"
+    },
+    "pron-pair-14": {
+      "file": "pron-pair-14.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Watch. Watch. Use a watch with a second hand to count the pulse.",
+      "bytes": 24864,
+      "sha256": "21a22436c11c8dd4bb0f566dfc4516269f7716bf9bef5dcdf49e4fda83293123"
+    },
+    "pron-pair-15": {
+      "file": "pron-pair-15.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Seat. Seat. Please take an empty seat near the front window.",
+      "bytes": 23904,
+      "sha256": "5b0a57cbcfd77376d1dd372e8bfda2de58138e2bff6dc54f990dc7471c045b31"
+    },
+    "pron-pair-16": {
+      "file": "pron-pair-16.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Shine. Shine. The morning sun began to shine over Casco Bay.",
+      "bytes": 27744,
+      "sha256": "9e98ddb288e8e22ff5f8e8e2756c2361f17a4c4781e43dbd215e39f7df25ada9"
+    },
+    "pron-pair-17": {
+      "file": "pron-pair-17.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Present. Present. Every student was present for the morning check-in.",
+      "bytes": 23136,
+      "sha256": "8d7c283c23ef106361855e839aea2552bcc10ee2c1beaa37520fa26fa43987b8"
+    },
+    "pron-pair-18": {
+      "file": "pron-pair-18.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Forty. Forty. Regular full-time work in Maine is forty hours a week.",
+      "bytes": 28896,
+      "sha256": "820a99f9906da127df0a4dc347ba24760c982442a5d60130341004e3f798371c"
+    },
+    "pron-pair-19": {
+      "file": "pron-pair-19.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Worked. Worked. She worked the morning hospital shift on Tuesday.",
+      "bytes": 26304,
+      "sha256": "437d09e9f826d682c4839133c998cbc0515a45ac9d4dd1b8d71708f7b182622a"
+    },
+    "pron-pair-20": {
+      "file": "pron-pair-20.mp3",
+      "lang": "en",
+      "category": "library-pronunciation",
+      "core": 0,
+      "text": "Classes. Classes. Adult education classes start next Monday morning.",
+      "bytes": 24864,
+      "sha256": "b709b4675c5d6aa2aa46c57b54f0431f355105dbee71bc9ffd7f80e6305fc701"
+    },
+    "esol-sent-01": {
+      "file": "esol-sent-01.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Could you please speak more slowly?",
+      "bytes": 12288,
+      "sha256": "42db9b1b7622a2f980b229250eb551781b3d8202bbeba90241cbe9164e954807"
+    },
+    "esol-sent-02": {
+      "file": "esol-sent-02.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Does this bus go to Casco Street?",
+      "bytes": 10368,
+      "sha256": "fdaff60e80bc7f4b3193e6c2e5bcc26097f327e01663d8cd0df645fd4b7a9d19"
+    },
+    "esol-sent-03": {
+      "file": "esol-sent-03.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "I have a clinic appointment at ten.",
+      "bytes": 10368,
+      "sha256": "79b4268acb82d85499842635a09529e9cd29c2c823103cf266f932468598a73c"
+    },
+    "esol-sent-04": {
+      "file": "esol-sent-04.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "May I have an interpreter for my visit?",
+      "bytes": 11328,
+      "sha256": "26e3891a3fe6c99715178acb887cd4c5715a27fe570d5dd248ebd8ac4002d449"
+    },
+    "esol-sent-05": {
+      "file": "esol-sent-05.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "I am sick today and cannot work.",
+      "bytes": 14016,
+      "sha256": "202c2c24ed4cfe7f0e4953354db45c61272bd7aeed8943ef45946324f20c4800"
+    },
+    "esol-sent-06": {
+      "file": "esol-sent-06.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "The bedroom heater is not getting warm.",
+      "bytes": 11616,
+      "sha256": "b3a0329c10c3720905ccc74720bd91725f9c3d375cf4fe693edff2dd08af0bde"
+    },
+    "esol-sent-07": {
+      "file": "esol-sent-07.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Should I take this medicine with food?",
+      "bytes": 10944,
+      "sha256": "bfd31f9f6500ff7c83051f709ab3d872d7832d60181ae7e0c2cd4b341ea5da5e"
+    },
+    "esol-sent-08": {
+      "file": "esol-sent-08.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "How can we practice reading at home?",
+      "bytes": 11136,
+      "sha256": "83905b2a86f31fdeaca80735943eac45688364b48ef8b3e4223661824b6d1773"
+    },
+    "esol-sent-09": {
+      "file": "esol-sent-09.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "I want to give two weeks notice.",
+      "bytes": 7776,
+      "sha256": "b5d5797d67d869e5f080d5de9ce2f1ecfe80374bfb4026b3f4c1b6a05629edd0"
+    },
+    "esol-sent-10": {
+      "file": "esol-sent-10.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Could you help me check my pay stub?",
+      "bytes": 8928,
+      "sha256": "7c1f06ef1a372a9172ecea9791aef1a00c0a9dc556cb2a12f696bc07d5ca4b04"
+    },
+    "esol-sent-11": {
+      "file": "esol-sent-11.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "I stay calm during busy morning shifts.",
+      "bytes": 11808,
+      "sha256": "331f51a1cb1a3ff308345ba9d3621ef4e20273e73afed15ba48a4a0b499024bc"
+    },
+    "esol-sent-12": {
+      "file": "esol-sent-12.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Where is the Safety Data Sheet binder?",
+      "bytes": 11136,
+      "sha256": "b8357544b67ca55b6b9ac8a555f8aa1c3ddd30073f93234254e56ffe0b9f3576"
+    },
+    "esol-sent-13": {
+      "file": "esol-sent-13.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "I understand and want to help fix this.",
+      "bytes": 11616,
+      "sha256": "64517a2fd362b38f4e0b15e1a2ff3d07c2b6bdb9bfc72e90062dbcd877372bee"
+    },
+    "esol-sent-14": {
+      "file": "esol-sent-14.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Please find my updated resume attached here.",
+      "bytes": 14304,
+      "sha256": "783c1515db59f0f9c15296c213f7dc2258f820d455c45796ba7a10abc1240326"
+    },
+    "esol-sent-15": {
+      "file": "esol-sent-15.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Do I qualify for a training grant?",
+      "bytes": 11328,
+      "sha256": "f08dbc60f29a1d72bc7b435d53ee435add6724b4ea7ab3f90dfa243fa640c6e2"
+    },
+    "esol-sent-16": {
+      "file": "esol-sent-16.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "I am locking your wheelchair brakes now.",
+      "bytes": 12096,
+      "sha256": "a37e1f688988745041624079465a87756084779087e8dfed604534460e0355e0"
+    },
+    "esol-sent-17": {
+      "file": "esol-sent-17.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Table nine has a severe shellfish allergy.",
+      "bytes": 13344,
+      "sha256": "79d4c6afbec414287af5c3670d207acbbf11291281c1f12b3120b097e6def7d5"
+    },
+    "esol-sent-18": {
+      "file": "esol-sent-18.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "Do you have your receipt for this return?",
+      "bytes": 10464,
+      "sha256": "463d2f8bf3638f021a405f60978c91f6edecd51996d30241137614c1b28b6e81"
+    },
+    "esol-sent-19": {
+      "file": "esol-sent-19.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "This power cord is frayed and unsafe.",
+      "bytes": 13248,
+      "sha256": "2e16eafab8ee8b5e93766fab81e2ee1581119b1a98eb37b187a52a286b3791fe"
+    },
+    "esol-sent-20": {
+      "file": "esol-sent-20.mp3",
+      "lang": "en",
+      "category": "library-esol-sentence",
+      "core": 0,
+      "text": "May I place you on a brief hold?",
+      "bytes": 10848,
+      "sha256": "3f3088568d1e56af62053df714db00a7ff116c1c5a27b124d8b181ca56f87adb"
+    },
+    "esol-gram-01": {
+      "file": "esol-gram-01.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the clinic intake sentence: My appointment, blank, at ten thirty with Nurse Diaz.",
+      "bytes": 24384,
+      "sha256": "8527794a29085655a9707d4530090e9374d70d2c4d33051aaf6105991ebb5906"
+    },
+    "esol-gram-02": {
+      "file": "esol-gram-02.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the work-site safety reminder: Every worker on the deck, blank, a hard hat and boots.",
+      "bytes": 26976,
+      "sha256": "97eefe532c5123cf34187bb983325199cd2268f81e2aa50ef154038fac4e64d5"
+    },
+    "esol-gram-03": {
+      "file": "esol-gram-03.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the Portland METRO bus question: Blank, Route 2 stop near Monument Square?",
+      "bytes": 24288,
+      "sha256": "5956a597306c16aebe9214ed7df535d8a2bf735077c16687dec5f20853ced966"
+    },
+    "esol-gram-04": {
+      "file": "esol-gram-04.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the hospital hallway notice: The clean supply carts, blank, ready beside Room 204.",
+      "bytes": 28896,
+      "sha256": "d441501f04dccf483e87bd8f71f1ea4e706691d319949b3db85f7ece353b5a30"
+    },
+    "esol-gram-05": {
+      "file": "esol-gram-05.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the payroll orientation line: Hourly employees in Maine, blank, overtime rights past forty hours.",
+      "bytes": 36384,
+      "sha256": "95a6cf1e745720e72ab15c6829edac17eb4ba7381143994623e43bea7ab8a18b"
+    },
+    "esol-gram-06": {
+      "file": "esol-gram-06.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the shift schedule text: My morning bakery shift begins, blank, five o clock sharp.",
+      "bytes": 28608,
+      "sha256": "ee84f0ed81e64e08af58148eaefbab701de987e501e388a389a20fa116a18691"
+    },
+    "esol-gram-07": {
+      "file": "esol-gram-07.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the class schedule note: Our evening English class meets, blank, Tuesday and Thursday.",
+      "bytes": 29568,
+      "sha256": "cd46f3866b01d12c52631daef78dc39e04d0347804a4bb49819ee51e76c00c55"
+    },
+    "esol-gram-08": {
+      "file": "esol-gram-08.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the apartment repair call: I live in Apartment 3B, blank, Oak Street in Portland.",
+      "bytes": 30528,
+      "sha256": "0561f2024515b2f8fc7cbc22066b72c23aec684afb4c14693ad5cb0d54852066"
+    },
+    "esol-gram-09": {
+      "file": "esol-gram-09.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the HR payroll policy: Email human resources, blank, Wednesday noon to fix a missing shift.",
+      "bytes": 33696,
+      "sha256": "b82130c45586b680de74c5aade345401c6937378e5e0821bb3122cf1b4b69b40"
+    },
+    "esol-gram-10": {
+      "file": "esol-gram-10.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the pharmacy instruction: Take one tablet twice daily, blank, food and a glass of water.",
+      "bytes": 31296,
+      "sha256": "fdee4727680708cb59cafddb2e086c6ce228d48bae1346658d0529cdaab98eaf"
+    },
+    "esol-gram-11": {
+      "file": "esol-gram-11.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the supervisor update: Last Thursday I, blank, four overtime hours in the warehouse.",
+      "bytes": 32064,
+      "sha256": "bafcd792954fd982a45895031f8ab385370e9161ebcce34b8f3b51617cc08300"
+    },
+    "esol-gram-12": {
+      "file": "esol-gram-12.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the CNA bedside announcement: Mr. Moreau, I, blank, your privacy curtain right now.",
+      "bytes": 30144,
+      "sha256": "e2fd77c083afdf123c4e1f2e2960042fb0a3ef205119b94bf3188b30de3d8bd1"
+    },
+    "esol-gram-13": {
+      "file": "esol-gram-13.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the parent conference update: At home, Samuel, blank, aloud for twenty minutes each evening.",
+      "bytes": 31584,
+      "sha256": "80034ce0a4eae945efc3970a309d64f6d5d0395d90c78d6b9541facd1566ac1c"
+    },
+    "esol-gram-14": {
+      "file": "esol-gram-14.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the front-desk email reply: We logged your file and, blank, with you within two days.",
+      "bytes": 27264,
+      "sha256": "4d9ff5ee8233d1fda6f73752339e346159891758a00aae4652bdd8c5aa6e0602"
+    },
+    "esol-gram-15": {
+      "file": "esol-gram-15.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the maintenance phone message: Since last night, the radiator, blank, completely cold.",
+      "bytes": 27744,
+      "sha256": "032d5b84bfff4719fd6bea44a77a6e2277c42bb44e4850675d39e81658106d60"
+    },
+    "esol-gram-16": {
+      "file": "esol-gram-16.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Choose the most polite way to ask a coworker for lifting help: Blank, help me team-lift this heavy box?",
+      "bytes": 30528,
+      "sha256": "886f3927d54476387bda657d31901a4439bbdb2ff37412b504f33089e8c6f029"
+    },
+    "esol-gram-17": {
+      "file": "esol-gram-17.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Choose the most professional reception phrasing: Blank, place you on a brief hold while I check?",
+      "bytes": 21696,
+      "sha256": "8415ef877b0ac0e3d86a271b746bb203282a9194f0b142400861668c1728c1e1"
+    },
+    "esol-gram-18": {
+      "file": "esol-gram-18.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the Maine CareerCenter appointment request: I would like, blank, with a workforce advisor.",
+      "bytes": 28416,
+      "sha256": "bcf6030b22175063ec1dce5151cce81c5f3d68edd8a5c737014e05aa4eabc7c1"
+    },
+    "esol-gram-19": {
+      "file": "esol-gram-19.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the hotel guest greeting: Let me know if I can, blank, you find an extra blanket.",
+      "bytes": 30144,
+      "sha256": "25d1554531aaddc5ecf8ebf03f1be2f5b9364fea95ee3a145e86208687b306d6"
+    },
+    "esol-gram-20": {
+      "file": "esol-gram-20.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the polite post-interview email line: I look forward to, blank, from you next week.",
+      "bytes": 27456,
+      "sha256": "d4a2f7fabcebfb2dfc3550237629478c74bb7c486d9653b1039e3658816ef49a"
+    },
+    "esol-gram-21": {
+      "file": "esol-gram-21.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the retail price-check report: This shelf tag, blank, match the price on my scanner.",
+      "bytes": 24864,
+      "sha256": "d0327e55ced624f468d9a5d60a19c9b18f1bce6d9ff1570d68f7aebe02d60d7e"
+    },
+    "esol-gram-22": {
+      "file": "esol-gram-22.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the kitchen chemical warning: Blank, mix bleach with ammonia-based cleaners near the sink.",
+      "bytes": 26688,
+      "sha256": "d0bb7039141e37bd9c7e713208d0f463736cb4d1dcd01503ee5b004f4c6952bd"
+    },
+    "esol-gram-23": {
+      "file": "esol-gram-23.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the delivery log note: The morning supply truck, blank, arrive before eight o clock.",
+      "bytes": 23616,
+      "sha256": "32037e3cc7629328b2cbeb7ca676915cf35e47fddcf69aa78d7c2ac18d934192"
+    },
+    "esol-gram-24": {
+      "file": "esol-gram-24.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the bus fare question: How much, blank, the local METRO bus fare today?",
+      "bytes": 23808,
+      "sha256": "1bdcaaa10fe0ccb3c7f62b806024c425ce36bbb7980ec0d50b43c1c4c7085d66"
+    },
+    "esol-gram-25": {
+      "file": "esol-gram-25.mp3",
+      "lang": "en",
+      "category": "library-esol-grammar",
+      "core": 0,
+      "text": "Complete the hotel check-in question: What time, blank, complimentary lobby breakfast start?",
+      "bytes": 30144,
+      "sha256": "6474c6daea902128f53cfe4e75cde3daf6def3648e2b4ebabb9288144eef18e6"
+    },
+    "story-efl1-metro": {
+      "file": "story-efl1-metro.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Taking the METRO Bus to Class. Amina wakes up early for her morning English class at Portland Adult Education. She puts two one-dollar bills in her pocket for the exact bus fare. At eight o clock, she walks to the METRO stop on Congress Street. Route One arrives on time, and Amina pays at the front farebox. She pulls the yellow cord one block before India Street to signal the driver. After a short two-minute walk to Locust Street, Amina arrives with a smile.",
+      "bytes": 126816,
+      "sha256": "2ad4d996ed3bf2405e2b26fbf7d80c0b879b17f84641870ae58a4ca44a3e73da"
+    },
+    "story-efl1-clinic": {
+      "file": "story-efl1-clinic.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Checking In at the Clinic. David has a doctor appointment at two o clock on Tuesday afternoon. His reminder card asks him to arrive fifteen minutes early for check-in. David brings his photo ID, his MaineCare card, and his medicine bottles. At the front desk, he gives his full name and date of birth. He politely asks the receptionist if his free Portuguese interpreter is ready. Five minutes later, the nurse calls David and the interpreter into the exam room.",
+      "bytes": 116064,
+      "sha256": "f6d1153b2c964332bc75fb790b205c1a1af7d16dd6c87979446bc851a0d89c43"
+    },
+    "story-efl1-grocery": {
+      "file": "story-efl1-grocery.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Shopping at the Portland Market. Nadia walks to the neighborhood grocery store with two reusable bags. She checks the shelf tags to compare the price per pound of rice. A five-pound bag costs seven dollars, and a ten-pound bag costs twelve dollars. Nadia picks the larger bag because each pound costs less money. At checkout, she pays with a twenty-dollar bill and counts her eight dollars in change. She puts her paper receipt inside her wallet before walking home.",
+      "bytes": 113184,
+      "sha256": "702554c37428f9700c53e467cea280f4a5445c05b3bf757c09b20649960dec5e"
+    },
+    "story-efl2-school": {
+      "file": "story-efl2-school.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "A Snow Delay Morning for School. Heavy snow falls across Portland overnight, and Carlos checks his phone at six in the morning. A text alert from Portland Public Schools announces a two-hour delay for all elementary grades. Normally, his fourth-grade daughter catches the yellow school bus at seven twenty-five. Because of the winter delay, morning bus pickup shifts two hours later to nine twenty-five. The alert reminds families that afternoon dismissal still stays at the regular two-forty time. Carlos texts his supervisor to explain he will arrive after the bus picks up his daughter.",
+      "bytes": 146208,
+      "sha256": "1aa31ecb9a0b8f841bd2eb6fc99e42bfc1075319154f81186d8301a1fcab5a19"
+    },
+    "story-efl2-shift": {
+      "file": "story-efl2-shift.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Trading a Work Shift on Time. Fatima works in dining services at a senior living home near the waterfront. Next Friday she has a family dentist visit, so she asks her coworker Sam to trade shifts. The staff handbook states that both workers must sign a written shift-swap form. They need to turn in the signed form at least forty-eight hours before the Friday shift. On Tuesday afternoon, Fatima and Sam sign the paper and hand it to their manager Marcus. Once Marcus approves and posts the updated schedule, Fatima knows her Friday is covered.",
+      "bytes": 142464,
+      "sha256": "1f0392abda8dab1e043ed2c221a1e4d14e2c189b758bb4aecdb43cb43ae07b0d"
+    },
+    "story-efl2-library": {
+      "file": "story-efl2-library.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Getting a Free Portland Library Card. Jean wants a quiet place to practice English and borrow a laptop after work. He visits the Portland Public Library at Five Monument Square on a sunny Wednesday. A friendly librarian explains that library cards are free for anyone who lives or works in Portland. Jean shows his state photo ID and a recent electric bill displaying his local address. Within five minutes, the librarian hands Jean his new card and shows him the study tables. Jean borrows an English grammar book and learns he can also borrow a free Wi-Fi hotspot.",
+      "bytes": 146976,
+      "sha256": "38a4d5b3e10c88336889aff9266c7dba9ffd44c1089b1fa9f82ca1ad94cfafc4"
+    },
+    "story-efl3-bmv": {
+      "file": "story-efl3-bmv.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Preparing for the Maine BMV Permit Test. Marie works a second-shift warehouse job and wants a Maine driver license to shorten her winter commute. For three weeks, she practices road signs and Maine traffic laws for twenty minutes each evening. She learns that sign shapes matter in blowing snow: an octagon means stop, and a five-sided pentagon warns of a school zone. Marie also studies Maine’s winter Move-Over Law, which requires slowing down and changing lanes for stopped emergency vehicles. On exam morning, she brings her legal presence documents, proof of Maine residency, and her glasses for the vision screening. After passing the written permit exam, Marie schedules supervised practice drives with a licensed friend.",
+      "bytes": 184416,
+      "sha256": "25140fc46eeb17fa1de6ff17644dda143bcb65c4f9bd9ca5146b311f37d16295"
+    },
+    "story-efl3-lease": {
+      "file": "story-efl3-lease.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Understanding a Maine Apartment Lease. Before signing a twelve-month apartment lease in Portland, Hassan reads every page slowly with a housing counselor. The lease lists monthly rent of one thousand four hundred dollars due on the first of each month. The counselor highlights Maine’s tenant protection: a landlord cannot charge a late fee until rent is at least fifteen days overdue. Hassan also checks which utilities are included, noting that heat and water are covered while electricity is billed separately. Before moving boxes inside, Hassan takes dated photos of small hallway paint scuffs so normal wear is documented. Keeping copies of his signed lease and rent receipts gives Hassan peace of mind throughout the winter.",
+      "bytes": 168096,
+      "sha256": "b70b423bcddf119640f24b8fe3c3780c1bfbb69a4277307b19b9f371b4149c1c"
+    },
+    "story-efl3-cna": {
+      "file": "story-efl3-cna.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Starting CNA Training at a Portland Clinic. Sofia dreamed of working in healthcare, so she enrolled in a Maine Certified Nursing Assistant class through Portland Adult Education. During the first lab week, her instructor emphasizes that thorough hand hygiene is the strongest way to stop germs from spreading. Sofia practices locking wheelchair brakes and securing a gait belt snugly over clothing before assisting a classmate during a transfer drill. She also learns to convert liquid ounces into milliliters by multiplying by thirty so fluid intake charts stay exact. Each clinical trainee must submit TB screening and background clearance at least ten business days before hospital rotations start. By organizing her paperwork early and practicing medical terms daily, Sofia feels confident heading into her first hospital shift.",
+      "bytes": 195168,
+      "sha256": "1cc7b84870e52b989d7796e9fb8e380ac9e67ad2bf9c281b7c632f9b696936c9"
+    },
+    "story-efl4-hiset": {
+      "file": "story-efl4-hiset.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Building a Weekly HiSET Study Plan. After working full time in hospitality for four years, Devon decided to finish his high school equivalency credential through the HiSET exam. Because he had forty minutes free on weekday evenings, his teacher helped him design a focused study routine instead of cramming on weekends. First, Devon took a short diagnostic check to pinpoint which subtests—especially Algebra and Writing mechanics—needed the most review. Each study session followed a clear rhythm: review one short domain lesson, work five targeted questions, and read every answer explanation carefully. Whenever Devon missed a math problem with high confidence, he revisited it two days later until he could explain each step aloud. Within two months, steady twenty-minute sessions raised his practice accuracy above eighty percent and prepared him to book his first official subtest.",
+      "bytes": 218016,
+      "sha256": "36a4be3e4f832ad6bc9e7231fac78ec0f5a08b9f18584c14a0da17b03d102d23"
+    },
+    "story-efl4-citizenship": {
+      "file": "story-efl4-citizenship.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Getting Ready for the U.S. Citizenship Interview. After five years as a lawful permanent resident in Maine, Layla scheduled her naturalization interview to become a U.S. citizen. To build speaking confidence, she practiced ten oral civics questions each morning while listening to studio audio recordings. She grouped related topics together—connecting the Constitution, the three federal branches, and checks and balances—instead of memorizing scattered facts. Layla also practiced reading short civics sentences aloud and writing dictated sentences cleanly using official USCIS vocabulary. During mock interviews with a volunteer tutor, she learned she may politely ask an officer to repeat or slow down any question. Walking into the appointment with organized documents and calm listening habits helped Layla answer every section clearly.",
+      "bytes": 220128,
+      "sha256": "74b6a4b8e9c71e29e67302b94366e2affabf7bfb471ccba366cd1bdc9ef76b53"
+    },
+    "story-efl4-workforce": {
+      "file": "story-efl4-workforce.mp3",
+      "lang": "en",
+      "category": "library-read-along",
+      "core": 0,
+      "text": "Applying for a Portland CareerCenter Training Voucher. When Jean-Luc wanted to move from dishwashing into a commercial driving career, an advisor told him about Maine workforce training vouchers. Approved funding can cover CDL Class B tuition, exam fees, and required safety gear for high-demand occupations across Maine. Before any tuition is authorized, applicants complete an intake assessment, attend an orientation session, and conduct two employer informational interviews. During his informational interviews with local transit and delivery supervisors, Jean-Luc asked about winter routes, shift schedules, and entry-level pay. His career coach emphasized one critical rule: vouchers pay the training school directly, so learners should wait for written authorization before paying out of pocket. By completing every prerequisite in order and tracking deadlines in a notebook, Jean-Luc secured approval without taking on personal debt.",
+      "bytes": 235488,
+      "sha256": "1bc9fe3ecb1f8e23e876413865eea162946159745229a4e240b650ef85fe4846"
     }
   }
 }

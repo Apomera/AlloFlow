@@ -1137,16 +1137,16 @@ describe('Adult education offline study file', () => {
     expect($('spaced-review-btn').hidden).toBe(true);
   });
 
-  it('ships accurate ~72 MB / ~9 MB offline copy with zero stale sizes and isolates English/numeric fragments cleanly in ar/ps/fa RTL', () => {
-    // 1. Source ui_i18n.json and built pae-library.html contain zero stale ~10 MB / ~6 MB / ~35 MB / 237 studio strings
+  it('ships accurate ~80 MB / ~9 MB offline copy with zero stale sizes and isolates English/numeric fragments cleanly in ar/ps/fa RTL', () => {
+    // 1. Source ui_i18n.json and built pae-library.html contain zero stale ~10 MB / ~6 MB / ~35 MB / ~72 MB / 237 studio strings
     const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
     for (const code of rawI18n.order) {
       const btn = rawI18n.languages[code].strings.offlineHomeSaveBtn;
-      expect(btn, `${code}.offlineHomeSaveBtn`).toMatch(/72\s*(?:MB|Mo|ميجابايت)/);
-      expect(JSON.stringify(rawI18n.languages[code].strings)).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|约\s*10\s*MB|~6\s*MB|~35\s*MB|237/);
+      expect(btn, `${code}.offlineHomeSaveBtn`).toMatch(/80\s*(?:MB|Mo|ميجابايت)/);
+      expect(JSON.stringify(rawI18n.languages[code].strings)).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|约\s*10\s*MB|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|约\s*72\s*MB|237/);
     }
-    expect(page).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|~6\s*MB|~35\s*MB|all 237 studio audio clips/i);
-    expect(page).toContain('~72 MB');
+    expect(page).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|all 237 studio audio clips/i);
+    expect(page).toContain('~80 MB');
     expect(page).toContain('Guided pack (~9 MB)');
 
     // 2. RTL BiDi isolation across fa, ar, ps with active 1-answer domain state
@@ -1325,6 +1325,238 @@ describe('Adult education offline study file', () => {
     expect($('waitlist-slip-preview').textContent).toContain('0 h 0 min (0 sessions)');
     expect($('waitlist-slip-preview').textContent).toContain('Math 0/25');
     expect($('printed').textContent).toBe('');
+  });
+
+  it('supports Phase 11 parity: Domain Quick Lessons, In-Quiz Exam Toolkit, Personal Study Plan, Pronunciation/Sentence/Grammar labs, Idle-Aware Active Timer, and Zero-PII Verified Slip JSON', async () => {
+    vi.useFakeTimers();
+    const downloads = [];
+    const audioCalls = [];
+    try {
+      const { win, $, click } = openFile({
+        url: 'https://alloflow.example/pae-library.html',
+        beforeParse(w) {
+          w.Date.now = () => Date.now();
+          w.Blob = Blob;
+          w.URL.createObjectURL = blob => { downloads.push(blob); return 'blob:p11-' + downloads.length; };
+          w.URL.revokeObjectURL = vi.fn();
+          w.HTMLAnchorElement.prototype.click = vi.fn();
+          w.print = vi.fn();
+          w.Audio = class FakeAudio {
+            constructor(src) { this.src = src || ''; this.playbackRate = 1; }
+            canPlayType() { return 'probably'; }
+            play() { audioCalls.push({ src: this.src, rate: this.playbackRate }); return Promise.resolve(); }
+            pause() {}
+            removeAttribute() {}
+          };
+        },
+      });
+
+      // #3 Unified "My Personal Study Plan" renders 5 actionable steps with progress meter
+      expect($('study-plan-steps').children).toHaveLength(5);
+      expect($('study-plan-progress').max).toBe(5);
+      expect($('study-plan-count').textContent).toBe('0 of 5 steps');
+
+      // #1 Domain Quick Lessons beside domains -> audio (1.0x & 0.75x) + guided check + Practice jump
+      const qlBtn = $('domains').querySelector('[data-lesson-domain="hiset-reading"]');
+      expect(qlBtn).not.toBeNull();
+      qlBtn.click();
+      expect($('quick-lesson-view').hidden).toBe(false);
+      click('ql-listen');
+      click('ql-listen-slow');
+      expect(audioCalls.slice(0, 2)).toEqual([
+        { src: './pae_bridge_audio/lesson-hiset-reading.mp3', rate: 1 },
+        { src: './pae_bridge_audio/lesson-hiset-reading.mp3', rate: 0.75 },
+      ]);
+      $('ql-check-choices').querySelector('[data-ql-choice="0"]').click();
+      expect($('ql-check-fb').hidden).toBe(false);
+      expect($('ql-badge').textContent).toContain('Completed');
+
+      // #2 In-Quiz Exam Toolkit inside #lesson (visible for MCQ, hidden for oral civics) + HiSET Simulated Exam
+      click('ql-start-practice');
+      expect($('lesson').hidden).toBe(false);
+      expect($('lesson-toolkit-mount').hidden).toBe(false);
+      const calcIn = $('lesson-toolkit-mount').querySelector('.pae-calc-expr-input');
+      calcIn.value = 'sqrt(144)+8';
+      $('lesson-toolkit-mount').querySelector('[data-toolkit-calc-key="EVAL"]').click();
+      expect($('lesson-toolkit-mount').querySelector('.pae-calc-readout-val').textContent).toBe('20');
+      click('home');
+      expect($('hiset-exam-toolkit-mount').querySelector('.pae-toolkit-drawer')).not.toBeNull();
+
+      // Oral interview hides Exam Toolkit
+      click('oral10');
+      expect($('lesson-toolkit-mount').hidden).toBe(true);
+      click('home');
+
+      // #4 & #5 Pronunciation Lab (20 pairs), Sentence Builder (20) & Grammar Cloze (25) + Voice Compare mounts
+      click('studio-tab-esol');
+      expect($('pron-lab-mount').querySelector('.pae-pron-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/pron-pair-01.mp3');
+      $('pron-lab-mount').querySelector('[data-ear-side="A"]').click();
+      expect($('sent-gram-lab-mount').querySelector('.pae-sent-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/esol-sent-01.mp3');
+      $('sent-gram-lab-mount').querySelector('[data-sg-mode="grammar"]').click();
+      expect($('sent-gram-lab-mount').querySelector('.pae-gram-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/esol-gram-01.mp3');
+      $('sent-gram-lab-mount').querySelector('[data-choice-idx="0"]').click();
+      expect($('rp-voice-compare-mount').querySelector('.pae-vc-box')).not.toBeNull();
+      expect($('shadow-voice-compare-mount').querySelector('.pae-vc-box')).not.toBeNull();
+      expect($('pb-voice-compare-mount').querySelector('.pae-vc-box')).not.toBeNull();
+
+      // #6 Idle-Aware Active Study Timer: ticks while active, pauses after 180s idle, resumes on keydown, pauses on hidden tab
+      vi.advanceTimersByTime(125000);
+      expect($('active-timer-pill').textContent).toContain('2 min');
+      expect($('active-timer-pill').classList.contains('is-paused')).toBe(false);
+      // Advance 185s with no user events -> pauses at 180s idle
+      vi.advanceTimersByTime(185000);
+      expect($('active-timer-pill').classList.contains('is-paused')).toBe(true);
+      expect($('active-timer-pill').textContent).toContain('Paused');
+      const pausedText = $('active-timer-pill').textContent;
+      vi.advanceTimersByTime(120000);
+      expect($('active-timer-pill').textContent).toBe(pausedText);
+      // User keydown resumes active timer
+      win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+      expect($('active-timer-pill').classList.contains('is-paused')).toBe(false);
+      // Visibility hidden pauses immediately
+      Object.defineProperty(win.document, 'visibilityState', { configurable: true, value: 'hidden' });
+      win.document.dispatchEvent(new win.Event('visibilitychange'));
+      expect($('active-timer-pill').classList.contains('is-paused')).toBe(true);
+
+      // Export Zero-PII Waitlist Study Summary Slip JSON & verify SHA-256 verificationCode
+      click('studio-tab-hours');
+      click('waitlist-slip-export-json-btn');
+      const slipJson = JSON.parse(await downloads.at(-1).text());
+      expect(slipJson.type).toBe('pae-waitlist-summary-slip-v1');
+      expect(Object.keys(slipJson.tracks).sort()).toEqual(['acc', 'casas', 'cdl', 'cna', 'hiset', 'uscis']);
+      expect(slipJson.lessonsCompleted).toBe(1);
+      expect(slipJson.activeMinutes).toBeGreaterThanOrEqual(2);
+      expect(slipJson.esolDrills.minimalPairs).toBe(1);
+      expect(slipJson.esolDrills.grammarCloze).toBe(1);
+      expect(slipJson.verificationCode).toMatch(/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/);
+      expect($('waitlist-slip-code').textContent).toBe(slipJson.verificationCode);
+      for (const piiKey of ['name', 'email', 'phone', 'dob', 'studentId', 'address', 'ssn', 'learnerCode']) {
+        expect(slipJson).not.toHaveProperty(piiKey);
+      }
+
+      // Verify SHA-256 checksum matches independent Node crypto calculation
+      const { verificationCode, ...bodyOnly } = slipJson;
+      const canonical = val => {
+        if (val === null || typeof val !== 'object') return JSON.stringify(val);
+        if (Array.isArray(val)) return '[' + val.map(canonical).join(',') + ']';
+        return '{' + Object.keys(val).sort().map(k => JSON.stringify(k) + ':' + canonical(val[k])).join(',') + '}';
+      };
+      const expectedHex = hash('pae-slip-v1|' + canonical(bodyOnly));
+      expect(verificationCode).toBe('PAE-' + expectedHex.slice(0, 4).toUpperCase() + '-' + expectedHex.slice(4, 8).toUpperCase());
+
+      // Save backup HTML preserves lessonsDone & activeTimeByTrack, then Clear All wipes everything cleanly
+      click('save');
+      const savedHtml = await downloads.at(-1).text();
+      const seed = JSON.parse(savedHtml.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
+      expect(seed.lessonsDone).toEqual({ 'hiset-reading': true });
+      expect(seed.activeTimeByTrack.esol).toBeGreaterThanOrEqual(120);
+
+      click('pae-next-student-btn');
+      expect($('active-timer-pill').textContent).toContain('0 min');
+      expect($('waitlist-slip-preview').textContent).toContain('Lessons 0/30');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('supports Phase 12 Leveled Read-Along Portland Stories (EFL 1-4), tap-to-define vocab, backup/slip round-trip, and zero double Correct! feedback', async () => {
+    const downloads = [];
+    const audioCalls = [];
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        w.Blob = Blob;
+        w.URL.createObjectURL = blob => { downloads.push(blob); return 'blob:p12-' + downloads.length; };
+        w.URL.revokeObjectURL = vi.fn();
+        w.HTMLAnchorElement.prototype.click = vi.fn();
+        w.Audio = class FakeAudio {
+          constructor(src) { this.src = src || ''; this.playbackRate = 1; }
+          canPlayType() { return 'probably'; }
+          play() { audioCalls.push({ src: this.src, rate: this.playbackRate }); return Promise.resolve(); }
+          pause() {}
+          removeAttribute() {}
+        };
+      },
+    });
+
+    // Quick Lesson guided check never prints duplicate "Correct! Correct:"
+    $('domains').querySelector('[data-lesson-domain="hiset-reading"]').click();
+    const qlBtns = Array.from($('ql-check-choices').querySelectorAll('button'));
+    for (const b of qlBtns) {
+      b.click();
+      expect($('ql-check-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+    }
+    click('ql-back');
+
+    // Open ESOL tab -> Read-Along Stories Lab
+    click('studio-tab-esol');
+    const raMount = $('read-along-lab-mount');
+    expect(raMount).not.toBeNull();
+    expect(raMount.querySelectorAll('[data-ra-efl]')).toHaveLength(5);
+    expect(raMount.querySelector('[data-ra-efl="all"]').textContent).toContain('12');
+
+    // Filter to EFL 1 and play studio audio (1.0x & 0.75x)
+    raMount.querySelector('[data-ra-efl="1"]').click();
+    expect(raMount.querySelector('.pae-ra-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/story-efl1-metro.mp3');
+    raMount.querySelector('.pae-ra-listen-btn').click();
+    raMount.querySelector('.pae-ra-slow-btn').click();
+    expect(audioCalls.slice(-2)).toEqual([
+      { src: './pae_bridge_audio/story-efl1-metro.mp3', rate: 1 },
+      { src: './pae_bridge_audio/story-efl1-metro.mp3', rate: 0.75 },
+    ]);
+
+    // Follow sentence-by-sentence stepping + tap-to-define inline vocab button
+    raMount.querySelector('.pae-ra-sent-next').click();
+    expect(raMount.querySelector('.read-along-sentence.is-active').dataset.sentenceIdx).toBe('1');
+    const vocabBtn = raMount.querySelector('.read-along-sentence .read-along-vocab-btn');
+    expect(vocabBtn).not.toBeNull();
+    vocabBtn.click();
+    expect(raMount.querySelector('.read-along-vocab-card').hidden).toBe(false);
+
+    // Answer both comprehension checks -> zero double Correct!, story completed
+    const qCards = Array.from(raMount.querySelectorAll('.read-along-q-card'));
+    expect(qCards).toHaveLength(2);
+    for (const qc of qCards) {
+      for (const b of qc.querySelectorAll('button.pae-num-choice-btn')) {
+        b.click();
+        expect(qc.querySelector('.pae-num-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+      }
+    }
+    expect(raMount.textContent).toContain('1 of 12 stories completed');
+
+    // Slip JSON counts readAlongStories: 1 and saves/restores storiesDone in offline backup HTML
+    click('studio-tab-hours');
+    expect($('waitlist-slip-preview').textContent).toContain('Stories 1/12');
+    click('waitlist-slip-export-json-btn');
+    const slipJson = JSON.parse(await downloads.at(-1).text());
+    expect(slipJson.esolDrills.readAlongStories).toBe(1);
+    const { verificationCode, ...bodyOnly } = slipJson;
+    const canonical = val => {
+      if (val === null || typeof val !== 'object') return JSON.stringify(val);
+      if (Array.isArray(val)) return '[' + val.map(canonical).join(',') + ']';
+      return '{' + Object.keys(val).sort().map(k => JSON.stringify(k) + ':' + canonical(val[k])).join(',') + '}';
+    };
+    const expectedHex = hash('pae-slip-v1|' + canonical(bodyOnly));
+    expect(verificationCode).toBe('PAE-' + expectedHex.slice(0, 4).toUpperCase() + '-' + expectedHex.slice(4, 8).toUpperCase());
+
+    click('save');
+    const savedHtml = await downloads.at(-1).text();
+    const seed = JSON.parse(savedHtml.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
+    expect(seed.storiesDone).toEqual({ 'story-efl1-metro': true });
+
+    // Re-open restored HTML confirms storiesDone persists
+    const restored = openFile({ html: savedHtml });
+    restored.click('studio-tab-esol');
+    expect(restored.$('read-along-lab-mount').textContent).toContain('1 of 12 stories completed');
+
+    // Persian RTL translates Read-Along title and Clear All wipes storiesDone cleanly
+    $('ui-lang').value = 'fa';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    expect(win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect($('read-along-title').textContent).toContain('داستان');
+    click('pae-next-student-btn');
+    expect($('read-along-lab-mount').textContent).toContain('0 of 12 stories completed');
+    expect($('waitlist-slip-preview').textContent).toContain('Stories 0/12');
   });
 });
 

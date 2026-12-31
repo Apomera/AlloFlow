@@ -85,17 +85,24 @@ describe('Waitlist Bridge take-home invitations', () => {
       expect(doc.querySelector('nav.links a[href*="shared"]').textContent).toContain('turns off automatic return');
       expect(doc.querySelector('nav.links a[href="staff/pae-everyday-phrases.html"]').textContent).toContain('six printable packs');
       expect(doc.querySelector('nav.links a[href="staff/pae-tutor-companion.html"]').textContent).toContain('1-on-1 Tutor Companion');
-      expect(startHtml).toContain('3,997');
-      expect(startHtml).toContain('2,512 bridge + 237 core + 720 multilingual + 528 pre-literate');
-      expect(startHtml).toContain('1,417 library-only studio recordings');
-      expect(startHtml).toContain('857 audited MCQs');
-      expect(startHtml).toContain('~102 MB');
+      expect(startHtml).toContain('4,104');
+      expect(startHtml).toContain('2,619 bridge + 237 core + 720 multilingual + 528 pre-literate');
+      expect(startHtml).toContain('1,524 library-only studio recordings');
+      expect(startHtml).toContain('936 audited MCQs');
+      expect(startHtml).toContain('~108 MB');
       expect(startHtml).toContain('~8–9 MB');
-      expect(startHtml).toContain('~9–33 MB');
-      expect(startHtml).toContain('~71–73 MB');
+      expect(startHtml).toContain('~9–36 MB');
+      expect(startHtml).toContain('~80 MB');
+      expect(startHtml).toContain('12 Leveled Read-Along Portland Stories (EFL 1–4)');
       expect(startHtml).toContain('LESLLA Survival Numeracy');
+      expect(startHtml).toContain('Pronunciation &amp; Voice Lab');
+      expect(startHtml).toContain('Sentence Builder &amp; Grammar');
+      expect(startHtml).toContain('30 Domain Quick Lessons');
+      expect(startHtml).toContain('Exam Toolkit');
+      expect(startHtml).toContain('My Personal Study Plan');
       expect(startHtml).toContain('Waitlist Study Summary Slip');
-      expect(startHtml).not.toMatch(/3,?290|3,?972|710 library-only|1,?392 library-only|832 audited|~63 MB|~35 MB|~10 MB/i);
+      expect(startHtml).toContain('PAE-XXXX-XXXX');
+      expect(startHtml).not.toMatch(/3,?290|3,?972|3,?997|4,?092|710 library-only|1,?392 library-only|1,?417 library-only|1,?512 library-only|832 audited|857 audited|912 audited|~63 MB|~73–75 MB|~9–35 MB|~35 MB|~10 MB/i);
       expect(doc.querySelectorAll('#evaluate-the-pilot ~ table')[0].querySelectorAll('tbody tr')).toHaveLength(7);
     }
   });
@@ -242,6 +249,7 @@ describe('Waitlist Bridge take-home invitations', () => {
     }
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
   });
+
 
   it('indexes 16 print messages by language, keeps every page private and restores one-sheet printing', () => {
     const { window, change, get } = start(w => {
@@ -697,6 +705,7 @@ describe('Staff device check zero-PII JSON summary export', () => {
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
   });
 
+
   it('restores a single saved check, builds a multi-device readiness matrix with privacy-blocker alerts, and rejects invalid files atomically', async () => {
     const deviceHtml = makeDeviceCheck(guide);
     const stepIds = ['start', 'access', 'retry', 'verify', 'open', 'english-sound', 'language-sound', 'resume', 'show', 'privacy', 'restore'];
@@ -812,6 +821,7 @@ describe('Staff device check zero-PII JSON summary export', () => {
     expect(get('#check').hidden).toBe(false);
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
   });
+
 });
 
 describe('Waitlist Bridge pilot totals zero-PII JSON save and reopen', () => {
@@ -939,6 +949,140 @@ describe('Waitlist Bridge pilot totals zero-PII JSON save and reopen', () => {
     }
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
   });
+
+  it('imports and aggregates Zero-PII Study Summary Slips with SHA-256 verification and strict PII rejection', async () => {
+    const totalsHtml = readFileSync(resolve(import.meta.dirname, '../docs/pae-waitlist-bridge-totals.html'), 'utf8');
+    const { window } = new JSDOM(totalsHtml, { runScripts: 'dangerously', url: 'https://school.example.org/totals.html' });
+    open.push(window);
+    const doc = window.document;
+    const byId = id => doc.getElementById(id);
+
+    const canonicalJson = value => {
+      if (value === null || typeof value !== 'object') return JSON.stringify(value);
+      if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+      const keys = Object.keys(value).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+    };
+    const signSlip = body => {
+      const hex = createHash('sha256').update('pae-slip-v1|' + canonicalJson(body), 'utf8').digest('hex');
+      return { ...body, verificationCode: 'PAE-' + hex.slice(0, 4).toUpperCase() + '-' + hex.slice(4, 8).toUpperCase() };
+    };
+    const importSlips = async files => {
+      const input = byId('slip-files');
+      Object.defineProperty(input, 'files', {
+        value: files.map(([name, obj, size]) => {
+          const raw = typeof obj === 'string' ? obj : JSON.stringify(obj);
+          return { name, size: size ?? Buffer.byteLength(raw), text: async () => raw };
+        }),
+        configurable: true
+      });
+      input.dispatchEvent(new window.Event('change'));
+      await new Promise(resolve => setImmediate(resolve));
+      await new Promise(resolve => setImmediate(resolve));
+    };
+
+    const slipA = signSlip({
+      type: 'pae-waitlist-summary-slip-v1',
+      date: '2026-12-30',
+      activeMinutes: 45,
+      loggedMinutes: 15,
+      totalMinutes: 60,
+      sessions: 3,
+      activeMinutesByTrack: { hiset: 20, casas: 15, uscis: 0, esol: 10, diglit: 0, career: 0, hours: 0 },
+      tracks: {
+        hiset: { tried: 10, correct: 8, mastered: 6, due: 2 },
+        casas: { tried: 5, correct: 4, mastered: 3, due: 1 },
+        uscis: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cna: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cdl: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        acc: { tried: 0, correct: 0, mastered: 0, due: 0 },
+      },
+      lessonsCompleted: 4,
+      esolDrills: { lessons: 2, minimalPairs: 3, sentenceBuilder: 2, grammarCloze: 3, lesllaNumeracy: 4 },
+      diglitCompleted: 1,
+      diagnostic: { formA: 73, formB: null },
+    });
+    const slipB = signSlip({
+      type: 'pae-waitlist-summary-slip-v1',
+      date: '2026-12-31',
+      activeMinutes: 30,
+      loggedMinutes: 0,
+      totalMinutes: 30,
+      sessions: 2,
+      activeMinutesByTrack: { hiset: 0, casas: 10, uscis: 15, esol: 0, diglit: 5, career: 0, hours: 0 },
+      tracks: {
+        hiset: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        casas: { tried: 15, correct: 12, mastered: 10, due: 1 },
+        uscis: { tried: 10, correct: 9, mastered: 8, due: 1 },
+        cna: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cdl: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        acc: { tried: 0, correct: 0, mastered: 0, due: 0 },
+      },
+      lessonsCompleted: 2,
+      esolDrills: { lessons: 1, minimalPairs: 0, sentenceBuilder: 1, grammarCloze: 2, lesllaNumeracy: 0, readAlongStories: 3 },
+      diglitCompleted: 2,
+      diagnostic: { formA: 60, formB: 80 },
+    });
+
+    expect(byId('slip-output').hidden).toBe(true);
+    await importSlips([['slip-a.json', slipA], ['slip-b.json', slipB]]);
+    expect(byId('slip-output').hidden).toBe(false);
+    expect(byId('slip-privacy').textContent).toBe('');
+    expect(byId('slip-notice').textContent).toContain('Verified and added 2 study summary slips');
+    expect(byId('slip-kpis').textContent).toContain('75 min (1.3 hr)');
+    expect(byId('slip-kpis').textContent).toContain('6');
+    expect(byId('slip-kpis').textContent).toContain('21 ESOL · 3 DigLit');
+    expect(byId('slip-tracks-body').textContent).toContain('CASAS');
+    expect(byId('slip-tracks-body').textContent).toContain('80%');
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(2);
+    expect(byId('slip-list').textContent).toContain(slipA.verificationCode);
+    expect(byId('slip-list').textContent).toContain(slipB.verificationCode);
+
+    // Duplicate slip skipped without inflating totals; status confirms existing slips kept
+    await importSlips([['slip-a-dup.json', slipA]]);
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(2);
+    expect(byId('slip-notice').textContent).toContain('Skipped 1 duplicate slip');
+    expect(byId('slip-notice').textContent).toContain('0 new valid slips added (2 existing slips kept).');
+
+    // Tampered checksum rejected; status confirms existing slips kept
+    await importSlips([['tampered.json', { ...slipA, activeMinutes: 999 }]]);
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(2);
+    expect(byId('slip-notice').classList.contains('warning')).toBe(true);
+    expect(byId('slip-notice').textContent).toContain('Verification code mismatch');
+    expect(byId('slip-notice').textContent).toContain('0 new valid slips added (2 existing slips kept).');
+
+    // Personal-info fields rejected with alert regardless of valid code; kept-slips count reported clearly
+    for (const piiKey of ['name', 'email', 'phone', 'dob', 'studentId']) {
+      const badPii = signSlip({ ...slipA, [piiKey]: 'blocked' });
+      delete badPii.verificationCode;
+      const signedBad = signSlip(badPii);
+      await importSlips([[piiKey + '.json', signedBad]]);
+      expect(byId('slip-list').querySelectorAll('li')).toHaveLength(2);
+      expect(byId('slip-privacy').textContent).toContain('Privacy block');
+      expect(byId('slip-privacy').textContent).toContain(piiKey);
+      expect(byId('slip-notice').classList.contains('warning')).toBe(true);
+      expect(byId('slip-notice').textContent).toBe('0 new valid slips added (2 existing slips kept).');
+    }
+
+    // Clear imported slips resets cleanly; verify 0-existing and 1-existing (singular) status wording
+    byId('clear-slips').click();
+    expect(byId('slip-output').hidden).toBe(true);
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(0);
+
+    const piiOnly = signSlip({ ...slipA, email: 'test@example.org' });
+    await importSlips([['pii-only.json', piiOnly]]);
+    expect(byId('slip-notice').textContent).toBe('No valid study summary slips imported.');
+
+    await importSlips([['slip-a-one.json', slipA]]);
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(1);
+    await importSlips([['pii-keep-one.json', piiOnly]]);
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(1);
+    expect(byId('slip-notice').textContent).toBe('0 new valid slips added (1 existing slip kept).');
+
+    byId('clear-slips').click();
+    expect(byId('slip-output').hidden).toBe(true);
+    expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+  });
 });
 
 describe('Everyday phrase sheets topic-pack selector', () => {
@@ -1041,9 +1185,11 @@ describe('1-on-1 Volunteer Tutor Companion sheets', () => {
       expect(txt).toContain('Strike out');
       expect(txt).toContain('About your choice');
       expect(txt).toContain('Clear all');
-      expect(txt).toMatch(/~(?:8–9|9–10|13–15|19–21|21–22|31–33)\s*MB/);
+      expect(txt).toMatch(/~(?:8–9|9–10|13–15|19–21|21–22|34–36)\s*MB/);
       expect(txt).toContain('Keep off public site/ folder');
     }
     expect(doc.getElementById('sheet-leslla').textContent).toContain('LESLLA Survival Numeracy');
+    expect(doc.getElementById('sheet-esol').textContent).toContain('Read-Along Portland Story');
+    expect(doc.getElementById('sheet-hiset').textContent).toMatch(/~80\s*MB/);
   });
 });

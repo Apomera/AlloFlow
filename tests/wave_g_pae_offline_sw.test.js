@@ -280,7 +280,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     const sharedLibraryBridge = sharedBridge.filter(c => c.core === 0);
     const somaliBridge = bridgeClips.filter(c => c.lang === 'so');
     expect(sharedCoreBridge).toHaveLength(160);
-    expect(sharedLibraryBridge).toHaveLength(1249);
+    expect(sharedLibraryBridge).toHaveLength(1356);
     expect(somaliBridge).toHaveLength(45);
     const total = 237 + 60 + 11 + sharedBridge.length + 2;
     const replies = await h.message(save, origin, '/pae-library.html?lang=en');
@@ -704,7 +704,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
         const rel = cachedUrl.slice(h.url('').length);
         guidedBytes += h.catalog.files[rel][1];
         expect(h.catalog.files[rel][2], `${lang} guided pack must include only core=1 file ${rel}`).toBe(1);
-        expect(rel, `${lang} guided pack must exclude library-only clip ${rel}`).not.toMatch(/^pae_bridge_audio\/(?:uscis-|bmv-|casas-prac-|casas-doc-q-|esol-q-|rp-model-|cna-math-|diag-|hiset-write-|nmrc-ans-|diglit-mod-|cna-exam-|cdl-exam-|mcq-|diglit-task-|hiset-passage-|leslla-num-|(?:km|rn|ps|fa)\/lib-)/);
+        expect(rel, `${lang} guided pack must exclude library-only clip ${rel}`).not.toMatch(/^pae_bridge_audio\/(?:uscis-|bmv-|casas-prac-|casas-doc-q-|esol-q-|rp-model-|cna-math-|diag-|hiset-write-|nmrc-ans-|diglit-mod-|cna-exam-|cdl-exam-|mcq-|diglit-task-|hiset-passage-|leslla-num-|lesson-|pron-pair-|esol-sent-|esol-gram-|story-|(?:km|rn|ps|fa)\/lib-)/);
         const bridgeLang = /^pae_bridge_audio\/([a-z]{2})\//.exec(rel)?.[1];
         if (bridgeLang && bridgeLang !== lang) {
           expect(rel, `${lang} leaked foreign bridge clip ${rel}`).toMatch(/^pae_bridge_audio\/(?:km|rn|ps|fa)\/card-pol-09\.mp3$/);
@@ -822,10 +822,10 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(lib.saved).toBeUndefined();
   }, 60000);
 
-  it('scopes Phase 4–10 library-only studio and km/fa lib-* clips strictly to library mode and chosen language', async () => {
+  it('scopes Phase 4–12 library-only studio and km/fa lib-* clips strictly to library mode and chosen language', async () => {
     const bridgeManifest = JSON.parse(readFileSync(resolve(root, 'pae_bridge_audio/manifest.json'), 'utf8'));
     const allClips = Object.values(bridgeManifest.clips);
-    expect(allClips).toHaveLength(2512);
+    expect(allClips).toHaveLength(2619);
     const civicsAns = allClips.filter(c => c.category === 'library-uscis-civics-ans');
     const bmvSigns = allClips.filter(c => c.category === 'library-bmv-sign');
     const casasPrac = allClips.filter(c => c.category === 'library-casas-prac');
@@ -849,6 +849,11 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     const diglitTask = allClips.filter(c => c.category === 'library-diglit-task');
     const hisetPassage = allClips.filter(c => c.category === 'library-hiset-passage');
     const lesllaNum = allClips.filter(c => c.category === 'library-leslla-numeracy');
+    const domainLessons = allClips.filter(c => c.category === 'library-domain-lesson');
+    const pronPairs = allClips.filter(c => c.category === 'library-pronunciation');
+    const esolSent = allClips.filter(c => c.category === 'library-esol-sentence');
+    const esolGram = allClips.filter(c => c.category === 'library-esol-grammar');
+    const readAlongStories = allClips.filter(c => c.category === 'library-read-along');
     const faLib = allClips.filter(c => c.lang === 'fa' && (c.category === 'library-extra-pb' || c.category === 'library-extra-prelit'));
     const kmLib = allClips.filter(c => c.lang === 'km' && (c.category === 'library-extra-pb' || c.category === 'library-extra-prelit'));
     expect(civicsAns).toHaveLength(100);
@@ -874,21 +879,28 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(diglitTask).toHaveLength(70);
     expect(hisetPassage).toHaveLength(12);
     expect(lesllaNum).toHaveLength(25);
+    expect(domainLessons).toHaveLength(30);
+    expect(pronPairs).toHaveLength(20);
+    expect(esolSent).toHaveLength(20);
+    expect(esolGram).toHaveLength(25);
+    expect(readAlongStories).toHaveLength(12);
     expect(faLib).toHaveLength(42);
     expect(kmLib).toHaveLength(42);
     const phase5Clips = [...rpModels, ...n400Ans, ...cnaMath, ...diagPrompts, ...hisetWrite];
     const phase6Clips = [...nmrcAns, ...diglitMod, ...cnaExam, ...cdlExam];
     const phase7Clips = [...casasDocQ, ...esolQ];
     const phase8Clips = [...mcqHiset, ...mcqCasas, ...mcqUscis, ...mcqCna, ...mcqCdl, ...mcqAcc, ...diglitTask, ...hisetPassage];
-    const recentLibraryClips = [...phase5Clips, ...phase6Clips, ...phase7Clips, ...phase8Clips, ...lesllaNum];
+    const phase11Clips = [...domainLessons, ...pronPairs, ...esolSent, ...esolGram];
+    const recentLibraryClips = [...phase5Clips, ...phase6Clips, ...phase7Clips, ...phase8Clips, ...lesllaNum, ...phase11Clips, ...readAlongStories];
     expect(phase5Clips).toHaveLength(102);
     expect(phase6Clips).toHaveLength(78);
     expect(phase7Clips).toHaveLength(86);
     expect(phase8Clips).toHaveLength(682);
+    expect(phase11Clips).toHaveLength(95);
     expect([...civicsAns, ...bmvSigns, ...casasPrac, ...recentLibraryClips, ...faLib, ...kmLib].every(c => c.core === 0)).toBe(true);
     expect(recentLibraryClips.every(c => c.lang === 'en')).toBe(true);
 
-    // 1. Guided download includes EN largetext/highcontrast and adds 0 bytes / 0 clips from the 973 Phase 5–10 library-only clips
+    // 1. Guided download includes EN largetext/highcontrast and adds 0 bytes / 0 clips from the 1,080 Phase 5–12 library-only clips
     const guided = paeWorker();
     for (const clip of recentLibraryClips) {
       const rel = 'pae_bridge_audio/' + clip.file;
@@ -928,6 +940,11 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
       'pae_bridge_audio/' + diglitTask[0].file,
       'pae_bridge_audio/' + hisetPassage[0].file,
       'pae_bridge_audio/' + lesllaNum[0].file,
+      'pae_bridge_audio/' + domainLessons[0].file,
+      'pae_bridge_audio/' + pronPairs[0].file,
+      'pae_bridge_audio/' + esolSent[0].file,
+      'pae_bridge_audio/' + esolGram[0].file,
+      'pae_bridge_audio/' + readAlongStories[0].file,
     ];
     for (const clip of recentLibraryClips) {
       expect(h.saved.has(h.url('pae_bridge_audio/' + clip.file)), `fa library missing ${clip.file}`).toBe(true);
@@ -1231,7 +1248,30 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(fetchCounts.get(target)).toBe(1);
   }, 30000);
 
-  it('supports Phase 10 per-track selective offline downloads (SAVE_PAE_OFFLINE track) and exclusive removal (REMOVE_PAE_TRACK) while protecting core shells, en core audio, and other saved tracks/languages', async () => {
+  it('supports Phase 10–12 per-track selective offline downloads (SAVE_PAE_OFFLINE track) and exclusive removal (REMOVE_PAE_TRACK) while protecting core shells, en core audio, and other saved tracks/languages', async () => {
+    const bridgeManifest = JSON.parse(readFileSync(resolve(root, 'pae_bridge_audio/manifest.json'), 'utf8'));
+    const allBridge = Object.values(bridgeManifest.clips);
+    const p11Lessons = allBridge.filter(c => c.category === 'library-domain-lesson').map(c => 'pae_bridge_audio/' + c.file);
+    const p11Hiset = p11Lessons.filter(f => /^pae_bridge_audio\/lesson-(?:hiset|acc)-/.test(f));
+    const p11Uscis = p11Lessons.filter(f => /^pae_bridge_audio\/lesson-uscis-/.test(f));
+    const p11Workforce = p11Lessons.filter(f => /^pae_bridge_audio\/lesson-(?:cna|cdl)-/.test(f));
+    const p11Casas = p11Lessons.filter(f => /^pae_bridge_audio\/lesson-casas-/.test(f));
+    const p11Pron = allBridge.filter(c => c.category === 'library-pronunciation').map(c => 'pae_bridge_audio/' + c.file);
+    const p11Sent = allBridge.filter(c => c.category === 'library-esol-sentence').map(c => 'pae_bridge_audio/' + c.file);
+    const p11Gram = allBridge.filter(c => c.category === 'library-esol-grammar').map(c => 'pae_bridge_audio/' + c.file);
+    const p12Stories = allBridge.filter(c => c.category === 'library-read-along').map(c => 'pae_bridge_audio/' + c.file);
+    const p11Esol = [...p11Casas, ...p11Pron, ...p11Sent, ...p11Gram, ...p12Stories];
+    const p11All = [...p11Hiset, ...p11Uscis, ...p11Workforce, ...p11Esol];
+    expect(p11Hiset).toHaveLength(10);
+    expect(p11Uscis).toHaveLength(5);
+    expect(p11Workforce).toHaveLength(10);
+    expect(p11Casas).toHaveLength(5);
+    expect(p11Pron).toHaveLength(20);
+    expect(p11Sent).toHaveLength(20);
+    expect(p11Gram).toHaveLength(25);
+    expect(p12Stories).toHaveLength(12);
+    expect(p11All).toHaveLength(107);
+
     const h = paeWorker();
 
     // 1. Empty-cache status check still exposes exact live trackSizes, fullLibraryBytes, guidedBytes, and savedTracks: []
@@ -1259,7 +1299,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(badTrackReplies).toEqual([]);
     expect(h.saved).toBeUndefined();
 
-    // 3. Selective save of 'diglit' only downloads core shells + EN UI + 84 diglit clips (far smaller than Full Library)
+    // 3. Selective save of 'diglit' only downloads core shells + EN UI + 84 diglit clips (far smaller than Full Library; 0 Phase 11 non-diglit clips)
     const digReplies = await h.message({ type: 'SAVE_PAE_OFFLINE', mode: 'library', homeLang: 'en', track: 'diglit', requestId: 203 });
     const digReady = digReplies.at(-1);
     expect({ ...digReady }).toMatchObject({
@@ -1277,6 +1317,9 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(h.saved.has(h.url('pae_bridge_audio/diglit-task-dl-chromebook-1.mp3'))).toBe(true);
     expect(h.saved.has(h.url('pae_bridge_audio/mcq-uscis-001.mp3'))).toBe(false);
     expect(h.saved.has(h.url('pae_bridge_audio/leslla-num-money-01.mp3'))).toBe(false);
+    for (const rel of p11All) {
+      expect(h.saved.has(h.url(rel)), `diglit must exclude ${rel}`).toBe(false);
+    }
 
     // Offline 206 serving works for diglit with 0 network calls while non-selected tracks fail offline
     h.offline();
@@ -1289,7 +1332,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     await expect(h.fetch('pae_bridge_audio/mcq-uscis-001.mp3')).rejects.toThrow('Offline');
     expect(h.requests).toEqual(['pae_bridge_audio/mcq-uscis-001.mp3']);
 
-    // 4. Additive selective save of 'uscis' (reopening online worker on same stores) preserves 'diglit' and adds all 384 USCIS clips
+    // 4. Additive selective save of 'uscis' (reopening online worker on same stores) preserves 'diglit' and adds all 389 USCIS clips (incl. 5 Phase 11 domain lessons)
     const online = paeWorker({ stores: h.stores });
     const uscisReady = (await online.message({ type: 'SAVE_PAE_OFFLINE', mode: 'library', homeLang: 'en', track: 'uscis', requestId: 204 })).at(-1);
     expect({ ...uscisReady }).toMatchObject({
@@ -1304,8 +1347,14 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(online.saved.has(online.url('pae_bridge_audio/diglit-task-dl-chromebook-1.mp3'))).toBe(true);
     expect(online.saved.has(online.url('pae_bridge_audio/mcq-uscis-001.mp3'))).toBe(true);
     expect(online.saved.has(online.url('pae_bridge_audio/uscis-civics-001.mp3'))).toBe(true);
+    for (const rel of p11Uscis) {
+      expect(online.saved.has(online.url(rel)), `uscis must include ${rel}`).toBe(true);
+    }
+    for (const rel of [...p11Hiset, ...p11Workforce, ...p11Esol]) {
+      expect(online.saved.has(online.url(rel)), `uscis+diglit must exclude ${rel}`).toBe(false);
+    }
 
-    // 5. REMOVE_PAE_TRACK 'uscis' deletes ONLY the 384 uscis-exclusive files, preserving diglit + shells + en core
+    // 5. REMOVE_PAE_TRACK 'uscis' deletes ONLY the 389 uscis-exclusive files, preserving diglit + shells + en core
     const rmUscis = (await online.message({ type: 'REMOVE_PAE_TRACK', homeLang: 'en', track: 'uscis', requestId: 205 })).at(-1);
     expect({ ...rmUscis }).toMatchObject({
       type: 'PAE_OFFLINE_STATUS',
@@ -1313,13 +1362,16 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
       library: true,
       removed: true,
       removedTrack: 'uscis',
-      removedFiles: 384,
+      removedFiles: 389,
       savedTracks: ['diglit'],
       cachedBytes: emptyStatus.trackSizes.diglit,
       requestId: 205,
     });
     expect(rmUscis.removedBytes).toBeGreaterThan(7_000_000);
     expect(online.saved.has(online.url('pae_bridge_audio/mcq-uscis-001.mp3'))).toBe(false);
+    for (const rel of p11Uscis) {
+      expect(online.saved.has(online.url(rel)), `removed uscis clip ${rel}`).toBe(false);
+    }
     expect(online.saved.has(online.url('pae_bridge_audio/diglit-task-dl-chromebook-1.mp3'))).toBe(true);
     expect(online.saved.has(online.url('pae-library.html'))).toBe(true);
     expect(online.saved.has(online.url('pae-study.html'))).toBe(true);
@@ -1341,7 +1393,7 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(online.saved.has(online.url('pae-study.html'))).toBe(true);
     expect(online.saved.has(online.url('pae_bridge_audio/goal.mp3'))).toBe(true);
 
-    // 7. Full Library save ('so') decomposes cleanly on REMOVE_PAE_TRACK 'hiset', keeping other 4 tracks + Somali Guided core + LESLLA numeracy intact
+    // 7. Full Library save ('so') decomposes cleanly across track removals with 0 unclassified core=0 audio leaks
     const full = paeWorker();
     const fullSo = (await full.message({ type: 'SAVE_PAE_OFFLINE', mode: 'library', homeLang: 'so', requestId: 207 })).at(-1);
     expect({ ...fullSo }).toMatchObject({
@@ -1361,15 +1413,42 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
       libraryReady: false,
       removed: true,
       removedTrack: 'hiset',
-      removedFiles: 218,
+      removedFiles: 228,
       savedLangs: ['so'],
       savedTracks: ['esol', 'uscis', 'workforce', 'diglit'],
       requestId: 208,
     });
     expect(full.saved.has(full.url('pae_bridge_audio/mcq-hiset-001.mp3'))).toBe(false);
     expect(full.saved.has(full.url('pae_bridge_audio/hiset-passage-hiset-transit-a.mp3'))).toBe(false);
+    for (const rel of p11Hiset) expect(full.saved.has(full.url(rel)), `removed hiset ${rel}`).toBe(false);
+    for (const rel of [...p11Uscis, ...p11Workforce, ...p11Esol]) expect(full.saved.has(full.url(rel)), `kept ${rel}`).toBe(true);
     expect(full.saved.has(full.url('pae_bridge_audio/leslla-num-money-01.mp3'))).toBe(true);
     expect(full.saved.has(full.url('pae_bridge_audio/so/goal.mp3'))).toBe(true);
     expect(full.saved.has(full.url('pae-library.html'))).toBe(true);
+
+    // 8. Removing workforce, esol, uscis, and diglit removes every Phase 11 clip in its exact track and leaves 0 unclassified core=0 audio files
+    const rmWork = (await full.message({ type: 'REMOVE_PAE_TRACK', homeLang: 'so', track: 'workforce', requestId: 209 })).at(-1);
+    expect({ ...rmWork }).toMatchObject({
+      type: 'PAE_OFFLINE_STATUS', removed: true, removedTrack: 'workforce', removedFiles: 334,
+      savedTracks: ['esol', 'uscis', 'diglit'], requestId: 209,
+    });
+    for (const rel of p11Workforce) expect(full.saved.has(full.url(rel)), `removed workforce ${rel}`).toBe(false);
+    for (const rel of [...p11Uscis, ...p11Esol]) expect(full.saved.has(full.url(rel)), `kept ${rel}`).toBe(true);
+
+    const rmEsol = (await full.message({ type: 'REMOVE_PAE_TRACK', homeLang: 'so', track: 'esol', requestId: 210 })).at(-1);
+    expect({ ...rmEsol }).toMatchObject({
+      type: 'PAE_OFFLINE_STATUS', removed: true, removedTrack: 'esol',
+      savedTracks: ['uscis', 'diglit'], requestId: 210,
+    });
+    for (const rel of p11Esol) expect(full.saved.has(full.url(rel)), `removed esol ${rel}`).toBe(false);
+    for (const rel of p11Uscis) expect(full.saved.has(full.url(rel)), `kept uscis ${rel}`).toBe(true);
+
+    await full.message({ type: 'REMOVE_PAE_TRACK', homeLang: 'so', track: 'uscis', requestId: 211 });
+    const rmLast = (await full.message({ type: 'REMOVE_PAE_TRACK', homeLang: 'so', track: 'diglit', requestId: 212 })).at(-1);
+    expect({ ...rmLast }).toMatchObject({ type: 'PAE_OFFLINE_STATUS', removed: true, removedTrack: 'diglit', savedTracks: [], requestId: 212 });
+    const remainingCore0 = [...full.saved.keys()]
+      .map(u => u.slice(full.url('').length))
+      .filter(rel => full.catalog.files[rel]?.[2] === 0);
+    expect(remainingCore0).toEqual(['pae-library.html']);
   }, 90000);
 });

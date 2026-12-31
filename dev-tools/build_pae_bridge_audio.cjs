@@ -71,6 +71,7 @@ const LONG_CLIP_CATEGORIES = new Set([
   'library-mcq-hiset',
   'library-mcq-casas',
   'library-mcq-acc',
+  'library-read-along',
 ]);
 const PASSAGE_CLIP_CATEGORIES = new Set(['library-hiset-passage']);
 const MIN_MAX_VOLUME_DB = -40.0;
@@ -152,6 +153,11 @@ const CATEGORY_VOICE_MAP = Object.freeze({
   'library-extra-pb': 'Aoede',
   'library-extra-prelit': 'Leda',
   'library-leslla-numeracy': 'Leda',
+  'library-domain-lesson': 'Orus',
+  'library-pronunciation': 'Leda',
+  'library-esol-sentence': 'Zephyr',
+  'library-esol-grammar': 'Kore',
+  'library-read-along': 'Leda',
   challenge: 'Aoede',
   question: 'Aoede',
   answer: 'Orus',
@@ -298,6 +304,9 @@ function loadBridgeContent() {
     nmrc: loadJsonFile('dev-tools/pae-study/nmrc_interview.json'),
     diglit: loadJsonFile('dev-tools/pae-study/digital_literacy.json'),
     hisetWorkforceTools: loadJsonFile('dev-tools/pae-study/hiset_workforce_tools.json'),
+    domainLessons: loadJsonFile('dev-tools/pae-study/domain_mini_lessons.json'),
+    esolLab: loadJsonFile('dev-tools/pae-study/esol_pronunciation_grammar.json'),
+    readAlongStories: loadJsonFile('dev-tools/pae-study/read_along_stories.json'),
     i18n: loadJsonFile('dev-tools/pae-study/ui_i18n.json'),
   };
 }

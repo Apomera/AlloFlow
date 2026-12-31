@@ -158,11 +158,25 @@
           <div class="welcome-strip">
             <button type="button" id="welcome-diagnostic-link" class="welcome-diag-btn" data-i18n="welcomeDiagnosticLink">Choose what to practice (15-min self-check)</button>
             <div class="welcome-strip-right">
+              <span id="active-timer-pill" class="active-timer-pill" role="status" aria-live="off"><span data-i18n="activeTimerActive">Active study</span> · <bdi dir="ltr">0 min</bdi></span>
               <button type="button" id="dashboard-slip-open-btn" class="pae-slip-shortcut-btn" data-i18n="waitlistSlipOpenBtn">Waitlist Study Summary Slip</button>
               <button type="button" class="pae-learner-only" data-launch-tab="tab-diglit" data-i18n="tabDiglit">Digital Skills</button>
-              <button type="button" id="pae-offline-home-shortcut" class="pae-offline-shortcut-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~72 MB)</button>
+              <button type="button" id="pae-offline-home-shortcut" class="pae-offline-shortcut-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~80 MB)</button>
             </div>
           </div>
+        </section>
+
+        <!-- Phase 11 #3: Unified My Personal Study Plan ("My Next 5 Steps") -->
+        <section class="lab-card study-plan-card" id="personal-study-plan" aria-labelledby="study-plan-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" data-i18n="studyPlanSubtitle">My Next 5 Steps</p>
+              <h2 id="study-plan-title" tabindex="-1" data-i18n="studyPlanTitle">My Personal Study Plan</h2>
+            </div>
+            <span class="count" id="study-plan-count" lang="en" dir="ltr">0 of 5 steps</span>
+          </div>
+          <progress id="study-plan-progress" class="study-plan-progress" max="5" value="0" aria-label="Personal study plan progress"></progress>
+          <ol id="study-plan-steps" class="study-plan-steps"></ol>
         </section>
 
         <div class="targets" role="group" aria-label="Study goal" id="tracks" lang="en" dir="ltr"></div>
@@ -329,7 +343,7 @@
             <h3 data-i18n="offlineHomeTitle">Offline Home Use (Full Audio &amp; Lab)</h3>
             <p class="small" data-i18n="offlineHomeHint">Optional for home Wi-Fi or phones: saves this Learning Lab and studio audio clips to this browser for offline study. Never saves student scores or files.</p>
             <div class="actions">
-              <button type="button" id="pae-offline-save-btn" class="pae-offline-save-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~72 MB)</button>
+              <button type="button" id="pae-offline-save-btn" class="pae-offline-save-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~80 MB)</button>
               <button type="button" id="pae-offline-verify-btn" hidden data-i18n="offlineVerifyBtn">Verify saved files</button>
               <button type="button" id="pae-offline-clear-btn" class="pae-offline-clear-btn" hidden data-i18n="offlineHomeClearBtn">Remove Offline Copy</button>
             </div>
@@ -458,6 +472,52 @@
           </div>
         </section>
 
+        <!-- Phase 11 #4: Pronunciation Minimal-Pairs & On-Device Voice Compare Lab -->
+        <section class="lab-card" id="pronunciation-lab" aria-labelledby="pron-lab-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Adult ESOL Speech Clarity · 20 Minimal Pairs · On-Device Record &amp; Compare</p>
+              <h2 id="pron-lab-title" tabindex="-1" data-i18n="pronLabTitle">Pronunciation &amp; Voice Lab</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="pron-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="pron-audio-note" class="small" role="status"></span>
+            </div>
+          </div>
+          <div id="pron-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 11 #5: Interactive ESOL Sentence Builder & Workplace Grammar Cloze -->
+        <section class="lab-card" id="esol-sentence-grammar-lab" aria-labelledby="sent-gram-lab-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Everyday Maine ESOL · 20 Word-Tile Sentences + 25 Workplace Grammar Drills</p>
+              <h2 id="sent-gram-lab-title" tabindex="-1" data-i18n="sentenceGrammarTitle">Sentence Builder &amp; Workplace Grammar</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="sg-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="sg-audio-note" class="small" role="status"></span>
+            </div>
+          </div>
+          <div id="sent-gram-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 12: 12 Leveled Read-Along Portland Stories (EFL 1-4) -->
+        <section class="lab-card" id="read-along-lab" aria-labelledby="read-along-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">EFL 1–4 · 12 Everyday Maine Stories · Studio Audio &amp; Tap-to-Define Vocabulary</p>
+              <h2 id="read-along-title" tabindex="-1" data-i18n="readAlongTitle">Leveled Read-Along Portland Stories</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="ra-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="ra-audio-note" class="small" role="status"></span>
+            </div>
+          </div>
+          <p class="small" data-i18n="readAlongSubtitle">12 everyday Maine stories across EFL 1–4 with studio audio, sentence-by-sentence follow mode, tap-to-define vocabulary, and comprehension checks.</p>
+          <div id="read-along-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
         <!-- PAE ESOL Levels 1-5 & Workforce English Lab -->
         <section class="lab-card" id="esol-lab" aria-labelledby="esol-lab-title">
           <div class="score-heading">
@@ -573,6 +633,7 @@
                 <button type="button" id="rp-clear-mine" hidden>Delete recording</button>
               </div>
               <p id="rp-mic-note" class="small" role="status"></p>
+              <div id="rp-voice-compare-mount" class="pae-v4-mount"></div>
             </div>
 
             <div class="actions">
@@ -594,6 +655,7 @@
               <span class="count" id="shadow-drills-progress">0 of 12 practiced</span>
             </div>
             <div class="filter-bar" id="shadow-cat-filters" role="group" aria-label="Filter shadowing drills"></div>
+            <div id="shadow-voice-compare-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
             <div id="shadow-drills-grid" class="module-grid" lang="en" dir="ltr"></div>
           </div>
         </section>
@@ -627,6 +689,7 @@
             <p id="pb-search-status" class="small" role="status" aria-live="polite"></p>
           </div>
           <div class="filter-bar" id="pb-cat-filters" role="group" aria-label="Filter survival phrasebook categories"></div>
+          <div id="pb-voice-compare-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
           <div id="pb-grid" class="module-grid"></div>
         </section>
         </details>
@@ -726,6 +789,7 @@
               </div>
               <p class="small">Tip: Click “Strike” (or right-click any choice) to cross out eliminated answers.</p>
               <div id="hiset-exam-choices" class="exam-choices"></div>
+            <div id="hiset-exam-toolkit-mount" class="pae-toolkit-host"></div>
               <div class="actions">
                 <button type="button" id="hiset-exam-prev">← Previous</button>
                 <button type="button" class="primary" id="hiset-exam-next">Next →</button>
@@ -1463,9 +1527,13 @@
               <p class="overline" lang="en" dir="ltr">Zero-PII Intake &amp; Tutoring Handout · Paper Name Only</p>
               <h2 id="waitlist-slip-title" tabindex="-1" data-i18n="waitlistSlipTitle">Waitlist Study Summary Slip</h2>
             </div>
-            <button type="button" class="primary" id="waitlist-slip-print-btn" data-i18n="waitlistSlipPrintBtn">Print 1-Page Intake Slip</button>
+            <div class="actions pae-mt-0">
+              <button type="button" class="primary" id="waitlist-slip-print-btn" data-i18n="waitlistSlipPrintBtn">Print 1-Page Intake Slip</button>
+              <button type="button" id="waitlist-slip-export-json-btn" data-i18n="exportSlipJsonBtn">Export Zero-PII Slip JSON</button>
+            </div>
           </div>
           <p class="small" data-i18n="waitlistSlipDesc">Bring this optional 1-page summary to intake or tutoring. No personal details are stored — write your name on paper only.</p>
+          <p class="small slip-code-bar" id="waitlist-slip-code-bar"><strong data-i18n="verificationCodeLabel">Verification code</strong>: <code id="waitlist-slip-code" dir="ltr">PAE-0000-0000</code></p>
           <div id="waitlist-slip-preview" class="waitlist-slip-preview" aria-live="polite"></div>
           <p class="small waitlist-slip-disclaimer" data-i18n="waitlistSlipDisclaimer">Independent self-study practice summary only. Does not replace official placement, attendance, or exam scores.</p>
         </section>
@@ -1702,6 +1770,7 @@
             </div>
           </div>
           <button type="button" id="check" class="primary" disabled data-i18n="checkAnswer">Check answer</button>
+          <div id="lesson-toolkit-mount" class="pae-toolkit-host"></div>
         </div>
         <div id="spoken-area" hidden>
           <p>Say your answer out loud. You can listen to yourself before you compare. Use only your civics answer, without names or personal details.</p>
@@ -1729,6 +1798,45 @@
           </div>
           <button type="button" id="advance" class="primary" data-i18n="nextQuestion">Next question</button>
         </section>
+      </article>
+    </section>
+
+    <!-- Phase 11 #1: Domain Quick Lesson + Worked Example + Guided Check -->
+    <section id="quick-lesson-view" class="lesson" hidden>
+      <div class="lesson-nav">
+        <button type="button" id="ql-back">← Dashboard</button>
+        <b id="ql-badge" lang="en" dir="ltr"></b>
+      </div>
+      <article lang="en" dir="ltr">
+        <p class="overline" id="ql-overline"></p>
+        <h1 id="ql-title" tabindex="-1"></h1>
+        <div class="actions">
+          <button type="button" class="primary" id="ql-listen">Listen (1.0×)</button>
+          <button type="button" id="ql-listen-slow" data-i18n="slowSpeechToggle">Slow speech (0.75×)</button>
+          <button type="button" id="ql-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="ql-audio-note" class="small" role="status"></span>
+        </div>
+        <p id="ql-summary" class="ql-summary"></p>
+        <div class="sub-banner ql-rule-box">
+          <strong>Key rule</strong>
+          <p id="ql-key-rule"></p>
+        </div>
+        <div class="subpanel ql-worked-box">
+          <h2>Worked example</h2>
+          <p id="ql-worked-problem" class="big-sentence"></p>
+          <ol id="ql-worked-steps" class="tutor-steps"></ol>
+          <p id="ql-worked-takeaway" class="highlight"></p>
+        </div>
+        <div class="subpanel ql-check-box">
+          <h2>Quick guided check</h2>
+          <p id="ql-check-prompt" class="big-sentence"></p>
+          <div id="ql-check-choices" class="pae-num-choices"></div>
+          <div id="ql-check-fb" class="pae-num-fb" hidden role="status" aria-live="polite"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="ql-start-practice" data-i18n="startPracticeArrow">Start 5 practice questions →</button>
+          <button type="button" id="ql-done-btn" data-i18n="backToDashboard">Back to dashboard</button>
+        </div>
       </article>
     </section>
 

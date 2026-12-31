@@ -45,6 +45,9 @@ function loadBridgeContent() {
     nmrc: readStudy('nmrc_interview.json'),
     diglit: readStudy('digital_literacy.json'),
     hisetWorkforceTools: readStudy('hiset_workforce_tools.json'),
+    domainLessons: readStudy('domain_mini_lessons.json'),
+    esolLab: readStudy('esol_pronunciation_grammar.json'),
+    readAlongStories: readStudy('read_along_stories.json'),
     i18n: readStudy('ui_i18n.json'),
     bank: [
       loadTrack('hiset-complete-foundation-pilot', 'HiSET'),
@@ -395,6 +398,49 @@ function prepareBridgeData(content) {
   for (const row of numeracyItems) {
     const id = 'leslla-num-' + row.id;
     addClip(id, id + '.mp3', 'en', row.audioText, 'library-leslla-numeracy', 0);
+  }
+  // Phase 11 library-only English studio audio (core = 0, locale = ''):
+  // 30 domain mini-lessons + 20 ESOL minimal pairs + 20 sentence builders + 25 workplace grammar cloze items.
+  const domainLessons = data.domainLessons?.lessons;
+  if (!Array.isArray(domainLessons) || domainLessons.length !== 30) {
+    throw Error('Expected 30 domain mini-lessons for library studio clips.');
+  }
+  for (const row of domainLessons) {
+    const id = 'lesson-' + row.domainId;
+    addClip(id, id + '.mp3', 'en', row.audioText, 'library-domain-lesson', 0);
+  }
+  const minimalPairs = data.esolLab?.minimalPairs;
+  if (!Array.isArray(minimalPairs) || minimalPairs.length !== 20) {
+    throw Error('Expected 20 ESOL pronunciation minimal pairs for library studio clips.');
+  }
+  for (const row of minimalPairs) {
+    const id = 'pron-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.audioText, 'library-pronunciation', 0);
+  }
+  const sentenceBuilder = data.esolLab?.sentenceBuilder;
+  if (!Array.isArray(sentenceBuilder) || sentenceBuilder.length !== 20) {
+    throw Error('Expected 20 ESOL sentence builder drills for library studio clips.');
+  }
+  for (const row of sentenceBuilder) {
+    const id = 'esol-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.audioText, 'library-esol-sentence', 0);
+  }
+  const grammarCloze = data.esolLab?.grammarCloze;
+  if (!Array.isArray(grammarCloze) || grammarCloze.length !== 25) {
+    throw Error('Expected 25 ESOL workplace grammar cloze items for library studio clips.');
+  }
+  for (const row of grammarCloze) {
+    const id = 'esol-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.audioText, 'library-esol-grammar', 0);
+  }
+  // Phase 12 library-only English studio audio (core = 0, locale = ''):
+  // 12 Leveled Read-Along Portland Stories (EFL 1-4, 3 per level).
+  const readAlong = data.readAlongStories?.stories;
+  if (!Array.isArray(readAlong) || readAlong.length !== 12) {
+    throw Error('Expected 12 Read-Along Portland stories for library studio clips.');
+  }
+  for (const row of readAlong) {
+    addClip(row.id, row.id + '.mp3', 'en', row.audioText, 'library-read-along', 0);
   }
   return { course, ui, languages, desiredClips: desired, extraBridgeAudio };
 }

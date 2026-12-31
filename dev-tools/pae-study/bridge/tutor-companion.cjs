@@ -17,7 +17,7 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'LESLLA & Beginning ESOL',
     audience: 'Adults new to English or building foundational print & number skills',
     whereToOpen: 'Guided Bridge (pae-study.html) + Library → ESOL → Pre-Literate & Phonics',
-    offlinePack: 'Guided (~8–9\u00a0MB) or ESOL track (~31–33\u00a0MB)',
+    offlinePack: 'Guided (~8–9\u00a0MB) or ESOL track (~34–36\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
@@ -74,8 +74,8 @@ const TUTOR_TRACKS = Object.freeze([
     shortLabel: '2. ESOL & Workplace',
     title: 'ESOL & Workplace English',
     audience: 'ESOL Levels 1–5 learners preparing for Maine hospitality, retail, care, trades & office jobs',
-    whereToOpen: 'Library (pae-library.html) → ESOL & Workplace (25 modules, 60 phrases, 10 roleplays)',
-    offlinePack: 'Save just one track → ESOL (~31–33\u00a0MB)',
+    whereToOpen: 'Library (pae-library.html) → ESOL & Workplace (25 modules, 12 stories, 10 roleplays)',
+    offlinePack: 'Save just one track → ESOL (~34–36\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
@@ -99,16 +99,16 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 6–12',
         heading: 'Module Shadowing & Live Roleplay',
         bullets: [
-          'Play 1 ESOL/Workforce passage (hide transcript first, then toggle Show transcript on the second listen).',
+          'Play 1 ESOL passage or Read-Along Portland Story (EFL 1–4, tap-to-define vocab, 0.75× slow audio).',
           'Complete both 4-choice checks together, reading the per-choice distractor feedback on any missed option.',
-          'Run 1 Interactive Roleplay turn (1.0× or 0.75× model reply) and rehearse the learner’s own spoken response.',
+          'Run 1 Interactive Roleplay or Pronunciation minimal-pair turn (opt-in Record & Compare) + 2 Sentence Builder or Grammar Cloze drills.',
         ],
       },
       {
         time: 'Min 12–15',
         heading: 'Offline Track Pack & Privacy Close',
         bullets: [
-          'Learner’s phone: under Save just one track, save ESOL (~31–33\u00a0MB) and run Verify saved files before leaving Wi-Fi.',
+          'Learner’s phone: under Save just one track, save ESOL (~34–36\u00a0MB) and run Verify saved files before leaving Wi-Fi.',
           'Offer to print a 1-page Waitlist Study Summary Slip or download an offline backup HTML file for home.',
           'Shared Chromebook: click Clear all → Yes, clear scores so the next learner starts with a blank slate.',
         ],
@@ -133,7 +133,7 @@ const TUTOR_TRACKS = Object.freeze([
     title: 'CASAS Reading, Listening & Applied Math',
     audience: 'Learners building everyday reading, listening, and math skills aligned with CASAS STEPS & GOALS',
     whereToOpen: 'Library → Practice (CASAS 100) + CASAS Tab (40 Simulator, 36 Docs, 30 Diagnostic)',
-    offlinePack: 'Save just one track → ESOL (~31–33\u00a0MB)',
+    offlinePack: 'Save just one track → ESOL (~34–36\u00a0MB)',
     steps: [
       {
         time: 'Min 0–2',
@@ -148,7 +148,7 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 2–6',
         heading: 'Review Due Items & Evidence Strategy',
         bullets: [
-          'Drill 3–5 items from Review due items (prioritizing wrong answers previously marked Sure).',
+          'Open a 2-minute Quick Lesson first if a domain is weak, or drill 3–5 Review due items (wrong-Sure misses first).',
           'Play the studio question audio, tap Strike out on options contradicting the facts, and check Sure/Unsure/Guessing.',
           'Compare About your choice with the main rationale so the learner sees the exact distractor trap.',
         ],
@@ -167,7 +167,7 @@ const TUTOR_TRACKS = Object.freeze([
         heading: 'Next-Week Target, Offline & Clear',
         bullets: [
           'Set 1 concrete home goal (for example, 5 CASAS items or 2 Authentic Documents) on their personal device.',
-          'Save just the ESOL/CASAS selective track pack (~31–33\u00a0MB) on Wi-Fi and verify saved files offline.',
+          'Save just the ESOL/CASAS selective track pack (~34–36\u00a0MB) on Wi-Fi and verify saved files offline.',
           'Print an optional Waitlist Study Summary Slip if desired; click Clear all on any shared Chromebook.',
         ],
       },
@@ -197,7 +197,7 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 0–2',
         heading: 'Inspect Slip & Weakest Domain',
         bullets: [
-          'Check the learner’s optional Waitlist Study Summary Slip to spot HiSET/ACCUPLACER mastery bars and due counts.',
+          'Check the learner’s optional Waitlist Study Summary Slip (active minutes + PAE-XXXX-XXXX code) and My Personal Study Plan.',
           'Choose one focused goal for the 15 minutes: 5 targeted MCQs, 1 Math Formula check, or 1 Writing outline.',
           'Remind them official HiSET centers provide an approved formula sheet and timed proctoring.',
         ],
@@ -215,7 +215,7 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 6–12',
         heading: 'Formula Reference or Paired-Passage Writing',
         bullets: [
-          'Math focus: keep the 5-section HiSET Formula Reference Sheet open while solving 3–4 algebra/geometry items.',
+          'Math focus: open the in-quiz Exam Toolkit (safe Calculator, Formula Sheet drawer, Scratchpad) while solving 3–4 items.',
           'Writing focus: open 1 HiSET Writing prompt, play studio audio for Passage A and Passage B, and list 2 claims.',
           'Have the learner state which passage gives stronger evidence and draft a 3-sentence thesis + counterpoint.',
         ],
@@ -224,7 +224,7 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 12–15',
         heading: 'Save HiSET Pack, Backup & Privacy Close',
         bullets: [
-          'Learner’s device: save only the HiSET selective track pack (~21–22\u00a0MB) instead of the ~72\u00a0MB full library.',
+          'Learner’s device: save only the HiSET selective track pack (~21–22\u00a0MB) instead of the ~80\u00a0MB full library.',
           'Download an offline backup HTML file (preserves Leitner spaced-review boxes) or print a 1-page Summary Slip.',
           'Shared Chromebook: tap Clear all → Yes, clear scores before logging out of the Lab session.',
         ],

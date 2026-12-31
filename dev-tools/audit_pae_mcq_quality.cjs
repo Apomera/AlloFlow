@@ -2,16 +2,17 @@
 'use strict';
 
 /**
- * PAE Waitlist Bridge & Test Prep Hub — 857-MCQ Quality & Audio-Stem Parity Auditor
+ * PAE Waitlist Bridge & Test Prep Hub — 936-MCQ Quality & Audio-Stem Parity Auditor
  *
- * Zero-dependency Node CJS CLI auditing all 857 PAE multiple-choice questions:
+ * Zero-dependency Node CJS CLI auditing all 936 PAE multiple-choice questions:
  *   - 600 shared Test Prep Hub pilot questions (6 packs x 100: HiSET, CASAS, USCIS,
  *     Maine CNA, Maine Driver/CDL-B, ACCUPLACER)
- *   - 257 PAE-exclusive practice questions across 9 banks (ESOL/Workforce 50,
+ *   - 336 PAE-exclusive practice questions across 12 banks (ESOL/Workforce 50,
  *     Timed Maine CNA 20, Timed Maine CDL-B 20, Maine BMV Road Signs 18,
  *     Maine CNA Clinical Math 18, CASAS STEPS/GOALS Practice 40,
  *     CASAS Authentic Documents 36, Pre/Post Diagnostic 30,
- *     LESLLA Survival Numeracy 25)
+ *     LESLLA Survival Numeracy 25, Domain Mini-Lessons 30,
+ *     ESOL Workplace Grammar Cloze 25, Read-Along Portland Stories 24)
  *
  * Audits every bank and every item for:
  *   1. Structural integrity (exact bank counts, unique IDs, 4 unique non-empty choices,
@@ -64,9 +65,9 @@ const EXTREME_ABS_RE = /\b(?:always|never|only|entirely|completely|guarantees?|i
 const SCAFFOLDING_RE = /\b(?:is not best because|does not meet the defining condition or distinction|the supported response is|does not represent the best available answer|this feedback evaluates a different response|this feedback directly evaluates the selected response|the candidate selected)\b/i;
 
 const THRESHOLDS = Object.freeze({
-  expectedTotalMcqs: 857,
+  expectedTotalMcqs: 936,
   expectedSharedMcqs: 600,
-  expectedPaeExclusiveMcqs: 257,
+  expectedPaeExclusiveMcqs: 336,
   maxLongestStrictPct: 35.0,
   maxShortestStrictPct: 40.0,
   minMeanLenRatio: 0.85,
@@ -313,6 +314,77 @@ function loadAllMcqBanks(root = DEFAULT_ROOT) {
       audioClipId: `leslla-num-${it.id}`,
       sourceFile: 'dev-tools/pae-study/preliterate_phonics.json',
     })),
+  });
+
+  // 9. Domain Mini-Lessons Guided Checks (6 tracks x 5 domains = 30 MCQs)
+  const domainLessons = readJson(root, 'dev-tools/pae-study/domain_mini_lessons.json');
+  const lessonItems = Array.isArray(domainLessons.lessons) ? domainLessons.lessons : [];
+  banks.push({
+    id: 'domain-mini-lessons',
+    group: 'pae-exclusive',
+    label: 'PAE Domain Mini-Lesson Guided Checks',
+    sourceFile: 'dev-tools/pae-study/domain_mini_lessons.json',
+    expectedCount: 30,
+    exactKeyBalance: false,
+    items: lessonItems.map((lesson) => ({
+      id: lesson.id,
+      prompt: lesson.guidedCheck ? lesson.guidedCheck.prompt : '',
+      choices: lesson.guidedCheck ? lesson.guidedCheck.choices : [],
+      answerIndex: lesson.guidedCheck ? lesson.guidedCheck.answerIndex : -1,
+      rationale: lesson.guidedCheck ? (lesson.guidedCheck.rationale || lesson.guidedCheck.explanation || '') : '',
+      choiceRationales: lesson.guidedCheck ? lesson.guidedCheck.choiceRationales : undefined,
+      audioClipId: lesson.id,
+      sourceFile: 'dev-tools/pae-study/domain_mini_lessons.json',
+    })),
+  });
+
+  // 10. ESOL Workplace Grammar Cloze (5 categories x 5 = 25 MCQs)
+  const esolPg = readJson(root, 'dev-tools/pae-study/esol_pronunciation_grammar.json');
+  const grammarItems = Array.isArray(esolPg.grammarCloze) ? esolPg.grammarCloze : [];
+  banks.push({
+    id: 'esol-grammar-cloze',
+    group: 'pae-exclusive',
+    label: 'PAE ESOL Workplace Grammar Cloze',
+    sourceFile: 'dev-tools/pae-study/esol_pronunciation_grammar.json',
+    expectedCount: 25,
+    exactKeyBalance: false,
+    items: grammarItems.map((it) => ({
+      id: it.id,
+      prompt: it.prompt,
+      choices: it.choices,
+      answerIndex: it.answerIndex,
+      rationale: it.rationale || it.explanation || '',
+      choiceRationales: it.choiceRationales,
+      audioClipId: `esol-${it.id}`,
+      sourceFile: 'dev-tools/pae-study/esol_pronunciation_grammar.json',
+    })),
+  });
+
+  // 11. Leveled Read-Along Portland Stories (12 stories x 2 = 24 MCQs)
+  const readAlong = readJson(root, 'dev-tools/pae-study/read_along_stories.json');
+  const readAlongItems = [];
+  for (const story of readAlong.stories || []) {
+    for (const q of story.questions || []) {
+      readAlongItems.push({
+        id: q.id,
+        prompt: q.prompt,
+        choices: q.choices,
+        answerIndex: q.answerIndex,
+        rationale: q.rationale || q.explanation || '',
+        choiceRationales: q.choiceRationales,
+        audioClipId: story.id,
+        sourceFile: 'dev-tools/pae-study/read_along_stories.json',
+      });
+    }
+  }
+  banks.push({
+    id: 'read-along-stories',
+    group: 'pae-exclusive',
+    label: 'PAE Leveled Read-Along Portland Stories',
+    sourceFile: 'dev-tools/pae-study/read_along_stories.json',
+    expectedCount: 24,
+    exactKeyBalance: false,
+    items: readAlongItems,
   });
 
   return banks;
@@ -874,7 +946,8 @@ function formatHelp() {
     'Options:',
     '  --bank=<id>           Audit a single bank ID (hiset, casas, uscis, cna, cdl, acc,',
     '                        esol-workforce, timed-cna, timed-cdl, road-signs, clinical-math,',
-    '                        casas-practice, casas-docs, diagnostic, leslla-numeracy)',
+    '                        casas-practice, casas-docs, diagnostic, leslla-numeracy,',
+    '                        domain-mini-lessons, esol-grammar-cloze, read-along-stories)',
     '  --report-json=<path>  Write full JSON audit report to <path> (never inside site/)',
     '  --strict-warnings     Exit non-zero on warnings as well as hard errors',
     '  --json                Emit compact summary JSON to stdout',

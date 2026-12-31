@@ -1944,10 +1944,12 @@
     topbar.append(progressPill, timerPill, topbarActions);
 
     const stage = mk(doc, 'div', null, 'pae-v4-shell');
+    const toolkitHost = mk(doc, 'div', null, 'pae-toolkit-host');
+    const casasToolkit = mountExamToolkit(toolkitHost, h.formulaSheet);
     const reportWrap = mk(doc, 'div');
     reportWrap.hidden = true;
 
-    shell.append(header, disclaimerEl, topbar, stage, reportWrap);
+    shell.append(header, disclaimerEl, topbar, stage, toolkitHost, reportWrap);
     container.replaceChildren(shell);
 
     function currentForm() {
@@ -2353,6 +2355,7 @@
       currentIdx = 0;
       answers = Object.create(null);
       struck = Object.create(null);
+      if (casasToolkit && typeof casasToolkit.reset === 'function') casasToolkit.reset();
       submitted = false;
       paused = false;
       lastReport = null;
@@ -2613,10 +2616,12 @@
     paletteNav.setAttribute('aria-label', 'Question navigation palette');
 
     const questionStage = mk(doc, 'div', null, 'pae-v4-shell');
+    const toolkitHost = mk(doc, 'div', null, 'pae-toolkit-host');
+    const examToolkit = mountExamToolkit(toolkitHost, h.formulaSheet);
     const summaryWrap = mk(doc, 'div');
     summaryWrap.hidden = true;
 
-    shell.append(header, disclaimerEl, topbar, paletteNav, questionStage, summaryWrap);
+    shell.append(header, disclaimerEl, topbar, paletteNav, questionStage, toolkitHost, summaryWrap);
     container.replaceChildren(shell);
 
     function renderPalette() {
@@ -2887,6 +2892,7 @@
       answers = Object.create(null);
       struck = Object.create(null);
       flagged.clear();
+      if (examToolkit && typeof examToolkit.reset === 'function') examToolkit.reset();
       submitted = false;
       paused = false;
       lastSummary = null;
@@ -3371,8 +3377,9 @@
         fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
         fb.replaceChildren();
         fb.append(mk(doc, 'strong', ok ? 'Correct! ' : 'Try again · '));
-        const cr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
-        if (cr) fb.append(doc.createTextNode(String(cr)));
+        const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
+        const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+        if (cr) fb.append(doc.createTextNode(cr));
         if (item.rationale) {
           fb.append(mk(doc, 'span', String(item.rationale), 'pae-num-fb-why'));
         }
@@ -3453,6 +3460,1474 @@
     renderStage();
 
     return { goTo, setCategory, reset, cleanup: stopAudio, getState };
+  }
+
+  // ==================== PHASE 11: PURE-JS SHA-256 + EXAM TOOLKIT + VOICE COMPARE + ESOL LABS ====================
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder === 'function') return new TextEncoder().encode(String(str));
+    const s = String(str);
+    const out = [];
+    for (let i = 0; i < s.length; i += 1) {
+      let c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        const lo = s.charCodeAt(i + 1);
+        if (lo >= 0xdc00 && lo <= 0xdfff) {
+          c = ((c - 0xd800) << 10) + (lo - 0xdc00) + 0x10000;
+          i += 1;
+        }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return new Uint8Array(out);
+  }
+
+  const SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+
+  function sha256Hex(input) {
+    const msg = utf8Bytes(input);
+    const bitLen = msg.length * 8;
+    const totalLen = (((msg.length + 9 + 63) >> 6) << 6);
+    const buf = new Uint8Array(totalLen);
+    buf.set(msg);
+    buf[msg.length] = 0x80;
+    const hiBits = Math.floor(bitLen / 0x100000000);
+    const loBits = bitLen >>> 0;
+    buf[totalLen - 8] = (hiBits >>> 24) & 0xff;
+    buf[totalLen - 7] = (hiBits >>> 16) & 0xff;
+    buf[totalLen - 6] = (hiBits >>> 8) & 0xff;
+    buf[totalLen - 5] = hiBits & 0xff;
+    buf[totalLen - 4] = (loBits >>> 24) & 0xff;
+    buf[totalLen - 3] = (loBits >>> 16) & 0xff;
+    buf[totalLen - 2] = (loBits >>> 8) & 0xff;
+    buf[totalLen - 1] = loBits & 0xff;
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Int32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+    for (let off = 0; off < totalLen; off += 64) {
+      for (let i = 0; i < 16; i += 1) {
+        w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
+      }
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i += 1) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + temp1) | 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  function canonicalJson(val) {
+    if (val === null || typeof val !== 'object') return JSON.stringify(val);
+    if (Array.isArray(val)) return '[' + val.map(canonicalJson).join(',') + ']';
+    const keys = Object.keys(val).filter(k => val[k] !== undefined).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(val[k])).join(',') + '}';
+  }
+
+  function computeSlipVerificationCode(payload) {
+    const clean = Object.create(null);
+    if (payload && typeof payload === 'object') {
+      for (const [k, v] of Object.entries(payload)) {
+        if (k !== 'verificationCode' && v !== undefined) clean[k] = v;
+      }
+    }
+    const hex = sha256Hex('pae-slip-v1|' + canonicalJson(clean));
+    return 'PAE-' + hex.slice(0, 4).toUpperCase() + '-' + hex.slice(4, 8).toUpperCase();
+  }
+
+  const CLINICAL_WORKPLACE_CONVERSIONS = {
+    title: 'Clinical & Workplace Conversions (CNA / Everyday Math)',
+    formulas: [
+      { name: 'Fluid Ounces to mL', formula: '1 fl oz = 30 mL · 1 cup (8 oz) = 240 mL', note: 'Standard Maine CNA Intake & Output' },
+      { name: 'Weight (lb ↔ kg)', formula: '1 kg = 2.2 lb · kg = lb ÷ 2.2', note: 'Medication & patient weight' },
+      { name: 'Temperature (°F ↔ °C)', formula: '°F = (°C × 1.8) + 32 · °C = (°F − 32) ÷ 1.8', note: 'Normal body temp: 98.6°F = 37°C' },
+      { name: 'Overtime Pay', formula: 'Overtime rate = 1.5 × base hourly wage (over 40 hrs/wk)', note: 'Standard Maine wage math' },
+    ],
+  };
+
+  function mountExamToolkit(container, formulaSheet) {
+    if (!container) throw new Error('mountExamToolkit requires a container element.');
+    const doc = getDoc(container);
+    const baseSheet = (formulaSheet && Array.isArray(formulaSheet.sections) && formulaSheet.sections.length)
+      ? formulaSheet
+      : DEFAULT_HISET_FORMULA_SHEET;
+
+    const drawer = mk(doc, 'details', null, 'pae-toolkit-drawer');
+    const summary = mk(doc, 'summary', 'Exam Toolkit · Calculator · Formula Sheet · Scratchpad', 'pae-toolkit-summary');
+    drawer.append(summary);
+
+    const body = mk(doc, 'div', null, 'pae-toolkit-body');
+    const tabBar = mk(doc, 'div', null, 'pae-toolkit-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'Exam toolkit panels');
+
+    const tabs = [
+      { key: 'calc', label: 'Calculator' },
+      { key: 'formulas', label: 'Formula Sheet' },
+      { key: 'scratch', label: 'Scratchpad' },
+    ];
+    const tabBtns = Object.create(null);
+    const panels = Object.create(null);
+    let activeTab = 'calc';
+
+    function setTab(key) {
+      activeTab = key;
+      for (const t of tabs) {
+        const on = t.key === key;
+        tabBtns[t.key].setAttribute('aria-selected', String(on));
+        panels[t.key].hidden = !on;
+      }
+    }
+
+    for (const t of tabs) {
+      const btnId = nextUid('tk-tab-' + t.key);
+      const panId = nextUid('tk-pan-' + t.key);
+      const btn = mkBtn(doc, t.label, () => setTab(t.key), { className: 'pae-toolkit-tab-btn' });
+      btn.id = btnId;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-controls', panId);
+      btn.setAttribute('aria-selected', String(t.key === 'calc'));
+      btn.dataset.toolkitTab = t.key;
+      tabBtns[t.key] = btn;
+      tabBar.append(btn);
+
+      const pan = mk(doc, 'div', null, 'pae-toolkit-panel');
+      pan.id = panId;
+      pan.setAttribute('role', 'tabpanel');
+      pan.setAttribute('aria-labelledby', btnId);
+      pan.hidden = t.key !== 'calc';
+      panels[t.key] = pan;
+    }
+
+    // Panel 1: Safe Recursive-Descent Calculator (+ x^2 and +/-)
+    const calcInputId = nextUid('tk-calc-expr');
+    const calcLbl = mk(doc, 'label', 'Expression (+, -, *, /, ^, %, (), sqrt(), pi)', 'pae-calc-expr-label');
+    calcLbl.setAttribute('for', calcInputId);
+    const calcInput = mk(doc, 'input', null, 'pae-calc-expr-input');
+    calcInput.type = 'text';
+    calcInput.id = calcInputId;
+    calcInput.setAttribute('autocomplete', 'off');
+    const readout = mk(doc, 'div', null, 'pae-calc-readout');
+    readout.setAttribute('role', 'status');
+    readout.setAttribute('aria-live', 'polite');
+    const readoutVal = mk(doc, 'span', '0', 'pae-calc-readout-val');
+    readout.append(mk(doc, 'span', 'Result'), readoutVal);
+    const errEl = mk(doc, 'p', '', 'pae-calc-error');
+    errEl.setAttribute('role', 'alert');
+
+    function evalCalc() {
+      const res = evaluateMathExpression(calcInput.value);
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        return res;
+      }
+      errEl.textContent = '';
+      readoutVal.textContent = res.formatted;
+      calcInput.value = res.formatted;
+      return res;
+    }
+
+    calcInput.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); evalCalc(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); calcInput.value = ''; readoutVal.textContent = '0'; errEl.textContent = ''; }
+    });
+
+    const tkKeys = [
+      { label: 'C', insert: 'CLEAR', cls: 'pae-calc-clear', aria: 'Clear calculator' },
+      { label: '(', insert: '(', cls: 'pae-calc-fn', aria: 'Open parenthesis' },
+      { label: ')', insert: ')', cls: 'pae-calc-fn', aria: 'Close parenthesis' },
+      { label: '⌫', insert: 'BACK', cls: 'pae-calc-fn', aria: 'Backspace' },
+      { label: '√(', insert: 'sqrt(', cls: 'pae-calc-fn', aria: 'Square root' },
+      { label: 'x²', insert: '^2', cls: 'pae-calc-fn', aria: 'Square' },
+      { label: '±', insert: 'NEG', cls: 'pae-calc-fn', aria: 'Toggle negative sign' },
+      { label: 'π', insert: 'pi', cls: 'pae-calc-fn', aria: 'Pi' },
+      { label: '7', insert: '7', cls: '', aria: '7' },
+      { label: '8', insert: '8', cls: '', aria: '8' },
+      { label: '9', insert: '9', cls: '', aria: '9' },
+      { label: '÷', insert: '/', cls: 'pae-calc-op', aria: 'Divide' },
+      { label: '4', insert: '4', cls: '', aria: '4' },
+      { label: '5', insert: '5', cls: '', aria: '5' },
+      { label: '6', insert: '6', cls: '', aria: '6' },
+      { label: '×', insert: '*', cls: 'pae-calc-op', aria: 'Multiply' },
+      { label: '1', insert: '1', cls: '', aria: '1' },
+      { label: '2', insert: '2', cls: '', aria: '2' },
+      { label: '3', insert: '3', cls: '', aria: '3' },
+      { label: '−', insert: '-', cls: 'pae-calc-op', aria: 'Subtract' },
+      { label: '0', insert: '0', cls: '', aria: '0' },
+      { label: '.', insert: '.', cls: '', aria: 'Decimal point' },
+      { label: '%', insert: '%', cls: 'pae-calc-op', aria: 'Percent' },
+      { label: '+', insert: '+', cls: 'pae-calc-op', aria: 'Add' },
+      { label: '=', insert: 'EVAL', cls: 'pae-calc-eq pae-toolkit-eq-span', aria: 'Equals' },
+    ];
+    const keypad = mk(doc, 'div', null, 'pae-calc-keypad');
+    for (const k of tkKeys) {
+      const b = mkBtn(doc, k.label, () => {
+        errEl.textContent = '';
+        if (k.insert === 'CLEAR') { calcInput.value = ''; readoutVal.textContent = '0'; return; }
+        if (k.insert === 'BACK') { calcInput.value = calcInput.value.slice(0, -1); return; }
+        if (k.insert === 'NEG') {
+          const v = calcInput.value.trim();
+          calcInput.value = v.startsWith('-') ? v.slice(1) : (v ? '-' + v : '-');
+          return;
+        }
+        if (k.insert === 'EVAL') { evalCalc(); return; }
+        calcInput.value += k.insert;
+      }, { className: k.cls, ariaLabel: k.aria });
+      b.dataset.toolkitCalcKey = k.insert;
+      keypad.append(b);
+    }
+    panels.calc.append(calcLbl, calcInput, readout, errEl, keypad);
+
+    // Panel 2: Formula Sheet + Clinical Conversions
+    const fGrid = mk(doc, 'div', null, 'pae-formula-sections');
+    for (const sec of [...baseSheet.sections, CLINICAL_WORKPLACE_CONVERSIONS]) {
+      const card = mk(doc, 'article', null, 'pae-formula-card');
+      card.append(mk(doc, 'h4', sec.title));
+      const ul = mk(doc, 'ul', null, 'pae-formula-list');
+      for (const f of (sec.formulas || [])) {
+        const li = mk(doc, 'li', null, 'pae-formula-item');
+        li.append(mk(doc, 'strong', f.name), doc.createElement('br'), mk(doc, 'code', f.formula, 'pae-formula-code'));
+        ul.append(li);
+      }
+      card.append(ul);
+      fGrid.append(card);
+    }
+    panels.formulas.append(fGrid);
+
+    // Panel 3: In-Memory Scratchpad
+    const spId = nextUid('tk-scratch');
+    const spLbl = mk(doc, 'label', 'Scratchpad notes (stays in memory only; cleared on Clear all)', 'pae-calc-expr-label');
+    spLbl.setAttribute('for', spId);
+    const spArea = mk(doc, 'textarea', null, 'pae-scratchpad-input');
+    spArea.id = spId;
+    spArea.rows = 4;
+    spArea.setAttribute('autocomplete', 'off');
+    spArea.placeholder = 'Work out steps, keywords, or numbers here…';
+    const spClear = mkBtn(doc, 'Clear notes', () => { spArea.value = ''; spArea.focus(); }, { className: 'pae-scratchpad-clear' });
+    panels.scratch.append(spLbl, spArea, spClear);
+
+    body.append(tabBar, panels.calc, panels.formulas, panels.scratch);
+    drawer.append(body);
+    container.replaceChildren(drawer);
+
+    function reset() {
+      calcInput.value = '';
+      readoutVal.textContent = '0';
+      errEl.textContent = '';
+      spArea.value = '';
+      drawer.open = false;
+      setTab('calc');
+    }
+
+    return {
+      open() { drawer.open = true; },
+      close() { drawer.open = false; },
+      setTab,
+      setExpression(v) { calcInput.value = String(v == null ? '' : v); },
+      evaluate: evalCalc,
+      getScratchpad: () => spArea.value,
+      setScratchpad(v) { spArea.value = String(v == null ? '' : v); },
+      reset,
+      clear: reset,
+      getState: () => ({ open: drawer.open, activeTab, expression: calcInput.value, result: readoutVal.textContent, scratchpad: spArea.value }),
+    };
+  }
+
+  function createVoiceCompareWidget(container, config) {
+    if (!container) throw new Error('createVoiceCompareWidget requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const cfg = config && typeof config === 'object' ? config : {};
+
+    let currentLabel = String(cfg.label || 'Studio model');
+    let playModelFn = typeof cfg.playModel === 'function' ? cfg.playModel : null;
+    let recording = false;
+    let recorder = null;
+    let stream = null;
+    let stopTimer = null;
+    let blobUrl = null;
+    let audioEl = null;
+    let compareSeq = 0;
+
+    const wrap = mk(doc, 'div', null, 'pae-vc-box');
+    const titleEl = mk(doc, 'strong', 'Record & Compare My Voice (optional, stays on this device)', 'pae-vc-title');
+    const statusEl = mk(doc, 'p', 'Optional: hear the studio model, record up to 8 seconds in memory, and compare. Never uploaded or saved.', 'small pae-vc-status');
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+
+    const row = mk(doc, 'div', null, 'actions pae-vc-actions');
+    const modelBtn = mkBtn(doc, 'Hear model', () => {
+      stopUserAudio();
+      if (typeof playModelFn === 'function') playModelFn();
+    }, { className: 'pae-vc-model-btn' });
+
+    const recBtn = mkBtn(doc, 'Record my voice (8s)', () => {
+      if (recording) stopCapture();
+      else startCapture();
+    }, { className: 'pae-vc-record-btn', ariaPressed: false });
+
+    const playMineBtn = mkBtn(doc, 'Play my voice', () => playUserAudio(), { className: 'pae-vc-play-btn' });
+    playMineBtn.hidden = true;
+
+    const compareBtn = mkBtn(doc, 'Compare: Model → Mine', () => {
+      stopUserAudio();
+      const seq = ++compareSeq;
+      if (typeof playModelFn === 'function') {
+        playModelFn(() => {
+          if (seq === compareSeq && blobUrl) playUserAudio();
+        });
+      } else if (blobUrl) {
+        playUserAudio();
+      }
+    }, { className: 'primary pae-vc-compare-btn' });
+    compareBtn.hidden = true;
+
+    const eraseBtn = mkBtn(doc, 'Erase recording', () => {
+      erase();
+      statusEl.textContent = 'Recording erased from memory.';
+    }, { className: 'pae-vc-erase-btn' });
+    eraseBtn.hidden = true;
+
+    row.append(modelBtn, recBtn, playMineBtn, compareBtn, eraseBtn);
+    wrap.append(titleEl, row, statusEl);
+    container.replaceChildren(wrap);
+
+    function syncButtons() {
+      const hasClip = Boolean(blobUrl);
+      recBtn.textContent = recording ? 'Stop recording' : 'Record my voice (8s)';
+      recBtn.setAttribute('aria-pressed', String(recording));
+      playMineBtn.hidden = !hasClip || recording;
+      compareBtn.hidden = !hasClip || recording;
+      eraseBtn.hidden = !hasClip || recording;
+    }
+
+    function stopUserAudio() {
+      compareSeq += 1;
+      if (audioEl) {
+        try { audioEl.pause(); } catch (_) {}
+        audioEl = null;
+      }
+    }
+
+    function playUserAudio() {
+      if (!blobUrl || !win || typeof win.Audio !== 'function') return;
+      stopUserAudio();
+      try {
+        const a = new win.Audio(blobUrl);
+        audioEl = a;
+        a.onended = () => { if (audioEl === a) audioEl = null; };
+        Promise.resolve(a.play()).catch(() => {});
+      } catch (_) {}
+    }
+
+    function releaseStream() {
+      if (stopTimer && win) { win.clearTimeout(stopTimer); stopTimer = null; }
+      if (stream && typeof stream.getTracks === 'function') {
+        for (const tr of stream.getTracks()) {
+          try { tr.stop(); } catch (_) {}
+        }
+      }
+      stream = null;
+    }
+
+    function stopCapture() {
+      recording = false;
+      if (stopTimer && win) { win.clearTimeout(stopTimer); stopTimer = null; }
+      if (recorder && recorder.state !== 'inactive') {
+        try { recorder.stop(); } catch (_) {}
+      }
+      releaseStream();
+      syncButtons();
+    }
+
+    function erase() {
+      stopUserAudio();
+      stopCapture();
+      if (blobUrl && win && win.URL && typeof win.URL.revokeObjectURL === 'function') {
+        try { win.URL.revokeObjectURL(blobUrl); } catch (_) {}
+      }
+      blobUrl = null;
+      syncButtons();
+    }
+
+    async function startCapture() {
+      erase();
+      if (!win || !win.navigator || !win.navigator.mediaDevices || typeof win.navigator.mediaDevices.getUserMedia !== 'function' || typeof win.MediaRecorder !== 'function') {
+        statusEl.textContent = 'Microphone is unavailable on this browser. Listen to the studio model and repeat out loud!';
+        return;
+      }
+      recording = true;
+      syncButtons();
+      statusEl.textContent = 'Recording up to 8 seconds for "' + currentLabel + '"…';
+      try {
+        const s = await win.navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        if (!recording) {
+          for (const tr of (s.getTracks ? s.getTracks() : [])) { try { tr.stop(); } catch (_) {} }
+          return;
+        }
+        stream = s;
+        const chunks = [];
+        const mr = new win.MediaRecorder(s);
+        recorder = mr;
+        mr.ondataavailable = ev => { if (ev && ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        mr.onstop = () => {
+          releaseStream();
+          recording = false;
+          if (chunks.length && win.URL && typeof win.URL.createObjectURL === 'function') {
+            try {
+              const BlobCtor = win.Blob || Blob;
+              blobUrl = win.URL.createObjectURL(new BlobCtor(chunks, { type: mr.mimeType || 'audio/webm' }));
+              statusEl.textContent = 'Voice clip ready in memory. Compare with the studio model or erase anytime.';
+            } catch (_) {
+              statusEl.textContent = 'Could not prepare audio playback. Practice aloud with the studio model.';
+            }
+          }
+          syncButtons();
+        };
+        mr.onerror = () => {
+          erase();
+          statusEl.textContent = 'Recording stopped. Listen to the studio model and practice aloud.';
+        };
+        mr.start();
+        stopTimer = win.setTimeout(() => stopCapture(), 8000);
+      } catch (_) {
+        erase();
+        statusEl.textContent = 'Microphone permission was declined or unavailable. Listen to the studio model and practice aloud!';
+      }
+    }
+
+    const onHide = () => { if (doc.hidden) erase(); };
+    const onPageHide = () => erase();
+    if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('visibilitychange', onHide);
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', onPageHide);
+
+    return {
+      setPrompt(next) {
+        erase();
+        if (next && typeof next.label === 'string') currentLabel = next.label;
+        if (next && typeof next.playModel === 'function') playModelFn = next.playModel;
+        statusEl.textContent = 'Optional: hear the studio model, record up to 8 seconds in memory, and compare. Never uploaded or saved.';
+      },
+      erase,
+      reset: erase,
+      cleanup() {
+        erase();
+        if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('visibilitychange', onHide);
+        if (win && typeof win.removeEventListener === 'function') win.removeEventListener('pagehide', onPageHide);
+      },
+      getState: () => ({ recording, hasRecording: Boolean(blobUrl), label: currentLabel }),
+    };
+  }
+
+  function mountPronunciationLab(container, pairsInput, helpers) {
+    if (!container) throw new Error('mountPronunciationLab requires a container element.');
+    const doc = getDoc(container);
+    const pairs = Array.isArray(pairsInput) ? pairsInput.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let currentIdx = 0;
+    let earMarks = Object.create(null);
+    let voiceCompare = null;
+
+    const shell = mk(doc, 'div', null, 'pae-pron-shell');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', 'Pair 1 of ' + pairs.length);
+    const scoreEl = mk(doc, 'span', '0 of ' + pairs.length + ' ear checks matched', 'count');
+    headRow.append(posEl, scoreEl);
+
+    const pickerRow = mk(doc, 'div', null, 'hiset-toolbar');
+    const selId = nextUid('pron-select');
+    const selLbl = mk(doc, 'label', 'Choose sound contrast: ');
+    selLbl.setAttribute('for', selId);
+    const sel = mk(doc, 'select');
+    sel.id = selId;
+    pairs.forEach((p, idx) => {
+      const opt = doc.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = (idx + 1) + '. ' + p.contrast + ' (' + p.wordA + ' / ' + p.wordB + ')';
+      sel.append(opt);
+    });
+    sel.addEventListener('change', () => {
+      currentIdx = Number(sel.value) || 0;
+      renderPair();
+    });
+    pickerRow.append(selLbl, sel);
+
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    const vcHost = mk(doc, 'div');
+    shell.append(headRow, pickerRow, stage, vcHost);
+    container.replaceChildren(shell);
+
+    function clipUrl(pair) {
+      const safe = String(pair && pair.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/pron-' + safe + '.mp3') : '';
+    }
+
+    function playPair(pair, slow, onDone) {
+      const url = clipUrl(pair);
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, pair.audioText || pair.sentence || '', { slow: Boolean(slow), rate: slow ? 0.75 : 1, item: pair, onEnd: onDone });
+      } else if (typeof onDone === 'function') {
+        onDone();
+      }
+    }
+
+    voiceCompare = createVoiceCompareWidget(vcHost, { label: pairs[0]?.contrast || 'Pronunciation' });
+
+    function getState() {
+      return {
+        total: pairs.length,
+        completed: Object.keys(earMarks).length,
+        correct: Object.values(earMarks).filter(Boolean).length,
+        currentIdx,
+      };
+    }
+
+    function renderPair() {
+      stage.replaceChildren();
+      const st = getState();
+      scoreEl.textContent = st.completed + ' of ' + st.total + ' ear checks (' + st.correct + ' correct)';
+      if (!pairs.length) {
+        stage.append(mk(doc, 'p', 'No pronunciation pairs available.', 'small'));
+        return;
+      }
+      const pair = pairs[currentIdx];
+      sel.value = String(currentIdx);
+      posEl.textContent = 'Pair ' + (currentIdx + 1) + ' of ' + pairs.length + ' · ' + pair.contrast;
+
+      const wordsBox = mk(doc, 'div', null, 'pae-pron-words');
+      wordsBox.append(
+        mk(doc, 'div', 'A · ' + pair.wordA, 'pae-pron-word-pill'),
+        mk(doc, 'span', 'vs', 'small'),
+        mk(doc, 'div', 'B · ' + pair.wordB, 'pae-pron-word-pill')
+      );
+
+      const tipEl = mk(doc, 'p', 'Mouth & tongue tip: ' + pair.tip, 'small');
+      const sentEl = mk(doc, 'p', 'Practice sentence: “' + pair.sentence + '”', 'big-sentence');
+
+      const audioRow = mk(doc, 'div', null, 'actions');
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playPair(pair, false), { className: 'primary pae-pron-listen-btn' });
+      listenBtn.dataset.audioUrl = clipUrl(pair);
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPair(pair, true), { className: 'pae-pron-slow-btn' });
+      slowBtn.dataset.audioUrl = clipUrl(pair);
+      audioRow.append(listenBtn, slowBtn);
+
+      const earBox = mk(doc, 'div', null, 'pae-pron-ear');
+      earBox.append(mk(doc, 'strong', 'Ear-Training Check: ' + pair.earPrompt));
+      const earBtns = mk(doc, 'div', null, 'actions');
+      const earFb = mk(doc, 'p', '', 'pae-num-fb');
+      earFb.setAttribute('role', 'status');
+      earFb.setAttribute('aria-live', 'polite');
+      earFb.hidden = true;
+
+      for (const side of ['A', 'B']) {
+        const word = side === 'A' ? pair.wordA : pair.wordB;
+        const b = mkBtn(doc, side + ': ' + word, () => {
+          const ok = side === pair.earTarget;
+          earMarks[pair.id] = ok;
+          earFb.hidden = false;
+          earFb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          const targetWord = pair.earTarget === 'A' ? pair.wordA : pair.wordB;
+          earFb.textContent = ok
+            ? ('Correct! The target word is ' + pair.earTarget + ' (“' + targetWord + '”). ' + pair.tip)
+            : ('Listen again — the target word is ' + pair.earTarget + ' (“' + targetWord + '”). ' + pair.tip);
+          const nextSt = getState();
+          scoreEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' ear checks (' + nextSt.correct + ' correct)';
+          if (typeof h.onChange === 'function') h.onChange(nextSt);
+        }, { className: 'pae-num-choice-btn pae-pron-ear-btn' });
+        b.dataset.earSide = side;
+        earBtns.append(b);
+      }
+      earBox.append(earBtns, earFb);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous pair', () => {
+          if (currentIdx > 0) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            currentIdx -= 1;
+            renderPair();
+          }
+        }, { disabled: currentIdx === 0 }),
+        mkBtn(doc, 'Next pair →', () => {
+          if (currentIdx < pairs.length - 1) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            currentIdx += 1;
+            renderPair();
+          }
+        }, { disabled: currentIdx >= pairs.length - 1, className: currentIdx < pairs.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(wordsBox, tipEl, sentEl, audioRow, earBox, nav);
+      if (voiceCompare) {
+        voiceCompare.setPrompt({
+          label: pair.wordA + ' / ' + pair.wordB,
+          playModel: onDone => playPair(pair, false, onDone),
+        });
+      }
+    }
+
+    function reset() {
+      earMarks = Object.create(null);
+      currentIdx = 0;
+      if (voiceCompare) voiceCompare.reset();
+      renderPair();
+    }
+
+    renderPair();
+    return {
+      goTo(idx) { currentIdx = Math.max(0, Math.min(pairs.length - 1, Number(idx) || 0)); renderPair(); },
+      reset,
+      cleanup() {
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        if (voiceCompare) voiceCompare.cleanup();
+      },
+      getState,
+    };
+  }
+
+  function deterministicShuffle(list, seedStr) {
+    const arr = list.slice();
+    let hash = 2166136261;
+    const s = String(seedStr || 'seed');
+    for (let i = 0; i < s.length; i += 1) {
+      hash ^= s.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
+      const j = hash % (i + 1);
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function mountSentenceAndGrammarStudio(container, esolLab, helpers) {
+    if (!container) throw new Error('mountSentenceAndGrammarStudio requires a container element.');
+    const doc = getDoc(container);
+    const data = esolLab && typeof esolLab === 'object' ? esolLab : {};
+    const sentences = Array.isArray(data.sentenceBuilder) ? data.sentenceBuilder.filter(Boolean) : [];
+    const grammar = Array.isArray(data.grammarCloze) ? data.grammarCloze.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let mode = 'sentence';
+    let sentIdx = 0;
+    let gramCat = 'all';
+    let gramIdx = 0;
+    let slowMode = false;
+    let sentDone = Object.create(null);
+    let gramMarks = Object.create(null);
+    let gramPicked = Object.create(null);
+    let placedTileIds = [];
+
+    const gramCatLabels = {
+      all: 'All',
+      be_do_have: 'Be / Do / Have',
+      prepositions: 'Prepositions',
+      tenses: 'Verb Tenses',
+      polite_requests: 'Polite Requests',
+      questions_negatives: 'Questions & Negatives',
+    };
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const modeRow = mk(doc, 'div', null, 'pae-num-filters');
+    modeRow.setAttribute('role', 'tablist');
+    modeRow.setAttribute('aria-label', 'Sentence Builder and Workplace Grammar tabs');
+    const sentTabBtn = mkBtn(doc, 'Sentence Builder (' + sentences.length + ')', () => setMode('sentence'), { className: 'pae-sg-tab' });
+    sentTabBtn.setAttribute('role', 'tab');
+    sentTabBtn.dataset.sgMode = 'sentence';
+    const gramTabBtn = mkBtn(doc, 'Workplace Grammar (' + grammar.length + ')', () => setMode('grammar'), { className: 'pae-sg-tab' });
+    gramTabBtn.setAttribute('role', 'tab');
+    gramTabBtn.dataset.sgMode = 'grammar';
+    modeRow.append(sentTabBtn, gramTabBtn);
+
+    const body = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(modeRow, body);
+    container.replaceChildren(shell);
+
+    function getState() {
+      return {
+        mode,
+        totalSentences: sentences.length,
+        sentencesCompleted: Object.values(sentDone).filter(Boolean).length,
+        totalGrammar: grammar.length,
+        grammarCompleted: Object.keys(gramMarks).length,
+        grammarCorrect: Object.values(gramMarks).filter(Boolean).length,
+      };
+    }
+
+    function setMode(next) {
+      mode = next === 'grammar' ? 'grammar' : 'sentence';
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      sentTabBtn.setAttribute('aria-selected', String(mode === 'sentence'));
+      gramTabBtn.setAttribute('aria-selected', String(mode === 'grammar'));
+      renderBody();
+    }
+
+    function normSentence(str) {
+      return String(str || '').trim().replace(/\s+([?.!,])/g, '$1').replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function renderSentenceMode() {
+      body.replaceChildren();
+      if (!sentences.length) {
+        body.append(mk(doc, 'p', 'No sentence builder drills available.', 'small'));
+        return;
+      }
+      const item = sentences[sentIdx];
+      const st = getState();
+      const head = mk(doc, 'div', null, 'score-heading');
+      head.append(
+        mk(doc, 'strong', 'Sentence ' + (sentIdx + 1) + ' of ' + sentences.length + ' · ' + String(item.context || 'Everyday Maine')),
+        mk(doc, 'span', st.sentencesCompleted + ' of ' + st.totalSentences + ' built', 'count')
+      );
+
+      const promptEl = mk(doc, 'p', String(item.prompt || 'Tap the words in order to build the sentence:'), 'big-sentence');
+      const sentUrl = './pae_bridge_audio/esol-' + String(item.id || '').replace(/[^a-z0-9_-]/gi, '') + '.mp3';
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(sentUrl, item.audioText || item.targetSentence, { slow: slowMode, rate: slowMode ? 0.75 : 1, item });
+      }, { className: 'primary pae-sent-listen-btn' });
+      listenBtn.dataset.audioUrl = sentUrl;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        slowMode = !slowMode;
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+      }, { ariaPressed: slowMode });
+      audioRow.append(listenBtn, slowBtn);
+
+      const rawPool = [
+        ...(Array.isArray(item.tiles) ? item.tiles : []),
+        ...(Array.isArray(item.distractorTiles) ? item.distractorTiles : []),
+      ].map((word, idx) => ({ id: 't' + idx, word: String(word) }));
+      const shuffledPool = deterministicShuffle(rawPool, item.id);
+      const tileById = Object.create(null);
+      shuffledPool.forEach(t => { tileById[t.id] = t.word; });
+
+      const trayWrap = mk(doc, 'div', null, 'pae-sent-tray');
+      trayWrap.setAttribute('aria-label', 'Your sentence');
+      const bankWrap = mk(doc, 'div', null, 'pae-sent-bank');
+      bankWrap.setAttribute('aria-label', 'Word tiles');
+      const hintBox = mk(doc, 'p', '', 'small');
+      hintBox.hidden = true;
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+      fb.hidden = true;
+
+      function renderTiles() {
+        trayWrap.replaceChildren();
+        if (!placedTileIds.length) {
+          trayWrap.append(mk(doc, 'span', 'Tap word tiles below in order…', 'small'));
+        } else {
+          placedTileIds.forEach((tid, pos) => {
+            const b = mkBtn(doc, tileById[tid], () => {
+              placedTileIds.splice(pos, 1);
+              fb.hidden = true;
+              renderTiles();
+            }, { className: 'pae-tile-btn is-placed', ariaLabel: 'Remove ' + tileById[tid] });
+            b.dataset.placedPos = String(pos);
+            trayWrap.append(b);
+          });
+        }
+        bankWrap.replaceChildren();
+        shuffledPool.forEach(tile => {
+          const used = placedTileIds.includes(tile.id);
+          const b = mkBtn(doc, tile.word, () => {
+            if (placedTileIds.includes(tile.id)) return;
+            placedTileIds.push(tile.id);
+            fb.hidden = true;
+            renderTiles();
+          }, { className: 'pae-tile-btn', disabled: used });
+          b.dataset.tileWord = tile.word;
+          bankWrap.append(b);
+        });
+      }
+
+      const ctrlRow = mk(doc, 'div', null, 'actions');
+      ctrlRow.append(
+        mkBtn(doc, 'Check sentence', () => {
+          const built = placedTileIds.map(id => tileById[id]).join(' ');
+          const ok = normSentence(built) === normSentence(item.targetSentence);
+          fb.hidden = false;
+          fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          if (ok) {
+            sentDone[item.id] = true;
+            fb.textContent = 'Correct! “' + item.targetSentence + '”';
+            const nextSt = getState();
+            head.lastChild.textContent = nextSt.sentencesCompleted + ' of ' + nextSt.totalSentences + ' built';
+            if (typeof h.onChange === 'function') h.onChange(nextSt);
+          } else {
+            fb.textContent = 'Not quite yet — check the word order or tap Hint. Target structure: ' + (item.hint || 'Try putting the subject and verb first.');
+          }
+        }, { className: 'primary pae-sent-check-btn' }),
+        mkBtn(doc, 'Undo', () => { placedTileIds.pop(); fb.hidden = true; renderTiles(); }),
+        mkBtn(doc, 'Reset', () => { placedTileIds = []; fb.hidden = true; renderTiles(); }),
+        mkBtn(doc, 'Hint', () => {
+          hintBox.hidden = false;
+          hintBox.textContent = 'Hint: ' + String(item.hint || ('Starts with “' + (item.tiles && item.tiles[0] || '') + '”.'));
+        })
+      );
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => {
+          if (sentIdx > 0) { sentIdx -= 1; placedTileIds = []; renderSentenceMode(); }
+        }, { disabled: sentIdx === 0 }),
+        mkBtn(doc, 'Next →', () => {
+          if (sentIdx < sentences.length - 1) { sentIdx += 1; placedTileIds = []; renderSentenceMode(); }
+        }, { disabled: sentIdx >= sentences.length - 1, className: sentIdx < sentences.length - 1 ? 'primary' : '' })
+      );
+
+      renderTiles();
+      body.append(head, promptEl, audioRow, trayWrap, bankWrap, ctrlRow, hintBox, fb, nav);
+    }
+
+    function visibleGrammar() {
+      return gramCat === 'all' ? grammar : grammar.filter(g => g.category === gramCat);
+    }
+
+    function renderGrammarMode() {
+      body.replaceChildren();
+      const filters = mk(doc, 'div', null, 'pae-num-filters');
+      filters.setAttribute('role', 'group');
+      filters.setAttribute('aria-label', 'Filter workplace grammar category');
+      for (const cat of ['all', 'be_do_have', 'prepositions', 'tenses', 'polite_requests', 'questions_negatives']) {
+        const count = cat === 'all' ? grammar.length : grammar.filter(g => g.category === cat).length;
+        if (cat !== 'all' && !count) continue;
+        const b = mkBtn(doc, (gramCatLabels[cat] || cat) + ' (' + count + ')', () => {
+          gramCat = cat;
+          gramIdx = 0;
+          renderGrammarMode();
+        }, { ariaPressed: gramCat === cat });
+        b.dataset.gramCategory = cat;
+        filters.append(b);
+      }
+      body.append(filters);
+
+      const vis = visibleGrammar();
+      if (!vis.length) {
+        body.append(mk(doc, 'p', 'No grammar drills available.', 'small'));
+        return;
+      }
+      if (gramIdx >= vis.length) gramIdx = 0;
+      const item = vis[gramIdx];
+      const st = getState();
+      const head = mk(doc, 'div', null, 'score-heading');
+      head.append(
+        mk(doc, 'strong', 'Grammar ' + (gramIdx + 1) + ' of ' + vis.length + ' · ' + String(item.title || '')),
+        mk(doc, 'span', st.grammarCompleted + ' of ' + st.totalGrammar + ' completed (' + st.grammarCorrect + ' correct)', 'count')
+      );
+
+      const gramUrl = './pae_bridge_audio/esol-' + String(item.id || '').replace(/[^a-z0-9_-]/gi, '') + '.mp3';
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(gramUrl, item.audioText || item.prompt, { slow: slowMode, rate: slowMode ? 0.75 : 1, item });
+      }, { className: 'primary pae-gram-listen-btn' });
+      listenBtn.dataset.audioUrl = gramUrl;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        slowMode = !slowMode;
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+      }, { ariaPressed: slowMode });
+      audioRow.append(listenBtn, slowBtn);
+
+      const promptEl = mk(doc, 'p', String(item.prompt || ''), 'big-sentence');
+      const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+
+      function showGramFb(picked) {
+        if (picked === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+        const ok = picked === item.answerIndex;
+        fb.hidden = false;
+        fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+        fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+        const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
+        const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+        if (cr) fb.append(doc.createTextNode(cr));
+        if (item.rationale) fb.append(mk(doc, 'span', String(item.rationale), 'pae-num-fb-why'));
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const already = gramPicked[item.id];
+      (item.choices || []).forEach((choiceText, cIdx) => {
+        const cls = ['pae-num-choice-btn'];
+        if (already === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
+        const b = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
+          gramPicked[item.id] = cIdx;
+          gramMarks[item.id] = cIdx === item.answerIndex;
+          for (const btn of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+            const idx = Number(btn.dataset.choiceIdx);
+            btn.classList.toggle('is-correct', idx === cIdx && idx === item.answerIndex);
+            btn.classList.toggle('is-wrong', idx === cIdx && idx !== item.answerIndex);
+          }
+          showGramFb(cIdx);
+          const nextSt = getState();
+          head.lastChild.textContent = nextSt.grammarCompleted + ' of ' + nextSt.totalGrammar + ' completed (' + nextSt.grammarCorrect + ' correct)';
+          if (typeof h.onChange === 'function') h.onChange(nextSt);
+        }, { className: cls.join(' ') });
+        b.dataset.choiceIdx = String(cIdx);
+        choicesWrap.append(b);
+      });
+      showGramFb(already);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => { if (gramIdx > 0) { gramIdx -= 1; renderGrammarMode(); } }, { disabled: gramIdx === 0 }),
+        mkBtn(doc, 'Next →', () => { if (gramIdx < vis.length - 1) { gramIdx += 1; renderGrammarMode(); } }, { disabled: gramIdx >= vis.length - 1, className: gramIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      body.append(head, audioRow, promptEl, choicesWrap, fb, nav);
+    }
+
+    function renderBody() {
+      if (mode === 'grammar') renderGrammarMode();
+      else renderSentenceMode();
+    }
+
+    function reset() {
+      sentIdx = 0;
+      gramCat = 'all';
+      gramIdx = 0;
+      slowMode = false;
+      sentDone = Object.create(null);
+      gramMarks = Object.create(null);
+      gramPicked = Object.create(null);
+      placedTileIds = [];
+      setMode('sentence');
+    }
+
+    setMode('sentence');
+    return {
+      setMode,
+      goToSentence(idx) { sentIdx = Math.max(0, Math.min(sentences.length - 1, Number(idx) || 0)); placedTileIds = []; setMode('sentence'); },
+      goToGrammar(idx) { gramIdx = Math.max(0, Math.min(visibleGrammar().length - 1, Number(idx) || 0)); setMode('grammar'); },
+      setGrammarCategory(cat) { gramCat = gramCatLabels[cat] ? cat : 'all'; gramIdx = 0; setMode('grammar'); },
+      reset,
+      cleanup() { if (typeof h.stopItemAudio === 'function') h.stopItemAudio(); },
+      getState,
+    };
+  }
+
+  // ==================== PHASE 12: LEVELED READ-ALONG PORTLAND STORIES (EFL 1-4) ====================
+
+  function stripLeadingCorrectPrefix(text) {
+    return String(text == null ? '' : text).replace(/^Correct:\s*/i, '').trim();
+  }
+
+  function escapeRegExpChars(s) {
+    return String(s == null ? '' : s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function mountReadAlongStudio(container, storiesInput, helpers) {
+    if (!container) throw new Error('mountReadAlongStudio requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const rawStories = Array.isArray(storiesInput)
+      ? storiesInput
+      : (storiesInput && Array.isArray(storiesInput.stories) ? storiesInput.stories : []);
+    const allStories = rawStories.filter(s => s && s.id && Array.isArray(s.sentences));
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let eflFilter = 'all';
+    let storyIdx = 0;
+    let followMode = true;
+    let activeSentenceIdx = 0;
+    let selectedVocabKey = '';
+    let qAnswers = Object.create(null);
+    let storiesDone = Object.create(null);
+    if (h.initialDone && typeof h.initialDone === 'object') {
+      for (const st of allStories) {
+        if (h.initialDone[st.id] === true) storiesDone[st.id] = true;
+      }
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const filterRow = mk(doc, 'div', null, 'pae-num-filters');
+    filterRow.setAttribute('role', 'group');
+    filterRow.setAttribute('aria-label', 'Filter stories by EFL level');
+
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', '');
+    const countEl = mk(doc, 'span', '', 'count');
+    headRow.append(posEl, countEl);
+
+    const pickerRow = mk(doc, 'div', null, 'hiset-toolbar');
+    const selId = nextUid('ra-story-select');
+    const selLbl = mk(doc, 'label', 'Choose story: ');
+    selLbl.setAttribute('for', selId);
+    const sel = mk(doc, 'select');
+    sel.id = selId;
+    pickerRow.append(selLbl, sel);
+
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    const vcHost = mk(doc, 'div');
+    shell.append(filterRow, headRow, pickerRow, stage, vcHost);
+    container.replaceChildren(shell);
+
+    const voiceCompare = createVoiceCompareWidget(vcHost, { label: allStories[0]?.title || 'Read-Along Story' });
+
+    function visibleStories() {
+      if (eflFilter === 'all') return allStories;
+      return allStories.filter(s => Number(s.eflLevel) === Number(eflFilter));
+    }
+
+    function clipUrl(story) {
+      const safe = String(story && story.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/' + safe + '.mp3') : '';
+    }
+
+    function playStory(story, slow, onDone) {
+      const url = clipUrl(story);
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, story.audioText || story.sentences.join(' '), {
+          slow: Boolean(slow),
+          rate: slow ? 0.75 : 1,
+          item: story,
+          onEnd: onDone,
+        });
+      } else if (typeof onDone === 'function') {
+        onDone();
+      }
+    }
+
+    function speakWord(word) {
+      if (typeof h.speakWord === 'function') {
+        h.speakWord(String(word || ''));
+        return;
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function') {
+          win.speechSynthesis.cancel();
+          const u = new win.SpeechSynthesisUtterance(String(word || ''));
+          u.lang = 'en-US';
+          u.rate = 0.9;
+          win.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+
+    function getState() {
+      let answeredQuestions = 0;
+      let correctQuestions = 0;
+      for (const st of allStories) {
+        for (const q of (st.questions || [])) {
+          if (qAnswers[q.id] !== undefined) {
+            answeredQuestions += 1;
+            if (qAnswers[q.id] === q.answerIndex) correctQuestions += 1;
+          }
+        }
+      }
+      const doneCopy = {};
+      for (const k of Object.keys(storiesDone)) {
+        if (storiesDone[k] === true) doneCopy[k] = true;
+      }
+      return {
+        total: allStories.length,
+        completed: Object.keys(doneCopy).length,
+        storiesDone: doneCopy,
+        eflFilter,
+        storyIdx,
+        activeSentenceIdx,
+        followMode,
+        answeredQuestions,
+        correctQuestions,
+      };
+    }
+
+    function notifyChange() {
+      if (typeof h.onChange === 'function') h.onChange(getState());
+    }
+
+    function renderFilters() {
+      filterRow.replaceChildren();
+      const opts = [
+        ['all', 'All (' + allStories.length + ')'],
+        ...([1, 2, 3, 4].map(lvl => [String(lvl), 'EFL ' + lvl + ' (' + allStories.filter(s => Number(s.eflLevel) === lvl).length + ')'])),
+      ];
+      for (const [key, label] of opts) {
+        const active = String(eflFilter) === key;
+        const b = mkBtn(doc, label, () => {
+          if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+          eflFilter = key === 'all' ? 'all' : Number(key);
+          storyIdx = 0;
+          activeSentenceIdx = 0;
+          selectedVocabKey = '';
+          renderAll();
+        }, { ariaPressed: active });
+        b.dataset.raEfl = key;
+        filterRow.append(b);
+      }
+    }
+
+    function renderPicker(vis) {
+      sel.replaceChildren();
+      vis.forEach((st, idx) => {
+        const opt = doc.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = (storiesDone[st.id] ? '✓ ' : '') + 'EFL ' + st.eflLevel + ' · ' + st.title;
+        sel.append(opt);
+      });
+      sel.value = String(storyIdx);
+    }
+
+    sel.addEventListener('change', () => {
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      storyIdx = Number(sel.value) || 0;
+      activeSentenceIdx = 0;
+      selectedVocabKey = '';
+      renderAll();
+    });
+
+    function appendSentenceWithVocab(pEl, text, vocabList, onPickVocab) {
+      if (!vocabList.length) {
+        pEl.textContent = text;
+        return;
+      }
+      const sorted = vocabList
+        .filter(v => v && v.word)
+        .slice()
+        .sort((a, b) => b.word.length - a.word.length);
+      if (!sorted.length) {
+        pEl.textContent = text;
+        return;
+      }
+      const byLower = Object.create(null);
+      for (const v of sorted) byLower[v.word.toLowerCase()] = v;
+      const pattern = sorted.map(v => {
+        const esc = escapeRegExpChars(v.word);
+        const startBound = /^\w/.test(v.word) ? '\\b' : '';
+        const endBound = /\w$/.test(v.word) ? '\\b' : '';
+        return startBound + esc + endBound;
+      }).join('|');
+      const re = new RegExp('(' + pattern + ')', 'gi');
+      let lastIndex = 0;
+      let match;
+      while ((match = re.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          pEl.append(doc.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const matchedStr = match[0];
+        const vObj = byLower[matchedStr.toLowerCase()];
+        if (vObj) {
+          const isSelected = selectedVocabKey === vObj.word.toLowerCase();
+          const vBtn = mkBtn(doc, matchedStr, ev => {
+            if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+            onPickVocab(vObj);
+          }, {
+            className: 'read-along-vocab-btn',
+            ariaPressed: isSelected,
+            ariaLabel: 'Define ' + vObj.word,
+          });
+          vBtn.dataset.vocabWord = vObj.word;
+          pEl.append(vBtn);
+        } else {
+          pEl.append(doc.createTextNode(matchedStr));
+        }
+        lastIndex = re.lastIndex;
+        if (match[0].length === 0) re.lastIndex += 1;
+      }
+      if (lastIndex < text.length) {
+        pEl.append(doc.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    function renderStage(vis) {
+      stage.replaceChildren();
+      const stAll = getState();
+      countEl.textContent = stAll.completed + ' of ' + stAll.total + ' stories completed';
+      if (!vis.length) {
+        posEl.textContent = 'No stories available';
+        stage.append(mk(doc, 'p', 'No read-along stories available.', 'small'));
+        return;
+      }
+      if (storyIdx >= vis.length) storyIdx = 0;
+      const story = vis[storyIdx];
+      const sentences = story.sentences || [];
+      if (activeSentenceIdx >= sentences.length) activeSentenceIdx = 0;
+      const vocabList = Array.isArray(story.vocab) ? story.vocab : [];
+      const questions = Array.isArray(story.questions) ? story.questions : [];
+      const isDone = Boolean(storiesDone[story.id]);
+
+      posEl.textContent = 'Story ' + (storyIdx + 1) + ' of ' + vis.length + ' · ' + story.title;
+
+      const storyBox = mk(doc, 'article', null, 'pae-ra-story-box');
+      const metaRow = mk(doc, 'div', null, 'pae-ra-meta');
+      metaRow.append(
+        mk(doc, 'span', String(story.eflLabel || ('EFL ' + story.eflLevel)), 'pae-ra-efl-badge'),
+        mk(doc, 'span', String(story.setting || 'Portland, Maine'), 'small')
+      );
+      if (isDone) {
+        metaRow.append(mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge'));
+      }
+      storyBox.append(metaRow, mk(doc, 'h3', story.title));
+
+      // Audio + Follow controls
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playStory(story, false), { className: 'primary pae-ra-listen-btn' });
+      listenBtn.dataset.audioUrl = clipUrl(story);
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playStory(story, true), { className: 'pae-ra-slow-btn' });
+      slowBtn.dataset.audioUrl = clipUrl(story);
+      const followBtn = mkBtn(doc, 'Follow sentence-by-sentence', () => {
+        followMode = !followMode;
+        renderStage(vis);
+      }, { className: 'pae-ra-follow-toggle', ariaPressed: followMode });
+      audioRow.append(listenBtn, slowBtn, followBtn);
+      storyBox.append(audioRow);
+
+      // Follow navigation bar
+      const followBar = mk(doc, 'div', null, 'read-along-follow-bar');
+      followBar.hidden = !followMode;
+      const prevSentBtn = mkBtn(doc, '← Previous sentence', () => {
+        if (activeSentenceIdx > 0) {
+          activeSentenceIdx -= 1;
+          renderStage(vis);
+        }
+      }, { className: 'pae-ra-sent-prev', disabled: activeSentenceIdx <= 0 });
+      const sentPos = mk(doc, 'span', 'Sentence ' + (activeSentenceIdx + 1) + ' of ' + sentences.length, 'small pae-ra-sent-pos');
+      const nextSentBtn = mkBtn(doc, 'Next sentence →', () => {
+        if (activeSentenceIdx < sentences.length - 1) {
+          activeSentenceIdx += 1;
+          renderStage(vis);
+        }
+      }, { className: 'pae-ra-sent-next', disabled: activeSentenceIdx >= sentences.length - 1 });
+      followBar.append(prevSentBtn, sentPos, nextSentBtn);
+      storyBox.append(followBar);
+
+      const onPickVocab = vObj => {
+        const key = vObj.word.toLowerCase();
+        selectedVocabKey = selectedVocabKey === key ? '' : key;
+        renderStage(vis);
+      };
+
+      // Story sentences with inline pure-DOM vocabulary buttons
+      const sentencesWrap = mk(doc, 'div', null, 'read-along-sentences');
+      sentences.forEach((sentText, sIdx) => {
+        const p = mk(doc, 'p', null, 'read-along-sentence' + (followMode && sIdx === activeSentenceIdx ? ' is-active' : ''));
+        p.dataset.sentenceIdx = String(sIdx);
+        p.addEventListener('click', () => {
+          if (followMode && activeSentenceIdx !== sIdx) {
+            activeSentenceIdx = sIdx;
+            renderStage(vis);
+          }
+        });
+        appendSentenceWithVocab(p, String(sentText), vocabList, onPickVocab);
+        sentencesWrap.append(p);
+      });
+      storyBox.append(sentencesWrap);
+
+      // Key vocabulary chip bar
+      if (vocabList.length) {
+        const vocabBar = mk(doc, 'div', null, 'read-along-vocab-bar');
+        vocabBar.append(mk(doc, 'span', 'Key words (tap to define):', 'small'));
+        for (const vObj of vocabList) {
+          const isSel = selectedVocabKey === vObj.word.toLowerCase();
+          const chip = mkBtn(doc, vObj.word, () => onPickVocab(vObj), {
+            className: 'read-along-vocab-btn',
+            ariaPressed: isSel,
+            ariaLabel: 'Define ' + vObj.word,
+          });
+          chip.dataset.vocabChip = vObj.word;
+          vocabBar.append(chip);
+        }
+        storyBox.append(vocabBar);
+      }
+
+      // Inline vocabulary definition callout
+      const activeVocab = vocabList.find(v => v && v.word && v.word.toLowerCase() === selectedVocabKey);
+      const vocabCard = mk(doc, 'div', null, 'read-along-vocab-card');
+      vocabCard.setAttribute('role', 'status');
+      vocabCard.setAttribute('aria-live', 'polite');
+      if (activeVocab) {
+        vocabCard.append(
+          mk(doc, 'strong', activeVocab.word + ' — ' + activeVocab.plainDef),
+          mk(doc, 'p', 'Example: ' + activeVocab.example, 'small')
+        );
+        const vActs = mk(doc, 'div', null, 'actions');
+        vActs.append(
+          mkBtn(doc, 'Hear word', () => speakWord(activeVocab.word), { className: 'primary read-along-hear-word-btn' }),
+          mkBtn(doc, 'Close definition', () => { selectedVocabKey = ''; renderStage(vis); })
+        );
+        vocabCard.append(vActs);
+      } else {
+        vocabCard.hidden = true;
+      }
+      storyBox.append(vocabCard);
+
+      // Comprehension MCQs (2 questions)
+      const qList = mk(doc, 'div', null, 'read-along-q-list');
+      const letters = ['A', 'B', 'C', 'D'];
+      questions.forEach((q, qIdx) => {
+        const qCard = mk(doc, 'div', null, 'read-along-q-card');
+        qCard.dataset.raQid = q.id;
+        qCard.append(mk(doc, 'strong', 'Comprehension Check ' + (qIdx + 1) + ': ' + q.prompt));
+        const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+        const fb = mk(doc, 'div', null, 'pae-num-fb');
+        fb.setAttribute('role', 'status');
+        fb.setAttribute('aria-live', 'polite');
+
+        function showQFb(picked) {
+          if (picked === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+          const ok = picked === q.answerIndex;
+          fb.hidden = false;
+          fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+          const rawCr = Array.isArray(q.choiceRationales) ? q.choiceRationales[picked] : '';
+          const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+          if (cr) fb.append(doc.createTextNode(cr));
+          if (q.rationale) fb.append(mk(doc, 'span', String(q.rationale), 'pae-num-fb-why'));
+        }
+
+        const already = qAnswers[q.id];
+        (q.choices || []).forEach((choiceText, cIdx) => {
+          const cls = ['pae-num-choice-btn'];
+          if (already === cIdx) cls.push(cIdx === q.answerIndex ? 'is-correct' : 'is-wrong');
+          const btn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
+            qAnswers[q.id] = cIdx;
+            const allAnswered = questions.every(item => qAnswers[item.id] !== undefined);
+            if (allAnswered && !storiesDone[story.id]) {
+              storiesDone[story.id] = true;
+            }
+            for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+              const idx = Number(b.dataset.choiceIdx);
+              b.classList.toggle('is-correct', idx === cIdx && idx === q.answerIndex);
+              b.classList.toggle('is-wrong', idx === cIdx && idx !== q.answerIndex);
+            }
+            showQFb(cIdx);
+            const nextSt = getState();
+            countEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' stories completed';
+            renderPicker(vis);
+            if (storiesDone[story.id] && !metaRow.querySelector('.pae-ra-done-badge')) {
+              metaRow.append(mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge'));
+            }
+            notifyChange();
+          }, { className: cls.join(' ') });
+          btn.dataset.choiceIdx = String(cIdx);
+          btn.dataset.raChoice = q.id + ':' + cIdx;
+          choicesWrap.append(btn);
+        });
+        showQFb(already);
+        qCard.append(choicesWrap, fb);
+        qList.append(qCard);
+      });
+
+      // Story navigation
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous story', () => {
+          if (storyIdx > 0) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            storyIdx -= 1;
+            activeSentenceIdx = 0;
+            selectedVocabKey = '';
+            renderAll();
+          }
+        }, { disabled: storyIdx <= 0 }),
+        mkBtn(doc, 'Next story →', () => {
+          if (storyIdx < vis.length - 1) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            storyIdx += 1;
+            activeSentenceIdx = 0;
+            selectedVocabKey = '';
+            renderAll();
+          }
+        }, { disabled: storyIdx >= vis.length - 1, className: storyIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(storyBox, qList, nav);
+      voiceCompare.setPrompt({
+        label: story.title,
+        playModel: onDone => playStory(story, false, onDone),
+      });
+    }
+
+    function renderAll() {
+      const vis = visibleStories();
+      renderFilters();
+      renderPicker(vis);
+      renderStage(vis);
+    }
+
+    function reset() {
+      eflFilter = 'all';
+      storyIdx = 0;
+      followMode = true;
+      activeSentenceIdx = 0;
+      selectedVocabKey = '';
+      qAnswers = Object.create(null);
+      storiesDone = Object.create(null);
+      voiceCompare.reset();
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      setEflFilter(level) {
+        eflFilter = level === 'all' ? 'all' : Number(level);
+        storyIdx = 0;
+        activeSentenceIdx = 0;
+        selectedVocabKey = '';
+        renderAll();
+      },
+      goTo(idx) {
+        const vis = visibleStories();
+        storyIdx = Math.max(0, Math.min(vis.length - 1, Number(idx) || 0));
+        activeSentenceIdx = 0;
+        selectedVocabKey = '';
+        renderAll();
+      },
+      selectStoryById(id) {
+        const idx = allStories.findIndex(s => s.id === id);
+        if (idx < 0) return;
+        eflFilter = 'all';
+        storyIdx = idx;
+        activeSentenceIdx = 0;
+        selectedVocabKey = '';
+        renderAll();
+      },
+      stepSentence(delta) {
+        const vis = visibleStories();
+        const story = vis[storyIdx];
+        if (!story) return;
+        const max = Math.max(0, (story.sentences || []).length - 1);
+        activeSentenceIdx = Math.max(0, Math.min(max, activeSentenceIdx + (Number(delta) || 0)));
+        renderStage(vis);
+      },
+      reset,
+      cleanup() {
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        voiceCompare.cleanup();
+      },
+      getState,
+    };
   }
 
   // ==================== UPGRADE #2 HELPER: STICKY MOBILE AUDIO BAR ====================
@@ -3558,6 +5033,15 @@
     mountCasasSimulator,
     mountTimedCredentialExam,
     mountSurvivalNumeracy,
+    sha256Hex,
+    canonicalJson,
+    computeSlipVerificationCode,
+    mountExamToolkit,
+    createVoiceCompareWidget,
+    mountPronunciationLab,
+    mountSentenceAndGrammarStudio,
+    stripLeadingCorrectPrefix,
+    mountReadAlongStudio,
     createMobileAudioBar,
   };
 });
