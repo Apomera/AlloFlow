@@ -18548,7 +18548,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     var usesLocalModuleAssets = isDesktopBundledApp || isLocalDevelopmentApp;
     var pluginCdnBase = usesLocalModuleAssets ? './' : 'https://alloflow-cdn.pages.dev/';
     // Large plugin data keeps one content-hash URL across deploys (build.js rewrites it).
-    var pluginContentPins = { 'stem_lab/stem_tool_typingpractice.js': '105e66ba', 'stem_lab/stem_tool_raptorhunt.js': '5b8933fd', 'stem_lab/stem_tool_circuit.js': '27f6ed01', 'stem_lab/stem_tool_spacestation.js': '33d49a2e', 'stem_lab/stem_tool_graphcalc.js': 'f010973b', 'stem_lab/stem_tool_funcgrapher.js': '338b7c0d', 'stem_lab/stem_tool_coordgrid.js': '3dc645ac', 'stem_lab/stem_tool_calculus.js': '020a99e4', 'stem_lab/stem_tool_dataplot.js': '6c1ed2aa', 'stem_lab/stem_graph_access.js': '718a65f7', 'stem_lab/stem_tool_platetectonics.js': '1e49ce3e', 'stem_lab/stem_data_skyschool_geo.js': 'f168e90d', 'syllable_table_en.js': 'ac4ee99d', 'syllable_stress_en.js': '0265edac', 'stem_lab/stem_tool_anatomy.js': 'fabc738a', 'stem_lab/stem_tool_birdlab.js': '3d078f32', 'stem_lab/stem_tool_logiclab.js': '9579de1c', 'stem_lab/stem_tool_music.js': 'aa2bb823', 'stem_lab/stem_tool_timeschedule.js': 'e350ece9', 'stem_lab/stem_tool_wave.js': '9009274d', 'stem_lab/stem_tool_timeline.js': '1424f603', 'stem_lab/stem_tool_ecosystem.js': 'f4e3f4e5', 'stem_lab/stem_tool_trajectorycomputing.js': 'bd52c5ca', 'stem_lab/stem_tool_artstudio.js': 'ee629922', 'stem_lab/stem_tool_bridgelab.js': 'bb3fd8a9', 'stem_lab/stem_tool_cell.js': 'fb61aef6', 'stem_lab/stem_tool_fractions.js': 'f05d819f', 'stem_lab/stem_tool_numberline.js': 'ba368f99', 'stem_lab/stem_tool_geosandbox.js': '3a0858c6', 'stem_lab/stem_tool_flightsim.js': 'c456f8db', 'stem_lab/stem_tool_moonmission.js': '9c8fc823', 'stem_lab/stem_tool_probability.js': 'fad4f58b', 'stem_lab/stem_tool_magnetism.js': '6c18ef7b', 'stem_lab/stem_tool_butterfly.js': 'afb0a897', 'stem_lab/stem_tool_wheelandfire.js': '6aac1ee3', 'stem_lab/stem_tool_autorepair.js': '05c5fd2a', 'stem_lab/stem_tool_astronomy.js': '8ba3f273', 'stem_lab/stem_tool_watercycle.js': '9fb56ceb', 'stem_lab/stem_tool_areamodel.js': '988a301a', 'stem_lab/stem_tool_multtable.js': '88072024', 'stem_lab/stem_tool_ratios.js': 'ab7f9996', 'stem_lab/stem_tool_money.js': '37b3af55', 'stem_lab/stem_tool_manipulatives.js': 'a1073153', 'stem_lab/stem_tool_inequality.js': 'a5de4bd4', 'stem_lab/stem_tool_scaleexplorer.js': '46bcdd39', 'stem_lab/stem_tool_organismid.js': 'a5917ec8', 'stem_lab/stem_tool_universe.js': '7244c1a4', 'stem_lab/stem_tool_beehive.js': '6e81e0cc', 'stem_lab/stem_tool_cephalopodlab.js': '4c4b877c', 'stem_lab/stem_tool_gamestudio.js': '4d7b607f', 'stem_lab/stem_tool_solarsystem.js': 'd222e723', 'stem_lab/stem_tool_coasterlab.js': '19680c48', 'stem_lab/stem_tool_echotrainer.js': '5643a5f2', 'stem_lab/stem_tool_weldlab.js': '14358e9e', 'stem_lab/stem_tool_geologyexplorer.js': '4717c938', 'stem_lab/stem_tool_particlelab3d.js': 'ac2d6027', 'stem_lab/stem_tool_geometryworld.js': 'b7b618ba', 'stem_lab/stem_tool_geometryworld_builder.js': 'c234e527' , 'stem_lab/stem_tool_dinolab.js': 'a9efcffe', 'stem_lab/stem_tool_coralreef.js': '340516e4', 'stem_lab/stem_tool_dissection.js': '16649add', 'stem_lab/stem_tool_brainatlas.js': '3a65b624', 'stem_lab/stem_tool_optics.js': '745c4d3e', 'stem_lab/stem_tool_migration.js': '3cbffd95', 'stem_lab/reef_3d_explore.js': '73f8ecf1', 'stem_lab/reef_3d_species.js': '789cc800', 'stem_lab/stem_tool_aquaculture.js': 'cd67e9f3', 'packets_results_reader.js': '5367d9c6', 'packets_story_trail_shard_loader.js': '68209d97', 'word_sounds_take_home_loader.js': 'c01ba916', 'stem_lab/stem_tool_spaceexplorer.js': '1f9ca697', 'stem_lab/stem_tool_volume.js': '9efbcf06', 'stem_lab/stem_tool_heatlab.js': 'd81b706a', 'stem_lab/stem_tool_perception.js': 'e2fd7f10', 'stem_lab/stem_tool_cellular.js': '00af3136' };
+    var pluginContentPins = { 'stem_lab/stem_tool_typingpractice.js': 'a7cf6547', 'stem_lab/stem_tool_raptorhunt.js': 'a60d7181', 'stem_lab/stem_tool_circuit.js': '84c18b7e', 'stem_lab/stem_tool_spacestation.js': '9eb98e71', 'stem_lab/stem_tool_graphcalc.js': 'd66aaf53', 'stem_lab/stem_tool_funcgrapher.js': '4a91c8a0', 'stem_lab/stem_tool_coordgrid.js': 'fab0b31d', 'stem_lab/stem_tool_calculus.js': 'f58c0a7d', 'stem_lab/stem_tool_dataplot.js': '352ee889', 'stem_lab/stem_graph_access.js': 'ab97a82d', 'stem_lab/stem_tool_platetectonics.js': 'c283311f', 'stem_lab/stem_data_skyschool_geo.js': 'f168e90d', 'syllable_table_en.js': 'ac4ee99d', 'syllable_stress_en.js': '0265edac', 'stem_lab/stem_tool_anatomy.js': 'a9d67a38', 'stem_lab/stem_tool_birdlab.js': '1fafefe1', 'stem_lab/stem_tool_logiclab.js': '4e0cce3a', 'stem_lab/stem_tool_music.js': '6f570bea', 'stem_lab/stem_tool_timeschedule.js': 'e350ece9', 'stem_lab/stem_tool_wave.js': '783e8893', 'stem_lab/stem_tool_timeline.js': '1424f603', 'stem_lab/stem_tool_ecosystem.js': 'db811ac4', 'stem_lab/stem_tool_trajectorycomputing.js': '339e7c9a', 'stem_lab/stem_tool_artstudio.js': '2c90b3b9', 'stem_lab/stem_tool_bridgelab.js': '296ce284', 'stem_lab/stem_tool_cell.js': 'cb825d26', 'stem_lab/stem_tool_fractions.js': '4a3377c6', 'stem_lab/stem_tool_numberline.js': 'be75431a', 'stem_lab/stem_tool_geosandbox.js': '8dd2e2cd', 'stem_lab/stem_tool_flightsim.js': 'ca44d7da', 'stem_lab/stem_tool_moonmission.js': '67762433', 'stem_lab/stem_tool_probability.js': 'fad4f58b', 'stem_lab/stem_tool_magnetism.js': '27fcd17c', 'stem_lab/stem_tool_butterfly.js': '45200027', 'stem_lab/stem_tool_wheelandfire.js': '3486576e', 'stem_lab/stem_tool_autorepair.js': '9ee240a1', 'stem_lab/stem_tool_astronomy.js': '9d6daaeb', 'stem_lab/stem_tool_watercycle.js': 'b2b2c97c', 'stem_lab/stem_tool_areamodel.js': 'c8ad2656', 'stem_lab/stem_tool_multtable.js': 'fd65b355', 'stem_lab/stem_tool_ratios.js': 'ae153b81', 'stem_lab/stem_tool_money.js': '37b3af55', 'stem_lab/stem_tool_manipulatives.js': 'e826dfe6', 'stem_lab/stem_tool_inequality.js': '941b8fc6', 'stem_lab/stem_tool_scaleexplorer.js': '0c7134b0', 'stem_lab/stem_tool_organismid.js': '88eb0d4a', 'stem_lab/stem_tool_universe.js': '881f7f28', 'stem_lab/stem_tool_beehive.js': 'a7b2edc2', 'stem_lab/stem_tool_cephalopodlab.js': '4c4b877c', 'stem_lab/stem_tool_gamestudio.js': '4d7b607f', 'stem_lab/stem_tool_solarsystem.js': '36df9d4c', 'stem_lab/stem_tool_coasterlab.js': '66b7a3a4', 'stem_lab/stem_tool_echotrainer.js': '75a61e38', 'stem_lab/stem_tool_weldlab.js': '13528328', 'stem_lab/stem_tool_geologyexplorer.js': '3bf68fde', 'stem_lab/stem_tool_particlelab3d.js': 'ac2d6027', 'stem_lab/stem_tool_geometryworld.js': 'b7b618ba', 'stem_lab/stem_tool_geometryworld_builder.js': '5008e85a' , 'stem_lab/stem_tool_dinolab.js': 'ed4c160e', 'stem_lab/stem_tool_coralreef.js': '242920a1', 'stem_lab/stem_tool_dissection.js': '7c27b24d', 'stem_lab/stem_tool_brainatlas.js': 'cbd1652e', 'stem_lab/stem_tool_optics.js': 'bed11d36', 'stem_lab/stem_tool_migration.js': '513dc6d6', 'stem_lab/reef_3d_explore.js': '73f8ecf1', 'stem_lab/reef_3d_species.js': '789cc800', 'stem_lab/stem_tool_aquaculture.js': 'e6d27c2c', 'packets_results_reader.js': '5367d9c6', 'packets_story_trail_shard_loader.js': '68209d97', 'word_sounds_take_home_loader.js': 'c01ba916', 'stem_lab/stem_tool_spaceexplorer.js': '1f9ca697', 'stem_lab/stem_tool_volume.js': 'ac0d0d93', 'stem_lab/stem_tool_heatlab.js': '5e8d1ba0', 'stem_lab/stem_tool_perception.js': 'e2fd7f10', 'stem_lab/stem_tool_cellular.js': '00af3136' };
     // The trusted host owns this policy; downloaded scripts cannot supply new hashes.
     const __alloBrowserDelivery = _alloCreateBrowserDeliveryPolicy(_alloBrowserDeliveryManifest, {
       baseUrl: _alloTrustedPageBase(window.location), usesLocalModuleAssets: usesLocalModuleAssets,
@@ -18789,7 +18789,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       var originalUrl = url;
       var standalone = null;
       if (name === 'DocPipelineModule' && url.includes('doc_pipeline_browser_module.js')) {
-        standalone = localizeModuleUrl(url.split('doc_pipeline_browser_module.js')[0] + 'doc_pipeline_module.js?v=02b1d5b5');
+        standalone = localizeModuleUrl(url.split('doc_pipeline_browser_module.js')[0] + 'doc_pipeline_module.js?v=fac8fd22');
       }
       if (name === 'WordSoundsModal' || name === 'WordSoundsSetupModule') {
         const shared = sharedWordSoundsUrl(url);
@@ -19100,11 +19100,11 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     loadModule('KeyConceptMapModule', 'https://alloflow-cdn.pages.dev/key_concept_map_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('UtilsPure', 'https://alloflow-cdn.pages.dev/utils_pure_module.js?v=479326ac');
     loadModule('GeminiAPI', 'https://alloflow-cdn.pages.dev/gemini_api_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=55930334');
+    loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=a24f8760');
 
     loadModule('Personas', 'https://alloflow-cdn.pages.dev/personas_module.js?v=bb534c5e');
-    loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=1edb4679');
-    loadModule('MiscComponents', 'https://alloflow-cdn.pages.dev/misc_components_module.js?v=46102ae7');
+    loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=276699cc');
+    loadModule('MiscComponents', 'https://alloflow-cdn.pages.dev/misc_components_module.js?v=1a2d07d4');
     loadModule('RemediationAudio', 'https://alloflow-cdn.pages.dev/remediation_audio_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('StemLab', 'https://alloflow-cdn.pages.dev/stem_lab/stem_lab_module.js?v=c6d3459b');
     // Word Sounds is the largest CDN module in the app (~744KB) and was loaded
@@ -19158,31 +19158,31 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     })();
     if (window.__alloBehaviorLensRequested) window.__alloLazyBehaviorLens();
     window.__alloLazyBehaviorLensLearning = () => { if (window.AlloModules && window.AlloModules.BehaviorLensLearning) return; loadModule('BehaviorLensLearning', 'https://alloflow-cdn.pages.dev/behavior_lens_learning_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
-    window.__alloLazyDirectionsComposer = () => { loadModule('DirectionsComposer', 'https://alloflow-cdn.pages.dev/view_directions_composer_module.js?v=0c037be00f58'); };
+    window.__alloLazyDirectionsComposer = () => { loadModule('DirectionsComposer', 'https://alloflow-cdn.pages.dev/view_directions_composer_module.js?v=7ce8fd1550f8'); };
     window.__alloLazyPersonaWorkspace = () => { loadModule('PersonaWorkspace', 'https://alloflow-cdn.pages.dev/view_persona_workspace_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
-    window.__alloLazyReportWriter = () => { loadModule('ReportWriter', 'https://alloflow-cdn.pages.dev/report_writer_module.js?v=458fe89e'); };
+    window.__alloLazyReportWriter = () => { loadModule('ReportWriter', 'https://alloflow-cdn.pages.dev/report_writer_module.js?v=12701f19'); };
     loadModule('CinematicStudio', 'https://alloflow-cdn.pages.dev/cinematic_studio_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('BrandProfile', 'https://alloflow-cdn.pages.dev/brand_profile_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     // Pyodide is ~10MB on first hit; load lazily so non–Report-Writer users
     // don't pay the cost at boot. Report Writer's generateReport() calls
     // window.__alloLazyPyodide() as soon as the user clicks Generate.
     window.__alloLazyPyodide = () => { loadModule('PyodideRuntime', 'https://alloflow-cdn.pages.dev/pyodide_runtime_module.js'); };
-    window.__alloLazySymbolStudio = () => { loadModule('SymbolStudio', 'https://alloflow-cdn.pages.dev/symbol_studio_module.js?v=67242573'); };
+    window.__alloLazySymbolStudio = () => { loadModule('SymbolStudio', 'https://alloflow-cdn.pages.dev/symbol_studio_module.js?v=d56c22fd'); };
     window.__alloLazyVideoStudio = () => { loadModule('TutorialCompilerModule', 'https://alloflow-cdn.pages.dev/tutorial_compiler_module.js?v=64abf4a3'); loadModule('VideoStudio', 'https://alloflow-cdn.pages.dev/video_studio_module.js?v=20261207_w83'); };
     window.__alloLazyAlloStudio = () => { loadModule('AlloStudio', 'https://alloflow-cdn.pages.dev/studio_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041'); };
     window.__alloLazyAlloHaven = () => { loadModule('AlloHaven', 'https://alloflow-cdn.pages.dev/allohaven_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041'); };
     // Dynamic Assessment Studio (Phase A+B) — clinical tool, lazy-loaded.
     // School-psych workflow: pretest → AI-mediated or clinician-led mediation
     // → posttest with graduated prompt hierarchies + modifiability scoring.
-    window.__alloLazyDynamicAssessment = () => { loadModule('DynamicAssessment', 'https://alloflow-cdn.pages.dev/dynamic_assessment_module.js?v=b111f9394ab4'); };
+    window.__alloLazyDynamicAssessment = () => { loadModule('DynamicAssessment', 'https://alloflow-cdn.pages.dev/dynamic_assessment_module.js?v=210e7d25727e'); };
     // Seating Chart (Ring 0+1, July 21 2026) — teacher-only roster tool,
     // lazy-loaded from the Roster panel's Seating Chart button.
     window.__alloLazySeatingChart = () => { loadModule('SeatingChart', 'https://alloflow-cdn.pages.dev/seating_chart_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041'); };
     // UDL Walkthrough (Aug 3 2026) — admin/coach classroom-visit tool,
     // lazy-loaded from the Educator Hub card.
     window.__alloLazyUdlWalkthrough = () => { loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=e3eea888'); };
-    window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=86bc7c8d'); };
-    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=aaac227a'); };
+    window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=c0a500e9'); };
+    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=022b3bbb'); };
     // Disproportionality Analyzer (Aug 3 2026) — admin equity metrics,
     // lazy-loaded from the Educator Hub card.
     window.__alloLazyDisproAnalyzer = () => { loadModule('DisproAnalyzer', 'https://alloflow-cdn.pages.dev/dispro_analyzer_module.js?v=7c982828'); };
@@ -19198,14 +19198,14 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazySpedTimelines = () => { loadModule('SpedTimelines', 'https://alloflow-cdn.pages.dev/sped_timelines_module.js?v=20261207_w83'); };
     window.__alloLazyDiagnosisEligibility = () => { loadModule('DiagnosisEligibility', 'https://alloflow-cdn.pages.dev/stem_lab/stem_tool_eligibility.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
     window.__alloLazyMaineSldPractice = () => { loadModule('MaineSldPractice', 'https://alloflow-cdn.pages.dev/maine_sld_practice_module.js?v=a4e33fba'); };
-    window.__alloLazyFamilyAnnouncements = () => { loadModule('FamilyAnnouncements', 'https://alloflow-cdn.pages.dev/family_announcements_module.js?v=66453532'); };
+    window.__alloLazyFamilyAnnouncements = () => { loadModule('FamilyAnnouncements', 'https://alloflow-cdn.pages.dev/family_announcements_module.js?v=59d73554'); };
     window.__alloLazyMtssTriage = () => { loadModule('MtssTriage', 'https://alloflow-cdn.pages.dev/mtss_triage_module.js?v=20261207_w83'); };
     // Voice infrastructure (Phase 3v) — shared dictation + audio surface.
     // Loaded after AlloHaven so it's available for arcade modes and for
     // the 7+ existing inline SpeechRecognition reimplementations to migrate
     // onto in subsequent commits.
     loadModule('Voice', 'https://alloflow-cdn.pages.dev/voice_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('SelHub', 'https://alloflow-cdn.pages.dev/sel_hub/sel_hub_module.js?v=09795c57');
+    loadModule('SelHub', 'https://alloflow-cdn.pages.dev/sel_hub/sel_hub_module.js?v=e3df3d1f');
     loadModule('CommunityCatalog', 'https://alloflow-cdn.pages.dev/catalog_module.js?v=aa77decc');
     window.__alloLazyAdvisory = () => {
       if (!window.__alloRetryModule('Advisory')) loadModule('Advisory', 'https://alloflow-cdn.pages.dev/packets_sel_scope_sequence.js?v=a809e7aa');
@@ -19213,7 +19213,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyAlloPediaK3 = () => {
       if (!window.__alloRetryModule('AlloPediaK3')) loadModule('AlloPediaK3', 'https://alloflow-cdn.pages.dev/allopedia_k3_articles.js?v=a8d7c60e');
     };
-    window.__alloLazyReadingLibrary = () => { loadModule('ReadingLibrary', 'https://alloflow-cdn.pages.dev/reading_library_module.js?v=936b4fcf'); };
+    window.__alloLazyReadingLibrary = () => { loadModule('ReadingLibrary', 'https://alloflow-cdn.pages.dev/reading_library_module.js?v=137cc8e5'); };
     if (window.__alloReadingLibraryRequested) window.__alloLazyReadingLibrary();
     loadModule('AccessibilityEvidence', 'https://alloflow-cdn.pages.dev/accessibility_evidence_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('AccessibilityLab', 'https://alloflow-cdn.pages.dev/accessibility_lab_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
@@ -19226,12 +19226,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyQuickStartWizard = function() {
       loadModule('QuickStartWizard', 'https://alloflow-cdn.pages.dev/quickstart_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     };
-    loadModule('AlloBot', 'https://alloflow-cdn.pages.dev/allobot_module.js?v=590125fc');
-    loadModule('TeacherModule', 'https://alloflow-cdn.pages.dev/teacher_module.js?v=abac0bce');
-    window.__alloLazyStoryForge = () => { loadModule('StoryForge', 'https://alloflow-cdn.pages.dev/story_forge_module.js?v=80dc3530'); };
+    loadModule('AlloBot', 'https://alloflow-cdn.pages.dev/allobot_module.js?v=c48c9d02');
+    loadModule('TeacherModule', 'https://alloflow-cdn.pages.dev/teacher_module.js?v=6d7598f8');
+    window.__alloLazyStoryForge = () => { loadModule('StoryForge', 'https://alloflow-cdn.pages.dev/story_forge_module.js?v=ee3e8078'); };
     window.__alloLazyLitLab = () => { loadModule('LitLab', 'https://alloflow-cdn.pages.dev/story_stage_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
     window.__alloLazyLearningWebExplorer = () => { loadModule('LearningWebExplorer', 'https://alloflow-cdn.pages.dev/learning_web_explorer_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
-    window.__alloLazyMindMap = () => { loadModule('MindMap', 'https://alloflow-cdn.pages.dev/mind_map_module.js?v=60d4d141'); };
+    window.__alloLazyMindMap = () => { loadModule('MindMap', 'https://alloflow-cdn.pages.dev/mind_map_module.js?v=e0bb46c1'); };
     window.__alloLazyPoetTree = () => { loadModule('PoetTree', 'https://alloflow-cdn.pages.dev/poet_tree_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
 
     window.__alloLazyResearchHub = () => { loadModule('ResearchHub', 'https://alloflow-cdn.pages.dev/research_hub_module.js'); loadModule('ResearchLaneScientific', 'https://alloflow-cdn.pages.dev/research_lane_scientific_module.js'); loadModule('ResearchLaneEngineering', 'https://alloflow-cdn.pages.dev/research_lane_engineering_module.js'); loadModule('ResearchLaneHumanities', 'https://alloflow-cdn.pages.dev/research_lane_humanities_module.js'); loadModule('ResearchHubEducator', 'https://alloflow-cdn.pages.dev/research_hub_educator_module.js'); };
@@ -19252,12 +19252,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // first true. Until that happens the script is not fetched, cutting ~9
     // requests off cold boot. The embedded loadModule(...) call still matches
     // build.js's URL rewriter regex, so hashes auto-update on deploy.
-    window.__alloLazyKokoroOfferModal = () => { loadModule('KokoroOfferModal', 'https://alloflow-cdn.pages.dev/view_kokoro_offer_modal_module.js?v=b09d33bb'); };
+    window.__alloLazyKokoroOfferModal = () => { loadModule('KokoroOfferModal', 'https://alloflow-cdn.pages.dev/view_kokoro_offer_modal_module.js?v=49c936df'); };
     // Process Provenance (Work Story). Stable label pin, like the storage
     // module: this file is not in build.js MODULES, so a hash pin would freeze.
     window.__alloLazyProvenance = () => { loadModule('Provenance', 'https://alloflow-cdn.pages.dev/allo_provenance_module.js?v=prov-p1'); };
     // ConfirmDialog stays eager — used by many widgets (delete unit, end session, clear edges, etc.).
-    loadModule('ConfirmDialog', 'https://alloflow-cdn.pages.dev/view_confirm_dialog_module.js?v=213a820c');
+    loadModule('ConfirmDialog', 'https://alloflow-cdn.pages.dev/view_confirm_dialog_module.js?v=4ee0c233');
     // PromptDialog (May 2026 polish pass): polished replacement for window.prompt(); shared by AlloFlowUX.
     loadModule('PromptDialog', 'https://alloflow-cdn.pages.dev/view_prompt_dialog_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     window.__alloLazyHintsModal = () => { loadModule('HintsModal', 'https://alloflow-cdn.pages.dev/view_hints_modal_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041'); };
@@ -19269,7 +19269,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (window.AlloModules && typeof window.AlloModules.createDocPipeline === 'function') return true;
       var entry = window.__alloModuleRegistry && window.__alloModuleRegistry.DocPipelineModule;
       if (entry && entry.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('DocPipelineModule');
-      loadModule('DocPipelineModule', 'https://alloflow-cdn.pages.dev/doc_pipeline_browser_module.js?v=4d50f6eb');
+      loadModule('DocPipelineModule', 'https://alloflow-cdn.pages.dev/doc_pipeline_browser_module.js?v=41593620');
       return true;
     };
     var __alloLazyEnsurePromises = window.__alloLazyEnsurePromises || (window.__alloLazyEnsurePromises = {});
@@ -19407,32 +19407,32 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloEnsureDocPipeline = function() {
       return window.__alloEnsureLazyModule('DocPipelineModule', '__alloLazyDocPipeline', 'createDocPipeline');
     };
-    window.__alloLazyStorybookExportModal = () => { try { window.__alloLazyDocPipeline(); } catch (_) {} loadModule('StorybookExportModal', 'https://alloflow-cdn.pages.dev/view_storybook_export_modal_module.js?v=63188851'); };
+    window.__alloLazyStorybookExportModal = () => { try { window.__alloLazyDocPipeline(); } catch (_) {} loadModule('StorybookExportModal', 'https://alloflow-cdn.pages.dev/view_storybook_export_modal_module.js?v=810d099b'); };
     window.__alloLazyInfoModal = () => { loadModule('InfoModal', 'https://alloflow-cdn.pages.dev/view_info_modal_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
-    window.__alloLazyVideoLibrary = () => { loadModule('VideoLibrary', 'https://alloflow-cdn.pages.dev/view_video_library_module.js?v=eedba9ad'); };
-    window.__alloLazyVideoRefPlayer = () => { loadModule('VideoRefPlayer', 'https://alloflow-cdn.pages.dev/view_video_ref_player_module.js?v=7d1bff11'); };
-    window.__alloLazyEndSessionPreview = () => { loadModule('EndSessionPreview', 'https://alloflow-cdn.pages.dev/view_end_session_preview_module.js?v=9573d959'); };
+    window.__alloLazyVideoLibrary = () => { loadModule('VideoLibrary', 'https://alloflow-cdn.pages.dev/view_video_library_module.js?v=b718bf70'); };
+    window.__alloLazyVideoRefPlayer = () => { loadModule('VideoRefPlayer', 'https://alloflow-cdn.pages.dev/view_video_ref_player_module.js?v=dc33b19b'); };
+    window.__alloLazyEndSessionPreview = () => { loadModule('EndSessionPreview', 'https://alloflow-cdn.pages.dev/view_end_session_preview_module.js?v=ef4f3c19'); };
     window.__alloLazyAssignmentCenter = () => { loadModule('AssignmentCenter', 'https://alloflow-cdn.pages.dev/view_assignment_center_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
     window.__alloLazyMailboxScriptSource = () => { loadModule('MailboxScriptSource', 'https://alloflow-cdn.pages.dev/mailbox_script_source_module.js?v=0beddae9'); };
-    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=5285b501'); };
-    window.__alloLazyFullPackRunView = () => { loadModule('FullPackRunView', 'https://alloflow-cdn.pages.dev/view_full_pack_run_module.js?v=2dcd91a3'); };
-    window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=76296b9d'); };
+    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=620d1340'); };
+    window.__alloLazyFullPackRunView = () => { loadModule('FullPackRunView', 'https://alloflow-cdn.pages.dev/view_full_pack_run_module.js?v=c595397a'); };
+    window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=15323bd8'); };
     window.__alloLazyLiveShareView = () => { loadModule('LiveShareView', 'https://alloflow-cdn.pages.dev/live_share_module.js?v=03281dc4'); };
-    window.__alloLazyShareSessionSurfaces = () => { loadModule('ShareSessionSurfaces', 'https://alloflow-cdn.pages.dev/view_share_session_surfaces_module.js?v=52644ac6'); };
-    window.__alloLazyCanvasRecoveryDialogView = () => { loadModule('CanvasRecoveryDialogView', 'https://alloflow-cdn.pages.dev/view_canvas_recovery_dialog_module.js?v=75ef6057'); };
-    window.__alloLazyColdPathSurfaces = () => { loadModule('ColdPathSurfaces', 'https://alloflow-cdn.pages.dev/view_cold_path_surfaces_module.js?v=022070af'); };
-    window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/view_resource_context_module.js?v=c539f19a'); };
-    window.__alloLazyColdPathScreens = () => { loadModule('ColdPathScreens', 'https://alloflow-cdn.pages.dev/view_cold_path_screens_module.js?v=449cd375'); };
+    window.__alloLazyShareSessionSurfaces = () => { loadModule('ShareSessionSurfaces', 'https://alloflow-cdn.pages.dev/view_share_session_surfaces_module.js?v=5e1719e7'); };
+    window.__alloLazyCanvasRecoveryDialogView = () => { loadModule('CanvasRecoveryDialogView', 'https://alloflow-cdn.pages.dev/view_canvas_recovery_dialog_module.js?v=447cc96a'); };
+    window.__alloLazyColdPathSurfaces = () => { loadModule('ColdPathSurfaces', 'https://alloflow-cdn.pages.dev/view_cold_path_surfaces_module.js?v=47c19c79'); };
+    window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/view_resource_context_module.js?v=fbaa0c4b'); };
+    window.__alloLazyColdPathScreens = () => { loadModule('ColdPathScreens', 'https://alloflow-cdn.pages.dev/view_cold_path_screens_module.js?v=793aeb39'); };
     window.__alloLazyVideoStudioHostBridgeView = () => { loadModule('VideoStudioHostBridgeView', 'https://alloflow-cdn.pages.dev/video_studio_host_bridge_module.js?v=7e764161'); };
-    window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=3b2deff1'); };
+    window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=3ba18cf6'); };
     window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
     window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=00daab36'); };
     window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=eed56c11'); };
 
-    window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=78f57498'); };
+    window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=756586f1'); };
     window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
-    loadModule('HeaderBar', 'https://alloflow-cdn.pages.dev/view_header_module.js?v=965ae92f');
-    window.__alloLazyGuidedModeBanner = () => { loadModule('GuidedModeBanner', 'https://alloflow-cdn.pages.dev/view_guided_mode_banner_module.js?v=eb6cd371'); };
+    loadModule('HeaderBar', 'https://alloflow-cdn.pages.dev/view_header_module.js?v=1375ee02');
+    window.__alloLazyGuidedModeBanner = () => { loadModule('GuidedModeBanner', 'https://alloflow-cdn.pages.dev/view_guided_mode_banner_module.js?v=7acfd3e2'); };
     if (window.__alloGuidedBannerRequested) window.__alloLazyGuidedModeBanner();
     loadModule('LiveLessonRun', 'https://alloflow-cdn.pages.dev/view_live_lesson_run_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
 
@@ -19442,16 +19442,16 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloEnsureSidebarTabsNav();
     loadModule('UDLGuideButton', 'https://alloflow-cdn.pages.dev/view_udl_guide_button_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('TeacherHistoryTab', 'https://alloflow-cdn.pages.dev/view_teacher_history_tab_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('HistoryPanel', 'https://alloflow-cdn.pages.dev/view_history_panel_module.js?v=7d2016b0');
-    loadModule('FabStack', 'https://alloflow-cdn.pages.dev/view_fab_stack_module.js?v=c0da0759');
-    window.__alloLazyStudyTimerModal = () => { loadModule('StudyTimerModal', 'https://alloflow-cdn.pages.dev/view_study_timer_modal_module.js?v=2ab31014'); };
-    window.__alloLazyEducatorHubModal = () => { loadModule('EducatorHubModal', 'https://alloflow-cdn.pages.dev/view_educator_hub_modal_module.js?v=88283bb0'); };
+    loadModule('HistoryPanel', 'https://alloflow-cdn.pages.dev/view_history_panel_module.js?v=5e374419');
+    loadModule('FabStack', 'https://alloflow-cdn.pages.dev/view_fab_stack_module.js?v=1e83b9ba');
+    window.__alloLazyStudyTimerModal = () => { loadModule('StudyTimerModal', 'https://alloflow-cdn.pages.dev/view_study_timer_modal_module.js?v=f0f6d153'); };
+    window.__alloLazyEducatorHubModal = () => { loadModule('EducatorHubModal', 'https://alloflow-cdn.pages.dev/view_educator_hub_modal_module.js?v=c902f089'); };
     window.__alloLazyBrandProfileEditor = () => { loadModule('BrandProfileEditor', 'https://alloflow-cdn.pages.dev/brand_profile_editor_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
     window.__alloLazyVisualSupportsModal = () => { loadModule('VisualSupportsModal', 'https://alloflow-cdn.pages.dev/view_visual_supports_modal_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
     window.__alloLazyLearningHubModal = () => { loadModule('LearningHubModal', 'https://alloflow-cdn.pages.dev/view_learning_hub_modal_module.js?v=e2088c8e'); };
     window.__alloLazyOpenGrooveStudio = () => { loadModule('OpenGrooveCore', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_core.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); loadModule('OpenGrooveScheduler', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_scheduler.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); loadModule('OpenGrooveAudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_audio.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); loadModule('OpenGrooveStudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
     window.__alloLazyTimelineStudio = () => { loadModule('TimelineStudio', 'https://alloflow-cdn.pages.dev/timeline_studio_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); };
-    window.__alloLazyLinguaPractice = () => { loadModule('LexicalGraph', 'https://alloflow-cdn.pages.dev/lexical_graph_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); loadModule('LinguaPractice', 'https://alloflow-cdn.pages.dev/lingua_practice_module.js?v=c6608bbc'); };
+    window.__alloLazyLinguaPractice = () => { loadModule('LexicalGraph', 'https://alloflow-cdn.pages.dev/lexical_graph_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b'); loadModule('LinguaPractice', 'https://alloflow-cdn.pages.dev/lingua_practice_module.js?v=437a7d58'); };
     window.__alloLazyTestPrepHub = () => { loadModule('TestPrepHub', 'https://alloflow-cdn.pages.dev/test_prep_hub_module.js?v=888e1aa1'); };
     loadModule('ClozeInteractionPanel', 'https://alloflow-cdn.pages.dev/view_cloze_interaction_panel_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('LabelPositions', 'https://alloflow-cdn.pages.dev/label_positions_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
@@ -19476,7 +19476,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (window.AlloModules && window.AlloModules.PdfAuditView) return true;
       var entry = window.__alloModuleRegistry && window.__alloModuleRegistry.PdfAuditView;
       if (entry && entry.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('PdfAuditView');
-      loadModule('PdfAuditView', 'https://alloflow-cdn.pages.dev/view_pdf_audit_module.js?v=63762d26');
+      loadModule('PdfAuditView', 'https://alloflow-cdn.pages.dev/view_pdf_audit_module.js?v=bc254f68');
       return true;
     };
     window.__alloEnsurePdfAuditView = function() {
@@ -19501,16 +19501,16 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         window.__alloEnsureLazyModule('ExportPreviewView', '__alloLazyExportPreviewView', 'ExportPreviewView')
       ]).then(function(values) { return values[1]; });
     };
-    loadModule('MiscModals', 'https://alloflow-cdn.pages.dev/view_misc_modals_module.js?v=ee233dce');
-    window.__alloLazyMiscPanels = () => loadModule('MiscPanels', 'https://alloflow-cdn.pages.dev/view_misc_panels_module.js?v=c967fc25');
+    loadModule('MiscModals', 'https://alloflow-cdn.pages.dev/view_misc_modals_module.js?v=7520c214');
+    window.__alloLazyMiscPanels = () => loadModule('MiscPanels', 'https://alloflow-cdn.pages.dev/view_misc_panels_module.js?v=c37d2b61');
     window.__alloLazyMiscPanels();
     // The teacher's own imported documents, shared by the source generator,
     // its toggle, the Quick Start toggle and the import control. No
     // dependencies of its own: it reaches Lumen lazily, loading those STEM
     // plugins on demand when a teacher first imports outside STEM Lab.
     loadModule('OwnSources', 'https://alloflow-cdn.pages.dev/own_sources_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('AppStyles', 'https://alloflow-cdn.pages.dev/app_styles_module.js?v=ff1003e2');
-    loadModule('LiveAac', 'https://alloflow-cdn.pages.dev/live_aac_module.js?v=57a0e981');
+    loadModule('AppStyles', 'https://alloflow-cdn.pages.dev/app_styles_module.js?v=fcfccf19');
+    loadModule('LiveAac', 'https://alloflow-cdn.pages.dev/live_aac_module.js?v=01d4f183');
     window.__alloLazySharedActivity = function() {
       if (window.AlloModules?.SharedActivity?.SharedAssignmentActivityPanel) return true;
       const entry = window.__alloModuleRegistry?.SharedActivity;
@@ -19521,7 +19521,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazySharedActivity();
     loadModule('GuidedModeConfig', 'https://alloflow-cdn.pages.dev/guided_mode_config_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('UIPolish', 'https://alloflow-cdn.pages.dev/ui_polish_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    window.__alloEnsureSidebarPanels = () => { loadModule('SidebarPanels', 'https://alloflow-cdn.pages.dev/view_sidebar_panels_module.js?v=2c090e36'); };
+    window.__alloEnsureSidebarPanels = () => { loadModule('SidebarPanels', 'https://alloflow-cdn.pages.dev/view_sidebar_panels_module.js?v=8927fc6c'); };
     window.__alloLazySidebarPractice = () => { loadModule('SidebarPractice', 'https://alloflow-cdn.pages.dev/view_sidebar_practice_module.js?v=c30ff827'); };
     window.__alloLazySidebarActivities = () => { loadModule('SidebarActivities', 'https://alloflow-cdn.pages.dev/view_sidebar_activities_module.js?v=6591ec00'); };
     window.__alloEnsureSidebarPanels();
@@ -19549,7 +19549,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     loadModule('ImmersiveReaderModule', 'https://alloflow-cdn.pages.dev/immersive_reader_module.js?v=afda17db');
     loadModule('PersonaUIModule', 'https://alloflow-cdn.pages.dev/persona_ui_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('PdfValidator', 'https://alloflow-cdn.pages.dev/view_pdf_validator_module.js');
-    loadModule('ContentEngineModule', 'https://alloflow-cdn.pages.dev/content_engine_module.js?v=226daa1c');
+    loadModule('ContentEngineModule', 'https://alloflow-cdn.pages.dev/content_engine_module.js?v=87af428e');
     loadModule('TimelineRevisionModule', 'https://alloflow-cdn.pages.dev/timeline_revision_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('PromptsLibraryModule', 'https://alloflow-cdn.pages.dev/prompts_library_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     // Capability index (dev-tools/build_tool_index.cjs): what each STEM tool
@@ -19617,8 +19617,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
 loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.js?v=13e4baff');
     loadModule('SocraticRigor', 'https://alloflow-cdn.pages.dev/socratic_rigor_module.js?v=f3bd6906');
     loadModule('AdventureHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_handlers_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('GlossaryHelpersModule', 'https://alloflow-cdn.pages.dev/glossary_helpers_module.js?v=10c090c5');
-    loadModule('ViewRenderersModule', 'https://alloflow-cdn.pages.dev/view_renderers_module.js?v=42c978bf');
+    loadModule('GlossaryHelpersModule', 'https://alloflow-cdn.pages.dev/glossary_helpers_module.js?v=0efe0b2a');
+    loadModule('ViewRenderersModule', 'https://alloflow-cdn.pages.dev/view_renderers_module.js?v=a4ba9cfb');
     loadModule('AudioHelpersModule', 'https://alloflow-cdn.pages.dev/audio_helpers_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('KaraokeAudioStoreModule', 'https://alloflow-cdn.pages.dev/karaoke_audio_store_module.js?v=4e154b5f');
     // Word-by-word karaoke timing (deterministic envelope + valley snapping).
@@ -19636,46 +19636,46 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('MiscHandlersModule', 'https://alloflow-cdn.pages.dev/misc_handlers_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('PureHelpersModule', 'https://alloflow-cdn.pages.dev/pure_helpers_module.js?v=e3d893e290e755398fb8a645fd2a693b8688b041');
     loadModule('MathHelpersModule', 'https://alloflow-cdn.pages.dev/math_helpers_module.js?v=5f672f07');
-    loadModule('MathManipulativeGraderModule', 'https://alloflow-cdn.pages.dev/math_manipulative_grader_module.js?v=7732e269');
+    loadModule('MathManipulativeGraderModule', 'https://alloflow-cdn.pages.dev/math_manipulative_grader_module.js?v=cb7faa46');
     loadModule('CmapHandlersModule', 'https://alloflow-cdn.pages.dev/concept_map_handlers_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('GenDispatcherModule', 'https://alloflow-cdn.pages.dev/generate_dispatcher_module.js?v=fa2aa1e8');
-    loadModule('PhaseKHelpersModule', 'https://alloflow-cdn.pages.dev/phase_k_helpers_module.js?v=53f57153');
+    loadModule('GenDispatcherModule', 'https://alloflow-cdn.pages.dev/generate_dispatcher_module.js?v=9c595d13');
+    loadModule('PhaseKHelpersModule', 'https://alloflow-cdn.pages.dev/phase_k_helpers_module.js?v=addaf817');
     loadModule('AdventureSessionHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_session_handlers_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('TextUtilityHelpersModule', 'https://alloflow-cdn.pages.dev/text_utility_helpers_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('ViewDbqModule', 'https://alloflow-cdn.pages.dev/view_dbq_module.js?v=af1f7045');
     loadModule('ViewTimelineModule', 'https://alloflow-cdn.pages.dev/view_timeline_module.js?v=27e6544f');
     loadModule('ViewGlossaryModule', 'https://alloflow-cdn.pages.dev/view_glossary_module.js?v=56556f26');
     loadModule('ViewOutlineModule', 'https://alloflow-cdn.pages.dev/view_outline_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('ViewFaqModule', 'https://alloflow-cdn.pages.dev/view_faq_module.js?v=23d450a8');
-    loadModule('ViewSentenceFramesModule', 'https://alloflow-cdn.pages.dev/view_sentence_frames_module.js?v=c4604110');
+    loadModule('ViewFaqModule', 'https://alloflow-cdn.pages.dev/view_faq_module.js?v=4a597c37');
+    loadModule('ViewSentenceFramesModule', 'https://alloflow-cdn.pages.dev/view_sentence_frames_module.js?v=2fa78358');
     loadModule('ViewBrainstormModule', 'https://alloflow-cdn.pages.dev/view_brainstorm_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('ViewImageModule', 'https://alloflow-cdn.pages.dev/view_image_module.js?v=d82c7cb7');
-    loadModule('ViewAnalysisModule', 'https://alloflow-cdn.pages.dev/view_analysis_module.js?v=dd4110c1');
-    loadModule('ViewQuizModule', 'https://alloflow-cdn.pages.dev/view_quiz_module.js?v=44f3b6c0');
-    window.__alloLazySimplifiedView = () => { loadModule('ViewSimplifiedModule', 'https://alloflow-cdn.pages.dev/view_simplified_module.js?v=81fd6f12'); };
+    loadModule('ViewImageModule', 'https://alloflow-cdn.pages.dev/view_image_module.js?v=6e420afb');
+    loadModule('ViewAnalysisModule', 'https://alloflow-cdn.pages.dev/view_analysis_module.js?v=0a583624');
+    loadModule('ViewQuizModule', 'https://alloflow-cdn.pages.dev/view_quiz_module.js?v=c9a19a4b');
+    window.__alloLazySimplifiedView = () => { loadModule('ViewSimplifiedModule', 'https://alloflow-cdn.pages.dev/view_simplified_module.js?v=c5dd2f5b'); };
     if (window.__alloSimplifiedViewRequested) window.__alloLazySimplifiedView();
-    loadModule('ViewMathModule', 'https://alloflow-cdn.pages.dev/view_math_module.js?v=f41367b3');
-    loadModule('ViewLessonPlanModule', 'https://alloflow-cdn.pages.dev/view_lesson_plan_module.js?v=f50e81de');
+    loadModule('ViewMathModule', 'https://alloflow-cdn.pages.dev/view_math_module.js?v=3d9090a3');
+    loadModule('ViewLessonPlanModule', 'https://alloflow-cdn.pages.dev/view_lesson_plan_module.js?v=54b49075');
     loadModule('ViewAlignmentReportModule', 'https://alloflow-cdn.pages.dev/view_alignment_report_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('ViewWordSoundsPreviewModule', 'https://alloflow-cdn.pages.dev/view_word_sounds_preview_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('ViewGeminiBridgeModule', 'https://alloflow-cdn.pages.dev/view_gemini_bridge_module.js?v=2beba9a9');
+    loadModule('ViewGeminiBridgeModule', 'https://alloflow-cdn.pages.dev/view_gemini_bridge_module.js?v=5b486c26');
     loadModule('ViewConceptSortModule', 'https://alloflow-cdn.pages.dev/view_concept_sort_module.js?v=a597cc76');
-    window.__alloLazyPersonaChat = () => { loadModule('ViewPersonaChatModule', 'https://alloflow-cdn.pages.dev/view_persona_chat_module.js?v=02ca2031'); };
+    window.__alloLazyPersonaChat = () => { loadModule('ViewPersonaChatModule', 'https://alloflow-cdn.pages.dev/view_persona_chat_module.js?v=027faccb'); };
     if (window.__alloPersonaChatRequested) window.__alloLazyPersonaChat();
-    loadModule('ViewSpotlightTourModule', 'https://alloflow-cdn.pages.dev/view_spotlight_tour_module.js?v=9d598dcd');
+    loadModule('ViewSpotlightTourModule', 'https://alloflow-cdn.pages.dev/view_spotlight_tour_module.js?v=a9ba042a');
     loadModule('ViewProjectSettingsModule', 'https://alloflow-cdn.pages.dev/view_project_settings_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    loadModule('ViewLaunchPadModule', 'https://alloflow-cdn.pages.dev/view_launch_pad_module.js?v=ebc6f3df');
+    loadModule('ViewLaunchPadModule', 'https://alloflow-cdn.pages.dev/view_launch_pad_module.js?v=fa143fca');
     loadModule('OnboardingCoach', 'https://alloflow-cdn.pages.dev/onboarding_coach_module.js');
     loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/allo_commands_module.js?v=509e5948');
-    loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=c14087ac');
+    loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=e89a94a4');
     loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=084d7d3b');
     loadModule('OnboardingHelpers', 'https://alloflow-cdn.pages.dev/onboarding_helpers_module.js');
-    loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=3e6f6e89');
+    loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=9bbf6477');
     loadModule('PhaseNHelpersModule', 'https://alloflow-cdn.pages.dev/phase_n_misc_helpers_module.js?v=a6e3d2f9');
     loadModule('PhaseOHandlersModule', 'https://alloflow-cdn.pages.dev/phase_o_misc_handlers_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('ExportHandlersModule', 'https://alloflow-cdn.pages.dev/export_handlers_module.js?v=8fb450ec');
-    loadModule('AnnotationSuiteModule', 'https://alloflow-cdn.pages.dev/annotation_suite_module.js?v=0c34a04b');
-    loadModule('NoteTakingTemplatesModule', 'https://alloflow-cdn.pages.dev/note_taking_templates_module.js?v=da3f9cdc');
+    loadModule('AnnotationSuiteModule', 'https://alloflow-cdn.pages.dev/annotation_suite_module.js?v=34ea46db');
+    loadModule('NoteTakingTemplatesModule', 'https://alloflow-cdn.pages.dev/note_taking_templates_module.js?v=1d4bb75d');
     loadModule('AnchorChartsModule', 'https://alloflow-cdn.pages.dev/anchor_charts_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('ImageAssetEditorModule', 'https://alloflow-cdn.pages.dev/image_asset_editor_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('AltTextModule', 'https://alloflow-cdn.pages.dev/alt_text_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
@@ -19688,7 +19688,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('ConceptQuestEngineModule', 'https://alloflow-cdn.pages.dev/concept_quest_engine.js?v=c2797887');
     loadModule('ConceptQuestTeacherModule', 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
     loadModule('EscapeRoomModule', 'https://alloflow-cdn.pages.dev/escape_room_module.js?v=4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b');
-    window.__alloLazyConceptQuestSolo = () => loadModule('ConceptQuestSoloModule', 'https://alloflow-cdn.pages.dev/concept_quest_solo_module.js?v=1a55b1de');
+    window.__alloLazyConceptQuestSolo = () => loadModule('ConceptQuestSoloModule', 'https://alloflow-cdn.pages.dev/concept_quest_solo_module.js?v=04baa526');
     window.__alloLazyConnectedEscape = () => loadModule('ConnectedEscapeRoomModule', 'https://alloflow-cdn.pages.dev/connected_escape_room_module.js?v=20261207_w87');
     window.__alloLazyConnectedEscape();
     window.__alloLazyLessonBoard = () => loadModule('LessonBoardModule', 'https://alloflow-cdn.pages.dev/lesson_board_module.js?v=20261207_w83');
