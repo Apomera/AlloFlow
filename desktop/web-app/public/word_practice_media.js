@@ -884,6 +884,7 @@ const getCore = () => root.AlloWordPracticeCore;
         // A dedicated label line keeps opposite writing directions from
         // joining or moving the separator across the translated passage.
         sections.push({ text: value.text, language: core.languageInfo(value.language), textScale: translationScale, label: value.language ? { ...label, text: (clueWord ? core.maskWord(label.text, clueWord) : label.text) + ':\n', separateLine: true } : null });
+        if (value.transliteration) sections.push({ text: value.transliteration, language: core.languageInfo('English'), textScale: translationScale * 0.85 });
       });
       if (!sections.length) {
         // Hidden translations are prepared content, not a missing meaning.

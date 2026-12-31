@@ -391,17 +391,31 @@
       // shorten the term or meaning independently before checking this bound.
       return instructionText(full, 'translation', word);
     }
+    function translationTransliteration(value) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+      return text(value.transliteration || value.romanization || value.pinyin || value.phoneticSpelling || value.pronunciation, 240);
+    }
     function translationsFor(value, word) {
       if (typeof value === 'string') { const clean = translationText(value, word); return clean ? [{ language: '', text: clean }] : []; }
       // Preserve every translation; the per-field and total instruction limits
       // below reject oversized sets without silently dropping languages.
-      if (Array.isArray(value)) return value.map(item => ({
-        language: text(item && typeof item === 'object' && (item.language || item.lang), 60), text: translationText(item, word)
-      })).filter(item => item.text);
+      if (Array.isArray(value)) return value.map(item => {
+        const transliteration = translationTransliteration(item);
+        return {
+          language: text(item && typeof item === 'object' && (item.language || item.lang), 60),
+          text: translationText(item, word),
+          ...(transliteration ? { transliteration } : {})
+        };
+      }).filter(item => item.text);
       if (!value || typeof value !== 'object') return [];
-      return Object.keys(value).filter(language => !['__proto__', 'constructor', 'prototype'].includes(language)).map(language => ({
-        language: text(language, 60), text: translationText(value[language], word)
-      })).filter(item => item.text);
+      return Object.keys(value).filter(language => !['__proto__', 'constructor', 'prototype'].includes(language)).map(language => {
+        const transliteration = translationTransliteration(value[language]);
+        return {
+          language: text(language, 60),
+          text: translationText(value[language], word),
+          ...(transliteration ? { transliteration } : {})
+        };
+      }).filter(item => item.text);
     }
     // BEGIN SHARED PREPARED SENTENCE PARTS
     // The setup board stores trimmed fragments. Locate their edges in the
@@ -590,8 +604,9 @@
           return { label, soundKey: bankKey, audio: state.audio, provenance: state.provenance, audioStatus: state.status, ...(state.original ? { audioOriginal: state.original } : {}) };
         }).filter(phoneme => phoneme.label);
         const origin = originFor(record, original, definitionLanguage);
+        const baseTransliteration = text(record.transliteration || record.romanization || record.pinyin, 240);
         const item = {
-          id, ...(entryId ? { entryId } : {}), word: original, termLanguage, definitionLanguage, exampleLanguage,
+          id, ...(entryId ? { entryId } : {}), word: original, ...(baseTransliteration ? { transliteration: baseTransliteration } : {}), termLanguage, definitionLanguage, exampleLanguage,
           definition: instructionText(record.definition || record.def || record.meaning, 'definition', original),
           // A glossary keeps its source quote as contextSentence.
           example: instructionText(record.example || record.exampleSentence || record.sentence || record.contextSentence, 'example', original),
@@ -606,6 +621,7 @@
         if (existing) {
           ['definition', 'example'].forEach(field => { if (!existing[field] && item[field]) { existing[field] = item[field]; existing[field + 'Language'] = item[field + 'Language']; } });
           if (!existing.origin && item.origin) { existing.origin = item.origin; existing.originLanguage = item.originLanguage; }
+          if (!existing.transliteration && item.transliteration) existing.transliteration = item.transliteration;
           if (!existing.wordAudio && item.wordAudio) { existing.wordAudio = item.wordAudio; existing.wordAudioProvenance = item.wordAudioProvenance; existing.wordAudioStatus = item.wordAudioStatus; }
           if (!existing.wordAudioOriginal && item.wordAudioOriginal) existing.wordAudioOriginal = item.wordAudioOriginal;
           if (!existing.phonemes.length) existing.phonemes = item.phonemes;
@@ -771,8 +787,8 @@
         if (usesClueLabel) alt = mask(pictureLabel || 'Picture clue');
         picture = { ...item.picture, alt, credit: mask(item.picture.credit), usesClueLabel };
       }
-      return { ...item, word: '', origin: '', definition: mask(item.definition), example: mask(item.example), picture,
-        translations: item.translations.map(translation => ({ ...translation, text: mask(translation.text) })) };
+      return { ...item, word: '', ...(item.transliteration ? { transliteration: '' } : {}), origin: '', definition: mask(item.definition), example: mask(item.example), picture,
+        translations: item.translations.map(translation => ({ ...translation, text: mask(translation.text), ...(translation.transliteration ? { transliteration: mask(translation.transliteration) } : {}) })) };
     }
     // Something to recall the word from; without it a card falls back to word-first.
     function hasMeaning(item, options) {

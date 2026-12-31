@@ -593,7 +593,7 @@ function AdventureSetupEditor(props) {
             })()}
             {customRows.map((row, idx) => <div key={row.id || idx} className="as-resource">
               <div className="as-grid">
-                <label className="as-field">Criterion {idx + 1}<input className="as-control" type="text" maxLength={100} value={row.criteria || row.name || ''} disabled={!canEditRigor} onChange={e => updateRigor({ customRubric: customRows.map((r, i) => i === idx ? { ...r, criteria: e.target.value, name: e.target.value } : r) })} placeholder={t('adventure.rubric_criterion_placeholder', 'e.g., Textual Evidence')} /></label>
+                <label className="as-field">Criterion {idx + 1}<input className="as-control" type="text" maxLength={100} value={row.criteria || row.name || ''} disabled={!canEditRigor} onChange={e => updateRigor({ customRubric: customRows.map((r, i) => i === idx ? { ...r, criteria: e.target.value, name: e.target.value } : r) })} placeholder={label('adventure.rubric_criterion_placeholder', 'e.g., Textual Evidence')} /></label>
                 <label className="as-field">Weight (%)<input className="as-control" type="number" min="5" max="100" value={row.weight || ''} disabled={!canEditRigor} onChange={e => updateRigor({ customRubric: customRows.map((r, i) => i === idx ? { ...r, weight: Number(e.target.value) || null } : r) })} placeholder="Auto" /></label>
               </div>
               <div className="as-grid" style={{ marginTop: 8 }}>

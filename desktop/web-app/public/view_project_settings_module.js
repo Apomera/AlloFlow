@@ -885,7 +885,7 @@ function ProjectSettingsView(props) {
   return /*#__PURE__*/React.createElement("div", {
     role: "presentation",
     "data-project-settings": "true",
-    className: "fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6",
+    className: "no-print print:hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6",
     onMouseDown: event => {
       event.currentTarget._alloBackdropDown = event.target === event.currentTarget;
     },

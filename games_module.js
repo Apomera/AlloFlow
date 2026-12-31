@@ -395,7 +395,7 @@ var gameScriptIsRtl = function(scriptId) {
   }
   return false;
 };
-var GAME_SHORT_WORD_SCRIPTS = { han: true, hangul: true, thai: true, indic: true };
+var GAME_SHORT_WORD_SCRIPTS = { han: true, hangul: true, thai: true, indic: true, ethiopic: true };
 var gameMinGridLength = function(scriptId) {
   return GAME_SHORT_WORD_SCRIPTS[scriptId] ? 2 : 3;
 };
@@ -533,11 +533,77 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
     };
   }, [active]);
 };
-const speakText = (text) => {
+var GAME_LANGUAGE_ALIASES = {
+  persian: "farsi",
+  farsi: "farsi",
+  dari: "dari",
+  mandarin: "chinese",
+  "chinese (simplified)": "chinese",
+  "chinese (traditional)": "chinese",
+  "spanish (latin america)": "spanish",
+  "spanish (spain)": "spanish",
+  "portuguese (brazil)": "portuguese",
+  "portuguese (portugal)": "portuguese",
+  kiswahili: "swahili",
+  gaeilge: "irish",
+  "\u02BB\u014Dlelo hawai\u02BBi": "hawaiian",
+  "olelo hawaii": "hawaiian"
+};
+var gameLanguageCanonical = function(name) {
+  var s = String(name == null ? "" : name).trim().toLowerCase().replace(/\s+/g, " ");
+  if (!s) return "";
+  if (GAME_LANGUAGE_ALIASES[s]) return GAME_LANGUAGE_ALIASES[s];
+  var base = s.replace(/\s*\([^)]*\)\s*/g, "").trim();
+  return GAME_LANGUAGE_ALIASES[base] || base || s;
+};
+var gameSameLanguage = function(a, b) {
+  var na = String(a == null ? "" : a).trim().toLowerCase();
+  var nb = String(b == null ? "" : b).trim().toLowerCase();
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  return gameLanguageCanonical(na) === gameLanguageCanonical(nb);
+};
+var gameResolveBaseLanguage = function(data, baseLanguageProp) {
+  if (typeof baseLanguageProp === "string" && baseLanguageProp.trim()) return baseLanguageProp.trim();
+  if (Array.isArray(data)) {
+    for (var i = 0; i < data.length; i++) {
+      var d = data[i];
+      if (!d || typeof d !== "object") continue;
+      var explicit = d.termLanguage || d.definitionLanguage || d.baseLanguage || d.language;
+      if (typeof explicit === "string" && explicit.trim()) return explicit.trim();
+    }
+  }
+  return "English";
+};
+var gameMatchUiLanguage = function(availableLangs, baseLang, uiLang) {
+  var raw = typeof uiLang === "string" ? uiLang.trim() : "";
+  if (!raw || !Array.isArray(availableLangs) || availableLangs.length === 0) return "";
+  if (gameSameLanguage(raw, baseLang)) return "";
+  var lower = raw.toLowerCase();
+  for (var i = 0; i < availableLangs.length; i++) {
+    if (String(availableLangs[i]).trim().toLowerCase() === lower) return availableLangs[i];
+  }
+  var canon = gameLanguageCanonical(raw);
+  for (var j = 0; j < availableLangs.length; j++) {
+    if (gameLanguageCanonical(availableLangs[j]) === canon) return availableLangs[j];
+  }
+  return "";
+};
+var gameLanguageLabel = function(t, langName) {
+  var name = String(langName == null ? "" : langName).trim();
+  if (!name) return "";
+  var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  var key = "languages." + slug;
+  var translated = typeof t === "function" ? t(key) : "";
+  if (typeof translated === "string" && translated && translated !== key) return translated;
+  return name;
+};
+const speakText = (text, language = "") => {
   if (!text) return;
   const player = typeof window !== "undefined" ? window.AlloSpeechPlayer : null;
   if (player && typeof player.speak === "function") {
-    player.speak(String(text));
+    if (language) player.speak(String(text), { language });
+    else player.speak(String(text));
   }
 };
 var GAME_HOVER_STYLE_ID = "allo-game-hover-styles";
@@ -1055,7 +1121,7 @@ const GameThemeToggle = ({ showReadingSettings = true, variant = "header" } = {}
     /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold" }, isContrast ? _alloW2DT("games.ui.hi_con", "Hi-Con") : isDark ? _alloW2DT("games.ui.dark", "Dark") : _alloW2DT("games.ui.light", "Light"))
   ));
 };
-const SpeakButton = ({ text, size = 13, className = "" }) => {
+const SpeakButton = ({ text, size = 13, className = "", language = "" }) => {
   const { t } = useContext(LanguageContext);
   const [isThisPlaying, setIsThisPlaying] = React.useState(false);
   React.useEffect(() => {
@@ -1079,7 +1145,7 @@ const SpeakButton = ({ text, size = 13, className = "" }) => {
     if (isThisPlaying) {
       player.stop();
     } else {
-      player.speak(String(text), { userInitiated: true });
+      player.speak(String(text), language ? { language, userInitiated: true } : { userInitiated: true });
     }
   };
   const readAriaTemplate = t("a11y.read_aloud_with_text", { text: text || "" }) || `Read aloud: ${text || ""}`;
@@ -1127,7 +1193,7 @@ const GameReadingSettingsButton = ({ className = "" }) => {
       },
       className: `min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-full text-base font-bold leading-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`
     },
-    "Aa"
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
   );
 };
 const recallText = (t, key, fallback, values = {}) => gameMessage(t, key, fallback).replace(/\{(\w+)\}/g, (match, key2) => String(values[key2] ?? match));
@@ -1251,20 +1317,51 @@ const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPrac
   const chip = "bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30";
   return /* @__PURE__ */ React.createElement("div", { role: "region", "aria-labelledby": reviewTitleId, "data-game-review": "true", className: `mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300"}` }, /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center" }, /* @__PURE__ */ React.createElement("h3", { ref: reviewTitleRef, tabIndex: -1, id: reviewTitleId, "aria-describedby": reviewTitleId + "-summary", className: "text-xl font-black" }, title || _alloW2DT("games.ui.review", "Review")), /* @__PURE__ */ React.createElement("div", { id: reviewTitleId + "-summary", className: "flex flex-wrap items-center justify-center gap-3 mt-2" }, vocabulary && /* @__PURE__ */ React.createElement(React.Fragment, null, vocabulary.checks > 1 && /* @__PURE__ */ React.createElement("span", { "data-review-first": true, className: chip }, gameMessage(t, "games.progress.first", "First check"), " ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, vocabulary.firstCorrect, "/", vocabulary.total)), vocabulary.firstIndependent < vocabulary.firstCorrect && /* @__PURE__ */ React.createElement("span", { "data-vocabulary-independent": true, className: chip }, gameMessage(t, "games.progress.independent", "First try without help"), " ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, vocabulary.firstIndependent, "/", vocabulary.total)), /* @__PURE__ */ React.createElement("span", { "data-vocabulary-total": true, className: chip }, gameMessage(t, "games.progress.whole_set", "Whole set"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, vocabulary.correct, "/", vocabulary.total), " ", gameMessage(t, "common.correct", "correct")), vocabulary.attempted < vocabulary.total && /* @__PURE__ */ React.createElement("span", { "data-vocabulary-left": true, className: chip }, gameMessage(t, "games.progress.left_to_try", "Still to try"), " \xB7 ", vocabulary.total - vocabulary.attempted), /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, vocabulary.points, " ", _alloW2DT("games.ui.pts", "pts"))), !progress && !vocabulary && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, score, " ", _alloW2DT("games.ui.pts", "pts")), compare && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", "data-review-first": true, className: chip }, gameMessage(t, "games.progress.first", "First check"), " ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, first.correct, "/", first.total)), example ? /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", "data-review-example": true, className: chip }, gameMessage(t, "games.progress.example", "Example order \xB7 no points")) : /* @__PURE__ */ React.createElement(React.Fragment, null, (!vocabulary || vocabulary.checks > 1) && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, vocabulary && /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 "), compare && /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.progress.final", "Final check"), " "), /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, correct, "/", total), " ", gameMessage(t, "common.correct", "correct")), progress && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, score, " ", _alloW2DT("games.ui.pts", "pts")), progress?.answerRevealed && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, gameMessage(t, "games.progress.after_example", "Practiced after seeing an example"))), progress?.hintsUsed > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, gameMessage(t, "games.progress.moves", "Hint moves"), " \xB7 ", progress.hintsUsed))), vocabulary && practiceButton && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3 text-center" }, practiceButton), onRecall && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3 text-center" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-recall-start": true, onClick: onRecall, className: "min-h-11 px-5 py-2 rounded-full text-sm font-bold bg-indigo-50 border border-indigo-300 text-indigo-900 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, gameMessage(t, "games.progress.recall", "Try one from memory \xB7 no points"))), /* @__PURE__ */ React.createElement("div", { className: "max-h-[300px] overflow-y-auto custom-scrollbar p-3" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, items.map((item, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, "data-review-row": example ? "example" : item.status === "correct" ? "correct" : vocabulary && item.status === "unanswered" ? "unanswered" : "incorrect", className: `flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${example || vocabulary && item.status === "unanswered" ? "border-slate-300" : item.status === "correct" ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}` }, /* @__PURE__ */ React.createElement("div", { "aria-hidden": !example, className: `w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${example ? "bg-indigo-700 text-white" : vocabulary && item.status === "unanswered" ? "bg-slate-600 text-white" : item.status === "correct" ? "bg-green-700 text-white" : "bg-red-700 text-white"}`, "data-review-badge": example ? "example" : item.status === "correct" ? "correct" : vocabulary && item.status === "unanswered" ? "unanswered" : "incorrect" }, example ? idx + 1 : item.status === "correct" ? "\u2713" : vocabulary && item.status === "unanswered" ? "\u2013" : "\u2717"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, example ? "" : item.status === "correct" ? gameMessage(t, "common.correct", "Correct") : item.status === "unanswered" ? gameMessage(t, "games.review.unanswered", "Not answered") : gameMessage(t, "common.incorrect", "Incorrect")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 break-words" }, item.label), item.detail && /* @__PURE__ */ React.createElement("div", { className: "text-sm leading-relaxed text-slate-600 break-words" }, item.detail), item.note && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-slate-600" }, item.note)), /* @__PURE__ */ React.createElement(SpeakButton, { text: vocabulary ? [item.label, item.detail, item.note].filter(Boolean).join(". ") : progress && item.detail ? [item.label, item.detail].join(". ") : item.label, size: 12 }))))), /* @__PURE__ */ React.createElement("div", { "data-game-review-footer": "true", className: "p-3 border-t border-slate-200 flex flex-wrap gap-2 justify-center" }, !vocabulary && practiceButton, /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-primary-btn": "true", onClick: onPlayAgain, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", playAgainLabel || gameMessage(t, "memory.play_again", "Play Again")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, t("common.close") || "Close")));
 };
-const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, roundSize = 10 }) => {
-  const { t } = useContext(LanguageContext);
+const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, roundSize = 10, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   const [cards, setCards] = useState([]);
   const [flippedIndices, setFlippedIndices] = useState([]);
   const [matchedPairs, setMatchedPairs] = useState(/* @__PURE__ */ new Set());
   const [moves, setMoves] = useState(0);
   const [score, setScore] = useState(0);
   const [isWon, setIsWon] = useState(false);
-  const [gameMode, setGameMode] = useState("smart");
+  const availableLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedLang = useMemo(() => gameMatchUiLanguage(availableLangs, baseLang, uiLang), [availableLangs, baseLang, uiLang]);
+  const userPickedModeRef = useRef(false);
+  const [gameMode, setGameMode] = useState(() => uiMatchedLang ? "lang:" + uiMatchedLang : "smart");
+  const [showVowelMarks, setShowVowelMarks] = useState(true);
+  const [showTransliteration, setShowTransliteration] = useState(false);
+  const [audioHintsEnabled, setAudioHintsEnabled] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [mismatchIndices, setMismatchIndices] = useState([]);
   const [scoreDelta, setScoreDelta] = useState(null);
   const [pendingMode, setPendingMode] = useState(null);
+  const targetLang = gameMode.startsWith("lang:") ? gameMode.slice(5) : "";
+  const activeTargetLang = targetLang && availableLangs.includes(targetLang) ? targetLang : "";
+  useEffect(() => {
+    if (targetLang && !availableLangs.includes(targetLang)) setGameMode(uiMatchedLang ? "lang:" + uiMatchedLang : "smart");
+    else if (!userPickedModeRef.current && uiMatchedLang && gameMode === "smart") setGameMode("lang:" + uiMatchedLang);
+  }, [targetLang, availableLangs, uiMatchedLang]);
   const cardRefs = useRef([]);
   const gridRef = useRef(null);
   const modeSelectRef = useRef(null);
@@ -1295,7 +1392,10 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
   const confirmModeChange = () => {
     const nextMode = pendingMode;
     setPendingMode(null);
-    if (nextMode) setGameMode(nextMode);
+    if (nextMode) {
+      userPickedModeRef.current = true;
+      setGameMode(nextMode);
+    }
     window.setTimeout(() => modeSelectRef.current?.focus(), 0);
   };
   const requestModeChange = (event) => {
@@ -1303,18 +1403,55 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
     if (nextMode === gameMode) return;
     const inProgress = moves > 0 && !isWon;
     if (inProgress) setPendingMode(nextMode);
-    else setGameMode(nextMode);
+    else {
+      userPickedModeRef.current = true;
+      setGameMode(nextMode);
+    }
   };
   useEffect(() => {
     initializeGame();
-  }, [data, gameMode, roundSize]);
+  }, [data, gameMode, activeTargetLang, roundSize]);
   const initializeGame = () => {
     clearTimeout(pairTimerRef.current);
     clearTimeout(scoreDeltaTimerRef.current);
     setScoreDelta(null);
-    const gameItems = fisherYatesShuffle((Array.isArray(data) ? data : []).filter((item) => item && typeof item.term === "string" && item.term.trim() && (typeof item.def === "string" && item.def.trim() || item.image))).slice(0, Math.max(1, Math.min(10, Math.floor(Number(roundSize)) || 10)));
+    const gameItems = fisherYatesShuffle((Array.isArray(data) ? data : []).filter((item) => {
+      if (!item || typeof item.term !== "string" || !item.term.trim()) return false;
+      if (activeTargetLang) {
+        const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activeTargetLang] : null);
+        return !!parsed.term;
+      }
+      return typeof item.def === "string" && item.def.trim() || item.image;
+    })).slice(0, Math.max(1, Math.min(10, Math.floor(Number(roundSize)) || 10)));
     const deck = gameItems.flatMap((item, index) => {
       const pairId = index;
+      if (activeTargetLang) {
+        const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activeTargetLang] : null);
+        const targetTerm = parsed.term || "";
+        const card12 = {
+          id: `p${index}-1`,
+          pairId,
+          content: item.term,
+          type: "text",
+          isTerm: true,
+          speechLang: baseLang !== "English" ? baseLang : "",
+          accessibleLabel: `Term: ${item.term}`
+        };
+        const card22 = {
+          id: `p${index}-2`,
+          pairId,
+          content: targetTerm,
+          type: "target-lang",
+          isTerm: true,
+          targetLang: activeTargetLang,
+          speechLang: activeTargetLang,
+          transliteration: parsed.transliteration || "",
+          isRtl: targetTerm ? gameScriptIsRtl(gameScriptOf(targetTerm)) : false,
+          hasVowels: matchingHasVowelMarks(targetTerm),
+          accessibleLabel: `${activeTargetLang}: ${targetTerm}`
+        };
+        return [card12, card22];
+      }
       let strategy = gameMode;
       if (strategy === "smart") {
         strategy = item.image ? "term-image" : "term-def";
@@ -1399,8 +1536,16 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
     if (!cards[index] || flippedIndices.includes(index) || matchedPairs.has(cards[index].pairId) || flippedIndices.length >= 2) return;
     const newFlipped = [...flippedIndices, index];
     setFlippedIndices(newFlipped);
-    const cardContent = cards[index].accessibleLabel || cards[index].content;
+    const flippedCard = cards[index];
+    const cardContent = flippedCard.accessibleLabel || flippedCard.content;
     setAnnouncement(`Flipped ${cardContent}`);
+    if (audioHintsEnabled && flippedCard && flippedCard.type !== "image" && flippedCard.content && typeof window !== "undefined") {
+      const player = window.AlloSpeechPlayer;
+      if (player && typeof player.speak === "function") {
+        if (flippedCard.speechLang) player.speak(String(flippedCard.content), { language: flippedCard.speechLang });
+        else player.speak(String(flippedCard.content));
+      }
+    }
     if (newFlipped.length === 2) {
       setMoves((m) => m + 1);
       const card1 = cards[newFlipped[0]];
@@ -1508,7 +1653,8 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
       /* @__PURE__ */ React.createElement("option", { value: "term-def" }, t("memory.modes.term_def")),
       /* @__PURE__ */ React.createElement("option", { value: "term-image" }, t("memory.modes.term_image")),
       /* @__PURE__ */ React.createElement("option", { value: "image-def" }, t("memory.modes.image_def")),
-      /* @__PURE__ */ React.createElement("option", { value: "mixed" }, t("memory.modes.mixed"))
+      /* @__PURE__ */ React.createElement("option", { value: "mixed" }, t("memory.modes.mixed")),
+      availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: `lang:${lang}`, value: `lang:${lang}` }, lang))
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1535,6 +1681,42 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
       },
       isFullscreen ? /* @__PURE__ */ React.createElement(Minimize, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Maximize, { size: 18, "aria-hidden": "true" })
     ), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: isFullscreen ? "text-white hover:bg-white/10 focus-visible:ring-indigo-300" : "text-slate-600 allo-ghov-tint focus-visible:ring-indigo-500" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: `min-w-11 min-h-11 p-1.5 rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${isFullscreen ? "text-white hover:bg-white/10" : "text-slate-600 hover:text-slate-700 hover:bg-slate-100"}`, "aria-label": t("memory.close_aria") }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" })))),
+    !isWon && activeTargetLang && cards.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-3", "data-memory-lang-controls": "1" }, cards.some((c) => c.hasVowels) && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setShowVowelMarks((v) => !v),
+        "aria-pressed": showVowelMarks,
+        "data-memory-vowel-marks-toggle": "1",
+        className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${isFullscreen ? showVowelMarks ? "bg-indigo-500/30 border-indigo-300/60 text-white" : "bg-white/10 border-white/20 text-slate-200 hover:bg-white/15" : showVowelMarks ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`
+      },
+      showVowelMarks ? gameMessage(t, "glossary.vowel_marks_on", "Vowel marks: On") : gameMessage(t, "glossary.vowel_marks_off", "Vowel marks: Off")
+    ), cards.some((c) => c.transliteration) && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setShowTransliteration((v) => !v),
+        "aria-pressed": showTransliteration,
+        "data-memory-transliteration-toggle": "1",
+        className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${isFullscreen ? showTransliteration ? "bg-indigo-500/30 border-indigo-300/60 text-white" : "bg-white/10 border-white/20 text-slate-200 hover:bg-white/15" : showTransliteration ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`
+      },
+      showTransliteration ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          const next = !audioHintsEnabled;
+          setAudioHintsEnabled(next);
+          if (!next && typeof window !== "undefined") window.AlloSpeechPlayer?.stop?.();
+        },
+        "aria-pressed": audioHintsEnabled,
+        "data-memory-audio-hints": "1",
+        className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${isFullscreen ? audioHintsEnabled ? "bg-indigo-500/30 border-indigo-300/60 text-white" : "bg-white/10 border-white/20 text-slate-200 hover:bg-white/15" : audioHintsEnabled ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`
+      },
+      /* @__PURE__ */ React.createElement(Volume2, { size: 14, "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("span", null, t("a11y.read_aloud") || "Audio hints")
+    )),
     !isWon && totalPairs > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-5" }, /* @__PURE__ */ React.createElement("div", { className: `flex items-center justify-between text-xs font-bold uppercase tracking-wider mb-1.5 ${isFullscreen ? "text-slate-300" : "text-slate-600"}` }, /* @__PURE__ */ React.createElement("span", null, t("memory.pairs")), /* @__PURE__ */ React.createElement("span", null, progressPct, "%")), /* @__PURE__ */ React.createElement("div", { className: `h-2 w-full rounded-full overflow-hidden ${isFullscreen ? "bg-white/10" : "bg-slate-200"}` }, /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -1620,7 +1802,15 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
               className: "w-full h-full object-contain rounded",
               decoding: "async"
             }
-          ) : /* @__PURE__ */ React.createElement("div", { className: "w-full h-full flex justify-center overflow-y-auto custom-scrollbar px-1" }, /* @__PURE__ */ React.createElement("p", { className: `font-bold w-full my-auto leading-tight ${isMismatch ? "text-red-900" : isMatched ? "text-green-900" : "text-slate-800"} ${card.isTerm ? "text-xs sm:text-sm" : "text-xs sm:text-xs font-normal text-slate-600 leading-snug"}` }, card.content)) : null, isMatched && /* @__PURE__ */ React.createElement(MatchVisuals, null)))
+          ) : card.type === "target-lang" ? /* @__PURE__ */ React.createElement("div", { className: "w-full h-full flex flex-col items-center justify-center overflow-y-auto custom-scrollbar px-1 gap-0.5" }, /* @__PURE__ */ React.createElement(
+            "bdi",
+            {
+              dir: card.isRtl ? "rtl" : "ltr",
+              "data-memory-target-term": card.targetLang,
+              className: `font-bold w-full leading-snug text-sm sm:text-base ${isMismatch ? "text-red-900" : isMatched ? "text-green-900" : "text-slate-900"}`
+            },
+            showVowelMarks ? card.content : matchingStripVowelMarks(card.content)
+          ), showTransliteration && card.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-memory-transliteration": card.targetLang, className: "text-[11px] font-medium text-indigo-700 leading-tight" }, card.transliteration)) : /* @__PURE__ */ React.createElement("div", { className: "w-full h-full flex justify-center overflow-y-auto custom-scrollbar px-1" }, /* @__PURE__ */ React.createElement("p", { className: `font-bold w-full my-auto leading-tight ${isMismatch ? "text-red-900" : isMatched ? "text-green-900" : "text-slate-800"} ${card.isTerm ? "text-xs sm:text-sm" : "text-xs sm:text-xs font-normal text-slate-600 leading-snug"}` }, card.content)) : null, isMatched && /* @__PURE__ */ React.createElement(MatchVisuals, null)))
         );
       })
     ),
@@ -1679,10 +1869,23 @@ function matchingImageDescription(item) {
   }
   return item.imageAlt.trim();
 }
-function MatchingClue({ clue, pictureMode, t }) {
+const MATCHING_VOWEL_MARKS_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+function matchingHasVowelMarks(text) {
+  return typeof text === "string" && /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u065F\u0670\u06D6-\u06ED]/.test(text);
+}
+function matchingStripVowelMarks(text) {
+  return typeof text === "string" ? text.replace(MATCHING_VOWEL_MARKS_RE, "") : "";
+}
+function MatchingClue({ clue, pictureMode, targetLang, mixedMode = false, showVowelMarks = true, showTransliteration = false, t }) {
   if (typeof t === "function") _alloW2DTFn = t;
   const [failedImage, setFailedImage] = useState(null);
-  if (!pictureMode) return /* @__PURE__ */ React.createElement("span", null, clue.text);
+  const effectiveLang = !pictureMode && targetLang ? targetLang : clue.kind === "target-lang" ? clue.targetLang : "";
+  if (effectiveLang) {
+    const displayed = showVowelMarks ? clue.text : matchingStripVowelMarks(clue.text);
+    return /* @__PURE__ */ React.createElement("span", { className: "w-full min-w-0 flex flex-col items-center justify-center text-center gap-0.5" }, mixedMode && /* @__PURE__ */ React.createElement("span", { "data-matching-mixed-tag": "language", className: "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800" }, gameLanguageLabel(t, effectiveLang)), /* @__PURE__ */ React.createElement("bdi", { dir: clue.isRtl ? "rtl" : "ltr", "data-matching-target-term": effectiveLang, className: "text-base sm:text-lg font-bold text-slate-900 leading-snug" }, displayed), showTransliteration && clue.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-matching-transliteration": effectiveLang, className: "text-xs font-medium text-indigo-700" }, clue.transliteration));
+  }
+  const usePicture = pictureMode || clue.kind === "picture";
+  if (!usePicture) return /* @__PURE__ */ React.createElement("span", null, clue.text);
   return /* @__PURE__ */ React.createElement("figure", { className: "w-full min-w-0 flex flex-col items-center justify-center gap-1" }, clue.image && failedImage !== clue.image ? /* @__PURE__ */ React.createElement("img", { src: clue.image, alt: clue.text, draggable: false, onError: () => setFailedImage(clue.image), style: { width: "100%", height: 104, objectFit: "contain" } }) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-semibold text-slate-600" }, clue.image ? gameMessage(t, "matching.picture_unavailable", "Picture unavailable") : gameMessage(t, "matching.definition_clue", "Definition clue")), /* @__PURE__ */ React.createElement("span", null, clue.definition || clue.text)), clue.image && clue.credit && /* @__PURE__ */ React.createElement("figcaption", { className: "text-xs leading-tight text-slate-600 break-words" }, clue.credit));
 }
 let vocabularySetNumber = 0;
@@ -1731,10 +1934,40 @@ const useVocabularyProgress = () => {
   };
   return { check, reset, summary, isSolved: (item) => !!session.current?.solved.has(item) };
 };
-const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, roundSize = 8 }) => {
-  const { t } = useContext(LanguageContext);
-  const [clueMode, setClueMode] = useState("definitions");
+const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, roundSize = 8, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
+  const availableLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedLang = useMemo(() => gameMatchUiLanguage(availableLangs, baseLang, uiLang), [availableLangs, baseLang, uiLang]);
+  const userPickedModeRef = useRef(false);
+  const [clueMode, setClueMode] = useState(() => uiMatchedLang ? "lang:" + uiMatchedLang : "definitions");
+  const [showVowelMarks, setShowVowelMarks] = useState(true);
+  const [showTransliteration, setShowTransliteration] = useState(false);
   const [isPracticeRound, setIsPracticeRound] = useState(false);
+  const targetLang = clueMode.startsWith("lang:") ? clueMode.slice(5) : "";
+  const activeTargetLang = targetLang && availableLangs.includes(targetLang) ? targetLang : "";
+  useEffect(() => {
+    if (targetLang && !availableLangs.includes(targetLang)) setClueMode(uiMatchedLang ? "lang:" + uiMatchedLang : "definitions");
+    else if (!userPickedModeRef.current && uiMatchedLang && clueMode === "definitions") setClueMode("lang:" + uiMatchedLang);
+  }, [targetLang, availableLangs, uiMatchedLang]);
   const originalRoundRef = useRef([]);
   const vocabulary = useVocabularyProgress();
   const checkedRef = useRef(false);
@@ -1757,10 +1990,13 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const dragCleanupRef = useRef(null);
   useEffect(() => () => dragCleanupRef.current?.(), []);
   useGameDialogFocus(matchingDialogRef, matchingCloseRef, () => keyboardSelectedTerm ? clearSelection() : onClose?.());
-  const readMatchingSelection = (text) => {
+  const readMatchingSelection = (text, lang = "") => {
     if (!audioHintsEnabled || !text || typeof window === "undefined") return;
     const player = window.AlloSpeechPlayer;
-    if (player && typeof player.speak === "function") player.speak(String(text));
+    if (player && typeof player.speak === "function") {
+      if (lang) player.speak(String(text), { language: lang });
+      else player.speak(String(text));
+    }
   };
   const toggleAudioHints = () => {
     const nextEnabled = !audioHintsEnabled;
@@ -1771,7 +2007,102 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     }
   };
   const shuffleDefinitions = (validItems) => {
-    const defs = validItems.map((item) => ({ id: item.id, text: clueMode === "pictures" && item.image ? item.description : item.def, image: clueMode === "pictures" ? item.image : "", definition: item.def, credit: item.credit }));
+    const defs = validItems.map((item, idx) => {
+      if (activeTargetLang) {
+        return {
+          id: item.id,
+          kind: "target-lang",
+          text: item.transTerm,
+          image: "",
+          definition: item.def,
+          credit: item.credit,
+          transliteration: item.transLit,
+          isRtl: item.transRtl,
+          hasVowels: item.transHasVowels,
+          targetLang: activeTargetLang
+        };
+      }
+      if (clueMode === "smart") {
+        const usePic = Boolean(item.image);
+        return {
+          id: item.id,
+          kind: usePic ? "picture" : "definition",
+          text: usePic ? item.description : item.def,
+          image: usePic ? item.image : "",
+          definition: item.def,
+          credit: item.credit,
+          transliteration: "",
+          isRtl: false,
+          hasVowels: false,
+          targetLang: ""
+        };
+      }
+      if (clueMode === "mixed") {
+        const itemLangs = availableLangs.filter((lang) => {
+          const p = gameGlossaryTranslationParts(item.translations ? item.translations[lang] : null);
+          return !!p.term;
+        });
+        const modalities = [];
+        if (item.def) modalities.push("definition");
+        if (item.image) modalities.push("picture");
+        if (itemLangs.length > 0) modalities.push("target-lang");
+        const chosen = modalities.length ? modalities[idx % modalities.length] : "definition";
+        if (chosen === "picture" && item.image) {
+          return {
+            id: item.id,
+            kind: "picture",
+            text: item.description,
+            image: item.image,
+            definition: item.def,
+            credit: item.credit,
+            transliteration: "",
+            isRtl: false,
+            hasVowels: false,
+            targetLang: ""
+          };
+        }
+        if (chosen === "target-lang" && itemLangs.length > 0) {
+          const chosenLang = uiMatchedLang && itemLangs.includes(uiMatchedLang) ? uiMatchedLang : itemLangs[idx % itemLangs.length];
+          const p = gameGlossaryTranslationParts(item.translations ? item.translations[chosenLang] : null);
+          return {
+            id: item.id,
+            kind: "target-lang",
+            text: p.term || item.def,
+            image: "",
+            definition: item.def,
+            credit: item.credit,
+            transliteration: p.transliteration || "",
+            isRtl: p.term ? gameScriptIsRtl(gameScriptOf(p.term)) : false,
+            hasVowels: matchingHasVowelMarks(p.term || ""),
+            targetLang: chosenLang
+          };
+        }
+        return {
+          id: item.id,
+          kind: "definition",
+          text: item.def || item.description,
+          image: "",
+          definition: item.def,
+          credit: item.credit,
+          transliteration: "",
+          isRtl: false,
+          hasVowels: false,
+          targetLang: ""
+        };
+      }
+      return {
+        id: item.id,
+        kind: clueMode === "pictures" && item.image ? "picture" : "definition",
+        text: clueMode === "pictures" && item.image ? item.description : item.def,
+        image: clueMode === "pictures" ? item.image : "",
+        definition: item.def,
+        credit: item.credit,
+        transliteration: "",
+        isRtl: false,
+        hasVowels: false,
+        targetLang: ""
+      };
+    });
     if (defs.length <= 1) return defs;
     const originalOrder = defs.map((d) => d.id);
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -1786,14 +2117,30 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   useEffect(() => {
     dragCleanupRef.current?.();
     setTempLine(null);
-    const validItems = fisherYatesShuffle((Array.isArray(data) ? data : []).filter((d) => d && typeof d.term === "string" && d.term.trim() && (typeof d.def === "string" && d.def.trim() || clueMode === "pictures" && typeof d.image === "string" && d.image.trim()))).slice(0, Math.max(1, Math.min(8, Math.floor(Number(roundSize)) || 8))).map((item, i) => ({
-      id: "match-" + i,
-      term: item.term,
-      def: typeof item.def === "string" ? item.def : "",
-      image: typeof item.image === "string" ? item.image.trim() : "",
-      description: matchingImageDescription(item) || typeof item.def === "string" && item.def.trim() || (t("games.matching.image_clue") || "Image clue"),
-      credit: item.imageAttribution ? [item.imageAttribution.set, item.imageAttribution.author, item.imageAttribution.license].filter((value) => typeof value === "string" && value.trim()).join(" \xB7 ") : ""
-    }));
+    const validItems = fisherYatesShuffle((Array.isArray(data) ? data : []).filter((d) => {
+      if (!d || typeof d.term !== "string" || !d.term.trim()) return false;
+      if (activeTargetLang) {
+        const parsed = gameGlossaryTranslationParts(d.translations ? d.translations[activeTargetLang] : null);
+        return !!parsed.term;
+      }
+      const allowImageOnly = clueMode === "pictures" || clueMode === "smart" || clueMode === "mixed";
+      return typeof d.def === "string" && d.def.trim() || allowImageOnly && typeof d.image === "string" && d.image.trim();
+    })).slice(0, Math.max(1, Math.min(8, Math.floor(Number(roundSize)) || 8))).map((item, i) => {
+      const parsedTrans = activeTargetLang ? gameGlossaryTranslationParts(item.translations ? item.translations[activeTargetLang] : null) : { term: "", definition: "", transliteration: "" };
+      return {
+        id: "match-" + i,
+        term: item.term,
+        def: typeof item.def === "string" ? item.def : "",
+        image: typeof item.image === "string" ? item.image.trim() : "",
+        translations: item.translations || null,
+        description: matchingImageDescription(item) || typeof item.def === "string" && item.def.trim() || (t("games.matching.image_clue") || "Image clue"),
+        credit: item.imageAttribution ? [item.imageAttribution.set, item.imageAttribution.author, item.imageAttribution.license].filter((value) => typeof value === "string" && value.trim()).join(" \xB7 ") : "",
+        transTerm: parsedTrans.term || "",
+        transLit: parsedTrans.transliteration || "",
+        transRtl: parsedTrans.term ? gameScriptIsRtl(gameScriptOf(parsedTrans.term)) : false,
+        transHasVowels: matchingHasVowelMarks(parsedTrans.term || "")
+      };
+    });
     originalRoundRef.current = validItems;
     checkedRef.current = false;
     vocabulary.reset();
@@ -1805,7 +2152,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setSnapTarget(null);
     setKeyboardSelectedTerm(null);
     setAnnouncement("");
-  }, [data, roundSize, clueMode]);
+  }, [data, roundSize, clueMode, activeTargetLang]);
   useEffect(() => {
     if (isChecked) {
       if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -1848,7 +2195,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     }
     setKeyboardSelectedTerm(item.id);
     setAnnouncement(t("matching.aria_term_selected") + " " + item.term);
-    readMatchingSelection(item.term);
+    readMatchingSelection(item.term, baseLang !== "English" ? baseLang : "");
     if (playSound) playSound("click");
     if (keyboard) {
       const clue = rightCol.find((def) => !connections.some((pair) => pair.defId === def.id)) || rightCol[0];
@@ -1872,7 +2219,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   };
   const selectClue = (def, keyboard = false) => {
     if (isChecked) return;
-    readMatchingSelection(def.text);
+    readMatchingSelection(def.text, def.targetLang || (baseLang !== "English" ? baseLang : ""));
     if (keyboardSelectedTerm) connect(keyboardSelectedTerm, def.id, keyboard);
     else setAnnouncement(t("matching.aria_select_first"));
   };
@@ -1973,7 +2320,15 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     window.addEventListener("touchmove", onMove, { passive: false });
     window.addEventListener("touchend", onUp);
   };
-  const matchesMatchingClue = (item, clue) => clueMode === "pictures" && clue.image ? item.image === clue.image : item.def === clue.text;
+  const matchesMatchingClue = (item, clue) => {
+    if (clue.kind === "target-lang" || activeTargetLang) {
+      const lang = clue.targetLang || activeTargetLang;
+      const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[lang] : null);
+      return (parsed.term || item.transTerm) === clue.text;
+    }
+    if ((clue.kind === "picture" || clueMode === "pictures" || clueMode === "smart") && clue.image) return item.image === clue.image;
+    return item.def === clue.text;
+  };
   const isCorrectConnection = (connection) => {
     const term = items.find((item) => item.id === connection.termId);
     const definition = rightCol.find((item) => item.id === connection.defId);
@@ -2037,7 +2392,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setAnnouncement(practice ? gameMessage(t, "games.review.practice_round", "Practice round") : gameMessage(t, "games.review.full_round", "Full round restarted"));
   };
   const reset = () => startMatchingRound(originalRoundRef.current);
-  return /* @__PURE__ */ React.createElement("div", { ref: matchingDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "matching-game-title", className: `allo-glossary-print-dialog glossary-matching-dialog fixed inset-0 z-[260] bg-slate-50 flex flex-col overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}` }, /* @__PURE__ */ React.createElement(GlossaryPrintStyles, null), /* @__PURE__ */ React.createElement("section", { className: "glossary-matching-sheet" }, /* @__PURE__ */ React.createElement("h2", null, t("matching.print_title")), /* @__PURE__ */ React.createElement("p", null, t("matching.print_name"), ": ____________________ \xA0 ", t("matching.print_date"), ": ______________"), /* @__PURE__ */ React.createElement("p", null, clueMode === "pictures" ? gameMessage(t, "matching.picture_print_instructions", "Write the letter of the matching picture or definition beside each word.") : t("matching.print_instructions")), /* @__PURE__ */ React.createElement("table", null, /* @__PURE__ */ React.createElement("tbody", null, items.map((item, index) => /* @__PURE__ */ React.createElement("tr", { key: item.id }, /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, index + 1, ". ", item.term), " ", /* @__PURE__ */ React.createElement("span", null, "_____")), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, String.fromCharCode(65 + index), "."), " ", rightCol[index] && /* @__PURE__ */ React.createElement(MatchingClue, { clue: rightCol[index], pictureMode: clueMode === "pictures", t }))))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-match-heading": true, className: "bg-white border-b border-slate-200 px-3 py-1 flex flex-wrap justify-between items-center gap-1 shadow-sm no-print z-20 relative" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "matching-game-title", className: "font-bold text-lg flex items-center gap-2 text-indigo-900" }, /* @__PURE__ */ React.createElement(GitMerge, { size: 20, className: "text-orange-700" }), " ", t("matching.title")), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, items.length, "/", originalRoundRef.current.length), " ", gameMessage(t, "matching.pairs", "pairs"))), /* @__PURE__ */ React.createElement("div", { "data-match-actions": true, className: "flex flex-wrap justify-end items-center gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printGlossarySheet(matchingDialogRef.current, glossarySheetPrintLabels(t, t("matching.print_title") || t("games.matching_title") || "Matching")), "data-help-key": "matching_print_btn", disabled: !items.length, className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 rounded-full focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement(Printer, { size: 17, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { className: "sr-only sm:not-sr-only" }, t("common.print"))), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: matchingDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "matching-game-title", className: `allo-glossary-print-dialog glossary-matching-dialog fixed inset-0 z-[260] bg-slate-50 flex flex-col overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}` }, /* @__PURE__ */ React.createElement(GlossaryPrintStyles, null), /* @__PURE__ */ React.createElement("section", { className: "glossary-matching-sheet" }, /* @__PURE__ */ React.createElement("h2", null, t("matching.print_title")), /* @__PURE__ */ React.createElement("p", null, t("matching.print_name"), ": ____________________ \xA0 ", t("matching.print_date"), ": ______________"), /* @__PURE__ */ React.createElement("p", null, clueMode === "pictures" || clueMode === "smart" || clueMode === "mixed" ? gameMessage(t, "matching.picture_print_instructions", "Write the letter of the matching picture or definition beside each word.") : t("matching.print_instructions")), /* @__PURE__ */ React.createElement("table", null, /* @__PURE__ */ React.createElement("tbody", null, items.map((item, index) => /* @__PURE__ */ React.createElement("tr", { key: item.id }, /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, index + 1, ". ", item.term), " ", /* @__PURE__ */ React.createElement("span", null, "_____")), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, String.fromCharCode(65 + index), "."), " ", rightCol[index] && /* @__PURE__ */ React.createElement(MatchingClue, { clue: rightCol[index], pictureMode: clueMode === "pictures", targetLang: activeTargetLang, mixedMode: clueMode === "mixed", showVowelMarks, showTransliteration, t }))))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-match-heading": true, className: "bg-white border-b border-slate-200 px-3 py-1 flex flex-wrap justify-between items-center gap-1 shadow-sm no-print z-20 relative" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "matching-game-title", className: "font-bold text-lg flex items-center gap-2 text-indigo-900" }, /* @__PURE__ */ React.createElement(GitMerge, { size: 20, className: "text-orange-700" }), " ", t("matching.title")), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, items.length, "/", originalRoundRef.current.length), " ", gameMessage(t, "matching.pairs", "pairs"))), /* @__PURE__ */ React.createElement("div", { "data-match-actions": true, className: "flex flex-wrap justify-end items-center gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printGlossarySheet(matchingDialogRef.current, glossarySheetPrintLabels(t, t("matching.print_title") || t("games.matching_title") || "Matching")), "data-help-key": "matching_print_btn", disabled: !items.length, className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 rounded-full focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement(Printer, { size: 17, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { className: "sr-only sm:not-sr-only" }, t("common.print"))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2090,7 +2445,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         vocabulary: vocabulary.summary,
         items: items.map((item) => {
           const match = matches.get(item);
-          const meaning = item.def || item.description;
+          const meaning = activeTargetLang ? [showVowelMarks ? item.transTerm : matchingStripVowelMarks(item.transTerm), showTransliteration && item.transLit ? `(${item.transLit})` : "", item.def].filter(Boolean).join(" \xB7 ") : item.def || item.description;
           return {
             label: item.term,
             detail: match && !match.correct ? gameMessage(t, "games.progress.meaning", "Meaning") + " \xB7 " + meaning : meaning,
@@ -2107,7 +2462,30 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         t
       }
     )),
-    /* @__PURE__ */ React.createElement("div", { "data-match-setup": true, style: isChecked ? { display: "none" } : void 0, className: "max-w-4xl mx-auto pt-3 px-3 no-print" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, clueMode === "pictures" ? gameMessage(t, "matching.picture_instructions", "Choose a word, then its picture. Words without pictures use definitions.") : gameMessage(t, "games.progress.match_instructions", t("matching.instructions"))), /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold text-slate-700" }, gameMessage(t, "matching.match_with", "Match words with"), /* @__PURE__ */ React.createElement("select", { "aria-label": gameMessage(t, "matching.match_with", "Match words with"), "aria-describedby": "matching-mode-help", value: clueMode, onChange: (event) => setClueMode(event.target.value), className: "min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "definitions" }, gameMessage(t, "matching.definitions", "Definitions")), /* @__PURE__ */ React.createElement("option", { value: "pictures" }, gameMessage(t, "matching.pictures", "Pictures")))), /* @__PURE__ */ React.createElement("p", { id: "matching-mode-help", className: "text-xs text-slate-600 mt-1" }, gameMessage(t, "matching.mode_help", "Changing this starts a new round.")), clueMode === "pictures" && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1", role: "status" }, gameMessage(t, "matching.pictures", "Pictures"), ": ", items.filter((item) => item.image).length, "/", items.length, ". ", gameMessage(t, "matching.picture_fallback", "Missing or unavailable pictures use text clues."))),
+    /* @__PURE__ */ React.createElement("div", { "data-match-setup": true, style: isChecked ? { display: "none" } : void 0, className: "max-w-4xl mx-auto pt-3 px-3 no-print" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, activeTargetLang ? gameMessage(t, "matching.language_instructions", "Choose a word, then match it with its translation.") : clueMode === "mixed" ? gameMessage(t, "matching.mixed_instructions", "Match each word with its definition, picture, or translation clue.") : clueMode === "pictures" || clueMode === "smart" ? gameMessage(t, "matching.picture_instructions", "Choose a word, then its picture. Words without pictures use definitions.") : gameMessage(t, "games.progress.match_instructions", t("matching.instructions"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700" }, gameMessage(t, "matching.match_with", "Match words with"), /* @__PURE__ */ React.createElement("select", { "aria-label": gameMessage(t, "matching.match_with", "Match words with"), "aria-describedby": "matching-mode-help", value: clueMode, onChange: (event) => {
+      userPickedModeRef.current = true;
+      setClueMode(event.target.value);
+    }, className: "min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "definitions" }, gameMessage(t, "matching.definitions", "Definitions")), /* @__PURE__ */ React.createElement("option", { value: "pictures" }, gameMessage(t, "matching.pictures", "Pictures")), /* @__PURE__ */ React.createElement("option", { value: "smart" }, gameMessage(t, "matching.mode_smart", "Smart (Pictures & Definitions)")), /* @__PURE__ */ React.createElement("option", { value: "mixed" }, gameMessage(t, "matching.mode_mixed", "Mixed Challenge")), availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: "lang:" + lang }, gameLanguageLabel(t, lang))))), (activeTargetLang || clueMode === "mixed") && rightCol.some((clue) => clue.hasVowels) && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setShowVowelMarks((v) => !v),
+        "aria-pressed": showVowelMarks,
+        "data-matching-vowel-marks-toggle": "1",
+        className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${showVowelMarks ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`
+      },
+      showVowelMarks ? gameMessage(t, "glossary.vowel_marks_on", "Vowel marks: On") : gameMessage(t, "glossary.vowel_marks_off", "Vowel marks: Off")
+    ), (activeTargetLang || clueMode === "mixed") && rightCol.some((clue) => clue.transliteration) && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setShowTransliteration((v) => !v),
+        "aria-pressed": showTransliteration,
+        "data-matching-transliteration-toggle": "1",
+        className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${showTransliteration ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`
+      },
+      showTransliteration ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+    )), /* @__PURE__ */ React.createElement("p", { id: "matching-mode-help", className: "text-xs text-slate-600 mt-1" }, gameMessage(t, "matching.mode_help", "Changing this starts a new round.")), clueMode === "pictures" && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1", role: "status" }, gameMessage(t, "matching.pictures", "Pictures"), ": ", items.filter((item) => item.image).length, "/", items.length, ". ", gameMessage(t, "matching.picture_fallback", "Missing or unavailable pictures use text clues."))),
     /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -2163,56 +2541,62 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           }
         )),
         items.length === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900" }, gameMessage(t, "games.matching.empty", "Add glossary terms and definitions to play Matching.")),
-        /* @__PURE__ */ React.createElement("div", { className: "flex justify-between gap-3 sm:gap-12 h-full" }, /* @__PURE__ */ React.createElement("div", { className: "w-2/5 sm:w-1/3 min-w-0 space-y-6" }, items.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, "data-match-row": clueMode === "pictures" ? "picture" : "term", className: `flex items-center justify-between ${clueMode === "pictures" ? "h-44" : "h-28 sm:h-24"} group relative z-20` }, /* @__PURE__ */ React.createElement(
-          "div",
-          {
-            onClick: () => selectTerm(item),
-            onKeyDown: (e) => activate(e, selectTerm, item),
-            "aria-description": pairedWith(item.id, true),
-            tabIndex: isChecked ? -1 : 0,
-            "aria-disabled": isChecked || void 0,
-            role: "button",
-            "aria-label": `${t("matching.select_term_aria")}: ${item.term}`,
-            "aria-pressed": keyboardSelectedTerm === item.id,
-            "data-matching-selected": keyboardSelectedTerm === item.id ? "true" : void 0,
-            className: `bg-indigo-50 border-2 border-indigo-100 p-3 rounded-lg w-full shadow-sm text-sm font-bold text-indigo-900 flex items-center justify-center text-center h-full break-words overflow-y-auto print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-400 transition-all ${keyboardSelectedTerm === item.id ? "ring-4 ring-yellow-200 border-yellow-400 bg-yellow-50" : ""}`,
-            "data-help-key": "matching_term_item"
-          },
-          /* @__PURE__ */ React.createElement("span", null, item.term)
-        ), /* @__PURE__ */ React.createElement(
-          "div",
-          {
-            ref: (el) => termRefs.current[item.id] = el,
-            onMouseDown: (e) => handleMouseDown(e, item.id),
-            onTouchStart: (e) => handleMouseDown(e, item.id),
-            "data-match-dot": true,
-            "aria-hidden": "true",
-            className: `w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer touch-none hover:scale-110 transition-transform ms-1 sm:ms-4 print:bg-black print:border-black print:w-4 print:h-4 print:scale-100 focus:ring-4 focus:ring-indigo-300 ${tempLine && tempLine.termId === item.id || keyboardSelectedTerm === item.id ? "border-yellow-500 ring-4 ring-yellow-200 scale-110 animate-pulse motion-reduce:animate-none" : "border-indigo-300"}`
-          }
-        )))), /* @__PURE__ */ React.createElement("div", { className: "w-3/5 sm:w-2/3 min-w-0 space-y-6" }, rightCol.map((def) => /* @__PURE__ */ React.createElement("div", { key: def.id, "data-match-row": def.image ? "picture" : "clue", className: `flex items-center justify-between ${clueMode === "pictures" ? "h-44" : "h-28 sm:h-24"} relative z-20` }, /* @__PURE__ */ React.createElement(
-          "div",
-          {
-            "data-id": def.id,
-            ref: (el) => defRefs.current[def.id] = el,
-            "data-match-dot": true,
-            "aria-hidden": "true",
-            className: `def-dot w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer transition-all me-1 sm:me-4 print:bg-black print:border-black print:w-4 print:h-4 focus:ring-4 focus:ring-indigo-300 ${snapTarget === def.id ? "border-green-500 scale-125 bg-green-50" : "border-slate-300 hover:border-slate-500"}`
-          }
-        ), /* @__PURE__ */ React.createElement(
-          "div",
-          {
-            onClick: () => selectClue(def),
-            onKeyDown: (e) => activate(e, selectClue, def),
-            "aria-description": pairedWith(def.id, false),
-            tabIndex: isChecked ? -1 : 0,
-            "aria-disabled": isChecked || void 0,
-            role: "button",
-            "aria-label": `${clueMode === "pictures" && def.image ? gameMessage(t, "matching.connect_picture_aria", "Connect to picture") : t("matching.connect_def_aria")}: ${def.text}`,
-            className: `bg-white border border-slate-400 p-3 rounded-lg w-full shadow-sm text-sm text-slate-700 flex items-center h-full break-words overflow-y-auto leading-snug print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-slate-50 focus:ring-2 focus:ring-indigo-400 transition-colors ${keyboardSelectedTerm ? "hover:border-indigo-300 hover:shadow-md" : ""}`,
-            "data-help-key": "matching_def_item"
-          },
-          /* @__PURE__ */ React.createElement(MatchingClue, { clue: def, pictureMode: clueMode === "pictures", t })
-        )))))
+        /* @__PURE__ */ React.createElement("div", { className: "flex justify-between gap-3 sm:gap-12 h-full" }, /* @__PURE__ */ React.createElement("div", { className: "w-2/5 sm:w-1/3 min-w-0 space-y-6" }, items.map((item) => {
+          const tallRow = clueMode === "pictures" || (clueMode === "smart" || clueMode === "mixed") && rightCol.some((c) => c.image);
+          return /* @__PURE__ */ React.createElement("div", { key: item.id, "data-match-row": tallRow ? "picture" : "term", className: `flex items-center justify-between ${tallRow ? "h-44" : "h-28 sm:h-24"} group relative z-20` }, /* @__PURE__ */ React.createElement(
+            "div",
+            {
+              onClick: () => selectTerm(item),
+              onKeyDown: (e) => activate(e, selectTerm, item),
+              "aria-description": pairedWith(item.id, true),
+              tabIndex: isChecked ? -1 : 0,
+              "aria-disabled": isChecked || void 0,
+              role: "button",
+              "aria-label": `${t("matching.select_term_aria")}: ${item.term}`,
+              "aria-pressed": keyboardSelectedTerm === item.id,
+              "data-matching-selected": keyboardSelectedTerm === item.id ? "true" : void 0,
+              className: `bg-indigo-50 border-2 border-indigo-100 p-3 rounded-lg w-full shadow-sm text-sm font-bold text-indigo-900 flex items-center justify-center text-center h-full break-words overflow-y-auto print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-400 transition-all ${keyboardSelectedTerm === item.id ? "ring-4 ring-yellow-200 border-yellow-400 bg-yellow-50" : ""}`,
+              "data-help-key": "matching_term_item"
+            },
+            /* @__PURE__ */ React.createElement("span", null, item.term)
+          ), /* @__PURE__ */ React.createElement(
+            "div",
+            {
+              ref: (el) => termRefs.current[item.id] = el,
+              onMouseDown: (e) => handleMouseDown(e, item.id),
+              onTouchStart: (e) => handleMouseDown(e, item.id),
+              "data-match-dot": true,
+              "aria-hidden": "true",
+              className: `w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer touch-none hover:scale-110 transition-transform ms-1 sm:ms-4 print:bg-black print:border-black print:w-4 print:h-4 print:scale-100 focus:ring-4 focus:ring-indigo-300 ${tempLine && tempLine.termId === item.id || keyboardSelectedTerm === item.id ? "border-yellow-500 ring-4 ring-yellow-200 scale-110 animate-pulse motion-reduce:animate-none" : "border-indigo-300"}`
+            }
+          ));
+        })), /* @__PURE__ */ React.createElement("div", { className: "w-3/5 sm:w-2/3 min-w-0 space-y-6" }, rightCol.map((def) => {
+          const tallRow = clueMode === "pictures" || (clueMode === "smart" || clueMode === "mixed") && rightCol.some((c) => c.image);
+          return /* @__PURE__ */ React.createElement("div", { key: def.id, "data-match-row": def.image ? "picture" : "clue", className: `flex items-center justify-between ${tallRow ? "h-44" : "h-28 sm:h-24"} relative z-20` }, /* @__PURE__ */ React.createElement(
+            "div",
+            {
+              "data-id": def.id,
+              ref: (el) => defRefs.current[def.id] = el,
+              "data-match-dot": true,
+              "aria-hidden": "true",
+              className: `def-dot w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer transition-all me-1 sm:me-4 print:bg-black print:border-black print:w-4 print:h-4 focus:ring-4 focus:ring-indigo-300 ${snapTarget === def.id ? "border-green-500 scale-125 bg-green-50" : "border-slate-300 hover:border-slate-500"}`
+            }
+          ), /* @__PURE__ */ React.createElement(
+            "div",
+            {
+              onClick: () => selectClue(def),
+              onKeyDown: (e) => activate(e, selectClue, def),
+              "aria-description": pairedWith(def.id, false),
+              tabIndex: isChecked ? -1 : 0,
+              "aria-disabled": isChecked || void 0,
+              role: "button",
+              "aria-label": `${(clueMode === "pictures" || def.kind === "picture") && def.image ? gameMessage(t, "matching.connect_picture_aria", "Connect to picture") : t("matching.connect_def_aria")}: ${def.text}`,
+              className: `bg-white border border-slate-400 p-3 rounded-lg w-full shadow-sm text-sm text-slate-700 flex items-center h-full break-words overflow-y-auto leading-snug print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-slate-50 focus:ring-2 focus:ring-indigo-400 transition-colors ${keyboardSelectedTerm ? "hover:border-indigo-300 hover:shadow-md" : ""}`,
+              "data-help-key": "matching_def_item"
+            },
+            /* @__PURE__ */ React.createElement(MatchingClue, { clue: def, pictureMode: clueMode === "pictures", targetLang: activeTargetLang, mixedMode: clueMode === "mixed", showVowelMarks, showTransliteration, t })
+          ));
+        })))
       )
     )
   ), /* @__PURE__ */ React.createElement("div", { "data-match-footer": true, hidden: isChecked, style: isChecked ? { display: "none" } : void 0, className: "px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 no-print z-30" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 max-w-md" }, keyboardSelectedTerm && /* @__PURE__ */ React.createElement("div", { "data-match-choice": true }, gameMessage(t, "games.progress.selected", "Selected"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", null, items.find((item) => item.id === keyboardSelectedTerm)?.term)), !isChecked && items.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "h-1.5 flex-grow rounded-full bg-slate-200 overflow-hidden" }, /* @__PURE__ */ React.createElement(
@@ -5494,7 +5878,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
     /* @__PURE__ */ React.createElement("p", { id: "cause-effect-win-description", className: "text-slate-600" }, t("games.ce_sort.victory_desc") || "You sorted all causes and effects correctly!"),
     /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-black text-amber-700 mt-2" }, score, " ", _alloW2DT("games.ui.pts", "pts")),
     /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 mt-4 justify-center" }, /* @__PURE__ */ React.createElement("button", { ref: playAgainRef, type: "button", "data-org-primary-btn": "true", onClick: reset, className: "min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", t("games.bucket_sort.play_again") || "Play Again"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500" }, t("common.close") || "Close"))
-  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4", onClick: cancelCauseEffectSelection }, /* @__PURE__ */ React.createElement(
+  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4", onClick: cancelCauseEffectSelection }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: moveMenuRef,
@@ -5876,7 +6260,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     /* @__PURE__ */ React.createElement("p", { id: "tchart-victory-description", className: "text-slate-600" }, t("games.tchart_sort.victory_desc") || "You sorted every item into the correct column!"),
     /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-black text-amber-700 mt-2" }, score, " ", _alloW2DT("games.ui.pts", "pts")),
     /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 mt-4 justify-center" }, /* @__PURE__ */ React.createElement("button", { ref: playAgainRef, type: "button", "data-org-primary-btn": "true", onClick: reset, className: "min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", t("games.bucket_sort.play_again") || "Play Again"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500" }, t("common.close") || "Close"))
-  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4", onClick: cancelTChartSelection }, /* @__PURE__ */ React.createElement(
+  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4", onClick: cancelTChartSelection }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: moveMenuRef,
@@ -6191,7 +6575,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
     /* @__PURE__ */ React.createElement("p", { id: "mb-victory-description", className: "text-slate-600" }, t("games.bucket_sort.victory_desc") || "You sorted every item correctly!"),
     /* @__PURE__ */ React.createElement("p", { className: "text-2xl font-black text-amber-700 mt-2" }, score, " ", _alloW2DT("games.ui.pts", "pts")),
     /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 mt-4 justify-center" }, /* @__PURE__ */ React.createElement("button", { ref: playAgainRef, type: "button", "data-org-primary-btn": "true", onClick: reset, className: "min-h-11 px-6 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", t("games.memory.play_again") || "Play Again"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-6 py-2 bg-slate-200 text-slate-800 rounded-full font-bold hover:bg-slate-300 transition-colors focus:ring-2 focus:ring-indigo-500" }, t("common.close") || "Close"))
-  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4", onClick: cancelMultiBucketSelection }, /* @__PURE__ */ React.createElement(
+  ), !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null)), keyboardSelectedItemId && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4", onClick: cancelMultiBucketSelection }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: moveMenuRef,
@@ -6872,34 +7256,66 @@ var isCrosswordLetterKey = function(key) {
   if (gameGraphemes(key).length !== 1) return false;
   return gameWordLetters(key).length > 0;
 };
-var buildCrosswordWords = function(data, crosswordLang) {
+var gameGlossaryTranslationParts = function(trans) {
+  if (!trans) return { term: "", definition: "", spoken: "", transliteration: "" };
+  if (typeof trans === "object" && !Array.isArray(trans)) {
+    var tTerm = typeof trans.term === "string" ? trans.term.trim() : typeof trans.word === "string" ? trans.word.trim() : "";
+    var tDef = typeof trans.definition === "string" ? trans.definition.trim() : typeof trans.def === "string" ? trans.def.trim() : typeof trans.meaning === "string" ? trans.meaning.trim() : "";
+    var tLit = typeof trans.transliteration === "string" ? trans.transliteration.trim() : typeof trans.romanization === "string" ? trans.romanization.trim() : "";
+    if (tTerm || tDef) {
+      return { term: tTerm, definition: tDef, spoken: [tTerm, tDef].filter(Boolean).join(": "), transliteration: tLit };
+    }
+    var rawObj = typeof trans.text === "string" ? trans.text.trim() : typeof trans.translation === "string" ? trans.translation.trim() : "";
+    if (!rawObj) return { term: "", definition: "", spoken: "", transliteration: tLit };
+    trans = rawObj;
+  }
+  if (typeof trans !== "string") return { term: "", definition: "", spoken: "", transliteration: "" };
+  var trimmed = trans.trim();
+  if (!trimmed) return { term: "", definition: "", spoken: "", transliteration: "" };
+  var splitIdx = trimmed.search(/[:：]/);
+  if (splitIdx !== -1) {
+    return {
+      term: trimmed.substring(0, splitIdx).trim(),
+      definition: trimmed.substring(splitIdx + 1).trim(),
+      spoken: trimmed,
+      transliteration: ""
+    };
+  }
+  return {
+    term: gameGraphemes(trimmed).length < 20 ? trimmed : "",
+    definition: gameGraphemes(trimmed).length < 20 ? "" : trimmed,
+    spoken: trimmed,
+    transliteration: ""
+  };
+};
+var buildCrosswordWords = function(data, crosswordLang, baseLang) {
   var out = { words: [], script: "unknown", isRtl: false, considered: 0, skippedNoTranslation: 0, skippedLength: 0 };
   if (!Array.isArray(data) || data.length === 0) return out;
+  var resolvedBase = baseLang || "English";
   var picked = [];
   for (var i = 0; i < data.length; i++) {
     var item = data[i];
     if (!item) continue;
     var term = item.term;
     var def = item.def;
-    if (crosswordLang && crosswordLang !== "English") {
+    var enClue = typeof item.def === "string" ? item.def.trim() : "";
+    var enTerm = typeof item.term === "string" ? item.term.trim() : "";
+    var nativeClue = "";
+    var transliteration = "";
+    if (crosswordLang && !gameSameLanguage(crosswordLang, resolvedBase)) {
       var trans = item.translations ? item.translations[crosswordLang] : null;
-      if (!trans) {
+      var parsed = gameGlossaryTranslationParts(trans);
+      if (!parsed.term) {
         out.skippedNoTranslation++;
         continue;
       }
-      var splitIdx = trans.indexOf(":");
-      if (splitIdx !== -1) {
-        term = trans.substring(0, splitIdx).trim();
-        def = trans.substring(splitIdx + 1).trim();
-      } else if (gameGraphemes(trans).length < 20) {
-        term = trans;
-      } else {
-        out.skippedNoTranslation++;
-        continue;
-      }
+      term = parsed.term;
+      nativeClue = parsed.definition || "";
+      transliteration = parsed.transliteration || "";
+      if (parsed.definition) def = parsed.definition;
     }
     if (!term) continue;
-    picked.push({ term: String(term), def: def || "" });
+    picked.push({ term: String(term), def: def || "", enClue, nativeClue, transliteration, enTerm });
   }
   out.considered = picked.length;
   if (picked.length === 0) return out;
@@ -6909,6 +7325,20 @@ var buildCrosswordWords = function(data, crosswordLang) {
   var minCells = gameMinGridLength(script);
   for (var p = 0; p < picked.length; p++) {
     var cells = gameGraphemes(gameNormalizeGridLetters(picked[p].term, script));
+    if (cells.length > CROSSWORD_MAX_CELLS && /\([^)]*\)/.test(picked[p].term)) {
+      var headword = picked[p].term.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+      var headCells = headword ? gameGraphemes(gameNormalizeGridLetters(headword, script)) : [];
+      if (headCells.length >= minCells && headCells.length <= CROSSWORD_MAX_CELLS) {
+        cells = headCells;
+      }
+    }
+    if (cells.length > CROSSWORD_MAX_CELLS && /\s*(?:&|\/|—|–)\s*/.test(picked[p].term)) {
+      var primaryPart = picked[p].term.split(/\s*(?:&|\/|—|–)\s*/)[0].trim();
+      var primaryCells = primaryPart ? gameGraphemes(gameNormalizeGridLetters(primaryPart, script)) : [];
+      if (primaryCells.length >= minCells && primaryCells.length <= CROSSWORD_MAX_CELLS) {
+        cells = primaryCells;
+      }
+    }
     if (cells.length < minCells || cells.length > CROSSWORD_MAX_CELLS) {
       out.skippedLength++;
       continue;
@@ -6917,6 +7347,10 @@ var buildCrosswordWords = function(data, crosswordLang) {
       cells,
       word: cells.join(""),
       clue: picked[p].def,
+      enClue: picked[p].enClue,
+      nativeClue: picked[p].nativeClue,
+      transliteration: picked[p].transliteration,
+      enTerm: picked[p].enTerm,
       original: picked[p].term
     });
   }
@@ -6927,8 +7361,10 @@ var buildCrosswordWords = function(data, crosswordLang) {
   out.isRtl = gameScriptIsRtl(script);
   return out;
 };
-const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, isTeacherMode = false }) => {
-  const { t } = useContext(LanguageContext);
+const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, isTeacherMode = false, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   const reducedMotion = useReducedMotion();
   const [grid, setGrid] = useState([]);
   const [clues, setClues] = useState({ across: [], down: [] });
@@ -6942,7 +7378,31 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
   const [score, setScore] = useState(0);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [announcement, setAnnouncement] = useState("");
-  const [crosswordLang, setCrosswordLang] = useState("English");
+  const availableLangs = React.useMemo(() => {
+    const langs = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (item && item.translations) {
+          Object.keys(item.translations).forEach((k) => {
+            if (!gameSameLanguage(k, baseLang)) langs.add(k);
+          });
+        }
+      });
+    }
+    return Array.from(langs);
+  }, [data, baseLang]);
+  const uiMatchedLang = useMemo(() => gameMatchUiLanguage(availableLangs, baseLang, uiLang), [availableLangs, baseLang, uiLang]);
+  const userPickedLangRef = useRef(false);
+  const [crosswordLang, setCrosswordLang] = useState(() => uiMatchedLang || baseLang);
+  const activeCrosswordLang = !gameSameLanguage(crosswordLang, baseLang) && availableLangs.includes(crosswordLang) ? crosswordLang : baseLang;
+  const isTargetCrosswordLang = !gameSameLanguage(activeCrosswordLang, baseLang);
+  useEffect(() => {
+    if (!gameSameLanguage(crosswordLang, baseLang) && !availableLangs.includes(crosswordLang)) setCrosswordLang(uiMatchedLang || baseLang);
+    else if (!userPickedLangRef.current && uiMatchedLang && gameSameLanguage(crosswordLang, baseLang)) setCrosswordLang(uiMatchedLang);
+  }, [crosswordLang, availableLangs, baseLang, uiMatchedLang]);
+  const [clueLangMode, setClueLangMode] = useState("english");
+  const [showClueTransliteration, setShowClueTransliteration] = useState(false);
+  const [showClueVowelMarks, setShowClueVowelMarks] = useState(true);
   const [layout, setLayout] = useState({ script: "unknown", isRtl: false, considered: 0, placed: 0 });
   const crosswordDialogRef = useRef(null);
   const crosswordCloseRef = useRef(null);
@@ -6950,17 +7410,6 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
   const crosswordTouchInputRef = useRef(null);
   const hintedCellsRef = useRef(/* @__PURE__ */ new Set());
   useGameDialogFocus(crosswordDialogRef, crosswordCloseRef, onClose);
-  const availableLangs = React.useMemo(() => {
-    const langs = /* @__PURE__ */ new Set();
-    if (Array.isArray(data)) {
-      data.forEach((item) => {
-        if (item && item.translations) {
-          Object.keys(item.translations).forEach((k) => langs.add(k));
-        }
-      });
-    }
-    return Array.from(langs);
-  }, [data]);
   useEffect(() => {
     setGrid([]);
     setClues({ across: [], down: [] });
@@ -6973,7 +7422,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
     hintedCellsRef.current = /* @__PURE__ */ new Set();
     setSelectedCell(null);
     setDirection("across");
-    const prepared = buildCrosswordWords(data, crosswordLang);
+    const prepared = buildCrosswordWords(data, activeCrosswordLang, baseLang);
     const words = prepared.words;
     setLayout({ script: prepared.script, isRtl: prepared.isRtl, considered: prepared.considered, placed: 0 });
     if (words.length === 0) {
@@ -7063,7 +7512,19 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
         if (cell && cell.startOf && cell.startOf.length > 0) {
           cell.number = clueCounter++;
           cell.startOf.forEach((w) => {
-            newClues[w.dir].push({ number: cell.number, clue: w.clue, word: w.word, cells: w.cells, original: w.original, row: r, col: c });
+            newClues[w.dir].push({
+              number: cell.number,
+              clue: w.clue,
+              enClue: w.enClue || "",
+              nativeClue: w.nativeClue || "",
+              transliteration: w.transliteration || "",
+              enTerm: w.enTerm || "",
+              word: w.word,
+              cells: w.cells,
+              original: w.original,
+              row: r,
+              col: c
+            });
           });
         }
       }
@@ -7104,7 +7565,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
       setSelectedCell(firstCell);
     }
     setAnnouncement(t("games.crossword.announce_started"));
-  }, [data, crosswordLang]);
+  }, [data, activeCrosswordLang, baseLang]);
   useEffect(() => {
     if (selectedCell) crosswordGridRef.current?.querySelector("#crossword-cell-" + selectedCell.r + "-" + selectedCell.c)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [selectedCell]);
@@ -7271,10 +7732,27 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
     setScore(0);
     setAnnouncement(t("games.crossword.announce_revealed") || "Puzzle revealed. Score set to zero.");
   };
+  const allCrosswordClues = [...clues.across, ...clues.down];
+  const hasBilingualClues = isTargetCrosswordLang && allCrosswordClues.some((c) => c.enClue && c.nativeClue);
+  const hasClueTransliterations = isTargetCrosswordLang && allCrosswordClues.some((c) => c.transliteration);
+  const hasNativeClueVowels = isTargetCrosswordLang && clueLangMode === "native" && allCrosswordClues.some((c) => matchingHasVowelMarks(c.nativeClue));
+  const getClueView = (clue) => {
+    const useNative = isTargetCrosswordLang && clueLangMode === "native" && !!clue.nativeClue;
+    const rawText = useNative ? clue.nativeClue : isTargetCrosswordLang && clue.enClue ? clue.enClue : clue.clue;
+    const displayText = useNative && !showClueVowelMarks ? matchingStripVowelMarks(rawText) : rawText;
+    return {
+      useNative,
+      rawText,
+      displayText,
+      isRtl: gameScriptIsRtl(gameScriptOf(displayText)),
+      speechLang: useNative ? activeCrosswordLang : baseLang !== "English" ? baseLang : ""
+    };
+  };
   const selectCrosswordClue = (clue, clueDirection) => {
     setSelectedCell({ r: clue.row, c: clue.col });
     setDirection(clueDirection);
-    setAnnouncement(`${clueDirection === "across" ? t("games.crossword.across") : t("games.crossword.down")} ${clue.number}: ${clue.clue}`);
+    const clueView = getClueView(clue);
+    setAnnouncement(`${clueDirection === "across" ? t("games.crossword.across") : t("games.crossword.down")} ${clue.number}: ${clueView.displayText}`);
     crosswordGridRef.current?.focus();
   };
   const revealHint = () => {
@@ -7316,12 +7794,15 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
     "select",
     {
       "aria-label": t("common.selection"),
-      value: crosswordLang,
-      onChange: (e) => setCrosswordLang(e.target.value),
+      value: activeCrosswordLang,
+      onChange: (e) => {
+        userPickedLangRef.current = true;
+        setCrosswordLang(e.target.value);
+      },
       className: "min-h-11 text-xs font-bold text-indigo-700 bg-white border border-indigo-200 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700 cursor-pointer shadow-sm"
     },
-    /* @__PURE__ */ React.createElement("option", { value: "English" }, t("languages.english")),
-    availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, lang))
+    /* @__PURE__ */ React.createElement("option", { value: baseLang }, gameLanguageLabel(t, baseLang)),
+    availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
   ), /* @__PURE__ */ React.createElement(GameThemeToggle, { showReadingSettings: false }), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: "text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" }), /* @__PURE__ */ React.createElement("button", { ref: crosswordCloseRef, type: "button", "data-help-key": "crossword_close_btn", onClick: onClose, className: "min-w-11 min-h-11 hover:bg-indigo-500 p-2 rounded-full focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-indigo-700 transition-colors", "aria-label": t("games.crossword.close_puzzle_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-hidden flex flex-col md:flex-row" }, /* @__PURE__ */ React.createElement("div", { className: "flex-grow p-4 overflow-auto bg-slate-100 flex flex-col items-center gap-3 relative print:bg-white print:overflow-visible print:p-0" }, isWon && !wasRevealed && !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement("div", { className: "hidden print:block w-full mb-6 text-center" }, /* @__PURE__ */ React.createElement("h2", { className: "text-2xl font-bold text-slate-800 mb-2" }, t("games.crossword_title")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-sm border-b-2 border-slate-800 pb-2 mb-2" }, /* @__PURE__ */ React.createElement("span", null, t("matching.print_name"), ": _______________________"), /* @__PURE__ */ React.createElement("span", null, t("matching.print_date"), ": _______________________"))), grid.length === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900 no-print" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, t("games.crossword.empty_title") || "This word list cannot be laid out on a crossword grid."), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, t("games.crossword.empty_body") || "A crossword needs terms of at least three letters that share letters with each other. Try Matching, Memory, or Bingo, which work with any word list.")) : null, /* @__PURE__ */ React.createElement("label", { className: "no-print inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-900 shadow-sm" }, /* @__PURE__ */ React.createElement("span", null, t("games.crossword.selected_square_label") || "Selected square"), /* @__PURE__ */ React.createElement("input", { ref: crosswordTouchInputRef, type: "text", inputMode: "text", autoComplete: "off", autoCorrect: "off", spellCheck: false, maxLength: 4, readOnly: isWon, "aria-disabled": !selectedCell || isWon, onChange: handleTouchInputChange, onCompositionEnd: handleTouchInputChange, onKeyDown: handleTouchInputKeyDown, "aria-label": t("games.crossword.selected_square_aria") || "Enter a letter for the selected crossword square", className: "h-11 w-14 rounded-lg border-2 border-indigo-300 bg-white text-center text-xl font-black text-indigo-900 focus:ring-2 focus:ring-indigo-500" })), layout.isRtl && grid.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "no-print max-w-md text-center text-xs font-medium text-slate-700" }, t("games.crossword.rtl_note") || "This puzzle reads right to left. Each square holds one letter on its own, so letters are not joined the way they are inside a written word."), /* @__PURE__ */ React.createElement("div", { className: "max-w-full overflow-x-auto shrink-0 p-1 print:overflow-visible" }, /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -7393,34 +7874,70 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
       className: `min-h-11 px-3 py-2 rounded text-xs font-bold focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${confirmReveal ? "bg-red-600 text-white hover:bg-red-700" : "bg-red-100 text-red-800 hover:bg-red-200"}`
     },
     confirmReveal ? t("games.crossword.confirm_reveal") || "Confirm reveal" : t("games.crossword.reveal")
-  )))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-y-auto p-4 space-y-6 print:overflow-visible print:columns-2 print:gap-8" }, /* @__PURE__ */ React.createElement("div", { className: "print:break-inside-avoid" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-900 uppercase tracking-wider text-xs mb-2 border-b pb-1 print:text-black" }, t("games.crossword.across")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 text-sm" }, clues.across.map((c) => {
+  )))), isTargetCrosswordLang && (hasBilingualClues || hasClueTransliterations || hasNativeClueVowels) && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 border-b border-slate-100 bg-indigo-50/60 flex flex-wrap items-center gap-2 print:hidden", "data-cw-bilingual-bar": "1" }, hasBilingualClues && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-cw-clue-lang-toggle": "1",
+      "aria-pressed": clueLangMode === "native",
+      onClick: () => setClueLangMode((m) => m === "native" ? "english" : "native"),
+      className: `min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-500 ${clueLangMode === "native" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50"}`
+    },
+    clueLangMode === "native" ? `${gameLanguageLabel(t, activeCrosswordLang)} ${t("games.crossword.clues") || "clues"}` : `${gameLanguageLabel(t, baseLang)} ${t("games.crossword.clues") || "clues"}`
+  ), hasClueTransliterations && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-cw-transliteration-toggle": "1",
+      "aria-pressed": showClueTransliteration,
+      onClick: () => setShowClueTransliteration((v) => !v),
+      className: `min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-500 ${showClueTransliteration ? "bg-indigo-100 text-indigo-900 border-indigo-400" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`
+    },
+    showClueTransliteration ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+  ), hasNativeClueVowels && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-cw-vowel-marks-toggle": "1",
+      "aria-pressed": showClueVowelMarks,
+      onClick: () => setShowClueVowelMarks((v) => !v),
+      className: `min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-500 ${showClueVowelMarks ? "bg-indigo-100 text-indigo-900 border-indigo-400" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`
+    },
+    showClueVowelMarks ? gameMessage(t, "glossary.vowel_marks_on", "Vowel marks: On") : gameMessage(t, "glossary.vowel_marks_off", "Vowel marks: Off")
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-y-auto p-4 space-y-6 print:overflow-visible print:columns-2 print:gap-8" }, /* @__PURE__ */ React.createElement("div", { className: "print:break-inside-avoid" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-900 uppercase tracking-wider text-xs mb-2 border-b pb-1 print:text-black" }, t("games.crossword.across")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 text-sm" }, clues.across.map((c) => {
     const isActiveClue = !!(selectedCell && direction === "across" && selectedCell.r === c.row && selectedCell.c >= c.col && selectedCell.c < c.col + (c.cells ? c.cells.length : 0));
+    const clueView = getClueView(c);
     return /* @__PURE__ */ React.createElement("li", { key: "a-" + c.number, className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
+        dir: clueView.isRtl ? "rtl" : "ltr",
         "data-cw-clue-active": isActiveClue ? "true" : void 0,
         className: "min-h-11 flex-1 text-start cursor-pointer p-2 rounded transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 allo-ghov-link " + (isActiveClue ? "bg-yellow-100 font-bold" : ""),
         onClick: () => selectCrosswordClue(c, "across")
       },
       /* @__PURE__ */ React.createElement("span", { className: "font-bold me-1" }, c.number, "."),
       " ",
-      c.clue
-    ), /* @__PURE__ */ React.createElement("span", { className: "no-print" }, /* @__PURE__ */ React.createElement(SpeakButton, { text: c.clue, size: 11 })));
+      clueView.displayText,
+      isTargetCrosswordLang && showClueTransliteration && c.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-cw-clue-transliteration": "1", className: "ms-1.5 inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700" }, "(", c.transliteration, ")")
+    ), /* @__PURE__ */ React.createElement("span", { className: "no-print" }, /* @__PURE__ */ React.createElement(SpeakButton, { text: clueView.rawText, language: clueView.speechLang, size: 11 })));
   }))), /* @__PURE__ */ React.createElement("div", { className: "print:break-inside-avoid" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-900 uppercase tracking-wider text-xs mb-2 border-b pb-1 print:text-black" }, t("games.crossword.down")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 text-sm" }, clues.down.map((c) => {
     const isActiveClue = !!(selectedCell && direction === "down" && selectedCell.c === c.col && selectedCell.r >= c.row && selectedCell.r < c.row + (c.cells ? c.cells.length : 0));
+    const clueView = getClueView(c);
     return /* @__PURE__ */ React.createElement("li", { key: "d-" + c.number, className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
+        dir: clueView.isRtl ? "rtl" : "ltr",
         "data-cw-clue-active": isActiveClue ? "true" : void 0,
         className: "min-h-11 flex-1 text-start cursor-pointer p-2 rounded transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 allo-ghov-link " + (isActiveClue ? "bg-yellow-100 font-bold" : ""),
         onClick: () => selectCrosswordClue(c, "down")
       },
       /* @__PURE__ */ React.createElement("span", { className: "font-bold me-1" }, c.number, "."),
       " ",
-      c.clue
-    ), /* @__PURE__ */ React.createElement("span", { className: "no-print" }, /* @__PURE__ */ React.createElement(SpeakButton, { text: c.clue, size: 11 })));
+      clueView.displayText,
+      isTargetCrosswordLang && showClueTransliteration && c.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-cw-clue-transliteration": "1", className: "ms-1.5 inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700" }, "(", c.transliteration, ")")
+    ), /* @__PURE__ */ React.createElement("span", { className: "no-print" }, /* @__PURE__ */ React.createElement(SpeakButton, { text: clueView.rawText, language: clueView.speechLang, size: 11 })));
   })))), /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-slate-50 text-[0.6875rem] text-center text-slate-600 border-t no-print" }, t("games.crossword.footer_tip")), showAnswerKey && /* @__PURE__ */ React.createElement("div", { className: "hidden print:block break-before-page p-4", "data-crossword-answer-key": "true" }, /* @__PURE__ */ React.createElement("h2", { className: "text-2xl font-bold text-slate-800 mb-4 text-center" }, t("glossary.print_answer_key") || "Answer key"), /* @__PURE__ */ React.createElement("div", { className: "columns-2 gap-8 text-sm" }, [["across", clues.across], ["down", clues.down]].map(([dirKey, list]) => /* @__PURE__ */ React.createElement("div", { key: dirKey, className: "break-inside-avoid mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold uppercase tracking-wider text-xs mb-2 border-b pb-1" }, dirKey === "across" ? t("games.crossword.across") : t("games.crossword.down")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-1" }, list.map((c) => /* @__PURE__ */ React.createElement("li", { key: dirKey + "-key-" + c.number }, /* @__PURE__ */ React.createElement("span", { className: "font-bold me-1" }, c.number, "."), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, c.original || c.word), /* @__PURE__ */ React.createElement("span", { className: "ms-2 text-slate-600" }, c.clue)))))))), isWon && /* @__PURE__ */ React.createElement("div", { className: "p-3 no-print" }, /* @__PURE__ */ React.createElement(GameReviewScreen, { score, title: t("games.crossword_title"), items: [...clues.across, ...clues.down].map((c) => ({ label: c.word, detail: c.clue, status: wasRevealed ? "incorrect" : "correct" })), onPlayAgain: () => {
     setIsWon(false);
     setWasRevealed(false);
@@ -7621,8 +8138,10 @@ const SyntaxScramble = React.memo(({ text, onClose, playSound, onScoreUpdate, on
     word.text
   )))))));
 });
-const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate, bingoState, setBingoState, onGenerateAudio, selectedVoice, alloBotRef }) => {
-  const { t } = useContext(LanguageContext);
+const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate, bingoState, setBingoState, onGenerateAudio, selectedVoice, alloBotRef, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   useEffect(() => {
     if (onGenerate && (!bingoState.cards || bingoState.cards.length === 0)) {
       onGenerate();
@@ -7636,6 +8155,112 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
   const [callDelay, setCallDelay] = useState(8);
   const [isHistoryVisible, setIsHistoryVisible] = useState(true);
   const [announcement, setAnnouncement] = useState("");
+  const availableCallerLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.definition || parsed.spoken || parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const availableCardLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedCallerLang = useMemo(() => gameMatchUiLanguage(availableCallerLangs, baseLang, uiLang), [availableCallerLangs, baseLang, uiLang]);
+  const uiMatchedCardLang = useMemo(() => gameMatchUiLanguage(availableCardLangs, baseLang, uiLang), [availableCardLangs, baseLang, uiLang]);
+  const userPickedCallerRef = useRef(false);
+  const userPickedCardRef = useRef(false);
+  const [callerLang, setCallerLang] = useState(() => uiMatchedCallerLang || baseLang);
+  const [cardLang, setCardLang] = useState(() => uiMatchedCardLang || baseLang);
+  const [showPrintVowels, setShowPrintVowels] = useState(true);
+  const [showPrintTranslit, setShowPrintTranslit] = useState(false);
+  const activeCallerLang = !gameSameLanguage(callerLang, baseLang) && availableCallerLangs.includes(callerLang) ? callerLang : baseLang;
+  const activeCardLang = !gameSameLanguage(cardLang, baseLang) && availableCardLangs.includes(cardLang) ? cardLang : baseLang;
+  const isTargetCallerLang = !gameSameLanguage(activeCallerLang, baseLang);
+  const isTargetCardLang = !gameSameLanguage(activeCardLang, baseLang);
+  const callerLangRef = useRef(activeCallerLang);
+  callerLangRef.current = activeCallerLang;
+  useEffect(() => {
+    if (!gameSameLanguage(callerLang, baseLang) && !availableCallerLangs.includes(callerLang)) setCallerLang(uiMatchedCallerLang || baseLang);
+    else if (!userPickedCallerRef.current && uiMatchedCallerLang && gameSameLanguage(callerLang, baseLang)) setCallerLang(uiMatchedCallerLang);
+  }, [callerLang, availableCallerLangs, baseLang, uiMatchedCallerLang]);
+  useEffect(() => {
+    if (!gameSameLanguage(cardLang, baseLang) && !availableCardLangs.includes(cardLang)) setCardLang(uiMatchedCardLang || baseLang);
+    else if (!userPickedCardRef.current && uiMatchedCardLang && gameSameLanguage(cardLang, baseLang)) setCardLang(uiMatchedCardLang);
+  }, [cardLang, availableCardLangs, baseLang, uiMatchedCardLang]);
+  const printEntryByTerm = useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    if (!isTargetCardLang || !Array.isArray(data)) return map;
+    data.forEach((item) => {
+      if (!item || typeof item.term !== "string") return;
+      const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activeCardLang] : null);
+      if (parsed.term) {
+        map.set(item.term.trim(), {
+          nativeTerm: parsed.term,
+          transliteration: parsed.transliteration || "",
+          isRtl: gameScriptIsRtl(gameScriptOf(parsed.term)),
+          hasVowels: matchingHasVowelMarks(parsed.term)
+        });
+      }
+    });
+    return map;
+  }, [data, activeCardLang, isTargetCardLang]);
+  const printCardHasVowels = useMemo(() => {
+    for (const entry of printEntryByTerm.values()) if (entry.hasVowels) return true;
+    return false;
+  }, [printEntryByTerm]);
+  const printCardHasTranslit = useMemo(() => {
+    for (const entry of printEntryByTerm.values()) if (entry.transliteration) return true;
+    return false;
+  }, [printEntryByTerm]);
+  const resolveCallerClue = (item, langOverride) => {
+    const lang = langOverride || callerLangRef.current || baseLang;
+    const fallbackDef = item && item.def ? String(item.def) : "";
+    if (!item || gameSameLanguage(lang, baseLang) || !item.translations || !item.translations[lang]) {
+      return {
+        text: fallbackDef,
+        language: item && item.definitionLanguage || baseLang,
+        isRtl: gameScriptIsRtl(gameScriptOf(fallbackDef)),
+        nativeTerm: "",
+        englishDef: fallbackDef
+      };
+    }
+    const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+    const nativeClue = parsed.definition || parsed.spoken || parsed.term || fallbackDef;
+    const hasNative = Boolean(parsed.definition || parsed.spoken || parsed.term);
+    return {
+      text: nativeClue,
+      language: hasNative ? lang : item && item.definitionLanguage || baseLang,
+      isRtl: gameScriptIsRtl(gameScriptOf(nativeClue)),
+      nativeTerm: parsed.term || "",
+      englishDef: fallbackDef
+    };
+  };
   const bingoDialogRef = useRef(null);
   const bingoCloseRef = useRef(null);
   const callerAudioRef = useRef(null);
@@ -7686,18 +8311,11 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
     setIsHistoryVisible(true);
     setAnnouncement(t("bingo.ready"));
   };
-  const playCurrentClue = async (index) => {
+  const playCurrentClue = async (index, langOverride) => {
     if (index < 0 || index >= callerQueue.length) return;
     const item = callerQueue[index];
-    let textToRead = item.def;
-    if (item.translations) {
-      Object.values(item.translations).forEach((trans) => {
-        if (typeof trans !== "string") return;
-        const colon = trans.indexOf(":");
-        const defPart = colon >= 0 ? trans.slice(colon + 1).trim() : trans;
-        textToRead += ". " + defPart;
-      });
-    }
+    const clue = resolveCallerClue(item, langOverride);
+    const textToRead = clue.text;
     if (callerAudioRef.current) {
       callerAudioRef.current.pause();
     }
@@ -7707,7 +8325,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
       let url = null;
       if (onGenerateAudio) {
         if (typeof window !== "undefined" && typeof window.__alloResolveGlossaryAudio === "function") {
-          const resolved = await window.__alloResolveGlossaryAudio({ entryId: item.entryId || item.id || null, field: "definition", language: item.definitionLanguage || "English", spokenText: textToRead });
+          const resolved = await window.__alloResolveGlossaryAudio({ entryId: item.entryId || item.id || null, field: "definition", language: clue.language, spokenText: textToRead });
           url = typeof resolved === "string" ? resolved : resolved?.audioUrl || resolved?.url || resolved?.src || null;
         }
         if (callerPlaybackSessionRef.current !== sessionId) return;
@@ -7738,7 +8356,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
         if (playPromise !== void 0) await playPromise;
       } else {
         if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
-          await Promise.resolve(window.AlloSpeechPlayer.speak(textToRead)).catch(() => {
+          await Promise.resolve(window.AlloSpeechPlayer.speak(textToRead, { language: clue.language })).catch(() => {
           });
         } else if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
           window.speechSynthesis.cancel();
@@ -7773,7 +8391,8 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
     if (currentCallIndex < callerQueue.length - 1) {
       const nextIdx = currentCallIndex + 1;
       setCurrentCallIndex(nextIdx);
-      setAnnouncement(`${t("bingo.current_clue")}: ${callerQueue[nextIdx].def}`);
+      const nextClue = resolveCallerClue(callerQueue[nextIdx]);
+      setAnnouncement(`${t("bingo.current_clue")}: ${nextClue.text}`);
       playCurrentClue(nextIdx);
     } else {
       setIsAutoPlaying(false);
@@ -7783,7 +8402,8 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
     if (currentCallIndex > 0) {
       const prevIdx = currentCallIndex - 1;
       setCurrentCallIndex(prevIdx);
-      setAnnouncement(`${t("bingo.current_clue")}: ${callerQueue[prevIdx].def}`);
+      const prevClue = resolveCallerClue(callerQueue[prevIdx]);
+      setAnnouncement(`${t("bingo.current_clue")}: ${prevClue.text}`);
       playCurrentClue(prevIdx);
     }
   };
@@ -7908,7 +8528,47 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
       "data-help-key": "bingo_images_chk",
       "aria-label": t("bingo.include_pictures")
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 14, className: "text-rose-700", "aria-hidden": "true" }), " ", t("bingo.include_pictures"))), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 14, className: "text-rose-700", "aria-hidden": "true" }), " ", t("bingo.include_pictures"))), availableCardLangs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "bingo-card-lang", className: "text-xs font-bold text-slate-600" }, gameMessage(t, "bingo.card_language", "Card Language")), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      id: "bingo-card-lang",
+      "data-bingo-card-lang": "1",
+      value: activeCardLang,
+      onChange: (e) => {
+        const next = e.target.value;
+        userPickedCardRef.current = true;
+        setCardLang(next);
+        if (!userPickedCallerRef.current && (gameSameLanguage(next, baseLang) || availableCallerLangs.includes(next))) {
+          setCallerLang(next);
+          callerLangRef.current = next;
+        }
+      },
+      className: "text-xs font-bold text-slate-800 bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded",
+      "aria-label": gameMessage(t, "bingo.card_language", "Card Language")
+    },
+    /* @__PURE__ */ React.createElement("option", { value: baseLang }, gameLanguageLabel(t, baseLang)),
+    availableCardLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
+  )), isTargetCardLang && printCardHasVowels && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-bingo-print-vowels": "1",
+      "aria-pressed": showPrintVowels,
+      onClick: () => setShowPrintVowels((v) => !v),
+      className: `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-600 ${showPrintVowels ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-400 text-slate-700 hover:bg-slate-100"}`
+    },
+    showPrintVowels ? gameMessage(t, "glossary.vowel_marks_on", "Vowel marks: On") : gameMessage(t, "glossary.vowel_marks_off", "Vowel marks: Off")
+  ), isTargetCardLang && printCardHasTranslit && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-bingo-print-translit": "1",
+      "aria-pressed": showPrintTranslit,
+      onClick: () => setShowPrintTranslit((v) => !v),
+      className: `px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-600 ${showPrintTranslit ? "bg-indigo-50 border-indigo-300 text-indigo-800" : "bg-white border-slate-400 text-slate-700 hover:bg-slate-100"}`
+    },
+    showPrintTranslit ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+  )), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -7961,7 +8621,30 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
     /* @__PURE__ */ React.createElement(ArrowDown, { className: "rotate-90", size: 14, "aria-hidden": "true" }),
     " ",
     t("bingo.exit_caller")
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "bingo-call-speed", className: "text-xs font-bold text-slate-600 uppercase" }, t("bingo.speed")), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, availableCallerLangs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "bingo-caller-lang", className: "text-xs font-bold text-slate-600 uppercase" }, gameMessage(t, "bingo.caller_language", "Clue Language")), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      id: "bingo-caller-lang",
+      "data-bingo-caller-lang": "1",
+      value: activeCallerLang,
+      onChange: (e) => {
+        const nextLang = e.target.value;
+        userPickedCallerRef.current = true;
+        setCallerLang(nextLang);
+        callerLangRef.current = nextLang;
+        if (currentCallIndex >= 0 && callerQueue[currentCallIndex]) {
+          stopCallerPlayback();
+          const clue = resolveCallerClue(callerQueue[currentCallIndex], nextLang);
+          setAnnouncement(`${t("bingo.current_clue")}: ${clue.text}`);
+          playCurrentClue(currentCallIndex, nextLang);
+        }
+      },
+      className: "text-xs font-bold text-slate-800 bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded",
+      "aria-label": gameMessage(t, "bingo.caller_language", "Clue Language")
+    },
+    /* @__PURE__ */ React.createElement("option", { value: baseLang }, gameLanguageLabel(t, baseLang)),
+    availableCallerLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "bingo-call-speed", className: "text-xs font-bold text-slate-600 uppercase" }, t("bingo.speed")), /* @__PURE__ */ React.createElement(
     "input",
     {
       id: "bingo-call-speed",
@@ -8028,13 +8711,19 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
       title: t("bingo.next_clue")
     },
     /* @__PURE__ */ React.createElement(ArrowDown, { className: "-rotate-90", size: 20, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600" }, currentCallIndex + 1, " / ", callerQueue.length))), isCallerMode ? /* @__PURE__ */ React.createElement("div", { className: "flex-grow flex flex-col md:flex-row gap-4 overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex-grow shrink-0 min-w-0 bg-slate-100 rounded-2xl border-4 border-teal-500 flex flex-col items-center justify-center p-4 sm:p-8 text-center relative shadow-inner" }, currentCallIndex >= 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", className: "motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in motion-safe:duration-300 max-w-3xl" }, /* @__PURE__ */ React.createElement("div", { className: "mb-6" }, /* @__PURE__ */ React.createElement("span", { className: "bg-teal-100 text-teal-800 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border border-teal-200" }, t("bingo.current_clue"))), /* @__PURE__ */ React.createElement("h3", { className: "text-xl sm:text-3xl md:text-4xl break-words font-medium text-slate-800 leading-relaxed mb-6" }, '"', callerQueue[currentCallIndex].def, '"'), callerQueue[currentCallIndex].translations && /* @__PURE__ */ React.createElement("div", { className: "pt-6 border-t border-slate-200" }, Object.entries(callerQueue[currentCallIndex].translations).filter(([, trans]) => typeof trans === "string").map(([lang, trans], idx) => /* @__PURE__ */ React.createElement("p", { key: idx, className: "text-xl md:text-2xl text-slate-600 italic mt-2" }, '"', trans.includes(":") ? trans.slice(trans.indexOf(":") + 1).trim() : trans, '"'))), isAudioPlaying && /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 text-teal-600 motion-safe:animate-pulse font-bold" }, /* @__PURE__ */ React.createElement(Volume2, { size: 24, "aria-hidden": "true" }), " ", t("status.reading")), isAutoPlaying && !isAudioPlaying && /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-8 left-1/2 -translate-x-1/2 w-64 h-1 bg-slate-200 rounded-full overflow-hidden" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600" }, currentCallIndex + 1, " / ", callerQueue.length))), isCallerMode ? /* @__PURE__ */ React.createElement("div", { className: "flex-grow flex flex-col md:flex-row gap-4 overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex-grow shrink-0 min-w-0 bg-slate-100 rounded-2xl border-4 border-teal-500 flex flex-col items-center justify-center p-4 sm:p-8 text-center relative shadow-inner" }, currentCallIndex >= 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", className: "motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in motion-safe:duration-300 max-w-3xl" }, /* @__PURE__ */ React.createElement("div", { className: "mb-6" }, /* @__PURE__ */ React.createElement("span", { className: "bg-teal-100 text-teal-800 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border border-teal-200" }, t("bingo.current_clue"))), (() => {
+    const activeClue = resolveCallerClue(callerQueue[currentCallIndex], activeCallerLang);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { "data-bingo-caller-clue": activeCallerLang, dir: activeClue.isRtl ? "rtl" : "ltr", className: "text-xl sm:text-3xl md:text-4xl break-words font-medium text-slate-800 leading-relaxed mb-4" }, '"', activeClue.text, '"'), isTargetCallerLang && activeClue.englishDef && activeClue.englishDef !== activeClue.text && /* @__PURE__ */ React.createElement("div", { className: "pt-4 border-t border-slate-200" }, /* @__PURE__ */ React.createElement("p", { dir: "ltr", className: "text-base md:text-lg text-slate-600 italic" }, '"', activeClue.englishDef, '"')));
+  })(), isAudioPlaying && /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 text-teal-600 motion-safe:animate-pulse font-bold" }, /* @__PURE__ */ React.createElement(Volume2, { size: 24, "aria-hidden": "true" }), " ", t("status.reading")), isAutoPlaying && !isAudioPlaying && /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-8 left-1/2 -translate-x-1/2 w-64 h-1 bg-slate-200 rounded-full overflow-hidden" }, /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "h-full bg-teal-500 motion-safe:animate-indeterminate-slide",
       style: { animationDuration: `${callDelay}s` }
     }
-  ))) : /* @__PURE__ */ React.createElement("div", { className: "text-slate-600" }, /* @__PURE__ */ React.createElement("p", { className: "text-xl font-bold" }, t("bingo.ready")), /* @__PURE__ */ React.createElement("p", { className: "text-sm" }, t("bingo.ready_sub")))), /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-64 max-h-64 md:max-h-none bg-slate-50 rounded-2xl border border-slate-400 flex flex-col overflow-hidden shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-200 p-3 text-center font-bold text-slate-600 text-xs uppercase tracking-wider border-b border-slate-300 flex justify-between items-center px-4" }, /* @__PURE__ */ React.createElement("span", null, t("bingo.called_terms")), /* @__PURE__ */ React.createElement("span", { className: "bg-white/50 px-2 py-0.5 rounded text-slate-600" }, currentCallIndex + 1)), /* @__PURE__ */ React.createElement("div", { id: "bingo-called-history", className: "flex-grow overflow-y-auto p-2 custom-scrollbar space-y-1 relative" }, isHistoryVisible ? /* @__PURE__ */ React.createElement(React.Fragment, null, callerQueue.slice(0, currentCallIndex + 1).reverse().map((item, i) => /* @__PURE__ */ React.createElement("div", { key: currentCallIndex - i, className: `bg-white p-3 rounded border shadow-sm flex items-center justify-between motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-left-2 ${i === 0 ? "border-teal-400 ring-1 ring-teal-200" : "border-slate-400"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800 text-sm" }, item.term), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-mono" }, "#", currentCallIndex - i + 1))), currentCallIndex === -1 && /* @__PURE__ */ React.createElement("p", { className: "text-center text-slate-600 text-xs py-4 italic" }, t("bingo.history_empty"))) : /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-slate-600/50" }, /* @__PURE__ */ React.createElement(EyeOff, { size: 48, className: "mb-2", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold" }, t("bingo.hide_list")))))) : bingoState.cards && bingoState.cards.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-y-auto custom-scrollbar bg-slate-100 p-4 rounded-xl border border-slate-400 relative bingo-scroll-container" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-8 print:grid-cols-2 print:gap-4 print:block", id: "bingo-print-area" }, bingoState.cards.map((card, cardIdx) => /* @__PURE__ */ React.createElement("div", { key: cardIdx, className: "bg-white p-6 rounded-xl border-4 border-slate-800 shadow-sm aspect-square flex flex-col page-break-inside-avoid break-inside-avoid mb-8 print:mb-4 print:inline-block print:w-[48%] print:align-top print:mx-[1%] print:border-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-4 border-b-2 border-slate-800 pb-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-3xl font-black tracking-[0.5em] text-slate-800 uppercase" }, t("common.bingo"))), /* @__PURE__ */ React.createElement(
+  ))) : /* @__PURE__ */ React.createElement("div", { className: "text-slate-600" }, /* @__PURE__ */ React.createElement("p", { className: "text-xl font-bold" }, t("bingo.ready")), /* @__PURE__ */ React.createElement("p", { className: "text-sm" }, t("bingo.ready_sub")))), /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-64 max-h-64 md:max-h-none bg-slate-50 rounded-2xl border border-slate-400 flex flex-col overflow-hidden shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-200 p-3 text-center font-bold text-slate-600 text-xs uppercase tracking-wider border-b border-slate-300 flex justify-between items-center px-4" }, /* @__PURE__ */ React.createElement("span", null, t("bingo.called_terms")), /* @__PURE__ */ React.createElement("span", { className: "bg-white/50 px-2 py-0.5 rounded text-slate-600" }, currentCallIndex + 1)), /* @__PURE__ */ React.createElement("div", { id: "bingo-called-history", className: "flex-grow overflow-y-auto p-2 custom-scrollbar space-y-1 relative" }, isHistoryVisible ? /* @__PURE__ */ React.createElement(React.Fragment, null, callerQueue.slice(0, currentCallIndex + 1).reverse().map((item, i) => {
+    const histClue = isTargetCallerLang ? resolveCallerClue(item, activeCallerLang) : null;
+    return /* @__PURE__ */ React.createElement("div", { key: currentCallIndex - i, className: `bg-white p-3 rounded border shadow-sm flex items-center justify-between gap-2 motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-left-2 ${i === 0 ? "border-teal-400 ring-1 ring-teal-200" : "border-slate-400"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800 text-sm" }, histClue && histClue.nativeTerm ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("bdi", { dir: gameScriptIsRtl(gameScriptOf(histClue.nativeTerm)) ? "rtl" : "ltr" }, histClue.nativeTerm), /* @__PURE__ */ React.createElement("span", { className: "block text-[11px] font-medium text-slate-500" }, item.term)) : item.term), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-mono" }, "#", currentCallIndex - i + 1));
+  }), currentCallIndex === -1 && /* @__PURE__ */ React.createElement("p", { className: "text-center text-slate-600 text-xs py-4 italic" }, t("bingo.history_empty"))) : /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 flex flex-col items-center justify-center text-slate-600/50" }, /* @__PURE__ */ React.createElement(EyeOff, { size: 48, className: "mb-2", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold" }, t("bingo.hide_list")))))) : bingoState.cards && bingoState.cards.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-y-auto custom-scrollbar bg-slate-100 p-4 rounded-xl border border-slate-400 relative bingo-scroll-container" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-8 print:grid-cols-2 print:gap-4 print:block", id: "bingo-print-area" }, bingoState.cards.map((card, cardIdx) => /* @__PURE__ */ React.createElement("div", { key: cardIdx, className: "bg-white p-6 rounded-xl border-4 border-slate-800 shadow-sm aspect-square flex flex-col page-break-inside-avoid break-inside-avoid mb-8 print:mb-4 print:inline-block print:w-[48%] print:align-top print:mx-[1%] print:border-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-4 border-b-2 border-slate-800 pb-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-3xl font-black tracking-[0.5em] text-slate-800 uppercase" }, t("common.bingo"))), /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "grid gap-1 flex-grow",
@@ -8058,11 +8747,17 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
           alt: "",
           className: "w-8 h-8 md:w-10 md:h-10 object-contain mb-1 mix-blend-multiply"
         }
-      ), /* @__PURE__ */ React.createElement("span", null, cell.term))
+      ), (() => {
+        const printEntry = isTargetCardLang && typeof cell.term === "string" ? printEntryByTerm.get(cell.term.trim()) : null;
+        if (printEntry && printEntry.nativeTerm) {
+          return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("bdi", { dir: printEntry.isRtl ? "rtl" : "ltr", "data-bingo-print-term": activeCardLang, className: "text-xs sm:text-sm font-bold leading-tight" }, showPrintVowels ? printEntry.nativeTerm : matchingStripVowelMarks(printEntry.nativeTerm)), showPrintTranslit && printEntry.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-bingo-print-translit": activeCardLang, className: "block text-[10px] font-medium text-indigo-700 leading-tight mt-0.5" }, printEntry.transliteration));
+        }
+        return /* @__PURE__ */ React.createElement("span", null, cell.term);
+      })())
     ))
   ))))) : /* @__PURE__ */ React.createElement("div", { className: "flex-grow flex items-center justify-center bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 m-4 h-64", role: "status", "aria-busy": "true", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 text-slate-600" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 32, className: "animate-spin motion-reduce:animate-none text-rose-700", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, t("bingo.initializing_board"))))), /* @__PURE__ */ React.createElement("style", null, `
             @media print {
-                body * { visibility: hidden; }
+                :where(body:has(#bingo-print-area)) * { visibility: hidden; }
                 #bingo-print-area, #bingo-print-area * { visibility: visible; }
                 #bingo-print-area {
                     position: absolute;
@@ -8356,13 +9051,63 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
 .bridge-action-btn:hover { background: rgba(255,255,255,0.15); color: #fff; transform: translateY(-1px); }
         `));
 });
-const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete }) => {
-  const { t } = useContext(LanguageContext);
+const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   const reducedMotion = useReducedMotion();
   const [grid, setGrid] = useState([]);
   const [cardVersion, setCardVersion] = useState(0);
-  const bingoEntries = useMemo(() => (Array.isArray(data) ? data : []).filter((item) => item && typeof item.term === "string" && item.term.trim()).map((item) => ({ term: item.term.trim(), image: item.image || item.imageUrl || null })), [data]);
-  const bingoDataKey = useMemo(() => bingoEntries.map((e) => e.term + ":" + (e.image ? String(e.image).length : 0)).join("|"), [bingoEntries]);
+  const availableLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedLang = useMemo(() => gameMatchUiLanguage(availableLangs, baseLang, uiLang), [availableLangs, baseLang, uiLang]);
+  const userPickedLangRef = useRef(false);
+  const [bingoLang, setBingoLang] = useState(() => uiMatchedLang || baseLang);
+  const [showVowelMarks, setShowVowelMarks] = useState(true);
+  const [showTransliteration, setShowTransliteration] = useState(false);
+  const [audioHintsEnabled, setAudioHintsEnabled] = useState(false);
+  const activeLang = !gameSameLanguage(bingoLang, baseLang) && availableLangs.includes(bingoLang) ? bingoLang : baseLang;
+  const isTargetLang = !gameSameLanguage(activeLang, baseLang);
+  useEffect(() => {
+    if (!gameSameLanguage(bingoLang, baseLang) && !availableLangs.includes(bingoLang)) setBingoLang(uiMatchedLang || baseLang);
+    else if (!userPickedLangRef.current && uiMatchedLang && gameSameLanguage(bingoLang, baseLang)) setBingoLang(uiMatchedLang);
+  }, [bingoLang, availableLangs, baseLang, uiMatchedLang]);
+  const bingoEntries = useMemo(() => (Array.isArray(data) ? data : []).filter((item) => {
+    if (!item || typeof item.term !== "string" || !item.term.trim()) return false;
+    if (isTargetLang) {
+      const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activeLang] : null);
+      return !!parsed.term;
+    }
+    return true;
+  }).map((item) => {
+    const parsed = isTargetLang ? gameGlossaryTranslationParts(item.translations ? item.translations[activeLang] : null) : { term: "", transliteration: "" };
+    const nativeTerm = parsed.term || "";
+    return {
+      term: item.term.trim(),
+      image: item.image || item.imageUrl || null,
+      nativeTerm,
+      transliteration: parsed.transliteration || "",
+      isRtl: nativeTerm ? gameScriptIsRtl(gameScriptOf(nativeTerm)) : false,
+      hasVowels: matchingHasVowelMarks(nativeTerm)
+    };
+  }), [data, activeLang, isTargetLang]);
+  const bingoDataKey = useMemo(() => activeLang + "::" + bingoEntries.map((e) => e.term + ":" + (e.nativeTerm || "") + ":" + (e.image ? String(e.image).length : 0)).join("|"), [bingoEntries, activeLang]);
   const [marks, setMarks] = useState(/* @__PURE__ */ new Set());
   const [isWon, setIsWon] = useState(false);
   const [showImages, setShowImages] = useState(true);
@@ -8397,7 +9142,17 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
           row.push({ type: "free", text: t("bingo.free_space") });
         } else {
           const matchingEntry = entries.find((d) => d.term === shuffled[termIdx]);
-          row.push({ type: "term", text: shuffled[termIdx], imageUrl: matchingEntry?.image || matchingEntry?.imageUrl || null });
+          row.push({
+            type: "term",
+            text: isTargetLang && matchingEntry?.nativeTerm ? matchingEntry.nativeTerm : shuffled[termIdx],
+            enTerm: shuffled[termIdx],
+            nativeTerm: matchingEntry?.nativeTerm || "",
+            transliteration: matchingEntry?.transliteration || "",
+            isRtl: !!matchingEntry?.isRtl,
+            hasVowels: !!matchingEntry?.hasVowels,
+            targetLang: isTargetLang ? activeLang : "",
+            imageUrl: matchingEntry?.image || matchingEntry?.imageUrl || null
+          });
           termIdx++;
         }
       }
@@ -8420,7 +9175,16 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
       if (playSound) playSound("click");
     }
     setMarks(newMarks);
-    setAnnouncement(`${grid[r][c].text} ${newMarks.has(key) ? "marked" : "unmarked"}`);
+    const cellObj = grid[r][c];
+    setAnnouncement(`${cellObj.text} ${newMarks.has(key) ? "marked" : "unmarked"}`);
+    if (audioHintsEnabled && cellObj && cellObj.type === "term" && cellObj.text && typeof window !== "undefined") {
+      const player = window.AlloSpeechPlayer;
+      if (player && typeof player.speak === "function") {
+        const speakLang = cellObj.targetLang || (baseLang !== "English" ? baseLang : "");
+        if (speakLang) player.speak(String(cellObj.text), { language: speakLang });
+        else player.speak(String(cellObj.text));
+      }
+    }
     checkWin(newMarks);
   };
   const checkWin = (currentMarks) => {
@@ -8448,7 +9212,21 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
       }
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: studentBingoDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "student-bingo-title", className: "fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300" }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), isWon && !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border-4 border-indigo-500 flex flex-col max-h-[90vh]" }, /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-3 shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/20 p-2 rounded-full" }, /* @__PURE__ */ React.createElement(Gamepad2, { size: 24, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "student-bingo-title", className: "font-black text-xl sm:text-2xl uppercase tracking-wider sm:tracking-widest break-words" }, t("bingo.student_title")), /* @__PURE__ */ React.createElement("p", { className: "text-indigo-50 text-xs font-bold" }, t("bingo.click_hint")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: studentBingoDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "student-bingo-title", className: "fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300" }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), isWon && !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border-4 border-indigo-500 flex flex-col max-h-[90vh]" }, /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-3 shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/20 p-2 rounded-full" }, /* @__PURE__ */ React.createElement(Gamepad2, { size: 24, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "student-bingo-title", className: "font-black text-xl sm:text-2xl uppercase tracking-wider sm:tracking-widest break-words" }, t("bingo.student_title")), /* @__PURE__ */ React.createElement("p", { className: "text-indigo-50 text-xs font-bold" }, t("bingo.click_hint")))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, availableLangs.length > 0 && /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      "aria-label": t("common.selection") || "Card language",
+      "data-bingo-lang-select": "1",
+      value: activeLang,
+      onChange: (e) => {
+        userPickedLangRef.current = true;
+        setBingoLang(e.target.value);
+      },
+      className: "min-h-11 text-xs font-bold text-indigo-800 bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-700 cursor-pointer shadow-sm"
+    },
+    /* @__PURE__ */ React.createElement("option", { value: baseLang }, gameLanguageLabel(t, baseLang)),
+    availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
+  ), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -8468,10 +9246,45 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
       className: "min-h-11 px-3 rounded-lg border border-indigo-300 font-bold text-sm hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white"
     },
     gameMessage(t, "games.bingo.new_card", "New card")
-  ), /* @__PURE__ */ React.createElement(GameThemeToggle, { showReadingSettings: false }), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: "text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" }), /* @__PURE__ */ React.createElement("button", { ref: studentBingoCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 p-2 hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-indigo-700", "aria-label": t("bingo.close_game_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: "p-2 sm:p-6 overflow-auto custom-scrollbar bg-indigo-50 flex-grow flex items-center justify-center" }, grid.length === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900" }, gameMessage(t, "games.bingo.empty", "Add glossary terms to create a Bingo card.")), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("bingo.student_title"), className: "grid grid-cols-5 gap-2 w-full aspect-square max-w-[600px]" }, grid.map((row, r) => row.map((cell, c) => {
+  ), /* @__PURE__ */ React.createElement(GameThemeToggle, { showReadingSettings: false }), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: "text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" }), /* @__PURE__ */ React.createElement("button", { ref: studentBingoCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 p-2 hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-indigo-700", "aria-label": t("bingo.close_game_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), isTargetLang && grid.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "px-4 py-2 bg-indigo-100/80 border-b border-indigo-200 flex flex-wrap items-center justify-center gap-2 shrink-0", "data-bingo-lang-controls": "1" }, bingoEntries.some((e) => e.hasVowels) && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => setShowVowelMarks((v) => !v),
+      "aria-pressed": showVowelMarks,
+      "data-bingo-vowel-marks-toggle": "1",
+      className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${showVowelMarks ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`
+    },
+    showVowelMarks ? gameMessage(t, "glossary.vowel_marks_on", "Vowel marks: On") : gameMessage(t, "glossary.vowel_marks_off", "Vowel marks: Off")
+  ), bingoEntries.some((e) => e.transliteration) && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => setShowTransliteration((v) => !v),
+      "aria-pressed": showTransliteration,
+      "data-bingo-transliteration-toggle": "1",
+      className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${showTransliteration ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`
+    },
+    showTransliteration ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => {
+        const next = !audioHintsEnabled;
+        setAudioHintsEnabled(next);
+        if (!next && typeof window !== "undefined") window.AlloSpeechPlayer?.stop?.();
+      },
+      "aria-pressed": audioHintsEnabled,
+      "data-bingo-audio-hints": "1",
+      className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors focus:ring-2 focus:ring-indigo-500 ${audioHintsEnabled ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}`
+    },
+    /* @__PURE__ */ React.createElement(Volume2, { size: 14, "aria-hidden": "true" }),
+    /* @__PURE__ */ React.createElement("span", null, t("a11y.read_aloud") || "Audio hints")
+  )), /* @__PURE__ */ React.createElement("div", { className: "p-2 sm:p-6 overflow-auto custom-scrollbar bg-indigo-50 flex-grow flex items-center justify-center" }, grid.length === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900" }, gameMessage(t, "games.bingo.empty", "Add glossary terms to create a Bingo card.")), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("bingo.student_title"), className: "grid grid-cols-5 gap-2 w-full aspect-square max-w-[600px]" }, grid.map((row, r) => row.map((cell, c) => {
     const key = `${r}-${c}`;
     const isMarked = marks.has(key);
-    const cellContent = /* @__PURE__ */ React.createElement(React.Fragment, null, showImages && cell.imageUrl && /* @__PURE__ */ React.createElement("img", { src: cell.imageUrl, alt: "", "aria-hidden": "true", className: `w-8 h-8 sm:w-10 sm:h-10 object-contain rounded mb-0.5 ${isMarked && cell.type !== "free" ? "opacity-100" : ""}` }), /* @__PURE__ */ React.createElement("span", { style: { overflowWrap: "anywhere" }, className: `w-full text-xs font-bold leading-tight break-words ${isMarked && cell.type !== "free" ? "opacity-100" : ""}` }, cell.text), isMarked && /* @__PURE__ */ React.createElement("span", { className: "absolute top-1 right-1 flex items-center justify-center z-10 pointer-events-none", "aria-hidden": "true" }, cell.type === "free" ? /* @__PURE__ */ React.createElement(Star, { size: 32, className: "text-yellow-500 fill-yellow-400 drop-shadow-sm motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in motion-safe:duration-300" }) : /* @__PURE__ */ React.createElement("span", { className: "w-4 h-4 rounded-full bg-indigo-700 text-white flex items-center justify-center text-xs font-black" }, "\u2713")));
+    const cellContent = /* @__PURE__ */ React.createElement(React.Fragment, null, showImages && cell.imageUrl && /* @__PURE__ */ React.createElement("img", { src: cell.imageUrl, alt: "", "aria-hidden": "true", className: `w-8 h-8 sm:w-10 sm:h-10 object-contain rounded mb-0.5 ${isMarked && cell.type !== "free" ? "opacity-100" : ""}` }), cell.targetLang ? /* @__PURE__ */ React.createElement("span", { className: "w-full flex flex-col items-center gap-0.5" }, /* @__PURE__ */ React.createElement("bdi", { dir: cell.isRtl ? "rtl" : "ltr", "data-bingo-target-term": cell.targetLang, style: { overflowWrap: "anywhere" }, className: `w-full text-xs sm:text-sm font-bold leading-tight break-words ${isMarked && cell.type !== "free" ? "opacity-100" : ""}` }, showVowelMarks ? cell.text : matchingStripVowelMarks(cell.text)), showTransliteration && cell.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-bingo-transliteration": cell.targetLang, className: "text-[10px] font-semibold text-indigo-700 leading-tight" }, cell.transliteration)) : /* @__PURE__ */ React.createElement("span", { style: { overflowWrap: "anywhere" }, className: `w-full text-xs font-bold leading-tight break-words ${isMarked && cell.type !== "free" ? "opacity-100" : ""}` }, cell.text), isMarked && /* @__PURE__ */ React.createElement("span", { className: "absolute top-1 right-1 flex items-center justify-center z-10 pointer-events-none", "aria-hidden": "true" }, cell.type === "free" ? /* @__PURE__ */ React.createElement(Star, { size: 32, className: "text-yellow-500 fill-yellow-400 drop-shadow-sm motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in motion-safe:duration-300" }) : /* @__PURE__ */ React.createElement("span", { className: "w-4 h-4 rounded-full bg-indigo-700 text-white flex items-center justify-center text-xs font-black" }, "\u2713")));
     const cellClasses = `relative min-w-11 min-h-11 border-2 rounded-lg flex flex-col items-center justify-center text-center p-1 select-none shadow-sm ${cell.type === "free" ? "cursor-default bg-indigo-200 border-indigo-400 text-indigo-800 font-black" : `cursor-pointer focus:ring-4 focus:ring-indigo-600 focus:ring-offset-2 ${isMarked ? "bg-indigo-50 border-indigo-500" : "bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md"}`}`;
     if (cell.type === "free") {
       return /* @__PURE__ */ React.createElement("div", { key, "data-bingo-cell": "free", className: cellClasses }, cellContent);
@@ -8491,8 +9304,10 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
     );
   })))), isWon && /* @__PURE__ */ React.createElement("div", { role: "status", className: "p-4 bg-green-100 border-t border-green-200 text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-bottom-4 motion-safe:duration-300" }, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-green-700 motion-safe:animate-bounce" }, t("bingo.win_header")), /* @__PURE__ */ React.createElement("p", { className: "text-green-800 text-sm" }, t("bingo.win_message")))));
 });
-const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete }) => {
-  const { t } = useContext(LanguageContext);
+const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   const [gameItems, setGameItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [scrambled, setScrambled] = useState("");
@@ -8504,6 +9319,38 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const [results, setResults] = useState([]);
   const [announcement, setAnnouncement] = useState("");
   const [isPracticeRound, setIsPracticeRound] = useState(false);
+  const [showTransliteration, setShowTransliteration] = useState(false);
+  const availableLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            const script = gameScriptOf(parsed.term);
+            const letters = script === "hebrew" || script === "arabic" ? gameNormalizeGridLetters(parsed.term, script) : gameWordLetters(parsed.term);
+            if (gameGraphemes(letters).length >= gameMinGridLength(script) && canScrambleWord(letters)) {
+              seen.add(lang);
+              langs.push(lang);
+            }
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedLang = useMemo(() => gameMatchUiLanguage(availableLangs, baseLang, uiLang), [availableLangs, baseLang, uiLang]);
+  const userPickedLangRef = useRef(false);
+  const [scrambleLang, setScrambleLang] = useState(() => uiMatchedLang || baseLang);
+  const activeLang = !gameSameLanguage(scrambleLang, baseLang) && availableLangs.includes(scrambleLang) ? scrambleLang : baseLang;
+  const isTargetLang = !gameSameLanguage(activeLang, baseLang);
+  useEffect(() => {
+    if (!gameSameLanguage(scrambleLang, baseLang) && !availableLangs.includes(scrambleLang)) setScrambleLang(uiMatchedLang || baseLang);
+    else if (!userPickedLangRef.current && uiMatchedLang && gameSameLanguage(scrambleLang, baseLang)) setScrambleLang(uiMatchedLang);
+  }, [scrambleLang, availableLangs, baseLang, uiMatchedLang]);
   const originalItemsRef = useRef([]);
   const vocabulary = useVocabularyProgress();
   const hadMistakeRef = useRef(false);
@@ -8521,10 +9368,30 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const scrambleItems = React.useMemo(() => (Array.isArray(data) ? data : []).map((item) => {
     if (!item || !item.term) return null;
     const parts = gameTermParts(item.term);
-    if (gameGraphemes(parts.letters).length <= 2) return null;
-    if (!canScrambleWord(parts.letters)) return null;
-    return { display: parts.display, letters: parts.letters, emoji: parts.emoji || item.emoji || "", def: item.def };
-  }).filter(Boolean), [data]);
+    if (!isTargetLang) {
+      if (gameGraphemes(parts.letters).length <= 2) return null;
+      if (!canScrambleWord(parts.letters)) return null;
+      const enScript = gameScriptOf(parts.letters);
+      return { display: parts.display, letters: parts.letters, emoji: parts.emoji || item.emoji || "", def: item.def, isRtl: gameScriptIsRtl(enScript), script: enScript, nativeTerm: "", transliteration: "" };
+    }
+    const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activeLang] : null);
+    if (!parsed.term) return null;
+    const script = gameScriptOf(parsed.term);
+    const targetLetters = script === "hebrew" || script === "arabic" ? gameNormalizeGridLetters(parsed.term, script) : gameWordLetters(parsed.term);
+    if (gameGraphemes(targetLetters).length < gameMinGridLength(script)) return null;
+    if (!canScrambleWord(targetLetters)) return null;
+    return {
+      display: parsed.term,
+      letters: targetLetters,
+      emoji: parts.emoji || item.emoji || "",
+      def: item.def,
+      isRtl: gameScriptIsRtl(script),
+      script,
+      nativeTerm: parsed.term,
+      transliteration: parsed.transliteration || ""
+    };
+  }).filter(Boolean), [data, activeLang, isTargetLang]);
+  const hasAnyTransliteration = useMemo(() => isTargetLang && scrambleItems.some((it) => !!it.transliteration), [isTargetLang, scrambleItems]);
   const eligibleTermCount = scrambleItems.length;
   useGameDialogFocus(scrambleDialogRef, scrambleInputRef, onClose);
   useEffect(() => {
@@ -8696,7 +9563,32 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       "aria-label": t("common.close")
     },
     /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("div", { "data-scramble-heading": true, className: isGameOver ? "sr-only" : "mb-6 pt-8 sm:pt-0" }, /* @__PURE__ */ React.createElement("div", { "data-scramble-decoration": true, className: "w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600" }, /* @__PURE__ */ React.createElement(Type, { size: 32, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "word-scramble-title", className: "text-3xl font-black text-indigo-900 mb-2" }, t("games.scramble.title")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-medium" }, t("games.scramble.subtitle")), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, gameItems.length, "/", originalItemsRef.current.length), " ", gameMessage(t, "games.review.words", "words"))), /* @__PURE__ */ React.createElement("div", { "data-scramble-finished": isGameOver || void 0, className: "flex-grow shrink-0 min-w-0 flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-3 sm:p-6 gap-4 sm:gap-6" }, isGameOver ? /* @__PURE__ */ React.createElement("div", { className: "w-full min-w-0 text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in" }, results.length > 0 && results.every((r) => r.correct) && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { "data-scramble-heading": true, className: isGameOver ? "sr-only" : "mb-6 pt-8 sm:pt-0" }, /* @__PURE__ */ React.createElement("div", { "data-scramble-decoration": true, className: "w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600" }, /* @__PURE__ */ React.createElement(Type, { size: 32, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "word-scramble-title", className: "text-3xl font-black text-indigo-900 mb-2" }, t("games.scramble.title")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-medium" }, t("games.scramble.subtitle")), availableLangs.length > 0 && !isGameOver && /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap items-center justify-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "scramble-lang-select", className: "text-xs font-bold text-slate-600" }, gameMessage(t, "games.scramble.language_label", "Word Language"), ":"), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      id: "scramble-lang-select",
+      "data-scramble-lang-select": "1",
+      value: activeLang,
+      onChange: (e) => {
+        userPickedLangRef.current = true;
+        setScrambleLang(e.target.value);
+      },
+      className: "min-h-9 px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2",
+      "aria-label": gameMessage(t, "games.scramble.language_label", "Word Language")
+    },
+    /* @__PURE__ */ React.createElement("option", { value: baseLang }, gameLanguageLabel(t, baseLang)),
+    availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
+  ), isTargetLang && hasAnyTransliteration && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-scramble-translit-toggle": "1",
+      "aria-pressed": showTransliteration,
+      onClick: () => setShowTransliteration((v) => !v),
+      className: `min-h-9 px-3 py-1 rounded-lg text-xs font-bold border transition-colors focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 ${showTransliteration ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`
+    },
+    showTransliteration ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+  )), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, gameItems.length, "/", originalItemsRef.current.length), " ", gameMessage(t, "games.review.words", "words"))), /* @__PURE__ */ React.createElement("div", { "data-scramble-finished": isGameOver || void 0, className: "flex-grow shrink-0 min-w-0 flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-3 sm:p-6 gap-4 sm:gap-6" }, isGameOver ? /* @__PURE__ */ React.createElement("div", { className: "w-full min-w-0 text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in" }, results.length > 0 && results.every((r) => r.correct) && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement(
     GameReviewScreen,
     {
       score,
@@ -8711,7 +9603,25 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       onClose,
       t
     }
-  )) : eligibleTermCount === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, t("games.scramble.empty_title") || "No terms are available for Word Scramble."), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, t("games.scramble.empty_body") || "Add a glossary term with at least three letters, not counting emoji or punctuation, then try again.")) : gameItems.length > 0 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "w-full space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("games.scramble.progress", { current: currentIndex + 1, total: gameItems.length })), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm" }, t("flashcards.score_label"), " ", isPracticeRound ? (vocabulary.summary?.points || 0) + results.reduce((sum, result) => sum + (result.correct && !vocabulary.isSolved(gameItems[result.itemIndex]) ? result.points : 0), 0) : score)), /* @__PURE__ */ React.createElement("progress", { "aria-label": gameMessage(t, "games.scramble.progress_label", "Words completed"), max: gameItems.length, value: results.length, className: "w-full h-2 accent-indigo-600" })), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm max-w-lg w-full" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1 justify-center" }, /* @__PURE__ */ React.createElement(Search, { size: 12, "aria-hidden": "true" }), " ", t("games.scramble.hint_label")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2" }, gameItems[currentIndex].emoji && /* @__PURE__ */ React.createElement("span", { className: "text-2xl shrink-0", "aria-hidden": "true" }, gameItems[currentIndex].emoji), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-medium text-slate-700 leading-relaxed" }, '"', gameItems[currentIndex].def, '"'), /* @__PURE__ */ React.createElement(SpeakButton, { text: gameItems[currentIndex].def }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2", role: "group", "aria-label": gameMessage(t, "games.scramble.tiles_aria", "Scrambled letters \u2014 tap a letter or type below") }, scrambledTiles.map((char, idx) => {
+  )) : eligibleTermCount === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, t("games.scramble.empty_title") || "No terms are available for Word Scramble."), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, t("games.scramble.empty_body") || "Add a glossary term with at least three letters, not counting emoji or punctuation, then try again.")) : gameItems.length > 0 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "w-full space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("games.scramble.progress", { current: currentIndex + 1, total: gameItems.length })), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm" }, t("flashcards.score_label"), " ", isPracticeRound ? (vocabulary.summary?.points || 0) + results.reduce((sum, result) => sum + (result.correct && !vocabulary.isSolved(gameItems[result.itemIndex]) ? result.points : 0), 0) : score)), /* @__PURE__ */ React.createElement("progress", { "aria-label": gameMessage(t, "games.scramble.progress_label", "Words completed"), max: gameItems.length, value: results.length, className: "w-full h-2 accent-indigo-600" })), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm max-w-lg w-full" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1 justify-center" }, /* @__PURE__ */ React.createElement(Search, { size: 12, "aria-hidden": "true" }), " ", t("games.scramble.hint_label")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2" }, gameItems[currentIndex].emoji && /* @__PURE__ */ React.createElement("span", { className: "text-2xl shrink-0", "aria-hidden": "true" }, gameItems[currentIndex].emoji), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-medium text-slate-700 leading-relaxed" }, '"', gameItems[currentIndex].def, '"'), /* @__PURE__ */ React.createElement(SpeakButton, { text: gameItems[currentIndex].def, language: baseLang !== "English" ? baseLang : "" })), isTargetLang && /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap items-center justify-center gap-2" }, showTransliteration && gameItems[currentIndex].transliteration && /* @__PURE__ */ React.createElement("span", { "data-scramble-transliteration": activeLang, dir: "ltr", className: "inline-block px-3 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800" }, gameItems[currentIndex].transliteration), gameItems[currentIndex].nativeTerm && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-scramble-audio-hint": "1",
+      onClick: () => {
+        const txt = gameItems[currentIndex].nativeTerm;
+        if (typeof window !== "undefined" && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === "function") {
+          Promise.resolve(window.AlloSpeechPlayer.speak(txt, { language: activeLang })).catch(() => {
+          });
+        }
+      },
+      className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 border border-slate-300 text-xs font-bold text-slate-700 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2",
+      "aria-label": `${gameMessage(t, "common.listen", "Listen")} (${activeLang})`
+    },
+    /* @__PURE__ */ React.createElement(Volume2, { size: 13, "aria-hidden": "true" }),
+    " ",
+    activeLang
+  ))), /* @__PURE__ */ React.createElement("div", { dir: gameItems[currentIndex]?.isRtl ? "rtl" : "ltr", "data-scramble-lang": activeLang, className: "flex flex-wrap justify-center gap-2", role: "group", "aria-label": gameMessage(t, "games.scramble.tiles_aria", "Scrambled letters \u2014 tap a letter or type below") }, scrambledTiles.map((char, idx) => {
     const isUsed = usedTileIndices.has(idx);
     return /* @__PURE__ */ React.createElement(
       "button",
@@ -8723,16 +9633,17 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
         disabled: feedback === "correct",
         onClick: () => handleTileTap(char),
         "aria-label": gameMessage(t, "games.scramble.add_letter_aria", "Add letter") + ": " + char,
-        className: `min-w-12 min-h-12 w-12 h-12 sm:w-16 sm:h-16 bg-white border-2 border-b-4 border-indigo-300 rounded-lg flex items-center justify-center text-2xl sm:text-4xl font-black text-indigo-900 shadow-sm uppercase cursor-pointer hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in ${isUsed ? "opacity-45 scale-95" : ""}`,
+        className: `min-w-12 min-h-12 w-12 h-12 sm:w-16 sm:h-16 bg-white border-2 border-b-4 border-indigo-300 rounded-lg flex items-center justify-center text-2xl sm:text-4xl font-black text-indigo-900 shadow-sm ${!isTargetLang && gameItems[currentIndex]?.script === "latin" ? "uppercase" : ""} cursor-pointer hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in ${isUsed ? "opacity-45 scale-95" : ""}`,
         style: { animationDelay: `${idx * 50}ms` }
       },
       char
     );
-  })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, practiceOnly ? gameMessage(t, "games.progress.practice_only", "You already solved this word. Try it again without extra points.") : /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.scramble.word_points", "Points available for this word"), ": ", /* @__PURE__ */ React.createElement("strong", null, Math.max(0, 10 - hintLevel * 3)), " \xB7 ", gameMessage(t, "games.scramble.hint_cost_note", "Each hint reduces this word by 3 points, down to 0."))), hintText && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-300 text-amber-900 px-4 py-2 rounded-xl font-mono text-xl tracking-[0.3em] font-bold motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in" }, hintText), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 w-full max-w-xs motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-bottom-4 motion-safe:fade-in" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, practiceOnly ? gameMessage(t, "games.progress.practice_only", "You already solved this word. Try it again without extra points.") : /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.scramble.word_points", "Points available for this word"), ": ", /* @__PURE__ */ React.createElement("strong", null, Math.max(0, 10 - hintLevel * 3)), " \xB7 ", gameMessage(t, "games.scramble.hint_cost_note", "Each hint reduces this word by 3 points, down to 0."))), hintText && /* @__PURE__ */ React.createElement("div", { dir: gameItems[currentIndex]?.isRtl ? "rtl" : "ltr", className: `bg-amber-50 border-2 border-amber-300 text-amber-900 px-4 py-2 rounded-xl text-xl font-bold motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in ${!isTargetLang && gameItems[currentIndex]?.script === "latin" ? "font-mono tracking-[0.3em]" : ""}` }, hintText), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 w-full max-w-xs motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-bottom-4 motion-safe:fade-in" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       ref: scrambleInputRef,
       type: "text",
+      dir: gameItems[currentIndex]?.isRtl ? "rtl" : "ltr",
       "data-scramble-input": "true",
       "data-scramble-feedback": feedback,
       value: guess,
@@ -8741,7 +9652,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
         if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Enter") handleCheck();
       },
-      className: `w-full text-center text-2xl font-black p-3 rounded-xl border-4 focus:ring-2 focus:ring-indigo-400 transition-all uppercase tracking-widest ${feedback === "correct" ? "border-green-500 bg-green-50 text-green-800" : feedback === "incorrect" ? "border-red-400 bg-red-50 text-red-800 motion-safe:animate-shake" : "border-indigo-200 focus:border-indigo-400 text-indigo-900 bg-white"}`,
+      className: `w-full text-center text-2xl font-black p-3 rounded-xl border-4 focus:ring-2 focus:ring-indigo-400 transition-all ${!isTargetLang && gameItems[currentIndex]?.script === "latin" ? "uppercase tracking-widest" : ""} ${feedback === "correct" ? "border-green-500 bg-green-50 text-green-800" : feedback === "incorrect" ? "border-red-400 bg-red-50 text-red-800 motion-safe:animate-shake" : "border-indigo-200 focus:border-indigo-400 text-indigo-900 bg-white"}`,
       placeholder: t("games.scramble.input_placeholder"),
       disabled: feedback === "correct",
       "aria-label": t("games.scramble.input_placeholder")
@@ -8784,8 +9695,10 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   )))) : /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 italic" }, t("games.scramble.loading")))));
 });
 const FILL_GAP_ROUND_SIZE = 10;
-const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete }) => {
-  const { t } = useContext(LanguageContext);
+const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   const message = (key, fallback, params) => {
     let text = String(gameMessage(t, "games.fill_gap." + key, fallback));
     Object.keys(params || {}).forEach((name) => {
@@ -8797,6 +9710,48 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
   const callbacksRef = useRef({});
   callbacksRef.current = { onScoreUpdate, onGameComplete, playSound };
   const reportedRef = useRef(false);
+  const availablePeekLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedPeekLang = useMemo(() => gameMatchUiLanguage(availablePeekLangs, baseLang, uiLang), [availablePeekLangs, baseLang, uiLang]);
+  const userPickedPeekRef = useRef(false);
+  const [peekLang, setPeekLang] = useState(() => uiMatchedPeekLang || "");
+  const activePeekLang = peekLang && availablePeekLangs.includes(peekLang) ? peekLang : "";
+  useEffect(() => {
+    if (peekLang && !availablePeekLangs.includes(peekLang)) setPeekLang(uiMatchedPeekLang || "");
+    else if (!userPickedPeekRef.current && uiMatchedPeekLang && !peekLang) setPeekLang(uiMatchedPeekLang);
+  }, [peekLang, availablePeekLangs, uiMatchedPeekLang]);
+  const peekByTerm = useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    if (!activePeekLang || !Array.isArray(data)) return map;
+    data.forEach((item) => {
+      if (!item || typeof item.term !== "string") return;
+      const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activePeekLang] : null);
+      if (parsed.term) {
+        map.set(item.term.trim().toLowerCase(), {
+          term: parsed.term,
+          transliteration: parsed.transliteration || "",
+          isRtl: gameScriptIsRtl(gameScriptOf(parsed.term))
+        });
+      }
+    });
+    return map;
+  }, [data, activePeekLang]);
   const dataKey = JSON.stringify((Array.isArray(data) ? data : []).filter((item) => item && typeof item.term === "string" && item.term.trim() && Array.isArray(item.parts) && Array.isArray(item.forms) && item.forms.length > 0 && item.parts.length === item.forms.length + 1).map((item) => ({ term: item.term.trim(), sentence: String(item.sentence || ""), parts: item.parts.map(String), forms: item.forms.map(String) })));
   const items = useMemo(() => JSON.parse(dataKey, function(k, v) {
     return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
@@ -8906,12 +9861,17 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
       }
       if ((event.key === "p" || event.key === "P") && (st.phase === "question" || st.phase === "answered")) {
         event.preventDefault();
-        speakText(st.phase === "answered" ? st.fullSentence(st.current) : st.spokenSentence(st.current));
+        speakText(st.phase === "answered" ? st.fullSentence(st.current) : st.spokenSentence(st.current), baseLang !== "English" ? baseLang : "");
         return;
       }
-      if (st.phase === "answered" && event.key === "ArrowRight") {
-        event.preventDefault();
-        st.next();
+      if (st.phase === "answered") {
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          st.next();
+        } else if (event.key === "Enter" && !(target && target.closest && target.closest("button,a"))) {
+          event.preventDefault();
+          st.next();
+        }
       }
     };
     dialog.addEventListener("keydown", onKeyDown);
@@ -8941,10 +9901,25 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
         className: "min-w-11 min-h-11 rounded-full hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white"
       },
       /* @__PURE__ */ React.createElement(X, { size: 22, "aria-hidden": "true", className: "mx-auto" })
-    ))), /* @__PURE__ */ React.createElement("div", { className: "p-4 sm:p-7" }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", "data-fill-gap-feedback": true, className: "min-h-6 mb-3 text-base font-bold text-slate-800" }, feedback), !rounds.length ? /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, message("empty", "Fill the Gap needs at least 3 glossary words that appear in the passage.")) : phase === "complete" ? /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "fill-gap-summary-title", "data-fill-gap-summary": true }, !useReducedMotion() && correctCount === rounds.length && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement("h3", { ref: summaryRef, tabIndex: -1, id: "fill-gap-summary-title", className: "text-2xl font-black text-slate-900" }, message("complete", "All gaps filled!")), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-lg text-slate-700", "data-fill-gap-score": true }, message("score_line", "{correct} of {total} correct", { correct: correctCount, total: rounds.length })), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-600" }, message("points", "Points"), ": ", score), !!revealed.length && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-slate-700" }, message("review_prompt", "These sentences are worth another look:")), /* @__PURE__ */ React.createElement("ul", { className: "mt-3 space-y-3" }, revealed.map((result) => /* @__PURE__ */ React.createElement("li", { key: result.term + result.sentence, className: "rounded-xl bg-amber-50 border border-amber-200 p-4 text-slate-800 break-words", dir: "auto" }, /* @__PURE__ */ React.createElement("strong", null, result.term), " \u2014 ", result.sentence)))), /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "fill_gap_play_again", onClick: start, className: "min-h-11 rounded-lg bg-indigo-700 text-white px-4 py-3 font-bold hover:bg-indigo-800 focus-visible:ring-4 focus-visible:ring-indigo-400" }, message("play_again", "Play again")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, gameMessage(t, "common.close", "Close")))) : current && /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "fill-gap-sentence" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between gap-3 text-sm font-bold text-indigo-800 mb-3" }, /* @__PURE__ */ React.createElement("span", { id: "fill-gap-position", "data-fill-gap-progress": true }, message("progress", "{current} of {total}", { current: index + 1, total: rounds.length })), /* @__PURE__ */ React.createElement("span", null, message("points", "Points"), ": ", score)), /* @__PURE__ */ React.createElement("progress", { "aria-label": message("progress_label", "Sentences completed"), max: rounds.length, value: results.length, className: "w-full h-2 accent-indigo-600 mb-5" }), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" }, /* @__PURE__ */ React.createElement("p", { ref: promptRef, tabIndex: -1, id: "fill-gap-sentence", "data-fill-gap-sentence": true, "aria-describedby": "fill-gap-position", dir: "auto", className: "text-lg sm:text-2xl leading-loose font-semibold text-slate-900 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600" }, current.parts.map((part, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, part, i < current.forms.length && (phase === "answered" ? /* @__PURE__ */ React.createElement("strong", { className: "rounded bg-emerald-100 px-1 text-emerald-900", "data-fill-gap-filled": true }, current.forms[i]) : /* @__PURE__ */ React.createElement("span", { "data-fill-gap-blank": true, className: "inline-block w-28 align-baseline border-b-4 border-slate-700", "aria-hidden": "true" }, "\xA0")), i < current.forms.length && phase !== "answered" && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, message("blank", "blank"))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement(SpeakButton, { text: phase === "answered" ? fullSentence(current) : spokenSentence(current) }))), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex flex-wrap gap-3", role: "group", "aria-label": message("word_bank", "Word bank"), "data-fill-gap-bank": true }, bank.map((term, idx) => {
+    ))), /* @__PURE__ */ React.createElement("div", { className: "p-4 sm:p-7" }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", "data-fill-gap-feedback": true, className: "min-h-6 mb-3 text-base font-bold text-slate-800" }, feedback), !rounds.length ? /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, message("empty", "Fill the Gap needs at least 3 glossary words that appear in the passage.")) : phase === "complete" ? /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "fill-gap-summary-title", "data-fill-gap-summary": true }, !useReducedMotion() && correctCount === rounds.length && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement("h3", { ref: summaryRef, tabIndex: -1, id: "fill-gap-summary-title", className: "text-2xl font-black text-slate-900" }, message("complete", "All gaps filled!")), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-lg text-slate-700", "data-fill-gap-score": true }, message("score_line", "{correct} of {total} correct", { correct: correctCount, total: rounds.length })), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-600" }, message("points", "Points"), ": ", score), !!revealed.length && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-slate-700" }, message("review_prompt", "These sentences are worth another look:")), /* @__PURE__ */ React.createElement("ul", { className: "mt-3 space-y-3" }, revealed.map((result) => /* @__PURE__ */ React.createElement("li", { key: result.term + result.sentence, className: "rounded-xl bg-amber-50 border border-amber-200 p-4 text-slate-800 break-words", dir: "auto" }, /* @__PURE__ */ React.createElement("strong", null, result.term), " \u2014 ", result.sentence)))), /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "fill_gap_play_again", onClick: start, className: "min-h-11 rounded-lg bg-indigo-700 text-white px-4 py-3 font-bold hover:bg-indigo-800 focus-visible:ring-4 focus-visible:ring-indigo-400" }, message("play_again", "Play again")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, gameMessage(t, "common.close", "Close")))) : current && /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "fill-gap-sentence" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-3 text-sm font-bold text-indigo-800 mb-3" }, /* @__PURE__ */ React.createElement("span", { id: "fill-gap-position", "data-fill-gap-progress": true }, message("progress", "{current} of {total}", { current: index + 1, total: rounds.length })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, availablePeekLangs.length > 0 && /* @__PURE__ */ React.createElement("label", { className: "inline-flex items-center gap-1.5 text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, message("peek_language", "Translation hint"), ":"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        "data-fill-gap-peek-lang": "1",
+        "aria-label": message("peek_language", "Translation hint"),
+        value: activePeekLang,
+        onChange: (e) => {
+          userPickedPeekRef.current = true;
+          setPeekLang(e.target.value);
+        },
+        className: "min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500"
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, gameMessage(t, "common.off", "Off")),
+      availablePeekLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
+    )), /* @__PURE__ */ React.createElement("span", null, message("points", "Points"), ": ", score))), /* @__PURE__ */ React.createElement("progress", { "aria-label": message("progress_label", "Sentences completed"), max: rounds.length, value: results.length, className: "w-full h-2 accent-indigo-600 mb-5" }), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" }, /* @__PURE__ */ React.createElement("p", { ref: promptRef, tabIndex: -1, id: "fill-gap-sentence", "data-fill-gap-sentence": true, "aria-describedby": "fill-gap-position", dir: gameScriptIsRtl(gameScriptOf(current.sentence)) ? "rtl" : "auto", className: "text-lg sm:text-2xl leading-loose font-semibold text-slate-900 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600" }, current.parts.map((part, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, part, i < current.forms.length && (phase === "answered" ? /* @__PURE__ */ React.createElement("strong", { className: "rounded bg-emerald-100 px-1 text-emerald-900", "data-fill-gap-filled": true }, current.forms[i]) : /* @__PURE__ */ React.createElement("span", { "data-fill-gap-blank": true, className: "inline-block w-28 align-baseline border-b-4 border-slate-700", "aria-hidden": "true" }, "\xA0")), i < current.forms.length && phase !== "answered" && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, message("blank", "blank"))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement(SpeakButton, { text: phase === "answered" ? fullSentence(current) : spokenSentence(current), language: baseLang !== "English" ? baseLang : "" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex flex-wrap gap-3", role: "group", "aria-label": message("word_bank", "Word bank"), "data-fill-gap-bank": true }, bank.map((term, idx) => {
       const tried = misses.includes(term);
       const answered = phase === "answered" && term.toLowerCase() === current.term.toLowerCase();
       const fgState = answered ? "correct" : tried ? "tried" : "idle";
+      const peekInfo = activePeekLang ? peekByTerm.get(term.trim().toLowerCase()) : null;
       return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -8959,6 +9934,7 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           className: "min-h-12 min-w-24 rounded-xl border-2 px-4 py-2 text-base sm:text-lg font-bold break-words focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + (answered ? "bg-emerald-50 border-emerald-600 text-emerald-900" : tried ? "bg-rose-50 border-rose-400 text-rose-900 border-dashed" : "bg-white border-slate-400 text-slate-800 enabled:hover:border-indigo-600 enabled:hover:bg-indigo-50")
         },
         /* @__PURE__ */ React.createElement("span", { dir: "auto" }, term),
+        peekInfo && /* @__PURE__ */ React.createElement("span", { "data-fill-gap-peek-term": activePeekLang, dir: peekInfo.isRtl ? "rtl" : "ltr", className: "block text-xs font-semibold text-indigo-700 mt-0.5" }, peekInfo.term),
         tried && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " ", message("not_this_one", "(not this one)"))
       );
     })), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex flex-wrap gap-3" }, phase === "question" && misses.length >= 2 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-fill-gap-show-answer": true, onClick: showAnswer, className: "min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500" }, message("show_answer", "Show answer")), phase === "answered" && /* @__PURE__ */ React.createElement("button", { ref: nextRef, type: "button", "data-fill-gap-next": true, onClick: next, className: "min-h-11 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, index + 1 >= rounds.length ? message("see_results", "See results") : message("next", "Next sentence"), " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2192"))), /* @__PURE__ */ React.createElement("p", { "data-fg-shortcuts": "true", className: "mt-4 text-xs text-slate-600" }, message("shortcuts_hint", "Keys: 1\u20139 choose word \xB7 P read aloud \xB7 \u2192 next")))))
@@ -9108,13 +10084,45 @@ function selectDetectiveDistractors(target, clue, candidateTerms, shuffleFn) {
   }
   return [...rankedClean, ...fallbackPool].slice(0, wantCount);
 }
-const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, playSound }) => {
-  const { t } = useContext(LanguageContext);
+const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, playSound, baseLanguage }) => {
+  const { t, appliedUiLanguage, currentUiLanguage } = useContext(LanguageContext) || { t: (k) => k };
+  const uiLang = appliedUiLanguage || currentUiLanguage || "";
+  const baseLang = useMemo(() => gameResolveBaseLanguage(data, baseLanguage), [data, baseLanguage]);
   const message = (key, fallback) => gameMessage(t, "games.detective." + key, fallback);
   const dialogRef = useRef(null), closeRef = useRef(null), nextRef = useRef(null), promptRef = useRef(null), feedbackRef = useRef(null);
   const lockedRef = useRef(false), reportedRef = useRef(false);
   const callbacksRef = useRef({});
   callbacksRef.current = { onScoreUpdate, onGameComplete, playSound };
+  const availableLangs = useMemo(() => {
+    const langs = [];
+    const seen = /* @__PURE__ */ new Set();
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item || !item.translations || typeof item.translations !== "object") return;
+        Object.keys(item.translations).forEach((lang) => {
+          if (seen.has(lang) || gameSameLanguage(lang, baseLang)) return;
+          const parsed = gameGlossaryTranslationParts(item.translations[lang]);
+          if (parsed.term) {
+            seen.add(lang);
+            langs.push(lang);
+          }
+        });
+      });
+    }
+    return langs;
+  }, [data, baseLang]);
+  const uiMatchedLang = useMemo(() => gameMatchUiLanguage(availableLangs, baseLang, uiLang), [availableLangs, baseLang, uiLang]);
+  const userPickedLangRef = useRef(false);
+  const [detectiveLang, setDetectiveLang] = useState(() => uiMatchedLang || baseLang);
+  const activeLang = !gameSameLanguage(detectiveLang, baseLang) && availableLangs.includes(detectiveLang) ? detectiveLang : baseLang;
+  const isTargetLang = !gameSameLanguage(activeLang, baseLang);
+  useEffect(() => {
+    if (!gameSameLanguage(detectiveLang, baseLang) && !availableLangs.includes(detectiveLang)) setDetectiveLang(uiMatchedLang || baseLang);
+    else if (!userPickedLangRef.current && uiMatchedLang && gameSameLanguage(detectiveLang, baseLang)) setDetectiveLang(uiMatchedLang);
+  }, [detectiveLang, availableLangs, baseLang, uiMatchedLang]);
+  const [clueLangMode, setClueLangMode] = useState("base");
+  const [showVowelMarks, setShowVowelMarks] = useState(true);
+  const [showTransliteration, setShowTransliteration] = useState(false);
   const [rounds, setRounds] = useState([]), [index, setIndex] = useState(0);
   const [results, setResults] = useState([]), [answer, setAnswer] = useState(null);
   const [phase, setPhase] = useState("question"), [practice, setPractice] = useState(false);
@@ -9147,7 +10155,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
       stopOwnedAudio();
     };
   }, []);
-  const readAloud = (text) => {
+  const readAloud = (text, speakLang = "") => {
     const isActive = audioState.text === text && ["generating", "playing"].includes(audioState.status);
     stopAudio();
     if (isActive) return;
@@ -9159,7 +10167,8 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
     const request = audioRequestRef.current;
     try {
       const previousId = player.getCurrentId();
-      const pending = player.speak(text, { reason: "definition-detective" });
+      const opts = speakLang && speakLang !== "English" ? { reason: "definition-detective", language: speakLang } : { reason: "definition-detective" };
+      const pending = player.speak(text, opts);
       Promise.resolve(pending).catch(() => {
         if (request === audioRequestRef.current) setAudioState({ text: "", status: "error", error: true });
       });
@@ -9175,13 +10184,13 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
       setAudioState({ text: "", status: "error", error: true });
     }
   };
-  const audioButton = (text, label) => {
+  const audioButton = (text, label, speakLang = "") => {
     const active = audioState.text === text && ["generating", "playing"].includes(audioState.status);
     return /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        onClick: () => readAloud(text),
+        onClick: () => readAloud(text, speakLang),
         "data-help-key": "detective_read_aloud",
         className: "min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-3 py-2 font-bold inline-flex items-center gap-2 focus-visible:ring-4 focus-visible:ring-indigo-500"
       },
@@ -9190,10 +10199,34 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
     );
   };
   const keyFor = (value) => stripGameEmoji(value).normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
-  const dataKey = JSON.stringify((Array.isArray(data) ? data : []).filter((item) => item && typeof item.term === "string" && typeof item.def === "string" && keyFor(item.term) && keyFor(item.def)).map((item) => ({ term: item.term.trim(), def: item.def.trim() })));
+  const dataKey = JSON.stringify({
+    lang: activeLang,
+    rows: (Array.isArray(data) ? data : []).map((item) => {
+      if (!item || typeof item.term !== "string" || typeof item.def !== "string") return null;
+      if (!isTargetLang) {
+        if (!keyFor(item.term) || !keyFor(item.def)) return null;
+        return { term: item.term.trim(), baseTerm: item.term.trim(), def: item.def.trim(), nativeDef: "", transliteration: "", isRtl: gameScriptIsRtl(gameScriptOf(item.term)), hasVowels: false };
+      }
+      const parsed = gameGlossaryTranslationParts(item.translations ? item.translations[activeLang] : null);
+      if (!parsed.term || !keyFor(parsed.term) || !keyFor(item.def)) return null;
+      return {
+        term: parsed.term.trim(),
+        baseTerm: item.term.trim(),
+        def: item.def.trim(),
+        nativeDef: (parsed.definition || "").trim(),
+        transliteration: (parsed.transliteration || "").trim(),
+        isRtl: gameScriptIsRtl(gameScriptOf(parsed.term)),
+        hasVowels: matchingHasVowelMarks(parsed.term) || matchingHasVowelMarks(parsed.definition || "")
+      };
+    }).filter(Boolean)
+  });
   const entries = useMemo(() => JSON.parse(dataKey, function(k, v) {
     return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
-  }), [dataKey]);
+  }).rows || [], [dataKey]);
+  const hasNativeClues = isTargetLang && entries.some((e) => !!e.nativeDef);
+  const hasAnyVowels = isTargetLang && entries.some((e) => e.hasVowels);
+  const hasAnyTranslit = isTargetLang && entries.some((e) => !!e.transliteration);
+  const useNativeClue = isTargetLang && clueLangMode === "native" && hasNativeClues;
   const mix = (values) => {
     const shuffled = values.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -9206,10 +10239,11 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
     const terms = /* @__PURE__ */ new Map(), definitions = /* @__PURE__ */ new Map();
     entries.forEach((item) => {
       const termKey = keyFor(item.term), definitionKey = keyFor(item.def);
-      if (!terms.has(termKey)) terms.set(termKey, { key: termKey, term: item.term, defs: [] });
+      if (!terms.has(termKey)) terms.set(termKey, { key: termKey, term: item.term, baseTerm: item.baseTerm, transliteration: item.transliteration, isRtl: item.isRtl, hasVowels: item.hasVowels, defs: [], nativeDefs: [] });
       const term = terms.get(termKey);
       if (!term.defs.includes(item.def)) term.defs.push(item.def);
-      if (!definitions.has(definitionKey)) definitions.set(definitionKey, { key: definitionKey, def: item.def, accepted: /* @__PURE__ */ new Set() });
+      if (item.nativeDef && !term.nativeDefs.includes(item.nativeDef)) term.nativeDefs.push(item.nativeDef);
+      if (!definitions.has(definitionKey)) definitions.set(definitionKey, { key: definitionKey, def: item.def, nativeDef: item.nativeDef || "", accepted: /* @__PURE__ */ new Set() });
       definitions.get(definitionKey).accepted.add(termKey);
     });
     return mix([...definitions.values()].map((clue) => {
@@ -9218,7 +10252,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
       const target = mix(targets)[0];
       const distractors = selectDetectiveDistractors(target, clue, [...terms.values()], mix);
       if (!distractors.length) return null;
-      return { key: clue.key, def: clue.def, target, choices: mix([target, ...distractors]) };
+      return { key: clue.key, def: clue.def, nativeDef: clue.nativeDef, target, choices: mix([target, ...distractors]) };
     }).filter(Boolean));
   };
   const start = (nextRounds, isPractice = false) => {
@@ -9285,10 +10319,14 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
   const missed = results.filter((result) => !result.correct);
   const correctCount = results.length - missed.length;
   const title = message("title", "Definition Detective");
-  const clueAudio = current ? message("question", "Which term matches this definition?") + " " + current.def + " " + message("choices", "Answer choices") + ": " + current.choices.map((choice) => choice.term).join(". ") : "";
-  const feedbackAudio = answer ? current.target.term + ". " + current.def + (!answer.correct && answer.choice ? " " + answer.choice.term + ". " + answer.choice.defs.join(". ") : "") : "";
+  const activeClueRaw = current ? useNativeClue && current.nativeDef ? current.nativeDef : current.def : "";
+  const activeClueShown = useNativeClue && !showVowelMarks ? matchingStripVowelMarks(activeClueRaw) : activeClueRaw;
+  const activeClueLang = useNativeClue ? activeLang : baseLang;
+  const activeClueRtl = gameScriptIsRtl(gameScriptOf(activeClueRaw));
+  const clueAudio = current ? isTargetLang ? useNativeClue ? activeClueRaw : current.def : message("question", "Which term matches this definition?") + " " + current.def + " " + message("choices", "Answer choices") + ": " + current.choices.map((choice) => choice.term).join(". ") : "";
+  const feedbackAudio = answer ? isTargetLang ? useNativeClue ? current.target.term + ". " + activeClueRaw : current.def : current.target.term + ". " + current.def + (!answer.correct && answer.choice ? " " + answer.choice.term + ". " + answer.choice.defs.join(". ") : "") : "";
   const detectiveShortcutRef = useRef({});
-  detectiveShortcutRef.current = { phase, current, answer, choose, next, readAloud, clueAudio, feedbackAudio };
+  detectiveShortcutRef.current = { phase, current, answer, choose, next, readAloud, clueAudio, feedbackAudio, activeClueLang };
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return void 0;
@@ -9310,11 +10348,11 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
       }
       if ((event.key === "p" || event.key === "P") && (st.phase === "question" || st.phase === "feedback")) {
         event.preventDefault();
-        st.readAloud(st.phase === "feedback" ? st.feedbackAudio : st.clueAudio);
+        st.readAloud(st.phase === "feedback" ? st.feedbackAudio : st.clueAudio, st.activeClueLang);
         return;
       }
       if (st.phase === "feedback" && st.answer) {
-        if (event.key === "ArrowRight") {
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
           event.preventDefault();
           st.next();
         } else if (event.key === "Enter" && !(target && target.closest && target.closest("button,a"))) {
@@ -9348,7 +10386,52 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
         className: "min-w-11 min-h-11 rounded-full hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white"
       },
       /* @__PURE__ */ React.createElement(X, { size: 22, "aria-hidden": "true", className: "mx-auto" })
-    ))), /* @__PURE__ */ React.createElement("div", { className: "p-4 sm:p-7" }, /* @__PURE__ */ React.createElement("div", { className: "mb-4 flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": largeText, onClick: () => setLargeText((value) => !value), className: "min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-3 py-2 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500" }, message("larger_text", "Larger text")), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600" }, message("no_timer", "No timer. Read or listen at your own pace."))), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "text-sm text-slate-700 mb-3" }, audioState.error ? message("audio_unavailable", "Audio is unavailable. Check your sound settings and try again. You can keep reading on screen.") : audioState.status === "generating" ? message("audio_preparing", "Preparing audio. Use Stop reading to cancel.") : audioState.status === "playing" ? message("audio_playing", "Reading aloud.") : ""), !rounds.length ? /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, message("empty", "Add at least two terms with different definitions to play. Terms with the same meaning will not be used as misleading answer choices.")) : phase === "complete" ? /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "detective-summary-title" }, /* @__PURE__ */ React.createElement("h3", { ref: promptRef, tabIndex: -1, id: "detective-summary-title", "aria-describedby": "detective-summary-count", className: "text-2xl font-black text-slate-900" }, practice ? message("practice_complete", "Practice complete") : message("complete", "Case closed!")), /* @__PURE__ */ React.createElement("p", { id: "detective-summary-count", className: "mt-3 text-lg text-slate-700" }, /* @__PURE__ */ React.createElement("strong", null, correctCount, " / ", rounds.length), " ", message("correct", "correct")), !practice && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-600" }, message("score", "Points"), ": ", correctCount * 10), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-slate-700" }, missed.length ? message("review_prompt", "These meanings are worth another look:") : message("all_correct", "You matched every clue. Try explaining one of these terms in your own words.")), !!missed.length && /* @__PURE__ */ React.createElement("ul", { className: "mt-3 space-y-3" }, missed.map((result) => /* @__PURE__ */ React.createElement("li", { key: result.key, className: "rounded-xl bg-amber-50 border border-amber-200 p-4" }, /* @__PURE__ */ React.createElement("strong", { "data-detective-reading": true, className: "text-slate-900 break-words", dir: "auto" }, result.target.term), /* @__PURE__ */ React.createElement("p", { "data-detective-reading": true, className: "mt-1 text-slate-700 break-words", dir: "auto" }, result.def)))), /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap gap-3" }, !!missed.length && audioButton(missed.map((result) => result.target.term + ". " + result.def).join(". "), message("read_review", "Read review aloud")), !!missed.length && /* @__PURE__ */ React.createElement(
+    ))), /* @__PURE__ */ React.createElement("div", { className: "p-4 sm:p-7" }, /* @__PURE__ */ React.createElement("div", { className: "mb-4 flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": largeText, onClick: () => setLargeText((value) => !value), className: "min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-3 py-2 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500" }, message("larger_text", "Larger text")), availableLangs.length > 0 && /* @__PURE__ */ React.createElement("label", { className: "inline-flex items-center gap-2 text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, message("language_label", "Term Language"), ":"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        id: "detective-lang-select",
+        "data-detective-lang-select": "1",
+        "aria-label": message("language_label", "Term Language"),
+        value: activeLang,
+        onChange: (e) => {
+          userPickedLangRef.current = true;
+          setDetectiveLang(e.target.value);
+        },
+        className: "min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-sm font-bold text-slate-900 focus-visible:ring-4 focus-visible:ring-indigo-500"
+      },
+      /* @__PURE__ */ React.createElement("option", { value: baseLang }, gameLanguageLabel(t, baseLang)),
+      availableLangs.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang, value: lang }, gameLanguageLabel(t, lang)))
+    )), isTargetLang && hasNativeClues && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-detective-clue-lang-toggle": "1",
+        "aria-pressed": useNativeClue,
+        onClick: () => setClueLangMode((m) => m === "native" ? "base" : "native"),
+        className: `min-h-11 rounded-lg border px-3 py-2 text-xs font-bold focus-visible:ring-4 focus-visible:ring-indigo-500 ${useNativeClue ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-800 border-slate-400 hover:bg-slate-50"}`
+      },
+      useNativeClue ? `${gameLanguageLabel(t, activeLang)} ${t("games.crossword.clues") || "clues"}` : `${gameLanguageLabel(t, baseLang)} ${t("games.crossword.clues") || "clues"}`
+    ), isTargetLang && hasAnyVowels && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-detective-vowel-marks-toggle": "1",
+        "aria-pressed": showVowelMarks,
+        onClick: () => setShowVowelMarks((v) => !v),
+        className: `min-h-11 rounded-lg border px-3 py-2 text-xs font-bold focus-visible:ring-4 focus-visible:ring-indigo-500 ${showVowelMarks ? "bg-indigo-50 text-indigo-800 border-indigo-300" : "bg-white text-slate-800 border-slate-400 hover:bg-slate-50"}`
+      },
+      showVowelMarks ? gameMessage(t, "glossary.vowel_marks_on", "Vowel marks: On") : gameMessage(t, "glossary.vowel_marks_off", "Vowel marks: Off")
+    ), isTargetLang && hasAnyTranslit && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-detective-translit-toggle": "1",
+        "aria-pressed": showTransliteration,
+        onClick: () => setShowTransliteration((v) => !v),
+        className: `min-h-11 rounded-lg border px-3 py-2 text-xs font-bold focus-visible:ring-4 focus-visible:ring-indigo-500 ${showTransliteration ? "bg-indigo-50 text-indigo-800 border-indigo-300" : "bg-white text-slate-800 border-slate-400 hover:bg-slate-50"}`
+      },
+      showTransliteration ? gameMessage(t, "glossary.transliteration_on", "Transliteration: On") : gameMessage(t, "glossary.transliteration_off", "Transliteration: Off")
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600" }, message("no_timer", "No timer. Read or listen at your own pace."))), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "text-sm text-slate-700 mb-3" }, audioState.error ? message("audio_unavailable", "Audio is unavailable. Check your sound settings and try again. You can keep reading on screen.") : audioState.status === "generating" ? message("audio_preparing", "Preparing audio. Use Stop reading to cancel.") : audioState.status === "playing" ? message("audio_playing", "Reading aloud.") : ""), !rounds.length ? /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, message("empty", "Add at least two terms with different definitions to play. Terms with the same meaning will not be used as misleading answer choices.")) : phase === "complete" ? /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "detective-summary-title" }, /* @__PURE__ */ React.createElement("h3", { ref: promptRef, tabIndex: -1, id: "detective-summary-title", "aria-describedby": "detective-summary-count", className: "text-2xl font-black text-slate-900" }, practice ? message("practice_complete", "Practice complete") : message("complete", "Case closed!")), /* @__PURE__ */ React.createElement("p", { id: "detective-summary-count", className: "mt-3 text-lg text-slate-700" }, /* @__PURE__ */ React.createElement("strong", null, correctCount, " / ", rounds.length), " ", message("correct", "correct")), !practice && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-600" }, message("score", "Points"), ": ", correctCount * 10), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-slate-700" }, missed.length ? message("review_prompt", "These meanings are worth another look:") : message("all_correct", "You matched every clue. Try explaining one of these terms in your own words.")), !!missed.length && /* @__PURE__ */ React.createElement("ul", { className: "mt-3 space-y-3" }, missed.map((result) => /* @__PURE__ */ React.createElement("li", { key: result.key, className: "rounded-xl bg-amber-50 border border-amber-200 p-4" }, /* @__PURE__ */ React.createElement("strong", { "data-detective-reading": true, className: "text-slate-900 break-words", dir: "auto" }, result.target.term), /* @__PURE__ */ React.createElement("p", { "data-detective-reading": true, className: "mt-1 text-slate-700 break-words", dir: "auto" }, result.def)))), /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap gap-3" }, !!missed.length && audioButton(missed.map((result) => result.target.term + ". " + result.def).join(". "), message("read_review", "Read review aloud")), !!missed.length && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -9357,9 +10440,10 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
         className: "min-h-11 rounded-lg bg-indigo-700 text-white px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400"
       },
       message("practice_missed", "Practise missed clues")
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "detective_new_round", onClick: () => start(buildRounds()), className: "min-h-11 rounded-lg border border-slate-300 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, message("play_again", "New round"))), !!missed.length && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, message("practice_note", "Practice helps you learn; it does not add points or another completion record."))) : current && /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "detective-clue" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between gap-3 text-sm font-bold text-indigo-800 mb-3" }, /* @__PURE__ */ React.createElement("span", { id: "detective-position" }, practice ? message("practice", "Practice") : message("clue", "Clue"), " ", index + 1, " / ", rounds.length), /* @__PURE__ */ React.createElement("span", null, message("answered", "Answered"), ": ", results.length, " / ", rounds.length)), /* @__PURE__ */ React.createElement("progress", { "aria-label": message("progress", "Clues answered"), max: rounds.length, value: results.length, className: "w-full h-2 accent-indigo-600 mb-5" }), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider text-indigo-700 mb-3" }, message("question", "Which term matches this definition?")), /* @__PURE__ */ React.createElement("h3", { ref: promptRef, tabIndex: -1, id: "detective-clue", "data-detective-reading": true, "aria-describedby": "detective-position", dir: "auto", className: "text-lg sm:text-2xl leading-relaxed font-semibold text-slate-900 break-words" }, current.def)), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, audioButton(clueAudio, message("read_clue", "Read clue and choices aloud"))), /* @__PURE__ */ React.createElement("div", { className: "mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3", role: "group", "aria-label": message("choices", "Answer choices"), "aria-describedby": "detective-clue" }, current.choices.map((choice, idx) => {
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "detective_new_round", onClick: () => start(buildRounds()), className: "min-h-11 rounded-lg border border-slate-300 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, message("play_again", "New round"))), !!missed.length && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, message("practice_note", "Practice helps you learn; it does not add points or another completion record."))) : current && /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "detective-clue" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between gap-3 text-sm font-bold text-indigo-800 mb-3" }, /* @__PURE__ */ React.createElement("span", { id: "detective-position" }, practice ? message("practice", "Practice") : message("clue", "Clue"), " ", index + 1, " / ", rounds.length), /* @__PURE__ */ React.createElement("span", null, message("answered", "Answered"), ": ", results.length, " / ", rounds.length)), /* @__PURE__ */ React.createElement("progress", { "aria-label": message("progress", "Clues answered"), max: rounds.length, value: results.length, className: "w-full h-2 accent-indigo-600 mb-5" }), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider text-indigo-700 mb-3" }, message("question", "Which term matches this definition?")), /* @__PURE__ */ React.createElement("h3", { ref: promptRef, tabIndex: -1, id: "detective-clue", "data-detective-reading": true, "data-detective-clue-lang": activeClueLang, "aria-describedby": "detective-position", dir: activeClueRtl ? "rtl" : "auto", className: "text-lg sm:text-2xl leading-relaxed font-semibold text-slate-900 break-words" }, activeClueShown)), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, audioButton(clueAudio, message("read_clue", "Read clue and choices aloud"), activeClueLang)), /* @__PURE__ */ React.createElement("div", { className: "mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3", role: "group", "aria-label": message("choices", "Answer choices"), "aria-describedby": "detective-clue" }, current.choices.map((choice, idx) => {
       const correct = answer && choice.key === current.target.key;
       const wrong = answer && choice.key === answer.choice?.key && !answer.correct;
+      const shownChoice = isTargetLang && !showVowelMarks ? matchingStripVowelMarks(choice.term) : choice.term;
       return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -9372,11 +10456,11 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
           onClick: () => choose(choice),
           className: choiceStyle + (correct ? " bg-emerald-50 border-emerald-600 text-emerald-900" : wrong ? " bg-rose-50 border-rose-500 text-rose-900" : " bg-white border-slate-300 text-slate-800 enabled:hover:border-indigo-600 enabled:hover:bg-indigo-50")
         },
-        /* @__PURE__ */ React.createElement("span", { dir: "auto" }, choice.term),
+        isTargetLang ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("bdi", { dir: choice.isRtl ? "rtl" : "ltr", "data-detective-target-term": activeLang, className: "block" }, shownChoice), showTransliteration && choice.transliteration && /* @__PURE__ */ React.createElement("span", { dir: "ltr", "data-detective-transliteration": activeLang, className: "block text-xs font-medium text-indigo-700 mt-0.5" }, choice.transliteration)) : /* @__PURE__ */ React.createElement("span", { dir: "auto" }, choice.term),
         correct && /* @__PURE__ */ React.createElement("span", { className: "block mt-1 text-xs" }, "\u2713 ", message("correct_answer", "Correct answer")),
         wrong && /* @__PURE__ */ React.createElement("span", { className: "block mt-1 text-xs" }, "\xD7 ", message("your_choice", "Your choice"))
       );
-    })), phase === "question" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "detective_not_sure", onClick: () => choose(null), className: "mt-4 min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500" }, message("not_sure", "Not sure yet \u2014 show the meaning")), answer && /* @__PURE__ */ React.createElement("div", { className: "mt-5" }, /* @__PURE__ */ React.createElement("div", { role: "region", "aria-labelledby": "detective-feedback-title", className: "rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800" }, /* @__PURE__ */ React.createElement("h4", { ref: feedbackRef, tabIndex: -1, id: "detective-feedback-title", "aria-describedby": "detective-feedback-meaning", className: "font-bold text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600" }, answer.skipped ? message("learn_meaning", "Let\u2019s learn this meaning") : answer.correct ? message("well_done", "That is the match!") : message("compare", "Compare the meanings:")), /* @__PURE__ */ React.createElement("div", { id: "detective-feedback-meaning", "data-detective-reading": true }, /* @__PURE__ */ React.createElement("p", { className: "mt-2 break-words", dir: "auto" }, /* @__PURE__ */ React.createElement("strong", null, current.target.term), " \u2014 ", current.def), !answer.correct && answer.choice && /* @__PURE__ */ React.createElement("p", { className: "mt-2 break-words", dir: "auto" }, /* @__PURE__ */ React.createElement("strong", null, answer.choice.term), " \u2014 ", answer.choice.defs.join(" / "))), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, audioButton(feedbackAudio, message("read_feedback", "Read feedback aloud")))), /* @__PURE__ */ React.createElement("button", { ref: nextRef, type: "button", "data-help-key": "detective_next", onClick: next, className: "mt-4 min-h-11 w-full sm:w-auto rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, index + 1 === rounds.length ? message("review", "See my review") : message("next", "Next clue"), " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2192"))), /* @__PURE__ */ React.createElement("p", { "data-detective-shortcuts": "true", className: "mt-4 text-xs text-slate-600" }, message("shortcuts_hint", "Keys: 1\u20134 choose \xB7 Enter / \u2192 next \xB7 P read aloud")))))
+    })), phase === "question" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "detective_not_sure", onClick: () => choose(null), className: "mt-4 min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500" }, message("not_sure", "Not sure yet \u2014 show the meaning")), answer && /* @__PURE__ */ React.createElement("div", { className: "mt-5" }, /* @__PURE__ */ React.createElement("div", { role: "region", "aria-labelledby": "detective-feedback-title", className: "rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800" }, /* @__PURE__ */ React.createElement("h4", { ref: feedbackRef, tabIndex: -1, id: "detective-feedback-title", "aria-describedby": "detective-feedback-meaning", className: "font-bold text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600" }, answer.skipped ? message("learn_meaning", "Let\u2019s learn this meaning") : answer.correct ? message("well_done", "That is the match!") : message("compare", "Compare the meanings:")), /* @__PURE__ */ React.createElement("div", { id: "detective-feedback-meaning", "data-detective-reading": true }, /* @__PURE__ */ React.createElement("p", { className: "mt-2 break-words", dir: "auto" }, /* @__PURE__ */ React.createElement("strong", { dir: current.target.isRtl ? "rtl" : "auto" }, isTargetLang && !showVowelMarks ? matchingStripVowelMarks(current.target.term) : current.target.term), isTargetLang && current.target.baseTerm ? ` (${current.target.baseTerm})` : "", " \u2014 ", activeClueShown), !answer.correct && answer.choice && /* @__PURE__ */ React.createElement("p", { className: "mt-2 break-words", dir: "auto" }, /* @__PURE__ */ React.createElement("strong", { dir: answer.choice.isRtl ? "rtl" : "auto" }, isTargetLang && !showVowelMarks ? matchingStripVowelMarks(answer.choice.term) : answer.choice.term), " \u2014 ", (useNativeClue && answer.choice.nativeDefs?.length ? answer.choice.nativeDefs : answer.choice.defs).join(" / "))), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, audioButton(feedbackAudio, message("read_feedback", "Read feedback aloud"), activeClueLang))), /* @__PURE__ */ React.createElement("button", { ref: nextRef, type: "button", "data-help-key": "detective_next", onClick: next, className: "mt-4 min-h-11 w-full sm:w-auto rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400" }, index + 1 === rounds.length ? message("review", "See my review") : message("next", "Next clue"), " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2192"))), /* @__PURE__ */ React.createElement("p", { "data-detective-shortcuts": "true", className: "mt-4 text-xs text-slate-600" }, message("shortcuts_hint", "Keys: 1\u20134 choose \xB7 Enter / \u2192 next \xB7 P read aloud")))))
   );
 });
 const _MultiZoneColorMap = {
@@ -9801,6 +10885,10 @@ window.AlloModules.GameTextUtils = {
   gameScriptIsRtl,
   gameMinGridLength,
   gameNormalizeGridLetters,
+  gameSameLanguage,
+  gameResolveBaseLanguage,
+  gameMatchUiLanguage,
+  gameLanguageLabel,
   canScrambleWord,
   scrambleWord,
   buildCrosswordWords,

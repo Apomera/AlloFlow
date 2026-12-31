@@ -11,8 +11,8 @@
 .awp-round-actions.awp-surface{flex-basis:100%}.awp-round-actions h2{margin:0 0 .5rem}
 .awp-stage .awp-card>.awp-detail,.awp-card-preview>.awp-preview-detail{max-inline-size:38em;margin-inline:auto}
 .awp-stage .awp-card>.awp-detail:has(>.awp-translation),.awp-card-preview>.awp-preview-detail:has(>.awp-preview-translation){border-block-start:1px solid var(--awp-card-border,#bac6d9);padding-block-start:.4em}
-.awp-stage .awp-detail:has(>.awp-translation:dir(rtl))>.awp-language-name,.awp-card-preview .awp-preview-detail:has(>.awp-preview-translation:dir(rtl))>.awp-preview-language-name{text-align:right}
-.awp-stage .awp-detail:has(>.awp-translation:dir(ltr))>.awp-language-name,.awp-card-preview .awp-preview-detail:has(>.awp-preview-translation:dir(ltr))>.awp-preview-language-name{text-align:left}
+.awp-stage .awp-detail:has(>.awp-translation:dir(rtl))>.awp-language-name,.awp-card-preview .awp-preview-detail:has(>.awp-preview-translation:dir(rtl))>.awp-preview-language-name,.awp-stage .awp-detail:has(>.awp-translation:dir(rtl))>.awp-transliteration,.awp-card-preview .awp-preview-detail:has(>.awp-preview-translation:dir(rtl))>.awp-preview-transliteration{text-align:right}
+.awp-stage .awp-detail:has(>.awp-translation:dir(ltr))>.awp-language-name,.awp-card-preview .awp-preview-detail:has(>.awp-preview-translation:dir(ltr))>.awp-preview-language-name,.awp-stage .awp-detail:has(>.awp-translation:dir(ltr))>.awp-transliteration,.awp-card-preview .awp-preview-detail:has(>.awp-preview-translation:dir(ltr))>.awp-preview-transliteration{text-align:left}
 .awp-size-details{grid-column:1/-1;min-width:0}.awp-size-details>summary{min-height:44px;cursor:pointer;font-weight:600}.awp-size-details[open]>.awp-appearance-controls{margin-block-start:.375rem}
 .awp .awp-primary-appearance-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))}.awp-appearance-reset{grid-column:1/-1;justify-self:start}.awp .awp-appearance-reset[aria-disabled=true]{color:#64748b;cursor:default}
 @media(max-width:900px){.awp .awp-primary-appearance-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.awp .awp-primary-appearance-controls{grid-template-columns:minmax(0,1fr)}}
@@ -23,7 +23,7 @@
 .awp .awp-choices button[aria-disabled=true]{cursor:default}.awp .awp-choices button[data-awp-tried=true]{opacity:.72;text-decoration:line-through;border-style:dashed}.awp .awp-choices button[aria-disabled=true],.awp .awp-choices button:hover:not(:disabled){background:var(--awp-card-background,#fff);color:var(--awp-card-heading,#14213d)}.awp .awp-choices button:hover:not(:disabled):not([aria-disabled=true]){border-color:var(--awp-card-accent,#294fc3);box-shadow:inset 0 0 0 1px var(--awp-card-accent,#294fc3)}
 .awp-preview-word{font-weight:750;line-height:var(--allo-reader-line-height,1.5);overflow-wrap:anywhere;white-space:normal}.awp-preview-detail{line-height:var(--allo-reader-line-height,1.5);white-space:pre-wrap}.awp-preview-definition,.awp-preview-example,.awp-preview-origin{text-align:start}
 .awp .awp-sentence-prompt[data-prose=true],.awp .awp-preview-prompt[data-prose=true]{text-align:start}.awp-preview-picker{margin-bottom:.75rem}
-.awp-stage .awp-language-name,.awp-card-preview .awp-preview-language-name{display:block;text-align:start;font-weight:650;margin-bottom:.25rem}.awp-stage .awp-translation,.awp-card-preview .awp-preview-translation{display:block;text-align:start}.awp-stage .awp-language-name,.awp-card-preview .awp-preview-language-name,.awp-card-preview .awp-note{color:var(--awp-card-muted,#45536a)}
+.awp-stage .awp-language-name,.awp-card-preview .awp-preview-language-name{display:block;text-align:start;font-weight:650;margin-bottom:.25rem}.awp-stage .awp-translation,.awp-card-preview .awp-preview-translation{display:block;text-align:start}.awp-stage .awp-transliteration,.awp-card-preview .awp-preview-transliteration{display:block;font-size:.82em;font-style:italic;color:var(--awp-card-muted,#45536a);margin-top:.15em;direction:ltr;unicode-bidi:isolate;text-align:start}.awp-stage .awp-word-transliteration,.awp-card-preview .awp-preview-word-transliteration{display:block;font-size:clamp(1rem,2.5vw,1.625rem);font-style:italic;color:var(--awp-card-muted,#45536a);margin-top:.2rem;direction:ltr;unicode-bidi:isolate;text-align:center}.awp-stage .awp-language-name,.awp-card-preview .awp-preview-language-name,.awp-card-preview .awp-note{color:var(--awp-card-muted,#45536a)}
 .awp-preview-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}.awp-preview-toolbar p{margin:0;font-variant-numeric:tabular-nums}.awp-preview-sounds{display:flex;justify-content:center;flex-wrap:wrap;gap:.875rem;font-weight:650}.awp-preview-sound{padding:.125rem .75rem;border-bottom:4px solid var(--awp-card-accent,#294fc3)}.awp-preview-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:.625rem;list-style:none;padding:0;margin:1.5rem 0 0}.awp-preview-choice{max-width:100%;min-width:5.625rem;min-height:44px;padding:.5625rem .9375rem;border:1px solid var(--awp-card-border,#a8b4c7);border-radius:9px;background:white;color:var(--awp-card-heading,#14213d)}.awp-preview-feedback{margin-top:.875rem!important;color:var(--awp-card-accent,#294fc3)}
 .awp-appearance{min-width:0;margin:1rem 0 0;padding:1rem;border:1px solid #bdc8da;border-radius:12px;background:white}.awp-appearance legend{font-weight:700;padding:0 .375rem}.awp-appearance-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.awp-appearance-controls label{min-width:0}.awp-appearance-panel{margin:.5rem 0}.awp-appearance-panel summary{min-height:44px;cursor:pointer;font-weight:650}.awp-card-preview{margin-top:.75rem;padding:1rem;max-height:18rem;overflow:auto;border:1px solid #bac6d9;border-radius:12px;text-align:center;overscroll-behavior:contain}.awp-preview-heading{font-size:1rem;margin:1rem 0 .375rem}.awp-stage,.awp-card-preview{background:var(--awp-card-background,#fff);border-color:var(--awp-card-border,#bac6d9);color:var(--awp-card-text,#14213d)}.awp-stage .awp-word,.awp-card-preview .awp-preview-word{color:var(--awp-card-heading,#14213d)}.awp-stage .awp-note,.awp-card-preview .awp-preview-language-name{color:var(--awp-card-muted,#45536a)}.awp-stage .awp-phoneme{border-color:var(--awp-card-accent,#294fc3)}.awp-stage .awp-choices button{color:var(--awp-card-heading,#14213d);border-color:var(--awp-card-border,#a8b4c7)}.awp-stage .awp-feedback{color:var(--awp-card-accent,#294fc3)}.awp [data-awp-card-font]:not([data-awp-card-font=default]),.awp [data-awp-card-font]:not([data-awp-card-font=default]) *{font-family:var(--awp-card-font-family)!important}
 .awp-meaning-choices{min-width:0;margin:0;padding:.75rem;border:1px solid #bdc8da;border-radius:9px}.awp-meaning-choices label{min-height:44px;padding:.375rem 0;align-items:flex-start!important}.awp-meaning-choices input{margin-top:.25rem}.awp-meaning-choices legend{font-weight:650;padding:0 .25rem}
@@ -116,7 +116,7 @@
 .awp .awp-zoom-group button.awp-zoom-btn:not(.allo-anno-scope *){min-height:44px;min-width:44px;padding:.35rem .6rem;border:0;border-radius:0;font-weight:750;font-size:.94rem;box-shadow:none}
 .awp .awp-zoom-group button.awp-zoom-btn+.awp-zoom-btn{border-inline-start:1px solid #cbd5e1}
 .awp-player .awp-head button.awp-blank-toggle[aria-pressed=true]{background:#0f172a;border-color:#0f172a;color:#f8fafc}
-.awp-player :is(.awp-head,.awp-tools-tray) button:is(.awp-overview-toggle,.awp-pointer-toggle,.awp-spotlight-toggle,.awp-guide-toggle,.awp-di-toggle,.awp-think-toggle,.awp-vowel-toggle,.awp-syllable-toggle,.awp-morpheme-toggle,.awp-heart-toggle,.awp-elkonin-toggle,.awp-board-toggle,.awp-aspect-toggle,.awp-shade-toggle,.awp-tools-toggle)[aria-pressed=true]{background:#1e3a8a;border-color:#1e3a8a;color:#fff}
+.awp-player :is(.awp-head,.awp-tools-tray) button:is(.awp-overview-toggle,.awp-pointer-toggle,.awp-spotlight-toggle,.awp-guide-toggle,.awp-di-toggle,.awp-think-toggle,.awp-vowel-toggle,.awp-vowel-marks-toggle,.awp-syllable-toggle,.awp-morpheme-toggle,.awp-heart-toggle,.awp-elkonin-toggle,.awp-board-toggle,.awp-aspect-toggle,.awp-shade-toggle,.awp-tools-toggle)[aria-pressed=true]{background:#1e3a8a;border-color:#1e3a8a;color:#fff}
 .awp-tools-tray{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.2rem 0 .45rem;padding:.38rem .58rem;border:1.5px solid #cbd5e1;border-radius:.95rem;background:#fff;box-shadow:0 6px 18px -14px rgb(15 23 42 / 22%);animation:awpFadeIn .16s ease-out both}
 .awp-tools-tray[hidden]{display:none!important}
 .awp-tools-tray-label{font-size:.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#475569;margin-inline-end:.15rem}
@@ -470,7 +470,7 @@
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-theme-swatches button[aria-pressed=true]:not(.allo-anno-scope *),:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-transition-pills button[aria-pressed=true]:not(.allo-anno-scope *),:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-pace-pills button[aria-pressed=true]:not(.allo-anno-scope *){background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-zoom-group{background:#1e293b;border-color:#64748b}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-zoom-group button.awp-zoom-btn+.awp-zoom-btn{border-inline-start-color:#475569}
-:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-player :is(.awp-head,.awp-tools-tray) button:is(.awp-overview-toggle,.awp-pointer-toggle,.awp-guide-toggle,.awp-di-toggle,.awp-think-toggle,.awp-vowel-toggle,.awp-syllable-toggle,.awp-heart-toggle,.awp-elkonin-toggle,.awp-board-toggle,.awp-aspect-toggle,.awp-shade-toggle,.awp-tools-toggle)[aria-pressed=true]{background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-player :is(.awp-head,.awp-tools-tray) button:is(.awp-overview-toggle,.awp-pointer-toggle,.awp-guide-toggle,.awp-di-toggle,.awp-think-toggle,.awp-vowel-toggle,.awp-vowel-marks-toggle,.awp-syllable-toggle,.awp-heart-toggle,.awp-elkonin-toggle,.awp-board-toggle,.awp-aspect-toggle,.awp-shade-toggle,.awp-tools-toggle)[aria-pressed=true]{background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-meta button.awp-lesson-clock:not(.allo-anno-scope *){background:#1e293b;border-color:#475569;color:#e2e8f0}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-tools-tray{background:#1e293b;border-color:#475569;color:#f1f5f9}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-tools-tray-label{color:#cbd5e1}
@@ -548,7 +548,7 @@
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-blank-curtain{background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-blank-curtain :is(.awp-blank-curtain-title,.awp-blank-curtain-sub,.awp-blank-curtain-badge){color:#ff0;border-color:#ff0;background:#000}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-blank-curtain button.awp-blank-resume{background:#ff0;color:#000;border-color:#ff0}
-:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player :is(.awp-head,.awp-tools-tray) button:is(.awp-overview-toggle,.awp-pointer-toggle,.awp-spotlight-toggle,.awp-guide-toggle,.awp-di-toggle,.awp-think-toggle,.awp-vowel-toggle,.awp-syllable-toggle,.awp-morpheme-toggle,.awp-heart-toggle,.awp-elkonin-toggle,.awp-board-toggle,.awp-aspect-toggle,.awp-shade-toggle,.awp-tools-toggle,.awp-blank-toggle,.awp-focus-toggle)[aria-pressed=true]{background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player :is(.awp-head,.awp-tools-tray) button:is(.awp-overview-toggle,.awp-pointer-toggle,.awp-spotlight-toggle,.awp-guide-toggle,.awp-di-toggle,.awp-think-toggle,.awp-vowel-toggle,.awp-vowel-marks-toggle,.awp-syllable-toggle,.awp-morpheme-toggle,.awp-heart-toggle,.awp-elkonin-toggle,.awp-board-toggle,.awp-aspect-toggle,.awp-shade-toggle,.awp-tools-toggle,.awp-blank-toggle,.awp-focus-toggle)[aria-pressed=true]{background:#ff0;color:#000;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-meta button.awp-lesson-clock:not(.allo-anno-scope *){background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-shade-panel{background:#000;border-top:3px solid #ff0;box-shadow:none}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-shade-handle{background:#000;color:#ff0;border:2px solid #ff0;box-shadow:none}
@@ -1116,7 +1116,18 @@
       return language(node, resolvedLabels.get(text));
     };
     const fieldLanguage = (item, field) => core.fieldLanguage(item, field, pack.language);
-    let sequence = initialSequence.slice(), index = 0, revealed = false, running = false, timer = null, dead = false, finished = false, navDirection = 'next', focusStageOn = false, blankScreenOn = false, overviewOpen = false, overviewMarkedOnly = false, overviewQuery = '', pointerOn = false, spotOn = false, spotRadiusIdx = 1, guideOn = false, shadeOn = false, shadeTopPct = 50, diRibbonOn = false, diPhase = 'ido', responseCue = 'choral', toolsTrayOpen = false, shortcutsOpen = false, lightboxOpen = false, boardOpen = false, thinkBarOn = false, thinkChimeOn = true, thinkTotalSec = 0, thinkRemSec = 0, thinkRunning = false, thinkHandle = null, vowelHighlightOn = false, syllableOn = false, morphemeOn = false, heartModeOn = false, elkoninOn = false, widescreenOn = false, lessonElapsedSec = 0, lessonClockRunning = true, lessonClockHandle = null, roundStartedAt = Date.now(), roundElapsedSec = 0;
+    let sequence = initialSequence.slice(), index = 0, revealed = false, running = false, timer = null, dead = false, finished = false, navDirection = 'next', focusStageOn = false, blankScreenOn = false, overviewOpen = false, overviewMarkedOnly = false, overviewQuery = '', pointerOn = false, spotOn = false, spotRadiusIdx = 1, guideOn = false, shadeOn = false, shadeTopPct = 50, diRibbonOn = false, diPhase = 'ido', responseCue = 'choral', toolsTrayOpen = false, shortcutsOpen = false, lightboxOpen = false, boardOpen = false, thinkBarOn = false, thinkChimeOn = true, thinkTotalSec = 0, thinkRemSec = 0, thinkRunning = false, thinkHandle = null, vowelHighlightOn = false, vowelMarksOn = true, syllableOn = false, morphemeOn = false, heartModeOn = false, elkoninOn = false, widescreenOn = false, lessonElapsedSec = 0, lessonClockRunning = true, lessonClockHandle = null, roundStartedAt = Date.now(), roundElapsedSec = 0;
+    // Defined inside mountPlayer so standalone offline HTML exports (which serialize mountPlayer.toString()) stay self-contained.
+    const awpVowelMarksRe = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+    const awpHasVowelMarks = value => { if (typeof value !== 'string' || !value) return false; awpVowelMarksRe.lastIndex = 0; return awpVowelMarksRe.test(value); };
+    const awpStripVowelMarks = value => (typeof value !== 'string' || !value) ? (value == null ? '' : String(value)) : value.replace(awpVowelMarksRe, '');
+    const awpItemHasVowelMarks = item => !!(item && (
+      awpHasVowelMarks(item.word) || awpHasVowelMarks(item.definition) || awpHasVowelMarks(item.example) || awpHasVowelMarks(item.origin)
+      || (Array.isArray(item.translations) && item.translations.some(t => t && awpHasVowelMarks(t.text)))
+      || (item.sentenceActivity && (awpHasVowelMarks(item.sentenceActivity.prompt) || awpHasVowelMarks(item.sentenceActivity.answer) || (Array.isArray(item.sentenceActivity.choices) && item.sentenceActivity.choices.some(awpHasVowelMarks))))
+    ));
+    const packHasVowelMarks = pack.items.some(awpItemHasVowelMarks);
+    const vm = value => vowelMarksOn ? value : awpStripVowelMarks(value);
     const heartedCharsByItem = new Map();
     const usedScaffolds = new Set();
     let audio = null, audioRun = 0, finishAudio = null, audioTimer = null;
@@ -1229,6 +1240,10 @@
     const vowelBtn = decorateBtn(button(L('vowel_spotlight', 'Vowels'), () => toggleVowelHighlight(), toolsTray, 'awp-vowel-toggle'), [['path', { d: 'M6 19 12 5l6 14' }], ['line', { x1: 8.5, y1: 14, x2: 15.5, y2: 14 }]], L('vowel_spotlight_hint', 'Highlight vowels') + ' (Y)');
     vowelBtn.setAttribute('aria-pressed', 'false');
     vowelBtn.setAttribute('data-awp-vowel-toggle', '1');
+    const vowelMarksBtn = button(L('vowel_marks_on', 'Vowel marks: On'), () => toggleVowelMarks(), toolsTray, 'awp-vowel-marks-toggle');
+    vowelMarksBtn.setAttribute('aria-pressed', 'true');
+    vowelMarksBtn.setAttribute('data-awp-vowel-marks-toggle', '1');
+    vowelMarksBtn.hidden = !packHasVowelMarks;
     const syllableBtn = decorateBtn(button(L('syllable_split_btn', 'Syllables'), () => toggleSyllables(), toolsTray, 'awp-syllable-toggle'), [['path', { d: 'M3 16c2.5 3 5.5 3 8 0' }], ['path', { d: 'M13 16c2.5 3 5.5 3 8 0' }], ['circle', { cx: 12, cy: 11, r: 1.4 }]], L('syllable_split_hint', 'Show syllable scoops & dots') + ' (Q)');
     syllableBtn.setAttribute('aria-pressed', 'false');
     syllableBtn.setAttribute('data-awp-syllable-toggle', '1');
@@ -3259,7 +3274,7 @@
         : L('morpheme_parts_off', 'Word parts highlight off.');
     }
     function syncToolsBadge() {
-      const count = [pointerOn, spotOn, guideOn, shadeOn, vowelHighlightOn, syllableOn, morphemeOn, heartModeOn, elkoninOn, diRibbonOn, thinkBarOn, widescreenOn].filter(Boolean).length;
+      const count = [pointerOn, spotOn, guideOn, shadeOn, vowelHighlightOn, packHasVowelMarks && !vowelMarksOn, syllableOn, morphemeOn, heartModeOn, elkoninOn, diRibbonOn, thinkBarOn, widescreenOn].filter(Boolean).length;
       if (count > 0) toolsToggleBtn.dataset.awpToolsActive = String(count);
       else toolsToggleBtn.removeAttribute('data-awp-tools-active');
       clearToolsBtn.hidden = count === 0;
@@ -3270,6 +3285,7 @@
       if (guideOn) toggleReadingGuide(false);
       if (shadeOn) toggleShade(false);
       if (vowelHighlightOn) toggleVowelHighlight(false);
+      if (packHasVowelMarks && !vowelMarksOn) toggleVowelMarks(true);
       if (syllableOn) toggleSyllables(false);
       if (morphemeOn) toggleMorphemes(false);
       if (heartModeOn) toggleHeartMode(false);
@@ -3323,6 +3339,17 @@
       status.textContent = vowelHighlightOn
         ? L('vowel_spotlight_on', 'Vowel highlight on.')
         : L('vowel_spotlight_off', 'Vowel highlight off.');
+    }
+    function toggleVowelMarks(force) {
+      vowelMarksOn = typeof force === 'boolean' ? force : !vowelMarksOn;
+      if (!vowelMarksOn) usedScaffolds.add('Vowel marks hidden');
+      vowelMarksBtn.setAttribute('aria-pressed', String(vowelMarksOn));
+      setLabel(vowelMarksBtn, vowelMarksOn ? 'vowel_marks_on' : 'vowel_marks_off', vowelMarksOn ? 'Vowel marks: On' : 'Vowel marks: Off');
+      renderCard();
+      syncToolsBadge();
+      status.textContent = vowelMarksOn
+        ? L('vowel_marks_on', 'Vowel marks: On')
+        : L('vowel_marks_off', 'Vowel marks: Off');
     }
     function syncEdgeNav() {
       const blocked = blankScreenOn || overviewOpen || shortcutsOpen || lightboxOpen || boardOpen || sequence.length < 2;
@@ -3899,9 +3926,15 @@
       renderSlideDots();
       renderOverview();
     }
-    function appendTranslation(parent, translation, clueWord) {
+    function appendTranslation(parent, translation, clueWord, opts) {
       if (translation.language) { const label = core.languageLabel(translation.language, hooks.uiLanguage || labels.__uiLanguage || 'English'); passage(parent, (clueWord ? core.maskWord(label.text, clueWord) : label.text) + ': ', label.language, 'awp-language-name'); }
-      passage(parent, translation.text, translation.language, 'awp-translation');
+      const shownText = (opts && opts.announce) ? translation.text : vm(translation.text);
+      passage(parent, shownText, translation.language, 'awp-translation');
+      if (!(opts && opts.announce) && translation.transliteration) {
+        const translit = make('span', translation.transliteration, 'awp-transliteration', parent);
+        translit.dir = 'ltr';
+        translit.lang = 'en';
+      }
     }
     // The glossary picture with its credit. A decorative picture is hidden from screen readers.
     function appendPicture(parent, picture) {
@@ -3981,7 +4014,15 @@
       const modeBadges = { vocabulary: 'Vocabulary', blend: 'Blend sounds', spelling: 'Spelling', sentence: 'Sentence', popup: 'Word pop-up' };
       const badgeMode = modeBadges[options.mode] || 'Practice';
       stage.dataset.awpCardBadge = badgeMode + ' · ' + (index + 1) + ' / ' + sequence.length;
-      const showWord = () => { const word = passage(card, item.word, fieldLanguage(item, 'term'), 'awp-word', 'div'); word.dataset.awpWordScale = String(frame.scale); };
+      const showWord = () => {
+        const word = passage(card, vm(item.word), fieldLanguage(item, 'term'), 'awp-word', 'div');
+        word.dataset.awpWordScale = String(frame.scale);
+        if (item.transliteration) {
+          const wt = make('div', item.transliteration, 'awp-word-transliteration', card);
+          wt.dir = 'ltr';
+          wt.lang = 'en';
+        }
+      };
       const appendPhonemeStrip = () => {
         if (!item.phonemes.length) return;
         const sounds = language(make('div', null, 'awp-phonemes', card), fieldLanguage(item, 'term'));
@@ -3989,7 +4030,7 @@
           if (options.includeAudio && core.safeAudio(sound.audio)) {
             const tile = language(make('button', null, 'awp-phoneme awp-phoneme-btn', sounds), fieldLanguage(item, 'term'));
             tile.type = 'button';
-            tile.textContent = sound.label;
+            tile.textContent = vm(sound.label);
             tile.dataset.awpPhonemeIndex = String(soundIndex);
             if (soundIndex < 9) tile.dataset.awpSoundNum = String(soundIndex + 1);
             tile.dataset.awpTapped = tappedPhonemes.has(soundIndex) ? 'true' : 'false';
@@ -4001,26 +4042,26 @@
               playClips([sound.audio], { activeIndex: soundIndex, trigger: soundsButton });
             });
           } else {
-            passage(sounds, sound.label, fieldLanguage(item, 'term'), 'awp-phoneme');
+            passage(sounds, vm(sound.label), fieldLanguage(item, 'term'), 'awp-phoneme');
           }
         });
       };
       if (options.mode === 'sentence') {
         const activity = item.sentenceActivity;
         let wrongTries = 0;
-        passage(card, activity.prompt, fieldLanguage(item, 'sentence'), 'awp-detail awp-sentence-prompt', 'p');
+        passage(card, vm(activity.prompt), fieldLanguage(item, 'sentence'), 'awp-detail awp-sentence-prompt', 'p');
         const choices = make('div', null, 'awp-choices', card);
         const feedback = make('p', '', 'awp-feedback', card); feedback.setAttribute('role', 'status');
         if (revealed) {
-          labeledPassage(feedback, 'answer', 'Answer: {answer}', 'answer', activity.answer, fieldLanguage(item, 'term'));
+          labeledPassage(feedback, 'answer', 'Answer: {answer}', 'answer', vm(activity.answer), fieldLanguage(item, 'term'));
           feedback.dataset.awpSolved = 'true';
         }
         activity.choices.forEach((choice, choiceIndex) => {
           const isAnswer = core.key(choice) === core.key(activity.answer);
-          const choiceButton = language(button(choice, () => {
+          const choiceButton = language(button(vm(choice), () => {
             if (revealed) return;
             if (isAnswer) {
-              labeledPassage(feedback, 'sentence_correct', 'Yes. {answer} completes the sentence.', 'answer', activity.answer, fieldLanguage(item, 'term'));
+              labeledPassage(feedback, 'sentence_correct', 'Yes. {answer} completes the sentence.', 'answer', vm(activity.answer), fieldLanguage(item, 'term'));
               feedback.dataset.awpSolved = 'true';
               choiceButton.dataset.awpCorrect = 'true';
               revealed = true; reveal.disabled = true; updatePrimaryAction();
@@ -4034,7 +4075,7 @@
               const base = L('sentence_try_again', 'Try another word. Read the whole sentence again.');
               feedback.replaceChildren();
               language(feedback, resolvedLabels.get(base));
-              passage(feedback, choice, fieldLanguage(item, 'term'));
+              passage(feedback, vm(choice), fieldLanguage(item, 'term'));
               feedback.appendChild(doc.createTextNode(' — ' + base + (wrongTries > 1 ? ' (' + wrongTries + ')' : '')));
             }
           }, choices), fieldLanguage(item, 'term'));
@@ -4054,17 +4095,17 @@
       } else if (clue) {
         make('p', L('meaning_first_prompt', 'Which word matches this meaning?'), 'awp-note awp-meaning-prompt', card);
         if (options.includePictures && clue.picture) appendPicture(card, clue.picture);
-        if (clue.definition) passage(card, clue.definition, fieldLanguage(item, 'definition'), 'awp-detail awp-gap awp-definition', 'p');
-        if (clue.example) passage(card, clue.example, fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
+        if (clue.definition) passage(card, vm(clue.definition), fieldLanguage(item, 'definition'), 'awp-detail awp-gap awp-definition', 'p');
+        if (clue.example) passage(card, vm(clue.example), fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
         clue.translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation, item.word));
       } else {
         showWord();
         if (options.mode === 'blend' && revealed) appendPhonemeStrip();
         if (options.mode === 'vocabulary' && revealed) {
           if (options.includePictures && item.picture) appendPicture(card, item.picture);
-          if (item.definition) passage(card, item.definition, fieldLanguage(item, 'definition'), 'awp-detail awp-gap awp-definition', 'p');
-          if (item.example) passage(card, item.example, fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
-          if (item.origin) labeledPassage(make('p', null, 'awp-detail awp-origin', card), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin'));
+          if (item.definition) passage(card, vm(item.definition), fieldLanguage(item, 'definition'), 'awp-detail awp-gap awp-definition', 'p');
+          if (item.example) passage(card, vm(item.example), fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
+          if (item.origin) labeledPassage(make('p', null, 'awp-detail awp-origin', card), 'word_origin', 'Word origin: {origin}', 'origin', vm(item.origin), fieldLanguage(item, 'origin'));
           translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation));
           if (!(options.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
         }
@@ -4098,7 +4139,7 @@
         }
         if (clue.definition) { separator(); passage(announcement, clue.definition, fieldLanguage(item, 'definition'), 'awp-definition'); }
         if (clue.example) { separator(); passage(announcement, clue.example, fieldLanguage(item, 'example'), 'awp-example'); }
-        clue.translations.forEach(translation => { separator(); appendTranslation(announcement, translation, item.word); });
+        clue.translations.forEach(translation => { separator(); appendTranslation(announcement, translation, item.word, { announce: true }); });
       } else {
         passage(announcement, item.word, fieldLanguage(item, 'term'), 'awp-announced-word');
         if (options.mode === 'vocabulary' && revealed) {
@@ -4106,7 +4147,7 @@
           if (item.definition) { separator(); passage(announcement, item.definition, fieldLanguage(item, 'definition'), 'awp-definition'); }
           if (item.example) { separator(); passage(announcement, item.example, fieldLanguage(item, 'example'), 'awp-example'); }
           if (item.origin) { separator(); labeledPassage(make('span', '', '', announcement), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin')); }
-          translations.forEach(translation => { separator(); appendTranslation(announcement, translation); });
+          translations.forEach(translation => { separator(); appendTranslation(announcement, translation, null, { announce: true }); });
         }
       }
       if (parts.length === 2) announcement.appendChild(doc.createTextNode(parts[1]));
@@ -5075,9 +5116,11 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
             const row = make('p', '', preview, 'awp-preview-detail');
             if (translation.language) { const name = core.languageLabel(translation.language, uiLanguageName); setLanguage(make('span', core.maskWord(name.text, item.word) + ': ', row, 'awp-preview-language-name'), name.language); }
             setLanguage(make('span', translation.text, row, 'awp-preview-translation'), translation.language);
+            if (translation.transliteration) { const tr = make('span', translation.transliteration, row, 'awp-preview-transliteration'); tr.dir = 'ltr'; tr.lang = 'en'; }
           });
         } else {
           passage(item.word, 'term', 'awp-preview-word', preview, 'div');
+          if (item.transliteration) { const wt = make('div', item.transliteration, preview, 'awp-preview-word-transliteration'); wt.dir = 'ltr'; wt.lang = 'en'; }
           if (opts.mode === 'vocabulary' && previewRevealed) {
             if (opts.includePictures && item.picture) {
               const figure = make('figure', null, preview, 'awp-picture'), image = make('img', null, figure);
@@ -5099,6 +5142,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
               const row = make('p', '', preview, 'awp-preview-detail');
               if (translation.language) { const label = core.languageLabel(translation.language, uiLanguageName); setLanguage(make('span', label.text + ': ', row, 'awp-preview-language-name'), label.language); }
               setLanguage(make('span', translation.text, row, 'awp-preview-translation'), translation.language);
+              if (translation.transliteration) { const tr = make('span', translation.transliteration, row, 'awp-preview-transliteration'); tr.dir = 'ltr'; tr.lang = 'en'; }
             });
             if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !previewTranslations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
           }

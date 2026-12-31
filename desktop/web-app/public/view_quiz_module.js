@@ -24394,7 +24394,7 @@ function FixItDesk(p) {
       "data-fix-it-screen": true,
       role: "region",
       "aria-labelledby": "fix-it-desk-title",
-      className: "fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24 text-start"
+      className: "fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24 text-start"
     }, /*#__PURE__*/React.createElement("div", {
       "data-fix-it-desk": phase,
       className: "mx-auto max-w-3xl space-y-4"
