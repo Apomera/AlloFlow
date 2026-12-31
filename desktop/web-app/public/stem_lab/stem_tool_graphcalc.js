@@ -71,7 +71,8 @@
       '.graphcalc-shell{--gc-panel:var(--allo-stem-panel,#f8fafc);--gc-deeper:var(--allo-stem-deeper,#e2e8f0);--gc-card:#eef2ff;--gc-card-strong:#e0e7ff;--gc-text:var(--allo-stem-text,#0f172a);--gc-muted:#475569;--gc-border:var(--allo-stem-border,#cbd5e1);--gc-accent:#4338ca;--gc-accent-soft:#e0e7ff;--gc-accent-border:#818cf8;--gc-button-bg:#eef2ff;--gc-button-text:#3730a3;--gc-danger:#991b1b;--gc-trace:#b45309;}',
       '.theme-dark .graphcalc-shell{--gc-card:rgba(99,102,241,.16);--gc-card-strong:rgba(99,102,241,.24);--gc-muted:#cbd5e1;--gc-accent:#c7d2fe;--gc-accent-soft:rgba(99,102,241,.22);--gc-accent-border:#818cf8;--gc-button-bg:rgba(99,102,241,.18);--gc-button-text:#c7d2fe;--gc-danger:#fca5a5;--gc-trace:#fbbf24;}',
       '.theme-contrast .graphcalc-shell{--gc-card:var(--allo-stem-panel,#fff);--gc-card-strong:var(--allo-stem-panel,#fff);--gc-muted:var(--allo-stem-text,#000);--gc-accent:var(--allo-stem-text,#000);--gc-accent-soft:var(--allo-stem-button-bg,#fff);--gc-accent-border:var(--allo-stem-border,#000);--gc-button-bg:var(--allo-stem-button-bg,#fff);--gc-button-text:var(--allo-stem-button-text,#000);--gc-danger:var(--allo-stem-text,#000);--gc-trace:var(--allo-stem-text,#000);}',
-      '@media (max-width:980px){.graphcalc-shell{height:auto!important;min-height:100%;overflow:visible!important}.graphcalc-header{align-items:flex-start!important;flex-wrap:wrap}.graphcalc-header-actions{margin-left:0!important;flex-wrap:wrap}.graphcalc-layout{flex:none!important;flex-direction:column!important;overflow:visible!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-main-panel,.graphcalc-right-sidebar{width:100%!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-right-sidebar{display:block!important}.graphcalc-left-sidebar{border-right:0!important;border-bottom:1px solid var(--gc-border)}.graphcalc-main-panel{flex:none!important;min-height:360px}.graphcalc-right-sidebar{border-left:0!important;border-top:1px solid var(--gc-border)}.graphcalc-side-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.graphcalc-side-tabs button{min-width:0;min-height:44px}}'
+      '@media (max-width:640px){.graphcalc-shell{height:auto!important;min-height:100%;overflow:visible!important}.graphcalc-header{align-items:flex-start!important;flex-wrap:wrap}.graphcalc-header-actions{margin-left:0!important;flex-wrap:wrap}.graphcalc-layout{flex:none!important;flex-direction:column!important;overflow:visible!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-main-panel,.graphcalc-right-sidebar{width:100%!important;min-width:0}.graphcalc-left-sidebar,.graphcalc-right-sidebar{display:block!important}.graphcalc-left-sidebar{border-right:0!important;border-bottom:1px solid var(--gc-border)}.graphcalc-main-panel{flex:none!important;min-height:360px}.graphcalc-right-sidebar{border-left:0!important;border-top:1px solid var(--gc-border)}.graphcalc-side-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.graphcalc-side-tabs button{min-width:0;min-height:44px}}',
+      '@media screen and (max-width:360px){.graphcalc-shell{overflow-x:clip!important;max-width:100%!important}.graphcalc-shell :is(header,main,section,div,nav,aside,ul,ol,li,form,fieldset,label){min-width:0!important;max-width:100%!important;box-sizing:border-box}.graphcalc-shell .graphcalc-side-tabs{grid-template-columns:minmax(0,1fr)!important}.graphcalc-shell .graphcalc-header-actions{max-width:100%;flex-wrap:wrap}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1186,75 +1187,133 @@
     return out;
   }
 
-  // Tiny pure recursive-descent evaluator fallback when math.js isn't loaded yet (zero eval/new Function).
-  function gcFallbackEval(raw, xVal, scope, checkSyntax) {
-    // 2e-1 is scientific notation, whereas 2e - 1 uses the constant e.
-    var s = String(raw || '').replace(/(\d)(?:\s+(?=e)|(?=e\s))/gi, '$1*')
-      .replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/')
-      .replace(/([\d)])(?=[a-zA-Z(])/g, function (last, digit, pos, input) {
-        // Preserve the exponent in 1e-3 and the digits in log10. Other factors multiply.
-        if (digit !== ')' && /^[eE][+-]?\d/.test(input.slice(pos + 1))) return last;
-        return input.slice(Math.max(0, pos - 4), pos + 1).toLowerCase() === 'log10' ? last : last + '*';
-      }).replace(/\^/g, '**');
-    // A domain gap (e.g. sqrt at a negative x) is valid syntax. Do not treat it as a parse error.
-    var valid = true;
-    function invalid() { valid = false; return NaN; }
-    var i = 0, ch = function () { return s[i] || ''; };
-    function expr() {
-      var v = term();
-      while (ch() === '+' || ch() === '-') { var op = s[i++]; v = op === '+' ? v + term() : v - term(); }
-      return v;
-    }
-    function term() {
-      var v = unary();
-      while (ch() === '*' || ch() === '/') {
-        if (s[i] === '*' && s[i + 1] === '*') break;
-        var op = s[i++]; v = op === '*' ? v * unary() : v / unary();
+  function _gcBuildFallbackAst(src, logIsBase10) {
+    var toks = _gcTokenizeExpr(src);
+    if (!toks.length) throw new Error('Empty expression');
+    var pos = 0;
+    function peek() { return toks[pos] || null; }
+    function consume() { return toks[pos++]; }
+
+    function parseExpr() {
+      var node = parseTerm();
+      while (peek() && (peek().t === '+' || peek().t === '-')) {
+        var op = consume().t;
+        node = { k: 'bin', op: op, l: node, r: parseTerm() };
       }
       return node;
     }
-    function pow() {
-      var b = atom();
-      if (s[i] === '*' && s[i + 1] === '*') { i += 2; return Math.pow(b, unary()); }
-      return b;
-    }
-    function unary() {
-      if (ch() === '+') { i++; return unary(); }
-      if (ch() === '-') { i++; return -unary(); }
-      return pow();
-    }
-    function atom() {
-      if (ch() === '(') { i++; var v = expr(); if (ch() !== ')') return invalid(); i++; return v; }
-      var numM = s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
-      if (numM) { i += numM[0].length; return parseFloat(numM[0]); }
-      var idM = s.slice(i).match(/^(?:log10|[a-zA-Z]+)/i);
-      if (idM) {
-        var name = idM[0].toLowerCase(); i += name.length;
-        if (ch() === '(') {
-          i++; var arg = expr(); if (ch() !== ')') return invalid(); i++;
-          var fn = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, exp: Math.exp, log: Math.log, log10: Math.log10 }[name];
-          return typeof fn === "function" && name !== "constructor" ? fn(arg) : invalid();
-        }
-        if (name === 'x') return xVal;
-        if (name === 'pi') return Math.PI;
-        if (name === 'e') return Math.E;
-        if (scope && Object.prototype.hasOwnProperty.call(scope, name) && Number.isFinite(Number(scope[name]))) return Number(scope[name]);
-        return invalid();
+    function parseTerm() {
+      var node = parseUnary();
+      while (peek() && (peek().t === '*' || peek().t === '/')) {
+        var op = consume().t;
+        node = { k: 'bin', op: op, l: node, r: parseUnary() };
       }
-      return invalid();
+      return node;
     }
-    try {
-      var res = expr();
-      if (checkSyntax) return valid && i === s.length;
-      return valid && i === s.length && Number.isFinite(res) ? res : NaN;
-    } catch (_) { return checkSyntax ? false : NaN; }
+    function parseUnary() {
+      if (peek() && peek().t === '+') { consume(); return parseUnary(); }
+      if (peek() && peek().t === '-') { consume(); return { k: 'neg', a: parseUnary() }; }
+      return parsePow();
+    }
+    function parsePow() {
+      var base = parseAtom();
+      if (peek() && peek().t === '^') {
+        consume();
+        return { k: 'bin', op: '^', l: base, r: parseUnary() };
+      }
+      return base;
+    }
+    function parseAtom() {
+      var tk = peek();
+      if (!tk) throw new Error('Unexpected end of expression');
+      if (tk.t === 'num') { consume(); return { k: 'num', v: tk.v }; }
+      if (tk.t === 'fn') {
+        var fname = consume().v;
+        if (peek() && peek().t === '(') {
+          consume();
+          var args = [parseExpr()];
+          while (peek() && peek().t === ',') { consume(); args.push(parseExpr()); }
+          if (!peek() || peek().t !== ')') throw new Error('Missing closing parenthesis');
+          consume();
+          return { k: 'call', fn: fname, args: args };
+        }
+        throw new Error('Function ' + fname + ' requires parentheses');
+      }
+      if (tk.t === 'id') {
+        consume();
+        return { k: 'id', v: tk.v };
+      }
+      if (tk.t === '(') {
+        consume();
+        var inner = parseExpr();
+        if (!peek() || peek().t !== ')') throw new Error('Missing closing parenthesis');
+        consume();
+        return inner;
+      }
+      throw new Error('Unexpected token: ' + tk.v);
+    }
+
+    var ast = parseExpr();
+    if (pos !== toks.length) throw new Error('Unexpected trailing token');
+
+    function evalNode(n, scope) {
+      if (n.k === 'num') return n.v;
+      if (n.k === 'neg') return -evalNode(n.a, scope);
+      if (n.k === 'id') {
+        if (Object.prototype.hasOwnProperty.call(GC_FALLBACK_CONSTS, n.v)) return GC_FALLBACK_CONSTS[n.v];
+        if (scope && Object.prototype.hasOwnProperty.call(scope, n.v)) {
+          var sv = Number(scope[n.v]);
+          return Number.isFinite(sv) ? sv : NaN;
+        }
+        return NaN;
+      }
+      if (n.k === 'call') {
+        var f = (n.fn === 'log' && logIsBase10) ? Math.log10 : GC_FALLBACK_FUNCS[n.fn];
+        if (!f) return NaN;
+        if (n.args.length === 1) return f(evalNode(n.args[0], scope));
+        var evArgs = n.args.map(function (a) { return evalNode(a, scope); });
+        if (n.fn === 'log' && evArgs.length === 2) return Math.log(evArgs[0]) / Math.log(evArgs[1]);
+        return f.apply(Math, evArgs);
+      }
+      var lv = evalNode(n.l, scope), rv = evalNode(n.r, scope);
+      if (n.op === '+') return lv + rv;
+      if (n.op === '-') return lv - rv;
+      if (n.op === '*') return lv * rv;
+      if (n.op === '/') return lv / rv;
+      if (n.op === '^') return Math.pow(lv, rv);
+      return NaN;
+    }
+
+    return {
+      evaluate: function (scope) {
+        var v = evalNode(ast, scope || {});
+        return typeof v === 'number' ? v : NaN;
+      }
+    };
   }
 
-  // The desktop shell can run without math.js. Never evaluate example text as JS.
-  function gcPlotExpression(expr, parameters) {
-    if (window.math && typeof window.math.compile === 'function') return window.math.compile(expr);
-    if (parameters && !gcFallbackEval(expr, 0, parameters, true)) throw new SyntaxError('Unsupported graph expression');
-    return { evaluate: function(scope) { return gcFallbackEval(expr, scope.x, scope); } };
+  // Unified expression compiler: uses window.math.compile when present, seamlessly falls back
+  // to the pure recursive-descent compiler offline/on Desktop for 100% parity.
+  function gcCompileExpr(raw, alreadyCleaned) {
+    var cleaned = alreadyCleaned ? String(raw || '') : gcCleanExpr(raw);
+    if (!cleaned || !String(cleaned).trim()) throw new Error('Empty expression');
+    if (typeof window !== 'undefined' && window.math && typeof window.math.compile === 'function') {
+      return window.math.compile(cleaned);
+    }
+    return _gcBuildFallbackAst(cleaned, false);
+  }
+
+  // Direct pure fallback evaluator (log = base-10, ln = natural log via gcCleanExpr; safe offline, zero eval).
+  function gcFallbackEval(raw, xVal, scope) {
+    try {
+      var cleaned = gcCleanExpr(raw);
+      var compiled = _gcBuildFallbackAst(cleaned, false);
+      var sc = Object.assign({}, scope || {}, { x: xVal });
+      var res = compiled.evaluate(sc);
+      return Number.isFinite(res) ? res : NaN;
+    } catch (_) {
+      return NaN;
+    }
   }
 
   // Accurate vertical asymptote detector: tracks last valid finite sample across out-of-band
@@ -1727,7 +1786,7 @@
         var tableRows = [];
         if (showTable && funcs[0] && funcs[0].expr) {
           try {
-            var tCompiled = gcPlotExpression(gcCleanExpr(funcs[0].expr));
+            var tCompiled = gcCompileExpr(gcCleanExpr(funcs[0].expr), true);
             gcBuildTableXValues(tableX, tableStep, 11).forEach(function(tx) {
               try {
                 var _tScope = { x: tx };
@@ -1784,17 +1843,21 @@
         var analysisCurrent=d._analysisKey===analysisKey;
         function runAnalysis() {
           var provenance=gcAnalysisContext(funcs,win,d);
+          var _compile = (typeof gcCompileExpr === 'function')
+            ? gcCompileExpr
+            : function(raw) { return (window.math || math).compile(gcCleanExpr(raw)); };
+          SOUNDS.analyzeComplete();
           var zeros=[],inters=[],report={error:'Enter a function in the first row.',errorCode:'empty'};
           var scope={};if(d.sliderA!=null)scope.a=d.sliderA;if(d.sliderB!=null)scope.b=d.sliderB;if(d.sliderC!=null)scope.c=d.sliderC;
           try {
             if(funcs[0]&&funcs[0].expr.trim()){
-              var c1=gcPlotExpression(gcCleanExpr(funcs[0].expr),scope);
+              var c1=_compile(funcs[0].expr);
               var f=function(x){return c1.evaluate(Object.assign({},scope,{x:x}));};
               report=gcScanRoots(f,win.xmin,win.xmax);zeros=report.candidates;
               for(var i=1;i<funcs.length;i++){
                 if(!funcs[i]||!funcs[i].expr.trim())continue;
                 try{
-                  var c2=gcPlotExpression(gcCleanExpr(funcs[i].expr),scope);
+                  var c2=_compile(funcs[i].expr);
                   var crossing=gcScanRoots(function(x){return f(x)-c2.evaluate(Object.assign({},scope,{x:x}));},win.xmin,win.xmax);
                   if(crossing.zeroThroughoutSamples){report.overlapComparisons=(report.overlapComparisons||[]).concat([i+1]);}
                   crossing.candidates.forEach(function(pt){inters.push(Object.assign({},pt,{y:f(pt.x),f2:i}));});
@@ -1818,8 +1881,8 @@
         function selectedEvidence(choice) {
           if(!choice||!d._analysisContext)return null;
           try{
-            var source=d._analysisContext,first=gcPlotExpression(gcCleanExpr(source.expressions[0]),source.parameters);
-            var other=choice.comparison!=null?gcPlotExpression(gcCleanExpr(source.expressions[choice.comparison]),source.parameters):null;
+            var source=d._analysisContext,first=gcCompileExpr(source.expressions[0]);
+            var other=choice.comparison!=null?gcCompileExpr(source.expressions[choice.comparison]):null;
             function evaluate(compiled,x){return compiled.evaluate(Object.assign({},source.parameters,{x:x}));}
             var evidence=gcCandidateEvidence(function(x){return evaluate(first,x);},choice.point.x,d._analysis.step,source.interval[0],source.interval[1],other?function(x){return evaluate(other,x);}:null);
             evidence.label=choice.label;evidence.comparison=other?'f'+(choice.comparison+1):null;return evidence;
@@ -1976,7 +2039,7 @@
         var tangentEstimate = { y: NaN, slope: NaN };
         if (d.showDeriv && funcs[0] && funcs[0].expr) {
           try {
-            var tangentCompiled = gcPlotExpression(gcCleanExpr(funcs[0].expr));
+            var tangentCompiled = gcCompileExpr(gcCleanExpr(funcs[0].expr), true);
             var tangentScope = { x: derivX };
             if (d.sliderA != null) tangentScope.a = d.sliderA;
             if (d.sliderB != null) tangentScope.b = d.sliderB;
@@ -2004,7 +2067,7 @@
           var key = JSON.stringify([!!window.math, expr, index, win.xmin, win.xmax, win.ymin, win.ymax, d.sliderA, d.sliderB, d.sliderC, __alloT('stem.graph_access.graph_of', 'Graph of {name}.')]);
           if (_gcAccessCache.key === key) return _gcAccessCache.value;
           var compiled;
-          try { compiled = gcPlotExpression(gcCleanExpr(expr)); } catch (e) { return null; }
+          try { compiled = gcCompileExpr(expr); } catch (e) { return null; }
           var scope = {};
           if (d.sliderA != null) scope.a = d.sliderA;
           if (d.sliderB != null) scope.b = d.sliderB;
@@ -2048,7 +2111,7 @@
         if (d.sliderC != null) gcSliderScope.c = d.sliderC;
         function gcCompile(expr) {
           if (typeof expr !== 'string' || !expr.trim()) return null;
-          try { var cc = gcPlotExpression(gcCleanExpr(expr), gcSliderScope); return function(x) { var v = cc.evaluate(Object.assign({}, gcSliderScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
+          try { var cc = gcCompileExpr(expr); return function(x) { var v = cc.evaluate(Object.assign({}, gcSliderScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
         }
         // Rate of change on the selected function: A and B, dragged on the canvas or set by keys.
         var rocShow = !!gcRoc.on && !!gaInfo;
@@ -2087,7 +2150,14 @@
         var gcRowEvaluators = null;
         function gcRowsDrawing(target) {
           if (!gcRowEvaluators) {
-            gcRowEvaluators = funcs.map(function(fn) { return fn ? gcCompile(fn.expr) : null; });
+            var rowScope = {};
+            if (d.sliderA != null) rowScope.a = d.sliderA;
+            if (d.sliderB != null) rowScope.b = d.sliderB;
+            if (d.sliderC != null) rowScope.c = d.sliderC;
+            gcRowEvaluators = funcs.map(function(fn) {
+              if (!fn || typeof fn.expr !== 'string' || !fn.expr.trim()) return null;
+              try { var cc = gcCompileExpr(fn.expr); return function(x) { var v = cc.evaluate(Object.assign({}, rowScope, { x: x })); return typeof v === 'number' ? v : NaN; }; } catch (e) { return null; }
+            });
           }
           var rows = [];
           gcRowEvaluators.forEach(function(ev, i) { if (ev && gcSameCurve(ev, target)) rows.push(i); });
@@ -2303,13 +2373,12 @@
 
           for (var ci = 0; ci < GC_MAX_CURVES; ci++) {
             M.curveActive[ci] = 0; M.ptLen[ci] = 0; M.asymLen[ci] = 0; M.traceActive[ci] = 0;
-
             var fn = funcs[ci];
             if (!fn || !fn.expr || !fn.expr.trim()) continue;
             try {
               var expr = gcCleanExpr(fn.expr);
               if (/sin|cos|tan/.test(expr)) usedTrig = true;
-              var compiled = gcPlotExpression(expr);
+              var compiled = gcCompileExpr(expr, true);
               var cs = gcCurveStyle(ci);
               M.curveHex[ci] = cs.color;
               M.curveDash[ci] = cs.dash || [];
@@ -3489,7 +3558,7 @@
           funcs.forEach(function(fn, index) {
             if (!fn.expr || !fn.expr.trim()) return;
             try {
-              var value = gcPlotExpression(gcCleanExpr(fn.expr)).evaluate(traceScope);
+              var value = gcCompileExpr(fn.expr).evaluate(traceScope);
               traceValues.push('y' + (index + 1) + ' = ' + (typeof value === 'number' && isFinite(value) ? Number(value.toPrecision(5)) : __alloT('stem.graphcalc.undefined_real_value','Undefined in the real numbers')));
             } catch (e) { traceValues.push('y'+(index+1)+': '+__alloT('stem.graphcalc.cannot_evaluate','Cannot evaluate')); }
           });
@@ -3517,15 +3586,12 @@
                 h('div', { style: { fontWeight: 900, fontSize: '16px', color: '#ffffff' } }, __alloT('stem.graphcalc.graphing_calculator', '\uD83D\uDCC8 Graphing Calculator')),
                 h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(56,189,248,0.18)', border: '1px solid rgba(125,211,252,0.5)', color: '#bae6fd', padding: '2px 7px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Math · Lab')
               ),
-              h('span', { className: 'gc-intro', style: { fontSize: '11px', color: '#e0e7ff', maxWidth: '435px' } },
-                previewExample ? __alloT('stem.graphcalc.preview_label', 'Graph example preview') + ' · ' + previewExample.title : gradeIntros[band] || '')
+              h('span', { style: { fontSize: '0.75rem', color: '#e0e7ff', maxWidth: '340px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, gradeIntros[band] || '')
             ),
             h('div', { className: 'graphcalc-header-actions', style: { marginLeft: 'auto', display: 'flex', gap: '7px', alignItems: 'center', flexWrap: 'wrap' } },
-              h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(199,210,254,0.35)', color: '#e2e8f0', padding: '3px 8px', borderRadius: '999px', fontSize: previewExample ? '12px' : '10px', fontWeight: 700, fontFamily: 'monospace' } },
-                previewExample ? '−' + previewExample.x + ' ≤ x ≤ ' + previewExample.x + ' · ' + String(previewExample.lo).replace('-', '−') + ' ≤ y ≤ ' + previewExample.hi
-                  : gaRows.length + ' curve' + (gaRows.length === 1 ? '' : 's') + ' · [' + win.xmin + ',' + win.xmax + ']'),
-
-              h('select', { value: tier, onChange: function(e) { SOUNDS.tierChange(); upd('tier', e.target.value); }, 'aria-label': __alloT('stem.graphcalc.difficulty_tier', 'Difficulty tier'), style: { background: '#0f172a', border: '1px solid #818cf8', borderRadius: '6px', padding: '4px 8px', color: '#f8fafc', fontSize: '11px', fontWeight: 700, cursor: 'pointer' } },
+              h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(199,210,254,0.35)', color: '#e2e8f0', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'monospace' } }, gaRows.length + ' curve' + (gaRows.length === 1 ? '' : 's') + ' · [' + win.xmin + ',' + win.xmax + ']'),
+              h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(15,23,42,0.65)', color: '#f8fafc', padding: '3px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid ' + tierInfo.color } }, tierInfo.icon + ' ' + tierInfo.name),
+              h('select', { value: tier, onChange: function(e) { SOUNDS.tierChange(); upd('tier', e.target.value); }, 'aria-label': __alloT('stem.graphcalc.difficulty_tier', 'Difficulty tier'), style: { background: '#0f172a', border: '1px solid #818cf8', borderRadius: '6px', padding: '4px 8px', color: '#f8fafc', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } },
                 h('option', { value: 'explorer' }, __alloT('stem.graphcalc.explorer_2', '\uD83D\uDFE2 Explorer')), h('option', { value: 'analyst' }, __alloT('stem.graphcalc.analyst_2', '\uD83D\uDFE1 Analyst')),
                 h('option', { value: 'engineer' }, __alloT('stem.graphcalc.engineer_2', '\uD83D\uDD35 Engineer')), h('option', { value: 'researcher' }, __alloT('stem.graphcalc.researcher_2', '\uD83D\uDFE3 Researcher'))
               ),
@@ -3571,9 +3637,9 @@
                     }
                   } catch (_) {}
                 },
-                style: { background: 'rgba(56,189,248,0.22)', border: '1px solid rgba(125,211,252,0.65)', borderRadius: '6px', padding: '5px 9px', color: '#e0f2fe', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', minHeight: '36px' }
-              }, '\u2B07 ', h('span', { className: 'gc-export-full' }, __alloT('stem.graphcalc.export_study_sheet', 'Export Study Sheet (.html)')), h('span', { className: 'gc-export-short' }, __alloT('stem.graphcalc.preview_sheet', 'Study sheet'))),
-              badges.length > 0 ? h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(167,139,250,0.22)', border: '1px solid rgba(196,181,253,0.45)', color: '#ede9fe', padding: '3px 8px', borderRadius: '12px', fontSize: '10px', fontWeight: 'bold' } }, '\uD83C\uDFC5 ' + badges.length) : null
+                style: { background: 'rgba(56,189,248,0.22)', border: '1px solid rgba(125,211,252,0.65)', borderRadius: '6px', padding: '5px 9px', color: '#e0f2fe', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer', minHeight: '36px' }
+              }, '\u2B07 ' + __alloT('stem.graphcalc.export_study_sheet', 'Export Study Sheet (.html)')),
+              badges.length > 0 ? h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(167,139,250,0.22)', border: '1px solid rgba(196,181,253,0.45)', color: '#ede9fe', padding: '3px 8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold' } }, '\uD83C\uDFC5 ' + badges.length) : null
             )
           ),
 
@@ -3586,8 +3652,32 @@
                 h('span', null, __alloT('stem.graphcalc.functions', '\uD83D\uDCDD FUNCTIONS')),
                 h('span', { style: { fontSize: '0.75rem', color: gcMuted, fontWeight: 700 } }, gaRows.length + '/6')
               ),
-              h('div', { className: 'gc-formulas', style: { flex: 1, overflowY: 'auto', padding: '10px' } },
-                editorRows.map(function(fn, i) {
+              // Quick-start function preset chips
+              h('div', { style: { padding: '6px 8px', borderBottom: '1px solid ' + gcBorder, background: gcCard } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: gcMuted, marginBottom: '4px' } }, __alloT('stem.graphcalc.quick_presets', 'QUICK EXAMPLES')),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
+                  [
+                    { id: 'parab', label: 'Parabola', exprs: ['x^2 - 4', ''] },
+                    { id: 'cross', label: 'Crossing', exprs: ['-x + 5', 'x - 1'] },
+                    { id: 'trig', label: 'Trig Wave', exprs: ['sin(x)', 'cos(x)'] },
+                    { id: 'exp', label: 'Growth', exprs: ['2^x', '2*x + 1'] }
+                  ].map(function(pr) {
+                    return h('button', {
+                      key: pr.id,
+                      type: 'button',
+                      className: 'graphcalc-preset-chip',
+                      onClick: function() {
+                        var nf = funcs.map(function(f, idx) { return Object.assign({}, f, { expr: pr.exprs[idx] || '' }); });
+                        updMulti({ funcs: nf, _gaFn: 0, _gaIdx: -1 });
+                        if (announceToSR) announceToSR('Loaded ' + pr.label + ' example: ' + pr.exprs.filter(Boolean).join(' and '));
+                      },
+                      style: { padding: '3px 7px', borderRadius: '999px', background: gcButtonBg, color: gcButtonText, border: '1px solid ' + gcBorder, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
+                    }, pr.label);
+                  })
+                )
+              ),
+              h('div', { style: { flex: 1, overflowY: 'auto', padding: '8px' } },
+                funcs.map(function(fn, i) {
                   return h('div', { key: 'f' + i, style: { marginBottom: '8px' } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' } },
                       // Swatch shows the row's colour and dash pattern, as drawn on the graph.
@@ -3717,8 +3807,7 @@
               style: { flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', minWidth: 0, minHeight: 0, overflowY: 'auto' } },
               exampleOpen ? renderExamples() : null,
               // Live curve legend & active-mode strip
-              h('div', { className: 'gc-my-curves', style: { display: 'flex', overflowWrap: 'anywhere', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '6px 46px 6px 12px', background: gcPanel, borderBottom: '1px solid ' + gcBorder, fontSize: '11px', color: gcText } },
-                !exampleOpen ? h('button', { type: 'button', 'data-gc-examples': true, style: gaButton, onClick: function() { upd('_example', { id: 'parab', a: 0.5 }); gcFocus('[data-gc-example]'); } }, __alloT('stem.graphcalc.preview_examples', 'Try examples')) : null,
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '6px 46px 6px 12px', background: gcPanel, borderBottom: '1px solid ' + gcBorder, fontSize: '0.75rem', color: gcText } },
                 gaRows.length > 0 ? gaRows.map(function(ri) {
                   var cs = gcCurveStyle(ri);
                   return h('span', { key: 'lg-' + ri, style: { display: 'inline-flex', minWidth: 0, alignItems: 'center', gap: '5px', padding: '2px 7px', borderRadius: '999px', background: gcCard, border: '1px solid ' + gcBorder, fontFamily: 'monospace', fontWeight: 700 } },

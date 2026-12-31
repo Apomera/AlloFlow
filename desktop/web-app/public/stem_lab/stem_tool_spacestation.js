@@ -8536,8 +8536,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       IssComponentGuide._css = '.iss-component-guide{margin:14px 0;padding:16px;border:1px solid var(--iss-border,#3f5c76);border-radius:16px;background:linear-gradient(145deg,#0c1e32,#07111f 70%);color:#e2e8f0;min-width:0}.iss-guide-nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.iss-guide-select{flex:1;min-width:180px}.iss-guide-select label{display:block;font:800 11.5px ui-monospace,monospace;letter-spacing:1.1px;color:#7dd3fc;margin-bottom:7px}.iss-guide-select select{width:100%;max-width:100%;padding:10px;border:1px solid #56738e;border-radius:8px;background:#0a1728;color:#f1f5f9;font-size:13px}.iss-guide-search{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.iss-guide-search input{flex:1 1 190px;min-width:0;min-height:38px;padding:7px 11px;border:1px solid #486b86;border-radius:8px;background:#071525;color:#f1f5f9;font-size:12.5px}.iss-guide-search input::placeholder{color:#9eb8cc}.iss-guide-search input:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}.iss-guide-search-clear{min-height:36px!important;padding:5px 10px!important;font-size:11.5px!important}.iss-guide-matches{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.iss-guide-matches button{min-height:34px!important;padding:5px 9px!important;font-size:11.5px!important;background:rgba(14,165,233,.14)!important;border-color:rgba(125,211,252,.42)!important;color:#e0f2fe!important}.iss-guide-matches button[aria-pressed="true"]{border-color:#5eead4!important;background:rgba(20,184,166,.26)!important;color:#f0fdfa!important}.iss-guide-matches-empty{font-size:12px;color:#b8d4ea;margin:4px 0 0}.iss-guide-pages{display:flex;align-items:center;gap:7px}.iss-guide-pages span{font:12px ui-monospace,monospace;color:#cbd5e1;min-width:44px;text-align:center}.iss-component-guide button{min-height:40px;padding:8px 12px;border:1px solid #56738e;border-radius:8px;color:#e0f2fe;background:#132b43;cursor:pointer;font-weight:750}.iss-component-guide button:disabled{opacity:.4;cursor:default}.iss-component-guide :is(button,select,a):focus-visible{outline:3px solid #fbbf24;outline-offset:3px}.iss-guide-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 12px}.iss-guide-hero small{font:800 11.5px ui-monospace,monospace;color:#7dd3fc;letter-spacing:.7px;text-transform:uppercase}.iss-guide-hero h3{font-size:21px;line-height:1.25;margin:5px 0 10px;color:#f8fafc}.iss-guide-metric{flex:0 0 124px;text-align:right;border-left:1px solid #3b536c;padding-left:14px}.iss-guide-metric strong{display:block;color:#fbbf24;font-size:27px;line-height:1.2}.iss-guide-metric span{display:block;font-size:11.5px;color:#cbd5e1;margin-top:4px;line-height:1.4}.iss-component-guide p{font-size:13px;line-height:1.7;margin:0}.iss-guide-milestone{display:flex;gap:13px;align-items:baseline;padding:13px 0;margin:12px 0;border-top:1px solid #334b62;border-bottom:1px solid #334b62}.iss-guide-milestone time{flex:0 0 150px;font:800 12px ui-monospace,monospace;color:#fde68a}.iss-guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.iss-component-guide h4{font:800 11.5px ui-monospace,monospace;letter-spacing:.9px;text-transform:uppercase;color:#7dd3fc;margin:0 0 7px}.iss-guide-model{padding:11px 13px;border-left:3px solid #8197b0;background:#142237;border-radius:0 8px 8px 0}.iss-guide-model p{font-size:12.5px;color:#cbd5e1}.iss-guide-sources{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:9px 0 0;padding:0}.iss-guide-sources a{display:block;border:1px solid #3f5c76;border-radius:7px;padding:8px 10px;color:#bae6fd;font-size:12px;line-height:1.45;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.iss-guide-source-block{margin-top:16px}.iss-guide-sketch{margin:10px 0;border:1px solid #334b62;border-radius:10px;background:#06101e;overflow:hidden}.iss-guide-sketch svg{display:block;width:100%;height:auto}.iss-guide-sketch figcaption{padding:6px 12px;color:#a7bbcf;font:11.5px ui-monospace,monospace;border-top:1px solid #23394f}.iss-component-guide .iss-blueprint{margin:8px 0}.iss-guide-scope{margin-top:12px!important;font-size:11.5px!important;color:#a7bbcf}.iss-guide-frame{white-space:nowrap;font-size:12px;min-height:36px;padding:6px 10px;background:rgba(15,36,56,.7);border-color:rgba(125,211,252,.38);color:#bae6fd}@media(max-width:600px){.iss-component-guide{padding:12px}.iss-guide-columns{grid-template-columns:1fr;gap:15px}.iss-guide-hero{gap:10px}.iss-guide-hero h3{font-size:18px}.iss-guide-metric{flex-basis:94px;padding-left:10px}.iss-guide-metric strong{font-size:23px}.iss-guide-milestone{display:block}.iss-guide-milestone time{display:block;margin-bottom:6px}.iss-guide-select{flex-basis:100%}.iss-guide-pages{margin-left:auto}.iss-guide-sources li{width:100%}}@media(forced-colors:active){.iss-component-guide,.iss-guide-model,.iss-guide-sketch,.iss-guide-search input{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-component-guide :is(p,h3,h4,small,strong,span,time,a){color:CanvasText}.iss-guide-sketch svg{forced-color-adjust:none}}';
     }
     return h('section', { ref: guideRef, className: 'iss-component-guide', 'data-iss-component-guide': topic.id, 'aria-label': __alloT('stem.iss.stationComponentGuide', 'Station component field guide') },
-      h('style', null,
-        '.iss-component-guide{box-sizing:border-box;max-width:100%;overflow-x:clip;margin:14px 0;padding:16px;border:1px solid #3f5c76;border-radius:16px;background:linear-gradient(145deg,#0c1e32,#07111f 70%);color:#e2e8f0;min-width:0}.iss-guide-nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.iss-guide-select{flex:1;min-width:min(100%,180px)}.iss-guide-select label{display:block;font:800 10px ui-monospace,monospace;letter-spacing:1.2px;color:#7dd3fc;margin-bottom:7px}.iss-guide-select select{width:100%;max-width:100%;padding:10px;border:1px solid #56738e;border-radius:8px;background:#0a1728;color:#f1f5f9;font-size:13px}.iss-guide-pages{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.iss-guide-pages span{font:11px ui-monospace,monospace;color:#cbd5e1;min-width:42px;text-align:center}.iss-component-guide button{min-height:40px;padding:8px 12px;border:1px solid #56738e;border-radius:8px;color:#e0f2fe;background:#132b43;cursor:pointer;font-weight:750;max-width:100%;white-space:normal;overflow-wrap:anywhere}.iss-component-guide button:disabled{opacity:.4;cursor:default}.iss-component-guide :is(button,select,a):focus-visible{outline:3px solid #fbbf24;outline-offset:3px}.iss-guide-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 10px}.iss-guide-hero>div{min-width:0;max-width:100%}.iss-guide-hero small{font:800 10px ui-monospace,monospace;color:#7dd3fc;letter-spacing:.8px;text-transform:uppercase}.iss-guide-hero h3{font-size:21px;line-height:1.25;margin:5px 0 10px;color:#f8fafc;overflow-wrap:anywhere}.iss-guide-metric{flex:0 1 auto;min-width:0;max-width:100%;text-align:right;border-left:1px solid #3b536c;padding-left:14px}.iss-guide-metric strong{display:block;color:#fbbf24;font-size:27px;line-height:1.2;overflow-wrap:anywhere}.iss-guide-metric span{display:block;font-size:10px;color:#cbd5e1;margin-top:4px;line-height:1.4;overflow-wrap:anywhere}.iss-component-guide p{font-size:13px;line-height:1.7;margin:0}.iss-guide-milestone{display:flex;gap:13px;align-items:baseline;padding:13px 0;margin:12px 0;border-top:1px solid #334b62;border-bottom:1px solid #334b62}.iss-guide-milestone time{flex:0 0 150px;font:800 12px ui-monospace,monospace;color:#fde68a}.iss-guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.iss-component-guide h4{font:800 10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#7dd3fc;margin:0 0 7px}.iss-guide-model{padding:11px 13px;border-left:3px solid #8197b0;background:#142237;border-radius:0 8px 8px 0}.iss-guide-model p{font-size:12px;color:#cbd5e1}.iss-guide-sources{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:9px 0 0;padding:0}.iss-guide-sources a{display:block;border:1px solid #3f5c76;border-radius:7px;padding:8px 10px;color:#bae6fd;font-size:11px;line-height:1.45;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.iss-guide-source-block{margin-top:16px}.iss-guide-sketch{margin:10px 0;border:1px solid #334b62;border-radius:10px;background:#06101e;overflow:hidden}.iss-guide-sketch svg{display:block;width:100%;height:auto}.iss-guide-sketch figcaption{padding:6px 12px;color:#a7bbcf;font:10px ui-monospace,monospace;border-top:1px solid #23394f}.iss-component-guide .iss-blueprint{margin:8px 0}.iss-guide-scope{margin-top:12px!important;font-size:11px!important;color:#a7bbcf}.iss-guide-frame{white-space:normal;overflow-wrap:anywhere;max-width:100%}@media(max-width:600px){.iss-component-guide{padding:12px}.iss-guide-columns{grid-template-columns:1fr;gap:15px}.iss-guide-hero{gap:10px}.iss-guide-hero h3{font-size:18px}.iss-guide-metric{flex:1 1 100%;text-align:left;border-left:0;border-top:1px solid #3b536c;padding-left:0;padding-top:8px}.iss-guide-metric strong{font-size:22px}.iss-guide-milestone{display:block}.iss-guide-milestone time{display:block;margin-bottom:6px}.iss-guide-select{flex-basis:100%}.iss-guide-pages{margin-left:auto}.iss-guide-sources li{width:100%}}@media(forced-colors:active){.iss-component-guide,.iss-guide-model,.iss-guide-sketch{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-component-guide :is(p,h3,h4,small,strong,span,time,a){color:CanvasText}.iss-guide-sketch svg{forced-color-adjust:none}}'),
+      h('style', null, IssComponentGuide._css),
       h('div', { className: 'iss-guide-nav' },
         h('div', { className: 'iss-guide-select' }, h('label', { htmlFor: 'iss-component-topic' }, 'COMPONENT FIELD GUIDE'),
           h('select', { id: 'iss-component-topic', value: topic.id, onChange: function (event) { choose(event.target.value); } },
@@ -11308,7 +11307,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var assemblyPlayState = React.useState(false), assemblyPlaying = assemblyPlayState[0], setAssemblyPlaying = assemblyPlayState[1];
       var quizKeyHandlerRef = React.useRef(null);
       var issRootRef = React.useRef(null);
-      var _hasIssBucket = Boolean(ctx.toolData && typeof ctx.toolData === 'object' && !Array.isArray(ctx.toolData) && ctx.toolData.spaceStation && typeof ctx.toolData.spaceStation === 'object' && !Array.isArray(ctx.toolData.spaceStation));
+      var _rawIssHook = (ctx.toolData && typeof ctx.toolData === 'object' && !Array.isArray(ctx.toolData)) ? ctx.toolData.spaceStation : null;
+      var _hasIssHook = !!(_rawIssHook && typeof _rawIssHook === 'object' && !Array.isArray(_rawIssHook));
       React.useEffect(function () {
         var el = issRootRef.current;
         if (!el || typeof window === 'undefined') return;
@@ -11338,7 +11338,50 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (mo) mo.disconnect();
           window.removeEventListener('resize', syncIssInset);
         };
-      }, [_hasIssBucket]);
+      }, [_hasIssHook]);
+      var _hookTab = (_rawIssHook && typeof _rawIssHook.tab === 'string') ? _rawIssHook.tab : 'map';
+      var _hookDayIdx = (_rawIssHook && isFinite(Number(_rawIssHook.dayIdx))) ? Math.floor(Number(_rawIssHook.dayIdx)) : 0;
+      var _hookAssemblyIdx = (_rawIssHook && _rawIssHook.assemblyIdx != null && isFinite(Number(_rawIssHook.assemblyIdx))) ? Math.floor(Number(_rawIssHook.assemblyIdx)) : 11;
+      React.useEffect(function () {
+        if (_hookTab !== 'quiz' || typeof window === 'undefined') return;
+        function handleQuizKey(e) {
+          if (typeof quizKeyHandlerRef.current === 'function') quizKeyHandlerRef.current(e);
+        }
+        window.addEventListener('keydown', handleQuizKey);
+        return function () { window.removeEventListener('keydown', handleQuizKey); };
+      }, [_hookTab]);
+      React.useEffect(function () {
+        if (!dayTourPlaying) return;
+        if (_hookTab !== 'day') { setDayTourPlaying(false); return; }
+        var timer = setInterval(function () {
+          if (typeof ctx.setToolData !== 'function') return;
+          ctx.setToolData(function (prev) {
+            var base = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+            var prior = (base.spaceStation && typeof base.spaceStation === 'object' && !Array.isArray(base.spaceStation)) ? base.spaceStation : {};
+            var cur = isFinite(Number(prior.dayIdx)) ? Math.floor(Number(prior.dayIdx)) : 0;
+            var nextIdx = (cur + 1) % DAY_SCHEDULE.length;
+            var nextSeen = Object.assign({}, prior.seenHours || {});
+            nextSeen[String(nextIdx)] = true;
+            return Object.assign({}, base, { spaceStation: Object.assign({}, prior, { dayIdx: nextIdx, seenHours: nextSeen }) });
+          });
+        }, 3500);
+        return function () { clearInterval(timer); };
+      }, [dayTourPlaying, _hookTab, _hookDayIdx]);
+      React.useEffect(function () {
+        if (!assemblyPlaying) return;
+        if (_hookTab !== 'history') { setAssemblyPlaying(false); return; }
+        var timer = setInterval(function () {
+          if (typeof ctx.setToolData !== 'function') return;
+          ctx.setToolData(function (prev) {
+            var base = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+            var prior = (base.spaceStation && typeof base.spaceStation === 'object' && !Array.isArray(base.spaceStation)) ? base.spaceStation : {};
+            var cur = (prior.assemblyIdx != null && isFinite(Number(prior.assemblyIdx))) ? Math.floor(Number(prior.assemblyIdx)) : 11;
+            var nextIdx = (cur + 1) % TIMELINE.length;
+            return Object.assign({}, base, { spaceStation: Object.assign({}, prior, { assemblyIdx: nextIdx }) });
+          });
+        }, 2200);
+        return function () { clearInterval(timer); };
+      }, [assemblyPlaying, _hookTab, _hookAssemblyIdx]);
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
@@ -29928,7 +29971,89 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
         selectTab(next, true);
       }
 
-      return h('div', { ref: issRootRef, className: 'iss-root', style: { maxWidth: 1440, width: '100%', margin: '0 auto', overflowX: 'clip', boxSizing: 'border-box' } },
+      var readinessPhaseMap = { iss_module: 'explore', iss_day: 'explore', iss_inside: 'explore', iss_freeflight: 'engineer', iss_ops: 'engineer', iss_orbit: 'engineer', iss_predict: 'engineer', iss_challenge: 'missions', iss_quiz: 'missions', iss_dock: 'missions', iss_eva: 'missions' };
+      var readinessItems = ISS_QUEST_HOOKS.map(function (hook) {
+        var passed = false;
+        try { passed = !!hook.check({ spaceStation: d }); } catch (e) { passed = false; }
+        return { id: hook.id, icon: hook.icon, label: hook.label, jump: hook.jump, done: passed, phase: readinessPhaseMap[hook.id] || 'missions' };
+      });
+      var readinessPhases = [
+        { id: 'explore', label: __alloT('stem.spacestation.tab_cluster_explore', 'Explore') },
+        { id: 'engineer', label: __alloT('stem.spacestation.tab_cluster_engineer', 'Engineer') },
+        { id: 'missions', label: __alloT('stem.spacestation.tab_cluster_missions', 'Missions & check') }
+      ].map(function (ph) {
+        var items = readinessItems.filter(function (item) { return item.phase === ph.id; });
+        return { id: ph.id, label: ph.label, items: items, done: items.filter(function (item) { return item.done; }).length };
+      });
+      var readinessDone = readinessItems.filter(function (item) { return item.done; }).length;
+      var nextMission = readinessItems.filter(function (item) { return !item.done; })[0] || null;
+      function formatMissionReport() {
+        var partsExplored = issPartsExplored(d.seenModules);
+        var crewJobs = Object.keys(d.interiorDone || {}).filter(function (k) { return !!d.interiorDone[k]; }).length;
+        var predictCorrect = (Array.isArray(d.orbitPredictLog) ? d.orbitPredictLog : []).filter(function (row) { return row && row.correct; }).length;
+        var challengesSolved = Object.keys((d.orbitChallengeDone && typeof d.orbitChallengeDone === 'object' && !Array.isArray(d.orbitChallengeDone)) ? d.orbitChallengeDone : {}).filter(function (k) { return !!d.orbitChallengeDone[k]; }).length;
+        return [
+          'AlloFlow Space Station — Mission Summary',
+          'Flight Readiness: ' + readinessDone + ' / ' + readinessItems.length,
+          'Station parts explored: ' + partsExplored + ' / ' + MODULES.length,
+          'Crew shift jobs completed: ' + crewJobs + ' / 5',
+          'Orbits simulated: ' + (d.opsRuns || 0),
+          'Orbit predictions correct: ' + predictCorrect,
+          'Orbit challenges solved: ' + challengesSolved,
+          'Quiz best score: ' + (d.quizBest || 0) + ' / ' + QUIZ.length,
+          '',
+          'Checklist:'
+        ].concat(readinessItems.map(function (item) { return (item.done ? '[x] ' : '[ ] ') + item.label; })).join('\n');
+      }
+      function copyMissionSummary() {
+        var report = formatMissionReport();
+        var doneMsg = __alloT('stem.spacestation.readiness_copied', 'Mission summary copied to clipboard.');
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            Promise.resolve(navigator.clipboard.writeText(report)).then(function () {
+              copySummaryNotice[1](doneMsg);
+              announceToSR(doneMsg);
+            }, function () {
+              copySummaryNotice[1](__alloFill(__alloT('stem.spacestation.readiness_copy_ready', 'Mission summary prepared ({done}/{total}).'), { done: readinessDone, total: readinessItems.length }));
+            });
+          } else {
+            copySummaryNotice[1](__alloFill(__alloT('stem.spacestation.readiness_copy_fallback', 'Summary ready: {done}/{total} objectives complete.'), { done: readinessDone, total: readinessItems.length }));
+            announceToSR(doneMsg);
+          }
+        } catch (err) {
+          copySummaryNotice[1](__alloFill(__alloT('stem.spacestation.readiness_copy_fallback', 'Summary ready: {done}/{total} objectives complete.'), { done: readinessDone, total: readinessItems.length }));
+        }
+      }
+      function downloadMissionReport() {
+        var report = formatMissionReport();
+        var msg = __alloT('stem.spacestation.readiness_downloaded', 'Mission report downloaded (.txt).');
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'space-station-mission-report.txt';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+          }
+        } catch (err) {}
+        copySummaryNotice[1](msg);
+        announceToSR(msg);
+      }
+      function printMissionHandout() {
+        var msg = __alloT('stem.spacestation.readiness_printing', 'Opening print handout view.');
+        copySummaryNotice[1](msg);
+        announceToSR(msg);
+        try {
+          if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
+        } catch (err) {}
+      }
+
+      return h('div', { ref: issRootRef, className: 'iss-root', style: { maxWidth: 1440, margin: '0 auto' } },
         h('style', null, '.iss-root[data-iss-inset="true"] :is(.iss-spin-scene,[data-dock-canvas]):not(:fullscreen){min-height:0!important;height:clamp(220px,calc(var(--iss-stage-room,360px) - 24px),360px)!important}'),
         wcagStyles(),
         enhancementStyles(),
