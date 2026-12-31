@@ -4669,7 +4669,7 @@
       'function downloadScoresCsv(){var st=scoreStats();var dt=todayIso();var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));var setup=cp.join(" \u00b7 ");var out=[["Student","Date","Examiner","Section","Item","Prompt","Expected Answer","Scored","Score","Repeats","Notes","Audio Setup"]];var totRep=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var rp=r.repeats>0?r.repeats:0;totRep+=rp;out.push([studentName.trim(),dt,examinerName.trim(),sec.label,it.numLabel?String(it.numLabel):String(it.numInSection),it.script,sc?it.answer:"",sc?"Yes":"Practice only",sc?(r.score===1||r.score===0?String(r.score):""):(r.done?"Done":""),String(rp),r.note||"",setup]);});});out.push([studentName.trim(),dt,examinerName.trim(),"SUMMARY",st.scTot>0?(st.mk+"/"+st.scTot+" scored"):"Unscored",DATA.title,st.scTot>0&&st.mk>0?(Math.round(st.ok/st.scTot*100)+"%"):"",st.scTot>0?"Total":"Practice only",st.scTot>0&&st.mk>0?(st.ok+"/"+st.scTot):"",String(totRep),"",setup]);var csv="\\uFEFF"+out.map(function(row){return row.map(csvCell).join(",");}).join("\\r\\n")+"\\r\\n";var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=(DATA.title||"worksheet").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+"-scores.csv";a.hidden=true;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},10000);status.textContent="Downloaded scores (.csv).";}',
       'function mapActId(a,k){a=String(a||"");if(a==="vocab_matching"||a==="vocab_meanings"||a==="vocab_bank")return"vocab_meaning";if(a==="vocab_cloze")return"vocab_blank";if(a==="vocab_pictures")return"vocab_picture";if(a.indexOf("ra_")===0||k==="read-along")return"read_along";return a||(k==="vocab"?"vocab_meaning":"isolation");}',
       'function computeIntegrity(obj){var pk=obj.packet||{},tt=obj.activityTitles||{},pr=pk.mode==="probe"||pk.mode==="check",plain=function(v){return v==null?"":typeof v==="string"?v:typeof v==="object"?JSON.stringify(v):String(v);},cnt=function(v){return v==null||v===""||!isFinite(Number(v))?"":Math.max(0,Math.round(Number(v)));},sec=Math.round((Number(obj.durationMs)||0)/1000),has=Object.prototype.hasOwnProperty;var lines=(obj.items||[]).slice(0,600).map(function(it,i){var act=plain(it.activity),prac=!!it.practice||act==="letter_tracing",sup=it.supports&&typeof it.supports==="object"?Object.keys(it.supports).map(function(k){return k+":"+plain(it.supports[k]);}).join(";"):"";return["alloflow-packet-result/1",plain(obj.sessionId),plain(pk.id),plain(pk.version),plain(pk.form),plain(pk.mode),plain(obj.learner),plain(obj.startedLocal),plain(obj.finishedLocal),sec,Number(it.n)||i+1,plain(it.itemId),act,plain(has.call(tt,act)?tt[act]:""),prac?0:1,plain(it.word),plain(it.target),(Array.isArray(it.responses)?it.responses:[]).map(plain).join(" | "),it.correct?1:0,it.firstTry?1:0,Number(it.attempts)||0,Math.max(0,Math.round(Number(it.ms)||0)),sup,plain(it.flag)].concat(pr?[cnt(it.digitsCorrect),cnt(it.digitsPossible)]:[]).map(resCsvCell).join(",");});var pref=[pk.id,pk.version,pk.form,obj.sessionId].map(function(v){return typeof v==="string"?v:(typeof v==="number"&&isFinite(v)?String(v):"");}).join("|").slice(0,600);return{method:"fnv1a",value:fnv1a(pref+"\\n"+lines.join("\\n")),note:"detects accidental edits, not deliberate ones"};}',
-      'function downloadResultsJson(){var endMs=Date.now();var startMs=startedAtMs!==null?Math.min(startedAtMs,endMs):endMs;var durMs=Math.max(0,endMs-startMs);var slugBase=(DATA.title||"worksheet").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)||"worksheet";var actTitles={};var items=[];var rowN=0;var scOk=0,scAtt=0,scActs=[];DATA.sections.forEach(function(sec){var sc=sec.scored!==false;var ma=mapActId(sec.activity,DATA.kind);if(sec.label&&!actTitles[ma])actTitles[ma]=sec.label;if(sc&&scActs.indexOf(ma)<0)scActs.push(ma);sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};rowN++;var val=sc&&(r.score===1||r.score===0)?r.score:null;var rp=r.repeats>0?r.repeats:0;var nt=(r.note||"").trim();var att=sc?(val!==null):!!r.done;if(sc&&att){scAtt++;if(val===1)scOk++;}items.push({n:rowN,itemId:"ws-audio-"+rowN,activity:ma,word:String(it.word||it.numLabel||("#"+it.numInSection)),target:String(it.answer||""),responses:att?[val===1?(it.answer||"correct"):(nt||"incorrect")]:[],correct:val===1,firstTry:val===1&&rp===0,attempts:att?(1+rp):0,scored:sc,practice:!sc,done:att,ms:0,supports:{source:"paper_audio",slow:slow?"1":"0",repeats:String(rp)},flag:nt?"teacher_note":""});});});var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));var obj={kind:"alloflow-take-home-result",schemaVersion:3,sessionId:"ws-audio-"+slugBase+"-"+endMs,lessonId:"ws-audio-"+slugBase,lessonTitle:DATA.title||"Worksheet",packet:{id:"worksheet-audio-"+(DATA.kind||"word-sounds")+"-"+slugBase,version:"1",form:"Paper+Audio",mode:sessionMode,title:DATA.title||"Worksheet"},learner:studentName.trim()||"Student",examiner:examinerName.trim(),playbackRate:slow?0.75:1,audioSetup:cp.join(" \u00b7 "),startedLocal:localIso(startMs),finishedLocal:localIso(endMs),startedAt:new Date(startMs).toISOString(),finishedAt:new Date(endMs).toISOString(),durationMs:durMs,activityTitles:actTitles,items:items};if(sessionMode==="probe"){var mId=DATA.kind==="vocab"?"vocab_items":(scActs.length===1?scActs[0]:"audio_companion");obj.score={measure:mId,score:scOk,scoreUnit:"items_correct",itemsCorrect:scOk,itemsAttempted:scAtt,timeLimitS:null,elapsedS:Math.round(durMs/1000),hiddenS:0,completion:"complete",prorated:false,scoringVersion:1,formVersion:"1",attempt:1,flags:[],untimed:false};if(slow)obj.score.tools=["slowAudio"];}obj.integrity=computeIntegrity(obj);var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=slugBase+"-results.json";a.hidden=true;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},10000);status.textContent="Saved Add Up Results file (.json).";}',
+      'function downloadResultsJson(){var endMs=Date.now();var startMs=startedAtMs!==null?Math.min(startedAtMs,endMs):endMs;var durMs=Math.max(0,endMs-startMs);var slugBase=(DATA.title||"worksheet").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)||"worksheet";var actTitles={};var items=[];var rowN=0;var scOk=0,scAtt=0,scActs=[];DATA.sections.forEach(function(sec){var sc=sec.scored!==false;var ma=mapActId(sec.activity,DATA.kind);if(sec.label&&!actTitles[ma])actTitles[ma]=sec.label;if(sc&&scActs.indexOf(ma)<0)scActs.push(ma);sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};rowN++;var val=sc&&(r.score===1||r.score===0)?r.score:null;var rp=r.repeats>0?r.repeats:0;var nt=(r.note||"").trim();var att=sc?(val!==null):!!r.done;if(sc&&att){scAtt++;if(val===1)scOk++;}items.push({n:rowN,itemId:"ws-audio-"+rowN,activity:ma,word:String(it.word||it.numLabel||("#"+it.numInSection)),target:String(it.answer||""),responses:att?[val===1?(it.answer||"correct"):(nt||"incorrect")]:[],correct:val===1,firstTry:val===1&&rp===0,attempts:att?(1+rp):0,scored:sc,practice:!sc,done:att,ms:0,supports:{source:"paper_audio",slow:slow?"1":"0",repeats:String(rp)},flag:nt?"teacher_note":""});});});var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));var obj={kind:"alloflow-take-home-result",schemaVersion:3,sessionId:"ws-audio-"+slugBase+"-"+endMs,lessonId:"ws-audio-"+slugBase,lessonTitle:DATA.title||"Worksheet",packet:{id:"worksheet-audio-"+(DATA.kind||"word-sounds")+"-"+slugBase,version:"1",form:"Paper+Audio",mode:sessionMode,title:DATA.title||"Worksheet"},learner:studentName.trim()||"Student",examiner:examinerName.trim(),playbackRate:slow?0.75:1,audioSetup:cp.join(" \u00b7 "),startedLocal:localIso(startMs),finishedLocal:localIso(endMs),startedAt:new Date(startMs).toISOString(),finishedAt:new Date(endMs).toISOString(),durationMs:durMs,activityTitles:actTitles,items:items};if(sessionMode==="probe"){var mId=DATA.kind==="vocab"?"vocab_items":(scActs.length===1?scActs[0]:"audio_companion");obj.score={measure:mId,score:scOk,scoreUnit:"items_correct",itemsCorrect:scOk,itemsAttempted:scAtt,timeLimitS:null,elapsedS:Math.round(durMs/1000),hiddenS:0,completion:"complete",prorated:false,scoringVersion:1,formVersion:"1",attempt:1,flags:[],untimed:false};if(slow)obj.score.tools=["slowAudio"];}obj.integrity=computeIntegrity(obj);var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=slugBase+"-results.json";a.hidden=true;var okD=false;try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?10000:0);}if(okD)status.textContent="Saved Add Up Results file (.json).";}',
       'bRes.addEventListener("click",downloadResultsJson);',
       'bCsv.addEventListener("click",downloadScoresCsv);',
       'bPrint.addEventListener("click",function(){buildPrintRecord();window.print();});',
@@ -9018,6 +9018,9 @@ function createWordSoundsTeachingFocus() {
   }
 
   function buildMathRoutineDiScriptModel(given) {
+    if (root && root.AlloPacketMathDiScripts && typeof root.AlloPacketMathDiScripts.buildMathRoutineDiScriptModel === 'function') {
+      return root.AlloPacketMathDiScripts.buildMathRoutineDiScriptModel(given);
+    }
     var s = given || {};
     var facts = Array.isArray(s.facts) ? s.facts : [];
     var isRehearsal = s.mode === 'rehearsal';
@@ -9052,6 +9055,9 @@ function createWordSoundsTeachingFocus() {
   }
 
   function buildManipulativeDiScriptModel(given) {
+    if (root && root.AlloPacketMathDiScripts && typeof root.AlloPacketMathDiScripts.buildManipulativeDiScriptModel === 'function') {
+      return root.AlloPacketMathDiScripts.buildManipulativeDiScriptModel(given);
+    }
     var s = given || {};
     var hoGuides = (root && root.AlloPacketHandoff && typeof root.AlloPacketHandoff.getDiGuides === 'function') ? root.AlloPacketHandoff.getDiGuides() : null;
     var act = String(s.activity || 'manip_base_ten');
@@ -15683,11 +15689,16 @@ function createWordSoundsTeachingFocus() {
           var baseSlug = String(diModel.packetTitle || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'word-sounds';
           a.download = baseSlug + '-teacher-script' + '.html';
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          doc.body.removeChild(a);
-          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-          status.textContent = 'Downloaded the Teacher script (.html).';
+          var okDl = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okDl = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 10000 : 0);
+          }
+          if (okDl) status.textContent = 'Downloaded the Teacher script (.html).';
         } catch (_) {
           status.textContent = 'Download unavailable in this browser; use Print.';
         }
@@ -16057,11 +16068,18 @@ function createWordSoundsTeachingFocus() {
             a.href = u;
             var slug = String(titleStr).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'teacher-script';
             a.download = slug + '-tally-' + day + '.csv';
-            doc.body.appendChild(a);
-            a.click();
-            a.remove();
-            if (typeof root.setTimeout === 'function') {
-              root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 15000);
+            var okDl = false;
+            try {
+              doc.body.appendChild(a);
+              a.click();
+              okDl = true;
+            } finally {
+              if (a.parentNode) a.parentNode.removeChild(a);
+              if (typeof root.setTimeout === 'function') {
+                root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okDl ? 15000 : 0);
+              } else {
+                try { UrlApi.revokeObjectURL(u); } catch (_) {}
+              }
             }
             diNodes.status.textContent = 'Downloaded live tally CSV.';
           }

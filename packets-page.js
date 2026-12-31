@@ -50,7 +50,7 @@
         ['Open Literacy Hub & Tool Chooser', 'packets-literacy.html']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
-        ['Guided Math Pathway (Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
+        ['Guided Math Pathway (K–12 visual CRA, Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
         ['Story Trail · Make 10 in an illustrated adventure', 'packets-story-trail.html#subject=math'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
@@ -160,6 +160,35 @@
     var back = guide.querySelector('.guide-back'), links = document.querySelector('.guide-links');
     var searchRow = guide.querySelector('.guide-search');
     var homeTitle = question.textContent, steps = guideSteps();
+    var directoryExpanded = false;
+    var dirToggleWrap = document.getElementById('directory-toggle-wrap');
+    var dirToggleBtn = null;
+    if (tools && !dirToggleWrap) {
+      dirToggleWrap = document.createElement('div');
+      dirToggleWrap.id = 'directory-toggle-wrap';
+      dirToggleWrap.className = 'directory-toggle-wrap';
+      dirToggleBtn = document.createElement('button');
+      dirToggleBtn.type = 'button';
+      dirToggleBtn.id = 'directory-toggle-btn';
+      dirToggleBtn.className = 'btn directory-toggle-btn';
+      dirToggleBtn.setAttribute('aria-expanded', 'false');
+      dirToggleBtn.setAttribute('aria-controls', 'tools');
+      dirToggleBtn.textContent = 'Show All Tools Directory (49 tools & makers)';
+      dirToggleBtn.addEventListener('click', function () {
+        directoryExpanded = !directoryExpanded;
+        dirToggleBtn.setAttribute('aria-expanded', directoryExpanded ? 'true' : 'false');
+        dirToggleBtn.textContent = directoryExpanded
+          ? 'Hide All Tools Directory'
+          : 'Show All Tools Directory (49 tools & makers)';
+        tools.hidden = !directoryExpanded;
+        if (directoryExpanded) {
+          var searchInp = document.getElementById('hub-search');
+          if (searchInp && searchInp.focus) searchInp.focus({ preventScroll: true });
+        }
+      });
+      dirToggleWrap.appendChild(dirToggleBtn);
+      tools.parentNode.insertBefore(dirToggleWrap, tools);
+    }
     var showPath = function (event) {
       var id = (at.hash || '').slice(1), target = id && document.getElementById(id);
       var step = Object.prototype.hasOwnProperty.call(steps, id) ? steps[id] : null;
@@ -354,6 +383,7 @@
       label: 'Packs & playlists',
       links: [
         ['packets-class.html', 'Make for my class'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
         ['packets-lesson-block.html', 'Small-Group Lesson Block'],
         ['packets-projector.html', 'Classroom Projector'],
         ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
@@ -382,6 +412,17 @@
         ['packets-district-setup.html', 'District Setup'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
+      ],
+    },
+    {
+      label: 'Zero-AI District & Pilot Suite',
+      links: [
+        ['packets-typing.html', 'Accessible Typing Practice (K–12)'],
+        ['packets-stem-suite.html', '10-Lab NGSS STEM Hub (Grades 6–12)'],
+        ['packets-projector.html', 'Classroom Projector Launch Wall'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
+        ['packets-pilot-kit.html', '6-Week District Pilot-in-a-Box'],
+        ['packets-vpat.html', 'WCAG 2.1 AA VPAT & IT Brief'],
       ],
     },
   ];
@@ -2010,5 +2051,11 @@
     isOfflineOnly: function () { return isOfflineOnly; },
     rewriteOfflineHref: rewriteOfflineHref,
     applyOfflineOnlyPrune: applyOfflineOnlyPrune,
+    setFocusView: displayApi.setFocusView,
+    setReadingRuler: displayApi.setReadingRuler,
+    setRulerSize: displayApi.setRulerSize,
+    setReadingFont: displayApi.setReadingFont,
+    setReadingTheme: displayApi.setReadingTheme,
+    getDisplayState: displayApi.getDisplayState,
   };
 })();

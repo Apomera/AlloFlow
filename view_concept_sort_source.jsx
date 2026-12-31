@@ -288,6 +288,132 @@ var _lazyIcon = function (name) {
     });
     return out;
   }
+  function conceptSortResolveStudentPlacements(categories, items, ownResp, propsObj, lastCompletion) {
+    var cats = Array.isArray(categories) ? categories.filter(Boolean) : [];
+    var itemList = Array.isArray(items) ? items.filter(Boolean) : [];
+    var validCatIds = new Set(cats.map(function (c) { return String(c.id); }));
+    var itemById = {};
+    itemList.forEach(function (it) { if (it && it.id != null) itemById[String(it.id)] = it; });
+    var map = {};
+    var assign = function (itemId, catId) {
+      if (itemId == null || catId == null) return;
+      var ik = String(itemId);
+      var ck = String(catId);
+      if (ik === '__proto__' || ik === 'constructor' || ik === 'prototype') return;
+      if (!ck || ck === 'deck' || ck === 'bank' || !validCatIds.has(ck)) return;
+      if (Object.prototype.hasOwnProperty.call(itemById, ik)) map[ik] = ck;
+    };
+    var ingestMap = function (raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      Object.keys(raw).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var v = raw[k];
+        if (Array.isArray(v) && validCatIds.has(String(k))) {
+          v.forEach(function (entry) {
+            var entryId = (entry && typeof entry === 'object') ? entry.id : entry;
+            assign(entryId, k);
+          });
+        } else if (typeof v === 'string' || typeof v === 'number') {
+          assign(k, v);
+        }
+      });
+    };
+    // Never read item.categoryId as a student placement — only explicit student container/placement state.
+    itemList.forEach(function (it) {
+      if (it && it.id != null && it.currentContainer != null) assign(it.id, it.currentContainer);
+    });
+    if (ownResp && typeof ownResp === 'object') {
+      ingestMap(ownResp.placements);
+      ingestMap(ownResp.sortedItems);
+      ingestMap(ownResp.buckets);
+    }
+    if (propsObj && typeof propsObj === 'object') {
+      ingestMap(propsObj.placements);
+      ingestMap(propsObj.studentPlacements);
+      ingestMap(propsObj.sortedItems);
+    }
+    var completionPlacedCount = 0;
+    if (lastCompletion && typeof lastCompletion === 'object') {
+      if (lastCompletion.completedAll === true) {
+        // Student has already completed and verified 100% of the board in this session.
+        itemList.forEach(function (it) {
+          if (it && it.id != null && it.categoryId != null) assign(it.id, it.categoryId);
+        });
+        completionPlacedCount = itemList.length;
+      } else {
+        if (Array.isArray(lastCompletion.incorrectPlacements)) {
+          lastCompletion.incorrectPlacements.forEach(function (inc) {
+            if (inc && inc.itemId != null && inc.placedCategoryId != null) {
+              assign(inc.itemId, inc.placedCategoryId);
+            }
+          });
+        }
+        var cCorrect = Number(lastCompletion.correctPlacements);
+        var cIncorrect = Array.isArray(lastCompletion.incorrectPlacements) ? lastCompletion.incorrectPlacements.length : 0;
+        if (Number.isFinite(cCorrect) && cCorrect >= 0) {
+          completionPlacedCount = Math.min(itemList.length, Math.round(cCorrect) + cIncorrect);
+        }
+      }
+    }
+    var mapPlacedCount = Object.keys(map).length;
+    var explicitPlacedCount = (ownResp && Number.isFinite(Number(ownResp.placedCount))) ? Math.max(0, Math.min(itemList.length, Math.round(Number(ownResp.placedCount)))) : 0;
+    return {
+      placements: map,
+      placedCount: Math.max(mapPlacedCount, explicitPlacedCount, completionPlacedCount),
+      totalCount: itemList.length
+    };
+  }
+  function conceptSortBuildPlainText(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var title = String(cfg.title || 'Concept Sort').trim();
+    var cats = Array.isArray(cfg.categories) ? cfg.categories.filter(Boolean) : [];
+    var items = Array.isArray(cfg.items) ? cfg.items.filter(Boolean) : [];
+    var isTeacher = cfg.isTeacher === true;
+    var placements = (cfg.studentPlacements && typeof cfg.studentPlacements === 'object') ? cfg.studentPlacements : {};
+    var placementReasons = conceptSortNormalizePlacementReasons(cfg.placementReasons);
+    var reasoningText = String(cfg.reasoningText || '').trim();
+    if (!cats.length && !items.length) return '';
+    var parts = [];
+    if (title) parts.push(title);
+    if (isTeacher) {
+      var catIdSet = new Set(cats.map(function (c) { return String(c.id); }));
+      cats.forEach(function (c) {
+        var catItems = items.filter(function (it) { return String(it.categoryId) === String(c.id); });
+        var lines = [String(c.label || c.id || 'Category') + ':'];
+        if (catItems.length) {
+          catItems.forEach(function (it) { lines.push('- ' + String(it.content || '').trim()); });
+        } else {
+          lines.push('- (No items)');
+        }
+        parts.push(lines.join('\n'));
+      });
+      var orphans = items.filter(function (it) { return !catIdSet.has(String(it.categoryId)); });
+      if (orphans.length) {
+        parts.push('Uncategorized:\n' + orphans.map(function (it) { return '- ' + String(it.content || '').trim(); }).join('\n'));
+      }
+    } else {
+      var placedCount = Number.isFinite(Number(cfg.placedCount)) ? Math.max(0, Math.min(items.length, Math.round(Number(cfg.placedCount)))) : Object.keys(placements).length;
+      if (items.length > 0) parts.push('Placed: ' + placedCount + '/' + items.length);
+      cats.forEach(function (c) {
+        var cId = String(c.id);
+        var placedHere = items.filter(function (it) {
+          return it && it.id != null && Object.prototype.hasOwnProperty.call(placements, String(it.id)) && String(placements[String(it.id)]) === cId;
+        });
+        var lines = [String(c.label || c.id || 'Category') + ':'];
+        if (placedHere.length) {
+          placedHere.forEach(function (it) {
+            var reason = placementReasons[String(it.id)];
+            lines.push('- ' + String(it.content || '').trim() + (reason ? ' — ' + reason.trim() : ''));
+          });
+        } else {
+          lines.push('- (None placed yet)');
+        }
+        parts.push(lines.join('\n'));
+      });
+      if (reasoningText) parts.push('Sorting Reasoning:\n' + reasoningText);
+    }
+    return parts.join('\n\n');
+  }
   function conceptSortBuildPortfolioHtml(opts) {
     var cfg = opts && typeof opts === 'object' ? opts : {};
     var data = cfg.data && typeof cfg.data === 'object' ? cfg.data : {};
@@ -527,6 +653,13 @@ var _lazyIcon = function (name) {
     speakingCsRef.current = isSpeakingCs;
     var mountedCsRef = React.useRef(true);
     var editFocusRafRef = React.useRef(null);
+    var _csCopiedState = React.useState(false);
+    var csCopied = _csCopiedState[0], setCsCopied = _csCopiedState[1];
+    var _csCopySrState = React.useState('');
+    var csCopySrStatus = _csCopySrState[0], setCsCopySrStatus = _csCopySrState[1];
+    var csCopyTimerRef = React.useRef(null);
+    var _csLastCompletionState = React.useState(null);
+    var csLastCompletion = _csLastCompletionState[0], setCsLastCompletion = _csLastCompletionState[1];
     var stopConceptSortSpeech = function () {
       if (typeof window !== 'undefined') {
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
@@ -540,6 +673,13 @@ var _lazyIcon = function (name) {
       setOpenRefineItemId(null);
       _localReasoningState[1]('');
       _localPlacementReasonsState[1]({});
+      setCsLastCompletion(null);
+      if (csCopyTimerRef.current) {
+        clearTimeout(csCopyTimerRef.current);
+        csCopyTimerRef.current = null;
+      }
+      setCsCopied(false);
+      setCsCopySrStatus('');
       if (speakingCsRef.current || spokeRef.current) stopConceptSortSpeech();
     }, [csResId]);
     React.useEffect(function () {
@@ -561,6 +701,10 @@ var _lazyIcon = function (name) {
       }
       return function () {
         mountedCsRef.current = false;
+        if (csCopyTimerRef.current) {
+          clearTimeout(csCopyTimerRef.current);
+          csCopyTimerRef.current = null;
+        }
         if (typeof window !== 'undefined') {
           window.removeEventListener('allo-speech-state', onSpeechState);
           window.removeEventListener('alloflow-mute-changed', onMuteChange);
@@ -704,11 +848,24 @@ var _lazyIcon = function (name) {
     var handleSetIsConceptSortGameToTrue = typeof props.handleSetIsConceptSortGameToTrue === 'function' ? props.handleSetIsConceptSortGameToTrue : function () {};
     var csUpdateCategoryLabel = typeof props.csUpdateCategoryLabel === 'function' ? props.csUpdateCategoryLabel : function () {};
     var csUpdateItemText = typeof props.csUpdateItemText === 'function' ? props.csUpdateItemText : function () {};
-    const editButtons = React.useRef(new Map()), editFocusTicket = React.useRef(0);
+    const editButtons = React.useRef(new Map()), moveSelects = React.useRef(new Map()), editFocusTicket = React.useRef(0);
     const editKey = (kind, id) => JSON.stringify([generatedContent?.id, kind, id]);
     const editButtonRef = (kind, id) => element => {
       const key = editKey(kind, id);
       if (element) editButtons.current.set(key, element); else editButtons.current.delete(key);
+    };
+    const moveSelectRef = id => element => {
+      const key = editKey('move', id);
+      if (element) moveSelects.current.set(key, element); else moveSelects.current.delete(key);
+    };
+    const returnMoveFocus = id => {
+      const key = editKey('move', id), ticket = ++editFocusTicket.current;
+      if (editFocusRafRef.current !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(editFocusRafRef.current);
+      editFocusRafRef.current = requestAnimationFrame(() => {
+        editFocusRafRef.current = null;
+        const sel = moveSelects.current.get(key), active = document.activeElement;
+        if (ticket === editFocusTicket.current && sel?.isConnected && (!active || active === document.body || !active.isConnected)) sel.focus();
+      });
     };
     const beginEdit = (kind, id, text) => {
       editFocusTicket.current++;
@@ -879,6 +1036,157 @@ var csAddTyped = function (catId, text, categories) {
       var cat = reviewCategories.find(function (c) { return String(c.id) === String(it.categoryId); });
       return (String(it.content || '') + ' ' + String(cat?.label || '')).toLowerCase().indexOf(reviewQuery) !== -1;
     }).length : reviewItems.length;
+    var isTeacherReviewView = Boolean(isTeacherMode && !isIndependentMode);
+    var studentPlacementInfo = conceptSortResolveStudentPlacements(playableCats, playableItems, ownResp, props, csLastCompletion);
+    var progressTotalItems = isTeacherReviewView ? reviewItems.length : studentPlacementInfo.totalCount;
+    var progressPlacedItems = isTeacherReviewView ? Math.max(0, reviewItems.length - orphanItems.length) : studentPlacementInfo.placedCount;
+    var progressPct = progressTotalItems > 0 ? Math.max(0, Math.min(100, Math.round((progressPlacedItems / progressTotalItems) * 100))) : 0;
+    var conceptSortPlainText = conceptSortBuildPlainText({
+      title: generatedContent?.title || _conceptSortText(t, 'concept_sort.default_title', 'Concept Sort'),
+      categories: isTeacherReviewView ? reviewCategories : playableCats,
+      items: isTeacherReviewView ? reviewItems : playableItems,
+      isTeacher: isTeacherReviewView,
+      studentPlacements: studentPlacementInfo.placements,
+      placedCount: studentPlacementInfo.placedCount,
+      placementReasons: studentPlacementReasons,
+      reasoningText: studentReasoning
+    });
+    var handleCopyConceptSort = function () {
+      if (!conceptSortPlainText) return;
+      var onCopied = function () {
+        if (!mountedCsRef.current) return;
+        setCsCopied(true);
+        var srMsg = _conceptSortText(t, 'concept_sort.copied_sr', 'Concept sort copied to clipboard.');
+        setCsCopySrStatus(srMsg);
+        if (typeof props.announceToSR === 'function') {
+          try { props.announceToSR(srMsg); } catch (_) {}
+        }
+        var toastFn = typeof props.addToast === 'function' ? props.addToast : (typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null);
+        if (toastFn) {
+          try { toastFn(_conceptSortText(t, 'concept_sort.copied_toast', 'Concept sort copied to clipboard.'), 'success'); } catch (_) {}
+        }
+        if (csCopyTimerRef.current) clearTimeout(csCopyTimerRef.current);
+        csCopyTimerRef.current = setTimeout(function () {
+          csCopyTimerRef.current = null;
+          if (mountedCsRef.current) setCsCopied(false);
+        }, 2000);
+      };
+      var fallbackCopy = function () {
+        var ta = null;
+        try {
+          if (typeof document !== 'undefined' && document.body) {
+            ta = document.createElement('textarea');
+            ta.value = conceptSortPlainText;
+            ta.setAttribute('readonly', '');
+            ta.setAttribute('aria-hidden', 'true');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+            document.body.appendChild(ta);
+            ta.select();
+            try { ta.setSelectionRange(0, conceptSortPlainText.length); } catch (_) {}
+            if (typeof document.execCommand === 'function' && document.execCommand('copy')) onCopied();
+          }
+        } catch (_) {} finally {
+          try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+        }
+      };
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(conceptSortPlainText)).then(onCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    };
+    var wrappedHandleGameCompletion = function (kind, payload) {
+      if (kind === 'conceptSort' && payload && typeof payload === 'object') {
+        setCsLastCompletion({
+          completedAll: Number(payload.correctPlacements) >= Number(payload.totalItems) && Number(payload.totalItems) > 0,
+          correctPlacements: payload.correctPlacements,
+          incorrectPlacements: payload.incorrectPlacements
+        });
+      } else if (kind === 'conceptSortAttempt' && payload && typeof payload === 'object') {
+        setCsLastCompletion({
+          completedAll: false,
+          correctPlacements: payload.correctPlacements,
+          incorrectPlacements: payload.incorrectPlacements
+        });
+      }
+      if (typeof handleGameCompletion === 'function') {
+        return handleGameCompletion.apply(null, arguments);
+      }
+      return undefined;
+    };
+    var conceptSortProgressPill = progressTotalItems > 0 ? (
+      <div data-concept-sort-progress="true" className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-900">
+        <span className="tabular-nums">{progressPlacedItems}/{progressTotalItems} {isTeacherReviewView ? _conceptSortText(t, 'concept_sort.categorized_label', 'categorized') : _conceptSortText(t, 'concept_sort.placed_label', 'placed')}</span>
+        <div
+          role="progressbar"
+          aria-label={isTeacherReviewView ? _conceptSortText(t, 'concept_sort.categorized_progress_aria', 'Categorized cards progress') : _conceptSortText(t, 'concept_sort.placed_progress_aria', 'Card placement progress')}
+          aria-valuemin={0}
+          aria-valuemax={progressTotalItems}
+          aria-valuenow={progressPlacedItems}
+          aria-valuetext={progressPlacedItems + ' of ' + progressTotalItems}
+          className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden"
+        >
+          <div data-concept-sort-progress-fill="true" className="h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none" style={{ width: progressPct + '%' }} />
+        </div>
+      </div>
+    ) : null;
+    var conceptSortCopyButton = (
+      <button
+        type="button"
+        data-concept-sort-copy="true"
+        disabled={!conceptSortPlainText}
+        onClick={handleCopyConceptSort}
+        title={isTeacherReviewView ? _conceptSortText(t, 'concept_sort.copy_sort_teacher_tip', 'Copy full categorized concept sort') : _conceptSortText(t, 'concept_sort.copy_sort_student_tip', 'Copy categories and your placed cards')}
+        className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      >
+        {csCopied ? <span aria-hidden="true">✓</span> : <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>}
+        <span>{csCopied ? _conceptSortText(t, 'common.copied_short', 'Copied') : _conceptSortText(t, 'concept_sort.copy_sort', 'Copy sort')}</span>
+      </button>
+    );
+    var handleOpenOfflineConceptSort = function () {
+      var cats = Array.isArray(reviewCategories) && reviewCategories.length ? reviewCategories : playableCats;
+      var items = Array.isArray(reviewItems) && reviewItems.length ? reviewItems : playableItems;
+      if (!cats.length || !items.length) return;
+      var clean = function (s) { return String(s == null ? '' : s).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+      var catById = {};
+      var catLines = [];
+      cats.slice(0, 8).forEach(function (c) {
+        if (!c) return;
+        var lbl = clean(c.label);
+        if (!lbl) return;
+        catById[String(c.id)] = lbl;
+        catLines.push(lbl);
+      });
+      var cardLines = [];
+      items.slice(0, 32).forEach(function (it) {
+        if (!it) return;
+        var txt = clean(it.content);
+        var catLbl = catById[String(it.categoryId)];
+        if (txt && catLbl) cardLines.push(txt + ' | ' + catLbl);
+      });
+      if (!catLines.length || !cardLines.length) return;
+      var topicTitle = clean(generatedContent?.title || generatedContent?.config?.topic || 'Concept Sort').slice(0, 80);
+      var base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || ''))
+        ? './packets-choice.html'
+        : 'https://alloflow-cdn.pages.dev/packets-choice.html';
+      var url = base + '#activity=concept_sort&topic=' + encodeURIComponent(topicTitle)
+        + '&cats=' + encodeURIComponent(catLines.join('\n'))
+        + '&cards=' + encodeURIComponent(cardLines.join('\n').slice(0, 2800))
+        + '&from=alloflow';
+      if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+    };
+    var conceptSortOfflineButton = (
+      <button
+        type="button"
+        data-concept-sort-open-offline="true"
+        disabled={!playableCats.length || !playableItems.length}
+        onClick={handleOpenOfflineConceptSort}
+        title="Open in AlloFlow Packets to build a zero-AI offline student Concept Sort (.html) file"
+        className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+      >
+        <span>Offline Sort Packet</span><span aria-hidden="true">→</span>
+      </button>
+    );
     var handleConceptSortGroupKeyDown = function (e) {
       if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
       if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
@@ -901,7 +1209,7 @@ var csAddTyped = function (catId, text, categories) {
         {generatedContent.data.requireReasons && <p>{_conceptSortText(t, 'resource_nav.adjust.reasons', 'Require a reason for each placement before checking')}</p>}
         {generatedContent.data.hidePictures && <p>{_conceptSortText(t, 'resource_nav.adjust.picture_review', 'Pictures are available here for review. Students sort without picture cues.')}</p>}
       </div>}
-      <div data-concept-sort-review-bar="true" className="flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"><div className="min-w-0"><div className="text-sm font-black text-amber-900"><span aria-hidden="true">📝 </span>{t('concept_sort.review_title') || 'Pre-Activity Review'}</div><div className="text-xs text-amber-900">{t('concept_sort.pre_activity_help') || 'Edit categories and items before students play. AI outputs sometimes need tweaks.'}</div></div><div className="flex items-center gap-3 flex-wrap">{(generatedContent?.data.items || []).some(it => it && it.image) && <div className="flex items-center gap-2 bg-white/80 border border-amber-200 rounded-full px-2 py-1 min-h-11" data-help-key="concept_sort_image_scale"><label htmlFor="concept-sort-image-scale-rv" className="text-xs font-bold text-amber-900 uppercase tracking-wider">{t('concept_sort.image_size_word') || 'Size'}</label><input id="concept-sort-image-scale-rv" type="range" min="0.5" max="3.0" step="0.05" value={conceptSortImageScale} onChange={e => setConceptSortImageScale(parseFloat(e.target.value) || 2.0)} aria-label={(t('concept_sort.image_scale_label') || 'Card image size') + ', ' + _conceptSortText(t, 'concept_sort.image_scale_times', '{scale} times').replace('{scale}', conceptSortImageScale.toFixed(2))} aria-valuetext={_conceptSortText(t, 'concept_sort.image_scale_times', '{scale} times').replace('{scale}', conceptSortImageScale.toFixed(2))} title={t('concept_sort.image_scale_hint') || 'Scales card visuals in the review panel and during play.'} className="min-h-11 w-24 sm:w-32 accent-amber-600" /><span dir="ltr" className="text-xs font-mono text-amber-900 min-w-[2.5em] text-end">{conceptSortImageScale.toFixed(2)}×</span><button type="button" data-concept-sort-reset-scale="true" onClick={() => setConceptSortImageScale(2.0)} className="min-h-11 min-w-11 px-2 text-xs text-amber-900 hover:text-amber-950 hover:underline" title={t('concept_sort.image_size_reset_aria') || 'Reset image size to default'} aria-label={t('concept_sort.image_size_reset_aria') || 'Reset image size to default'}>{t('common.reset') || 'Reset'}</button></div>}{typeof setConceptSortAutoRemoveWords === 'function' && <label hidden={!!csEditDoor?.disabled} className={`min-h-11 ${csEditDoor?.disabled ? 'hidden' : 'flex'} items-center gap-1.5 bg-white/80 border border-amber-200 rounded-full px-2.5 py-1 cursor-pointer text-xs font-bold text-amber-900 uppercase tracking-wider`} title={t('concept_sort.auto_remove_tooltip') || 'Run an image-to-image edit after each generation to remove leftover text/labels'}><input type="checkbox" checked={!!conceptSortAutoRemoveWords} disabled={!!csEditDoor?.disabled} onChange={e => setConceptSortAutoRemoveWords(!!e.target.checked)} className="h-4 w-4 accent-amber-600" aria-label={t('concept_sort.auto_remove_aria') || 'Auto-remove text from generated images'} />{t('concept_sort.auto_remove_label') || 'Auto-remove text'}</label>}<span className="text-xs font-bold text-amber-900 bg-white/80 border border-amber-200 rounded-full px-2 py-0.5">{t('concept_sort.review_counts', { categories: reviewCategories.length, items: reviewItems.length }) || `${reviewCategories.length} categories · ${reviewItems.length} items`}</span></div></div>{reviewItems.length >= 6 && <div className="flex flex-wrap items-center gap-2"><div className="relative flex-1 min-w-[12rem] max-w-sm"><input type="search" data-concept-sort-filter value={reviewFilter} onChange={e => setReviewFilter(e.target.value)} onKeyDown={e => { if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229) return; if (e.key === 'Escape' && reviewFilter) { e.preventDefault(); setReviewFilter(''); } }} placeholder={_conceptSortText(t, 'concept_sort.filter_placeholder', 'Filter cards or categories...')} aria-label={_conceptSortText(t, 'concept_sort.filter_aria', 'Filter concept sort cards and categories')} className="w-full min-h-11 rounded-full border border-slate-300 bg-white ps-3.5 pe-12 py-1.5 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />{reviewFilter && <button type="button" data-concept-sort-filter-clear onClick={e => { const prev = e.currentTarget.previousElementSibling; setReviewFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }} aria-label={_conceptSortText(t, 'common.clear', 'Clear filter')} className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button>}</div>{reviewQuery && <span role="status" aria-live="polite" className="text-xs font-semibold text-indigo-800">{_conceptSortText(t, 'concept_sort.filter_count', 'Showing {shown} of {total} cards').replace('{shown}', String(filteredReviewItemCount)).replace('{total}', String(reviewItems.length))}</span>}</div>}{reviewGroups.map(cat => {
+      <div data-concept-sort-review-bar="true" className="no-print print:hidden flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"><div className="min-w-0"><div className="text-sm font-black text-amber-900"><span aria-hidden="true">📝 </span>{t('concept_sort.review_title') || 'Pre-Activity Review'}</div><div className="text-xs text-amber-900">{t('concept_sort.pre_activity_help') || 'Edit categories and items before students play. AI outputs sometimes need tweaks.'}</div></div><div className="flex items-center gap-3 flex-wrap">{(generatedContent?.data.items || []).some(it => it && it.image) && <div className="flex items-center gap-2 bg-white/80 border border-amber-200 rounded-full px-2 py-1 min-h-11" data-help-key="concept_sort_image_scale"><label htmlFor="concept-sort-image-scale-rv" className="text-xs font-bold text-amber-900 uppercase tracking-wider">{t('concept_sort.image_size_word') || 'Size'}</label><input id="concept-sort-image-scale-rv" type="range" min="0.5" max="3.0" step="0.05" value={conceptSortImageScale} onChange={e => setConceptSortImageScale(parseFloat(e.target.value) || 2.0)} aria-label={(t('concept_sort.image_scale_label') || 'Card image size') + ', ' + _conceptSortText(t, 'concept_sort.image_scale_times', '{scale} times').replace('{scale}', conceptSortImageScale.toFixed(2))} aria-valuetext={_conceptSortText(t, 'concept_sort.image_scale_times', '{scale} times').replace('{scale}', conceptSortImageScale.toFixed(2))} title={t('concept_sort.image_scale_hint') || 'Scales card visuals in the review panel and during play.'} className="min-h-11 w-24 sm:w-32 accent-amber-600" /><span dir="ltr" className="text-xs font-mono text-amber-900 min-w-[2.5em] text-end">{conceptSortImageScale.toFixed(2)}×</span><button type="button" data-concept-sort-reset-scale="true" onClick={() => setConceptSortImageScale(2.0)} className="min-h-11 min-w-11 px-2 text-xs text-amber-900 hover:text-amber-950 hover:underline" title={t('concept_sort.image_size_reset_aria') || 'Reset image size to default'} aria-label={t('concept_sort.image_size_reset_aria') || 'Reset image size to default'}>{t('common.reset') || 'Reset'}</button></div>}{typeof setConceptSortAutoRemoveWords === 'function' && <label hidden={!!csEditDoor?.disabled} className={`min-h-11 ${csEditDoor?.disabled ? 'hidden' : 'flex'} items-center gap-1.5 bg-white/80 border border-amber-200 rounded-full px-2.5 py-1 cursor-pointer text-xs font-bold text-amber-900 uppercase tracking-wider`} title={t('concept_sort.auto_remove_tooltip') || 'Run an image-to-image edit after each generation to remove leftover text/labels'}><input type="checkbox" checked={!!conceptSortAutoRemoveWords} disabled={!!csEditDoor?.disabled} onChange={e => setConceptSortAutoRemoveWords(!!e.target.checked)} className="h-4 w-4 accent-amber-600" aria-label={t('concept_sort.auto_remove_aria') || 'Auto-remove text from generated images'} />{t('concept_sort.auto_remove_label') || 'Auto-remove text'}</label>}<span className="text-xs font-bold text-amber-900 bg-white/80 border border-amber-200 rounded-full px-2 py-0.5">{t('concept_sort.review_counts', { categories: reviewCategories.length, items: reviewItems.length }) || `${reviewCategories.length} categories · ${reviewItems.length} items`}</span></div></div>{reviewItems.length >= 6 && <div className="no-print print:hidden flex flex-wrap items-center gap-2"><div className="relative flex-1 min-w-[12rem] max-w-sm"><input type="search" data-concept-sort-filter value={reviewFilter} onChange={e => setReviewFilter(e.target.value)} onKeyDown={e => { if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229) return; if (e.key === 'Escape' && reviewFilter) { e.preventDefault(); setReviewFilter(''); } }} placeholder={_conceptSortText(t, 'concept_sort.filter_placeholder', 'Filter cards or categories...')} aria-label={_conceptSortText(t, 'concept_sort.filter_aria', 'Filter concept sort cards and categories')} className="w-full min-h-11 rounded-full border border-slate-300 bg-white ps-3.5 pe-12 py-1.5 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />{reviewFilter && <button type="button" data-concept-sort-filter-clear onClick={e => { const prev = e.currentTarget.previousElementSibling; setReviewFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }} aria-label={_conceptSortText(t, 'common.clear', 'Clear filter')} className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button>}</div>{reviewQuery && <span role="status" aria-live="polite" className="text-xs font-semibold text-indigo-800">{_conceptSortText(t, 'concept_sort.filter_count', 'Showing {shown} of {total} cards').replace('{shown}', String(filteredReviewItemCount)).replace('{total}', String(reviewItems.length))}</span>}</div>}{reviewGroups.map(cat => {
           const allCatItems = cat.__orphans ? orphanItems : reviewItems.filter(item => item && String(item.categoryId) === String(cat.id));
           const catMatchesQuery = !reviewQuery || String(cat.label || '').toLowerCase().indexOf(reviewQuery) !== -1;
           const catItems = (reviewQuery && !catMatchesQuery) ? allCatItems.filter(item => String(item.content || '').toLowerCase().indexOf(reviewQuery) !== -1) : allCatItems;
@@ -976,11 +1284,11 @@ var csAddTyped = function (catId, text, categories) {
                     }} /> : <div aria-hidden="true" className="rounded bg-slate-100 border border-slate-400 shrink-0 flex items-center justify-center text-slate-600 text-xs" title={t('concept_sort.no_image') || 'No image'} style={{
                       width: Math.round(48 * conceptSortImageScale) + 'px',
                       height: Math.round(48 * conceptSortImageScale) + 'px'
-                    }}>—</div>}{isEditingItem ? <ConceptSortTextEditor key={editKey('item', item.id)} value={csEdit.text} label={_conceptSortText(t, 'a11y.edit_item_text', 'Edit item text') + ': ' + item.content} t={t} onChange={text => setCsEdit({kind:'item',id:item.id,text})} onSave={(text, restore) => finishEdit('item',item.id,text,true,restore)} onCancel={() => finishEdit('item',item.id,csEdit.text,false,true)} /> : <button type="button" data-concept-sort-edit="item" data-concept-sort-edit-id={item.id} ref={editButtonRef('item',item.id)} onClick={() => beginEdit('item',item.id,item.content)} className="flex-1 min-w-[120px] min-h-11 break-words text-start text-sm text-slate-700 hover:text-slate-900 hover:underline decoration-dashed underline-offset-4" title={t('concept_sort.edit_item') || 'Edit item'} aria-label={`${t('concept_sort.edit_item') || 'Edit item'} ${item.content}`}>{bt(item.content)}</button>}<select value={cat.__orphans ? '' : item.categoryId} onChange={e => { if (e.target.value) csMoveItem(item.id, e.target.value); }} data-concept-sort-action style={{minHeight:44}} className={`text-sm bg-white border rounded px-2 py-1 text-slate-700 hover:border-slate-300 max-w-[140px] ${cat.__orphans ? 'border-rose-400' : 'border-slate-400'}`} title={t("a11y.move_item_category")} aria-label={_conceptSortText(t, "a11y.move_item_category", "Move item to a different category") + ": " + item.content} disabled={isBusy}>{cat.__orphans && <option value="" disabled>{t('concept_sort.choose_category') || 'Choose a category'}</option>}{reviewCategories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select><button type="button" onClick={() => csRegenerateItem(item, generatedContent?.data.categories || [])} disabled={isBusy || csBusyId === '__adding__' || !!csTextDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-indigo-50 text-indigo-700 disabled:opacity-30 inline-flex items-center justify-center" title={csTextDoor?.title || t("a11y.regenerate_item")} aria-label={_conceptSortText(t, "a11y.regenerate_item", "Regenerate this item — text and image") + ": " + item.content}><span aria-hidden="true">{isBusy ? '⏳' : '🔄'}</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_regen', 'Regen')}</span></button><button type="button" onClick={() => csRegenerateItemImage(item)} disabled={isBusy || csBusyId === '__adding__' || !!csImgDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-purple-50 text-purple-700 disabled:opacity-30 inline-flex items-center justify-center" title={csImgDoor?.title || t("a11y.regenerate_image")} aria-label={_conceptSortText(t, "a11y.regenerate_image", "Regenerate image only") + ": " + item.content}><span aria-hidden="true">{isBusy ? '⏳' : '🖼️'}</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_image', 'Image')}</span></button><button type="button" data-concept-sort-upload={item.id} onClick={e => { const input = e.currentTarget.nextElementSibling; if (input && typeof input.click === 'function') input.click(); }} disabled={isBusy || csBusyId === '__adding__'} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-emerald-50 text-emerald-700 disabled:opacity-30 inline-flex items-center justify-center" title={t('concept_sort.upload_image_hint') || 'Upload your own image (max 5 MB)'} aria-label={`${t("a11y.upload_custom_image") || 'Upload custom image'}: ${item.content}`}><span aria-hidden="true">📤</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_upload', 'Upload')}</span></button><input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden tabIndex={-1} aria-hidden="true" onChange={e => {
+                    }}>—</div>}{isEditingItem ? <ConceptSortTextEditor key={editKey('item', item.id)} value={csEdit.text} label={_conceptSortText(t, 'a11y.edit_item_text', 'Edit item text') + ': ' + item.content} t={t} onChange={text => setCsEdit({kind:'item',id:item.id,text})} onSave={(text, restore) => finishEdit('item',item.id,text,true,restore)} onCancel={() => finishEdit('item',item.id,csEdit.text,false,true)} /> : <button type="button" data-concept-sort-edit="item" data-concept-sort-edit-id={item.id} ref={editButtonRef('item',item.id)} onClick={() => beginEdit('item',item.id,item.content)} className="flex-1 min-w-[120px] min-h-11 break-words text-start text-sm text-slate-700 hover:text-slate-900 hover:underline decoration-dashed underline-offset-4" title={t('concept_sort.edit_item') || 'Edit item'} aria-label={`${t('concept_sort.edit_item') || 'Edit item'} ${item.content}`}>{bt(item.content)}</button>}<select value={cat.__orphans ? '' : item.categoryId} ref={moveSelectRef(item.id)} data-concept-sort-move={item.id} onChange={e => { if (e.target.value) { csMoveItem(item.id, e.target.value); returnMoveFocus(item.id); } }} data-concept-sort-action style={{minHeight:44}} className={`text-sm bg-white border rounded px-2 py-1 text-slate-700 hover:border-slate-300 max-w-[140px] ${cat.__orphans ? 'border-rose-400' : 'border-slate-400'}`} title={t("a11y.move_item_category")} aria-label={_conceptSortText(t, "a11y.move_item_category", "Move item to a different category") + ": " + item.content} disabled={isBusy}>{cat.__orphans && <option value="" disabled>{t('concept_sort.choose_category') || 'Choose a category'}</option>}{reviewCategories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select><button type="button" onClick={() => csRegenerateItem(item, generatedContent?.data.categories || [])} disabled={isBusy || csBusyId === '__adding__' || !!csTextDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-indigo-50 text-indigo-700 disabled:opacity-30 inline-flex items-center justify-center" title={csTextDoor?.title || t("a11y.regenerate_item")} aria-label={_conceptSortText(t, "a11y.regenerate_item", "Regenerate this item — text and image") + ": " + item.content}><span aria-hidden="true">{isBusy ? '⏳' : '🔄'}</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_regen', 'Regen')}</span></button><button type="button" onClick={() => csRegenerateItemImage(item)} disabled={isBusy || csBusyId === '__adding__' || !!csImgDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-purple-50 text-purple-700 disabled:opacity-30 inline-flex items-center justify-center" title={csImgDoor?.title || t("a11y.regenerate_image")} aria-label={_conceptSortText(t, "a11y.regenerate_image", "Regenerate image only") + ": " + item.content}><span aria-hidden="true">{isBusy ? '⏳' : '🖼️'}</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_image', 'Image')}</span></button><button type="button" data-concept-sort-upload={item.id} onClick={e => { const input = e.currentTarget.nextElementSibling; if (input && typeof input.click === 'function') input.click(); }} disabled={isBusy || csBusyId === '__adding__'} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-emerald-50 text-emerald-700 disabled:opacity-30 inline-flex items-center justify-center" title={t('concept_sort.upload_image_hint') || 'Upload your own image (max 5 MB)'} aria-label={`${t("a11y.upload_custom_image") || 'Upload custom image'}: ${item.content}`}><span aria-hidden="true">📤</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_upload', 'Upload')}</span></button><input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" hidden tabIndex={-1} aria-hidden="true" onChange={e => {
                         const f = e.target.files && e.target.files[0];
                         if (f) csUploadItemImage(item.id, f);
                         e.target.value = '';
-                      }} />{item.image && <button type="button" onClick={() => csClearItemImage(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.clear_image")} aria-label={_conceptSortText(t, "a11y.clear_image", "Clear image") + ": " + item.content}><span aria-hidden="true">🚫</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_clear_img', 'Clear img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => setOpenRefineItemId(prev => prev === item.id ? null : item.id)} disabled={isBusy || !!csEditDoor?.disabled} hidden={!!csEditDoor?.disabled} aria-expanded={openRefineItemId === item.id || Boolean(refineInput.trim())} data-concept-sort-action data-concept-sort-refine-toggle={item.id} style={{minWidth:44,minHeight:44,flexShrink:0}} className={`rounded px-2 gap-1 text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'inline-flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`} title={csEditDoor?.title || t('concept_sort.refine_prompt_for') || 'Edit image with AI prompt'} aria-label={`${t('concept_sort.refine_prompt_for') || 'Image edit prompt for'} ${item.content}`}><span aria-hidden="true">✏️</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_edit_img', 'Edit img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => csRefineItemImage(item.id, "Remove all text, labels, letters, and words from the image. Keep the illustration clean.")} disabled={isBusy || !!csEditDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={csEditDoor?.title || t("a11y.auto_remove_text")} aria-label={_conceptSortText(t, "a11y.auto_remove_text", "Auto-remove text from image") + ": " + item.content}><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M5 6h14M12 6v13" /><path d="M4 21 20 3" /></svg><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_no_text', 'Remove text')}</span></button>}{!generatedContent.data.requireReasons && typeof props.csSetItemAskReason === 'function' && <button type="button" onClick={() => props.csSetItemAskReason(item.id, item.askReason !== true)} disabled={isBusy} data-concept-sort-action data-concept-sort-ask-reason={item.id} aria-pressed={item.askReason === true} style={{minWidth:44,minHeight:44,flexShrink:0,boxShadow:item.askReason === true ? 'inset 0 0 0 2px currentColor' : undefined}} className={"rounded px-2 gap-1 text-sm disabled:opacity-30 inline-flex items-center justify-center " + (item.askReason === true ? "bg-indigo-100 text-indigo-900 hover:bg-indigo-200" : "text-indigo-800 hover:bg-indigo-50")} title={_conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits')} aria-label={_conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits') + ": " + item.content}><span aria-hidden="true">💬</span>{item.askReason === true && <span aria-hidden="true" data-concept-sort-ask-reason-on="true" className="text-xs font-black">✓</span>}<span className={item.askReason === true ? "text-xs font-bold" : "hidden xl:inline text-xs font-semibold"}>{_conceptSortText(t, 'concept_sort.ask_reason_short', 'Ask why')}</span></button>}<button type="button" onClick={() => csDeleteItem(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-rose-50 text-rose-700 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.delete_item")} aria-label={_conceptSortText(t, "a11y.delete_item", "Delete this item") + ": " + item.content}><span aria-hidden="true">🗑</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'common.delete', 'Delete')}</span></button></div>{item.image && csRefineItemImage && <div hidden={!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())} className={`${(!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())) ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`}><input type="text" value={refineInput} onChange={e => setCsRefinementInputs(prev => Object.assign({}, prev, {
+                      }} />{item.image && <button type="button" onClick={() => csClearItemImage(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.clear_image")} aria-label={_conceptSortText(t, "a11y.clear_image", "Clear image") + ": " + item.content}><span aria-hidden="true">🚫</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_clear_img', 'Clear img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => setOpenRefineItemId(prev => prev === item.id ? null : item.id)} disabled={isBusy || !!csEditDoor?.disabled} hidden={!!csEditDoor?.disabled} aria-expanded={openRefineItemId === item.id || Boolean(refineInput.trim())} data-concept-sort-action data-concept-sort-refine-toggle={item.id} style={{minWidth:44,minHeight:44,flexShrink:0}} className={`rounded px-2 gap-1 text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'inline-flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`} title={csEditDoor?.title || t('concept_sort.refine_prompt_for') || 'Edit image with AI prompt'} aria-label={`${t('concept_sort.refine_prompt_for') || 'Image edit prompt for'} ${item.content}`}><span aria-hidden="true">✏️</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_edit_img', 'Edit img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => csRefineItemImage(item.id, "Remove all text, labels, letters, and words from the image. Keep the illustration clean.")} disabled={isBusy || !!csEditDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={csEditDoor?.title || t("a11y.auto_remove_text")} aria-label={_conceptSortText(t, "a11y.auto_remove_text", "Auto-remove text from image") + ": " + item.content}><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M5 6h14M12 6v13" /><path d="M4 21 20 3" /></svg><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_no_text', 'Remove text')}</span></button>}{!generatedContent.data.requireReasons && typeof props.csSetItemAskReason === 'function' && <button type="button" onClick={() => props.csSetItemAskReason(item.id, item.askReason !== true)} disabled={isBusy} data-concept-sort-action data-concept-sort-ask-reason={item.id} aria-pressed={item.askReason === true} style={{minWidth:44,minHeight:44,flexShrink:0,boxShadow:item.askReason === true ? 'inset 0 0 0 2px currentColor' : undefined}} className={"rounded px-2 gap-1 text-sm disabled:opacity-30 inline-flex items-center justify-center " + (item.askReason === true ? "bg-indigo-100 text-indigo-900 hover:bg-indigo-200" : "text-indigo-800 hover:bg-indigo-50")} title={_conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits')} aria-label={_conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits') + ": " + item.content}><span aria-hidden="true">💬</span>{item.askReason === true && <span aria-hidden="true" data-concept-sort-ask-reason-on="true" className="text-xs font-black">✓</span>}<span className={item.askReason === true ? "text-xs font-bold" : "hidden xl:inline text-xs font-semibold"}>{_conceptSortText(t, 'concept_sort.ask_reason_short', 'Ask why')}</span></button>}<button type="button" onClick={() => csDeleteItem(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-rose-50 text-rose-700 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.delete_item")} aria-label={_conceptSortText(t, "a11y.delete_item", "Delete this item") + ": " + item.content}><span aria-hidden="true">🗑</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'common.delete', 'Delete')}</span></button></div>{item.image && csRefineItemImage && <div hidden={!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())} className={`${(!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())) ? 'hidden' : 'flex'} items-center gap-1 px-1`}><input type="text" value={refineInput} onChange={e => setCsRefinementInputs(prev => Object.assign({}, prev, {
                       [item.id]: e.target.value
                     }))} onKeyDown={e => {
                       if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1002,10 +1310,12 @@ var csAddTyped = function (catId, text, categories) {
                   setCsAddingCatId(null);
                   setCsAddingText('');
                 }} className="min-h-11 px-3 py-1 bg-white text-slate-600 rounded text-xs font-bold border border-slate-400 hover:bg-slate-50">{t('common.cancel') || 'Cancel'}</button></div>}</div></div>;
-        })}{typeof csAddCategory === 'function' && (csAddingCatId === '__new_category__' ? <div data-help-key="concept_sort_add_category_row" className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-lg p-2"><input type="text" autoFocus={true} value={csAddingText} onChange={e => setCsAddingText(e.target.value)} onKeyDown={e => { if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Enter' && csAddingText.trim()) { csAddCategory(csAddingText); setCsAddingCatId(null); setCsAddingText(''); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setCsAddingCatId(null); setCsAddingText(''); } }} placeholder={t('concept_sort.new_category_placeholder') || 'Category name'} aria-label={t('concept_sort.new_category_label') || 'New category name'} className="min-h-11 flex-1 text-xs bg-white border border-emerald-300 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-emerald-400" /><button type="button" onClick={() => { csAddCategory(csAddingText); setCsAddingCatId(null); setCsAddingText(''); }} disabled={!csAddingText.trim()} className="min-h-11 px-3 py-1 bg-emerald-700 text-white rounded text-xs font-bold disabled:opacity-40 hover:bg-emerald-800">{t('common.add') || 'Add'}</button><button type="button" onClick={() => { setCsAddingCatId(null); setCsAddingText(''); }} className="min-h-11 px-3 py-1 bg-white text-slate-600 rounded text-xs font-bold border border-slate-400 hover:bg-slate-50">{t('common.cancel') || 'Cancel'}</button></div> : <button type="button" data-help-key="concept_sort_add_category" onClick={() => { setCsAddingCatId('__new_category__'); setCsAddingText(''); }} className="w-full min-h-11 rounded-xl border-2 border-dashed border-slate-400 bg-white text-sm font-bold text-slate-700 hover:border-emerald-500 hover:bg-emerald-50">＋ {t('concept_sort.add_category') || 'Add category'}</button>)}</div>}{isConceptSortGame && <ErrorBoundary fallbackMessage={_conceptSortText(t, 'concept_sort.game_error', 'Concept Sort Game encountered an error.')}><ConceptSortGame data={playableConceptSortData} key={generatedContent?._artifactInstanceId || generatedContent?.id} resourceInstanceId={generatedContent?._artifactInstanceId} onClose={closeConceptSort} playSound={playSound} onGenerateItem={!csTextDoor?.disabled ? handleGenerateConceptItem : undefined} onScoreUpdate={handleGameScoreUpdate} onGameComplete={handleGameCompletion} onExplainIncorrect={!csTextDoor?.disabled ? handleExplainConceptSortItem : undefined} imageScale={conceptSortImageScale} onImageScaleChange={setConceptSortImageScale} allowAddItems={Boolean(isTeacherMode)} placementReasons={studentPlacementReasons} onPlacementReasonsChange={updatePlacementReasons} /></ErrorBoundary>}</div>;
+        })}{typeof csAddCategory === 'function' && (csAddingCatId === '__new_category__' ? <div data-help-key="concept_sort_add_category_row" className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-lg p-2"><input type="text" autoFocus={true} value={csAddingText} onChange={e => setCsAddingText(e.target.value)} onKeyDown={e => { if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Enter' && csAddingText.trim()) { csAddCategory(csAddingText); setCsAddingCatId(null); setCsAddingText(''); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setCsAddingCatId(null); setCsAddingText(''); } }} placeholder={t('concept_sort.new_category_placeholder') || 'Category name'} aria-label={t('concept_sort.new_category_label') || 'New category name'} className="min-h-11 flex-1 text-xs bg-white border border-emerald-300 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-emerald-400" /><button type="button" onClick={() => { csAddCategory(csAddingText); setCsAddingCatId(null); setCsAddingText(''); }} disabled={!csAddingText.trim()} className="min-h-11 px-3 py-1 bg-emerald-700 text-white rounded text-xs font-bold disabled:opacity-40 hover:bg-emerald-800">{t('common.add') || 'Add'}</button><button type="button" onClick={() => { setCsAddingCatId(null); setCsAddingText(''); }} className="min-h-11 px-3 py-1 bg-white text-slate-600 rounded text-xs font-bold border border-slate-400 hover:bg-slate-50">{t('common.cancel') || 'Cancel'}</button></div> : <button type="button" data-help-key="concept_sort_add_category" onClick={() => { setCsAddingCatId('__new_category__'); setCsAddingText(''); }} className="w-full min-h-11 rounded-xl border-2 border-dashed border-slate-400 bg-white text-sm font-bold text-slate-700 hover:border-emerald-500 hover:bg-emerald-50">＋ {t('concept_sort.add_category') || 'Add category'}</button>)}</div>}{isConceptSortGame && <ErrorBoundary fallbackMessage={_conceptSortText(t, 'concept_sort.game_error', 'Concept Sort Game encountered an error.')}><ConceptSortGame data={playableConceptSortData} key={generatedContent?._artifactInstanceId || generatedContent?.id} resourceInstanceId={generatedContent?._artifactInstanceId} onClose={closeConceptSort} playSound={playSound} onGenerateItem={!csTextDoor?.disabled ? handleGenerateConceptItem : undefined} onScoreUpdate={handleGameScoreUpdate} onGameComplete={wrappedHandleGameCompletion} onExplainIncorrect={!csTextDoor?.disabled ? handleExplainConceptSortItem : undefined} imageScale={conceptSortImageScale} onImageScaleChange={setConceptSortImageScale} allowAddItems={Boolean(isTeacherMode)} placementReasons={studentPlacementReasons} onPlacementReasonsChange={updatePlacementReasons} /></ErrorBoundary>}</div>;
   }
   ConceptSortView.helpers = {
     conceptSortAuditReasoning: conceptSortAuditReasoning,
     conceptSortBuildPortfolioHtml: conceptSortBuildPortfolioHtml,
-    conceptSortNormalizePlacementReasons: conceptSortNormalizePlacementReasons
+    conceptSortNormalizePlacementReasons: conceptSortNormalizePlacementReasons,
+    conceptSortResolveStudentPlacements: conceptSortResolveStudentPlacements,
+    conceptSortBuildPlainText: conceptSortBuildPlainText
   };

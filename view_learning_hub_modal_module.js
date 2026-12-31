@@ -70,6 +70,7 @@ function _ensureLearningHubA11yCss() {
     }
     `,
     '@media (prefers-reduced-motion: reduce){[data-learning-hub-modal="true"],[data-learning-hub-modal="true"] *,[data-learning-hub-modal="true"] *::before,[data-learning-hub-modal="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+    '@media print{[data-learning-hub-modal="true"],div.fixed:has(>[data-learning-hub-modal="true"]){display:none !important;}}',
     "@media screen {",
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-learning-hub-modal="true"][data-learning-hub-modal="true"][role="dialog"], [data-learning-hub-modal="true"][data-learning-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-learning-hub-modal="true"] :where(div,section,article,header,footer,details)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]), [data-learning-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-hub-launch="true"] { background: var(--allo-rt-surface, #fff3e8) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -785,7 +786,7 @@ function LearningHubModal(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4",
+      className: "no-print print:hidden fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4",
       style: { zIndex: 260 },
       role: "presentation",
       onMouseDown: (e) => {

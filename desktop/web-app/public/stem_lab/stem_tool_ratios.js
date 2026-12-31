@@ -72,7 +72,7 @@
     if (!document.getElementById('allo-ratio-a11y-css')) {
       var ratioA11yStyle = document.createElement('style');
       ratioA11yStyle.id = 'allo-ratio-a11y-css';
-      ratioA11yStyle.textContent = '[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}[data-stem-tool-shell="ratioLab"],[data-stem-tool-shell="ratioLab"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="ratioLab"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}@media screen and (max-width:480px){[data-stem-tool-shell="ratioLab"] .flex{flex-wrap:wrap}[data-stem-tool-shell="ratioLab"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="ratioLab"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell="ratioLab"] [style*="min-width"]{min-width:0!important}[data-stem-tool-shell="ratioLab"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell="ratioLab"] :is(h1,h2,h3,th,td,p,button,a,[role="tab"],span,summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell="ratioLab"] :is(button,a){white-space:normal}}';
+      ratioA11yStyle.textContent = '[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="ratioLab"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}[data-stem-tool-shell="ratioLab"],[data-stem-tool-shell="ratioLab"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="ratioLab"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}@media screen and (max-width:480px){[data-stem-tool-shell="ratioLab"] .flex{flex-wrap:wrap}[data-stem-tool-shell="ratioLab"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="ratioLab"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell="ratioLab"] [style*="min-width"]{min-width:0!important}[data-stem-tool-shell="ratioLab"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell="ratioLab"] :is(h1,h2,h3,th,td,p,button,a,[role="tab"],span,summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell="ratioLab"] :is(button,a){white-space:normal}}@media print{[data-stem-tool-shell="ratioLab"] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-stem-tool-shell="ratioLab"],[data-stem-tool-shell="ratioLab"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell="ratioLab"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}';
       document.head.appendChild(ratioA11yStyle);
     }
     if (!document.getElementById('allo-live-ratio-lab')) {
@@ -4137,10 +4137,55 @@
       pairCount: pts.length
     };
   }
+  function _ratioCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function buildRatioScaleTable(a, b, maxScale) {
+    var baseA = Math.max(1, Math.round(Number(a) || 2));
+    var baseB = Math.max(1, Math.round(Number(b) || 3));
+    var g = _rGcdInt(baseA, baseB) || 1;
+    var redA = baseA / g, redB = baseB / g;
+    var n = Math.max(2, Math.min(20, Math.round(Number(maxScale) || 8)));
+    var unitRate = Math.round((redB / redA) * 1000) / 1000;
+    var rows = [];
+    for (var k = 1; k <= n; k++) {
+      var x = redA * k, y = redB * k;
+      rows.push({
+        scale: k,
+        partA: x,
+        partB: y,
+        total: x + y,
+        pctA: Math.round((x / (x + y)) * 1000) / 10,
+        pctB: Math.round((y / (x + y)) * 1000) / 10,
+        unitRate: unitRate
+      });
+    }
+    return {
+      reducedLabel: redA + ':' + redB,
+      unitRate: unitRate,
+      rows: rows
+    };
+  }
+
+  function ratioTableToCsv(table, label) {
+    var data = table && Array.isArray(table.rows) ? table : buildRatioScaleTable(2, 3, 8);
+    var title = String(label || data.reducedLabel || 'Ratio Table');
+    var lines = [['Ratio', 'Scale Factor', 'Part A', 'Part B', 'Total', 'Part A (%)', 'Unit Rate (B/A)'].map(_ratioCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([title, r.scale + 'x', r.partA, r.partB, r.total, r.pctA + '%', r.unitRate].map(_ratioCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   root.__alloRatiosPure = _ratioDeepFreeze({
     gcdInt: _rGcdInt,
     computeRatioEquivalents: computeRatioEquivalents,
-    checkProportionality: checkProportionality
+    checkProportionality: checkProportionality,
+    buildRatioScaleTable: buildRatioScaleTable,
+    ratioTableToCsv: ratioTableToCsv
   });
 
   // ── Wave 8 HiDPI Canvas2D: Linked Tape Diagram + Double Number Line + y = kx Ray ──
@@ -4464,7 +4509,23 @@
             h('button', { type: 'button', 'data-ratios-ga-describe': 'true', onClick: handleDescribe, style: btnBase }, 'Describe graph'),
             h('button', { type: 'button', 'data-ratios-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnBase }, gaPlaying ? 'Stop sound' : 'Sonify ray'),
             h('button', { type: 'button', 'data-ratios-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnBase }, 'Step ray (' + activePt.x + ', ' + activePt.y + ')'),
-            h('button', { type: 'button', 'data-ratios-additive-toggle': 'true', 'aria-pressed': showAdditiveTrap ? 'true' : 'false', onClick: function() { setShowAdditiveTrap(!showAdditiveTrap); }, style: Object.assign({}, btnBase, showAdditiveTrap ? { borderColor: isContrast ? '#00ff00' : '#ef4444' } : null) }, showAdditiveTrap ? 'Hide additive trap' : 'Compare additive trap (+' + additiveShift + ')')
+            h('button', { type: 'button', 'data-ratios-additive-toggle': 'true', 'aria-pressed': showAdditiveTrap ? 'true' : 'false', onClick: function() { setShowAdditiveTrap(!showAdditiveTrap); }, style: Object.assign({}, btnBase, showAdditiveTrap ? { borderColor: isContrast ? '#00ff00' : '#ef4444' } : null) }, showAdditiveTrap ? 'Hide additive trap' : 'Compare additive trap (+' + additiveShift + ')'),
+            h('button', { type: 'button', 'data-ratios-export-csv': 'true', onClick: function () {
+              try {
+                var csv = ratioTableToCsv(buildRatioScaleTable(rp.a, rp.b, 8), rp.a + ':' + rp.b);
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'ratios-equivalent-table.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                announceToSR('Equivalent ratio table CSV exported.');
+              } catch (_) {}
+            }, style: btnBase }, '📊 Export CSV'),
+            h('button', { type: 'button', 'data-ratios-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnBase }, '🖨️ Print')
           )
         ),
         h('div', { ref: wrapRef, style: { width: '100%', minWidth: 0 } },
@@ -4691,6 +4752,7 @@
         }
         try {
           if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') { window.StemListen.speak(text); return; }
           if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));

@@ -1507,7 +1507,7 @@
       "    );",
       "  }",
       "  window.StemLab.registerTool('richCanvasDemo', {",
-      "    icon: '🧪', label: 'Rich Canvas Lab', desc: 'Accessible interactive canvas plugin',",
+      "    icon: '\\uD83E\\uDDEA', label: 'Rich Canvas Lab', desc: 'Accessible interactive canvas plugin',",
       "    color: 'indigo', category: 'science',",
       "    render: function (ctx) { return ctx.React.createElement(RichCanvasApp, { ctx: ctx }); }",
       "  });",

@@ -85,8 +85,9 @@ const STUDIO_STRING_SECTIONS = new Set([
 const STUDIO_STRING_PREFIXES = [
   'sel_', 'lesson_board_', 'educator_eval', 'pdf_audit_', 'behavior_lens_',
   'report_writer_', 'test_prep_', 'allohaven_', 'story_forge_', 'lingua_',
-  'reading_library_', 'symbol_studio_', 'dynamic_assess', 'school_rewards_',
-  'walkthrough_', 'seating_chart_', 'maine_sld_', 'video_studio_', 'remediation_',
+  'reading_library_', 'readinglib_', 'catalog_', 'symbol_studio_', 'dynamic_assess',
+  'school_rewards_', 'walkthrough_', 'seating_chart_', 'maine_sld_', 'video_studio_',
+  'remediation_',
 ];
 const isStudioSectionKey = (k) => STUDIO_STRING_SECTIONS.has(k) || STUDIO_STRING_PREFIXES.some((p) => k.startsWith(p));
 

@@ -2,6 +2,7 @@
 // Client-only preparation workspace for primitive recipes, GLB, and STL.
 (function () {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-printlab-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-printlab-mob200-css';_m.textContent='@media screen and (max-width:360px){[data-stem-tool-shell="printLab"],[data-stem-tool-shell="printLab"] div.flex.flex-wrap{overflow-x:clip!important;max-width:100%!important}[data-stem-tool-shell="printLab"] :is(main,section,article,div,form,fieldset,label,nav,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="printLab"] :is(.flex,[style*="display:flex"],[style*="display: flex"]){flex-wrap:wrap}[data-stem-tool-shell="printLab"] :is(button,a,input,select,textarea){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}[data-stem-tool-shell="printLab"] svg{display:block!important;max-width:100%!important;overflow:hidden!important}}';document.head.appendChild(_m);})();
   // Translator reachable from module scope, IIFE-private so it is not a global.
   // Installed because this tool had no fallback-aware helper: labels built in
   // helpers defined above render() could not see a render-scoped one, and a
@@ -82,6 +83,625 @@
     var n = Number(value);
     if (!isFinite(n)) n = fallback;
     return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _plClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _plIsReducedMotion(propReduced) {
+    if (propReduced === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  var FDM_MATERIAL_PHYSICS = {
+    PLA:  { id: 'PLA',  name: 'PLA',  nozzleTempC: 205, bedTempC: 60,  glassTransitionC: 60,  ctePerK: 68e-6,  shrinkageFactor: 0.35, modulusGpa: 3.5, enclosureRecommended: false },
+    PETG: { id: 'PETG', name: 'PETG', nozzleTempC: 235, bedTempC: 75,  glassTransitionC: 80,  ctePerK: 60e-6,  shrinkageFactor: 0.58, modulusGpa: 2.1, enclosureRecommended: false },
+    PHA:  { id: 'PHA',  name: 'PHA',  nozzleTempC: 195, bedTempC: 50,  glassTransitionC: 55,  ctePerK: 72e-6,  shrinkageFactor: 0.45, modulusGpa: 2.8, enclosureRecommended: false },
+    TPU:  { id: 'TPU',  name: 'TPU',  nozzleTempC: 225, bedTempC: 45,  glassTransitionC: -20, ctePerK: 110e-6, shrinkageFactor: 0.25, modulusGpa: 0.08, enclosureRecommended: false },
+    ABS:  { id: 'ABS',  name: 'ABS',  nozzleTempC: 245, bedTempC: 100, glassTransitionC: 105, ctePerK: 90e-6,  shrinkageFactor: 1.00, modulusGpa: 2.3, enclosureRecommended: true }
+  };
+
+  function analyzeFdmPrintPhysics(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var overhangDeg = clamp(o.overhangDeg, 0, 85, 45);
+    var layerHeightMm = clamp(o.layerHeightMm, 0.05, 0.60, 0.20);
+    var nozzleMm = clamp(o.nozzleMm, 0.15, 1.20, 0.40);
+    var infillPct = clamp(o.infillPct, 0, 100, 20);
+    var partSpanMm = clamp(o.partSpanMm, 10, 300, 80);
+    var rawMat = String(o.materialId || 'PLA').toUpperCase();
+    var mat = FDM_MATERIAL_PHYSICS[rawMat] || FDM_MATERIAL_PHYSICS.PLA;
+
+    // 1. Exact staircase overhang support geometry
+    var rad = overhangDeg * Math.PI / 180;
+    var stepOutMm = layerHeightMm * Math.tan(rad);
+    var supportedRatio = Math.max(0, Math.min(1, 1 - stepOutMm / nozzleMm));
+    var unsupportedRatio = 1 - supportedRatio;
+    var criticalOverhangDeg = Math.atan((0.5 * nozzleMm) / layerHeightMm) * 180 / Math.PI;
+    var needsSupports = supportedRatio < 0.5;
+    var staircaseCuspMm = layerHeightMm * Math.sin(rad);
+
+    // 2. Print-time vs. layer-height trade-off
+    var refHeightMm = Math.max(10, partSpanMm * 0.5);
+    var layerCount = Math.max(1, Math.ceil(refHeightMm / layerHeightMm));
+    var timeFactorVs02mm = 0.20 / layerHeightMm;
+    var relDensity = infillPct / 100;
+    var shellFraction = 0.22;
+    var compositeMassRatio = shellFraction + (1 - shellFraction) * relDensity;
+    var estimatedPrintMinutes = Math.max(5, (partSpanMm / 40) * (partSpanMm / 40) * 18 * timeFactorVs02mm * (0.45 + 0.55 * relDensity) * Math.pow(0.40 / nozzleMm, 0.6));
+
+    // 3. Gibson-Ashby cellular infill stiffness-to-mass scaling: E / Es proportional to rho_rel^n (n = 2 bending-dominated)
+    var gibsonAshbyExponent = 2.0;
+    var cellularStiffnessRatio = Math.pow(relDensity, gibsonAshbyExponent);
+    var compositeStiffnessRatio = shellFraction + (1 - shellFraction) * cellularStiffnessRatio;
+    var stiffnessToMassRatio = compositeStiffnessRatio / Math.max(1e-6, compositeMassRatio);
+    var effectiveModulusGpa = mat.modulusGpa * compositeStiffnessRatio;
+
+    // 4. Thermal warp risk index (PLA vs PETG vs ABS)
+    function computeWarp(mInfo) {
+      var coolingDeltaC = Math.max(10, mInfo.glassTransitionC - 25);
+      var linearShrinkageMm = mInfo.ctePerK * coolingDeltaC * partSpanMm * mInfo.shrinkageFactor;
+      var infillCurlFactor = 0.72 + 0.45 * relDensity;
+      var spanFactor = Math.min(2.2, Math.pow(partSpanMm / 80, 0.85));
+      var rawRisk = 100 * (linearShrinkageMm / 0.65) * infillCurlFactor * (0.55 + 0.45 * spanFactor / 2.2);
+      var riskIndex = Math.max(2, Math.min(100, rawRisk));
+      return {
+        materialId: mInfo.id,
+        coolingDeltaC: coolingDeltaC,
+        linearShrinkageMm: linearShrinkageMm,
+        warpRiskIndex: riskIndex,
+        warpClass: riskIndex < 30 ? 'low' : (riskIndex < 60 ? 'moderate' : 'high'),
+        enclosureRecommended: mInfo.enclosureRecommended || riskIndex >= 60
+      };
+    }
+    var warp = computeWarp(mat);
+    var materialComparison = ['PLA', 'PETG', 'ABS'].map(function (id) { return computeWarp(FDM_MATERIAL_PHYSICS[id]); });
+
+    var layerTradeoffSeries = [0.08, 0.12, 0.16, 0.20, 0.24, 0.28, 0.32].map(function (lh) {
+      var so = lh * Math.tan(rad);
+      var sr = Math.max(0, Math.min(1, 1 - so / nozzleMm));
+      return {
+        layerHeightMm: lh,
+        supportedPct: sr * 100,
+        relativeTime: 0.20 / lh
+      };
+    });
+
+    var infillCurve = [];
+    for (var p = 0; p <= 100; p += 10) {
+      var rho = p / 100;
+      infillCurve.push({
+        infillPct: p,
+        cellularStiffnessPct: Math.pow(rho, gibsonAshbyExponent) * 100,
+        compositeStiffnessPct: (shellFraction + (1 - shellFraction) * Math.pow(rho, gibsonAshbyExponent)) * 100,
+        compositeMassPct: (shellFraction + (1 - shellFraction) * rho) * 100
+      });
+    }
+
+    return {
+      inputs: {
+        overhangDeg: overhangDeg, layerHeightMm: layerHeightMm, nozzleMm: nozzleMm,
+        infillPct: infillPct, materialId: mat.id, partSpanMm: partSpanMm
+      },
+      overhang: {
+        stepOutMm: stepOutMm,
+        supportedRatio: supportedRatio,
+        supportedPct: supportedRatio * 100,
+        unsupportedRatio: unsupportedRatio,
+        criticalOverhangDeg: criticalOverhangDeg,
+        needsSupports: needsSupports,
+        staircaseCuspMm: staircaseCuspMm
+      },
+      printTime: {
+        layerCount: layerCount,
+        timeFactorVs02mm: timeFactorVs02mm,
+        estimatedPrintMinutes: estimatedPrintMinutes
+      },
+      infill: {
+        relativeDensity: relDensity,
+        gibsonAshbyExponent: gibsonAshbyExponent,
+        cellularStiffnessRatio: cellularStiffnessRatio,
+        compositeStiffnessRatio: compositeStiffnessRatio,
+        compositeMassRatio: compositeMassRatio,
+        stiffnessToMassRatio: stiffnessToMassRatio,
+        effectiveModulusGpa: effectiveModulusGpa
+      },
+      thermal: warp,
+      materialComparison: materialComparison,
+      layerTradeoffSeries: layerTradeoffSeries,
+      infillCurve: infillCurve,
+      supportedRatio: supportedRatio,
+      criticalOverhangDeg: criticalOverhangDeg,
+      needsSupports: needsSupports,
+      timeFactorVs02mm: timeFactorVs02mm,
+      estimatedPrintMinutes: estimatedPrintMinutes,
+      cellularStiffnessRatio: cellularStiffnessRatio,
+      compositeStiffnessRatio: compositeStiffnessRatio,
+      compositeMassRatio: compositeMassRatio,
+      warpRiskIndex: warp.warpRiskIndex,
+      warpClass: warp.warpClass
+    };
+  }
+
+  function PrintLabFdmPhysicsCanvas(props) {
+    var ReactObj = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!ReactObj) return null;
+    var el = ReactObj.createElement;
+    var useState = ReactObj.useState;
+    var useEffect = ReactObj.useEffect;
+    var useMemo = ReactObj.useMemo;
+    var useRef = ReactObj.useRef;
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && (props && props.isDark !== undefined ? !!props.isDark : true);
+    var propReduced = !!(props && props.reduceMotion);
+
+    var ohState = useState(45); var overhangDeg = ohState[0], setOverhangDeg = ohState[1];
+    var lhState = useState(0.20); var layerHeightMm = lhState[0], setLayerHeightMm = lhState[1];
+    var infState = useState(20); var infillPct = infState[0], setInfillPct = infState[1];
+    var matState = useState('PLA'); var materialId = matState[0], setMaterialId = matState[1];
+    var spanState = useState(100); var partSpanMm = spanState[0], setPartSpanMm = spanState[1];
+    var playState = useState(false); var playing = playState[0], setPlaying = playState[1];
+    var descState = useState(false); var descOpen = descState[0], setDescOpen = descState[1];
+    var sonState = useState(false); var sonifying = sonState[0], setSonifying = sonState[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var uidRef = useRef('pl-fdm-' + Math.random().toString(36).slice(2, 7));
+    var uid = uidRef.current;
+    var headingId = uid + '-heading';
+    var summaryId = uid + '-summary';
+    var ohId = uid + '-oh';
+    var lhId = uid + '-lh';
+    var infId = uid + '-inf';
+    var spanId = uid + '-span';
+
+    var res = useMemo(function () {
+      return analyzeFdmPrintPhysics({
+        overhangDeg: overhangDeg,
+        layerHeightMm: layerHeightMm,
+        nozzleMm: 0.40,
+        infillPct: infillPct,
+        materialId: materialId,
+        partSpanMm: partSpanMm
+      });
+    }, [overhangDeg, layerHeightMm, infillPct, materialId, partSpanMm]);
+
+    var graphSeries = useMemo(function () {
+      return res.infillCurve.map(function (pt) { return { x: pt.infillPct, y: Number(pt.cellularStiffnessPct.toFixed(2)) }; });
+    }, [res]);
+
+    var graphDesc = useMemo(function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (ga && typeof ga.describeGraph === 'function') {
+        try {
+          var dObj = ga.describeGraph(graphSeries, { name: 'Gibson-Ashby Cellular Infill Stiffness', xLabel: 'Infill (%)', yLabel: 'Relative stiffness (%)' });
+          if (dObj && typeof dObj.text === 'string' && dObj.text) return dObj.text;
+        } catch (_) {}
+      }
+      return 'Overhang ' + overhangDeg + '° gives ' + Math.round(res.overhang.supportedPct) + '% bead support; ' +
+        infillPct + '% infill gives ' + (res.cellularStiffnessRatio * 100).toFixed(1) + '% cellular stiffness; ' +
+        materialId + ' warp risk ' + Math.round(res.warpRiskIndex) + '/100.';
+    }, [graphSeries, res, overhangDeg, infillPct, materialId]);
+
+    useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var disposed = false;
+      var rafId = 0;
+      var animT = 0.65;
+      var lastTs = 0;
+      var reduced = _plIsReducedMotion(propReduced);
+
+      function draw(phase) {
+        if (disposed || !cv) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.36)));
+        var dpr = _plClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+        var gridCol = isContrast ? '#ffff00' : (isDark ? 'rgba(148,163,184,0.24)' : 'rgba(100,116,139,0.22)');
+        var cyanCol = isContrast ? '#00ffff' : (isDark ? '#22d3ee' : '#0284c7');
+        var goodCol = isContrast ? '#00ff66' : (isDark ? '#34d399' : '#047857');
+        var warnCol = isContrast ? '#ffff00' : '#f59e0b';
+        var badCol = isContrast ? '#ff6b6b' : '#ef4444';
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.52);
+        // Left panel: Staircase Overhang Cross-Section
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(10, 10, splitX - 18, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(10, 10, splitX - 18, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('FDM Overhang Cross-Section (' + overhangDeg + '° · Support ' + Math.round(res.overhang.supportedPct) + '%)', 18, 25);
+
+        // Build plate baseline
+        var baseY = H - 36;
+        var baseX = 36;
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 2;
+        ctx2.beginPath(); ctx2.moveTo(22, baseY); ctx2.lineTo(splitX - 20, baseY); ctx2.stroke();
+
+        // Draw 7 stacked extruded layers stepping outward by stepOutMm
+        var layers = 7;
+        var pxPerMm = Math.min(115, Math.max(55, (baseY - 56) / (layers * Math.max(0.12, layerHeightMm))));
+        var beadW = Math.max(24, Math.min(54, 0.40 * pxPerMm * 1.4));
+        var beadH = Math.max(10, Math.min(22, layerHeightMm * pxPerMm * 0.92));
+        var stepPx = Math.min(beadW * 1.15, (res.overhang.stepOutMm / 0.40) * beadW);
+
+        var activeLayer = playing && !reduced ? Math.floor((phase % 1) * layers) : (layers - 1);
+        for (var li = 0; li < layers; li++) {
+          var lx = baseX + li * stepPx;
+          var ly = baseY - (li + 1) * beadH;
+          if (lx + beadW > splitX - 24) break;
+          var suppW = li === 0 ? beadW : Math.max(0, beadW - stepPx);
+          // Supported portion (green/cyan)
+          if (suppW > 0) {
+            ctx2.fillStyle = li <= activeLayer ? goodCol : cyanCol;
+            ctx2.fillRect(lx, ly + 1, suppW, beadH - 2);
+          }
+          // Unsupported cantilever portion (amber/red)
+          if (beadW - suppW > 0.5) {
+            ctx2.fillStyle = res.needsSupports ? badCol : warnCol;
+            ctx2.fillRect(lx + suppW, ly + 1, beadW - suppW, beadH - 2);
+          }
+          ctx2.strokeStyle = bg;
+          ctx2.lineWidth = 1;
+          ctx2.strokeRect(lx, ly + 1, beadW, beadH - 2);
+        }
+
+        // Critical 50%-overlap guide annotation
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px monospace';
+        ctx2.fillText('θ_crit = ' + res.criticalOverhangDeg.toFixed(1) + '°  |  Δx = ' + res.overhang.stepOutMm.toFixed(2) + ' mm  |  ' + (res.needsSupports ? 'Supports Needed' : 'Self-Supporting'), 18, H - 17);
+
+        // Right panel: Gibson-Ashby Infill Curve + Material Warp Bars
+        var rx = splitX + 4;
+        var rW = W - rx - 10;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(rx, 10, rW, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx, 10, rW, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Gibson-Ashby E/Es ∝ ρ² & Thermal Warp Risk', rx + 10, 25);
+
+        var plotX = rx + 36, plotY = 36, plotW = Math.max(80, rW - 50), plotH = Math.max(70, Math.round(H * 0.40));
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(plotX, plotY, plotW, plotH);
+
+        // Mass scaling (linear dashed reference)
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath();
+        res.infillCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.infillPct / 100) * plotW;
+          var py = plotY + plotH - (pt.compositeMassPct / 100) * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Cellular stiffness scaling (quadratic E/Es ~ rho^2)
+        ctx2.strokeStyle = cyanCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        res.infillCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.infillPct / 100) * plotW;
+          var py = plotY + plotH - (pt.cellularStiffnessPct / 100) * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Active infill marker
+        var curX = plotX + (infillPct / 100) * plotW;
+        var curY = plotY + plotH - res.cellularStiffnessRatio * plotH;
+        ctx2.beginPath(); ctx2.arc(curX, curY, 5, 0, Math.PI * 2);
+        ctx2.fillStyle = warnCol; ctx2.fill();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '9.5px monospace';
+        ctx2.fillText('100%', rx + 8, plotY + 8);
+        ctx2.fillText('0%', rx + 18, plotY + plotH);
+        ctx2.fillText('Infill ' + infillPct + '% → Core E/Es ' + (res.cellularStiffnessRatio * 100).toFixed(1) + '% | Time ' + res.timeFactorVs02mm.toFixed(2) + '×', plotX, plotY + plotH + 14);
+
+        // Material Warp Risk Comparison Bars (PLA vs PETG vs ABS)
+        var barTop = plotY + plotH + 26;
+        var maxBarW = Math.max(50, rW - 102);
+        res.materialComparison.forEach(function (mc, idx) {
+          var by = barTop + idx * 19;
+          var isActive = mc.materialId === materialId;
+          ctx2.fillStyle = isActive ? ink : muted;
+          ctx2.font = (isActive ? 'bold ' : '') + '10px monospace';
+          ctx2.fillText(mc.materialId, rx + 10, by + 10);
+          var bw = Math.max(4, (mc.warpRiskIndex / 100) * maxBarW);
+          ctx2.fillStyle = mc.warpClass === 'low' ? goodCol : (mc.warpClass === 'moderate' ? warnCol : badCol);
+          ctx2.fillRect(rx + 48, by + 1, bw, 11);
+          ctx2.fillStyle = ink;
+          ctx2.fillText(Math.round(mc.warpRiskIndex) + '/100', rx + 54 + bw, by + 10);
+        });
+      }
+
+      draw(animT);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = 0;
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        animT = (animT + dt * 0.45) % 1;
+        draw(animT);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          if (rafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(rafId); rafId = 0; }
+        } else if (!disposed && playing && !reduced && !rafId && typeof requestAnimationFrame === 'function') {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(animT); });
+        ro.observe(wrap || cv);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [res, playing, overhangDeg, infillPct, materialId, isContrast, isDark, propReduced]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('pl-fdm-stiffness')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'pl-fdm-stiffness', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var astCard = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astCard && astCard.card) || '#0f172a') : ((astCard && astCard.card) || '#ffffff'));
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#94a3b8');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#22d3ee' : '#475569')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#0e7490' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    return el('section', {
+      'data-printlab-fdm-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 16, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 16, marginTop: 12 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h2', { id: headingId, style: { margin: 0, fontSize: 16, fontWeight: 900, color: textCol } }, 'FDM Overhang Geometry, Gibson-Ashby Infill & Thermal Warp Lab'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'Support ' + Math.round(res.overhang.supportedPct) + '% · Core E/Es ' + (res.cellularStiffnessRatio * 100).toFixed(1) + '% · Warp ' + Math.round(res.warpRiskIndex) + '/100')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        ['PLA', 'PETG', 'ABS'].map(function (mId) {
+          var on = materialId === mId;
+          return el('button', { key: mId, type: 'button', 'data-printlab-fdm-mat': mId, 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setMaterialId(mId); } }, mId);
+        }),
+        [
+          { id: 'draft', label: 'Fast Draft (0.28mm)', oh: 35, lh: 0.28, inf: 15, span: 80, mat: 'PLA' },
+          { id: 'detail', label: 'Fine Overhang (0.12mm)', oh: 55, lh: 0.12, inf: 25, span: 70, mat: 'PLA' },
+          { id: 'strong', label: 'Structural ABS Span', oh: 40, lh: 0.20, inf: 60, span: 180, mat: 'ABS' }
+        ].map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-printlab-fdm-preset': pr.id, style: btnStyle(false),
+            onClick: function () { setOverhangDeg(pr.oh); setLayerHeightMm(pr.lh); setInfillPct(pr.inf); setPartSpanMm(pr.span); setMaterialId(pr.mat); }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Layers' : 'Animate Layers'),
+        el('button', { type: 'button', 'data-printlab-fdm-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'data-printlab-fdm-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify Stiffness')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-printlab-fdm-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: ohId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Overhang Angle: ' + overhangDeg + '°'),
+          el('input', { id: ohId, type: 'range', min: 0, max: 75, step: 5, value: overhangDeg, onChange: function (e) { setOverhangDeg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: lhId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Layer Height: ' + layerHeightMm.toFixed(2) + ' mm'),
+          el('input', { id: lhId, type: 'range', min: 0.08, max: 0.32, step: 0.04, value: layerHeightMm, onChange: function (e) { setLayerHeightMm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: infId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Infill Density: ' + infillPct + '%'),
+          el('input', { id: infId, type: 'range', min: 0, max: 100, step: 5, value: infillPct, onChange: function (e) { setInfillPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: spanId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Part Base Span: ' + partSpanMm + ' mm'),
+          el('input', { id: spanId, type: 'range', min: 20, max: 220, step: 10, value: partSpanMm, onChange: function (e) { setPartSpanMm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-printlab-fdm-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Nozzle 0.40 mm → ' + (res.needsSupports ? 'Supports recommended above ' + res.criticalOverhangDeg.toFixed(0) + '°' : 'Self-supporting staircase overlap') +
+        ' · Relative print time ' + res.timeFactorVs02mm.toFixed(2) + '× (~' + Math.round(res.estimatedPrintMinutes) + ' min) · ' +
+        materialId + ' warp risk ' + Math.round(res.warpRiskIndex) + '/100 (' + res.warpClass + '). ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
+  // Advisory classroom batch & build-plate nesting estimator (not a slicer or quote authorization).
+  function planClassroomPrintBatch(opts) {
+    opts = opts || {};
+    var pW = Math.max(1, Math.min(1000, Number(opts.partWidthMm) || 40));
+    var pD = Math.max(1, Math.min(1000, Number(opts.partDepthMm) || 40));
+    var pH = Math.max(1, Math.min(1000, Number(opts.partHeightMm) || 25));
+    var bedW = Math.max(50, Math.min(1000, Number(opts.bedWidthMm) || 220));
+    var bedD = Math.max(50, Math.min(1000, Number(opts.bedDepthMm) || 220));
+    var bedH = Math.max(50, Math.min(1000, Number(opts.bedHeightMm) || 250));
+    var clearance = Math.max(2, Math.min(30, Number(opts.clearanceMm) || 8));
+    var copyCount = Math.max(1, Math.min(120, Math.round(Number(opts.copyCount) || 1)));
+    var gramsEach = Math.max(0, Number(opts.singlePartGrams) || 0);
+    var minsEach = Math.max(1, Number(opts.singlePartMinutes) || 35);
+    var spoolUsdPerKg = Math.max(5, Math.min(200, Number(opts.spoolCostUsdPerKg) || 22));
+    var heightOk = pH <= bedH;
+    var colsA = Math.floor((bedW + clearance) / (pW + clearance));
+    var rowsA = Math.floor((bedD + clearance) / (pD + clearance));
+    var capA = heightOk && colsA > 0 && rowsA > 0 ? colsA * rowsA : 0;
+    var colsB = Math.floor((bedW + clearance) / (pD + clearance));
+    var rowsB = Math.floor((bedD + clearance) / (pW + clearance));
+    var capB = heightOk && colsB > 0 && rowsB > 0 ? colsB * rowsB : 0;
+    var rotated = capB > capA;
+    var cols = rotated ? colsB : colsA;
+    var rows = rotated ? rowsB : rowsA;
+    var perPlateMax = rotated ? capB : capA;
+    var fitsSinglePart = perPlateMax >= 1;
+    var platesNeeded = fitsSinglePart ? Math.ceil(copyCount / perPlateMax) : 0;
+    var firstPlateCount = fitsSinglePart ? Math.min(copyCount, perPlateMax) : 0;
+    var bedUtilizationPct = fitsSinglePart ? Math.min(100, Math.round(((firstPlateCount * pW * pD) / (bedW * bedD)) * 1000) / 10) : 0;
+    var totalGrams = Math.round(gramsEach * copyCount * 10) / 10;
+    // Advisory batch setup/heatup overhead ~8 min per build plate.
+    var totalMinutes = fitsSinglePart ? Math.round(copyCount * minsEach + platesNeeded * 8) : 0;
+    var estimatedFilamentUsd = Math.round((totalGrams / 1000) * spoolUsdPerKg * 100) / 100;
+    return {
+      advisoryOnly: true,
+      fitsSinglePart: fitsSinglePart,
+      heightOk: heightOk,
+      rotated90: rotated,
+      orientationLabel: rotated ? '90° rotated' : '0° standard',
+      cols: cols,
+      rows: rows,
+      perPlateMax: perPlateMax,
+      firstPlateCount: firstPlateCount,
+      copyCount: copyCount,
+      platesNeeded: platesNeeded,
+      bedUtilizationPct: bedUtilizationPct,
+      totalGrams: totalGrams,
+      totalMinutes: totalMinutes,
+      estimatedFilamentUsd: estimatedFilamentUsd,
+      bedWidthMm: bedW,
+      bedDepthMm: bedD,
+      partWidthMm: rotated ? pD : pW,
+      partDepthMm: rotated ? pW : pD,
+      clearanceMm: clearance
+    };
+  }
+
+  function buildPrintHandoffChecklist(opts) {
+    opts = opts || {};
+    var titleOk = !!String(opts.title || '').trim();
+    var preflightOk = opts.reportStatus === 'PASS' || opts.reportStatus === 'WARN';
+    var aiOk = opts.aiUse === 'NONE' || !!String(opts.aiDisclosure || '').trim();
+    var items = [
+      { id: 'title', label: 'Descriptive object title entered (no student PII)', ready: titleOk },
+      { id: 'preflight', label: 'Local preflight check completed without FAIL blockers', ready: preflightOk },
+      { id: 'bed', label: 'Physical dimensions fit receiving printer build volume', ready: opts.fitsBed !== false },
+      { id: 'ai', label: 'AI assistance disclosure completed', ready: aiOk },
+      { id: 'staff_material', label: 'Staff reviewer confirmed filament & ventilation profile', ready: !!opts.materialReviewed },
+      { id: 'staff_profile', label: 'Staff reviewer confirmed receiving printer profile', ready: !!opts.profileReviewed }
+    ];
+    var readyCount = items.filter(function (i) { return i.ready; }).length;
+    var lines = [
+      '# Print Lab Staff-Review Checklist (Advisory)',
+      '- Model: ' + (String(opts.title || '').trim() || 'Untitled model'),
+      '- Material study: ' + (opts.materialName || 'PLA'),
+      '- Preflight status: ' + (opts.reportStatus || 'Not run'),
+      '- Checklist complete: ' + readyCount + '/' + items.length,
+      ''
+    ];
+    items.forEach(function (i) { lines.push('- [' + (i.ready ? 'x' : ' ') + '] ' + i.label); });
+    return {
+      advisoryOnly: true,
+      items: items,
+      readyCount: readyCount,
+      totalCount: items.length,
+      markdownSummary: lines.join('\n')
+    };
+  }
+
+  var __alloPrintLabPure = Object.freeze({
+    analyzeFdmPrintPhysics: analyzeFdmPrintPhysics,
+    PrintLabFdmPhysicsCanvas: PrintLabFdmPhysicsCanvas,
+    planClassroomPrintBatch: planClassroomPrintBatch,
+    buildPrintHandoffChecklist: buildPrintHandoffChecklist,
+    clampedDpr: _plClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloPrintLabPure = __alloPrintLabPure;
   }
 
   // Compare human-entered slicer outputs. These numbers never authorize a quote.
@@ -719,7 +1339,7 @@
             teardown();
             setTimeout(function () { if (canvas.isConnected) { setGlLost(true); setStatus('failed'); } }, 0);
           });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setPixelRatio(_plClampedDpr());
           var isContrastView = !!props.isContrast;
           renderer.setClearColor(isContrastView ? 0x000000 : 0x060e1c, 1);
           if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1198,12 +1818,13 @@
           }
           function resize() {
             if (!renderer || !alive) return;
+            renderer.setPixelRatio(_plClampedDpr());
             var width = Math.max(1, canvas.clientWidth || 560), height = Math.max(1, canvas.clientHeight || 360);
             renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();fitCamera();
           }
           resize();
           if (typeof ResizeObserver === 'function') { resizeObserver = new ResizeObserver(resize); resizeObserver.observe(canvas); }
-          var prefersReducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var prefersReducedMotion = _plIsReducedMotion(props.reduceMotion);
           var animStart = performance.now();
           function renderOnce() {
             if (!alive || !renderer || document.hidden) return;
@@ -1234,8 +1855,17 @@
             if (controls) controls.update();
             renderer.render(scene, camera);
           }
+          function resumeDraw() {
+            if (!alive || !renderer || (typeof document !== 'undefined' && document.hidden)) return;
+            if (!prefersReducedMotion && !frame) frame = requestAnimationFrame(draw);
+          }
           function draw() {
             if (!alive || !renderer) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              frame = 0;
+              document.addEventListener('visibilitychange', resumeDraw, { once: true });
+              return;
+            }
             renderOnce();
             if (!prefersReducedMotion) frame = requestAnimationFrame(draw);
           }
@@ -1323,12 +1953,13 @@
     return h('section', { ref: fsStageRef, 'data-allo-fs-stage': 'true',
       className: 'rounded-2xl border border-slate-700 bg-slate-950 p-3' + (isFs ? ' flex flex-col' : ''),
       'aria-labelledby': 'print-lab-preview-title' },
+      h('style', null, '@media screen and (max-width:480px){[data-stem-tool-shell="printLab"],[data-stem-tool-shell="printLab"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="printLab"] .flex{flex-wrap:wrap}[data-stem-tool-shell="printLab"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="printLab"] :is(button,a){white-space:normal}}'),
       h('div', { className: 'mb-2 flex flex-wrap items-center justify-between gap-2' },
         h('div', null,
           h('h3', { id: 'print-lab-preview-title', className: 'text-sm font-black text-white' }, '3D preview'),
           h('p', { className: 'text-[0.6875rem] text-slate-300' }, status === 'ready' ? 'Drag to orbit. Use the controls below for a keyboard path.' : glLost || status === 'failed' ? '3D preview unavailable; use the complete text preflight below.' : status === 'empty' ? 'Add or import geometry to preview it.' : 'Loading the local 3D preview…')
         ),
-        h('div', { className: 'flex gap-1', 'aria-label': __alloT('stem.printlab.a11y_3d_preview_controls', '3D preview controls') },
+        h('div', { className: 'flex flex-wrap max-w-full min-w-0 gap-1', 'aria-label': __alloT('stem.printlab.a11y_3d_preview_controls', '3D preview controls') },
           h('button', { type: 'button', onClick: useController('rotate', -Math.PI / 8), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_rotate_model_left', 'Rotate model left') }, '↶'),
           h('button', { type: 'button', onClick: useController('rotate', Math.PI / 8), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_rotate_model_right', 'Rotate model right') }, '↷'),
           h('button', { type: 'button', onClick: useController('zoom', 0.82), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_zoom_preview_in', 'Zoom preview in') }, '+'),
@@ -1816,7 +2447,8 @@
     geometryWorldPrinterFit: geometryWorldPrinterFit,
     geometryWorldScaleRecommendation: geometryWorldScaleRecommendation,
     geometryWorldOrientationAdvice: geometryWorldOrientationAdvice,
-    plBedFitFrame: plBedFitFrame, plBedFitText: plBedFitText, plSliceFrame: plSliceFrame, plGramsSplit: plGramsSplit, plCompareBars: plCompareBars, plCubeScale: plCubeScale
+    plBedFitFrame: plBedFitFrame, plBedFitText: plBedFitText, plSliceFrame: plSliceFrame, plGramsSplit: plGramsSplit, plCompareBars: plCompareBars, plCubeScale: plCubeScale,
+    analyzeFdmPrintPhysics: analyzeFdmPrintPhysics
   };
 
   function _plEscHtml(v) {
@@ -1842,6 +2474,7 @@
   }
 
   window.StemLab.registerTool('printLab', {
+    themeMode: 'native',
     icon: '🖨️',
     label: 'Print Lab',
     desc: 'Design or import a 3D model, inspect it against a school printer profile, compare material tradeoffs, and prepare a staff-review handoff.',
@@ -1866,6 +2499,12 @@
         if (typeof ctx.handleSpeak === 'function') {
           try { ctx.handleSpeak(clean); return; } catch (e) {}
         }
+        try {
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            window.StemListen.speak(clean);
+            return;
+          }
+        } catch (e) {}
         try {
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
             window.AlloSpeechPlayer.speak(clean);
@@ -1894,6 +2533,8 @@
       var _plPlainObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
       var _plStr = function (v, fb) { return typeof v === 'string' ? v : (fb || ''); };
       var stored = (ctx.toolData && _plPlainObj(ctx.toolData.printLab)) ? ctx.toolData.printLab : {};
+      var _plBatchState = React.useState({ copies: 6, clearanceMm: 8, spoolCostUsd: 22 });
+      var batchCfg = _plBatchState[0], setBatchCfg = _plBatchState[1];
       var pendingSlotRef = React.useRef(undefined);
       if (pendingSlotRef.current === undefined) pendingSlotRef.current = window.__alloPrintLabPendingHandoff || null;
       // A Geometry World build stays open for the rest of this page session (still
@@ -3332,7 +3973,7 @@
 
       function designPanel() {
         return h('div', { className: 'grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(360px,.9fr)]' },
-          h('div', { className: 'space-y-4' },
+          h('div', { className: 'space-y-4 min-w-0' },
             sourceContext && sourceContext.sourceTool === 'archStudio' && h('section', { className: 'rounded-2xl border border-amber-500/70 bg-gradient-to-br from-amber-950/70 via-slate-900 to-slate-950 p-4', 'aria-labelledby': 'print-lab-archstudio-source-title' },
               h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
                 h('div', null,
@@ -3446,13 +4087,13 @@
               h('label', { className: 'mt-3 inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-sky-700 px-4 text-xs font-black text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-amber-200' }, 'Choose RECIPE / GLB / STL', h('input', { type: 'file', accept: '.json,.glb,.stl,application/json,model/gltf-binary,model/stl', className: 'sr-only', onChange: importFile })),
               sourceName && h('p', { className: 'mt-2 text-xs text-slate-300' }, 'Loaded locally: ', h('strong', { className: 'text-white' }, sourceName), '. The downloaded handoff substitutes a generic file name and a content hash.'),
               savedNames.length > 0 && h('div', { className: 'mt-3 flex flex-wrap items-end gap-2' },
-                h('label', { className: 'min-w-[220px] text-[0.6875rem] font-bold text-slate-200' }, h('span', { className: 'mb-1 block' }, 'Saved Geometry Sandbox sculpture'), h('select', { value: selectedSaved, onChange: function (event) { setSelectedSaved(event.target.value); }, className: 'min-h-[42px] w-full rounded-lg border border-slate-500 bg-slate-950 px-2 text-white' }, h('option', { value: '' }, 'Choose a saved sculpture'), savedNames.map(function (name) { return h('option', { key: name, value: name }, name); }))),
+                h('label', { className: 'w-full max-w-full min-w-0 sm:w-auto sm:min-w-[220px] text-[0.6875rem] font-bold text-slate-200' }, h('span', { className: 'mb-1 block' }, 'Saved Geometry Sandbox sculpture'), h('select', { value: selectedSaved, onChange: function (event) { setSelectedSaved(event.target.value); }, className: 'min-h-[42px] w-full rounded-lg border border-slate-500 bg-slate-950 px-2 text-white' }, h('option', { value: '' }, 'Choose a saved sculpture'), savedNames.map(function (name) { return h('option', { key: name, value: name }, name); }))),
                 h('button', { type: 'button', disabled: !selectedSaved, onClick: importSavedRecipe, className: 'min-h-[42px] rounded-xl border border-cyan-500 px-4 text-xs font-black text-cyan-100 disabled:opacity-50' }, 'Open in Print Lab')
               )
             )
             )
           ),
-          h('div', { className: 'space-y-4' },
+          h('div', { className: 'space-y-4 min-w-0' },
             h(PrintPreview, { React: React, ready: runtimeReady, format: format, recipe: recipe, bytes: currentTurnPreview ? currentTurnPreview.copy.bytes : fileBytes, glbRoot: glbRoot, unitMm: unitMm, revision: currentTurnPreview ? revision+'-turn-preview' : revision, profile: profile, isContrast: isContrast }),
             h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4' },
               h('h2', { className: 'text-sm font-black text-white' }, 'Physical scale'),
@@ -3834,6 +4475,90 @@
             h('div', { className: 'mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3' }, MATERIALS.map(function (item) { return h('button', { key: item.id, type: 'button', onClick: function () { if (item.id !== materialId) invalidateManufacturingEvidence({ clearReport: false, clearRepair: false }); setMaterialId(item.id); persist({ materialId: item.id }); }, 'aria-pressed': materialId === item.id ? 'true' : 'false', className: 'min-h-[150px] rounded-2xl border p-4 text-left ' + (materialId === item.id ? 'border-cyan-300 bg-cyan-950/50' : 'border-slate-700 bg-slate-950') }, h('span', { className: 'block text-base font-black text-white' }, item.name), h('span', { className: 'mt-2 block text-xs leading-5 text-slate-200' }, item.summary), h('span', { className: 'mt-2 block text-[0.6875rem] leading-5 text-amber-100' }, item.lifecycle)); }))
           ),
           strengthAndWastePanel(),
+          (function () {
+            var pw = dimW != null ? dimW : 45;
+            var pd = dimD != null ? dimD : 45;
+            var ph = dimH != null ? dimH : 25;
+            var gramsOne = materialEstimate && materialEstimate.estimatedGrams ? materialEstimate.estimatedGrams : 18;
+            var batch = planClassroomPrintBatch({
+              partWidthMm: pw,
+              partDepthMm: pd,
+              partHeightMm: ph,
+              bedWidthMm: bedW,
+              bedDepthMm: bedD,
+              bedHeightMm: bedH,
+              clearanceMm: batchCfg.clearanceMm,
+              copyCount: batchCfg.copies,
+              singlePartGrams: gramsOne,
+              singlePartMinutes: Math.max(15, Math.round(gramsOne * 2.1)),
+              spoolCostUsdPerKg: batchCfg.spoolCostUsd
+            });
+            var svgW = 190, svgH = 190;
+            var scale = Math.min((svgW - 20) / batch.bedWidthMm, (svgH - 20) / batch.bedDepthMm);
+            var platePxW = batch.bedWidthMm * scale;
+            var platePxH = batch.bedDepthMm * scale;
+            var ox = (svgW - platePxW) / 2, oy = (svgH - platePxH) / 2;
+            var rects = [];
+            if (batch.fitsSinglePart) {
+              var drawn = 0;
+              for (var r = 0; r < batch.rows && drawn < batch.firstPlateCount; r++) {
+                for (var c = 0; c < batch.cols && drawn < batch.firstPlateCount; c++) {
+                  rects.push(h('rect', {
+                    key: r + '-' + c,
+                    x: ox + (c * (batch.partWidthMm + batch.clearanceMm) + batch.clearanceMm * 0.25) * scale,
+                    y: oy + (r * (batch.partDepthMm + batch.clearanceMm) + batch.clearanceMm * 0.25) * scale,
+                    width: Math.max(4, batch.partWidthMm * scale),
+                    height: Math.max(4, batch.partDepthMm * scale),
+                    rx: 2,
+                    fill: isContrast ? '#ffff00' : '#22d3ee',
+                    fillOpacity: isContrast ? 1 : 0.72,
+                    stroke: isContrast ? '#000000' : '#083344',
+                    strokeWidth: 1
+                  }));
+                  drawn += 1;
+                }
+              }
+            }
+            return h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'pl-batch-planner-title', 'data-printlab-batch-planner': 'true' },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-4' },
+                h('div', { className: 'min-w-0 flex-1' },
+                  h('h2', { id: 'pl-batch-planner-title', className: 'text-base font-black text-white' }, 'Classroom Batch & Build-Plate Nesting Planner'),
+                  h('p', { className: 'mt-1 text-xs leading-5 text-slate-300' }, 'Advisory classroom planning estimate using current part footprint (' + Math.round(pw) + ' × ' + Math.round(pd) + ' × ' + Math.round(ph) + ' mm) on the ' + Math.round(bedW) + ' × ' + Math.round(bedD) + ' mm build plate. Not a slicer guarantee or cost quote.'),
+                  h('div', { className: 'mt-3 grid gap-3 sm:grid-cols-3' },
+                    field('Class copies', batchCfg.copies, function (v) { setBatchCfg(function (prev) { return Object.assign({}, prev, { copies: clamp(v, 1, 60, 6) }); }); }, { type: 'number', min: 1, max: 60, step: 1 }),
+                    field('Part spacing (mm)', batchCfg.clearanceMm, function (v) { setBatchCfg(function (prev) { return Object.assign({}, prev, { clearanceMm: clamp(v, 2, 25, 8) }); }); }, { type: 'number', min: 2, max: 25, step: 1 }),
+                    field('Spool cost ($/kg)', batchCfg.spoolCostUsd, function (v) { setBatchCfg(function (prev) { return Object.assign({}, prev, { spoolCostUsd: clamp(v, 5, 150, 22) }); }); }, { type: 'number', min: 5, max: 150, step: 1 })
+                  ),
+                  h('dl', { className: 'mt-3 grid gap-2 text-xs sm:grid-cols-4' },
+                    [
+                      ['Max / build plate', batch.fitsSinglePart ? (batch.perPlateMax + ' (' + batch.orientationLabel + ')') : 'Exceeds bed'],
+                      ['Plates needed', batch.fitsSinglePart ? String(batch.platesNeeded) : '—'],
+                      ['Est. filament', batch.totalGrams.toFixed(1) + ' g (~$' + batch.estimatedFilamentUsd.toFixed(2) + ')'],
+                      ['Advisory print time', batch.fitsSinglePart ? (Math.floor(batch.totalMinutes / 60) + 'h ' + (batch.totalMinutes % 60) + 'm') : '—']
+                    ].map(function (kv) {
+                      return h('div', { key: kv[0], className: 'rounded-lg bg-slate-950 p-2.5' },
+                        h('dt', { className: 'text-[0.6875rem] text-slate-400' }, kv[0]),
+                        h('dd', { className: 'mt-0.5 font-black text-cyan-200' }, kv[1])
+                      );
+                    })
+                  )
+                ),
+                h('div', { className: 'flex flex-col items-center rounded-xl bg-slate-950 p-3' },
+                  h('svg', { width: svgW, height: svgH, viewBox: '0 0 ' + svgW + ' ' + svgH, role: 'img', 'aria-labelledby': 'pl-batch-planner-title' },
+                    h('rect', { x: ox, y: oy, width: platePxW, height: platePxH, rx: 4, fill: isContrast ? '#000000' : '#0f172a', stroke: isContrast ? '#ffff00' : '#475569', strokeWidth: 1.5 }),
+                    rects
+                  ),
+                  h('span', { className: 'mt-1.5 text-[0.6875rem] font-bold text-slate-300' }, 'Plate 1: ' + batch.firstPlateCount + ' part' + (batch.firstPlateCount === 1 ? '' : 's') + ' · ' + batch.bedUtilizationPct + '% bed area')
+                )
+              )
+            );
+          })(),
+          h(PrintLabFdmPhysicsCanvas, {
+            React: React,
+            isDark: !isContrast,
+            isContrast: isContrast,
+            reduceMotion: !!(ctx && ctx.reduceMotion)
+          }),
           h('section', { className:'rounded-2xl border border-cyan-700 bg-slate-900 p-4', 'aria-label':__alloT('stem.printlab.nextPrintStep', 'Next print step'), 'data-print-next-step':'materials' },
             h('p', { className:'text-sm leading-6 text-slate-200' }, 'Selected filament: ' + chosenMaterial.name + '. ' + (!report || report.status === 'FAIL' ? 'Check the model and resolve blocking findings before preparing print files.' : 'Continue to prepare your STL and review package. This does not start a printer.')),
             h('button', { type:'button', onClick:function(){chooseTab(!report || report.status === 'FAIL' ? 'Preflight' : 'Submit');}, className:'mt-3 min-h-[44px] w-full rounded-xl bg-cyan-700 px-4 text-sm font-black text-white' }, !report || report.status === 'FAIL' ? 'Return to Preflight' : 'Continue to Submit')
@@ -3881,13 +4606,24 @@
             h('button', { type: 'button', disabled: !title.trim() || needsPreflight, 'aria-disabled':downloadBusy?'true':undefined, 'aria-describedby':needsPreflight?'print-lab-download-prerequisite':!title.trim()?'print-lab-title-prerequisite':undefined,'data-print-download':'handoff', onClick: downloadHandoff, className: 'min-h-[44px] w-full rounded-xl bg-cyan-700 px-4 text-sm font-black text-white disabled:opacity-50'+(downloadBusy?' opacity-60':'') }, downloadBusy && downloadFeedback.kind==='handoff'?'Preparing review handoff…':'Download review handoff'),
             h('button', { type: 'button', disabled: needsPreflight, 'aria-disabled':downloadBusy?'true':undefined,'aria-describedby':needsPreflight?'print-lab-download-prerequisite':undefined,'data-print-download':'stl', onClick: exportStl, className: 'min-h-[44px] w-full rounded-xl border border-cyan-400 px-4 text-sm font-black text-cyan-100 disabled:opacity-50'+(downloadBusy?' opacity-60':'') }, downloadBusy && downloadFeedback.kind==='stl'?'Preparing STL…':'Optional STL export'),
             h('button', { type: 'button', onClick: function () {
+              var checklist = buildPrintHandoffChecklist({
+                title: title,
+                reportStatus: report ? report.status : 'Not run',
+                fitsBed: fitsBed,
+                materialName: chosenMaterial.name,
+                aiUse: aiUse,
+                aiDisclosure: aiDisclosure,
+                materialReviewed: materialReviewed,
+                profileReviewed: profileReviewed
+              });
               var summaryLines = [
                 'Print Lab — Handoff Summary',
                 'Model title: ' + (title.trim() || 'Untitled model'),
                 'Format: ' + format + ' | Scale: ' + unitMm + ' mm per unit',
                 'Material study: ' + chosenMaterial.name + ' | Nozzle: ' + profile.nozzleMm + ' mm',
                 'Preflight: ' + (report ? report.status : 'Not run'),
-                'AI participation: ' + aiUse + (aiUse !== 'NONE' && aiDisclosure.trim() ? (' — ' + aiDisclosure.trim()) : '')
+                'AI participation: ' + aiUse + (aiUse !== 'NONE' && aiDisclosure.trim() ? (' — ' + aiDisclosure.trim()) : ''),
+                'Readiness checklist: ' + checklist.readyCount + '/' + checklist.totalCount
               ];
               if (description.trim()) summaryLines.push('Purpose: ' + description.trim());
               if (studentNote.trim()) summaryLines.push('Design note: ' + studentNote.trim());
@@ -3895,6 +4631,7 @@
                 if (typeof announce === 'function') announce(ok ? 'Print handoff summary copied to clipboard.' : 'Could not copy handoff summary.');
               });
             }, className: 'min-h-[44px] w-full rounded-xl border border-slate-500 px-4 text-sm font-bold text-slate-100' }, __alloT('stem.printlab.copy_handoff_summary', '📋 Copy handoff summary')),
+            h('button', { type: 'button', 'data-printlab-print-sheet': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'min-h-[44px] w-full rounded-xl border border-slate-500 px-4 text-sm font-bold text-slate-100' }, '🖨️ Print staff-review sheet'),
             h('div', { 'data-print-download-feedback': true, 'data-print-download-state': downloadFeedback ? downloadFeedback.status : 'idle', className: downloadFeedback ? 'rounded-xl border border-slate-500 bg-slate-950 p-3' : undefined },
               h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-sm leading-6 text-white' }, downloadFeedback ? downloadFeedback.message : ''),
               downloadBusy && h('button', { type: 'button', onClick: cancelDownload, className: 'mt-2 min-h-[44px] rounded-lg border border-slate-400 px-3 text-sm font-bold text-white' }, 'Cancel preparation')),
@@ -3965,12 +4702,15 @@
           '.theme-contrast [data-print-lab],.theme-contrast [data-print-lab] :is(header,nav,section,aside,article,details,fieldset,form,dl){background:#000!important;background-image:none!important;color:#fff!important;border-color:#ff0!important;box-shadow:none!important}' +
           '.theme-contrast [data-print-lab] :is(h1,h2,h3,summary,legend,dt){color:#ff0!important}' +
           '.theme-contrast [data-print-lab] button,.theme-contrast [data-print-lab] input,.theme-contrast [data-print-lab] select,.theme-contrast [data-print-lab] textarea{background:#000!important;color:#ff0!important;border:1.5px solid #ff0!important}' +
-          'html.theme-contrast [data-print-lab] button[role=tab][aria-selected=true],html.theme-contrast [data-print-lab] button[aria-pressed=true],.theme-contrast [data-print-lab] [role=tab][aria-selected=true],.theme-contrast [data-print-lab] button[aria-pressed=true]{background:#ff0!important;color:#000!important;border:2px solid #ff0!important}' +
+          'html.theme-contrast [data-print-lab] button[role=tab][aria-selected=true],html.theme-contrast [data-print-lab] button[aria-pressed=true],.theme-contrast [data-print-lab] [role=tab][aria-selected=true],.theme-contrast [data-print-lab] button[aria-pressed=true]{background:#ffff00!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border:2px solid #ffff00!important}' +
+          '.theme-contrast [data-print-lab] :is([role=tab][aria-selected=true],button[aria-pressed=true]) *{color:#000000!important;-webkit-text-fill-color:#000000!important}' +
           '[data-print-lab] :is(button,input,select,summary){touch-action:manipulation}' +
+          '[data-print-lab]{box-sizing:border-box;max-width:100%}@media(max-width:360px){[data-print-lab]{padding:8px!important}[data-print-lab] :is(section,header,article,aside,details){padding:10px!important;min-width:0}}' +
           '@keyframes plDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes plGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
           '[data-print-lab] [data-pl-run] .pl-shell{stroke-dasharray:1;animation:plDraw 1.2s linear both}[data-print-lab] [data-pl-run] .pl-fill{transform-box:fill-box;transform-origin:50% 0;animation:plGrow .3s ease-out both}' +
           '@media (prefers-reduced-motion:reduce){[data-print-lab] [data-pl-run] .pl-shell,[data-print-lab] [data-pl-run] .pl-fill{animation:none!important;stroke-dasharray:none!important;transform:none!important}}' +
-          '@media(forced-colors:active){[data-print-lab] button{border:1px solid ButtonText!important}[data-print-lab] button:disabled{border-color:GrayText!important;color:GrayText!important}[data-print-lab] [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline;text-underline-offset:4px}[data-print-lab] :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}}'),
+          '@media(forced-colors:active){[data-print-lab] button{border:1px solid ButtonText!important}[data-print-lab] button:disabled{border-color:GrayText!important;color:GrayText!important}[data-print-lab] [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline;text-underline-offset:4px}[data-print-lab] :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}}' +
+          '@media print{[data-print-lab]{background:#fff!important;color:#000!important;border:0!important;padding:0!important}[data-print-lab] :is(header,section,aside,details,dl,div){background:#fff!important;background-image:none!important;color:#000!important;border-color:#94a3b8!important}[data-print-lab] :is(h1,h2,h3,dt,dd,p,span,strong,summary){color:#000!important}[data-print-lab] :is(nav,button,[data-print-simulator-details]){display:none!important}}'),
         h('header', {
           className: 'rounded-2xl border border-cyan-800 p-4 sm:p-5',
           style: {

@@ -41,6 +41,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return { poolIndex: ((Math.floor(index / 4) % count) * stride + type) % count, type: type };
   }
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-anatomy-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-anatomy-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"anatomy\"],[data-stem-tool-shell=\"anatomy\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"anatomy\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"anatomy\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"anatomy\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"anatomy\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"anatomy\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"anatomy\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"anatomy\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // Capture the module URL while document.currentScript is available. Canvas may
   // expose a blob: baseURI, so local assets resolve from the script first.
   var __alloAnatomyScriptUrl = (function() {
@@ -110,7 +111,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.anatomy-topbar{padding:4px 0;}',
       '.anatomy-mission{position:relative;overflow:hidden;border-radius:12px;border:1px solid rgba(15,23,42,.10);background:linear-gradient(135deg,#fff 0%,#f8fafc 58%,var(--anatomy-soft) 160%);box-shadow:0 8px 22px rgba(15,23,42,.06);}',
       '.anatomy-mission:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--anatomy-accent),#0f766e,#f59e0b);}',
-      '.anatomy-mission-inner{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:16px;padding:14px 16px 13px;}.anatomy-tool-shell[data-reading-mode=true] .anatomy-mission-inner{grid-template-columns:minmax(0,1fr);}',
+      '.anatomy-mission-inner{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(min(100%,330px),1fr);gap:16px;padding:14px 16px 13px;}.anatomy-tool-shell[data-reading-mode=true] .anatomy-mission-inner{grid-template-columns:minmax(0,1fr);}',
       '.anatomy-kicker{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#475569;}',
       '.anatomy-mission-title{font-size:19px;line-height:1.12;font-weight:950;color:#0f172a;margin:2px 0 5px;}',
       '.anatomy-mission-text{font-size:12px;line-height:1.55;color:#475569;max-width:760px;}',
@@ -171,7 +172,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.anatomy-motion-route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:5px;padding:12px 14px 8px;}',
       '.anatomy-motion-node{min-height:76px;border:1px solid rgba(100,116,139,.28);border-radius:10px;background:rgba(255,255,255,.88);padding:7px 6px;text-align:center;color:#334155;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;}.anatomy-motion-node:hover{transform:translateY(-1px);border-color:var(--motion-accent);}.anatomy-motion-node[aria-pressed="true"]{border-color:var(--motion-accent);box-shadow:0 0 0 2px rgba(15,23,42,.10);background:var(--motion-soft);color:var(--motion-accent);}.anatomy-motion-node[data-complete="true"]:after{content:" ✓";color:#047857;font-weight:950;}',
       '.anatomy-motion-node span{display:block;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#475569;}.anatomy-motion-node strong{display:block;margin-top:3px;font-size:11px;line-height:1.25;}.anatomy-motion-node .anatomy-motion-symbol{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;margin:0 auto 4px;padding:0 6px;border-radius:999px;background:var(--motion-soft);color:var(--motion-accent);font-size:11px;letter-spacing:0;text-transform:none;}.anatomy-motion-arrow{text-align:center;color:#94a3b8;font-size:18px;font-weight:950;transition:color .18s ease,transform .18s ease;}.anatomy-motion-arrow[data-complete="true"]{color:var(--motion-accent);transform:translateX(2px);}',
-      '.anatomy-motion-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:12px;padding:8px 14px 14px;}.anatomy-motion-current{border-left:4px solid var(--motion-accent);padding:8px 10px;background:rgba(255,255,255,.74);}.anatomy-motion-current>strong,.anatomy-motion-current>span{display:block;}.anatomy-motion-current>strong{font-size:13px;color:#0f172a;}.anatomy-motion-current>span{margin-top:4px;font-size:11px;line-height:1.5;color:#475569;}',
+      '.anatomy-motion-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(min(100%,280px),.88fr);gap:12px;padding:8px 14px 14px;}.anatomy-motion-current{border-left:4px solid var(--motion-accent);padding:8px 10px;background:rgba(255,255,255,.74);}.anatomy-motion-current>strong,.anatomy-motion-current>span{display:block;}.anatomy-motion-current>strong{font-size:13px;color:#0f172a;}.anatomy-motion-current>span{margin-top:4px;font-size:11px;line-height:1.5;color:#475569;}',
       '.anatomy-motion-cascade{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;gap:5px;margin-top:9px;}.anatomy-motion-cascade-stage{min-width:0;padding:7px 8px;border-top:3px solid var(--motion-accent);background:var(--motion-soft);}.anatomy-motion-cascade-stage strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--motion-accent);}.anatomy-motion-cascade-stage span{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:#334155;}.anatomy-motion-cascade-arrow{align-self:center;text-align:center;color:var(--motion-accent);font-weight:950;}',
       '.anatomy-motion-deep{margin-top:8px;padding:8px 9px;border-left:3px solid var(--motion-accent);background:var(--motion-soft);font-size:11px;line-height:1.5;color:#334155;}.anatomy-motion-deep strong{display:block;margin-bottom:2px;color:var(--motion-accent);}',
       '.anatomy-motion-whatif{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 14px 0;padding:8px 10px;border:1px dashed rgba(159,18,57,.42);background:rgba(255,255,255,.7);}.anatomy-motion-whatif strong,.anatomy-motion-whatif span{display:block;}.anatomy-motion-whatif strong{font-size:11px;color:#881337;}.anatomy-motion-whatif span{margin-top:2px;font-size:11px;line-height:1.35;color:#64748b;}.anatomy-motion-whatif button{flex:none;min-height:34px;border-radius:8px;}',
@@ -224,7 +225,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.anatomy-system-button[aria-pressed="true"] .anatomy-system-meter>span{background:#fff;}',
       '.anatomy-mode-card .anatomy-mode-icon{font-size:20px!important;}',
       '.anatomy-progress-row{border-radius:8px;border:1px solid rgba(15,23,42,.09);background:#fff;padding:8px 10px;}',
-      '.anatomy-workspace{display:grid;grid-template-columns:minmax(310px,392px) minmax(0,1fr);gap:18px;align-items:start;}',
+      '.anatomy-workspace{display:grid;grid-template-columns:minmax(min(100%,310px),392px) minmax(0,1fr);gap:18px;align-items:start;}',
       '.anatomy-body-shell{position:sticky;top:58px;border-radius:14px;border:1px solid #cbd5e1;border-top:4px solid var(--anatomy-accent);background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);padding:10px 12px 12px;box-shadow:0 16px 36px rgba(15,23,42,.11);}',
       '.anatomy-body-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}',
       '.anatomy-body-header strong{font-size:12px;font-weight:950;color:#0f172a;}',
@@ -393,7 +394,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.anatomy-review-queue-more{font-size:11px;font-weight:800;color:#7c3aed;}',
       '.anatomy-tool-shell{width:min(72rem,100%);min-width:0;max-width:100%;box-sizing:border-box;padding:2px 4px 18px;}',
       '.anatomy-topbar{min-height:44px;padding:5px 7px!important;border:1px solid rgba(148,163,184,.22);border-radius:14px;background:rgba(255,255,255,.82);box-shadow:0 10px 28px rgba(15,23,42,.06);backdrop-filter:blur(14px);}',
-      '.anatomy-workspace{grid-template-columns:minmax(350px,430px) minmax(0,1fr);gap:20px;}',
+      '.anatomy-workspace{grid-template-columns:minmax(min(100%,350px),430px) minmax(0,1fr);gap:20px;}',
       '.anatomy-body-shell{overflow:hidden;border:1px solid rgba(148,163,184,.38)!important;border-radius:22px;background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(248,250,252,.96) 58%,var(--anatomy-soft) 175%);padding:14px 14px 16px;box-shadow:0 24px 58px rgba(15,23,42,.13),0 2px 8px rgba(15,23,42,.06);}',
       '.anatomy-body-shell:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--anatomy-accent),#6366f1 48%,#06b6d4);}',
       '.anatomy-body-header{margin-bottom:11px;padding-top:2px;}.anatomy-body-header strong,.anatomy-body-header .anatomy-body-title-heading{font-size:14px;letter-spacing:-.01em;}.anatomy-body-title span{font-size:11px;letter-spacing:.09em;}',
@@ -438,7 +439,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".anatomy-card-disclosure{border:1px solid #94a3b8;border-radius:10px;background:#f8fafc;color:#334155}.anatomy-card-disclosure>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;list-style:none;cursor:pointer;font-size:12px;font-weight:800}.anatomy-card-disclosure>summary::-webkit-details-marker{display:none}.anatomy-card-disclosure>summary:after{content:\"+\";margin-inline-start:auto;font-size:16px;flex:none}.anatomy-card-disclosure[open]>summary:after{content:\"−\"}.anatomy-card-disclosure>summary:focus-visible{outline:3px solid #0f766e;outline-offset:2px;border-radius:8px}.anatomy-card-disclosure-body{display:grid;gap:10px;padding:10px;border-top:1px solid #cbd5e1}.anatomy-card-note-state{font-size:11px;font-weight:600}",
       "@media(max-width:720px){.anatomy-tool-shell [data-anatomy-recall-card]{padding:16px}}",
       ".anatomy-flashcard-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.anatomy-flashcard-actions button{width:100%;min-height:44px}.anatomy-flashcard-audio{grid-column:1/-1}",
-      ".theme-dark .anatomy-card-disclosure{background:#0f172a;color:#e2e8f0;border-color:#94a3b8}.theme-dark .anatomy-card-disclosure-body{border-color:#64748b}",
+      ".theme-dark .anatomy-card-disclosure{background:#0f172a;color:#e2e8f0;border-color:#94a3b8}.theme-dark .anatomy-card-disclosure-body{border-color:#64748b}.theme-dark .anatomy-card-disclosure-body .text-slate-600{color:#cbd5e1!important}",
       '.anatomy-flashcard-deck-controls{display:flex;flex-wrap:wrap;gap:6px}.anatomy-flashcard-deck-controls button{min-height:44px;padding:7px 10px;border:1px solid #64748b;border-radius:8px;background:#fff;color:#334155;font-size:12px;font-weight:800}.anatomy-flashcard-deck-controls button[aria-pressed=true]{background:#0f766e;color:#fff;border-color:#0f766e}.anatomy-flashcard-round-status{font-size:12px;line-height:1.5;color:#115e59;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:8px 10px}',
       '.anatomy-clinical-key-help{margin:7px 0 0;font-size:11px;line-height:1.45;color:#475569}.anatomy-clinical-selection-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.anatomy-clinical-selection-actions button{flex:1 1 auto;min-height:44px;border:1px solid #0f766e;border-radius:8px;padding:6px 9px;background:#fff;color:#115e59;font-size:11px;font-weight:800}.anatomy-clinical-selection-actions button:disabled{color:#475569;border-color:#94a3b8;background:#f1f5f9;cursor:default}',
       '.anatomy-3d-recovery{display:none;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.anatomy-3d-status[data-state="fallback-model"]+.anatomy-3d-recovery,.anatomy-3d-status[data-state="fallback"]+.anatomy-3d-recovery{display:flex}.anatomy-3d-recovery button{min-height:44px;padding:8px 12px;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:12px;font-weight:800}.anatomy-3d-recovery button:focus-visible{outline:3px solid #0f766e;outline-offset:2px}',
@@ -478,7 +479,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".anatomy-fact-study{padding:14px;border:1px solid #a16207;border-radius:10px;background:#fffbeb;color:#422006;min-width:0}.anatomy-fact-study h3{margin:0;font-size:15px;font-weight:800;color:#78350f}.anatomy-fact-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.anatomy-fact-study p,.anatomy-fact-study a,.anatomy-fact-header span{font-size:13px;line-height:1.6}.anatomy-fact-study p{margin-block:10px}.anatomy-fact-guide{color:#713f12}.anatomy-fact-question{font-weight:700}.anatomy-fact-actions,.anatomy-fact-navigation{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.anatomy-fact-navigation{justify-content:space-between;border-top:1px solid #d6b982;padding-top:12px}.anatomy-fact-study button{min-height:44px;padding:8px 12px;border:1px solid #a16207;border-radius:7px;background:#fff;color:#713f12;font-size:13px;text-align:start;max-width:100%}.anatomy-fact-study a{color:#075985;text-decoration:underline;display:inline-block;margin-block:4px}.anatomy-fact-study [hidden]{display:none!important}.anatomy-fact-study :focus-visible{outline:3px solid #0284c7;outline-offset:3px}.theme-dark .anatomy-fact-study{background:#1e293b!important;color:#f8fafc!important;border-color:#a3a3a3!important}.theme-dark .anatomy-fact-study h3,.theme-dark .anatomy-fact-study p,.theme-dark .anatomy-fact-header span{color:#fef3c7!important}.theme-dark .anatomy-fact-study button{background:#0f172a!important;color:#fef3c7!important;border-color:#fbbf24!important}.theme-dark .anatomy-fact-study a{color:#7dd3fc!important}",
       ".anatomy-clinical-study{color:#0f172a}.anatomy-clinical-study>div:first-child{gap:12px;flex-wrap:wrap}.anatomy-clinical-study h3{color:#9f1239!important;font-size:14px!important}.theme-contrast .anatomy-clinical-study h3{color:#fff!important}.theme-contrast .anatomy-clinical-study{color:#fff;border-color:#fff!important}.theme-contrast .anatomy-feedback-experiment a,.theme-contrast .anatomy-science-sources a{color:#7dd3fc!important}.anatomy-clinical-study p,.anatomy-clinical-study label,.anatomy-clinical-study a{font-size:13px;line-height:1.6}.anatomy-case-card{background:#fff;border:1px solid #94a3b8;border-radius:10px;padding:16px;margin-block:14px;scroll-margin-top:16px}.anatomy-case-card h4{font-size:16px;font-weight:800;color:#881337;margin-bottom:8px}.anatomy-case-card h5{font-size:14px;font-weight:800;margin-block:10px 4px}.anatomy-case-card p{margin-block:8px}.anatomy-case-card label{display:block;font-weight:700;margin-top:12px}.anatomy-case-card textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:96px;padding:10px;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:16px;line-height:1.5}.anatomy-case-help,.anatomy-case-scope{color:#475569}.anatomy-case-question,.anatomy-case-answer{font-weight:700}.anatomy-case-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}.anatomy-clinical-study button{min-height:44px;font-size:13px;padding:8px 12px;border:1px solid #9f1239;border-radius:7px;color:#881337;background:#fff;text-align:start}.anatomy-clinical-study button:disabled{color:#334155;border-color:#94a3b8;background:#e2e8f0}.anatomy-case-hint,.anatomy-case-explanation{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-top:10px;background:#f8fafc}.anatomy-case-hint{font-size:13px;line-height:1.6}.anatomy-clinical-study [hidden]{display:none!important}.anatomy-case-reviewed{color:#166534;font-weight:700}.anatomy-clinical-study a{display:inline-block;color:#075985;text-decoration:underline;margin-block:8px}.anatomy-clinical-study :focus-visible,.anatomy-case-card:focus{outline:3px solid #0284c7;outline-offset:3px}.theme-dark .anatomy-clinical-study,.theme-dark .anatomy-case-card{background:#0f172a!important;color:#e2e8f0!important;border-color:#64748b!important}.theme-dark .anatomy-clinical-study h3,.theme-dark .anatomy-clinical-study h4{color:#fecdd3!important}.theme-dark .anatomy-clinical-study p,.theme-dark .anatomy-clinical-study label,.theme-dark .anatomy-clinical-study h5{color:#e2e8f0!important}.theme-dark .anatomy-clinical-study button,.theme-dark .anatomy-clinical-study textarea,.theme-dark .anatomy-case-hint,.theme-dark .anatomy-case-explanation{background:#1e293b!important;color:#e2e8f0!important;border-color:#94a3b8!important}.theme-dark .anatomy-clinical-study a{color:#7dd3fc}.theme-dark .anatomy-clinical-study .anatomy-case-reviewed{color:#86efac!important}",
       ".anatomy-tour-panel{min-width:0;color:#0f172a}.anatomy-tour-goal{font-size:13px;line-height:1.5}.anatomy-tour-panel button{min-height:44px}.anatomy-tour-panel a{color:#075985;text-decoration:underline}.anatomy-tour-panel :focus-visible{outline:3px solid #0891b2;outline-offset:3px}.anatomy-tour-panel [data-anatomy-tour-option]{text-align:start}.anatomy-tour-answer{font-size:13px;line-height:1.5;margin-top:10px}.anatomy-tour-answer p{margin-block:6px}.anatomy-tour-answer button{display:block;margin-top:8px;border:1px solid #64748b;border-radius:7px;padding:8px}.theme-dark .anatomy-tour-panel,.theme-dark .anatomy-tour-panel [data-anatomy-recap-question]{background:#0f172a!important;color:#e2e8f0!important;border-color:#64748b!important}.theme-dark .anatomy-tour-panel h4,.theme-dark .anatomy-tour-panel h5,.theme-dark .anatomy-tour-panel p,.theme-dark .anatomy-tour-answer{color:#e2e8f0!important}.theme-dark .anatomy-tour-panel button{background:#1e293b!important;color:#e2e8f0!important;border-color:#64748b!important}.theme-dark .anatomy-tour-step{background:#132b2b!important;border-color:#34d399!important}.theme-dark .anatomy-tour-panel a{color:#7dd3fc}.theme-dark .anatomy-tour-panel [role=progressbar]{background:#334155!important}.theme-dark .anatomy-tour-panel [role=progressbar]>div{background:#6ee7b7!important}@media(max-width:900px){.anatomy-tool-shell[data-anatomy-tab=\"tour\"] .anatomy-side-column{order:-1}}",
-      '.theme-dark .anatomy-tool-shell{color:#e2e8f0}.theme-dark .anatomy-tool-shell .anatomy-topbar{background:rgba(15,23,42,.96);border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-tab-strip,.theme-dark .anatomy-tool-shell .anatomy-system-rail,.theme-dark .anatomy-tool-shell .anatomy-layer-bar,.theme-dark .anatomy-tool-shell .anatomy-controls-bar{background:rgba(15,23,42,.94);border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-system-button:not([aria-pressed="true"]){background:#1e293b;color:#e2e8f0;border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-system-count{color:#cbd5e1}.theme-dark .anatomy-tool-shell .anatomy-progress-row{background:#1e293b;border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-progress-row [role="progressbar"]{background:#64748b!important}.theme-dark .anatomy-tool-shell .anatomy-structure-panel{background:#1e293b;border-color:#64748b}.theme-dark .anatomy-tool-shell button.bg-green-50{background:#14532d!important;color:#dcfce7!important;border-color:#22c55e!important}',
+      '.theme-dark .anatomy-tool-shell{color:#e2e8f0}.theme-dark .anatomy-tool-shell .anatomy-topbar{background:rgba(15,23,42,.96);border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-tab-strip,.theme-dark .anatomy-tool-shell .anatomy-system-rail,.theme-dark .anatomy-tool-shell .anatomy-layer-bar,.theme-dark .anatomy-tool-shell .anatomy-controls-bar{background:rgba(15,23,42,.94);border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-layer-bar>span.text-slate-600,.theme-dark .anatomy-tool-shell .anatomy-layer-bar>button.ml-auto{color:#e2e8f0!important}.theme-dark .anatomy-tool-shell .anatomy-layer-bar>button[data-anatomy-layer-isolate="true"]{color:#c7d2fe!important;border-color:#818cf8!important}.theme-dark .anatomy-tool-shell .anatomy-system-button:not([aria-pressed="true"]){background:#1e293b;color:#e2e8f0;border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-system-count{color:#cbd5e1}.theme-dark .anatomy-tool-shell .anatomy-progress-row{background:#1e293b;border-color:#64748b}.theme-dark .anatomy-tool-shell .anatomy-progress-row [role="progressbar"]{background:#64748b!important}.theme-dark .anatomy-tool-shell .anatomy-structure-panel{background:#1e293b;border-color:#64748b}.theme-dark .anatomy-tool-shell button.bg-green-50{background:#14532d!important;color:#dcfce7!important;border-color:#22c55e!important}',
       '.theme-dark .anatomy-tool-shell .anatomy-system-button[aria-pressed="true"] .anatomy-system-count{color:inherit}.theme-dark .anatomy-tool-shell .anatomy-progress-row>span:last-child{color:#fcd34d!important}',
       '.theme-dark .anatomy-tool-shell .bg-rose-100.text-rose-700{background-color:#4c0519!important;color:#fecdd3!important}.theme-dark .anatomy-tool-shell #imaging-note{background-color:#0f172a!important;color:#e2e8f0!important}',
       '@media (forced-colors:active){.anatomy-body-shell,.anatomy-canvas-frame,.anatomy-view-toggle,.anatomy-canvas-mode-chip,.anatomy-model-focus-toggle,.anatomy-clinical-pack-switcher,.anatomy-canvas-guide,.anatomy-learning-tools{forced-color-adjust:auto;border:1px solid CanvasText}.anatomy-view-toggle button[aria-pressed="true"],.anatomy-model-focus-toggle[aria-pressed="true"]{background:Highlight;color:HighlightText}}',
@@ -494,7 +495,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".anatomy-tool-shell .anatomy-structure-detail-header{flex-direction:column;gap:12px}.anatomy-tool-shell .anatomy-structure-detail-header>div:first-child{width:100%}.anatomy-tool-shell .anatomy-structure-detail-header h4{font-size:23px;line-height:1.2;letter-spacing:-.025em}.anatomy-tool-shell .anatomy-structure-detail-actions{justify-content:flex-start;width:100%;padding-top:10px;border-top:1px solid #e2e8f0;gap:8px}.anatomy-tool-shell .anatomy-structure-detail-actions button{min-height:44px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:800}.anatomy-tool-shell .anatomy-structure-detail .text-xs{font-size:14px;line-height:1.7}.anatomy-tool-shell .anatomy-structure-detail{border-radius:18px!important;padding:20px;}",
       ".anatomy-tool-shell .anatomy-structure-panel{padding:18px;border-radius:18px;box-shadow:0 5px 18px rgba(15,23,42,.04)}.anatomy-tool-shell #anatomy-structure-list-title{font-size:18px;line-height:1.3;letter-spacing:-.02em}.anatomy-tool-shell .anatomy-structure-list{display:grid;gap:7px;max-height:620px;padding:3px 5px 3px 3px}.anatomy-tool-shell .anatomy-structure-list>button{margin:0!important;padding:12px;border-color:#d5deea;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.03)}.anatomy-tool-shell .anatomy-structure-list>button:hover{background:#f8fafc;border-color:var(--anatomy-accent)}.anatomy-tool-shell .anatomy-structure-list>button>div:first-child{font-size:14px}.anatomy-tool-shell .anatomy-structure-list .truncate{white-space:normal;overflow:visible;text-overflow:clip}.anatomy-tool-shell .anatomy-structure-list .anatomy-browser-preview{font-size:14px;line-height:1.55}.anatomy-tool-shell .anatomy-study-filters{gap:6px;margin-block:12px}.anatomy-tool-shell .anatomy-study-filters button{flex:1;min-height:44px;border-radius:9px}",
       ".anatomy-tool-shell [data-anatomy-structure-detail],.anatomy-tool-shell [data-anatomy-model-shell],.anatomy-tool-shell [data-anatomy-structure-detail-heading],.anatomy-tool-shell #anatomy-structure-list-title{scroll-margin-block:80px 24px}.anatomy-tool-shell[data-anatomy-model-focus=true] .anatomy-explorer-nav{display:none}",
-      ".anatomy-xp-pill{background:linear-gradient(90deg,#fef3c7,#fef9c3);border-color:#fcd34d;color:#92400e}.theme-contrast .anatomy-xp-pill{background:#fff;border-color:#000;color:#000!important}.theme-dark .anatomy-tool-shell{background:#101b2e}.theme-contrast .anatomy-tool-shell{background:#fff;border:2px solid #000}.theme-contrast .anatomy-explorer-nav,.theme-contrast .anatomy-detail-navigation{--anatomy-ui-ink:#000;--anatomy-ui-muted:#000;--anatomy-ui-border:#000}.theme-dark .anatomy-explorer-nav{--anatomy-ui-panel:#17253b;--anatomy-ui-ink:#f8fafc;--anatomy-ui-muted:#cbd5e1;--anatomy-ui-border:#64748b;--anatomy-ui-soft:#25364e}",
+      ".anatomy-xp-pill{background:linear-gradient(90deg,#fef3c7,#fef9c3);border-color:#fcd34d;color:#92400e}.theme-contrast .anatomy-xp-pill{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-dark .anatomy-tool-shell{background:#101b2e}.theme-contrast .anatomy-tool-shell{background:#fff;border:2px solid #000}.theme-contrast .anatomy-explorer-nav,.theme-contrast .anatomy-detail-navigation{--anatomy-ui-ink:#000;--anatomy-ui-muted:#000;--anatomy-ui-border:#000}.theme-dark .anatomy-explorer-nav{--anatomy-ui-panel:#17253b;--anatomy-ui-ink:#f8fafc;--anatomy-ui-muted:#cbd5e1;--anatomy-ui-border:#64748b;--anatomy-ui-soft:#25364e}",
       "@media(max-width:1000px){.anatomy-explorer-nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.anatomy-explorer-jumps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:720px){.anatomy-tool-shell{padding:8px;border-radius:14px}.anatomy-explorer-nav{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}.anatomy-explorer-context{display:none}.anatomy-explorer-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.anatomy-explorer-fields select,.anatomy-tool-shell .anatomy-global-search input{font-size:16px;min-height:44px}.anatomy-tool-shell .anatomy-structure-detail{padding:16px}.anatomy-tool-shell .anatomy-structure-panel{padding:14px}.anatomy-tool-shell .anatomy-structure-list{max-height:520px}.anatomy-detail-navigation{gap:5px}.anatomy-detail-navigation button{padding:8px}.anatomy-tool-shell .anatomy-body-shell{max-width:100%}}",
       "@media(forced-colors:active){.anatomy-explorer-nav,.anatomy-detail-navigation button,.anatomy-explorer-nav button{border:1px solid CanvasText}.anatomy-explorer-nav button[data-anatomy-jump=study]{background:Highlight;color:HighlightText}}",
       ".anatomy-structure-panel{--anatomy-browser-panel:#fff;--anatomy-browser-row:#fff;--anatomy-browser-soft:#f1f5f9;--anatomy-browser-ink:#17253b;--anatomy-browser-muted:#475569;--anatomy-browser-border:#cbd5e1;--anatomy-browser-note:#5b21b6;--anatomy-browser-note-bg:#f5f3ff}",
@@ -3052,6 +3053,630 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
   try { window.__alloAnatomyStudyPure = { packet:anatomyStudyPacket,parse:parseAnatomyStudyPacket,merge:mergeAnatomyStudyPacket }; } catch(e) {}
 
+  // ═══════════════════════════════════════════════════════════════════
+  // Wave 7 — Continuous Physiological Homeostasis Simulators + Strip Charts
+  // 1. Baroreceptor Cardiovascular Reflex ODE (simulateBaroreceptorReflex)
+  // 2. Nephron Filtration & Countercurrent Osmolarity (simulateNephronFiltration)
+  // ═══════════════════════════════════════════════════════════════════
+  function _anatClamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function _anatNum(v, fallback) {
+    var n = typeof v === 'number' ? v : Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function simulateBaroreceptorReflex(params) {
+    var p = params && typeof params === 'object' ? params : {};
+    var validChallenges = ['orthostatic', 'exercise', 'fluidLoss', 'baseline'];
+    var challenge = validChallenges.indexOf(p.challenge) >= 0 ? p.challenge : 'orthostatic';
+    var gain = _anatClamp(_anatNum(p.baroreceptorGain, 1.0), 0.0, 2.0);
+    var intensity = _anatClamp(_anatNum(p.intensity, 1.0), 0.2, 1.5);
+    var durationSec = Math.round(_anatClamp(_anatNum(p.durationSec, 60), 20, 120));
+    var onsetSec = _anatClamp(_anatNum(p.onsetSec, 5), 2, 15);
+    var setpointMmHg = 93;
+
+    // Resting cardiovascular baseline: MAP = 93 mmHg, HR = 70 bpm, SV = 72 mL -> CO = 5.04 L/min, TPR = 18.45 PRU
+    var baseHr = 70;
+    var baseSv = 72;
+    var baseCo = (baseHr * baseSv) / 1000;
+    var baseTpr = setpointMmHg / baseCo;
+
+    var map = setpointMmHg;
+    var hr = baseHr;
+    var sv = baseSv;
+    var tpr = baseTpr;
+    var symp = 0.35;
+    var vagal = 0.65;
+    var venotone = 0;
+
+    var dt = 0.25;
+    var steps = Math.round(durationSec / dt);
+    var series = [];
+    var nadirMap = map;
+    var peakHr = hr;
+    var peakTpr = tpr;
+    var minBaroHz = 40;
+
+    for (var si = 0; si <= steps; si++) {
+      var tSec = si * dt;
+      var active = tSec >= onsetSec;
+      var sinceOnset = Math.max(0, tSec - onsetSec);
+      var ramp = active ? (1 - Math.exp(-sinceOnset / 1.8)) : 0;
+
+      // Exercise resets the baroreceptor operating point upward (central command resetting)
+      var activeSetpoint = (challenge === 'exercise' && active) ? (setpointMmHg + 15 * intensity * ramp) : setpointMmHg;
+      // Carotid/aortic baroreceptor firing curve (sigmoidal around activeSetpoint, 40 Hz resting)
+      var baroHz = 80 / (1 + Math.exp(-(map - activeSetpoint) / 13.5));
+      var err = (40 - baroHz) / 40; // >0 when MAP drops
+
+      // Challenge perturbations
+      var svDropFactor = 1.0;
+      var vasodilationFactor = 1.0;
+      var centralSympDrive = 0;
+      var centralVagalWithdraw = 0;
+
+      if (active) {
+        if (challenge === 'orthostatic') {
+          // Gravity pools ~500 mL blood in lower limbs -> transient venous return & SV drop; sympathetic venoconstriction recovers part of it
+          svDropFactor = 1 - (0.30 * intensity * ramp) + (0.14 * venotone);
+        } else if (challenge === 'fluidLoss') {
+          // Mild hypovolemia (~10-15% volume loss) lowers preload persistently; baroreceptor reflex elevates HR + TPR to defend MAP
+          svDropFactor = 1 - (0.26 * intensity * ramp) + (0.08 * venotone);
+        } else if (challenge === 'exercise') {
+          // Skeletal muscle metabolic vasodilation lowers peripheral resistance while central command elevates HR & contractility
+          vasodilationFactor = 1 - 0.42 * intensity * ramp;
+          svDropFactor = 1 + 0.16 * intensity * ramp;
+          centralSympDrive = 0.48 * intensity * ramp;
+          centralVagalWithdraw = 0.52 * intensity * ramp;
+        }
+      }
+
+      var sympTarget = _anatClamp(0.35 + gain * 1.15 * err + centralSympDrive, 0.04, 1.0);
+      var vagalTarget = _anatClamp(0.65 - gain * 1.05 * err - centralVagalWithdraw, 0.02, 1.0);
+      symp += ((sympTarget - symp) / 2.8) * dt;
+      vagal += ((vagalTarget - vagal) / 1.1) * dt;
+      venotone += ((_anatClamp((symp - 0.35) * 1.6, 0, 1) - venotone) / 5.5) * dt;
+
+      var hrTarget = _anatClamp(baseHr + 78 * (symp - 0.35) - 24 * (vagal - 0.65), 45, 185);
+      hr += ((hrTarget - hr) / 1.8) * dt;
+
+      var tprTarget = _anatClamp(baseTpr * (1 + 0.78 * (symp - 0.35)) * vasodilationFactor, 7.5, 36);
+      tpr += ((tprTarget - tpr) / 4.2) * dt;
+
+      var svTarget = _anatClamp(baseSv * svDropFactor, 32, 115);
+      sv += ((svTarget - sv) / 1.4) * dt;
+
+      var co = (hr * sv) / 1000;
+      var mapTarget = _anatClamp(co * tpr, 35, 185);
+      map += ((mapTarget - map) / 1.2) * dt;
+
+      if (active) {
+        if (map < nadirMap) nadirMap = map;
+        if (hr > peakHr) peakHr = hr;
+        if (tpr > peakTpr) peakTpr = tpr;
+        if (baroHz < minBaroHz) minBaroHz = baroHz;
+      }
+
+      if (si % 4 === 0) {
+        series.push({
+          t: Math.round(tSec),
+          mapMmHg: Math.round(map * 10) / 10,
+          hrBpm: Math.round(hr * 10) / 10,
+          tprPru: Math.round(tpr * 100) / 100,
+          coLMin: Math.round(co * 100) / 100,
+          svMl: Math.round(sv * 10) / 10,
+          baroFiringHz: Math.round(baroHz * 10) / 10,
+          sympatheticPct: Math.round(symp * 100),
+          vagalPct: Math.round(vagal * 100)
+        });
+      }
+    }
+
+    var finalPt = series[series.length - 1];
+    var maxDrop = Math.max(0.01, setpointMmHg - nadirMap);
+    var mapRecoveryPct = challenge === 'baseline'
+      ? 100
+      : Math.round(_anatClamp(((finalPt.mapMmHg - nadirMap) / maxDrop) * 100, 0, 100));
+
+    return {
+      challenge: challenge,
+      durationSec: durationSec,
+      onsetSec: onsetSec,
+      setpointMmHg: setpointMmHg,
+      baroreceptorGain: gain,
+      intensity: intensity,
+      baseline: { mapMmHg: setpointMmHg, hrBpm: baseHr, tprPru: Math.round(baseTpr * 100) / 100, coLMin: Math.round(baseCo * 100) / 100, baroFiringHz: 40 },
+      nadirMapMmHg: Math.round(nadirMap * 10) / 10,
+      minBaroFiringHz: Math.round(minBaroHz * 10) / 10,
+      peakHrBpm: Math.round(peakHr * 10) / 10,
+      peakTprPru: Math.round(peakTpr * 100) / 100,
+      finalMapMmHg: finalPt.mapMmHg,
+      finalHrBpm: finalPt.hrBpm,
+      finalTprPru: finalPt.tprPru,
+      mapRecoveryPct: mapRecoveryPct,
+      series: series,
+      summary: 'MAP dipped to ' + (Math.round(nadirMap * 10) / 10) + ' mmHg, reflex lifted HR to ' + (Math.round(peakHr)) + ' bpm & TPR to ' + (Math.round(peakTpr * 10) / 10) + ' PRU, restoring MAP to ' + finalPt.mapMmHg + ' mmHg.'
+    };
+  }
+
+  function simulateNephronFiltration(params) {
+    var p = params && typeof params === 'object' ? params : {};
+    var mapMmHg = _anatClamp(_anatNum(p.mapMmHg, 93), 55, 165);
+    var afferentResistance = _anatClamp(_anatNum(p.afferentResistance, 1.0), 0.4, 2.5);
+    var efferentResistance = _anatClamp(_anatNum(p.efferentResistance, 1.0), 0.4, 2.5);
+    var adhLevel = _anatClamp(_anatNum(p.adhLevel, 50), 0, 100);
+    var bowmanPressureMmHg = _anatClamp(_anatNum(p.bowmanPressureMmHg, 15), 8, 30);
+    var baseOncotic = _anatClamp(_anatNum(p.plasmaOncoticMmHg, 30), 18, 40);
+
+    // Voltage-divider glomerular capillary pressure: baseline MAP=93, Ra=1, Re=1 -> P_GC = 55.0 mmHg
+    var peritubularP = 17.0;
+    var pgcMmHg = peritubularP + Math.max(0, mapMmHg - peritubularP) * (efferentResistance / (afferentResistance + efferentResistance));
+    // Extreme efferent constriction raises filtration fraction and mean glomerular oncotic pressure
+    var plasmaOncoticMmHg = baseOncotic + Math.max(0, efferentResistance - 1.0) * 4.2;
+    var netFiltrationPressureMmHg = Math.max(0, pgcMmHg - bowmanPressureMmHg - plasmaOncoticMmHg);
+    var kf = 12.5; // mL / (min * mmHg) -> baseline 10 * 12.5 = 125 mL/min
+    var gfrMlMin = _anatClamp(kf * netFiltrationPressureMmHg, 0, 240);
+
+    var renalBloodFlowMlMin = _anatClamp(1100 * (mapMmHg / 93) * (2.0 / (afferentResistance + efferentResistance)), 120, 2200);
+    var renalPlasmaFlowMlMin = renalBloodFlowMlMin * 0.55;
+    var filtrationFractionPct = renalPlasmaFlowMlMin > 0 ? _anatClamp((gfrMlMin / renalPlasmaFlowMlMin) * 100, 0, 55) : 0;
+
+    // Countercurrent multiplier + ADH-controlled collecting-duct aquaporin-2 permeability (50 to 1200 mOsm/L)
+    var adhFrac = adhLevel / 100;
+    var urineOsmolarityMosm = Math.round(_anatClamp(50 + 1150 * Math.pow(adhFrac, 1.12), 50, 1200));
+    var waterReabsorptionPct = _anatClamp(86.0 + 13.6 * Math.pow(adhFrac, 0.72), 86.0, 99.6);
+    var urineFlowMlMin = gfrMlMin * (1 - waterReabsorptionPct / 100);
+
+    var segmentProfile = [
+      { id: 'bowman', label: 'Bowman', osmMosm: 300, fluidPct: 100 },
+      { id: 'pct', label: 'PCT', osmMosm: 300, fluidPct: 35 },
+      { id: 'descHenle', label: 'Desc. Loop', osmMosm: 750, fluidPct: 24 },
+      { id: 'tipHenle', label: 'Medulla Tip', osmMosm: 1200, fluidPct: 20 },
+      { id: 'tal', label: 'Thick Asc.', osmMosm: 120, fluidPct: 20 },
+      { id: 'dct', label: 'DCT', osmMosm: 90, fluidPct: 15 },
+      { id: 'collecting', label: 'Collecting', osmMosm: urineOsmolarityMosm, fluidPct: Math.round((100 - waterReabsorptionPct) * 10) / 10 }
+    ];
+
+    var statusBand = gfrMlMin < 60 ? 'low-gfr' : gfrMlMin > 155 ? 'hyperfiltration' : 'normal-gfr';
+
+    return {
+      mapMmHg: Math.round(mapMmHg * 10) / 10,
+      afferentResistance: Math.round(afferentResistance * 100) / 100,
+      efferentResistance: Math.round(efferentResistance * 100) / 100,
+      adhLevel: Math.round(adhLevel),
+      pgcMmHg: Math.round(pgcMmHg * 10) / 10,
+      bowmanPressureMmHg: Math.round(bowmanPressureMmHg * 10) / 10,
+      plasmaOncoticMmHg: Math.round(plasmaOncoticMmHg * 10) / 10,
+      netFiltrationPressureMmHg: Math.round(netFiltrationPressureMmHg * 10) / 10,
+      gfrMlMin: Math.round(gfrMlMin * 10) / 10,
+      renalBloodFlowMlMin: Math.round(renalBloodFlowMlMin),
+      filtrationFractionPct: Math.round(filtrationFractionPct * 10) / 10,
+      waterReabsorptionPct: Math.round(waterReabsorptionPct * 10) / 10,
+      urineOsmolarityMosm: urineOsmolarityMosm,
+      urineFlowMlMin: Math.round(urineFlowMlMin * 100) / 100,
+      segmentProfile: segmentProfile,
+      statusBand: statusBand,
+      summary: 'P_GC ' + (Math.round(pgcMmHg * 10) / 10) + ' mmHg -> NFP ' + (Math.round(netFiltrationPressureMmHg * 10) / 10) + ' mmHg -> GFR ' + (Math.round(gfrMlMin)) + ' mL/min · ADH ' + Math.round(adhLevel) + '% -> Urine ' + urineOsmolarityMosm + ' mOsm/L (' + (Math.round(urineFlowMlMin * 100) / 100) + ' mL/min)'
+    };
+  }
+
+  function _anatPhysPalette(themeName) {
+    var tName = themeName === 'contrast' ? 'contrast' : (themeName === 'dark' ? 'dark' : 'light');
+    var base = null;
+    try {
+      if (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function') {
+        base = window.AlloStemTheme.palette(tName);
+      }
+    } catch (_) {}
+    if (tName === 'contrast') {
+      return {
+        theme: 'contrast', bg: '#000000', panel: '#000000', grid: 'rgba(255,255,0,0.28)', border: '#ffff00',
+        text: '#ffffff', muted: '#ffff00', mapCol: '#ffff00', hrCol: '#00ffff', tprCol: '#ff66ff',
+        setpoint: '#ffffff', osmCol: '#ffff00', barA: '#ffff00', barB: '#00ffff'
+      };
+    }
+    if (tName === 'dark') {
+      return {
+        theme: 'dark', bg: (base && base.canvasBg) || '#0b1324', panel: (base && base.panelBg) || '#111c33', grid: 'rgba(148,163,184,0.16)', border: (base && base.border) || '#334155',
+        text: (base && base.text) || '#f1f5f9', muted: (base && base.textMuted) || '#94a3b8', mapCol: '#38bdf8', hrCol: '#fb7185', tprCol: '#fbbf24',
+        setpoint: '#34d399', osmCol: '#a78bfa', barA: '#38bdf8', barB: '#f59e0b'
+      };
+    }
+    return {
+      theme: 'light', bg: '#f8fafc', panel: '#ffffff', grid: 'rgba(100,116,139,0.16)', border: '#cbd5e1',
+      text: '#0f172a', muted: '#475569', mapCol: '#0284c7', hrCol: '#e11d48', tprCol: '#b45309',
+      setpoint: '#059669', osmCol: '#6d28d9', barA: '#0284c7', barB: '#d97706'
+    };
+  }
+
+  function drawBaroreceptorStripChart(canvas, sim, opts) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var data = sim && Array.isArray(sim.series) ? sim : simulateBaroreceptorReflex(sim);
+    var pal = _anatPhysPalette(o.theme || 'light');
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(280, Math.round(o.width || (rect && rect.width) || canvas.clientWidth || 580));
+    var cssH = Math.max(220, Math.round(o.height || (rect && rect.height) || canvas.clientHeight || 260));
+    var rawDpr = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = _anatClamp(rawDpr, 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var padL = 48, padR = 16, padT = 14, gap = 14;
+    var lanes = [
+      { title: 'MAP (mmHg)', min: 55, max: 120, key: 'mapMmHg', color: pal.mapCol, ref: data.setpointMmHg, refLbl: '93' },
+      { title: 'HR (bpm)', min: 50, max: 155, key: 'hrBpm', color: pal.hrCol, ref: 70, refLbl: '70' },
+      { title: 'TPR (PRU)', min: 8, max: 30, key: 'tprPru', color: pal.tprCol, ref: data.baseline.tprPru, refLbl: '18.5' }
+    ];
+    var laneH = (H - padT - 24 - gap * 2) / 3;
+    var plotW = W - padL - padR;
+
+    for (var li = 0; li < lanes.length; li++) {
+      var ln = lanes[li];
+      var y0 = padT + li * (laneH + gap);
+      ctx.fillStyle = pal.panel;
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(padL, y0, plotW, laneH);
+      ctx.strokeRect(padL, y0, plotW, laneH);
+
+      // Onset vertical marker
+      var onsetX = padL + (data.onsetSec / Math.max(1, data.durationSec)) * plotW;
+      ctx.save();
+      ctx.strokeStyle = pal.muted;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(onsetX, y0); ctx.lineTo(onsetX, y0 + laneH); ctx.stroke();
+      // Reference horizontal line
+      var refY = y0 + laneH - _anatClamp((ln.ref - ln.min) / (ln.max - ln.min), 0, 1) * laneH;
+      ctx.strokeStyle = pal.setpoint;
+      ctx.beginPath(); ctx.moveTo(padL, refY); ctx.lineTo(padL + plotW, refY); ctx.stroke();
+      ctx.restore();
+
+      // Series polyline
+      ctx.save();
+      ctx.strokeStyle = ln.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var si = 0; si < data.series.length; si++) {
+        var pt = data.series[si];
+        var sx = padL + (pt.t / Math.max(1, data.durationSec)) * plotW;
+        var sy = y0 + laneH - _anatClamp((pt[ln.key] - ln.min) / (ln.max - ln.min), 0, 1) * laneH;
+        if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Lane labels
+      ctx.fillStyle = ln.color;
+      ctx.font = '800 10px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(ln.title, padL + 6, y0 + 12);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 9.5px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(ln.max), padL - 5, y0 + 10);
+      ctx.fillText(String(ln.min), padL - 5, y0 + laneH - 2);
+    }
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '700 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('0s', padL, H - 6);
+    ctx.textAlign = 'center';
+    ctx.fillText('Event @ ' + data.onsetSec + 's', padL + (data.onsetSec / Math.max(1, data.durationSec)) * plotW, H - 6);
+    ctx.textAlign = 'right';
+    ctx.fillText(data.durationSec + 's', padL + plotW, H - 6);
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr };
+  }
+
+  function drawNephronChart(canvas, sim, opts) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var data = sim && Array.isArray(sim.segmentProfile) ? sim : simulateNephronFiltration(sim);
+    var pal = _anatPhysPalette(o.theme || 'light');
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(280, Math.round(o.width || (rect && rect.width) || canvas.clientWidth || 580));
+    var cssH = Math.max(220, Math.round(o.height || (rect && rect.height) || canvas.clientHeight || 260));
+    var rawDpr = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = _anatClamp(rawDpr, 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left panel: Starling Glomerular Pressures (P_GC, P_BS, pi_GC, NFP)
+    var splitX = Math.round(W * 0.40);
+    var pad = 14;
+    ctx.fillStyle = pal.panel;
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+    ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Glomerular Pressures (mmHg)', pad + 10, pad + 18);
+
+    var bars = [
+      { lbl: 'P_GC (out)', val: data.pgcMmHg, col: pal.barA },
+      { lbl: 'P_BS (in)', val: data.bowmanPressureMmHg, col: pal.barB },
+      { lbl: 'Oncotic (in)', val: data.plasmaOncoticMmHg, col: pal.hrCol },
+      { lbl: 'Net NFP', val: data.netFiltrationPressureMmHg, col: pal.setpoint }
+    ];
+    var bwMax = splitX - pad * 1.5 - 24;
+    for (var bi = 0; bi < bars.length; bi++) {
+      var by = pad + 38 + bi * 40;
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 10px system-ui, -apple-system, sans-serif';
+      ctx.fillText(bars[bi].lbl + ': ' + bars[bi].val.toFixed(1), pad + 10, by);
+      ctx.fillStyle = pal.grid;
+      ctx.fillRect(pad + 10, by + 6, bwMax, 13);
+      ctx.fillStyle = bars[bi].col;
+      ctx.fillRect(pad + 10, by + 6, Math.max(2, _anatClamp(bars[bi].val / 95, 0, 1) * bwMax), 13);
+    }
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 12px ui-monospace, Menlo, monospace';
+    ctx.fillText('GFR: ' + data.gfrMlMin.toFixed(1) + ' mL/min', pad + 10, H - pad - 10);
+
+    // Right panel: Tubular Countercurrent Osmolarity Profile (50-1200 mOsm/L)
+    var rx = splitX + 6;
+    var rw = W - rx - pad;
+    ctx.fillStyle = pal.panel;
+    ctx.strokeStyle = pal.border;
+    ctx.fillRect(rx, pad, rw, H - pad * 2);
+    ctx.strokeRect(rx, pad, rw, H - pad * 2);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Nephron Osmolarity (mOsm/L) · ADH ' + data.adhLevel + '%', rx + 10, pad + 18);
+
+    var gx = rx + 42, gy = pad + 30, gw = rw - 54, gh = H - pad * 2 - 64;
+    // Isotonic 300 mOsm/L reference line
+    var isoY = gy + gh - (300 / 1250) * gh;
+    ctx.save();
+    ctx.strokeStyle = pal.setpoint;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(gx, isoY); ctx.lineTo(gx + gw, isoY); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '700 9px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('1200', gx - 5, gy + 8);
+    ctx.fillText('300', gx - 5, isoY + 3);
+    ctx.fillText('50', gx - 5, gy + gh);
+
+    // Osmolarity curve
+    var segs = data.segmentProfile;
+    ctx.save();
+    ctx.strokeStyle = pal.osmCol;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var si = 0; si < segs.length; si++) {
+      var sx = gx + (si / Math.max(1, segs.length - 1)) * gw;
+      var sy = gy + gh - _anatClamp(segs[si].osmMosm / 1250, 0, 1) * gh;
+      if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    for (var di = 0; di < segs.length; di++) {
+      var dx = gx + (di / Math.max(1, segs.length - 1)) * gw;
+      var dy = gy + gh - _anatClamp(segs[di].osmMosm / 1250, 0, 1) * gh;
+      ctx.fillStyle = di === segs.length - 1 ? pal.barB : pal.osmCol;
+      ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 8.5px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(segs[di].label, dx, gy + gh + 14);
+    }
+    ctx.restore();
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 11px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('Final Urine: ' + data.urineOsmolarityMosm + ' mOsm/L · ' + data.urineFlowMlMin.toFixed(2) + ' mL/min', rx + rw - 10, H - pad - 10);
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr };
+  }
+
+  function AnatomyHomeostasisLab(props) {
+    var p = props || {};
+    var ReactLib = p.React || (typeof window !== 'undefined' && window.React) || null;
+    if (!ReactLib || typeof ReactLib.createElement !== 'function') return null;
+    var h = ReactLib.createElement;
+    var useState = ReactLib.useState;
+    var useRef = ReactLib.useRef;
+    var useEffect = ReactLib.useEffect;
+
+    var modeState = useState(p.initialMode || 'baro');
+    var mode = modeState[0], setMode = modeState[1];
+
+    // Baroreceptor controls
+    var chalState = useState('orthostatic');
+    var challenge = chalState[0], setChallenge = chalState[1];
+    var gainState = useState(1.0);
+    var gain = gainState[0], setGain = gainState[1];
+    var intenState = useState(1.0);
+    var intensity = intenState[0], setIntensity = intenState[1];
+
+    // Nephron controls
+    var affState = useState(1.0);
+    var affR = affState[0], setAffR = affState[1];
+    var effState = useState(1.0);
+    var effR = effState[0], setEffR = effState[1];
+    var mapState = useState(93);
+    var renalMap = mapState[0], setRenalMap = mapState[1];
+    var adhState = useState(50);
+    var adh = adhState[0], setAdh = adhState[1];
+
+    var baroSim = simulateBaroreceptorReflex({ challenge: challenge, baroreceptorGain: gain, intensity: intensity, durationSec: 60 });
+    var nephronSim = simulateNephronFiltration({ mapMmHg: renalMap, afferentResistance: affR, efferentResistance: effR, adhLevel: adh });
+
+    var themeName = p.theme || 'light';
+    var pal = _anatPhysPalette(themeName);
+    var wrapRef = useRef(null);
+    var homeoCanvasRef = useRef(null);
+    var headingId = p.headingId || 'anatomy-phys-lab-heading';
+    var summaryId = headingId + '-summary';
+
+    useEffect(function() {
+      var cvs = homeoCanvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cvs) return undefined;
+      var redraw = function() {
+        var w = wrap ? Math.max(280, Math.round(wrap.clientWidth || 580)) : 580;
+        if (mode === 'baro') drawBaroreceptorStripChart(cvs, baroSim, { width: w, height: 260, theme: themeName });
+        else drawNephronChart(cvs, nephronSim, { width: w, height: 260, theme: themeName });
+      };
+      redraw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrap) {
+        ro = new ResizeObserver(function() { redraw(); });
+        ro.observe(wrap);
+      }
+      return function() { if (ro) ro.disconnect(); };
+    }, [mode, challenge, gain, intensity, affR, effR, renalMap, adh, themeName]);
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 14px',
+        borderRadius: 10,
+        fontSize: 13,
+        fontWeight: 800,
+        cursor: 'pointer',
+        border: '1px solid ' + (active ? pal.mapCol : pal.border),
+        background: active ? (pal.theme === 'contrast' ? '#ffff00' : pal.mapCol) : pal.panel,
+        color: active ? (pal.theme === 'contrast' ? '#000000' : '#ffffff') : pal.text
+      };
+    };
+
+    return h('section', {
+      'data-anatomy-physiology-lab': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14,
+        padding: 16,
+        borderRadius: 14,
+        border: '1px solid ' + pal.border,
+        background: pal.bg,
+        color: pal.text
+      }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+        h('h5', { id: headingId, style: { margin: 0, fontSize: 16, fontWeight: 900, color: pal.text } },
+          'Continuous Physiology Feedback-Loop Lab'
+        ),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+          h('button', { type: 'button', 'data-anatomy-phys-mode': 'baro', 'aria-pressed': mode === 'baro' ? 'true' : 'false', onClick: function() { setMode('baro'); }, style: btnStyle(mode === 'baro') }, 'Baroreceptor Reflex ODE'),
+          h('button', { type: 'button', 'data-anatomy-phys-mode': 'nephron', 'aria-pressed': mode === 'nephron' ? 'true' : 'false', onClick: function() { setMode('nephron'); }, style: btnStyle(mode === 'nephron') }, 'Nephron Filtration & ADH')
+        )
+      ),
+      mode === 'baro' ? h('div', { style: { marginBottom: 12 } },
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+          [
+            { id: 'orthostatic', label: 'Orthostatic Stand-Up' },
+            { id: 'exercise', label: 'Aerobic Exercise' },
+            { id: 'fluidLoss', label: 'Mild Fluid Loss' },
+            { id: 'baseline', label: 'Resting Baseline' }
+          ].map(function(ch) {
+            return h('button', {
+              key: ch.id,
+              type: 'button',
+              'data-anatomy-baro-challenge': ch.id,
+              'aria-pressed': challenge === ch.id ? 'true' : 'false',
+              onClick: function() { setChallenge(ch.id); },
+              style: btnStyle(challenge === ch.id)
+            }, ch.label);
+          })
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 } },
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Baroreceptor Reflex Gain: ' + gain.toFixed(1) + 'x',
+            h('input', { type: 'range', min: 0, max: 2, step: 0.1, value: gain, onChange: function(e) { setGain(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Challenge Intensity: ' + Math.round(intensity * 100) + '%',
+            h('input', { type: 'range', min: 0.3, max: 1.5, step: 0.1, value: intensity, onChange: function(e) { setIntensity(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          )
+        )
+      ) : h('div', { style: { marginBottom: 12 } },
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+          [
+            { label: 'Normal Baseline', v: { aff: 1.0, eff: 1.0, map: 93, adh: 50 } },
+            { label: 'Dehydrated (Max ADH)', v: { aff: 1.15, eff: 1.35, map: 85, adh: 100 } },
+            { label: 'Water Diuresis (0% ADH)', v: { aff: 0.9, eff: 1.0, map: 95, adh: 0 } },
+            { label: 'Afferent Constriction', v: { aff: 1.65, eff: 1.0, map: 93, adh: 50 } }
+          ].map(function(pr) {
+            return h('button', {
+              key: pr.label,
+              type: 'button',
+              onClick: function() { setAffR(pr.v.aff); setEffR(pr.v.eff); setRenalMap(pr.v.map); setAdh(pr.v.adh); },
+              style: btnStyle(false)
+            }, pr.label);
+          })
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 } },
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Afferent Resistance: ' + affR.toFixed(2) + 'x',
+            h('input', { type: 'range', min: 0.5, max: 2.0, step: 0.05, value: affR, onChange: function(e) { setAffR(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Efferent Resistance: ' + effR.toFixed(2) + 'x',
+            h('input', { type: 'range', min: 0.5, max: 2.0, step: 0.05, value: effR, onChange: function(e) { setEffR(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Systemic MAP: ' + renalMap + ' mmHg',
+            h('input', { type: 'range', min: 65, max: 145, step: 1, value: renalMap, onChange: function(e) { setRenalMap(parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'ADH / Vasopressin: ' + adh + '%',
+            h('input', { type: 'range', min: 0, max: 100, step: 5, value: adh, onChange: function(e) { setAdh(parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } })
+          )
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + pal.border } },
+        h('canvas', {
+          ref: homeoCanvasRef,
+          'data-anatomy-physiology-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          style: { display: 'block', width: '100%', height: '260px' }
+        })
+      ),
+      h('p', { id: summaryId, style: { margin: '10px 0 0', fontSize: 13, color: pal.muted, lineHeight: 1.5 } },
+        mode === 'baro' ? baroSim.summary : nephronSim.summary
+      )
+    );
+  }
+
+  try {
+    window.__alloAnatomyPhysiology = {
+      simulateBaroreceptorReflex: simulateBaroreceptorReflex,
+      simulateNephronFiltration: simulateNephronFiltration,
+      drawBaroreceptorStripChart: drawBaroreceptorStripChart,
+      drawNephronChart: drawNephronChart,
+      AnatomyHomeostasisLab: AnatomyHomeostasisLab
+    };
+  } catch (e) {}
+
   // Each mounted conversation reads its latest profile when a retained action runs.
   var anatomyTutorProfiles = new WeakMap();
   var anatomyProgressTrackingPending = new WeakMap();
@@ -5549,7 +6174,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'data-systems-motion-choice': scenarioId,
                   'data-systems-motion-choice-progress': scenarioSolvedCount + '/' + scenarioItem.steps.length,
                   'data-systems-motion-choice-complete': scenarioComplete ? 'true' : 'false',
-                  'aria-label': scenarioItem.selectorLabel + ', ' + scenarioSolvedCount + ' of ' + scenarioItem.steps.length + ' checkpoints solved',
+                  'aria-label': __alloT('stem.anatomy.a11y_scenario_checkpoints_solved', '{label}, {solved} of {total} checkpoints solved').replace('{label}', scenarioItem.selectorLabel).replace('{solved}', scenarioSolvedCount).replace('{total}', scenarioItem.steps.length),
                   onClick: function() { openSystemsMotionStep(0, 'Opening ' + scenarioItem.title + '.', scenarioId); },
                   style: { backgroundColor: scenarioSelected ? scenarioItem.accent : '#ffffff', borderColor: scenarioItem.accent, color: scenarioSelected ? '#ffffff' : scenarioItem.accent },
                   className: 'min-w-[112px] px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold border text-left hover:brightness-95 active:scale-[0.97]'
@@ -5575,7 +6200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'anatomy-motion-route', role: 'group', 'aria-label': systemsMotionScenario.routeLabel }, routeChildren),
             systemsMotionPerturbation ? h('div', {
               className: 'anatomy-motion-impact', role: 'note',
-              'aria-label': systemsMotionScenario.perturbation.title + ' impact chain',
+              'aria-label': __alloT('stem.anatomy.a11y_impact_chain', '{title} impact chain').replace('{title}', systemsMotionScenario.perturbation.title),
               'data-systems-motion-impact': systemsMotionScenario.perturbation.id, tabIndex: -1
             },
               h('div', { className: 'anatomy-motion-impact-stage' }, h('strong', null, 'Structural change'), h('span', null, systemsMotionScenario.perturbation.change)),
@@ -12146,7 +12771,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!lens) return null;
           return h('button', {
             type: 'button',
-            'aria-label': (regionalAtlasClinical ? 'Hide ' : 'Show ') + lens.title + ' clinical overlay',
+            'aria-label': (regionalAtlasClinical ? __alloT('stem.anatomy.a11y_clinical_hide_aria', 'Hide {title} clinical overlay') : __alloT('stem.anatomy.a11y_clinical_show_aria', 'Show {title} clinical overlay')).replace('{title}', function () { return lens.title; }),
             'aria-pressed': regionalAtlasClinical,
             'data-anatomy-clinical-toggle': atlasId,
             onClick: function() {
@@ -12226,7 +12851,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('div', { role: 'group',
             className: 'anatomy-atlas-focus',
             'data-anatomy-step-focus': atlasId,
-            'aria-label': 'Current structures: ' + focusItems.join(', ')
+            'aria-label': __alloT('stem.anatomy.a11y_current_structures', 'Current structures: {items}').replace('{items}', focusItems.join(', '))
           },
             h('span', { className: 'anatomy-atlas-focus-label' }, 'Current structures'),
             focusItems.map(function(focusItem) {
@@ -12734,7 +13359,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('a', { href: selectedClinicalTissueAtlas.crosswalkUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Ontology crosswalk'),
                     selectedClinicalTissueAtlas.doiUrl && h(React.Fragment, null, ' · ', h('span', { title: 'Upstream HRA identifier; use the Source link if the DOI landing page is unavailable.' }, 'DOI: ' + selectedClinicalTissueAtlas.doiUrl.replace(/^https?:\/\/doi\.org\//, ''))))
                 ),
-                h('div', { className: 'anatomy-clinical-ftu-cells', role: 'group', 'aria-label': selectedClinicalTissueAtlas.tissueLabel + ' cell concepts' },
+                h('div', { className: 'anatomy-clinical-ftu-cells', role: 'group', 'aria-label': __alloT('stem.anatomy.a11y_cell_concepts', '{label} cell concepts').replace('{label}', selectedClinicalTissueAtlas.tissueLabel) },
                   selectedClinicalTissueAtlas.cellConcepts.map(function(cellConcept) {
                     var cellSelected = !!selectedClinicalFtuCell && cellConcept.id === selectedClinicalFtuCell.id;
                     return h('button', { type: 'button', key: cellConcept.id, className: 'anatomy-clinical-ftu-cell',
@@ -13771,7 +14396,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               ),
               h('button', {
                 type: 'button',
-                'aria-label': regionalAtlasPlaying ? 'Pause nutrient-absorption animation' : 'Play nutrient-absorption animation',
+                'aria-label': regionalAtlasPlaying ? __alloT('stem.anatomy.a11y_pause_nutrient_anim', 'Pause nutrient-absorption animation') : __alloT('stem.anatomy.a11y_play_nutrient_anim', 'Play nutrient-absorption animation'),
                 'aria-pressed': regionalAtlasPlaying,
                 onClick: function() { upd('_regionalAtlasPlaying', !regionalAtlasPlaying); },
                 className: 'px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border border-teal-300 bg-white text-teal-800 hover:bg-teal-50 active:scale-[0.97]'
@@ -13952,7 +14577,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               ),
               h('button', {
                 type: 'button',
-                'aria-label': regionalAtlasPlaying ? 'Pause skin-repair animation' : 'Play skin-repair animation',
+                'aria-label': regionalAtlasPlaying ? __alloT('stem.anatomy.a11y_pause_skin_repair_anim', 'Pause skin-repair animation') : __alloT('stem.anatomy.a11y_play_skin_repair_anim', 'Play skin-repair animation'),
                 'aria-pressed': regionalAtlasPlaying,
                 onClick: function() { upd('_regionalAtlasPlaying', !regionalAtlasPlaying); },
                 className: 'px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 active:scale-[0.97]'
@@ -14184,7 +14809,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                   className: 'anatomy-mastery-system', 'data-mastery-system': summary.id,
                   'data-mastery-status': summary.status, 'data-active': summary.id === sysKey ? 'true' : 'false',
                   'aria-pressed': summary.id === sysKey,
-                  'aria-label': summary.name + ': ' + summary.mastered + ' got it, ' + summary.review + ' to review, ' + summary.viewed + ' viewed of ' + summary.total + '. Open system.',
+                  'aria-label': __alloT('stem.anatomy.a11y_system_summary_open', '{name}: {mastered} got it, {review} to review, {viewed} viewed of {total}. Open system.').replace('{name}', summary.name).replace('{mastered}', summary.mastered).replace('{review}', summary.review).replace('{viewed}', summary.viewed).replace('{total}', summary.total),
                   onClick: function() { showAnatomySystem(summary.id, 'whole-body mastery map'); }
                 },
                   h('span', { className: 'anatomy-mastery-name' }, statusSymbol + ' ' + summary.icon + ' ' + summary.name),
@@ -16101,7 +16726,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               ) : null
             ),
             searchTerm ? h('button', { type: 'button',
-              'aria-label': __alloT('stem.anatomy.a11y_clear_anatomy_search', 'Clear anatomy search'), title: 'Clear search',
+              'aria-label': __alloT('stem.anatomy.a11y_clear_anatomy_search', 'Clear anatomy search'), title: __alloT('stem.anatomy.a11y_clear_search_title', 'Clear search'),
               onClick: function() { updMulti({ search: '', selectedStructure: null, _anatomySearchIndex: 0, _anatomySearchShowAll: false, _anatomySearchDismissed: false }); var input = document.getElementById('anatomy-global-search-input'); if (input) input.focus(); },
               className: 'anatomy-search-clear px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-500 hover:bg-slate-100 active:scale-[0.97]'
             }, '\u2715 Clear') : null
@@ -16158,9 +16783,9 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                     var done = completedChallenges.indexOf(ch.id) !== -1;
                     return h('span', {
                       key: ch.id,
-                      title: ch.name + ': ' + ch.desc + ' (' + ch.rp + ' RP)',
+                      title: __alloT('stem.anatomy.a11y_challenge_title_rp', '{name}: {desc} ({rp} RP)').replace('{name}', ch.name).replace('{desc}', ch.desc).replace('{rp}', ch.rp),
                       className: 'anatomy-challenge-chip', role: 'listitem',
-                      'aria-label': ch.name + ', ' + (done ? 'completed' : 'not completed') + ', ' + ch.rp + ' research points',
+                      'aria-label': __alloT('stem.anatomy.a11y_challenge_status_rp', '{name}, {status}, {rp} research points').replace('{name}', ch.name).replace('{status}', done ? __alloT('stem.anatomy.a11y_status_completed', 'completed') : __alloT('stem.anatomy.a11y_status_not_completed', 'not completed')).replace('{rp}', ch.rp),
                       'data-done': done ? 'true' : 'false'
                     }, h('span', { 'aria-hidden': 'true' }, ch.icon));
                   }),
@@ -16229,6 +16854,19 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           if (typeof target.focus === 'function') target.focus({ preventScroll: true });
           var scrollTarget = destination === 'study' ? target.closest('[data-anatomy-structure-detail]') || target : target;
           if (typeof scrollTarget.scrollIntoView === 'function') scrollTarget.scrollIntoView({ block: 'start', behavior: 'auto' });
+        }
+        function _anatomySyncInset(el) {
+          if (!el || typeof window === 'undefined' || typeof document === 'undefined') return;
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            el.removeAttribute('data-anatomy-inset');
+            el.style.paddingBottom = '';
+            return;
+          }
+          var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
+          el.style.paddingBottom = hPx + 'px';
+          el.setAttribute('data-anatomy-inset', 'true');
         }
         // UI RENDER
         // ══════════════════════════════════════
@@ -16303,10 +16941,10 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
             ),
             h('button', {
               type: 'button',
-              'aria-description': readingMode ? 'Disable comfortable reading mode' : 'Enable comfortable reading mode',
+              'aria-description': readingMode ? __alloT('stem.anatomy.a11y_disable_reading_mode', 'Disable comfortable reading mode') : __alloT('stem.anatomy.a11y_enable_reading_mode', 'Enable comfortable reading mode'),
               'aria-pressed': readingMode,
               onClick: toggleReadingMode,
-              title: readingMode ? 'Use standard text size' : 'Increase text size and line spacing',
+              title: readingMode ? __alloT('stem.anatomy.a11y_use_standard_text_size', 'Use standard text size') : __alloT('stem.anatomy.a11y_increase_text_size_spacing', 'Increase text size and line spacing'),
               className: 'anatomy-topbar-action px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none active:scale-[0.97] ' + (readingMode ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100')
             }, readingMode ? t('stem.anatomy.larger_text_on', 'Larger text on') : t('stem.anatomy.larger_text', 'Larger text')),
             h('button', {
@@ -16615,7 +17253,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               ANAT_CHALLENGES.map(function(ch) {
                 var done = completedChallenges.indexOf(ch.id) !== -1;
                 return h('div', {
-                  key: ch.id, title: ch.name + ': ' + ch.desc + ' (' + ch.rp + ' RP)',
+                  key: ch.id, title: __alloT('stem.anatomy.a11y_challenge_title_rp', '{name}: {desc} ({rp} RP)').replace('{name}', ch.name).replace('{desc}', ch.desc).replace('{rp}', ch.rp),
                   className: 'text-center cursor-default transition-all motion-reduce:transition-none ' + (done ? 'drop-shadow-md' : 'opacity-25 grayscale'),
                   style: { fontSize: '18px' }
                 }, ch.icon);
@@ -16723,7 +17361,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               var systemProgress = systemStructures.length > 0 ? Math.round((systemExploredCount / systemStructures.length) * 100) : 0;
               var systemIsActive = sysKey === key;
               return h('button', { type: 'button', key: key, 'aria-pressed': systemIsActive,
-                'aria-label': s.name + '. ' + systemExploredCount + ' of ' + systemStructures.length + ' structures explored.',
+                'aria-label': __alloT('stem.anatomy.a11y_system_explored_aria', '{name}. {done} of {total} structures explored.').replace('{name}', function () { return s.name; }).replace('{done}', systemExploredCount).replace('{total}', systemStructures.length),
                 onClick: function() { showAnatomySystem(key); },
                 className: 'anatomy-system-button px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 ' + (systemIsActive ? 'shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 active:scale-[0.97]'),
                 style: systemIsActive ? { '--system-accent': s.accent, background: s.accent, color: anaReadableOn(s.accent), boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.24), 0 4px 10px ' + s.accent + '30' } : { '--system-accent': s.accent }
@@ -16762,10 +17400,10 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
             h('span', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mr-1' }, t('stem.anatomy.layers', '\uD83E\uDDE0 Layers')),
             LAYER_DEFS.map(function(ld) {
               var isOn = isLayerVisible(ld.id);
-              return h('button', { type: 'button', 'aria-label': (isOn ? 'Hide ' : 'Show ') + ld.name + ' layer',
+              return h('button', { type: 'button', 'aria-label': (isOn ? __alloT('stem.anatomy.a11y_layer_hide_aria', 'Hide {name} layer') : __alloT('stem.anatomy.a11y_layer_show_aria', 'Show {name} layer')).replace('{name}', function () { return ld.name; }),
                 key: ld.id,
                 onClick: function() { toggleLayer(ld.id); },
-                title: (isOn ? 'Hide ' : 'Show ') + ld.name + ' layer',
+                title: (isOn ? __alloT('stem.anatomy.a11y_hide_layer', 'Hide {name} layer') : __alloT('stem.anatomy.a11y_show_layer', 'Show {name} layer')).replace('{name}', ld.name),
                 className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' +
                   (isOn ? 'shadow-sm border-transparent' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-100 active:scale-[0.97]'),
                 style: isOn ? { background: ld.accent, borderColor: ld.accent, color: anaReadableOn(ld.accent) } : {}
@@ -16776,7 +17414,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               'data-anatomy-layer-isolate': 'true',
               'aria-label': __alloFill(__alloT('stem.anatomy.a11y_show_only_layer', 'Show only {value1} layer'), { value1: activeLayerDef.name }),
               onClick: function() { isolateLayer(activeLayerDef.id); },
-              title: 'Temporarily show only the ' + activeLayerDef.name + ' layer',
+              title: __alloT('stem.anatomy.a11y_solo_layer_title', 'Temporarily show only the {name} layer').replace('{name}', activeLayerDef.name),
               className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold text-indigo-700 hover:bg-indigo-50 transition-all motion-reduce:transition-none border border-indigo-200 active:scale-[0.97]'
             }, 'Focus ' + activeLayerDef.name),
             h('button', { type: 'button', 'aria-label': t('stem.anatomy.reset', 'Reset'),
@@ -16809,7 +17447,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
             ),
             activeTab !== 'explore' && h('div', { className: 'flex rounded-lg border border-slate-400 overflow-hidden', role: 'group', 'aria-label': t('stem.anatomy.learning_level', 'Learning level') },
               [{ v: 1, label: 'K\u20135', tip: t('stem.anatomy.elementary', 'Elementary') }, { v: 2, label: '6\u20138', tip: t('stem.anatomy.middle', 'Middle') }, { v: 3, label: '9\u201312+', tip: t('stem.anatomy.advanced', 'Advanced') }].map(function(lv) {
-                return h('button', { type: 'button', key: lv.v, title: lv.tip + ' level', 'aria-pressed': complexity === lv.v,
+                return h('button', { type: 'button', key: lv.v, title: __alloT('stem.anatomy.a11y_tip_level', '{tip} level').replace('{tip}', lv.tip), 'aria-pressed': complexity === lv.v,
                   onClick: function() { selectAnatomyLevel(lv.v); },
                   className: 'px-2 py-1 text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (complexity === lv.v ? 'bg-indigo-600 text-white' : 'transition-colors motion-reduce:transition-none bg-white text-slate-600 hover:bg-slate-50 active:scale-[0.97]')
                 }, lv.label);
@@ -16826,7 +17464,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               SKIN_TONES.map(function(tone) {
                 return h('button', { type: 'button',
                   key: tone.id,
-                  'aria-label': tone.label + ' skin tone',
+                  'aria-label': __alloT('stem.anatomy.a11y_skin_tone', '{label} skin tone').replace('{label}', tone.label),
                   'aria-pressed': skinToneId === tone.id,
                   onClick: function() { upd('_skinTone', tone.id); },
                   className: 'w-5 h-5 rounded-full border-2 transition-all motion-reduce:transition-none ' + (skinToneId === tone.id ? 'border-slate-700 ring-2 ring-offset-1 ring-slate-700 scale-110' : 'transition-colors motion-reduce:transition-none border-slate-400 hover:border-slate-600'),
@@ -16895,8 +17533,8 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                   h('button', {
                     type: 'button', className: 'anatomy-model-focus-toggle',
                     'data-anatomy-model-focus-toggle': 'true', 'aria-pressed': anatomyModelFocus ? 'true' : 'false',
-                    'aria-label': anatomyModelFocus ? 'Exit focus — anatomy model' : 'Focus model — anatomy view',
-                    title: anatomyModelFocus ? 'Restore learning panels' : 'Hide surrounding panels and enlarge the model',
+                    'aria-label': anatomyModelFocus ? __alloT('stem.anatomy.a11y_exit_focus_model', 'Exit focus — anatomy model') : __alloT('stem.anatomy.a11y_focus_model', 'Focus model — anatomy view'),
+                    title: anatomyModelFocus ? __alloT('stem.anatomy.a11y_restore_learning_panels', 'Restore learning panels') : __alloT('stem.anatomy.a11y_enlarge_model_title', 'Hide surrounding panels and enlarge the model'),
                     'aria-keyshortcuts': anatomyFocusStudio ? 'Escape' : undefined,
                     onClick: function() { setAnatomyModelFocus(!anatomyModelFocus); }
                   }, anatomyModelFocus ? 'Exit focus' : 'Focus model')
@@ -16920,7 +17558,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                         clinicalAtlasAvailable && h('button', {
                           type: 'button', 'data-anatomy-model-option': 'clinical', 'data-anatomy-view-option': 'clinical',
                           'aria-pressed': body3dStyle === 'clinical' ? 'true' : 'false',
-                          title: 'Standalone licensed reference organ with ontology provenance',
+                          title: __alloT('stem.anatomy.a11y_licensed_reference_organ', 'Standalone licensed reference organ with ontology provenance'),
                           onClick: function() {
                             updMulti(clinicalAtlasPackTransitionPatch(selectedClinicalAtlasPack, 'clinical-view'));
                             if (typeof announceToSR === 'function') announceToSR(__alloFill(__alloT('stem.anatomy.sr_opening_for', 'Opening {value1} for {value2}.'), { value1: selectedClinicalAtlasPack.title, value2: selectedClinicalAtlasPack.focusLabel }));
@@ -17062,7 +17700,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                   h('div', { className: 'anatomy-atlas-control-section anatomy-atlas-frame-actions' },
                     h('span', { className: 'anatomy-atlas-control-label', 'aria-hidden': 'true' }, t('stem.anatomy.atlas_frame', 'Frame')),
                     h('div', { className: 'anatomy-atlas-control-buttons' },
-                  h('button', { type: 'button', 'data-anatomy-canvas-control': 'focus', 'aria-label': sel ? 'Focus anatomy diagram on ' + sel.name : 'Focus anatomy diagram on selected structure', disabled: !sel, 'aria-keyshortcuts': 'F', onClick: focusSelectedStructure }, 'Focus'),
+                  h('button', { type: 'button', 'data-anatomy-canvas-control': 'focus', 'aria-label': sel ? __alloT('stem.anatomy.a11y_focus_selected_aria', 'Focus anatomy diagram on {name}').replace('{name}', function () { return sel.name; }) : __alloT('stem.anatomy.a11y_focus_empty_aria', 'Focus anatomy diagram on selected structure'), disabled: !sel, 'aria-keyshortcuts': 'F', onClick: focusSelectedStructure }, 'Focus'),
                   h('button', { type: 'button', 'data-anatomy-canvas-control': 'reset', 'aria-label': __alloT('stem.anatomy.a11y_reset_anatomy_diagram_view', 'Reset anatomy diagram view'), disabled: canvasZoom === 1 && canvasPanX === 0 && canvasPanY === 0, 'aria-keyshortcuts': 'Home 0', onClick: function() { setCanvasView(1, 0, 0); } }, 'Reset')
                     )
                   )
@@ -17579,7 +18217,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                           flashcardBaseIds.indexOf(sel.id) !== -1 && h('button', { type: 'button', 'data-anatomy-practice-structure': sel.id, onClick: function() { practiceAnatomyStructure(sel.id); }, className: 'anatomy-detail-primary text-teal-800 bg-white' }, t('stem.anatomy.card_flow_practice', 'Practice this structure')),
                           regionalAtlas ? h('button', {
                             type: 'button',
-                            'aria-label': (regionalAtlasOpen ? 'Close ' : 'Open ') + regionalAtlas.title,
+                            'aria-label': (regionalAtlasOpen ? __alloT('stem.anatomy.a11y_atlas_close_aria', 'Close {title}') : __alloT('stem.anatomy.a11y_atlas_open_aria', 'Open {title}')).replace('{title}', function () { return regionalAtlas.title; }),
                             'aria-expanded': regionalAtlasOpen,
                             'aria-controls': 'anatomy-regional-atlas',
                             onClick: function() {
@@ -17691,7 +18329,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                           }, filterOption.label, h('span', { className: 'anatomy-browser-filter-count', 'aria-hidden': 'true' }, filterOption.count));
                         })
                       ),
-                      h('div', { className: 'anatomy-structure-list space-y-1' },
+                      h('div', { className: 'anatomy-structure-list space-y-1', tabIndex: 0 },
                         studyFiltered.length === 0 && h('div', { className: 'rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center', role: 'status', 'data-anatomy-search-empty':searchTerm?(searchHiddenByStudyFilter?'filter':'view'):undefined },
                           h('p', { className: 'text-xs font-bold text-slate-700' }, searchHiddenByStudyFilter ? formatAnatomyStudyText(t('stem.anatomy.study_ref_search_filter_empty','Matches for “{query}” in this view: {count}. None match the {filter} study filter.'),{query:searchValue,count:filtered.length,filter:activeBrowserFilterLabel}) : studyFilter === 'notes' && !searchTerm ? t('stem.anatomy.browser_no_notes', 'No notes in this view yet.') : searchTerm ? formatAnatomyStudyText(t('stem.anatomy.browser_no_search_matches', 'No matches in this view for “{query}”.'), { query: searchValue }) : studyFilter !== 'all' ? 'No structures match this study filter.' : otherViewMatchCount > 0 ? t('stem.anatomy.empty_view_title_prefix', 'The ') + sys.name + t('stem.anatomy.empty_view_title_mid', ' atlas has nothing to show from the ') + view + t('stem.anatomy.empty_view_title_suffix', ' side.') : 'No structures are available in this view at the selected level.'),
                           h('p', { className: 'mt-1 text-[0.6875rem] text-slate-500' }, searchHiddenByStudyFilter ? t('stem.anatomy.study_ref_search_filter_help','Show all matches in this view, or choose a different study filter.') : studyFilter === 'notes' && !searchTerm ? t('stem.anatomy.browser_no_notes_hint', 'Open a structure and add an explanation in “In your own words”. It will appear here.') : searchTerm ? (anatomySearchTotal > 0 ? t('stem.anatomy.browser_other_search_results', 'Search found structures across all systems. Choose a result to open its atlas.') : t('stem.anatomy.browser_search_hint', 'Try a broader term or clear the search.')) : studyFilter !== 'all' ? 'Choose All, or update confidence after reviewing a structure.' : otherViewMatchCount > 0 ? t('stem.anatomy.empty_view_hint_prefix', 'Its structures are drawn on the ') + otherAnatomyView + t('stem.anatomy.empty_view_hint_suffix', ' side of the body.') : thisViewAtFullDetailCount > 0 ? 'Switch the body view or choose a more advanced level.' : t('stem.anatomy.empty_view_hint_none', 'Choose another body system to keep exploring.')),
@@ -18994,7 +19632,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       h('div',{className:'anatomy-imaging-practice','data-anatomy-imaging-practice':true},
                         renderSpotChallenge(),
                       h('div', { className: 'overflow-hidden rounded-xl border-2 border-slate-700 bg-slate-950 shadow-xl' },
-                        h('canvas', { width: 640, height: 480, role: 'application', tabIndex: 0, 'data-anatomy-imaging-canvas': 'true', 'aria-describedby':spot.active?(spotRoundOpen?'anatomy-imaging-spot-prompt anatomy-imaging-spot-hint':'anatomy-imaging-spot-feedback anatomy-imaging-spot-hint'):undefined, 'aria-label': modality + ' synthetic ' + region + ' phantom in the ' + plane + ' plane, slice ' + Math.round(sliceValue) + '. Visible teaching structures: ' + regionStructures.join(', ') + '. Depth focus: ' + bodyScopeDepth.targetLabel + '. ' + visibleImagingAnnotations.length + ' annotations on this slice.' + (spot.active ? (spotRoundOpen?t("stem.anatomy.ref2_scan_answer_keys"," Arrow keys move the answer cursor; Enter submits an answer."):t("stem.anatomy.ref2_scan_review_keys"," Answer review. Choose Next structure or End challenge before placing annotations.")) : t("stem.anatomy.ref2_scan_place_keys"," Arrow keys move a placement cursor, Enter places the current tool, Escape cancels a ruler.")), onClick: handleImagingClick, onKeyDown: handleImagingKey, style: { display: 'block', width: '100%', height: 'auto', cursor: imagingTool === 'ruler' ? 'crosshair' : 'copy' }, ref: function(canvas) { if (!canvas) return; var context = canvas.getContext && canvas.getContext('2d'); if (context) drawAnatomyImagingSlice(context, canvas.width, canvas.height, drawingState); } })
+                        h('canvas', { width: 640, height: 480, role: 'application', tabIndex: 0, 'data-anatomy-imaging-canvas': 'true', 'aria-describedby':spot.active?(spotRoundOpen?'anatomy-imaging-spot-prompt anatomy-imaging-spot-hint':'anatomy-imaging-spot-feedback anatomy-imaging-spot-hint'):undefined, 'aria-label': __alloT('stem.anatomy.a11y_synthetic_phantom_aria', '{modality} synthetic {region} phantom in the {plane} plane, slice {slice}. Visible teaching structures: {structures}. Depth focus: {depth}. {count} annotations on this slice.{hint}').replace('{modality}', function () { return modality; }).replace('{region}', function () { return region; }).replace('{plane}', function () { return plane; }).replace('{slice}', Math.round(sliceValue)).replace('{structures}', function () { return regionStructures.join(', '); }).replace('{depth}', function () { return bodyScopeDepth.targetLabel; }).replace('{count}', visibleImagingAnnotations.length).replace('{hint}', function () { return spot.active ? (spotRoundOpen ? t("stem.anatomy.ref2_scan_answer_keys", " Arrow keys move the answer cursor; Enter submits an answer.") : t("stem.anatomy.ref2_scan_review_keys", " Answer review. Choose Next structure or End challenge before placing annotations.")) : t("stem.anatomy.ref2_scan_place_keys", " Arrow keys move a placement cursor, Enter places the current tool, Escape cancels a ruler."); }), onClick: handleImagingClick, onKeyDown: handleImagingKey, style: { display: 'block', width: '100%', height: 'auto', cursor: imagingTool === 'ruler' ? 'crosshair' : 'copy' }, ref: function(canvas) { if (!canvas) return; var context = canvas.getContext && canvas.getContext('2d'); if (context) drawAnatomyImagingSlice(context, canvas.width, canvas.height, drawingState); } })
                       ),
                       h('div', { className: 'mt-2 flex flex-wrap items-center gap-2' },
                         h('span', { className: 'text-xs font-black text-slate-700', 'aria-hidden': 'true' }, 'Slice ' + Math.round(sliceValue) + ' / 100'),
@@ -19124,7 +19762,11 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       );
                     })():null,
                     h('p',{className:'anatomy-homeo-model-limit'},t('stem.anatomy.homeostasis_model_limit','Teaching model only, not a clinical score or diagnosis. Real interpretation depends on age, context, symptoms, measurement method, trends, and rate of change.'))
-                  )
+                  ),
+                  h(AnatomyHomeostasisLab, {
+                    React: React,
+                    theme: (ctx && ctx.isContrast) ? 'contrast' : ((ctx && ctx.isDark) ? 'dark' : 'light')
+                  })
                 );
               })() : null
             ),
@@ -19204,7 +19846,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 var earned = badges[bd.id];
                 return h('div', {
                   key: bd.id,
-                  title: bd.name + ': ' + bd.desc + ' (' + bd.xp + ' XP)',
+                  title: __alloT('stem.anatomy.a11y_badge_title_xp', '{name}: {desc} ({xp} XP)').replace('{name}', bd.name).replace('{desc}', bd.desc).replace('{xp}', bd.xp),
                   className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
                     (earned ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-100 border-slate-200 text-slate-600')
                 }, bd.icon + ' ' + bd.name);
@@ -19281,7 +19923,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                 h('span', { className: 'text-[0.6875rem] font-bold text-indigo-600' }, progressPct + '%')
               ),
               h('div', { className: 'w-full bg-slate-200 rounded-full h-1.5', role: 'progressbar',
-                'aria-label': sys.name + ' system progress', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': progressPct },
+                'aria-label': __alloT('stem.anatomy.a11y_system_progress', '{name} system progress').replace('{name}', sys.name), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': progressPct },
                 h('div', {
                   className: 'h-1.5 rounded-full transition-all motion-reduce:transition-none duration-500',
                   style: { width: progressPct + '%', background: 'linear-gradient(90deg, ' + sys.accent + ', #6366f1)' }

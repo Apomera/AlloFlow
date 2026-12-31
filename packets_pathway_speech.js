@@ -1,6 +1,6 @@
 // Shared Listen controls for Guided Reading and Guided Math. Checks any optional
 // pre-baked Vertex AI Gemini narration bank first, then an optional host Heart Fast
-// voice, then installed local device voices — with synchronized word tracking.
+// voice, then installed local device voices — with synchronized word tracking and multilingual voice filtering.
 (function (root) {
   'use strict';
   var HEART = 'af_heart_fast';
@@ -157,7 +157,9 @@
     var select = get('speech-voice');
     var toggle = get('toggle-natural-voice');
     var synth = root.speechSynthesis;
+    var allLocalVoices = [];
     var choices = [];
+    var activeLang = 'en';
     var ticket = 0;
     var playing = null;
     var playingRate = 1;
@@ -166,6 +168,25 @@
     var deadline = null;
     var wordTimer = null;
 
+    function normLangPrefix(raw) {
+      var s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
+      var base = s.split('-')[0];
+      return base && /^[a-z]{2,3}$/.test(base) ? base : 'en';
+    }
+    function currentLang() {
+      var fromOwner = owner && typeof owner.getLang === 'function' ? owner.getLang() : '';
+      return normLangPrefix(fromOwner || activeLang);
+    }
+    function voicesForLang(langPrefix) {
+      var prefix = normLangPrefix(langPrefix);
+      var re = new RegExp('^' + prefix + '(?:[-_]|$)', 'i');
+      return allLocalVoices.filter(function (v) { return re.test(String(v.lang || '')); });
+    }
+    function setPlaying(on) {
+      if (owner && typeof owner.onStateChange === 'function') {
+        try { owner.onStateChange(Boolean(on)); } catch (_) {}
+      }
+    }
     function clearWordTimer() {
       if (wordTimer != null) {
         root.clearInterval(wordTimer);
@@ -185,6 +206,7 @@
       if (playing) { try { playing.pause(); } catch (_) {} playing = null; playingIsPrebaked = false; }
       if (cleanup) { cleanup(); cleanup = null; }
       try { if (synth) synth.cancel(); } catch (_) {}
+      setPlaying(false);
       notice('');
     }
     function startAudioWordSync(audio, id, text, marks, opts) {
@@ -216,10 +238,11 @@
     function refresh() {
       var selected = select && select.value;
       try {
-        choices = Array.from(synth && synth.getVoices ? synth.getVoices() : []).filter(function (v) {
-          return v.localService === true && /^en(?:[-_]|$)/i.test(v.lang);
+        allLocalVoices = Array.from(synth && synth.getVoices ? synth.getVoices() : []).filter(function (v) {
+          return v && v.localService === true;
         });
-      } catch (_) { choices = []; }
+      } catch (_) { allLocalVoices = []; }
+      choices = voicesForLang(currentLang());
       if (select) {
         select.textContent = '';
         choices.forEach(function (v, index) {
@@ -234,7 +257,7 @@
       update();
     }
     function update() {
-      var available = !!readyVoice();
+      var available = currentLang() === 'en' && !!readyVoice();
       var active = available && owner.useHeart();
       if (toggle) {
         toggle.hidden = !available;
@@ -242,13 +265,19 @@
       }
       if (select) select.disabled = active;
     }
-    function device(text, rate, finished, failed, opts) {
+    function device(text, rate, finished, failed, langOrOpts) {
       var id = ticket;
       var settled = false;
-      var unavailable = function () {
+      var opts = (langOrOpts && typeof langOrOpts === 'object') ? langOrOpts : null;
+      var langOpt = typeof langOrOpts === 'string' ? langOrOpts : (opts && opts.lang ? opts.lang : '');
+      var reqLang = langOpt ? normLangPrefix(langOpt) : currentLang();
+      var unavailable = function (customMsg) {
         if (ticket === id && !settled) {
           settled = true;
-          notice('Speech is unavailable. Check the English voices on this device or ask someone to read with you.');
+          setPlaying(false);
+          notice(typeof customMsg === 'string' && customMsg
+            ? customMsg
+            : 'Speech is unavailable. Check the local voices on this device or ask someone to read with you.');
           if (failed) failed();
         }
         return false;
@@ -257,9 +286,17 @@
         if (!synth || typeof root.SpeechSynthesisUtterance !== 'function') return unavailable();
         // Some browsers initially list no voices. Never give a browser the
         // text with an unspecified voice, which could use a remote service.
-        if (!choices.length) refresh();
-        var selected = choices[select ? select.selectedIndex : 0];
-        if (!selected || selected.localService !== true) return unavailable();
+        if (!allLocalVoices.length) refresh();
+        var pool = voicesForLang(reqLang);
+        var selected = (reqLang === currentLang() && select && choices[select.selectedIndex])
+          ? choices[select.selectedIndex]
+          : pool[0];
+        if (!selected || selected.localService !== true) {
+          var msg = reqLang === 'en'
+            ? 'Speech is unavailable — no local English voice is installed on this device. Check your device voices or ask someone to read with you.'
+            : 'Speech is unavailable — no local on-device voice is installed for this language. Check your device voices or ask someone to read with you.';
+          return unavailable(msg);
+        }
         var utterance = new root.SpeechSynthesisUtterance(text);
         utterance.voice = selected;
         utterance.lang = selected.lang;
@@ -283,12 +320,20 @@
             }
           };
         }
-        utterance.onerror = unavailable;
+        utterance.onstart = function () {
+          if (ticket !== id || settled) return;
+          notice('');
+          setPlaying(true);
+        };
+        utterance.onerror = function () { unavailable(); };
         utterance.onend = function () {
           if (ticket !== id || settled) return;
           settled = true;
+          notice('');
+          setPlaying(false);
           if (finished) finished();
         };
+        setPlaying(true);
         synth.speak(utterance);
         return true;
       } catch (_) { return unavailable(); }
@@ -300,10 +345,14 @@
       }
       cancel();
       var id = ticket;
+      var opts = (langOrOpts && typeof langOrOpts === 'object') ? langOrOpts : null;
+      var langOpt = typeof langOrOpts === 'string' ? langOrOpts : (opts && opts.lang ? opts.lang : '');
+      var reqLang = langOpt ? normLangPrefix(langOpt) : currentLang();
+      var devArg = opts || reqLang;
       var reqRate = Number(rate);
       if (!isFinite(reqRate) || reqRate <= 0) reqRate = 1;
       var resolvedRate = effectiveRate(reqRate);
-      var prebaked = lookupNarrationClip(text, opts && opts.bankKey);
+      var prebaked = (reqLang === 'en' || (opts && opts.bankKey)) ? lookupNarrationClip(text, opts && opts.bankKey) : null;
       if (prebaked && typeof root.Audio === 'function') {
         try {
           var clip = new root.Audio(prebaked.src);
@@ -316,10 +365,14 @@
             clearWordTimer();
             playing = null;
             playingIsPrebaked = false;
-            device(text, reqRate, finished, failed, opts);
+            device(text, reqRate, finished, failed, devArg);
           };
           clip.onplaying = function () {
-            if (ticket === id) startAudioWordSync(clip, id, text, prebaked.marks, opts);
+            if (ticket === id) {
+              notice('');
+              setPlaying(true);
+              startAudioWordSync(clip, id, text, prebaked.marks, opts);
+            }
           };
           clip.onended = function () {
             if (ticket !== id) return;
@@ -328,24 +381,30 @@
           };
           var playRes = clip.play();
           if (playRes && typeof playRes.catch === 'function') {
-            playRes.catch(function () {
+            playRes.catch(function (err) {
               if (ticket !== id) return;
+              if (err && err.name === 'NotAllowedError') {
+                cancel();
+                if (failed) failed();
+                notice('Tap Listen to start audio.');
+                return;
+              }
               clearWordTimer();
               playing = null;
               playingIsPrebaked = false;
-              device(text, reqRate, finished, failed, opts);
+              device(text, reqRate, finished, failed, devArg);
             });
           }
           return true;
         } catch (_) { playing = null; playingIsPrebaked = false; }
       }
-      var voice = owner.useHeart() && readyVoice();
-      if (!voice) return device(text, reqRate, finished, failed, opts);
+      var voice = reqLang === 'en' && owner.useHeart() && readyVoice();
+      if (!voice) return device(text, reqRate, finished, failed, devArg);
       function fallback() {
         if (ticket !== id) return;
         cancel();
         notice('Heart Fast could not play. Trying device speech.');
-        device(text, reqRate, finished, failed, opts);
+        device(text, reqRate, finished, failed, devArg);
       }
       deadline = root.setTimeout(fallback, 8000);
       Promise.resolve().then(function () {
@@ -365,6 +424,8 @@
         playing.onplaying = function () {
           if (ticket === id) {
             root.clearTimeout(deadline);
+            notice('');
+            setPlaying(true);
             startAudioWordSync(playing, id, text, null, opts);
           }
         };
@@ -374,7 +435,16 @@
           if (finished) finished();
         };
         return playing.play();
-      }).catch(fallback);
+      }).catch(function (err) {
+        if (ticket !== id) return;
+        if (err && err.name === 'NotAllowedError') {
+          cancel();
+          if (failed) failed();
+          notice('Tap Listen to start audio.');
+          return;
+        }
+        fallback();
+      });
       return true;
     }
     if (toggle) toggle.addEventListener('click', function () {
@@ -402,6 +472,10 @@
       notice: notice,
       speak: speak,
       cancel: cancel,
+      setLang: function (lang) {
+        activeLang = normLangPrefix(lang);
+        refresh();
+      },
       reset: function () {
         if (select) select.value = '';
         refresh();

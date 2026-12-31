@@ -170,7 +170,7 @@ describe('Phase 13 Wave 3 — Zero-clutter WCAG 2.2 AA & UX fixes', () => {
 
     for (const host of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const h = read(host);
-      // i18n-wrapped labels (0a7ad5f051)
+      // i18n-wrapped labels (0a7ad5f051); TeacherDashboard migrated to renderGatedView(..., { accessibleModal: true })
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('output.word_sounds_studio') || 'Word Sounds'}`);
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('submit.panel_title') || 'Submit Panel'}`);
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('roster.panel_title') || 'Roster Panel'}`);

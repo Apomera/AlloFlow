@@ -24,12 +24,303 @@ const DI_STUDIOS_BY_STEP = {
   9: { href: 'packets-morphology-teach.html', label: 'Syllable Split DI Script' },
   10: { href: 'packets-morphology-teach.html', label: 'Morphology Peel DI Script' },
   11: { href: 'packets-morphology-teach.html', label: 'PowerUp Bridge DI Script' },
-  12: { href: 'packets-grammar-teach.html', label: 'Academic Syntax DI Script' },
+  12: { href: 'packets-sentence-teach.html', label: 'Academic Syntax DI Script' },
   13: { href: 'packets-morphology-teach.html', label: 'Greek Morpheme DI Script' },
-  14: { href: 'packets-comprehension-teach.html', label: 'Comprehension Craft DI Script' },
-  15: { href: 'packets-grammar-teach.html', label: 'Argument & Syntax DI Script' },
-  16: { href: 'packets-comprehension-teach.html', label: 'Cross-Text Synthesis DI Script' },
+  14: { href: 'packets-comprehension.html', label: 'Comprehension Craft DI Script' },
+  15: { href: 'packets-sentence-teach.html', label: 'Argument & Syntax DI Script' },
+  16: { href: 'packets-comprehension.html', label: 'Cross-Text Synthesis DI Script' },
 };
+
+const MATH_DI_STUDIOS_BY_STEP = {
+  1: { href: 'packets-math-teach.html', label: 'Math Facts DI Script' },
+  2: { href: 'packets-place-value-teach.html', label: 'Place Value & Regrouping DI Script' },
+  3: { href: 'packets-number-line-teach.html', label: 'Open Number Line DI Script' },
+  4: { href: 'packets-place-value-teach.html', label: 'Place Value & Regrouping DI Script' },
+  5: { href: 'packets-area-model-teach.html', label: 'Multiplication Area Model DI Script' },
+  6: { href: 'packets-area-model-teach.html', label: 'Multi-Digit Area Model DI Script' },
+  7: { href: 'packets-fraction-teach.html', label: 'Fraction Comparison DI Script' },
+  8: { href: 'packets-fraction-teach.html', label: 'Fraction Equivalence DI Script' },
+  9: { href: 'packets-time-teach.html', label: 'Clocks & Elapsed Time DI Script' },
+  10: { href: 'packets-balance-teach.html', label: 'Balance-Scale Equations DI Script' },
+  11: { href: 'packets-number-line-teach.html', label: 'Signed Integers Number Line DI Script' },
+  12: { href: 'packets-area-model-teach.html', label: 'Rational Multiplication Area Model DI Script' },
+  13: { href: 'packets-balance-teach.html', label: 'Linear Equations Balance-Scale DI Script' },
+  14: { href: 'packets-ratio-teach.html', label: 'Ratios & Double Number Lines DI Script' },
+  15: { href: 'packets-coord-teach.html', label: 'Coordinate Plane & Slope DI Script' },
+  16: { href: 'packets-geom-teach.html', label: 'Geometry, Angles & Volume DI Script' },
+  17: { href: 'packets-data-teach.html', label: 'Data, Statistics & Probability DI Studio' },
+};
+
+function mathDiStudioForStep(step) {
+  const s = Math.max(1, Math.min(17, Math.round(Number(step) || 1)));
+  return MATH_DI_STUDIOS_BY_STEP[s] || MATH_DI_STUDIOS_BY_STEP[1];
+}
+
+function isSafeStudioHref(href) {
+  return /^packets-[a-z0-9-]+\.html(?:#[^\s"'<>]*)?$/i.test(String(href || '').trim());
+}
+
+function cleanBackpackKey(studentCode, domain) {
+  const base = cleanCode(studentCode);
+  if (!base) return '';
+  const d = String(domain || '').toLowerCase();
+  if (d === 'math') return base + '::math';
+  if (d === 'typing') return base + '::typing';
+  return base;
+}
+
+function detectSessionDomain(sessionObj) {
+  if (!sessionObj || typeof sessionObj !== 'object') return 'reading';
+  const rawDom = String(sessionObj.domain || (sessionObj.packet && sessionObj.packet.domain) || '').toLowerCase();
+  if (rawDom === 'typing') return 'typing';
+  if (rawDom === 'math') return 'math';
+  if (rawDom === 'reading') return 'reading';
+  const kind = String(sessionObj.kind || '').toLowerCase();
+  if (kind === 'alloflow-typing-backpack') return 'typing';
+  if (kind === 'alloflow-math-pathway-backpack') return 'math';
+  const act = String(sessionObj.activity || '').toLowerCase();
+  if (act === 'typing_practice' || act.startsWith('typing_')) return 'typing';
+  if (act === 'guided_math_pathway' || act.startsWith('math_') || act.startsWith('manip_')) return 'math';
+  const pid = String(sessionObj.packetId || (sessionObj.packet && sessionObj.packet.id) || sessionObj.lessonId || '').toLowerCase();
+  if (pid.startsWith('typing-practice') || pid.startsWith('typing_practice')) return 'typing';
+  if (pid.includes('math-pathway') || pid.startsWith('guided-math')) return 'math';
+  const title = String(sessionObj.lessonTitle || sessionObj.title || '').toLowerCase();
+  if (title.includes('guided math pathway')) return 'math';
+  if (sessionObj.typingMetrics && typeof sessionObj.typingMetrics === 'object') return 'typing';
+  const items = Array.isArray(sessionObj.items) ? sessionObj.items : [];
+  if (items.some((it) => {
+    const ia = String((it && it.activity) || '').toLowerCase();
+    return ia === 'typing_practice' || ia.startsWith('typing_');
+  })) {
+    return 'typing';
+  }
+  if (items.some((it) => {
+    const ia = String((it && it.activity) || '').toLowerCase();
+    return ia === 'guided_math_pathway' || ia.startsWith('manip_') || ia.startsWith('math_');
+  })) {
+    return 'math';
+  }
+  return 'reading';
+}
+
+function detectBackpackDomain(backpackObj, explicitDomain) {
+  const exp = String(explicitDomain || '').toLowerCase();
+  if (exp === 'typing') return 'typing';
+  if (exp === 'math') return 'math';
+  if (exp === 'reading') return 'reading';
+  if (backpackObj && typeof backpackObj === 'object') {
+    if (backpackObj.kind === 'alloflow-typing-backpack' || String(backpackObj.domain || '').toLowerCase() === 'typing') {
+      return 'typing';
+    }
+    if (backpackObj.kind === 'alloflow-math-pathway-backpack' || String(backpackObj.domain || '').toLowerCase() === 'math') {
+      return 'math';
+    }
+  }
+  return 'reading';
+}
+
+function inferAlertDomain(alertId) {
+  const aid = String(alertId || '').toLowerCase();
+  if (aid.startsWith('di-math-') || aid.startsWith('math_') || aid.startsWith('math:')) return 'math';
+  if (/^step\d+:/.test(aid) || aid.startsWith('di-read-')) return 'reading';
+  return '';
+}
+
+function overrideMatchesDomain(action, payload, domain) {
+  const target = String(domain || '').toLowerCase();
+  if (target !== 'reading' && target !== 'math') return true;
+  const p = payload && typeof payload === 'object' ? payload : {};
+  const ovDom = String(p.domain || '').toLowerCase();
+  if (ovDom === 'reading' || ovDom === 'math') return ovDom === target;
+  const act = String(action || '').toLowerCase();
+  if (act === 'set_weekly_goal' || act === 'set_accommodations') return true;
+  if (act === 'mark_retaught') {
+    const inferred = inferAlertDomain(p.alertId);
+    if (inferred) return inferred === target;
+    if (p.teacherCheck && typeof p.teacherCheck === 'object') {
+      const tcDom = String(p.teacherCheck.domain || '').toLowerCase();
+      if (tcDom === 'reading' || tcDom === 'math') return tcDom === target;
+    }
+    return true;
+  }
+  return true;
+}
+
+function countScoredSessionItems(items) {
+  let itemsTotal = 0;
+  let itemsCorrect = 0;
+  let itemsFirstTry = 0;
+  for (const it of (Array.isArray(items) ? items : [])) {
+    if (!it || typeof it !== 'object') continue;
+    const act = String(it.activity || '').toLowerCase();
+    if (it.practice === true || it.scored === false || act === 'pathway_oral_wcpm' || act === 'pathway_warmup') {
+      continue;
+    }
+    itemsTotal += 1;
+    const ok = it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true';
+    if (ok) itemsCorrect += 1;
+    const isFirstTry = it.firstTry !== undefined
+      ? (it.firstTry === true || it.firstTry === 1 || String(it.firstTry).toLowerCase() === 'true')
+      : (Number(it.attempts || it.tries || it.steps_seen || 1) <= 1 && Number(it.helpLevel != null ? it.helpLevel : (it.help_level || 0)) === 0);
+    if (ok && isFirstTry) itemsFirstTry += 1;
+  }
+  return { itemsTotal, itemsCorrect, itemsFirstTry };
+}
+
+function parseOralTimestamp(raw) {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return raw;
+  const s = String(raw || '').trim();
+  if (!s) return 0;
+  const p = Date.parse(s);
+  return Number.isFinite(p) ? p : 0;
+}
+
+function collectTimedOralSummary(sessionEntries, readingBackpack) {
+  const obs = [];
+  let order = 0;
+  const bpChecks = (readingBackpack && Array.isArray(readingBackpack.oralChecks)) ? readingBackpack.oralChecks : [];
+  for (const oc of bpChecks) {
+    if (!oc || typeof oc !== 'object') continue;
+    const wcpm = Math.round(Number(oc.wcpm) || 0);
+    if (wcpm <= 0) continue;
+    const accRaw = oc.accuracyPct != null ? oc.accuracyPct : oc.accuracy_pct;
+    const acc = accRaw != null ? Math.round(Number(accRaw) || 0) : 0;
+    const scRaw = oc.selfCorrections != null ? oc.selfCorrections : oc.self_corrections;
+    const sc = Math.max(0, Math.round(Number(scRaw) || 0));
+    const ts = parseOralTimestamp(oc.recordedAt || oc.date || readingBackpack.updatedAt);
+    const seq = Number(oc.seq) || 0;
+    const title = cleanText(oc.passageTitle || oc.word || '', 100).toLowerCase();
+    obs.push({ ts, seq, order: order++, wcpm, acc, sc, title, source: 'backpack' });
+  }
+  for (const entry of (Array.isArray(sessionEntries) ? sessionEntries : [])) {
+    if (!entry || !entry.payload) continue;
+    const pItems = Array.isArray(entry.payload.items) ? entry.payload.items : [];
+    const baseTs = parseOralTimestamp(entry.finishedLocal || entry.receivedAt);
+    for (let idx = 0; idx < pItems.length; idx += 1) {
+      const pit = pItems[idx];
+      if (!pit || pit.activity !== 'pathway_oral_wcpm') continue;
+      const wcpm = Math.round(Number(pit.wcpm) || 0);
+      if (wcpm <= 0) continue;
+      const accRaw = pit.accuracy_pct != null ? pit.accuracy_pct : pit.accuracyPct;
+      const acc = accRaw != null ? Math.round(Number(accRaw) || 0) : 0;
+      const scRaw = pit.self_corrections != null ? pit.self_corrections : pit.selfCorrections;
+      const sc = Math.max(0, Math.round(Number(scRaw) || 0));
+      const ts = parseOralTimestamp(pit.recordedAt || pit.date) || (baseTs ? baseTs + idx : 0);
+      const title = cleanText(pit.word || pit.passageTitle || '', 100).toLowerCase();
+      const isDup = obs.some((ex) => {
+        if (ex.wcpm !== wcpm || ex.acc !== acc || ex.sc !== sc) return false;
+        if (ex.title && title && ex.title !== title) return false;
+        if (ex.ts > 0 && ts > 0) return Math.abs(ex.ts - ts) <= 15 * 60 * 1000;
+        return ex.source !== 'session';
+      });
+      if (isDup) continue;
+      obs.push({ ts, seq: 0, order: order++, wcpm, acc, sc, title, source: 'session' });
+    }
+  }
+  if (!obs.length) {
+    return { latestWcpm: null, latestOralAccuracy: null, latestSelfCorrections: null, wcpmDelta: null };
+  }
+  obs.sort((a, b) => (a.ts - b.ts) || (a.seq - b.seq) || (a.order - b.order));
+  const latest = obs[obs.length - 1];
+  const prev = obs.length >= 2 ? obs[obs.length - 2] : null;
+  return {
+    latestWcpm: latest.wcpm,
+    latestOralAccuracy: latest.acc,
+    latestSelfCorrections: latest.sc,
+    wcpmDelta: prev ? (latest.wcpm - prev.wcpm) : null,
+  };
+}
+
+function cleanIsoDate(val) {
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+  }
+  const s = cleanText(val, 40);
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(s);
+  if (m) return m[1];
+  if (s && Number.isFinite(Date.parse(s))) {
+    const dp = new Date(Date.parse(s));
+    return Number.isNaN(dp.getTime()) ? '' : dp.toISOString().slice(0, 10);
+  }
+  return '';
+}
+
+function sanitizeTeacherCheck(raw, fallbackDomain, fallbackDate) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const dom = raw.domain === 'math'
+    ? 'math'
+    : (raw.domain === 'reading' ? 'reading' : (fallbackDomain === 'math' ? 'math' : 'reading'));
+  const maxStep = dom === 'math' ? 17 : 16;
+  const step = Math.max(1, Math.min(maxStep, Math.round(Number(raw.step) || 1)));
+  const observation = cleanText(raw.observation || raw.outcome || raw.followUp || '', 40);
+  const note = cleanText(raw.note || raw.notes || '', 240);
+  const id = cleanText(raw.id || '', 80);
+  const key = cleanText(raw.key || '', 120);
+  const skillName = cleanText(raw.skillName || raw.milestoneName || raw.skill || raw.key || '', 100);
+  if (!observation && !note && !id && !key && !skillName) return null;
+  const dateRaw = raw.date != null ? raw.date : (raw.taughtAt != null ? raw.taughtAt : (raw.checkedAt != null ? raw.checkedAt : fallbackDate));
+  const nextRaw = raw.nextRecheckDate != null ? raw.nextRecheckDate : raw.dueAt;
+  const out = {
+    date: cleanIsoDate(dateRaw),
+    step,
+    domain: dom,
+    skillName: skillName || ('Step ' + step),
+    observation,
+    note,
+    nextRecheckDate: cleanIsoDate(nextRaw),
+  };
+  if (id) out.id = id;
+  if (key) out.key = key;
+  const strand = cleanText(raw.strand || '', 60);
+  if (strand) out.strand = strand;
+  const followUp = cleanText(raw.followUp || '', 32);
+  if (followUp) out.followUp = followUp;
+  if (raw.recheckDays != null && raw.recheckDays !== '' && Number.isFinite(Number(raw.recheckDays))) {
+    out.recheckDays = Math.max(1, Math.min(7, Math.round(Number(raw.recheckDays))));
+  }
+  return out;
+}
+
+function parseCheckedAtMs(val) {
+  if (val == null || val === '') return null;
+  const num = typeof val === 'number'
+    ? val
+    : (/^\d+$/.test(String(val).trim()) ? Number(val) : Date.parse(String(val)));
+  return Number.isFinite(num) && num > 0 ? Math.round(num) : null;
+}
+
+function extractTeacherChecks(list, defaultDomain = 'reading') {
+  if (!Array.isArray(list) || !list.length) return [];
+  const defDom = defaultDomain === 'math' ? 'math' : 'reading';
+  const out = [];
+  for (const entry of list.slice(-40)) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const dom = entry.domain === 'math' ? 'math' : (entry.domain === 'reading' ? 'reading' : defDom);
+    const maxStep = dom === 'math' ? 17 : 16;
+    const step = Math.max(1, Math.min(maxStep, Math.round(Number(entry.step) || 1)));
+    const rec = {
+      date: cleanIsoDate(entry.date != null ? entry.date : (entry.taughtAt != null ? entry.taughtAt : entry.checkedAt)),
+      step,
+      domain: dom,
+      skillName: cleanText(entry.skillName || entry.milestoneName || entry.skill || entry.key || ('Step ' + step), 100),
+      observation: cleanText(entry.observation || entry.followUp || '', 40),
+      note: cleanText(entry.note || entry.notes || '', 240),
+      nextRecheckDate: cleanIsoDate(entry.nextRecheckDate != null ? entry.nextRecheckDate : entry.dueAt),
+    };
+    const key = cleanText(entry.key || '', 120);
+    if (key) rec.key = key;
+    const followUp = cleanText(entry.followUp || '', 32);
+    if (followUp) rec.followUp = followUp;
+    const checkedAt = parseCheckedAtMs(entry.checkedAt);
+    if (checkedAt !== null) rec.checkedAt = checkedAt;
+    if (entry.recheckDays != null && entry.recheckDays !== '' && Number.isFinite(Number(entry.recheckDays))) {
+      rec.recheckDays = Math.max(1, Math.min(7, Math.round(Number(entry.recheckDays))));
+    }
+    out.push(rec);
+  }
+  return out;
+}
 
 function cleanText(value, maxLen) {
   return String(value == null ? '' : value)
@@ -152,64 +443,151 @@ function districtJson(object) {
 }
 
 function parseStepFromSession(sessionObj) {
+  const dom = detectSessionDomain(sessionObj);
+  if (dom === 'typing') return 0;
+  const maxAllowed = dom === 'math' ? 17 : 16;
   let maxStep = 0;
+  if (sessionObj && Number(sessionObj.currentStep) > 0) {
+    maxStep = Math.max(maxStep, Math.min(maxAllowed, Math.round(Number(sessionObj.currentStep))));
+  }
+  if (sessionObj && sessionObj.packet && Number(sessionObj.packet.pathwayStep) > 0) {
+    maxStep = Math.max(maxStep, Math.min(maxAllowed, Math.round(Number(sessionObj.packet.pathwayStep))));
+  }
   const items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
   for (const it of items) {
+    if (!it || typeof it !== 'object') continue;
+    if (Number(it.step) > 0) {
+      maxStep = Math.max(maxStep, Math.min(maxAllowed, Math.round(Number(it.step))));
+    }
     const raw = String(it.target || it.itemId || it.sound || it.missed_sound || it.missedSound || '');
     const m = /step[_\s-]?(\d+)/i.exec(raw);
-    if (m) maxStep = Math.max(maxStep, Math.min(16, Number(m[1]) || 0));
+    if (m) maxStep = Math.max(maxStep, Math.min(maxAllowed, Number(m[1]) || 0));
   }
   if (sessionObj && sessionObj.score && sessionObj.score.measure === 'guided_pathway') {
-    maxStep = Math.max(maxStep, Math.min(16, Math.round(Number(sessionObj.score.value) || 0)));
+    maxStep = Math.max(maxStep, Math.min(maxAllowed, Math.round(Number(sessionObj.score.value) || 0)));
   }
   const titleM = /step\s+(\d+)/i.exec(String((sessionObj && (sessionObj.lessonTitle || sessionObj.title)) || ''));
-  if (titleM) maxStep = Math.max(maxStep, Math.min(16, Number(titleM[1]) || 0));
+  if (titleM) maxStep = Math.max(maxStep, Math.min(maxAllowed, Number(titleM[1]) || 0));
   return maxStep;
 }
 
 function extractNeedsTeacher(sessionObj) {
   const out = [];
-  const seen = new Set();
+  const seenIds = new Set();
+  const seenSkills = new Set();
+  const sessDom = detectSessionDomain(sessionObj);
+  const fallbackStep = parseStepFromSession(sessionObj) || 1;
+
+  const topAlerts = Array.isArray(sessionObj && sessionObj.needsTeacherAlerts) ? sessionObj.needsTeacherAlerts : [];
+  for (const al of topAlerts.slice(0, 40)) {
+    if (!al || typeof al !== 'object' || al.resolved === true) continue;
+    const dom = al.domain === 'math' ? 'math' : (al.domain === 'reading' ? 'reading' : sessDom);
+    const maxAllowed = dom === 'math' ? 17 : 16;
+    const rawTag = String(al.target || al.missedSound || al.missed_sound || al.sound || '');
+    const m = /step[_\s-]?(\d+)/i.exec(rawTag);
+    const step = Math.max(1, Math.min(maxAllowed, Math.round(Number(al.step) || (m ? Number(m[1]) : 0) || fallbackStep || 1)));
+    const skillCode = cleanCode(al.skillCode || al.strand || rawTag.replace(/^step[_\s-]?\d+[:_]?/i, '') || al.word || 'skill') || 'skill';
+    const id = cleanText(al.id || '', 80) || ((dom === 'math' ? 'math_s' : 'step') + step + ':' + skillCode);
+    const skillKey = dom + ':step' + step + ':' + skillCode;
+    if (seenIds.has(id) || seenSkills.has(skillKey)) continue;
+    seenIds.add(id);
+    seenSkills.add(skillKey);
+    const rawHref = cleanText(al.studioHref || '', 160);
+    out.push({
+      id,
+      domain: dom,
+      step,
+      strand: cleanText(al.strand || '', 60),
+      skillCode,
+      skillName: cleanText(al.skillName || al.milestoneName || skillCode.replace(/_/g, ' '), 100),
+      word: cleanText(al.word || (Array.isArray(al.missedWords) && al.missedWords[0]) || (Array.isArray(al.words) && al.words[0]) || '', 80),
+      l1Note: cleanText(al.l1Note || al.l1TransferNote || al.l1_transfer || '', 180),
+      misconceptionCode: cleanText(al.misconceptionCode || '', 64),
+      misconceptionLabel: cleanText(al.misconceptionLabel || '', 120),
+      misconceptionNote: cleanText(al.misconceptionNote || '', 200),
+      firstResponse: cleanText(al.firstResponse || '', 80),
+      expectedResponse: cleanText(al.expectedResponse || '', 80),
+      prompt: cleanText(al.prompt || '', 160),
+      studioHref: isSafeStudioHref(rawHref) ? rawHref : '',
+      studioLabel: cleanText(al.studioLabel || '', 80),
+    });
+  }
+
   const items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
   for (const it of items) {
+    if (!it || typeof it !== 'object') continue;
     const act = String(it.activity || '').toLowerCase();
     const tk = String(it.teach_kind || it.teachKind || '').toLowerCase();
     if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') continue;
+    const itemIsMath = sessDom === 'math' || act === 'guided_math_pathway' || act.startsWith('manip_') || act.startsWith('math_');
+    const dom = itemIsMath ? 'math' : 'reading';
+    const maxAllowed = itemIsMath ? 17 : 16;
     const raw = String(it.missed_sound || it.missedSound || it.target || it.itemId || it.sound || '');
     const m = /step[_\s-]?(\d+)/i.exec(raw);
-    const step = m ? Math.max(1, Math.min(16, Number(m[1]) || 1)) : 1;
-    const skillCode = raw.replace(/^step[_\s-]?\d+[:_]?/i, '') || cleanCode(it.word || 'pattern');
-    const key = 'step' + step + ':' + skillCode;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const step = m
+      ? Math.max(1, Math.min(maxAllowed, Number(m[1]) || 1))
+      : Math.max(1, Math.min(maxAllowed, Math.round(Number(it.step) || fallbackStep || 1)));
+    const skillCode = raw.replace(/^step[_\s-]?\d+[:_]?/i, '') || cleanCode(it.strand || it.word || 'pattern');
+    const id = (dom === 'math' ? 'math_s' : 'step') + step + ':' + skillCode;
+    const skillKey = dom + ':step' + step + ':' + cleanCode(skillCode);
+    if (seenIds.has(id) || seenSkills.has(skillKey)) continue;
+    seenIds.add(id);
+    seenSkills.add(skillKey);
     out.push({
-      id: key,
+      id,
+      domain: dom,
       step,
+      strand: cleanText(it.strand || '', 60),
       skillCode,
       skillName: skillCode.replace(/_/g, ' '),
-      word: cleanText(it.word, 40),
+      word: cleanText(it.word, 80),
       l1Note: cleanText(it.l1_transfer || it.l1TransferNote || '', 180),
+      misconceptionCode: cleanText(it.misconceptionCode || '', 64),
+      misconceptionLabel: cleanText(it.misconceptionLabel || '', 120),
+      misconceptionNote: cleanText(it.misconceptionNote || '', 200),
+      firstResponse: cleanText(it.firstResponse || '', 80),
+      expectedResponse: cleanText(it.expectedResponse || '', 80),
+      prompt: cleanText(it.prompt || '', 160),
+      studioHref: '',
+      studioLabel: '',
     });
   }
   return out;
 }
 
-function diLinkForGroup(step, words) {
-  const s = Math.max(1, Math.min(16, Number(step) || 1));
-  const info = DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3];
-  const uniqueWords = [...new Set((words || []).filter(Boolean))].slice(0, 10);
-  if (s > 2 && uniqueWords.length) {
-    return {
-      href: info.href + '#words=' + encodeURIComponent(uniqueWords.join(',')),
-      label: info.label,
-    };
+function appendHashParams(baseHref, params) {
+  if (!params || !params.length) return baseHref;
+  const sep = baseHref.includes('#') ? '&' : '#';
+  return baseHref + sep + params.join('&');
+}
+
+function diLinkForGroup(step, words, studentCodes, domain, explicitHref, explicitLabel) {
+  const isMath = String(domain || '').toLowerCase() === 'math';
+  const s = Math.max(1, Math.min(isMath ? 17 : 16, Math.round(Number(step) || 1)));
+  const fallbackInfo = isMath ? mathDiStudioForStep(s) : (DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3]);
+  const baseHref = (isMath && isSafeStudioHref(explicitHref)) ? String(explicitHref).trim() : fallbackInfo.href;
+  const label = (isMath && explicitLabel) ? cleanText(explicitLabel, 80) : fallbackInfo.label;
+  const uniqueItems = [...new Set((words || []).map((w) => cleanText(w, 80)).filter(Boolean))].slice(0, 10);
+  const uniqueLearners = [...new Set((studentCodes || []).map(cleanCode).filter(Boolean))].slice(0, 12);
+  const params = [];
+  if (isMath) {
+    if (uniqueItems.length) params.push('problems=' + encodeURIComponent(uniqueItems.join('\n')));
+  } else if (s > 2 && uniqueItems.length) {
+    params.push('words=' + encodeURIComponent(uniqueItems.join(',')));
   }
-  return { href: info.href, label: info.label };
+  if (uniqueLearners.length) {
+    params.push('learners=' + encodeURIComponent(uniqueLearners.join(',')));
+  }
+  return {
+    href: appendHashParams(baseHref, params),
+    label,
+  };
 }
 
 class DistrictHubStore {
   constructor(dbPath, options = {}) {
     this.dbPath = dbPath || ':memory:';
+    this.districtName = cleanText((options && options.districtName) || 'District Hub', 120) || 'District Hub';
     this.pseudonymousOnly = Boolean(options.pseudonymousOnly);
     this.db = new DatabaseSync(this.dbPath);
     this._initSchema();
@@ -377,8 +755,8 @@ class DistrictHubStore {
       const classId = cleanCode(st.classId || st.class_id || 'default_class');
       const alias = this.pseudonymousOnly ? code : cleanText(st.displayAlias || st.alias || code, 80);
       const goalMin = Math.max(15, Math.min(120, Math.round(Number(st.weeklyGoalMin || st.weekly_goal_min) || 45)));
-      const step = Math.max(1, Math.min(16, Math.round(Number(st.currentStep || st.current_step) || 1)));
-      const initStep = Math.max(1, Math.min(16, Math.round(Number(st.initialStep || st.initial_step) || step)));
+      const step = Math.max(1, Math.min(17, Math.round(Number(st.currentStep || st.current_step) || 1)));
+      const initStep = Math.max(1, Math.min(17, Math.round(Number(st.initialStep || st.initial_step) || step)));
       const track = cleanText(st.secondaryTrack || st.secondary_track || '', 24);
       upStudent.run(code, schoolId, classId, alias, goalMin, initStep, step, track, now, now);
       stCount += 1;
@@ -440,7 +818,7 @@ class DistrictHubStore {
     }
 
     const items = Array.isArray(sessionObj.items) ? sessionObj.items : [];
-    const { total: itemsTotal, correct: itemsCorrect, first: itemsFirstTry } = readingCounts(items);
+    const { itemsTotal, itemsCorrect, itemsFirstTry } = countScoredSessionItems(items);
     const highestStep = parseStepFromSession(sessionObj);
     const alerts = extractNeedsTeacher(sessionObj);
     const activeMs = Math.max(0, Math.round(Number(sessionObj.activeMs || sessionObj.durationMs) || 0));
@@ -478,7 +856,13 @@ class DistrictHubStore {
     }
 
     if (meta.backpack && typeof meta.backpack === 'object') {
-      this.saveBackpack(learnerCode, meta.backpack, actor);
+      const bpDomain = detectBackpackDomain(meta.backpack, meta.domain);
+      this.saveBackpack(learnerCode, meta.backpack, actor, {
+        appliedOverrideIds: meta.appliedOverrideIds,
+        domain: bpDomain,
+      });
+    } else if (Array.isArray(meta.appliedOverrideIds) && meta.appliedOverrideIds.length) {
+      this.markOverridesApplied(learnerCode, meta.appliedOverrideIds);
     }
 
     this.logAudit(actor.id, actor.role, existing ? 'session_dedup_update' : 'session_ingest', learnerCode, {
@@ -534,24 +918,51 @@ class DistrictHubStore {
     const code = cleanCode(studentCode);
     if (!code) throw new Error('Student code required.');
     const now = isoNow();
-    const json = districtJson(typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj || {});
+    let parsed = null;
+    try {
+      parsed = typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj;
+    } catch (_) {}
+    const domain = detectBackpackDomain(parsed, options && options.domain);
+    const storageKey = cleanBackpackKey(code, domain);
+    const hadCurrentBp = Boolean(this.db.prepare('SELECT 1 FROM backpacks WHERE student_code = ?').get(storageKey));
+    const json = districtJson(parsed || {});
     this.db.prepare(
       'INSERT INTO backpacks (student_code, backpack_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(student_code) DO UPDATE SET backpack_json = excluded.backpack_json, updated_at = excluded.updated_at'
-    ).run(code, json, now);
+    ).run(storageKey, json, now);
 
-    // Sync current step / secondary track onto student summary row if present
+    // Sync current step / secondary track onto student summary row without clobbering the other domain
     try {
-      const parsed = typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj;
-      if (parsed && parsed.currentStep) {
-        const st = Math.max(1, Math.min(16, Math.round(Number(parsed.currentStep) || 1)));
+      if (domain !== 'typing' && parsed && parsed.currentStep) {
+        const maxStep = domain === 'math' ? 17 : 16;
+        const st = Math.max(1, Math.min(maxStep, Math.round(Number(parsed.currentStep) || 1)));
         const sec = parsed.secondaryHandoff && parsed.secondaryHandoff.track ? cleanText(parsed.secondaryHandoff.track, 24) : '';
         const goal = parsed.weeklyGoalMin ? Math.max(15, Math.min(120, Math.round(Number(parsed.weeklyGoalMin)))) : null;
+        const existingStudent = this.getStudent(code);
+        const otherKey = cleanBackpackKey(code, domain === 'math' ? 'reading' : 'math');
+        const otherRow = this.db.prepare('SELECT backpack_json FROM backpacks WHERE student_code = ?').get(otherKey);
+        let otherStep = 0;
+        if (otherRow && otherRow.backpack_json) {
+          try {
+            const otherBp = safeParseJson(otherRow.backpack_json);
+            const otherMax = domain === 'math' ? 16 : 17;
+            if (otherBp && Number(otherBp.currentStep) > 0) {
+              otherStep = Math.max(1, Math.min(otherMax, Math.round(Number(otherBp.currentStep))));
+            }
+          } catch (_) {}
+        }
+        const existingCur = existingStudent ? Number(existingStudent.current_step || 1) : 1;
+        let nextStep = st;
+        if (otherRow) {
+          nextStep = Math.max(otherStep || existingCur, st);
+        } else if (!hadCurrentBp && st === 1 && existingCur > 1) {
+          nextStep = existingCur;
+        }
         if (goal) {
           this.db.prepare('UPDATE students SET current_step = ?, secondary_track = ?, weekly_goal_min = ?, updated_at = ? WHERE code = ?')
-            .run(st, sec, goal, now, code);
+            .run(nextStep, sec || (existingStudent ? existingStudent.secondary_track : ''), goal, now, code);
         } else {
           this.db.prepare('UPDATE students SET current_step = ?, secondary_track = ?, updated_at = ? WHERE code = ?')
-            .run(st, sec, now, code);
+            .run(nextStep, sec || (existingStudent ? existingStudent.secondary_track : ''), now, code);
         }
       }
     } catch (_) {}
@@ -564,9 +975,13 @@ class DistrictHubStore {
     return { ok: true, studentCode: code, updatedAt: now, overridesApplied };
   }
 
-  getBackpack(studentCode) {
+  getBackpack(studentCode, options = {}) {
     const code = cleanCode(studentCode);
-    const row = this.db.prepare('SELECT backpack_json, updated_at FROM backpacks WHERE student_code = ?').get(code);
+    const rawDom = typeof options === 'string' ? options : (options && options.domain);
+    const domLower = String(rawDom || '').toLowerCase();
+    const domain = domLower === 'typing' ? 'typing' : (domLower === 'math' ? 'math' : 'reading');
+    const storageKey = cleanBackpackKey(code, domain);
+    const row = this.db.prepare('SELECT backpack_json, updated_at FROM backpacks WHERE student_code = ?').get(storageKey);
     const overrides = this.db.prepare(
       "SELECT id, action, payload_json, created_at FROM teacher_overrides WHERE student_code = ? AND applied_at = '' ORDER BY id ASC"
     ).all(code).map((r) => ({
@@ -574,13 +989,14 @@ class DistrictHubStore {
       action: r.action,
       payload: safeParseJson(r.payload_json || '{}'),
       createdAt: r.created_at,
-    }));
+    })).filter((ov) => overrideMatchesDomain(ov.action, ov.payload, domain));
     let backpack = null;
     if (row && row.backpack_json) {
       try { backpack = safeParseJson(districtJson(safeParseJson(row.backpack_json))); } catch (_) {}
     }
     return {
       studentCode: code,
+      domain,
       backpack,
       updatedAt: row ? row.updated_at : null,
       pendingOverrides: overrides,
@@ -686,7 +1102,7 @@ class DistrictHubStore {
   deleteStudent(studentCode, actor = { id: 'admin', role: 'district_admin' }) {
     const code = cleanCode(studentCode);
     const s1 = this.db.prepare('DELETE FROM sessions WHERE student_code = ?').run(code);
-    this.db.prepare('DELETE FROM backpacks WHERE student_code = ?').run(code);
+    this.db.prepare('DELETE FROM backpacks WHERE student_code = ? OR student_code = ? OR student_code = ?').run(code, code + '::math', code + '::typing');
     this.db.prepare('DELETE FROM teacher_overrides WHERE student_code = ?').run(code);
     const sTok = this.db.prepare('DELETE FROM student_sync_tokens WHERE student_code = ?').run(code);
     const s2 = this.db.prepare('DELETE FROM students WHERE code = ?').run(code);
@@ -706,7 +1122,62 @@ class DistrictHubStore {
     const observations = readingSummary(sessions, cutoffMs + 7 * 86400000);
     const { total: itemsTotal, first: itemsFirstTry, latest } = observations;
     let latestFinished = '';
+    let hasReading = false;
+    let hasMath = false;
+    let maxReadingStep = 0;
+    let maxMathStep = 0;
+    let typingAcc = null;
     const activeAlertsMap = new Map();
+    const teacherChecksMap = new Map();
+    const oralSessionEntries = [];
+
+    const followUpRank = (chk) => {
+      const fu = String((chk && chk.followUp) || '').toLowerCase();
+      if (fu === 'independent' || fu === 'cleared') return 3;
+      if (fu === 'needs_practice') return 2;
+      return 1;
+    };
+    const mergeTeacherCheck = (winner, loser) => {
+      const merged = Object.assign({}, winner);
+      if (!merged.note && loser.note) merged.note = loser.note;
+      if (!merged.observation && loser.observation) merged.observation = loser.observation;
+      if (merged.recheckDays == null && loser.recheckDays != null) merged.recheckDays = loser.recheckDays;
+      return merged;
+    };
+    const addChecks = (list, defDom, priority = 2, recency = 0) => {
+      for (const chk of extractTeacherChecks(list, defDom)) {
+        const key = [chk.domain, chk.key || (chk.step + ':' + chk.skillName), chk.date].join('|');
+        const prevSlot = teacherChecksMap.get(key);
+        if (!prevSlot) {
+          teacherChecksMap.set(key, { chk, priority, recency });
+          continue;
+        }
+        const prev = prevSlot.chk;
+        const incChecked = Number(chk.checkedAt || 0);
+        const prevChecked = Number(prev.checkedAt || 0);
+        let preferIncoming = false;
+        if (incChecked !== prevChecked) {
+          preferIncoming = incChecked > prevChecked;
+        } else {
+          const incRank = followUpRank(chk);
+          const prevRank = followUpRank(prev);
+          if (incRank !== prevRank) {
+            preferIncoming = incRank > prevRank;
+          } else if (priority !== prevSlot.priority) {
+            preferIncoming = priority > prevSlot.priority;
+          } else if (recency !== prevSlot.recency) {
+            preferIncoming = recency > prevSlot.recency;
+          } else {
+            preferIncoming = String(chk.nextRecheckDate || '') > String(prev.nextRecheckDate || '');
+          }
+        }
+        if (preferIncoming) {
+          teacherChecksMap.set(key, { chk: mergeTeacherCheck(chk, prev), priority, recency });
+        } else {
+          prevSlot.chk = mergeTeacherCheck(prev, chk);
+        }
+      }
+    };
 
     for (const s of sessions) {
       // A typing drill is separate from reading practice time and goals.
@@ -716,12 +1187,137 @@ class DistrictHubStore {
       if (ts >= cutoffMs) weeklyMs += Number(s.active_ms || 0);
       if ((s.finished_local || s.received_at) > latestFinished) latestFinished = s.finished_local || s.received_at;
 
+      let parsedPayload = null;
+      if (s.payload_json) {
+        try { parsedPayload = safeParseJson(s.payload_json); } catch (_) {}
+      }
+      const sDom = parsedPayload ? detectSessionDomain(parsedPayload) : (String(s.title || '').toLowerCase().includes('guided math pathway') ? 'math' : 'reading');
+      const hs = Number(s.highest_step || 0);
+      if (sDom === 'typing') {
+        if (!typingAcc) {
+          typingAcc = {
+            sessionsCount: 0, latestWpm: 0, bestWpm: 0, accSum: 0, accCount: 0,
+            masteryLevel: 0, activeMs: 0, latestTs: -1, latestLayout: 'qwerty',
+            accommodationsSet: new Set(), errorChars: {},
+          };
+        }
+        const tm = (parsedPayload && parsedPayload.typingMetrics && typeof parsedPayload.typingMetrics === 'object') ? parsedPayload.typingMetrics : {};
+        typingAcc.sessionsCount += 1;
+        typingAcc.activeMs += Number(s.active_ms || 0);
+        const wpmVal = Math.max(0, Math.round(Number(tm.wpm) || 0));
+        const accVal = Number(tm.accuracyPct);
+        if (Number.isFinite(accVal)) { typingAcc.accSum += accVal; typingAcc.accCount += 1; }
+        if (tm.metricComparable !== false && wpmVal > typingAcc.bestWpm) typingAcc.bestWpm = wpmVal;
+        if (Number(tm.masteryLevel) > typingAcc.masteryLevel) typingAcc.masteryLevel = Math.round(Number(tm.masteryLevel));
+        if (ts >= typingAcc.latestTs) {
+          typingAcc.latestTs = ts;
+          typingAcc.latestWpm = wpmVal;
+          if (tm.keyboardLayout) typingAcc.latestLayout = String(tm.keyboardLayout);
+        }
+        if (Array.isArray(tm.accommodationsUsed)) {
+          for (const a of tm.accommodationsUsed) if (a) typingAcc.accommodationsSet.add(String(a));
+        }
+        if (tm.topErrorChars && typeof tm.topErrorChars === 'object') {
+          for (const [ch, cnt] of Object.entries(tm.topErrorChars)) {
+            typingAcc.errorChars[ch] = (typingAcc.errorChars[ch] || 0) + (Number(cnt) || 0);
+          }
+        }
+      } else if (sDom === 'math') {
+        hasMath = true;
+        if (hs > maxMathStep) maxMathStep = Math.min(17, hs);
+      } else {
+        hasReading = true;
+        if (hs > maxReadingStep) maxReadingStep = Math.min(16, hs);
+      }
+
       let alerts = [];
       try { alerts = safeParseJson(s.needs_teacher_json || '[]'); } catch (_) {}
       for (const a of alerts) {
-        if (!activeAlertsMap.has(a.id)) activeAlertsMap.set(a.id, a);
+        if (!a || !a.id) continue;
+        if (!activeAlertsMap.has(a.id)) activeAlertsMap.set(a.id, a.domain ? a : Object.assign({ domain: sDom }, a));
+      }
+      if (parsedPayload) {
+        if (Array.isArray(parsedPayload.teacherChecks) && parsedPayload.teacherChecks.length) {
+          addChecks(parsedPayload.teacherChecks, sDom, 2, ts);
+        }
+        oralSessionEntries.push({
+          finishedLocal: s.finished_local || '',
+          receivedAt: s.received_at || '',
+          payload: parsedPayload,
+        });
       }
     }
+
+    // Inspect Reading and Math backpacks for domain steps, oralChecks & teacherChecks
+    let parsedReadBp = null;
+    const readBpRow = this.db.prepare('SELECT backpack_json FROM backpacks WHERE student_code = ?').get(st.code);
+    if (readBpRow && readBpRow.backpack_json) {
+      try {
+        const rbp = safeParseJson(readBpRow.backpack_json);
+        if (rbp && typeof rbp === 'object') {
+          parsedReadBp = rbp;
+          hasReading = true;
+          if (Number(rbp.currentStep) > 0) {
+            maxReadingStep = Math.max(maxReadingStep, Math.min(16, Math.round(Number(rbp.currentStep))));
+          }
+          if (Array.isArray(rbp.teacherChecks) && rbp.teacherChecks.length) addChecks(rbp.teacherChecks, 'reading', 3, Date.parse(rbp.updatedAt || '') || 0);
+        }
+      } catch (_) {}
+    }
+    const mathBpRow = this.db.prepare('SELECT backpack_json FROM backpacks WHERE student_code = ?').get(st.code + '::math');
+    if (mathBpRow && mathBpRow.backpack_json) {
+      try {
+        const mbp = safeParseJson(mathBpRow.backpack_json);
+        if (mbp && typeof mbp === 'object') {
+          hasMath = true;
+          if (Number(mbp.currentStep) > 0) {
+            maxMathStep = Math.max(maxMathStep, Math.min(17, Math.round(Number(mbp.currentStep))));
+          }
+          if (Array.isArray(mbp.teacherChecks) && mbp.teacherChecks.length) addChecks(mbp.teacherChecks, 'math', 3, Date.parse(mbp.updatedAt || '') || 0);
+        }
+      } catch (_) {}
+    }
+
+    // Aggregate Console-logged 15-second check-ins stored inside mark_retaught teacher_overrides
+    const overrideRows = this.db.prepare(
+      "SELECT payload_json, created_at FROM teacher_overrides WHERE student_code = ? AND action = 'mark_retaught' ORDER BY id ASC"
+    ).all(st.code);
+    for (const ovr of overrideRows) {
+      let pl = null;
+      try { pl = safeParseJson(ovr.payload_json || '{}'); } catch (_) {}
+      if (pl && pl.teacherCheck && typeof pl.teacherCheck === 'object' && !Array.isArray(pl.teacherCheck)) {
+        const chkEntry = (pl.teacherCheck.date || pl.teacherCheck.taughtAt || pl.teacherCheck.checkedAt)
+          ? pl.teacherCheck
+          : Object.assign({ date: ovr.created_at }, pl.teacherCheck);
+        const chkDom = pl.domain === 'math' ? 'math' : (pl.teacherCheck.domain === 'math' ? 'math' : 'reading');
+        addChecks([chkEntry], chkDom, 1, Date.parse(ovr.created_at || '') || 0);
+      }
+    }
+
+    const oralSummary = collectTimedOralSummary(oralSessionEntries, parsedReadBp);
+    const typingSummary = typingAcc ? {
+      sessionsCount: typingAcc.sessionsCount,
+      latestWpm: typingAcc.latestWpm,
+      bestWpm: typingAcc.bestWpm,
+      avgAccuracyPct: typingAcc.accCount ? Math.round(typingAcc.accSum / typingAcc.accCount) : null,
+      masteryLevel: typingAcc.masteryLevel,
+      activeMinutes: Math.round(typingAcc.activeMs / 60000),
+      keyboardLayout: typingAcc.latestLayout,
+      accommodationsUsed: [...typingAcc.accommodationsSet].sort(),
+      topErrorChars: typingAcc.errorChars,
+    } : null;
+    const domain = (hasMath && hasReading) ? 'combined' : (hasMath ? 'math' : (hasReading ? 'reading' : (typingSummary ? 'typing' : 'reading')));
+    const stCur = Number(st.current_step || 1);
+    const readingStep = (domain === 'reading' || domain === 'combined')
+      ? Math.max(1, Math.min(16, maxReadingStep || stCur))
+      : null;
+    const mathStep = (domain === 'math' || domain === 'combined')
+      ? Math.max(1, Math.min(17, maxMathStep || stCur))
+      : null;
+    const effectiveCurrentStep = domain === 'math'
+      ? Math.max(stCur, mathStep || 1)
+      : (domain === 'combined' ? Math.max(stCur, readingStep || 1, mathStep || 1) : stCur);
+    const teacherChecks = [...teacherChecksMap.values()].map((slot) => slot.chk).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 40);
 
     const weeklyMinutes = Math.round(weeklyMs / 60000);
     const goalMin = Number(st.weekly_goal_min || 45);
@@ -734,11 +1330,16 @@ class DistrictHubStore {
       displayAlias: this.pseudonymousOnly ? st.code : (st.display_alias || st.code),
       schoolId: st.school_id,
       classId: st.class_id,
+      domain,
+      readingStep,
+      mathStep,
       initialStep: Number(st.initial_step || 1),
-      currentStep: Number(st.current_step || 1),
-      stepsGained: Math.max(0, Number(st.current_step || 1) - Number(st.initial_step || 1)),
-      latestWcpm: latest.first?.rate ?? null,
-      latestOralAccuracy: latest.first?.accuracy ?? null,
+      currentStep: effectiveCurrentStep,
+      stepsGained: Math.max(0, effectiveCurrentStep - Number(st.initial_step || 1)),
+      latestWcpm: oralSummary.latestWcpm != null ? oralSummary.latestWcpm : (latest.first?.rate ?? null),
+      latestOralAccuracy: oralSummary.latestOralAccuracy != null ? oralSummary.latestOralAccuracy : (latest.first?.accuracy ?? null),
+      latestSelfCorrections: oralSummary.latestSelfCorrections,
+      wcpmDelta: oralSummary.wcpmDelta,
       latestUntimedAccuracy: latest.untimed?.accuracy ?? null,
       oralObservations: latest,
       sixWeekWcpm: observations.weekly,
@@ -758,6 +1359,9 @@ class DistrictHubStore {
       firstTryPct,
       latestFinished,
       needsTeacherAlerts: [...activeAlertsMap.values()],
+      teacherChecks,
+      hasTyping: Boolean(typingSummary),
+      typingSummary,
     };
   }
 
@@ -799,7 +1403,16 @@ class DistrictHubStore {
     }
     const weeklySeries = sixWeekMinutes.slice(2);
 
-    const bp = this.getBackpack(code);
+    const bp = this.getBackpack(code, { domain: 'reading' });
+    const mathBp = this.getBackpack(code, { domain: 'math' });
+    const allPendingOverrides = this.db.prepare(
+      "SELECT id, action, payload_json, created_at FROM teacher_overrides WHERE student_code = ? AND applied_at = '' ORDER BY id ASC"
+    ).all(code).map((r) => ({
+      id: r.id,
+      action: r.action,
+      payload: safeParseJson(r.payload_json || '{}'),
+      createdAt: r.created_at,
+    }));
     const recentSessions = sessions.slice(0, 10).map((s) => ({
       sessionId: s.session_id,
       title: s.title,
@@ -828,19 +1441,34 @@ class DistrictHubStore {
   getGrowthDashboard(scope = {}, now = new Date()) {
     const nowMs = now instanceof Date ? now.getTime() : Date.now();
     const cutoffMs = nowMs - 7 * 86400000;
+    const sc = scope && typeof scope === 'object' ? scope : {};
+    const hasClassIds = Array.isArray(sc.classIds);
+    const allowedClassIds = hasClassIds
+      ? [...new Set(sc.classIds.map(cleanCode).filter(Boolean))]
+      : null;
     let students;
     let sessions;
-    if (scope.schoolId) {
-      const sid = cleanCode(scope.schoolId);
-      students = this.db.prepare('SELECT * FROM students WHERE school_id = ? ORDER BY code').all(sid);
-      sessions = this.db.prepare('SELECT * FROM sessions WHERE school_id = ?').all(sid);
-    } else if (scope.classId) {
-      const cid = cleanCode(scope.classId);
-      students = this.db.prepare('SELECT * FROM students WHERE class_id = ? ORDER BY code').all(cid);
-      sessions = this.db.prepare('SELECT * FROM sessions WHERE class_id = ?').all(cid);
+    if (hasClassIds && allowedClassIds.length === 0) {
+      students = [];
+      sessions = [];
     } else {
-      students = this.db.prepare('SELECT * FROM students ORDER BY school_id, class_id, code').all();
-      sessions = this.db.prepare('SELECT * FROM sessions').all();
+      const where = [];
+      const params = [];
+      if (sc.schoolId) {
+        where.push('school_id = ?');
+        params.push(cleanCode(sc.schoolId));
+      }
+      if (sc.classId) {
+        where.push('class_id = ?');
+        params.push(cleanCode(sc.classId));
+      }
+      if (hasClassIds) {
+        where.push('class_id IN (' + allowedClassIds.map(() => '?').join(', ') + ')');
+        params.push(...allowedClassIds);
+      }
+      const whereSql = where.length ? (' WHERE ' + where.join(' AND ')) : '';
+      students = this.db.prepare('SELECT * FROM students' + whereSql + ' ORDER BY school_id, class_id, code').all(...params);
+      sessions = this.db.prepare('SELECT * FROM sessions' + whereSql).all(...params);
     }
 
     const byStudent = new Map();
@@ -872,7 +1500,14 @@ class DistrictHubStore {
 
   exportRtiCsv(scope = {}, now = new Date()) {
     const board = this.getGrowthDashboard(scope, now);
-    const header = ['learner_code', 'school_id', 'class_id', 'benchmark_window', 'initial_step', 'current_step', 'steps_gained', 'weekly_minutes', 'weekly_goal_min', 'first_try_pct', 'active_alerts', 'support_group'];
+    const header = [
+      'learner_code', 'school_id', 'class_id', 'benchmark_window',
+      'initial_step', 'current_step', 'steps_gained',
+      'weekly_minutes', 'weekly_goal_min', 'first_try_pct',
+      'active_alerts', 'support_group',
+      'domain', 'reading_step', 'math_step',
+      'latest_wcpm', 'latest_oral_sc', 'oral_wcpm_delta', 'teacher_checks_count',
+    ];
     const esc = (v) => {
       let s = String(v == null ? '' : v);
       if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
@@ -886,6 +1521,13 @@ class DistrictHubStore {
         r.weeklyMinutes, r.weeklyGoalMin,
         r.firstTryPct == null ? '' : r.firstTryPct,
         r.needsTeacherAlerts.length, r.supportGroup,
+        r.domain || 'reading',
+        r.readingStep == null ? '' : r.readingStep,
+        r.mathStep == null ? '' : r.mathStep,
+        r.latestWcpm == null ? '' : r.latestWcpm,
+        r.latestSelfCorrections == null ? '' : r.latestSelfCorrections,
+        r.wcpmDelta == null ? '' : r.wcpmDelta,
+        Array.isArray(r.teacherChecks) ? r.teacherChecks.length : 0,
       ].map(esc).join(','));
     }
     return lines.join('\n') + '\n';
@@ -895,15 +1537,24 @@ class DistrictHubStore {
     const groups = new Map();
     for (const st of studentSummaries) {
       for (const al of st.needsTeacherAlerts) {
+        const dom = al.domain === 'math' ? 'math' : 'reading';
         if (!groups.has(al.id)) {
           groups.set(al.id, {
             id: al.id,
+            domain: dom,
             step: al.step,
+            strand: al.strand || '',
             skillCode: al.skillCode,
             skillName: al.skillName,
+            studioHref: al.studioHref || '',
+            studioLabel: al.studioLabel || '',
             students: [],
             words: [],
             l1Notes: [],
+            misconceptions: [],
+            misconceptionCode: al.misconceptionCode || '',
+            misconceptionLabel: al.misconceptionLabel || '',
+            misconceptionNote: al.misconceptionNote || '',
           });
         }
         const g = groups.get(al.id);
@@ -912,20 +1563,45 @@ class DistrictHubStore {
         }
         if (al.word && !g.words.includes(al.word)) g.words.push(al.word);
         if (al.l1Note && !g.l1Notes.includes(al.l1Note)) g.l1Notes.push(al.l1Note);
+        if (al.studioHref && !g.studioHref) g.studioHref = al.studioHref;
+        if (al.studioLabel && !g.studioLabel) g.studioLabel = al.studioLabel;
+        if (al.misconceptionLabel || al.misconceptionNote || al.misconceptionCode) {
+          if (!g.misconceptionCode && al.misconceptionCode) g.misconceptionCode = al.misconceptionCode;
+          if (!g.misconceptionLabel && al.misconceptionLabel) g.misconceptionLabel = al.misconceptionLabel;
+          if (!g.misconceptionNote && al.misconceptionNote) g.misconceptionNote = al.misconceptionNote;
+          const mKey = (al.misconceptionCode || al.misconceptionLabel || al.misconceptionNote);
+          if (!g.misconceptions.some((m) => (m.code || m.label || m.note) === mKey)) {
+            g.misconceptions.push({
+              code: al.misconceptionCode || '',
+              label: al.misconceptionLabel || '',
+              note: al.misconceptionNote || '',
+            });
+          }
+        }
       }
     }
     return [...groups.values()]
       .sort((a, b) => b.students.length - a.students.length || a.step - b.step)
       .map((g) => {
-        const di = diLinkForGroup(g.step, g.words);
-        const learnerCodes = g.students.map((x) => x.code).join(',');
+        const studentCodeList = g.students.map((x) => x.code);
+        const learnerCodes = studentCodeList.join(',');
+        const di = diLinkForGroup(g.step, g.words, studentCodeList, g.domain, g.studioHref, g.studioLabel);
+        const isMath = g.domain === 'math';
+        const weekParams = ['learners=' + encodeURIComponent(learnerCodes)];
+        if (isMath) {
+          weekParams.push('domain=math');
+          if (g.words.length) weekParams.push('problems=' + encodeURIComponent(g.words.join('\n')));
+        } else if (g.words.length) {
+          weekParams.push('words=' + encodeURIComponent(g.words.join(',')));
+        }
         return {
           ...g,
+          studentCount: g.students.length,
           diStudioHref: di.href,
           diStudioLabel: di.label,
-          skillBuilderHref: 'packets-pathway.html#step=' + g.step + '&builder=1',
-          weekPlannerHref: 'packets-week-planner.html#learners=' + encodeURIComponent(learnerCodes),
-          oralCheckHref: 'packets-literacy-cbm.html',
+          skillBuilderHref: (isMath ? 'packets-math-pathway.html#step=' : 'packets-pathway.html#step=') + g.step + '&builder=1',
+          weekPlannerHref: 'packets-week-planner.html#' + weekParams.join('&'),
+          oralCheckHref: isMath ? 'packets-check.html' : 'packets-literacy-cbm.html',
         };
       });
   }
@@ -979,9 +1655,14 @@ class DistrictHubStore {
     }
 
     const rows = students.map((st) => this._buildStudentSummary(st, byStudent.get(st.code) || [], cutoffMs));
+    const hasMath = rows.some((r) => r.domain === 'math' || r.domain === 'combined' || r.mathStep != null || r.currentStep >= 17);
+    const maxDistStep = hasMath ? 17 : 16;
     const stepDistribution = {};
-    for (let i = 1; i <= 16; i += 1) stepDistribution[i] = 0;
-    rows.forEach((r) => { stepDistribution[r.currentStep] = (stepDistribution[r.currentStep] || 0) + 1; });
+    for (let i = 1; i <= maxDistStep; i += 1) stepDistribution[i] = 0;
+    rows.forEach((r) => {
+      const k = Math.max(1, Math.min(maxDistStep, Number(r.currentStep) || 1));
+      stepDistribution[k] = (stepDistribution[k] || 0) + 1;
+    });
 
     const metCount = rows.filter((r) => r.usageStatus === 'met').length;
     const activeAlerts = rows.reduce((acc, r) => acc + r.needsTeacherAlerts.length, 0);
@@ -1018,8 +1699,10 @@ class DistrictHubStore {
     const totalStudents = schoolBoards.reduce((a, b) => a + b.studentCount, 0);
     const totalMet = schoolBoards.reduce((a, b) => a + Math.round((b.usageMetPct / 100) * b.studentCount), 0);
     const totalAlerts = schoolBoards.reduce((a, b) => a + b.activeAlerts, 0);
+    const hasMath = schoolBoards.some((b) => Object.prototype.hasOwnProperty.call(b.stepDistribution || {}, 17));
+    const maxDistStep = hasMath ? 17 : 16;
     const stepDistribution = {};
-    for (let i = 1; i <= 16; i += 1) {
+    for (let i = 1; i <= maxDistStep; i += 1) {
       stepDistribution[i] = schoolBoards.reduce((a, b) => a + (b.stepDistribution[i] || 0), 0);
     }
 
@@ -1061,7 +1744,14 @@ class DistrictHubStore {
         certificatesToPrint.push({ code: st.code, displayAlias: st.displayAlias, step: st.currentStep, stepsGained: st.stepsGained });
       }
       if (st.latestWcpm != null) {
-        oralChecks.push({ code: st.code, displayAlias: st.displayAlias, wcpm: st.latestWcpm, accuracyPct: st.latestOralAccuracy });
+        oralChecks.push({
+          code: st.code,
+          displayAlias: st.displayAlias,
+          wcpm: st.latestWcpm,
+          accuracyPct: st.latestOralAccuracy,
+          selfCorrections: st.latestSelfCorrections,
+          wcpmDelta: st.wcpmDelta,
+        });
       }
     }
 
@@ -1129,6 +1819,10 @@ class DistrictHubStore {
 module.exports = {
   DistrictHubStore,
   DI_STUDIOS_BY_STEP,
+  MATH_DI_STUDIOS_BY_STEP,
+  mathDiStudioForStep,
+  diLinkForGroup,
   parseStepFromSession,
   extractNeedsTeacher,
+  extractTeacherChecks,
 };

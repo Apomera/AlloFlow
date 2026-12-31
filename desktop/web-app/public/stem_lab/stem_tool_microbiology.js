@@ -36,7 +36,14 @@
           );
           baseRim.rotation.x = Math.PI / 2; baseRim.position.set(0, -0.22, 0); S.model.add(baseRim);
         }
-        // Antibiotic exposure diffusion zone ring
+        // Central Kirby-Bauer filter-paper antibiotic disk + diffusion zone ring
+        if (m.dose > 0) {
+          var kbDisk = new T.Mesh(
+            new T.CylinderGeometry(0.24, 0.24, 0.06, 24),
+            new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xf8fafc, emissive: hc ? 0x444400 : 0x334155, emissiveIntensity: 0.25, roughness: 0.65, metalness: 0.05 })
+          );
+          kbDisk.position.set(0, 0.03, 0); S.model.add(kbDisk);
+        }
         if (m.day > 0 && m.dose > 0 && T.TorusGeometry) {
           var zr = 0.62 + (m.dose / 100) * 1.48;
           var zone = new T.Mesh(
@@ -671,10 +678,153 @@
   var hh = R ? R.createElement : null;
 
   // ── 1. ANTIBIOTIC RESISTANCE EVOLUTION SIM ──
-  function getResistanceKillProbabilities(dose) {
-    var sensitive = Math.max(0, Math.min(1, (Number(dose) || 0) / 100));
-    var resistant = sensitive === 0 ? 0 : Math.min(0.05, sensitive * 0.15);
+  // Pharmacodynamic Hill/Emax curve: k(C) = Emax * C^H / (MIC^H + C^H)
+  var RESISTANCE_PD = {
+    micSensitive: 25,
+    hillSensitive: 2.6,
+    emaxSensitive: 0.98,
+    micResistant: 78,
+    hillResistant: 3.2,
+    emaxResistant: 0.45,
+    diffusionSigma: 52,
+    diskBoost: 1.35,
+    conjugationRadius: 18,
+    conjugationRate: 0.045,
+    mutationRate: 0.004
+  };
+  function hillKillProbability(concentration, mic, hillCoeff, eMax) {
+    var c = Math.max(0, Number(concentration) || 0);
+    if (c <= 0) return 0;
+    var m = Math.max(1e-6, Number(mic) || 25);
+    var h = Math.max(0.5, Number(hillCoeff) || 2);
+    var em = Math.max(0, Math.min(1, eMax === undefined ? 1 : Number(eMax)));
+    var ch = Math.pow(c, h);
+    return em * ch / (Math.pow(m, h) + ch);
+  }
+  // Radial Kirby-Bauer agar disk diffusion concentration profile C(r, dose)
+  function kirbyBauerConcentration(dose, radiusFromDisk, opts) {
+    var d = Math.max(0, Math.min(100, Number(dose) || 0));
+    if (d <= 0) return 0;
+    var r = Math.max(0, Number(radiusFromDisk) || 0);
+    var sigma = opts && Number(opts.sigma) > 0 ? Number(opts.sigma) : RESISTANCE_PD.diffusionSigma;
+    var boost = opts && Number(opts.diskBoost) > 0 ? Number(opts.diskBoost) : RESISTANCE_PD.diskBoost;
+    return d * boost * Math.exp(-(r * r) / (2 * sigma * sigma));
+  }
+  function getSpatialKillProbabilities(dose, radiusFromDisk, opts) {
+    var c = kirbyBauerConcentration(dose, radiusFromDisk, opts);
+    if (c <= 0) return { sensitive: 0, resistant: 0, concentration: 0 };
+    return {
+      sensitive: hillKillProbability(c, RESISTANCE_PD.micSensitive, RESISTANCE_PD.hillSensitive, RESISTANCE_PD.emaxSensitive),
+      resistant: hillKillProbability(c, RESISTANCE_PD.micResistant, RESISTANCE_PD.hillResistant, RESISTANCE_PD.emaxResistant),
+      concentration: c
+    };
+  }
+  function getResistanceKillProbabilities(dose, opts) {
+    var d = Math.max(0, Math.min(100, Number(dose) || 0));
+    if (d <= 0) return { sensitive: 0, resistant: 0 };
+    if (opts && opts.radius !== undefined) {
+      var sp = getSpatialKillProbabilities(d, opts.radius, opts);
+      return { sensitive: sp.sensitive, resistant: sp.resistant };
+    }
+    if (opts && opts.raw) {
+      return {
+        sensitive: hillKillProbability(d, RESISTANCE_PD.micSensitive, RESISTANCE_PD.hillSensitive, RESISTANCE_PD.emaxSensitive),
+        resistant: hillKillProbability(d, RESISTANCE_PD.micResistant, RESISTANCE_PD.hillResistant, RESISTANCE_PD.emaxResistant)
+      };
+    }
+    // Endpoint-normalized sigmoidal Hill/Emax curves (eliminates the flat plateau at dose=33.3)
+    var sRaw = hillKillProbability(d, RESISTANCE_PD.micSensitive, RESISTANCE_PD.hillSensitive, 1);
+    var s100 = hillKillProbability(100, RESISTANCE_PD.micSensitive, RESISTANCE_PD.hillSensitive, 1);
+    var rRaw = hillKillProbability(d, RESISTANCE_PD.micResistant, RESISTANCE_PD.hillResistant, 1);
+    var r100 = hillKillProbability(100, RESISTANCE_PD.micResistant, RESISTANCE_PD.hillResistant, 1);
+    var sensitive = d >= 100 ? 1 : Math.min(1, sRaw / s100);
+    var resistant = d >= 100 ? 0.05 : Math.min(0.05, 0.05 * (rRaw / r100));
     return { sensitive: sensitive, resistant: resistant };
+  }
+  function stepResistanceCulture(bact, dose, opts) {
+    var cfg = opts || {};
+    var rng = typeof cfg.random === 'function' ? cfg.random : Math.random;
+    var d = Math.max(0, Math.min(100, Number(dose) || 0));
+    var allowMutation = cfg.allowMutation !== false;
+    var allowConjugation = cfg.allowConjugation !== false;
+    var mutations = 0, conjugations = 0;
+
+    // 1. Radial Kirby-Bauer disk diffusion + Hill/Emax kill step
+    var newBact = bact.map(function(b) {
+      if (!b.alive) return b;
+      var distFromDisk = Math.hypot((b.x || 100) - 100, (b.y || 100) - 100);
+      var sp = getSpatialKillProbabilities(d, distFromDisk);
+      var pKill = b.resistant ? sp.resistant : sp.sensitive;
+      if (rng() < pKill) return Object.assign({}, b, { alive: false });
+      return Object.assign({}, b);
+    });
+
+    // 2. Neighbor-contact plasmid conjugation (horizontal gene transfer)
+    if (allowConjugation) {
+      var aliveResIdx = [];
+      var aliveSensIdx = [];
+      for (var ci = 0; ci < newBact.length; ci++) {
+        if (!newBact[ci].alive) continue;
+        if (newBact[ci].resistant) aliveResIdx.push(ci);
+        else aliveSensIdx.push(ci);
+      }
+      var newlyConjugated = [];
+      for (var si = 0; si < aliveSensIdx.length && aliveResIdx.length > 0; si++) {
+        var sCell = newBact[aliveSensIdx[si]];
+        var nearDonor = false;
+        for (var ri = 0; ri < aliveResIdx.length; ri++) {
+          var rCell = newBact[aliveResIdx[ri]];
+          if (Math.hypot(sCell.x - rCell.x, sCell.y - rCell.y) <= RESISTANCE_PD.conjugationRadius) {
+            nearDonor = true;
+            break;
+          }
+        }
+        if (nearDonor && rng() < RESISTANCE_PD.conjugationRate) {
+          newlyConjugated.push(aliveSensIdx[si]);
+        }
+      }
+      for (var ni = 0; ni < newlyConjugated.length; ni++) {
+        newBact[newlyConjugated[ni]] = Object.assign({}, newBact[newlyConjugated[ni]], { resistant: true });
+        conjugations++;
+      }
+    }
+
+    // 3. Shuffled binary fission with explicit resistance fitness cost when dose === 0
+    var alive = newBact.filter(function(b) { return b.alive; });
+    var dead  = newBact.filter(function(b) { return !b.alive; });
+    var open = dead.slice();
+    // Randomize access to limited vacant spaces: array order must not give
+    // one phenotype first access to all reproduction opportunities.
+    for (var shuffle = alive.length - 1; shuffle > 0; shuffle--) {
+      var swap = Math.floor(rng() * (shuffle + 1));
+      var savedCell = alive[shuffle]; alive[shuffle] = alive[swap]; alive[swap] = savedCell;
+    }
+    var divSens = d === 0 ? 0.30 : 0.26;
+    var divRes  = d === 0 ? 0.16 : 0.22; // Metabolic fitness cost of resistance plasmid/efflux
+    for (var i = 0; i < alive.length && open.length > 0; i++) {
+      var parent = alive[i];
+      var divProb = parent.resistant ? divRes : divSens;
+      if (rng() < divProb) {
+        var child = open.shift();
+        var childX = parent.x - 100 + (rng() - 0.5) * 12;
+        var childY = parent.y - 100 + (rng() - 0.5) * 12;
+        var childRadius = Math.sqrt(childX * childX + childY * childY);
+        if (childRadius > 90) { childX *= 90 / childRadius; childY *= 90 / childRadius; }
+        var childResistant = parent.resistant;
+        if (!childResistant && allowMutation && rng() < RESISTANCE_PD.mutationRate) {
+          childResistant = true;
+          mutations++;
+        }
+        newBact[newBact.indexOf(child)] = {
+          x: 100 + childX,
+          y: 100 + childY,
+          resistant: childResistant,
+          alive: true,
+          jitter: rng() * 0.6 + 0.7
+        };
+      }
+    }
+    return { bact: newBact, mutations: mutations, conjugations: conjugations };
   }
   function classifyResistanceTrend(initialPct, finalPct) {
     if (finalPct === null) return 'extinct';
@@ -1080,7 +1230,19 @@
       exportComparisonText: exportComparisonText, exportComparisonCSV: exportComparisonCSV, maxRecords: MAX_RECORDS });
   })();
   if (_mbWin) {
-    _mbWin.__MicrobiologyCore = { getResistanceKillProbabilities: getResistanceKillProbabilities, classifyResistanceTrend: classifyResistanceTrend, evaluateResistancePrediction: evaluateResistancePrediction, evaluateResistanceExplanation: evaluateResistanceExplanation, createResistancePopulation: createResistancePopulation, normalizeResistanceInvestigation: normalizeResistanceInvestigation };
+    _mbWin.__MicrobiologyCore = {
+      getResistanceKillProbabilities: getResistanceKillProbabilities,
+      hillKillProbability: hillKillProbability,
+      kirbyBauerConcentration: kirbyBauerConcentration,
+      getSpatialKillProbabilities: getSpatialKillProbabilities,
+      stepResistanceCulture: stepResistanceCulture,
+      resistancePD: RESISTANCE_PD,
+      classifyResistanceTrend: classifyResistanceTrend,
+      evaluateResistancePrediction: evaluateResistancePrediction,
+      evaluateResistanceExplanation: evaluateResistanceExplanation,
+      createResistancePopulation: createResistancePopulation,
+      normalizeResistanceInvestigation: normalizeResistanceInvestigation
+    };
     _mbWin.__MicrobiologyCore.resistance = MicroResistanceNotebook;
     _mbWin.__MicrobiologyCore.cosmicCalendar = { calendar: microCosmicCalendar, events: MICRO_CALENDAR_EVENTS, choices: MICRO_CALENDAR_CHOICES,
       answerId: microCalendarAnswerId, dateText: microCalendarDateText, choiceHolds: microCalendarChoiceHolds };
@@ -1164,6 +1326,7 @@
     var ks = R.useState(restored.day);     var day = ks[0];       var setDay = ks[1];
     var hs = R.useState(restored.history);    var history = hs[0];   var setHistory = hs[1];
     var bs = R.useState(restored.bact);    var bact = bs[0];      var setBact = bs[1];
+    var evs = R.useState({ mutations: 0, conjugations: 0 }); var evoEvents = evs[0]; var setEvoEvents = evs[1];
     var awardedRef = R.useRef(restored.runAwarded);
     var explanationAwardedRef = R.useRef(restored.explanationAwarded);
 
@@ -1178,7 +1341,7 @@
 
     function seed(resistance) {
       var pop = createResistancePopulation(resistance);
-      setBact(pop); setDay(0);
+      setBact(pop); setDay(0); setEvoEvents({ mutations: 0, conjugations: 0 });
       setHistory([{ day: 0, sensitive: pop.filter(function(b) { return !b.resistant; }).length, resistant: pop.filter(function(b) { return b.resistant; }).length }]);
       awardedRef.current = false;
     }
@@ -1186,33 +1349,10 @@
     function step() {
       if (day >= duration) { setPlaying(false); return; }
       var nextDay = day + 1;
-      var killProbabilities = getResistanceKillProbabilities(dose);
-      var killSens = killProbabilities.sensitive;
-      var killRes = killProbabilities.resistant;
-      var newBact = bact.map(function(b) {
-        if (!b.alive) return b;
-        var p = b.resistant ? killRes : killSens;
-        if (Math.random() < p) return Object.assign({}, b, { alive: false });
-        return b;
-      });
-      var alive = newBact.filter(function(b) { return b.alive; });
-      var dead  = newBact.filter(function(b) { return !b.alive; });
-      var open = dead.slice();
-      // Randomize access to limited vacant spaces: array order must not give
-      // one phenotype first access to all reproduction opportunities.
-      for (var shuffle = alive.length - 1; shuffle > 0; shuffle--) {
-        var swap = Math.floor(Math.random() * (shuffle + 1));
-        var savedCell = alive[shuffle]; alive[shuffle] = alive[swap]; alive[swap] = savedCell;
-      }
-      for (var i = 0; i < alive.length && open.length > 0; i++) {
-        if (Math.random() < 0.25) {
-          var parent = alive[i]; var child = open.shift();
-          var childX = parent.x - 100 + (Math.random() - 0.5) * 12;
-          var childY = parent.y - 100 + (Math.random() - 0.5) * 12;
-          var childRadius = Math.sqrt(childX * childX + childY * childY);
-          if (childRadius > 90) { childX *= 90 / childRadius; childY *= 90 / childRadius; }
-          newBact[newBact.indexOf(child)] = { x: 100 + childX, y: 100 + childY, resistant: parent.resistant, alive: true, jitter: Math.random() * 0.6 + 0.7 };
-        }
+      var stepped = stepResistanceCulture(bact, dose, { allowMutation: initRes > 0, allowConjugation: true });
+      var newBact = stepped.bact;
+      if (stepped.mutations > 0 || stepped.conjugations > 0) {
+        setEvoEvents(function(prev) { return { mutations: prev.mutations + stepped.mutations, conjugations: prev.conjugations + stepped.conjugations }; });
       }
       setBact(newBact);
       var sens = newBact.filter(function(b) { return b.alive && !b.resistant; }).length;
@@ -1716,6 +1856,11 @@
                   });
                 })
               ) : null,
+              // Central Kirby-Bauer antibiotic filter-paper disk
+              dose > 0 ? hh('g', { 'aria-hidden': true },
+                hh('circle', { cx: 100, cy: 100, r: 10, fill: '#f8fafc', stroke: '#fbbf24', strokeWidth: 1.2, opacity: 0.92 }),
+                hh('text', { x: 100, y: 103, fontSize: 6.5, fontWeight: 900, fill: '#0f172a', textAnchor: 'middle' }, 'AB')
+              ) : null,
               bact.map(function(b, i) {
                 if (!b.alive) return null;
                 return hh('circle', { key: 'glow-' + i, className: 'micro-colony-glow micro-fx-decor', cx: b.x, cy: b.y, r: (b.resistant ? 5.2 : 4.5) * b.jitter, fill: b.resistant ? '#fb7185' : '#22d3ee', opacity: 0.16, style: { animationDelay: ((i % 7) * -0.45) + 's' }, 'aria-hidden': true });
@@ -1775,7 +1920,13 @@
             ),
             hh('div', { 'aria-hidden': true, style: { gridColumn: 2, display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 4%', fontSize: 14, color: 'var(--allo-stem-text, #e2e8f0)' } }, hh('span', null, '0'), hh('span', { style: { textAlign: 'center' } }, 'exposure rounds'), hh('span', null, duration))
           ),
-          hh('p', { id: 'micro-resistance-live-readout', style: { margin: '12px 0', fontSize: 14, fontWeight: 750 } }, __alloMBT('stem.microbiology.resistance_visual_current_round', 'Current round') + ': ' + day + ' · ' + shareText),
+          hh('p', { id: 'micro-resistance-live-readout', style: { margin: '12px 0 6px', fontSize: 14, fontWeight: 750 } }, __alloMBT('stem.microbiology.resistance_visual_current_round', 'Current round') + ': ' + day + ' · ' + shareText),
+          hh('div', { 'data-resistance-pd-telemetry': 'true', style: { marginBottom: 10, padding: '7px 9px', borderRadius: 7, background: 'rgba(15,23,42,0.75)', border: '1px solid rgba(148,163,184,0.28)', fontSize: 12, lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #cbd5e1)' } },
+            'Kirby-Bauer Hill/Emax · MIC', hh('sub', null, 'S'), '=', RESISTANCE_PD.micSensitive, ' · MIC', hh('sub', null, 'R'), '=', RESISTANCE_PD.micResistant,
+            ' · C(disk)=', Math.round(kirbyBauerConcentration(dose, 0)), ' → C(rim)=', Math.round(kirbyBauerConcentration(dose, 90)),
+            ' · HGT=', evoEvents.conjugations, ' · Mut=', evoEvents.mutations,
+            dose === 0 ? ' · Fitness cost active (sens > res growth)' : ''
+          ),
           hh('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,100px),1fr))', gap: 8, marginTop: 8 } },
             hh('div', { style: { padding: 6, borderRadius: 6, background: 'rgba(34,211,238,0.10)', border: '1px solid rgba(34,211,238,0.30)' } },
               hh('div', { style: { fontSize: 14, fontWeight: 800, color: microInk('#67e8f9'), textTransform: 'uppercase' } }, 'Alive'),
@@ -2337,9 +2488,38 @@
     }
     return { sizes: sizes, normalize: normalize, finiteEstimate: finiteEstimate, parseEstimate: parseEstimate, convertEstimate: convertEstimate, pending: pending, sameResult: sameResult, draftReview: draftReview, normalizeEvidenceView: normalizeEvidenceView, exportRows: exportRows, exportCSV: exportCSV };
   })();
+  var MICRO_OPTICAL_MODES = [
+    { id: 'brightfield', label: 'Brightfield', wavelengthUm: 0.55 },
+    { id: 'gram',        label: 'Gram Stain',  wavelengthUm: 0.55 },
+    { id: 'phase',       label: 'Phase-Contrast', wavelengthUm: 0.55 },
+    { id: 'gfp',         label: 'GFP Fluorescence', wavelengthUm: 0.509 }
+  ];
+  function computeAbbeResolution(mode, mag, naOverride) {
+    if (mode === 'em') {
+      return {
+        mode: 'em', na: null, wavelengthUm: 0.0000037,
+        resolutionUm: 0.0002, resolutionLabel: '0.2 nm (electron beam)',
+        diffractionBlurPx: 0
+      };
+    }
+    var defaultNA = mag >= 1000 ? 1.25 : mag >= 400 ? 0.65 : mag >= 100 ? 0.25 : 0.10;
+    var na = typeof naOverride === 'number' && isFinite(naOverride) && naOverride > 0 ? Math.max(0.05, Math.min(1.45, naOverride)) : defaultNA;
+    var lambdaUm = mode === 'gfp' ? 0.509 : 0.55;
+    // Abbe diffraction limit: d = lambda / (2 * NA)
+    var dUm = lambdaUm / (2 * na);
+    return {
+      mode: mode || 'brightfield',
+      na: na,
+      wavelengthUm: lambdaUm,
+      resolutionUm: dUm,
+      resolutionLabel: dUm < 1 ? Math.round(dUm * 1000) + ' nm' : dUm.toFixed(2) + ' µm',
+      diffractionBlurPx: Math.max(0, Math.min(4.5, (dUm - 0.22) * 1.4))
+    };
+  }
   if (_mbWin) {
     _mbWin.__MicrobiologyCore = _mbWin.__MicrobiologyCore || {};
     _mbWin.__MicrobiologyCore.measurements = MicroMeasurements;
+    _mbWin.__MicrobiologyCore.optics = { computeAbbeResolution: computeAbbeResolution, modes: MICRO_OPTICAL_MODES };
   }
   function VirtualMicroscope(props) {
     if (!R) return null;
@@ -2367,9 +2547,15 @@
     var sel = ORGANISMS.filter(function(o) { return o.id === d.scopeOrganism; })[0] || ORGANISMS[0];
     var organism = sel.id;
     var electronMode = d.selectedScope === 'em';
+    var optModeState = R.useState(d.microscopeOpticalMode || 'brightfield');
+    var opticalMode = electronMode ? 'em' : (['brightfield', 'gram', 'phase', 'gfp'].indexOf(optModeState[0]) >= 0 ? optModeState[0] : 'brightfield');
+    var setOpticalMode = optModeState[1];
+    var liveCanvasWrapRef = R.useRef(null);
+    var liveCanvasRef = R.useRef(null);
     var levels = electronMode ? [10000, 50000, 100000] : [40, 100, 400, 1000];
     var savedMag = typeof d.magnification === 'number' && isFinite(d.magnification) ? d.magnification : 400;
     var mag = levels.reduce(function(best, level) { return Math.abs(level - savedMag) < Math.abs(best - savedMag) ? level : best; }, levels[0]);
+    var abbe = computeAbbeResolution(opticalMode, mag);
     var displayZoom = [1, 4, 20, 50].indexOf(d.microscopeZoom) >= 0 ? d.microscopeZoom : sel.zoom;
     var showLabels = d.microscopeLabels !== false;
     var focusVal = Math.max(0, Math.min(100, typeof d.microscopeFocus === 'number' && isFinite(d.microscopeFocus) ? d.microscopeFocus : 10));
@@ -2378,6 +2564,7 @@
     var isFocused = focusDiff <= 4;
     var blurPx = isFocused ? 0 : Math.min(8, focusDiff * 0.15);
     var canSee = electronMode || (organism !== 'phage' && mag >= sel.minVisibleMag);
+    var totalOpticalBlurPx = +(blurPx + (canSee && !electronMode ? abbe.diffractionBlurPx * 0.45 : 0)).toFixed(2);
     // Light-field model: 18 mm field-number eyepiece and 10x ocular.
     // Electron-field calibration is an authored model, not an instrument specification.
     var fieldUm = (electronMode ? 40000 : 180000) / mag / displayZoom;
@@ -2681,6 +2868,248 @@
     function setupSlide() {
       updateObservationView({ selectedScope: organism === 'phage' ? 'em' : 'lightbright', magnification: sel.bestMag, microscopeZoom: sel.zoom });
     }
+    // Interactive HiDPI Canvas2D Live Optical / Electron Microscope stage with Abbe diffraction blur & animated motility
+    R.useEffect(function() {
+      var canvas = liveCanvasRef.current;
+      var wrap = liveCanvasWrapRef.current;
+      if (!canvas || !wrap) return;
+      var ctx2d = null;
+      try { ctx2d = canvas.getContext('2d'); } catch (e) { return; }
+      if (!ctx2d) return;
+      var cssSize = 220;
+      var rafId = 0;
+      var disposed = false;
+      function isReducedMotion() {
+        if (props.reduceMotion || (__alloMBCtx && __alloMBCtx.reduceMotion)) return true;
+        try {
+          if (typeof document !== 'undefined') {
+            var de = document.documentElement, bd = document.body;
+            if ((de && de.classList && de.classList.contains('reduce-motion')) || (bd && bd.classList && bd.classList.contains('reduce-motion'))) return true;
+          }
+          return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) { return false; }
+      }
+      var reduceMotion = isReducedMotion();
+      function syncSize() {
+        var rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 220 };
+        cssSize = Math.max(170, Math.min(300, Math.round(rect.width || 220)));
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        var px = Math.round(cssSize * dpr);
+        if (canvas.width !== px || canvas.height !== px) {
+          canvas.width = px;
+          canvas.height = px;
+        }
+        canvas.style.width = cssSize + 'px';
+        canvas.style.height = cssSize + 'px';
+        canvas.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function drawFrame(tMs) {
+        if (disposed) return;
+        if (typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function' || typeof ctx2d.stroke !== 'function' || typeof ctx2d.arc !== 'function' || typeof ctx2d.save !== 'function' || typeof ctx2d.restore !== 'function') return;
+        reduceMotion = isReducedMotion();
+        if (typeof document !== 'undefined' && document.hidden) {
+          rafId = 0;
+          return;
+        }
+        var t = reduceMotion ? 0 : (tMs || 0) * 0.001;
+        var w = cssSize, h = cssSize, cx = w * 0.5, cy = h * 0.5, rad = w * 0.47;
+        if (typeof ctx2d.clearRect === 'function') ctx2d.clearRect(0, 0, w, h);
+        ctx2d.save();
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy, rad, 0, Math.PI * 2);
+        if (typeof ctx2d.clip === 'function') ctx2d.clip();
+
+        // Mode-authentic optical background illumination
+        if (typeof ctx2d.createRadialGradient === 'function') {
+          var bg = ctx2d.createRadialGradient(cx * 0.94, cy * 0.92, rad * 0.08, cx, cy, rad);
+          if (opticalMode === 'brightfield') {
+            bg.addColorStop(0, '#fffdf5'); bg.addColorStop(0.75, '#f1ead7'); bg.addColorStop(1, '#cfc5aa');
+          } else if (opticalMode === 'gram') {
+            bg.addColorStop(0, '#faf7ff'); bg.addColorStop(0.78, '#ede7f3'); bg.addColorStop(1, '#cfc5dc');
+          } else if (opticalMode === 'phase') {
+            bg.addColorStop(0, '#788496'); bg.addColorStop(0.76, '#525d6d'); bg.addColorStop(1, '#2b3340');
+          } else if (opticalMode === 'gfp') {
+            bg.addColorStop(0, '#041410'); bg.addColorStop(0.75, '#020a08'); bg.addColorStop(1, '#010403');
+          } else {
+            bg.addColorStop(0, '#1f2937'); bg.addColorStop(0.78, '#0f172a'); bg.addColorStop(1, '#020617');
+          }
+          ctx2d.fillStyle = bg;
+        } else {
+          ctx2d.fillStyle = opticalMode === 'brightfield' ? '#f1ead7' : '#0f172a';
+        }
+        ctx2d.fillRect(0, 0, w, h);
+
+        // Apply Abbe NA diffraction + defocus blur
+        var effBlur = canSee ? totalOpticalBlurPx : 0;
+        if (typeof ctx2d.filter === 'string') {
+          ctx2d.filter = effBlur > 0.05 ? 'blur(' + effBlur.toFixed(2) + 'px)' : 'none';
+        }
+
+        if (canSee) {
+          var s = Math.max(12, Math.min(rad * 0.85, (apparentSize / 200) * w * 0.86));
+          var driftX = Math.sin(t * 1.4) * (organism === 'parame' ? 5.5 : 2.2);
+          var driftY = Math.cos(t * 1.1) * (organism === 'parame' ? 3.5 : 1.8);
+          var rot = Math.sin(t * 0.8) * (organism === 'parame' ? 0.09 : 0.04);
+          ctx2d.save();
+          ctx2d.translate(cx + driftX, cy + driftY);
+          ctx2d.rotate(rot);
+
+          // Determine authentic optical stain / fluorescence / phase colors
+          var fillCol = sel.color, strokeCol = '#334155', haloCol = null;
+          if (opticalMode === 'brightfield') {
+            fillCol = organism === 'plasmo' ? 'rgba(220,90,95,0.68)' : 'rgba(130,145,160,0.45)';
+            strokeCol = 'rgba(71,85,105,0.75)';
+          } else if (opticalMode === 'gram') {
+            if (organism === 'strep') { fillCol = '#5b21b6'; strokeCol = '#3b0764'; } // Gram-positive crystal violet purple
+            else if (organism === 'ecoli') { fillCol = '#ec4899'; strokeCol = '#9d174d'; } // Gram-negative safranin pink
+            else if (organism === 'plasmo') { fillCol = 'rgba(244,114,182,0.55)'; strokeCol = '#be185d'; }
+            else { fillCol = '#7c3aed'; strokeCol = '#4c1d95'; }
+          } else if (opticalMode === 'phase') {
+            fillCol = '#334155'; strokeCol = '#f8fafc'; haloCol = 'rgba(248,250,252,0.55)';
+          } else if (opticalMode === 'gfp') {
+            fillCol = '#22c55e'; strokeCol = '#bbf7d0'; haloCol = 'rgba(74,222,128,0.55)';
+          } else {
+            fillCol = '#cbd5e1'; strokeCol = '#f8fafc';
+          }
+
+          if (haloCol) {
+            ctx2d.shadowColor = haloCol;
+            ctx2d.shadowBlur = opticalMode === 'gfp' ? 14 : 6;
+          }
+
+          if (sel.shape === 'rod') {
+            // Animated sinusoidal bacterial flagella + Gram-negative rod
+            ctx2d.strokeStyle = opticalMode === 'gfp' ? '#4ade80' : (opticalMode === 'gram' ? '#f472b6' : strokeCol);
+            ctx2d.lineWidth = Math.max(1, s * 0.035);
+            for (var fi = -1; fi <= 1; fi++) {
+              ctx2d.beginPath();
+              var fx0 = s * 0.62, fy0 = fi * s * 0.08;
+              ctx2d.moveTo(fx0, fy0);
+              for (var seg = 1; seg <= 14; seg++) {
+                var frac = seg / 14;
+                var fx = fx0 + frac * s * 0.85;
+                var fy = fy0 + Math.sin(frac * Math.PI * 3 - t * 9 + fi) * s * 0.14 * frac;
+                ctx2d.lineTo(fx, fy);
+              }
+              ctx2d.stroke();
+            }
+            var rw = s * 1.35, rh = s * 0.38, rr = rh * 0.5;
+            ctx2d.fillStyle = fillCol; ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 1.6;
+            ctx2d.beginPath();
+            ctx2d.moveTo(-rw / 2 + rr, -rh / 2);
+            ctx2d.arcTo(rw / 2, -rh / 2, rw / 2, rh / 2, rr);
+            ctx2d.arcTo(rw / 2, rh / 2, -rw / 2, rh / 2, rr);
+            ctx2d.arcTo(-rw / 2, rh / 2, -rw / 2, -rh / 2, rr);
+            ctx2d.arcTo(-rw / 2, -rh / 2, rw / 2, -rh / 2, rr);
+            ctx2d.closePath();
+            ctx2d.fill(); ctx2d.stroke();
+          } else if (sel.shape === 'cocci_chain') {
+            // Gram-positive purple Streptococcus chain with gentle Brownian sway
+            ctx2d.fillStyle = fillCol; ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 1.4;
+            for (var ci = 0; ci < 5; ci++) {
+              var bx = (ci - 2) * s * 0.44;
+              var by = Math.sin(t * 3 + ci * 1.1) * s * 0.05;
+              ctx2d.beginPath();
+              ctx2d.arc(bx, by, s * 0.21, 0, Math.PI * 2);
+              ctx2d.fill(); ctx2d.stroke();
+            }
+          } else if (sel.shape === 'paramecium') {
+            // Animated metachronal cilia wave + macronucleus & contractile vacuole
+            var rxP = s * 0.62, ryP = s * 0.30;
+            ctx2d.strokeStyle = opticalMode === 'gfp' ? '#86efac' : (opticalMode === 'phase' ? '#e2e8f0' : '#475569');
+            ctx2d.lineWidth = 1.1;
+            for (var cil = 0; cil < 28; cil++) {
+              var ang = (cil / 28) * Math.PI * 2;
+              var wave = Math.sin(ang * 4 - t * 10) * 0.22;
+              var x1 = rxP * Math.cos(ang), y1 = ryP * Math.sin(ang);
+              var x2 = (rxP + 6.5) * Math.cos(ang + wave), y2 = (ryP + 6.5) * Math.sin(ang + wave);
+              ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+            }
+            ctx2d.fillStyle = fillCol; ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath(); ctx2d.ellipse(0, 0, rxP, ryP, 0, 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
+            // Macronucleus + pulsing contractile vacuole
+            ctx2d.fillStyle = opticalMode === 'gfp' ? '#dcfce7' : (opticalMode === 'phase' ? '#1e293b' : '#15803d');
+            ctx2d.beginPath(); ctx2d.ellipse(-s * 0.08, 0, s * 0.16, s * 0.09, 0, 0, Math.PI * 2); ctx2d.fill();
+            var vacR = Math.max(2, s * (0.045 + 0.02 * Math.sin(t * 2.8)));
+            ctx2d.strokeStyle = opticalMode === 'gfp' ? '#bbf7d0' : '#e2e8f0';
+            ctx2d.beginPath(); ctx2d.arc(s * 0.30, s * 0.05, vacR, 0, Math.PI * 2); ctx2d.stroke();
+          } else if (sel.shape === 'plasmodium') {
+            ctx2d.fillStyle = opticalMode === 'gfp' ? 'rgba(20,83,45,0.45)' : 'rgba(248,113,113,0.62)';
+            ctx2d.strokeStyle = opticalMode === 'gfp' ? '#4ade80' : '#b91c1c'; ctx2d.lineWidth = 1.6;
+            ctx2d.beginPath(); ctx2d.arc(0, 0, s * 0.68, 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
+            // Ring-stage trophozoite chromatin dot
+            ctx2d.strokeStyle = opticalMode === 'gfp' ? '#86efac' : '#6d28d9'; ctx2d.lineWidth = Math.max(2, s * 0.07);
+            ctx2d.beginPath(); ctx2d.arc(s * 0.20, -s * 0.08, s * 0.17, 0, Math.PI * 2); ctx2d.stroke();
+            ctx2d.fillStyle = opticalMode === 'gfp' ? '#fef08a' : '#4c1d95';
+            ctx2d.beginPath(); ctx2d.arc(s * 0.32, -s * 0.16, s * 0.06, 0, Math.PI * 2); ctx2d.fill();
+          } else if (sel.shape === 'phage') {
+            // High-contrast TEM/SEM T4 bacteriophage
+            ctx2d.fillStyle = fillCol; ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 1.4;
+            ctx2d.beginPath();
+            ctx2d.moveTo(-s * 0.24, -s * 0.52); ctx2d.lineTo(s * 0.24, -s * 0.52);
+            ctx2d.lineTo(s * 0.38, -s * 0.26); ctx2d.lineTo(s * 0.24, 0);
+            ctx2d.lineTo(-s * 0.24, 0); ctx2d.lineTo(-s * 0.38, -s * 0.26);
+            ctx2d.closePath(); ctx2d.fill(); ctx2d.stroke();
+            ctx2d.fillRect(-s * 0.06, 0, s * 0.12, s * 0.42);
+            ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 1.3;
+            [[-0.14, -0.34, 0.72], [0.14, 0.34, 0.72], [-0.05, -0.18, 0.78], [0.05, 0.18, 0.78]].forEach(function(leg, li) {
+              var sway = Math.sin(t * 2.5 + li) * s * 0.03;
+              ctx2d.beginPath(); ctx2d.moveTo(s * leg[0], s * 0.42); ctx2d.lineTo(s * leg[1] + sway, s * leg[2]); ctx2d.stroke();
+            });
+          }
+          ctx2d.restore();
+        } else {
+          if (typeof ctx2d.filter === 'string') ctx2d.filter = 'none';
+          ctx2d.fillStyle = opticalMode === 'brightfield' || opticalMode === 'gram' ? '#334155' : '#cbd5e1';
+          ctx2d.font = 'bold 11px system-ui, sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText('Below Abbe diffraction limit', cx, cy - 4);
+          ctx2d.font = '10px system-ui, sans-serif';
+          ctx2d.fillText('d = ' + abbe.resolutionLabel, cx, cy + 12);
+        }
+
+        if (typeof ctx2d.filter === 'string') ctx2d.filter = 'none';
+        // Subtle eyepiece reticle & dark vignette border
+        ctx2d.strokeStyle = opticalMode === 'brightfield' || opticalMode === 'gram' ? 'rgba(15,23,42,0.18)' : 'rgba(148,163,184,0.22)';
+        ctx2d.lineWidth = 0.8;
+        ctx2d.beginPath(); ctx2d.moveTo(cx - rad, cy); ctx2d.lineTo(cx + rad, cy); ctx2d.moveTo(cx, cy - rad); ctx2d.lineTo(cx, cy + rad); ctx2d.stroke();
+        ctx2d.restore();
+        ctx2d.strokeStyle = '#334155'; ctx2d.lineWidth = 3;
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, rad, 0, Math.PI * 2); ctx2d.stroke();
+
+        if (!reduceMotion && !(typeof document !== 'undefined' && document.hidden) && typeof requestAnimationFrame === 'function') {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      }
+      function onMicroVis() {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+          rafId = 0;
+        } else if (!isReducedMotion() && !rafId && typeof requestAnimationFrame === 'function') {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      }
+      syncSize();
+      drawFrame(0);
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onMicroVis);
+      }
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function() { syncSize(); drawFrame(0); });
+        ro.observe(wrap);
+      }
+      return function() {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onMicroVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [organism, opticalMode, mag, displayZoom, totalOpticalBlurPx, canSee, apparentSize, props.reduceMotion]);
     var buttonStyle = { minHeight: 44, padding: '7px 11px', borderRadius: 7, background: 'rgba(16,185,129,0.10)', color: microInk('#6ee7b7'), border: '1px solid #10b981', fontSize: 11, fontWeight: 700, cursor: 'pointer' };
 
     function renderOrganism(o, size, showLabels) {
@@ -2811,12 +3240,28 @@
           );
         })
       ),
-      hh('div', { role: 'group', 'aria-label': __alloMBT('stem.microbiology.scope_method', 'Viewing method'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
+      hh('div', { role: 'group', 'aria-label': __alloMBT('stem.microbiology.scope_method', 'Viewing method'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
         [{ id: 'lightbright', label: __alloMBT('stem.microbiology.scope_light_view', 'Light microscope'), active: !electronMode, mag: Math.min(mag, 1000) }, { id: 'em', label: __alloMBT('stem.microbiology.scope_electron_view', 'Electron view'), active: electronMode, mag: 50000 }].map(function(mode) {
           return hh('button', { key: mode.id, type: 'button', 'aria-pressed': mode.active, onClick: function() { if (!mode.active) updateObservationView({ selectedScope: mode.id, magnification: mode.mag, microscopeZoom: electronMode ? sel.zoom : 1 }); else if (evidenceViewActive) updateObservationView({}); }, style: Object.assign({}, buttonStyle, mode.active ? { background: '#10b981', color: '#052e21' } : {}) }, mode.label);
         }),
         hh('button', { type: 'button', onClick: setupSlide, style: buttonStyle }, __alloMBT('stem.microbiology.scope_recommended_setup', 'Use recommended setup'))
       ),
+      !electronMode ? hh('div', { role: 'group', 'aria-label': 'Optical contrast mode', 'data-micro-optical-modes': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12, alignItems: 'center' } },
+        hh('span', { style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Optics / Stain:'),
+        MICRO_OPTICAL_MODES.map(function(om) {
+          var activeOpt = opticalMode === om.id;
+          return hh('button', {
+            key: om.id, type: 'button', 'aria-pressed': activeOpt,
+            onClick: function() { setOpticalMode(om.id); },
+            style: { minHeight: 44, padding: '6px 12px', borderRadius: 999, fontSize: 11, fontWeight: 700, cursor: 'pointer',
+              background: activeOpt ? '#0ea5e9' : 'rgba(15,23,42,0.65)', color: activeOpt ? '#020617' : '#cbd5e1',
+              border: activeOpt ? '1px solid #38bdf8' : '1px solid #475569' }
+          }, om.label);
+        }),
+        hh('span', { 'data-micro-abbe-readout': 'true', style: { fontSize: 11, color: microInk('#7dd3fc'), fontWeight: 700, marginLeft: 'auto' } },
+          'Abbe d = λ/(2·NA) = ' + abbe.resolutionLabel + ' (NA ' + abbe.na.toFixed(2) + ', λ=' + Math.round(abbe.wavelengthUm * 1000) + ' nm)')
+      ) : hh('div', { 'data-micro-abbe-readout': 'true', style: { fontSize: 11, color: microInk('#7dd3fc'), fontWeight: 700, marginBottom: 12 } },
+        'Electron optics · de Broglie resolution limit ≈ ' + abbe.resolutionLabel),
       hh('div', { style: { display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center' } },
         hh('div', { style: { flex: '1 1 230px', minWidth: 0, maxWidth: 360, margin: '0 auto' } },
           hh('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': sel.name + ', ' + mag + '×. ' + observation + ' ' + focusHint + ' ' + __alloMBT('stem.microbiology.scope_scale_bar', 'Scale bar') + ': ' + lengthText(scaleUm) + '. ', style: { width: '100%', height: 'auto', display: 'block', borderRadius: '50%', background: '#07101d', border: '3px solid #334155', overflow: 'hidden' } },
@@ -2871,7 +3316,12 @@
             hh('path', { d: 'M ' + (100 - scalePx / 2) + ' 166 H ' + (100 + scalePx / 2), stroke: '#f8fafc', strokeWidth: 2 }),
             hh('text', { x: 100, y: 177, fontSize: 7, fill: '#f8fafc', textAnchor: 'middle' }, lengthText(scaleUm))
           ),
-          hh('p', { style: { textAlign: 'center', fontSize: 11, lineHeight: 1.6, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, mag.toLocaleString() + '× · ' + __alloMBT('stem.microbiology.scope_display_zoom_short', 'display zoom') + ' ' + displayZoom + '×', hh('br'), __alloMBT('stem.microbiology.scope_field_width', 'Model field width') + ': ' + lengthText(fieldUm))
+          hh('p', { style: { textAlign: 'center', fontSize: 11, lineHeight: 1.6, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, mag.toLocaleString() + '× · ' + __alloMBT('stem.microbiology.scope_display_zoom_short', 'display zoom') + ' ' + displayZoom + '×', hh('br'), __alloMBT('stem.microbiology.scope_field_width', 'Model field width') + ': ' + lengthText(fieldUm)),
+          hh('div', { ref: liveCanvasWrapRef, style: { marginTop: 10, padding: 10, borderRadius: 10, background: 'rgba(15,23,42,0.72)', border: '1px solid rgba(56,189,248,0.28)', textAlign: 'center' } },
+            hh('div', { style: { fontSize: 10.5, fontWeight: 800, color: microInk('#7dd3fc'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 } },
+              'Live HiDPI Optical Stage · ' + (electronMode ? 'TEM/SEM Electron' : (opticalMode === 'gram' ? 'Gram Stain (' + (organism === 'strep' ? 'G+ Purple' : organism === 'ecoli' ? 'G- Pink' : 'Stained') + ')' : opticalMode === 'phase' ? 'Phase-Contrast' : opticalMode === 'gfp' ? 'GFP 509 nm' : 'Brightfield'))),
+            hh('canvas', { ref: liveCanvasRef, 'data-micro-live-optics': 'true', width: 220, height: 220, 'aria-label': 'Animated live ' + opticalMode + ' optical view of ' + sel.name + ' with Abbe diffraction limit ' + abbe.resolutionLabel, style: { display: 'block', margin: '0 auto', borderRadius: '50%', maxWidth: '100%' } })
+          )
         ),
         hh('div', { style: { flex: '1 1 230px', minWidth: 0 } },
           hh('div', { style: { fontSize: 11, fontWeight: 800, marginBottom: 6, color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloMBT('stem.microbiology.scope_power', '1. Choose magnification')),
@@ -3088,6 +3538,90 @@
         conditions: conditions, points: Object.freeze(points), finalPopulation: points[24].population,
         score: score, factors: factors, lagHours: lag, ratePerHour: rate,
         initialPopulation: INITIAL_POPULATION, capacity: CAPACITY
+      });
+    }
+    // 4-phase Monod substrate-limited ODE (Lag -> Log -> Stationary -> Death) with organic-acid fermentation pH drop
+    function simulateMonod4Phase(value, opts) {
+      var conditions = normalizeConditions(value);
+      var profile = profiles[conditions.profile];
+      var cfg = opts || {};
+      var totalHours = Math.max(24, Math.min(120, Math.round(Number(cfg.hours) || 72)));
+      var dt = 0.25;
+      var stepsPerHour = Math.round(1 / dt);
+      var Ks = Number(cfg.ks) > 0 ? Number(cfg.ks) : 12;
+      var yieldXS = Number(cfg.yieldXS) > 0 ? Number(cfg.yieldXS) : 0.95;
+      var X = INITIAL_POPULATION;
+      var S = Number(cfg.initialSubstrate) > 0 ? Number(cfg.initialSubstrate) : 100;
+      var pH = conditions.pH;
+      var initTempFit = envelope(conditions.tempC, profile.temp);
+      var initPhFit = envelope(pH, profile.pH);
+      var initOxFit = oxygenFactor(conditions.oxygen, profile.oxygenMode);
+      var initScore = initTempFit * initPhFit * initOxFit;
+      var lagHours = 2 + 6 * (1 - initScore);
+      var isFermenter = conditions.profile === 'lactobacillus' || (conditions.profile === 'ecoli' && conditions.oxygen <= 20);
+      var acidRate = conditions.profile === 'lactobacillus' ? 0.022 : (isFermenter ? 0.011 : 0);
+      var minPH = conditions.profile === 'lactobacillus' ? 3.8 : 4.6;
+      var muMax = 0.48;
+
+      function deriv(t, xVal, sVal, phVal) {
+        if (t < lagHours) return { dx: 0, ds: 0, dph: 0, mu: 0, kd: 0 };
+        var envFit = initTempFit * envelope(phVal, profile.pH) * initOxFit;
+        var monod = sVal > 0 ? sVal / (Ks + sVal) : 0;
+        var mu = muMax * envFit * monod;
+        // Starvation & organic-acid stress drive Stationary -> Death phase transition
+        var starveStress = 0.055 * (4 / (4 + Math.max(0, sVal)));
+        var acidStress = phVal < profile.pH[0] + 0.5 ? 0.045 * Math.max(0, (profile.pH[0] + 0.5) - phVal) : 0;
+        var kd = 0.004 + starveStress + acidStress;
+        var dx = (mu - kd) * xVal;
+        var ds = -(mu * xVal) / yieldXS;
+        var dph = (acidRate > 0 && phVal > minPH && mu > 0) ? -acidRate * mu * xVal : 0;
+        return { dx: dx, ds: ds, dph: dph, mu: mu, kd: kd };
+      }
+
+      var points = [];
+      var peakPopulation = X, peakHour = 0;
+      var logEnd = null, deathStart = null;
+      for (var hr = 0; hr <= totalHours; hr++) {
+        var dNow = deriv(hr, X, S, pH);
+        var phase = hr < lagHours ? 'lag' : (dNow.mu - dNow.kd > 0.018 ? 'log' : (dNow.mu - dNow.kd < -0.012 ? 'death' : 'stationary'));
+        if (phase === 'stationary' && logEnd === null && hr >= lagHours) logEnd = hr;
+        if (phase === 'death' && deathStart === null) deathStart = hr;
+        if (X > peakPopulation) { peakPopulation = X; peakHour = hr; }
+        points.push(Object.freeze({
+          hour: hr,
+          population: +X.toFixed(3),
+          substrate: +S.toFixed(3),
+          pH: +pH.toFixed(3),
+          phase: phase
+        }));
+        if (hr < totalHours) {
+          for (var sub = 0; sub < stepsPerHour; sub++) {
+            var tCur = hr + sub * dt;
+            var k1 = deriv(tCur, X, S, pH);
+            var k2 = deriv(tCur + 0.5 * dt, Math.max(0, X + 0.5 * dt * k1.dx), Math.max(0, S + 0.5 * dt * k1.ds), Math.max(minPH, pH + 0.5 * dt * k1.dph));
+            var k3 = deriv(tCur + 0.5 * dt, Math.max(0, X + 0.5 * dt * k2.dx), Math.max(0, S + 0.5 * dt * k2.ds), Math.max(minPH, pH + 0.5 * dt * k2.dph));
+            var k4 = deriv(tCur + dt, Math.max(0, X + dt * k3.dx), Math.max(0, S + dt * k3.ds), Math.max(minPH, pH + dt * k3.dph));
+            X = Math.max(0, X + (dt / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx));
+            S = Math.max(0, S + (dt / 6) * (k1.ds + 2 * k2.ds + 2 * k3.ds + k4.ds));
+            pH = Math.max(minPH, pH + (dt / 6) * (k1.dph + 2 * k2.dph + 2 * k3.dph + k4.dph));
+          }
+        }
+      }
+      var lastPt = points[points.length - 1];
+      return Object.freeze({
+        conditions: conditions,
+        points: Object.freeze(points),
+        peakPopulation: +peakPopulation.toFixed(3),
+        peakHour: peakHour,
+        finalPopulation: lastPt.population,
+        finalSubstrate: lastPt.substrate,
+        finalPH: lastPt.pH,
+        phDrop: +(conditions.pH - lastPt.pH).toFixed(3),
+        lagHours: +lagHours.toFixed(2),
+        logEndHour: logEnd,
+        deathStartHour: deathStart,
+        ks: Ks,
+        yieldXS: yieldXS
       });
     }
     function designPreview(controlValues, trialValues) {
@@ -3388,16 +3922,131 @@
       return rows.map(function (row) { return row.map(cell).join(','); }).join('\r\n');
     }
     return Object.freeze({
-      profiles: profiles, normalizeConditions: normalizeConditions, simulate: simulate, compare: compare, sweep: sweep, sweepSteps: sweepSteps,
+      profiles: profiles, normalizeConditions: normalizeConditions, simulate: simulate, simulateMonod4Phase: simulateMonod4Phase, compare: compare, sweep: sweep, sweepSteps: sweepSteps,
       normalizeNotebook: normalizeNotebook, removeTrial: removeTrial, restoreTrial: restoreTrial, keepRemoval: keepRemoval, saveTrial: saveTrial,
       saveSweep: saveSweep, restoreSweep: restoreSweep, designPreview: designPreview, prepareSingleVariable: prepareSingleVariable,
       reviewNotebook: reviewNotebook, reviewCSV: reviewCSV, csv: csv, evidenceAt: evidenceAt, citedEvidence: citedEvidence, setCitedHour: setCitedHour, annotationOwner: annotationOwner, changeExplanation: changeExplanation, selectTrial: selectTrial, similarThreshold: SIMILAR_THRESHOLD, maxRecords: MAX_RECORDS
     });
   })();
 
+  function getMicroGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var series = cfg.series === 'substrate' ? 'substrate' : 'population';
+    var points = [];
+    if (Array.isArray(input) && input.length >= 2) {
+      points = input;
+    } else if (input && typeof input === 'object' && Array.isArray(input.points) && input.points.length >= 2) {
+      points = input.points;
+    } else {
+      var cond = MicroGrowth.normalizeConditions((input && typeof input === 'object' && input.conditions) ? input.conditions : (input || {}));
+      var monodSim = MicroGrowth.simulateMonod4Phase(cond, { hours: (cfg.hours || 72) });
+      points = monodSim.points || [];
+    }
+    var samples = points.map(function(p, idx) {
+      var xVal = typeof p.hour === 'number' ? p.hour : (typeof p.x === 'number' ? p.x : idx);
+      var yVal = series === 'substrate' && typeof p.substrate === 'number'
+        ? p.substrate
+        : (typeof p.population === 'number' ? p.population : (typeof p.y === 'number' ? p.y : 0));
+      return { x: Number(xVal), y: Number(yVal.toFixed(2)) };
+    }).filter(function(p) { return isFinite(p.x) && isFinite(p.y); });
+    var name = cfg.name || (series === 'substrate' ? 'Microbial substrate depletion curve' : 'Microbial biomass growth curve');
+    var ga = getMicroGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'hour', yLabel: series === 'substrate' ? 'substrate mg/L' : 'biomass units' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      var peak = samples.reduce(function(best, cur) { return cur.y > best.y ? cur : best; }, samples[0] || { x: 0, y: 0 });
+      var end = samples[samples.length - 1] || peak;
+      summary = name + ': peaks at ' + peak.y.toFixed(1) + ' at hour ' + peak.x + ', ending at ' + end.y.toFixed(1) + ' across ' + samples.length + ' samples.';
+    }
+    return { name: name, series: series, samples: samples, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  function MicrobiologyWave12GraphBar(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var isContrast = !!props.isContrast;
+    var isDark = !isContrast && props.isDark !== false;
+    var mode = props.mode === 'growth' ? 'growth' : 'monod';
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+
+    function handleDescribe() {
+      var res = describeWave12Graph(props.points, { name: mode === 'growth' ? '24-hour microbial logistic growth curve' : '72-hour Monod 4-phase biomass trajectory' });
+      var ga = getMicroGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonify() {
+      var ga = getMicroGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'microbiology-' + mode;
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph(props.points, { name: mode === 'growth' ? '24-hour microbial logistic growth curve' : '72-hour Monod 4-phase biomass trajectory' });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : ((astPal && astPal.panel) || '#0f172a'),
+      color: isContrast ? '#ffff00' : '#6ee7b7',
+      border: '2px solid ' + (isContrast ? '#ffff00' : '#10b981')
+    };
+    return h('div', { 'data-micro-graph-access': mode, style: { marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        h('button', { type: 'button', 'data-micro-graph-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe growth curve'),
+        h('button', { type: 'button', 'data-micro-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, sonifying ? 'Stop curve audio' : 'Hear growth curve')
+      ),
+      descText ? h('p', { 'data-micro-graph-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: isContrast ? '#ffff00' : '#cbd5e1' } }, descText) : null
+    );
+  }
+
   if (_mbWin) {
     _mbWin.__MicrobiologyCore = _mbWin.__MicrobiologyCore || {};
     _mbWin.__MicrobiologyCore.growth = MicroGrowth;
+    _mbWin.__alloMicrobiologyPure = Object.assign(_mbWin.__alloMicrobiologyPure || {}, {
+      growth: MicroGrowth,
+      describeWave12Graph: describeWave12Graph,
+      MicrobiologyWave12GraphBar: MicrobiologyWave12GraphBar
+    });
   }
 
   function __alloMicroGrowthQueueFocus(owner, anchor, selector, matches) {
@@ -5427,6 +6076,7 @@
   // end WCAG 1.4.3 high contrast
   if (_mbWin && _mbWin.StemLab && typeof _mbWin.StemLab.registerTool === 'function') {
   _mbWin.StemLab.registerTool('microbiology', {
+    themeMode: 'native',
     icon: '🦠',
     label: 'Microbiology Lab',
     desc: 'NGSS MS-LS1 + HS-LS1 + HS-LS3 + HS-LS4. The microbial world: bacteria (beneficial + pathogenic), viruses (incl. COVID, flu, HIV, phages, measles), microscopy (light + phase + fluorescent + EM + AFM, plus a virtual-microscope slide-swap with rendered E. coli / Streptococcus / Paramecium / Plasmodium / T4 phage), antibiotic resistance evolution (interactive petri-dish selection-pressure sim), the human + soil + ocean microbiome, immune system + vaccines, fermentation (sourdough, yogurt, kimchi, sauerkraut, kombucha, cheese), classic case studies (Snow\'s 1854 cholera map as walkable interactive, Fleming\'s penicillin, MRSA, COVID/mRNA, FMT), AP-style quiz, printable lab safety + key microbes card.',
@@ -5621,8 +6271,25 @@
 
       if (!TABS.some(function(tab) { return tab.id === d.tab; })) d.tab = 'home';
       var MICRO_CORE_TABS = ['home', 'mystery', 'microscope', 'bacteria', 'viruses', 'resistance', 'microbiome', 'growthLab', 'quiz'];
-      var showFullMicroNav = !!d.showMicroLibrary || MICRO_CORE_TABS.indexOf(d.tab) === -1;
-      var visibleMicroTabs = showFullMicroNav ? TABS : TABS.filter(function(tab) { return MICRO_CORE_TABS.indexOf(tab.id) !== -1; });
+      var MICRO_TAB_GROUPS = [
+        { id: 'core',    label: 'Core Labs',       ids: MICRO_CORE_TABS },
+        { id: 'all',     label: 'All (' + TABS.length + ')', ids: null },
+        { id: 'labs',    label: 'Interactive',     ids: ['home', 'microscope', 'growthLab', 'resistance', 'mystery'] },
+        { id: 'domains', label: 'Domains',         ids: ['world', 'bacteria', 'viruses', 'fungi', 'protists', 'archaea'] },
+        { id: 'ecology', label: 'Ecology & Health', ids: ['microbiome', 'plantmicro', 'biofilms', 'immune', 'cases'] },
+        { id: 'applied', label: 'Biotech & Quiz',  ids: ['biotech', 'ferment', 'quiz', 'print'] }
+      ];
+      var microNavGroup = MICRO_TAB_GROUPS.some(function(g) { return g.id === d.microNavGroup; }) ? d.microNavGroup : null;
+      var showFullMicroNav = !!d.showMicroLibrary || MICRO_CORE_TABS.indexOf(d.tab) === -1 || (microNavGroup !== null && microNavGroup !== 'core');
+      var visibleMicroTabs = (function() {
+        if (microNavGroup && microNavGroup !== 'all' && microNavGroup !== 'core') {
+          var grp = MICRO_TAB_GROUPS.find(function(g) { return g.id === microNavGroup; });
+          if (grp && grp.ids) {
+            return TABS.filter(function(tab) { return grp.ids.indexOf(tab.id) !== -1 || tab.id === d.tab; });
+          }
+        }
+        return showFullMicroNav ? TABS : TABS.filter(function(tab) { return MICRO_CORE_TABS.indexOf(tab.id) !== -1; });
+      })();
       var currentMicroTab = TABS.find(function(tab) { return tab.id === d.tab; }) || TABS[0];
       function cancelHomeFocus(event) {
         event.currentTarget.__microHomeFocusRequest = null;
@@ -5987,6 +6654,34 @@
             h('p', null, ht('footer', 'Counts describe the work currently in this lab. Open an activity to review its evidence or download an available notebook.')))
         );
       }
+
+      var tabGroupsBar = h('div', {
+        role: 'group',
+        'aria-labelledby': 'micro-nav-groups-label',
+        'data-micro-nav-groups': 'true',
+        style: { display: 'flex', flexWrap: 'wrap', gap: 6, padding: '6px 16px 2px', alignItems: 'center', background: 'rgba(10, 14, 26, 0.55)' }
+      },
+        h('span', { id: 'micro-nav-groups-label', style: { fontSize: 11, fontWeight: 800, color: '#94a3b8', marginRight: 2 } }, 'Topics:'),
+        MICRO_TAB_GROUPS.map(function(grp) {
+          var activeGrp = microNavGroup ? microNavGroup === grp.id : (showFullMicroNav ? grp.id === 'all' : grp.id === 'core');
+          return h('button', {
+            key: grp.id,
+            type: 'button',
+            'aria-pressed': activeGrp,
+            onClick: function() {
+              var patch = { microNavGroup: grp.id, showMicroLibrary: grp.id !== 'core' };
+              if (grp.ids && grp.ids.indexOf(d.tab) === -1 && grp.id !== 'core') patch.tab = grp.ids[0];
+              upd(patch);
+            },
+            style: {
+              minHeight: 44, padding: '6px 12px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
+              background: activeGrp ? '#10b981' : 'rgba(30,41,59,0.75)',
+              color: activeGrp ? '#052e21' : '#cbd5e1',
+              border: activeGrp ? '1px solid #34d399' : '1px solid rgba(148,163,184,0.28)'
+            }
+          }, grp.label);
+        })
+      );
 
       var tabBar = h('nav', {
         'aria-label': __alloT('stem.microbiology.microbiology_sections', 'Microbiology sections'),
@@ -7227,7 +7922,7 @@
           h('p', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 13, marginBottom: 12, lineHeight: 1.6 } },
             __alloT('stem.microbiology.scope_introduction', 'Practice choosing a viewing method, focusing a specimen, and using a scale bar. Then compare the sizes and microscopy methods below.')
           ),
-          h(VirtualMicroscope, { awardXP: awardXP, d: d, upd: upd, isDark: microbiologyDark, convertEstimate: convertWorkingMeasurement }),
+          h(VirtualMicroscope, { awardXP: awardXP, d: d, upd: upd, isDark: microbiologyDark, reduceMotion: typeof ctx !== 'undefined' && !!(ctx && ctx.reduceMotion), convertEstimate: convertWorkingMeasurement }),
           sectionCard(__alloT('stem.microbiology.scale_reference_title', 'Size reference · micrometers and nanometers'),
             h('div', null,
               h('p', { style: { margin: '0 0 12px', fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.7 } }, __alloT('stem.microbiology.scale_reference_explanation', '1 µm = 1,000 nm. These representative sizes stay the same when magnification changes. Magnification enlarges an image; resolution determines whether nearby details can be distinguished.')),
@@ -10452,6 +11147,7 @@
                 gt('same_conditions', 'The conditions are identical. This deterministic model produces the same curve; try changing one variable.')),
               h('div', { className: 'micro-growth-snapshots' }, h('p', null, h('strong', null, gt('control', 'Control') + ': '), summary(selected.control)), h('p', null, h('strong', null, gt('trial', 'Trial') + ': '), summary(selected.conditions))),
               chart(comparison),
+              h(MicrobiologyWave12GraphBar, { React: React, points: comparison.trial.points, mode: 'growth', isDark: true, isContrast: !!ctx.isContrast || ctx.theme === 'contrast' }),
               h('p', { className: 'micro-growth-muted' }, gt('similar_rule', '“Similar” means the final populations differ by at most 2 arbitrary units. This is a comparison rule, not a statistical test.')),
               h('details', { className: 'micro-growth-table-details' },
                 h('summary', null, gt('data_table', 'Open the accessible data table')),
@@ -10508,7 +11204,32 @@
               h('p', null, typeof d.growthLab.hypothesis === 'string' ? d.growthLab.hypothesis : ''),
               h('p', null, typeof d.growthLab.explanation === 'string' ? d.growthLab.explanation : ''),
               Array.isArray(d.growthLab.log) && d.growthLab.log.filter(function(r) { return r && typeof r === 'object'; }).slice(-8).map(function(r, i) { return h('p', { key: i }, [r.profile, r.t, r.p, r.o, r.state].filter(function(v) { return typeof v === 'string' || typeof v === 'number'; }).join(' · ')); })) : null,
-          h('aside', { className: 'micro-growth-model' },
+            h('div', { className: 'micro-growth-model-monod', 'data-micro-monod-4phase': 'true', style: { marginTop: 14, padding: 12, borderRadius: 10, background: 'rgba(15,23,42,0.72)', border: '1px solid rgba(56,189,248,0.32)' } },
+              (function() {
+                var monod = G.simulateMonod4Phase(selected ? selected.conditions : conditions, { hours: 72 });
+                var maxX = Math.max(100, monod.peakPopulation);
+                var xPath = monod.points.map(function(p, idx) {
+                  return (idx ? 'L' : 'M') + (p.hour / 72 * 100).toFixed(2) + ',' + (100 - (p.population / maxX) * 92).toFixed(2);
+                }).join(' ');
+                var sPath = monod.points.map(function(p, idx) {
+                  return (idx ? 'L' : 'M') + (p.hour / 72 * 100).toFixed(2) + ',' + (100 - (p.substrate / 100) * 92).toFixed(2);
+                }).join(' ');
+                return h('div', null,
+                  h('h5', { id: 'micro-monod-4phase-title', style: { margin: '0 0 6px', fontSize: 14, color: '#7dd3fc' } }, 'Extended 72 h Monod Substrate-Limited Curve (Lag → Log → Stationary → Death)'),
+                  h('p', { id: 'micro-monod-4phase-desc', className: 'micro-growth-muted', style: { margin: '0 0 8px' } },
+                    'μ(S) = μ_max·S/(K_s+S) · Peak ' + num(monod.peakPopulation) + ' at ' + monod.peakHour + ' h · Final ' + num(monod.finalPopulation) + ' · Substrate ' + num(monod.finalSubstrate) + ' mg/L · Final pH ' + monod.finalPH.toFixed(2) + (monod.phDrop > 0.05 ? ' (fermentation acid drop −' + monod.phDrop.toFixed(2) + ')' : '')),
+                  h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', role: 'img', 'aria-labelledby': 'micro-monod-4phase-title', 'aria-describedby': 'micro-monod-4phase-desc', style: { width: '100%', height: 110, display: 'block', background: '#071426', borderRadius: 6, border: '1px solid #334155' } },
+                    h('path', { d: sPath, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.8, strokeDasharray: '4 3', vectorEffect: 'non-scaling-stroke' }),
+                    h('path', { d: xPath, fill: 'none', stroke: '#34d399', strokeWidth: 2.5, vectorEffect: 'non-scaling-stroke' })
+                  ),
+                  h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8', marginTop: 4 } },
+                    h('span', null, '0 h (Lag)'), h('span', { style: { color: '#34d399' } }, '— Biomass X(t)'), h('span', { style: { color: '#fbbf24' } }, '-- Substrate S(t)'), h('span', null, '72 h (Death)')
+                  ),
+                  h(MicrobiologyWave12GraphBar, { React: React, points: monod.points, mode: 'monod', isDark: true, isContrast: !!ctx.isContrast || ctx.theme === 'contrast' })
+                );
+              })()
+            ),
+            h('aside', { className: 'micro-growth-model' },
             h('h4', null, gt('model_title', 'What this model can tell us')),
             h('p', null, gt('model_note', 'These are illustrative environmental profiles, not strain-specific culture predictions. The model includes a lag and growth toward a fixed capacity. It omits death, nutrient chemistry, adaptation, and random variation. The clock and population units are teaching scales, not measured doubling times or colony counts.')),
             h('p', null, gt('model_limits', 'Use the results to reason about experimental design and environmental requirements. They do not establish food safety, infection risk, or treatment choices.')),

@@ -96,7 +96,7 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     expect(cspMeta).toBeTruthy();
     expect(cspMeta.getAttribute('content')).toBe(EXPECTED_CSP);
     const headChildren = [...doc.head.children];
-    const cspIdx = headChildren.indexOf(cspMeta);
+    const cspIdx = headChildren.indexOf(cspMeta); // allow-raw-slice: array of DOM elements, not string slicing
     expect(headChildren.slice(0, cspIdx).every((el) => el.tagName === 'META')).toBe(true);
 
     // Product name appears exactly once on the page inside #product-name
@@ -1452,5 +1452,128 @@ describe('Results reader & follow-up registration — comp_organizer, gram_parag
       expect(html).toContain('@media (forced-colors:active)');
       expect(html).toContain('@media print{body{padding:0;color:#000;background:#fff}');
     }
+  });
+});
+
+describe('My Reading Progress — Cumulative Snapshot & Encrypted Local Vault', () => {
+  it('round-trips cumulative progress snapshots and rejects invalid schemas', () => {
+    const snap = tracker.buildProgressSnapshot([
+      {
+        sessionId: 'snap-1',
+        learner: 'BlueJay',
+        title: 'Week 1 Prefixes',
+        date: '2026-12-20',
+        activeS: 600,
+        items: [{ itemId: 'i1', activity: 'morph_peel', word: 'preview', correct: true, firstTry: true, attempted: true }],
+      },
+    ], 60);
+    expect(snap.schema).toBe(tracker.SNAPSHOT_SCHEMA);
+    expect(snap.weeklyGoalMin).toBe(60);
+    expect(snap.sessions).toHaveLength(1);
+
+    const parsed = tracker.parseProgressSnapshot(JSON.stringify(snap));
+    expect(parsed).toBeTruthy();
+    expect(parsed.weeklyGoalMin).toBe(60);
+    expect(parsed.sessions[0].sessionId).toBe('snap-1');
+    expect(tracker.parseProgressSnapshot('{"schema":"other"}')).toBeNull();
+    expect(tracker.parseProgressSnapshot('not-json')).toBeNull();
+  });
+
+  it('encrypts progress with Web Crypto (PBKDF2 + AES-GCM), rejects wrong passphrase, unlocks, locks, and erases', async () => {
+    const dom = new JSDOM(read('packets-my-progress.html'), {
+      url: 'https://packets.test/packets-my-progress.html',
+      runScripts: 'outside-only',
+    });
+    const w = dom.window;
+    const d = w.document;
+    // Provide Node Web Crypto inside jsdom window
+    const { webcrypto } = await import('node:crypto');
+    Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
+    w.localStorage.setItem(tracker.STORAGE_KEY, JSON.stringify({
+      version: 1,
+      weeklyGoalMin: 45,
+      sessions: [{
+        sessionId: 'vault-s1',
+        learner: 'SecretOwl9',
+        title: 'Private Passage Title',
+        date: '2026-12-21',
+        activeS: 900,
+        items: [{ itemId: 'v1', activity: 'comp_organizer', word: 'evidence', correct: true, firstTry: true, attempted: true }],
+      }],
+    }));
+    for (const sc of d.querySelectorAll('script[src]')) w.eval(read(sc.getAttribute('src')));
+    d.dispatchEvent(new w.Event('DOMContentLoaded'));
+
+    const pass = d.getElementById('vault-pass');
+    const action = d.getElementById('vault-action');
+    const lock = d.getElementById('vault-lock');
+    const erase = d.getElementById('vault-erase');
+    const status = d.getElementById('vault-status');
+
+    const waitFor = async (fn, ms = 3000) => {
+      const start = Date.now();
+      while (Date.now() - start < ms) {
+        if (fn()) return;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    };
+    pass.value = 'cozy-reading-2026';
+    action.click();
+    await waitFor(() => !!w.localStorage.getItem(tracker.VAULT_KEY));
+
+    const storedRaw = w.localStorage.getItem(tracker.VAULT_KEY);
+    expect(storedRaw).toBeTruthy();
+    expect(storedRaw).not.toContain('SecretOwl9');
+    expect(storedRaw).not.toContain('Private Passage Title');
+    expect(lock.hidden).toBe(false);
+
+    // Rotate passphrase while unlocked
+    const rekey = d.getElementById('vault-rekey');
+    expect(rekey.hidden).toBe(false);
+    pass.value = 'new-cozy-pass-2027';
+    rekey.click();
+    await waitFor(() => d.getElementById('vault-status').textContent.includes('Passphrase updated'));
+    const rotatedRaw = w.localStorage.getItem(tracker.VAULT_KEY);
+    expect(rotatedRaw).toBeTruthy();
+    expect(rotatedRaw).not.toBe(storedRaw);
+
+    // Lock clears key in memory while keeping encrypted envelope
+    lock.click();
+    expect(lock.hidden).toBe(true);
+    expect(w.localStorage.getItem(tracker.VAULT_KEY)).toBeTruthy();
+
+    // Fresh tab with only rotated encrypted vault stored
+    const dom2 = new JSDOM(read('packets-my-progress.html'), {
+      url: 'https://packets.test/packets-my-progress.html',
+      runScripts: 'outside-only',
+    });
+    const w2 = dom2.window;
+    const d2 = w2.document;
+    Object.defineProperty(w2, 'crypto', { value: webcrypto, configurable: true });
+    w2.localStorage.setItem(tracker.VAULT_KEY, rotatedRaw);
+    for (const sc of d2.querySelectorAll('script[src]')) w2.eval(read(sc.getAttribute('src')));
+    d2.dispatchEvent(new w2.Event('DOMContentLoaded'));
+
+    expect(d2.getElementById('dashboard').hidden).toBe(true);
+    d2.getElementById('vault-pass').value = 'cozy-reading-2026';
+    d2.getElementById('vault-action').click();
+    await waitFor(() => d2.getElementById('vault-status').textContent.includes('Wrong passphrase'));
+    expect(d2.getElementById('dashboard').hidden).toBe(true);
+    expect(d2.getElementById('vault-status').textContent).toContain('Wrong passphrase');
+
+    d2.getElementById('vault-pass').value = 'new-cozy-pass-2027';
+    d2.getElementById('vault-action').click();
+    await waitFor(() => !d2.getElementById('dashboard').hidden);
+    expect(d2.getElementById('dashboard').hidden).toBe(false);
+    expect(d2.querySelectorAll('[data-session-row="vault-s1"]')).toHaveLength(1);
+
+    // Two-step inline erase
+    d2.getElementById('vault-erase').click();
+    expect(w2.localStorage.getItem(tracker.VAULT_KEY)).toBeTruthy();
+    d2.getElementById('vault-erase').click();
+    expect(w2.localStorage.getItem(tracker.VAULT_KEY)).toBeNull();
+    expect(status.textContent).toBeTruthy();
+    w.close();
+    w2.close();
   });
 });

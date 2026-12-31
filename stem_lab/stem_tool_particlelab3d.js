@@ -3,6 +3,7 @@
 // diffusion, collisions, and intermolecular attraction.
 (function () {
   'use strict';
+  function _molSafeT(mx) { return function (k, fb) { var v; try { v = (mx && typeof mx.t === 'function') ? mx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; }; }
 
   if (typeof window === 'undefined' || !window.StemLab || typeof window.StemLab.registerTool !== 'function') return;
   if (window.StemLab.isRegistered && window.StemLab.isRegistered('particleLab3d')) return;

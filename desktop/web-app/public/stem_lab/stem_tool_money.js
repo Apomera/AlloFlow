@@ -3372,6 +3372,15 @@ window.StemLab = window.StemLab || {
                     canvas._crAnim = null;
                     return;
                   }
+                  if (typeof document !== 'undefined' && document.hidden) {
+                    canvas._crAnim = null;
+                    document.addEventListener('visibilitychange', function () {
+                      if (!document.hidden && canvas.isConnected && !canvas._crAnim && !_moneyPrefersReducedMotion()) {
+                        canvas._crAnim = requestAnimationFrame(crTick);
+                      }
+                    }, { once: true });
+                    return;
+                  }
                   paintCashierFrame(ts);
                   canvas._crAnim = requestAnimationFrame(crTick);
                 };
@@ -6398,8 +6407,8 @@ window.StemLab = window.StemLab || {
                         React.createElement("span", {
                           className: "px-2 py-0.5 rounded-full text-[0.625rem] font-black uppercase tracking-wider",
                           style: {
-                            background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.16)',
-                            color: ctx.isContrast ? '#ffff00' : '#ecfdf5',
+                            background: ctx.isContrast ? '#000000' : 'rgba(0,0,0,0.28)',
+                            color: ctx.isContrast ? '#ffff00' : '#ffffff',
                             border: '1px solid ' + (ctx.isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)')
                           }
                         }, __alloT('stem.money.subject_badge', 'Math · Financial Literacy'))
@@ -9055,6 +9064,15 @@ window.StemLab = window.StemLab || {
                         if (side !== lastSide) { lastSide = side; lastBlink = -1; }
                         if (isHC !== lastHC) { lastHC = isHC; cvEl._dbForcePaint = true; }
                         if (blink !== lastBlink) { blinkChangedAt = elapsedSec; }
+                        if (typeof document !== 'undefined' && document.hidden) {
+                          cvEl._dbAnim = null;
+                          document.addEventListener('visibilitychange', function () {
+                            if (!document.hidden && cvEl.isConnected && !cvEl._dbAnim && typeof requestAnimationFrame === 'function') {
+                              cvEl._dbAnim = requestAnimationFrame(drawDb);
+                            }
+                          }, { once: true });
+                          return;
+                        }
                         // Repaint when the highlighted feature or selected side changes, or smoothly pulse when animating.
                         if (!animatePulse && blink === lastBlink && !cvEl._dbForcePaint) {
                           if (typeof requestAnimationFrame === 'function') cvEl._dbAnim = requestAnimationFrame(drawDb);

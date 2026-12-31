@@ -118,7 +118,10 @@ describe('deliveryExplanation', () => {
       expect(out.items[0].meaning, code).not.toBe(GENERIC);
       expect(SERVER.includes(`'${code}'`), code + ' in output schema').toBe(true);
     }
-    const schemaEnum = SERVER.match(/enum: \['verified', 'typeset-content-dropped'[^\]]*\]/)[0];
+    const enumMatch = SERVER.match(/enum: \['verified', 'typeset-content-dropped'[^\]]*\]/)
+      || SERVER.match(/const TAGGED_PDF_DELIVERY_CODES = new Set\(\[[\s\S]*?\]\)/);
+    expect(enumMatch, 'delivery code enum/set present').toBeTruthy();
+    const schemaEnum = enumMatch[0];
     for (const code of codes) expect(schemaEnum.includes(`'${code}'`), code + ' in schema enum').toBe(true);
   });
 

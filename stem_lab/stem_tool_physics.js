@@ -45,7 +45,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-physics-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-physics-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -2066,7 +2066,7 @@ window.StemLab = window.StemLab || {
           h('div', null,
             h('dt', { style: { fontSize: 12 } }, __alloT('stem.physics.investigation_difference', 'Difference')),
             h('dd', { 'data-physics-investigation-delta': true, 'data-value': m.delta, style: { margin: 0, fontSize: 16, fontWeight: 800 } }, m.delta == null ? '—' : signed(m.delta, 3) + ' ' + m.unit),
-            m.percentChange != null && h('div', { style: { fontSize: 12, marginTop: 3 } }, signed(m.percentChange, 1) + '% ' + __alloT('stem.physics.investigation_vs_reference', 'relative to the reference'))),
+            m.percentChange != null && h('dd', { style: { fontSize: 12, margin: '3px 0 0' } }, signed(m.percentChange, 1) + '% ' + __alloT('stem.physics.investigation_vs_reference', 'relative to the reference'))),
           h('div', null,
             h('dt', { style: { fontSize: 12 } }, comparisonName + ' ÷ ' + referenceName),
             h('dd', { 'data-physics-investigation-ratio': true, 'data-value': m.ratio, style: { margin: 0, fontSize: 16, fontWeight: 800 } }, m.ratio == null ? '—' : magnitude(m.ratio, 3) + '×'))
@@ -2468,9 +2468,629 @@ window.StemLab = window.StemLab || {
       ];
     }
   };
+
+  // ── Wave 8: Quadratic Air-Drag RK4 & 1D Collision Pure Engines + PhysicsDragCompareCanvas ──
+  function _p8Clamp(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _p8IntegrateDragRK4(speedMs, angleDeg, launchHeightM, massKg, dragK, gravity, collectPoints) {
+    var rad = angleDeg * Math.PI / 180;
+    var vx = angleDeg === 90 ? 0 : speedMs * Math.cos(rad);
+    var vy = speedMs * Math.sin(rad);
+    var x = 0, y = launchHeightM, t = 0, maxY = launchHeightM;
+    var rawPts = collectPoints ? [{ t: 0, x: 0, y: y, vx: vx, vy: vy, speed: speedMs }] : null;
+    if (y <= 0 && vy <= 0) {
+      return { rangeM: 0, apexHeightM: 0, flightTimeS: 0, impactSpeedMs: speedMs, points: rawPts || [] };
+    }
+    var km = dragK / massKg;
+    function rk4Step(sx, sy, svx, svy, h) {
+      function d(pvx, pvy) {
+        var sp = Math.sqrt(pvx * pvx + pvy * pvy);
+        var a = km * sp;
+        return { x: pvx, y: pvy, vx: -a * pvx, vy: -gravity - a * pvy };
+      }
+      var k1 = d(svx, svy);
+      var k2 = d(svx + 0.5 * h * k1.vx, svy + 0.5 * h * k1.vy);
+      var k3 = d(svx + 0.5 * h * k2.vx, svy + 0.5 * h * k2.vy);
+      var k4 = d(svx + h * k3.vx, svy + h * k3.vy);
+      return {
+        x: sx + (h / 6) * (k1.x + 2 * k2.x + 2 * k3.x + k4.x),
+        y: sy + (h / 6) * (k1.y + 2 * k2.y + 2 * k3.y + k4.y),
+        vx: svx + (h / 6) * (k1.vx + 2 * k2.vx + 2 * k3.vx + k4.vx),
+        vy: svy + (h / 6) * (k1.vy + 2 * k2.vy + 2 * k3.vy + k4.vy)
+      };
+    }
+    for (var step = 0; step < 60000; step++) {
+      var sp = Math.sqrt(vx * vx + vy * vy);
+      var rate = km * sp;
+      var dt = rate > 0 ? Math.min(0.015, 0.05 / rate) : 0.015;
+      dt = Math.max(1e-4, dt);
+      var nxt = rk4Step(x, y, vx, vy, dt);
+      if (vy > 0 && nxt.vy <= 0) {
+        var loA = 0, hiA = dt;
+        for (var biA = 0; biA < 18; biA++) {
+          var midA = 0.5 * (loA + hiA);
+          var probeA = rk4Step(x, y, vx, vy, midA);
+          if (probeA.vy > 0) loA = midA; else hiA = midA;
+        }
+        var apexState = rk4Step(x, y, vx, vy, 0.5 * (loA + hiA));
+        if (apexState.y > maxY) maxY = apexState.y;
+        if (collectPoints) {
+          rawPts.push({ t: t + 0.5 * (loA + hiA), x: apexState.x, y: apexState.y, vx: apexState.vx, vy: 0, speed: Math.abs(apexState.vx) });
+        }
+      }
+      if (nxt.y <= 0 && nxt.vy <= 0) {
+        var lo = 0, hi = dt;
+        for (var bi = 0; bi < 24; bi++) {
+          var mid = 0.5 * (lo + hi);
+          var pr = rk4Step(x, y, vx, vy, mid);
+          if (pr.y > 0) lo = mid; else hi = mid;
+        }
+        var hitDt = 0.5 * (lo + hi);
+        var hit = rk4Step(x, y, vx, vy, hitDt);
+        t += hitDt;
+        x = hit.x;
+        y = 0;
+        vx = hit.vx;
+        vy = hit.vy;
+        if (collectPoints) rawPts.push({ t: t, x: x, y: 0, vx: vx, vy: vy, speed: Math.sqrt(vx * vx + vy * vy) });
+        break;
+      }
+      t += dt;
+      x = nxt.x;
+      y = nxt.y;
+      vx = nxt.vx;
+      vy = nxt.vy;
+      if (y > maxY) maxY = y;
+      if (collectPoints) rawPts.push({ t: t, x: x, y: y, vx: vx, vy: vy, speed: Math.sqrt(vx * vx + vy * vy) });
+    }
+    var outPts = rawPts || [];
+    if (collectPoints && outPts.length > 96) {
+      var sampled = [outPts[0]];
+      var stride = (outPts.length - 1) / 94;
+      for (var si = 1; si < 94; si++) sampled.push(outPts[Math.round(si * stride)]);
+      sampled.push(outPts[outPts.length - 1]);
+      outPts = sampled;
+    }
+    return {
+      rangeM: x,
+      apexHeightM: maxY,
+      flightTimeS: t,
+      impactSpeedMs: Math.sqrt(vx * vx + vy * vy),
+      points: outPts
+    };
+  }
+
+  function simulateProjectileWithDrag(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var speedMs = _p8Clamp(p.speedMs, 1, 250, 30);
+    var angleDeg = _p8Clamp(p.angleDeg, 0, 90, 45);
+    var launchHeightM = _p8Clamp(p.launchHeightM, 0, 100, 0);
+    var massKg = _p8Clamp(p.massKg, 0.001, 500, 0.145);
+    var dragAreaCdA = _p8Clamp(p.dragAreaCdA, 0, 2.0, 0.002);
+    var airDensity = _p8Clamp(p.airDensity, 0, 10, 1.225);
+    var gravity = _p8Clamp(p.gravity, 0.5, 30, 9.81);
+    var dragK = 0.5 * airDensity * dragAreaCdA;
+    var terminalSpeedMs = dragK > 0 ? Math.sqrt((massKg * gravity) / dragK) : Infinity;
+
+    // Exact vacuum parabola
+    var rad = angleDeg * Math.PI / 180;
+    var vx0 = angleDeg === 90 ? 0 : speedMs * Math.cos(rad);
+    var vy0 = speedMs * Math.sin(rad);
+    var vacT = (vy0 + Math.sqrt(vy0 * vy0 + 2 * gravity * launchHeightM)) / gravity;
+    var vacRange = vx0 * vacT;
+    var vacApex = launchHeightM + (vy0 * vy0) / (2 * gravity);
+    var vacVyImpact = vy0 - gravity * vacT;
+    var vacImpactSpeed = Math.sqrt(vx0 * vx0 + vacVyImpact * vacVyImpact);
+    var vacPts = [];
+    for (var vi = 0; vi <= 60; vi++) {
+      var vt = vacT * (vi / 60);
+      var vvy = vy0 - gravity * vt;
+      vacPts.push({
+        t: vt,
+        x: vx0 * vt,
+        y: Math.max(0, launchHeightM + vy0 * vt - 0.5 * gravity * vt * vt),
+        vx: vx0,
+        vy: vvy,
+        speed: Math.sqrt(vx0 * vx0 + vvy * vvy)
+      });
+    }
+    var optimalAngleVacuumDeg = Math.atan(speedMs / Math.sqrt(speedMs * speedMs + 2 * gravity * launchHeightM)) * 180 / Math.PI;
+
+    // RK4 quadratic-drag trajectory
+    var dragRes = dragK > 0
+      ? _p8IntegrateDragRK4(speedMs, angleDeg, launchHeightM, massKg, dragK, gravity, true)
+      : { rangeM: vacRange, apexHeightM: vacApex, flightTimeS: vacT, impactSpeedMs: vacImpactSpeed, points: vacPts.slice() };
+
+    // Optimal angle under quadratic drag (ternary search on [1, 89])
+    var optimalAngleDragDeg = optimalAngleVacuumDeg;
+    if (dragK > 0) {
+      var loDeg = 1, hiDeg = 89;
+      for (var oi = 0; oi < 26; oi++) {
+        var m1 = loDeg + (hiDeg - loDeg) / 3;
+        var m2 = hiDeg - (hiDeg - loDeg) / 3;
+        var r1 = _p8IntegrateDragRK4(speedMs, m1, launchHeightM, massKg, dragK, gravity, false).rangeM;
+        var r2 = _p8IntegrateDragRK4(speedMs, m2, launchHeightM, massKg, dragK, gravity, false).rangeM;
+        if (r1 < r2) loDeg = m1; else hiDeg = m2;
+      }
+      optimalAngleDragDeg = 0.5 * (loDeg + hiDeg);
+    }
+
+    var rangeReductionM = Math.max(0, vacRange - dragRes.rangeM);
+    var rangeReductionPct = vacRange > 1e-9 ? (rangeReductionM / vacRange) * 100 : 0;
+    return {
+      inputs: {
+        speedMs: speedMs, angleDeg: angleDeg, launchHeightM: launchHeightM,
+        massKg: massKg, dragAreaCdA: dragAreaCdA, airDensity: airDensity, gravity: gravity, dragK: dragK
+      },
+      drag: dragRes,
+      vacuum: { rangeM: vacRange, apexHeightM: vacApex, flightTimeS: vacT, impactSpeedMs: vacImpactSpeed, points: vacPts },
+      rangeM: dragRes.rangeM,
+      apexHeightM: dragRes.apexHeightM,
+      flightTimeS: dragRes.flightTimeS,
+      vacuumRangeM: vacRange,
+      vacuumApexHeightM: vacApex,
+      vacuumFlightTimeS: vacT,
+      rangeReductionM: rangeReductionM,
+      rangeReductionPct: rangeReductionPct,
+      terminalSpeedMs: terminalSpeedMs,
+      optimalAngleDragDeg: optimalAngleDragDeg,
+      optimalAngleVacuumDeg: optimalAngleVacuumDeg,
+      dragShortensRange: dragK > 0 && vacRange > 0 ? dragRes.rangeM < vacRange : false,
+      optimalAngleShiftedBelow45: dragK > 0 && launchHeightM === 0 ? optimalAngleDragDeg < 45 : optimalAngleDragDeg < optimalAngleVacuumDeg
+    };
+  }
+
+  function solveCollision1D(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var m1 = _p8Clamp(p.m1, 0.01, 10000, 2);
+    var v1 = _p8Clamp(p.v1, -1000, 1000, 6);
+    var m2 = _p8Clamp(p.m2, 0.01, 10000, 3);
+    var v2 = _p8Clamp(p.v2, -1000, 1000, -2);
+    var restitution = _p8Clamp(p.restitution, 0, 1, 1);
+    var totalMass = m1 + m2;
+    var pInitial = m1 * v1 + m2 * v2;
+    var v1Final = (pInitial - m2 * restitution * (v1 - v2)) / totalMass;
+    var v2Final = (pInitial + m1 * restitution * (v1 - v2)) / totalMass;
+    var pFinal = m1 * v1Final + m2 * v2Final;
+    var impulseJ = m2 * (v2Final - v2);
+    var keInitial = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+    var keFinal = 0.5 * m1 * v1Final * v1Final + 0.5 * m2 * v2Final * v2Final;
+    var keLost = Math.max(0, keInitial - keFinal);
+    var keRetainedFraction = keInitial > 1e-12 ? Math.max(0, Math.min(1, keFinal / keInitial)) : 1;
+    var vCenterOfMass = pInitial / totalMass;
+    var regime = restitution >= 0.999 ? 'elastic' : (restitution <= 0.001 ? 'perfectly-inelastic' : 'partially-inelastic');
+    return {
+      m1: m1, v1: v1, m2: m2, v2: v2, restitution: restitution,
+      v1Final: v1Final, v2Final: v2Final,
+      pInitial: pInitial, pFinal: pFinal,
+      momentumConserved: Math.abs(pFinal - pInitial) < 1e-9,
+      impulseJ: impulseJ,
+      keInitial: keInitial, keFinal: keFinal, keLost: keLost,
+      keRetainedFraction: keRetainedFraction,
+      vCenterOfMass: vCenterOfMass,
+      regime: regime
+    };
+  }
+
+  function PhysicsDragCompareCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stMode = useState(props && props.initialMode === 'collision' ? 'collision' : 'drag');
+    var mode = stMode[0], setMode = stMode[1];
+    var stSpeed = useState(props && props.initialSpeedMs != null ? Number(props.initialSpeedMs) : 32);
+    var speedMs = stSpeed[0], setSpeedMs = stSpeed[1];
+    var stAngle = useState(props && props.initialAngleDeg != null ? Number(props.initialAngleDeg) : 45);
+    var angleDeg = stAngle[0], setAngleDeg = stAngle[1];
+    var stCdA = useState(props && props.initialDragAreaCdA != null ? Number(props.initialDragAreaCdA) : 0.0022);
+    var dragAreaCdA = stCdA[0], setDragAreaCdA = stCdA[1];
+    var stMass = useState(props && props.initialMassKg != null ? Number(props.initialMassKg) : 0.145);
+    var massKg = stMass[0], setMassKg = stMass[1];
+
+    var stM1 = useState(2), m1 = stM1[0], setM1 = stM1[1];
+    var stV1 = useState(6), v1 = stV1[0], setV1 = stV1[1];
+    var stM2 = useState(3), m2 = stM2[0], setM2 = stM2[1];
+    var stV2 = useState(-2), v2 = stV2[0], setV2 = stV2[1];
+    var stRest = useState(1.0), restitution = stRest[0], setRestitution = stRest[1];
+
+    var stPaused = useState(false), paused = stPaused[0], setPaused = stPaused[1];
+    var stDescText = useState(''), descText = stDescText[0], setDescText = stDescText[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(680), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var canvasRef = useRef(null);
+    var wrapRef = useRef(null);
+    var phaseRef = useRef(0.35);
+
+    var dragSim = simulateProjectileWithDrag({ speedMs: speedMs, angleDeg: angleDeg, launchHeightM: 0, massKg: massKg, dragAreaCdA: dragAreaCdA, airDensity: 1.225, gravity: 9.81 });
+    var colSim = solveCollision1D({ m1: m1, v1: v1, m2: m2, v2: v2, restitution: restitution });
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function graphSamples() {
+      if (mode === 'collision') {
+        return [
+          { x: 0, y: colSim.keInitial },
+          { x: 1, y: colSim.keFinal },
+          { x: 2, y: colSim.keLost }
+        ];
+      }
+      return dragSim.drag.points.map(function (pt) { return { x: pt.x, y: pt.y }; });
+    }
+
+    function handleDescribeGraph() {
+      var ga = getGraphAccess();
+      var samples = graphSamples();
+      var label = mode === 'collision' ? '1D collision kinetic energy' : 'Quadratic air-drag trajectory';
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: label, xLabel: mode === 'collision' ? 'stage' : 'range (m)', yLabel: mode === 'collision' ? 'energy (J)' : 'height (m)' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = mode === 'collision'
+          ? ('Momentum conserved at ' + colSim.pFinal.toFixed(2) + ' kg*m/s; KE retained ' + (colSim.keRetainedFraction * 100).toFixed(1) + '%.')
+          : ('Drag range ' + dragSim.rangeM.toFixed(1) + ' m vs vacuum ' + dragSim.vacuumRangeM.toFixed(1) + ' m; optimal drag angle ' + dragSim.optimalAngleDragDeg.toFixed(1) + ' deg.');
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonifyGraph() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'physics-drag-compare';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var samples = graphSamples();
+      var plan = ga.sonifyPlan(samples, { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 680);
+        if (w >= 240) setCssWidth(Math.min(1000, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var alive = true;
+      var rafId = null;
+
+      function drawFrame(phase) {
+        var cssW = Math.max(280, cssWidth);
+        var cssH = 264;
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
+        canvas.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2d = null;
+        try { ctx2d = canvas.getContext('2d'); } catch (_) { ctx2d = null; }
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+          : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#f8fafc');
+        var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var mutedInk = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+        var vacCol = isContrast ? '#00ffff' : '#38bdf8';
+        var dragCol = isContrast ? '#ffff00' : '#f97316';
+        var okCol = isContrast ? '#00ff00' : '#10b981';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, cssW, cssH);
+
+        if (mode === 'drag') {
+          var padL = 44, padR = 18, padT = 24, padB = 34;
+          var plotW = Math.max(100, cssW - padL - padR);
+          var plotH = Math.max(80, cssH - padT - padB);
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(padL, padT, plotW, plotH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.lineWidth = 1.2;
+          ctx2d.strokeRect(padL, padT, plotW, plotH);
+
+          var maxX = Math.max(10, dragSim.vacuumRangeM * 1.08);
+          var maxY = Math.max(5, dragSim.vacuumApexHeightM * 1.18);
+          function sx(xv) { return padL + (xv / maxX) * plotW; }
+          function sy(yv) { return padT + plotH - (yv / maxY) * plotH; }
+
+          // Vacuum curve (dashed)
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([6, 4]);
+          ctx2d.strokeStyle = vacCol;
+          ctx2d.lineWidth = 2.2;
+          ctx2d.beginPath();
+          dragSim.vacuum.points.forEach(function (pt, idx) {
+            if (idx === 0) ctx2d.moveTo(sx(pt.x), sy(pt.y));
+            else ctx2d.lineTo(sx(pt.x), sy(pt.y));
+          });
+          ctx2d.stroke();
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+          // Quadratic air-drag RK4 curve (solid)
+          ctx2d.strokeStyle = dragCol;
+          ctx2d.lineWidth = 2.8;
+          ctx2d.beginPath();
+          dragSim.drag.points.forEach(function (pt, idx) {
+            if (idx === 0) ctx2d.moveTo(sx(pt.x), sy(pt.y));
+            else ctx2d.lineTo(sx(pt.x), sy(pt.y));
+          });
+          ctx2d.stroke();
+
+          // Live animated markers synced by flight fraction
+          var vPts = dragSim.vacuum.points;
+          var dPts = dragSim.drag.points;
+          var vp = vPts[Math.min(vPts.length - 1, Math.floor(phase * (vPts.length - 1)))];
+          var dp = dPts[Math.min(dPts.length - 1, Math.floor(phase * (dPts.length - 1)))];
+          if (vp) {
+            ctx2d.fillStyle = vacCol;
+            ctx2d.beginPath(); ctx2d.arc(sx(vp.x), sy(vp.y), 5, 0, Math.PI * 2); ctx2d.fill();
+          }
+          if (dp) {
+            ctx2d.fillStyle = dragCol;
+            ctx2d.beginPath(); ctx2d.arc(sx(dp.x), sy(dp.y), 5.5, 0, Math.PI * 2); ctx2d.fill();
+          }
+
+          // Labels & legend
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText('Vacuum: ' + dragSim.vacuumRangeM.toFixed(1) + ' m (opt ' + dragSim.optimalAngleVacuumDeg.toFixed(1) + '\u00B0)', padL + 8, padT + 16);
+          ctx2d.fillStyle = dragCol;
+          ctx2d.fillText('Air Drag (RK4): ' + dragSim.rangeM.toFixed(1) + ' m (opt ' + dragSim.optimalAngleDragDeg.toFixed(1) + '\u00B0, -' + dragSim.rangeReductionPct.toFixed(1) + '%)', padL + 8, padT + 32);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.font = '10.5px sans-serif';
+          ctx2d.fillText('Range (m)  |  0 to ' + maxX.toFixed(0) + ' m  |  Terminal speed vt = ' + (isFinite(dragSim.terminalSpeedMs) ? dragSim.terminalSpeedMs.toFixed(1) + ' m/s' : 'Inf'), padL, cssH - 10);
+        } else {
+          // 1D Collision Momentum & Energy Bars + Cart Track
+          var pad = 16;
+          var trackH = 74;
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(pad, pad, cssW - pad * 2, trackH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.strokeRect(pad, pad, cssW - pad * 2, trackH);
+
+          var cx = cssW * 0.5;
+          var pre = phase < 0.5;
+          var localT = pre ? (phase / 0.5) : ((phase - 0.5) / 0.5);
+          var cart1X = pre ? (pad + 36 + localT * (cx - pad - 62)) : Math.max(pad + 22, Math.min(cssW - pad - 44, cx - 26 + localT * colSim.v1Final * 12));
+          var cart2X = pre ? (cssW - pad - 60 - localT * (cssW - pad - 60 - cx - 4)) : Math.max(pad + 44, Math.min(cssW - pad - 24, cx + 6 + localT * colSim.v2Final * 12));
+          ctx2d.fillStyle = vacCol;
+          ctx2d.fillRect(cart1X, pad + 24, 28, 28);
+          ctx2d.fillStyle = dragCol;
+          ctx2d.fillRect(cart2X, pad + 24, 28, 28);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText((pre ? 'BEFORE IMPACT' : 'AFTER IMPACT') + '  |  v1\' = ' + colSim.v1Final.toFixed(2) + ' m/s, v2\' = ' + colSim.v2Final.toFixed(2) + ' m/s, J = ' + colSim.impulseJ.toFixed(2) + ' N*s', pad + 8, pad + 16);
+
+          // Momentum & Energy Bar charts
+          var barY = pad + trackH + 14;
+          var barH = cssH - barY - 14;
+          var halfW = Math.floor((cssW - pad * 3) / 2);
+
+          // Momentum panel
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(pad, barY, halfW, barH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.strokeRect(pad, barY, halfW, barH);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText('Momentum Conservation (p_i = p_f)', pad + 8, barY + 18);
+          var maxP = Math.max(1, Math.abs(colSim.pInitial), Math.abs(colSim.m1 * colSim.v1), Math.abs(colSim.m2 * colSim.v2));
+          var pBarMax = Math.max(40, halfW - 110);
+          var piW = Math.max(4, (Math.abs(colSim.pInitial) / maxP) * pBarMax);
+          var pfW = Math.max(4, (Math.abs(colSim.pFinal) / maxP) * pBarMax);
+          ctx2d.fillStyle = vacCol;
+          ctx2d.fillRect(pad + 8, barY + 34, piW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '11px sans-serif';
+          ctx2d.fillText('p_i = ' + colSim.pInitial.toFixed(2), pad + 14 + piW, barY + 48);
+          ctx2d.fillStyle = okCol;
+          ctx2d.fillRect(pad + 8, barY + 66, pfW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.fillText('p_f = ' + colSim.pFinal.toFixed(2), pad + 14 + pfW, barY + 80);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.fillText('Conserved: ' + (colSim.momentumConserved ? 'YES (exact)' : 'NO'), pad + 8, barY + barH - 12);
+
+          // Kinetic Energy panel
+          var rightX = pad * 2 + halfW;
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(rightX, barY, halfW, barH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.strokeRect(rightX, barY, halfW, barH);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText('Kinetic Energy (e = ' + colSim.restitution.toFixed(2) + ')', rightX + 8, barY + 18);
+          var maxKE = Math.max(1, colSim.keInitial);
+          var keMaxW = Math.max(40, halfW - 110);
+          var keiW = Math.max(4, (colSim.keInitial / maxKE) * keMaxW);
+          var kefW = Math.max(4, (colSim.keFinal / maxKE) * keMaxW);
+          ctx2d.fillStyle = vacCol;
+          ctx2d.fillRect(rightX + 8, barY + 34, keiW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '11px sans-serif';
+          ctx2d.fillText('KE_i = ' + colSim.keInitial.toFixed(1) + ' J', rightX + 14 + keiW, barY + 48);
+          ctx2d.fillStyle = dragCol;
+          ctx2d.fillRect(rightX + 8, barY + 66, kefW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.fillText('KE_f = ' + colSim.keFinal.toFixed(1) + ' J', rightX + 14 + kefW, barY + 80);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.fillText('Retained: ' + (colSim.keRetainedFraction * 100).toFixed(1) + '% | Lost: ' + colSim.keLost.toFixed(1) + ' J', rightX + 8, barY + barH - 12);
+        }
+      }
+
+      drawFrame(phaseRef.current);
+
+      var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function scheduleTick() {
+        if (!alive || paused || reduceMotion) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
+        if (typeof requestAnimationFrame !== 'function') return;
+        rafId = requestAnimationFrame(function () {
+          rafId = null;
+          if (!alive || paused || (typeof document !== 'undefined' && document.hidden)) return;
+          phaseRef.current = (phaseRef.current + 0.008) % 1;
+          drawFrame(phaseRef.current);
+          scheduleTick();
+        });
+      }
+      function onVisChange() {
+        if (typeof document !== 'undefined' && document.hidden) {
+          if (rafId != null && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(rafId); rafId = null; }
+        } else {
+          scheduleTick();
+        }
+      }
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onVisChange);
+      }
+      scheduleTick();
+
+      return function () {
+        alive = false;
+        if (rafId != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVisChange);
+        }
+      };
+    }, [cssWidth, mode, speedMs, angleDeg, dragAreaCdA, massKg, m1, v1, m2, v2, restitution, paused, isDark, isContrast]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-panel, #142438)' : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnActive = Object.assign({}, btnStyle, {
+      background: isContrast ? '#ffff00' : '#0369a1', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#ffff00' : '#38bdf8')
+    });
+
+    return h('section', {
+      'data-physics-drag-compare': 'true',
+      'aria-labelledby': 'physics-drag-compare-heading',
+      style: { marginTop: 14, padding: 16, borderRadius: 14, background: panelBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: 'physics-drag-compare-heading', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: ink } }, 'Vacuum vs. Quadratic Air-Drag & 1D Collision Energy Lab'),
+      h('p', { id: 'physics-drag-compare-summary', style: { margin: '0 0 10px', fontSize: 12.5, lineHeight: 1.5, color: muted } },
+        mode === 'drag'
+          ? ('RK4 quadratic drag range ' + dragSim.rangeM.toFixed(1) + ' m vs vacuum ' + dragSim.vacuumRangeM.toFixed(1) + ' m (-' + dragSim.rangeReductionPct.toFixed(1) + '%). Optimal angle shifts from ' + dragSim.optimalAngleVacuumDeg.toFixed(1) + '\u00B0 to ' + dragSim.optimalAngleDragDeg.toFixed(1) + '\u00B0.')
+          : ('Exact 1D momentum p_i = p_f = ' + colSim.pFinal.toFixed(2) + ' kg*m/s, impulse J = ' + colSim.impulseJ.toFixed(2) + ' N*s, KE retained ' + (colSim.keRetainedFraction * 100).toFixed(1) + '% (' + colSim.regime + ').')
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        h('button', { type: 'button', 'aria-pressed': mode === 'drag' ? 'true' : 'false', 'data-physics-drag-mode': 'drag', onClick: function () { setMode('drag'); }, style: mode === 'drag' ? btnActive : btnStyle }, 'Vacuum vs Air Drag'),
+        h('button', { type: 'button', 'aria-pressed': mode === 'collision' ? 'true' : 'false', 'data-physics-drag-mode': 'collision', onClick: function () { setMode('collision'); }, style: mode === 'collision' ? btnActive : btnStyle }, '1D Momentum & Energy'),
+        h('button', { type: 'button', 'data-physics-drag-describe': 'true', onClick: handleDescribeGraph, style: btnStyle }, 'Describe Curve'),
+        h('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', 'data-physics-drag-sonify': 'true', onClick: handleSonifyGraph, style: sonifying ? btnActive : btnStyle }, sonifying ? 'Stop Audio Graph' : 'Sonify Curve'),
+        h('button', { type: 'button', 'aria-pressed': paused ? 'true' : 'false', 'data-physics-drag-pause': 'true', onClick: function () { setPaused(!paused); }, style: btnStyle }, paused ? 'Resume Motion' : 'Pause Motion')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'physics-drag-compare-heading',
+          'aria-describedby': 'physics-drag-compare-summary',
+          'data-physics-drag-compare-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      mode === 'drag'
+        ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginTop: 10 } },
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-speed', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Launch speed: ' + speedMs + ' m/s'),
+              h('input', { id: 'phys-dc-speed', type: 'range', min: 10, max: 70, step: 1, value: speedMs, onChange: function (e) { setSpeedMs(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-angle', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Launch angle: ' + angleDeg + '\u00B0'),
+              h('input', { id: 'phys-dc-angle', type: 'range', min: 10, max: 80, step: 1, value: angleDeg, onChange: function (e) { setAngleDeg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-cda', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Drag area CdA: ' + dragAreaCdA.toFixed(4) + ' m\u00B2'),
+              h('input', { id: 'phys-dc-cda', type: 'range', min: 0, max: 0.01, step: 0.0005, value: dragAreaCdA, onChange: function (e) { setDragAreaCdA(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-mass', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Mass: ' + massKg.toFixed(3) + ' kg'),
+              h('input', { id: 'phys-dc-mass', type: 'range', min: 0.02, max: 2.0, step: 0.02, value: massKg, onChange: function (e) { setMassKg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            )
+          )
+        : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-e', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Restitution e: ' + restitution.toFixed(2)),
+              h('input', { id: 'phys-col-e', type: 'range', min: 0, max: 1, step: 0.05, value: restitution, onChange: function (e) { setRestitution(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-m1', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Mass m1: ' + m1 + ' kg'),
+              h('input', { id: 'phys-col-m1', type: 'range', min: 1, max: 10, step: 0.5, value: m1, onChange: function (e) { setM1(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-v1', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Velocity v1: ' + v1 + ' m/s'),
+              h('input', { id: 'phys-col-v1', type: 'range', min: -10, max: 12, step: 1, value: v1, onChange: function (e) { setV1(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-v2', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Velocity v2: ' + v2 + ' m/s'),
+              h('input', { id: 'phys-col-v2', type: 'range', min: -10, max: 10, step: 1, value: v2, onChange: function (e) { setV2(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            )
+          ),
+      descText ? h('p', { role: 'status', 'data-physics-drag-description': 'true', style: { margin: '10px 0 0', padding: 8, borderRadius: 8, fontSize: 12, border: '1px solid ' + borderCol, color: ink } }, descText) : null
+    );
+  }
+
+  var __alloPhysicsPureApi = Object.freeze({
+    simulateProjectileWithDrag: simulateProjectileWithDrag,
+    solveCollision1D: solveCollision1D,
+    PhysicsDragCompareCanvas: PhysicsDragCompareCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloPhysicsPure = __alloPhysicsPureApi; } catch (_) {}
+  }
+
   // ═══ 🔬 physics (physics) ═══
   window.StemLab.registerTool('physics', {
     darkRemap: true, // paints its own dark panels; keeps the hub's dark text remap (WCAG 1.4.3)
+    themeMode: 'native',
     _engine: _physPureEngine,
     icon: '\uD83C\uDFB1',
     label: 'Physics Simulator',
@@ -2496,8 +3116,11 @@ window.StemLab = window.StemLab || {
       var h = React.createElement;
       var isContrast = !!ctx.isContrast;
       var isDark = !!ctx.isDark;
-      var themeSurface = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
-      var themeInk = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+      var _physStemTheme = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var themeSurface = isContrast ? '#000000' : (isDark ? ((_physStemTheme && _physStemTheme.surface) ? 'var(--allo-stem-surface, ' + _physStemTheme.surface + ')' : 'var(--allo-stem-surface, #0f172a)') : ((_physStemTheme && _physStemTheme.bg) || '#f8fafc'));
+      var themeInk = isContrast ? '#ffffff' : (isDark ? ((_physStemTheme && _physStemTheme.ink) || '#f8fafc') : ((_physStemTheme && _physStemTheme.ink) || '#0f172a'));
       // i18n: __alloT(key, englishFallback) → ctx.t if available, else the English string.
       // Keys are stem.physics.<snake_case>; harvested by dev-tools/i18n/extract_stem_tool_en.cjs.
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
@@ -3601,14 +4224,14 @@ window.StemLab = window.StemLab || {
 
             canvasRef._lastCanvas = canvasEl;
 
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
+            var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
 
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
+            var cW = canvasEl.width = Math.max(1, Math.round(canvasEl.offsetWidth * dpr));
+
+            var cH = canvasEl.height = Math.max(1, Math.round(canvasEl.offsetHeight * dpr));
 
             var ctx = canvasEl.getContext('2d');
             if (!ctx) { canvasEl._physInit = false; canvasEl._physAnimActive = false; return; }
-
-            var dpr = 2;
 
             // Store animation state ON the canvas element so it persists across React re-renders
 
@@ -3859,9 +4482,10 @@ window.StemLab = window.StemLab || {
             var groundYCSS = cH / dpr - 122; // CSS-px y of ground line
 
             function resizePhysicsCanvas() {
-              var nextDpr = Math.min(2, window.devicePixelRatio || 1);
+              var nextDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
               var nextW = Math.max(1, Math.round(canvasEl.offsetWidth * nextDpr));
               var nextH = Math.max(1, Math.round(canvasEl.offsetHeight * nextDpr));
+              canvasEl.setAttribute('data-hidpi-dpr', String(nextDpr));
               if (nextW === cW && nextH === cH && dpr === nextDpr) return;
               dpr = nextDpr; cW = canvasEl.width = nextW; cH = canvasEl.height = nextH;
               baseScale = Math.max(0.01, (cW / dpr - 80) / 350);
@@ -5965,11 +6589,16 @@ window.StemLab = window.StemLab || {
               a.href = href;
               a.download = filename || 'physics-data.csv';
               a.style.display = 'none';
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              if (revoke) setTimeout(revoke, 1500);
-              return true;
+              var okD = false;
+              try {
+                document.body.appendChild(a);
+                a.click();
+                okD = true;
+              } finally {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                if (revoke) setTimeout(revoke, okD ? 1500 : 0);
+              }
+              return okD;
             } catch (e) { return false; }
           }
           function physOpenInDataStudio() {
@@ -7274,7 +7903,7 @@ window.StemLab = window.StemLab || {
             else if (typeof setToolSnapshots === 'function') setToolSnapshots(function(prev) { return prev.concat([{ id: 'ph-' + Date.now(), tool: 'physics', label: label, data: clean, timestamp: Date.now() }]); });
             if (addToast) addToast('\uD83D\uDCF8 ' + __alloT('stem.physics.toast_snapshot_saved', 'Snapshot saved!'), 'success');
           }
-return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme": isContrast ? "contrast" : (isDark ? "dark" : "light"), className: "max-w-5xl mx-auto animate-in fade-in duration-200", style: d.physFsMode ? { position: 'fixed', inset: 0, zIndex: 9998, width: '100vw', height: '100vh', maxWidth: '100vw', margin: 0, overflowY: 'auto', background: themeSurface, color: themeInk, padding: '10px' } : { position: 'relative', background: themeSurface, color: themeInk } },
+return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme": isContrast ? "contrast" : (isDark ? "dark" : "light"), className: "max-w-5xl mx-auto animate-in fade-in duration-200", style: d.physFsMode ? { position: 'fixed', inset: 0, zIndex: 9998, width: '100vw', height: (typeof window !== 'undefined' && window.CSS && window.CSS.supports && window.CSS.supports('height', '100dvh')) ? '100dvh' : '100vh', maxWidth: '100vw', margin: 0, overflowY: 'auto', background: themeSurface, color: themeInk, padding: '10px' } : { position: 'relative', background: themeSurface, color: themeInk } },
             React.createElement('style', { 'data-physics-visual-styles': true }, `
               #physics-fs-outer{--phys-panel:#fff;--phys-soft:#f3f7fa;--phys-ink:#172c40;--phys-muted:#486176;--phys-line:#c4d2de;--phys-accent:#086d89;--phys-selected:#e1f4f8;--phys-shadow:0 6px 22px rgba(20,47,69,.055);width:100%;max-width:100%;min-width:0;overflow-x:hidden;box-sizing:border-box;flex:1 1 100%;font-variant-numeric:tabular-nums;line-height:1.5;container-type:inline-size}
               #physics-fs-outer[data-physics-theme="dark"]{--phys-panel:#142438;--phys-soft:#1a3046;--phys-ink:#eef5fb;--phys-muted:#b9ccdd;--phys-line:#526e87;--phys-accent:#8bdcf0;--phys-selected:#204357;--phys-shadow:none;color-scheme:dark}
@@ -7313,7 +7942,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-flight-key>span{display:inline-flex;align-items:center;gap:7px}
               #physics-fs-outer .phys-flight-key i{width:22px}
               #physics-fs-outer .phys-flight-key>a{display:inline-flex;align-items:center;min-height:32px;text-decoration:underline;color:#c6fcff}
-              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-header-guidance-toggle,.phys-flight-key,[data-physics-flight-toggle][aria-expanded="true"]){background:#000;color:#ff0;border-color:#fff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is(.phys-header-guidance-toggle,.phys-flight-key,[data-physics-flight-toggle][aria-expanded="true"]){background:#000;color:#ff0;border-color:#fff}}
               #physics-fs-outer .phys-guidance-copy{padding:12px 24px;background:#18394f;border-top:1px solid #416477}
               #physics-fs-outer .phys-guidance-copy .phys-command-intro{margin:0;max-width:none}
               #physics-fs-outer .phys-guidance-copy .phys-next-copy{margin:6px 0 0;font-weight:650}
@@ -7350,9 +7979,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-trail-title{display:block;font-size:12px;font-weight:700;color:inherit}
               #physics-fs-outer .phys-trail-details{display:flex;flex-wrap:wrap;gap:0 6px;min-width:0;color:inherit;font-size:12px}
               #physics-fs-outer [data-physics-trail-help]{margin:8px 0 0;font-size:12px;line-height:1.6;color:inherit}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-path-key-group]{border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key]{background:#000;color:#fff;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key][data-active="true"]{border-color:#ffff00}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-path-key-group]{border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key]{background:#000;color:#fff;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key][data-active="true"]{border-color:#ffff00}}
               @container(max-width:460px){#physics-fs-outer .phys-trail-keys{grid-template-columns:minmax(0,1fr)}}
               #physics-fs-outer .phys-trail-copy{display:block;min-width:0}
               #physics-fs-outer .phys-trail-open{font-size:16px;color:#67e8f9}
@@ -7369,10 +7998,10 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-plot-moment][aria-pressed="true"]{background:#194760;border-color:#67e8f9;color:#b7f4ff;box-shadow:inset 0 -2px #67e8f9}
               #physics-fs-outer :is([data-physics-trail-key],[data-physics-plot-inspection] button):focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
               #physics-fs-outer :is([data-physics-trail-key],[data-physics-plot-inspection] button):hover{border-color:#67e8f9}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-trail-open{color:#ff0}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection],#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection] button{background:#000;color:#fff;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-moment][aria-pressed="true"]{color:#ff0;border-color:#ff0;box-shadow:inset 0 -2px #ff0}
-              #physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-trail-key],[data-physics-plot-inspection] button):focus-visible{outline-color:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-trail-open{color:#ff0}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection],#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection] button{background:#000;color:#fff;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-moment][aria-pressed="true"]{color:#ff0;border-color:#ff0;box-shadow:inset 0 -2px #ff0}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-trail-key],[data-physics-plot-inspection] button):focus-visible{outline-color:#ff0}}
               @container(max-width:460px){#physics-fs-outer .phys-plot-moments{grid-template-columns:repeat(2,minmax(0,1fr))}}
               #physics-fs-outer [data-physics-velocity-key-group]{flex-basis:100%;min-width:0;border-top:1px solid #476378;padding-top:9px}
               #physics-fs-outer .phys-velocity-keys{display:flex;flex-wrap:wrap;gap:8px 20px}
@@ -7383,9 +8012,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-live-forces figcaption{font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 10px}
               #physics-fs-outer .phys-live-forces [data-physics-live-force-time]{font-variant-numeric:tabular-nums}
               #physics-fs-outer .phys-live-forces svg{display:block;width:100%;max-width:440px;height:auto;margin-top:6px;overflow:visible}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-live-forces{border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-key]{background:#000;color:#fff;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-velocity-key-group]{border-color:#fff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-live-forces{border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-key]{background:#000;color:#fff;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-velocity-key-group]{border-color:#fff}}
               @container(max-width:460px){#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-launch]{grid-column:span 6}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-air-drag]{grid-column:span 6}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-estimation-challenge]{grid-column:1/-1;grid-row:2}#physics-fs-outer [data-physics-primary-controls][role="group"]>[role="status"]{grid-row:3}#physics-fs-outer [data-physics-primary-controls][role="group"] [data-physics-estimation-challenge] label{flex:1}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-launch]{min-height:48px}}
               #physics-fs-outer [data-physics-playback]>span{color:var(--phys-muted);font-size:12px}
               #physics-fs-outer [data-physics-sliders]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
@@ -7406,6 +8035,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-stats]{display:flex;flex-wrap:wrap;gap:8px 20px;padding:8px 4px 16px;margin:0}
               #physics-fs-outer :is([data-physics-last-flight],[data-physics-run-log],[data-physics-model-comparison],[data-physics-estimation-reflection],[data-physics-formulas],[data-physics-learning-panel],[data-physics-investigations]){background:var(--phys-panel)!important;background-image:none!important;color:var(--phys-ink)!important;border:1px solid var(--phys-line)!important;border-radius:16px!important;padding:18px!important;margin-bottom:16px;box-shadow:var(--phys-shadow)}
               #physics-fs-outer :is([data-physics-last-flight],[data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) :is(p,span,label,legend,th,td,h3,h4,b,strong){color:var(--phys-ink)}
+              #physics-fs-outer [data-physics-learning-panel="learn"] div{color:var(--phys-ink)}
               #physics-fs-outer :is([data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) :is(p,label,legend,th,td){font-size:12px;line-height:1.6}
               #physics-fs-outer :is([data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) :is(h3,h4){font-size:15px;line-height:1.4;font-weight:750}
               #physics-fs-outer :is([data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) button{font-size:12px;min-height:40px;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
@@ -7420,7 +8050,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-run-log] :is(td,th,div,span){color:var(--phys-ink)}
               #physics-fs-outer [data-physics-model-comparison]{--phys-comparison-vacuum:#1767b2;--phys-comparison-drag:#945006}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-model-comparison]{--phys-comparison-vacuum:#7dd3fc;--phys-comparison-drag:#fbbf24}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-model-comparison]{--phys-comparison-vacuum:#fff;--phys-comparison-drag:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-model-comparison]{--phys-comparison-vacuum:#fff;--phys-comparison-drag:#ff0}}
               #physics-fs-outer .phys-comparison-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}
               #physics-fs-outer .phys-comparison-heading h3{margin:0;font-size:18px;line-height:1.4;font-weight:750;color:var(--phys-ink)}
               #physics-fs-outer .phys-comparison-badge{font-size:12px;line-height:1.5;padding:4px 8px;border-radius:6px;border:1px solid var(--phys-line);color:var(--phys-accent);background:var(--phys-selected)}
@@ -7488,10 +8118,10 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-ideal-summary]>div{background:var(--phys-soft);border:1px solid var(--phys-line);border-radius:12px;padding:14px 10px}
               #physics-fs-outer [data-physics-ideal-summary] p:first-child{font-size:12px;color:var(--phys-muted);min-height:36px;letter-spacing:.025em}
               #physics-fs-outer [data-physics-ideal-summary] p:last-child{font-size:24px;color:var(--phys-ink);font-weight:750;letter-spacing:-.025em}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-command]{background:#000;border-color:#fff;box-shadow:none}
-              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-next,.phys-pathway){background:#000;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-command] :is(p,span,strong,h3,div){color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-next-cta],#physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-launch]{background:#ff0;color:#000;border-color:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-command]{background:#000;border-color:#fff;box-shadow:none}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is(.phys-next,.phys-pathway){background:#000;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-command] :is(p,span,strong,h3,div){color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-next-cta],#physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-launch]{background:#ff0;color:#000;border-color:#ff0}}
               @container(max-width:720px){#physics-fs-outer .phys-command-top{grid-template-columns:1fr;gap:16px;padding:19px}#physics-fs-outer .phys-command-metrics{gap:10px}#physics-fs-outer .phys-command-metric:first-child{padding-left:0;border-left:0}#physics-fs-outer .phys-command-metric>div:first-child{font-size:22px}#physics-fs-outer .phys-next{padding:13px 19px}#physics-fs-outer .phys-pathway{padding:13px 19px;gap:12px}#physics-fs-outer .phys-pathway-detail{display:none}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls]){padding:14px;gap:10px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-display-controls],#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-playback]{grid-column:1/-1}#physics-fs-outer [data-physics-sliders]{grid-template-columns:repeat(3,minmax(0,1fr))}}
               @container(max-width:460px){#physics-fs-outer .phys-command-top{padding:17px;gap:15px}#physics-fs-outer .phys-command-title{gap:9px}#physics-fs-outer .phys-command-title h3{font-size:25px}#physics-fs-outer .phys-command-intro{font-size:12px}#physics-fs-outer .phys-command-metric>div:first-child{font-size:20px}#physics-fs-outer .phys-next{padding:12px 17px;align-items:flex-start;flex-direction:column;gap:9px}#physics-fs-outer [data-physics-next-cta]{width:100%;min-height:40px}#physics-fs-outer .phys-pathway{padding:12px 17px;gap:6px}#physics-fs-outer .phys-pathway li{gap:6px;align-items:center}#physics-fs-outer .phys-pathway strong{font-size:11px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls]){padding:12px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-launch]{grid-column:span 6}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-estimation-challenge]{grid-column:span 6;gap:4px;padding:6px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-air-drag]{grid-column:1/-1}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>button{grid-column:1/-1}#physics-fs-outer [data-physics-sliders]{grid-template-columns:repeat(2,minmax(0,1fr))}#physics-fs-outer .phys-parameter{padding:13px 12px 9px}#physics-fs-outer .phys-parameter-value{font-size:28px}#physics-fs-outer :is([data-physics-last-flight],[data-physics-run-log],[data-physics-model-comparison],[data-physics-estimation-reflection],[data-physics-formulas],[data-physics-learning-panel],[data-physics-investigations]){padding:13px!important}#physics-fs-outer .phys-outcome{padding:11px 10px}#physics-fs-outer .phys-outcome>div:nth-child(2){font-size:22px}#physics-fs-outer [data-physics-ideal-summary] p:last-child{font-size:20px}#physics-fs-outer [data-physics-ideal-summary] p:first-child{font-size:10px}#physics-fs-outer [data-physics-learning-panel="challenges"]>.grid{grid-template-columns:1fr}#physics-fs-outer [data-physics-learning-panel="equations"]>.grid{grid-template-columns:1fr}}
               @container(max-width:460px){#physics-fs-outer [data-physics-ideal-summary] p:first-child{font-size:12px}}
@@ -7517,7 +8147,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 #physics-fs-outer .phys-pathway strong,#physics-fs-outer .phys-pathway-detail{font-size:.75rem}
                 #physics-fs-outer .phys-pathway-detail{display:block;margin-top:1px}
               }
-              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-guidance-copy,.phys-header-guidance-toggle){background:#000;color:#fff;border-color:#fff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is(.phys-guidance-copy,.phys-header-guidance-toggle){background:#000;color:#fff;border-color:#fff}}
 
               #physics-fs-outer [data-physics-analysis-workspace]{min-width:0;margin:0 0 18px;padding:18px;border:1px solid var(--phys-line);border-radius:18px;background:var(--phys-panel);color:var(--phys-ink);box-shadow:var(--phys-shadow)}
               #physics-fs-outer [data-physics-analysis-workspace]>[data-physics-flight-history]{margin:0 0 15px;padding:0 0 15px;border:0;border-bottom:1px solid var(--phys-line);border-radius:0;background:transparent;box-shadow:none}
@@ -7589,7 +8219,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-phase-values dd{margin:4px 0 0;font-size:18px;line-height:1.4;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
               #physics-fs-outer [data-physics-motion-readings]{--phys-velocity-vx:#1767b2;--phys-velocity-vy:#793dbb;--phys-velocity-resultant:#087687}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-motion-readings]{--phys-velocity-vx:#67b8ff;--phys-velocity-vy:#cfb4ff;--phys-velocity-resultant:#67e8f9}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-motion-readings]{--phys-velocity-vx:#fff;--phys-velocity-vy:#ff0;--phys-velocity-resultant:#0ff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-motion-readings]{--phys-velocity-vx:#fff;--phys-velocity-vy:#ff0;--phys-velocity-resultant:#0ff}}
               #physics-fs-outer .phys-motion-readings{display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(200px,1fr);gap:18px;align-items:start}
               #physics-fs-outer .phys-velocity-construction{min-width:0;margin:0}
               #physics-fs-outer .phys-velocity-construction h5{margin:0;font-size:14px;line-height:1.5;font-weight:750;color:var(--phys-ink)}
@@ -7612,7 +8242,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-measured-card dd{margin:0;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--phys-ink)}
               #physics-fs-outer [data-physics-energy-readings]{--phys-energy-ke:#1767b2;--phys-energy-pe:#793dbb;--phys-energy-dragLoss:#a95b05}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-energy-readings]{--phys-energy-ke:#67b8ff;--phys-energy-pe:#cfb4ff;--phys-energy-dragLoss:#fbbf24}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-energy-readings]{--phys-energy-ke:#ff0;--phys-energy-pe:#fff;--phys-energy-dragLoss:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-energy-readings]{--phys-energy-ke:#ff0;--phys-energy-pe:#fff;--phys-energy-dragLoss:#ff0}}
               #physics-fs-outer .phys-energy-accounting-layout{display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(200px,1fr);gap:18px;align-items:start}
               #physics-fs-outer .phys-energy-accounting{min-width:0;margin:0}
               #physics-fs-outer .phys-energy-accounting h5{margin:0;font-size:14px;line-height:1.5;font-weight:750;color:var(--phys-ink)}
@@ -7635,7 +8265,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-vertical-balance] strong{font-size:16px;line-height:1.6;font-weight:750;overflow-wrap:anywhere}
               #physics-fs-outer [data-physics-force-balance]{margin:4px 0 14px;--phys-force-gravity:#793dbb;--phys-force-drag:#a95b05;--phys-force-net:#1767b2}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-force-balance]{--phys-force-gravity:#cfb4ff;--phys-force-drag:#fbbf24;--phys-force-net:#67b8ff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-force-balance]{--phys-force-gravity:#fff;--phys-force-drag:#ff0;--phys-force-net:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-force-balance]{--phys-force-gravity:#fff;--phys-force-drag:#ff0;--phys-force-net:#ff0}}
               #physics-fs-outer [data-physics-force-balance]>h4{font-size:16px;font-weight:750;line-height:1.5;margin:0 0 5px;color:var(--phys-ink)}
               #physics-fs-outer [data-physics-force-balance]>p{font-size:12px;line-height:1.65;color:var(--phys-muted);margin:7px 0;overflow-wrap:anywhere}
               #physics-fs-outer .phys-force-construction{margin:14px 0;padding:14px;border:1px solid var(--phys-line);border-radius:12px;background:var(--phys-panel);min-width:0}
@@ -7771,7 +8401,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-tier3-btn:disabled{opacity:.55;cursor:not-allowed}
               #physics-fs-outer .phys-tier3-btn[aria-pressed="true"]{background:var(--phys-selected);color:var(--phys-accent);border-color:var(--phys-accent);box-shadow:inset 0 -2px var(--phys-accent)}
               #physics-fs-outer .phys-tier3-primary{min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid #086d89;background:#086d89;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-tier3-primary{background:#ff0;color:#000;border-color:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-tier3-primary{background:#ff0;color:#000;border-color:#ff0}}
               #physics-fs-outer .phys-tier3-select{min-height:44px;padding:6px 10px;border:1px solid var(--phys-line);border-radius:9px;background:var(--phys-panel);color:var(--phys-ink);font-size:13px;font-weight:600}
               #physics-fs-outer .phys-tier3-muted{color:var(--phys-muted)}
               #physics-fs-outer .phys-tier3-accent{color:var(--phys-accent)}
@@ -7780,15 +8410,16 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-hero-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;border-top:1px solid #2b4c63;background:rgba(7,22,36,.42)}
               #physics-fs-outer .phys-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(15,35,54,.72);border:1px solid rgba(140,216,230,.34);color:#d0e8f2;white-space:nowrap}
               #physics-fs-outer .phys-hero-pill strong{color:#8cd8e6;font-weight:900}
+              }
               #physics-fs-outer .phys-preset-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
               #physics-fs-outer .phys-preset-lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#aee1ec;margin-right:2px}
               #physics-fs-outer .phys-preset-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:750;background:rgba(255,255,255,.09);border:1px solid rgba(140,216,230,.4);color:#eef7fb;cursor:pointer;transition:background-color .15s,border-color .15s}
               #physics-fs-outer .phys-preset-chip:hover:not(:disabled){background:rgba(140,216,230,.22);border-color:#8cd8e6;color:#ffffff}
               #physics-fs-outer .phys-preset-chip:disabled{opacity:.48;cursor:not-allowed}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-strip{background:#000!important;border-top:1px solid #fff!important}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill strong,#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-lbl{color:#0f0!important}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-preset-chip{background:#000!important;border:2px solid #0f0!important;color:#ff0!important}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-hero-strip{background:#000!important;border-top:1px solid #fff!important}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill strong,#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-lbl{color:#0f0!important}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-chip{background:#000!important;border:2px solid #0f0!important;color:#ff0!important}}
               @container(max-width:550px){
                 #physics-fs-outer .phys-hero-strip{padding:8px 10px;gap:5px}
                 #physics-fs-outer .phys-launch-coach{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
@@ -7799,7 +8430,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 #physics-fs-outer .phys-scene-tools>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr));gap:5px;width:100%}
                 #physics-fs-outer .phys-scene-tools button{padding:6px 3px;min-width:0;gap:4px;white-space:normal;justify-content:center;overflow-wrap:anywhere;line-height:1.25}
               }
-              .theme-contrast #physics-fs-outer :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}
+              @media screen{.theme-contrast #physics-fs-outer :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}}
               @media(prefers-reduced-motion:reduce){#physics-fs-outer :is(button,input,summary){transition:none!important;animation:none!important}}
               @media(forced-colors:active){#physics-fs-outer :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}#physics-fs-outer :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}
             `),
@@ -11760,7 +12391,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 h('p', { 'data-physics-offline-socratic': 'true', style: { margin: '0 0 10px', padding: 10, borderRadius: 8, fontSize: 12, fontWeight: 700, lineHeight: 1.5, background: pal.card, border: '1px solid ' + pal.border, color: pal.accent } },
                   '💡 ' + t('stem.physics.coach_socratic_prefix', 'Socratic check: ') + coach.socraticHint),
                 h('label', { htmlFor: 'physics-coach-question', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: pal.ink } },
-                  t('stem.physics.coach_question_label', 'Ask about your launch (used offline or fenced for AI tutor):')),
+                  callGemini
+                    ? t('stem.physics.coach_question_label', 'Ask about your launch (used offline or fenced for AI tutor):')
+                    : t('stem.physics.coach_question_label_offline', 'Ask about your launch (offline physics coach):')),
                 h('textarea', {
                   id: 'physics-coach-question', rows: 2, maxLength: 400, value: d.aiQuestion || '',
                   placeholder: t('stem.physics.coach_question_placeholder', 'e.g., Why is 45° not optimal with drag? Why is KE not zero at the apex?'),
@@ -11866,6 +12499,12 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 !aiText && !aiLoading && !aiError && React.createElement("p", { className: "text-[0.6875rem] italic text-slate-600" }, __alloT('stem.physics.ai_empty_hint', 'Click \u201CExplain\u201D for the AI tutor to describe what happens at the current angle, velocity, and gravity settings.'))
               );
             })(),
+            (showSec('analyze') || showSec('missions')) && React.createElement(PhysicsDragCompareCanvas, {
+              React: React,
+              isDark: isDark,
+              isContrast: isContrast,
+              announceToSR: announceToSR
+            }),
             React.createElement(PhysicsRestoreBridge, { setLabToolData: setLabToolData, React: React, life: _life, stopTTS: stopTTS })
 
           )

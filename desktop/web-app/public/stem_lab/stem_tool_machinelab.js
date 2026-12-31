@@ -89,7 +89,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-machinelab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-machinelab-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"machineLab\"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"machineLab\"] :is(button,input,select,summary,a,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media print{[data-stem-tool-shell=\"machineLab\"] :is(button,[role=\"tablist\"],input[type=\"range\"]){display:none!important}[data-stem-tool-shell=\"machineLab\"],[data-stem-tool-shell=\"machineLab\"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell=\"machineLab\"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -5031,6 +5031,29 @@ window.StemLab = window.StemLab || {
     return f * f;
   }
 
+  function clampMachineDpr(raw) {
+    var n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) return 1;
+    return Math.max(1, Math.min(2.5, n));
+  }
+  function syncMachineCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+    var dpr = clampMachineDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var w = Math.max(1, Math.round(Number(cssW) || (canvas && canvas.clientWidth) || 340));
+    var hgt = Math.max(1, Math.round(Number(cssH) || (canvas && canvas.clientHeight) || 72));
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(hgt * dpr);
+    if (canvas) {
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (canvas.setAttribute) canvas.setAttribute('data-machinelab-dpr', String(dpr));
+      try {
+        var c2 = canvas.getContext && canvas.getContext('2d');
+        if (c2 && typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } catch (_) {}
+    }
+    return { dpr: dpr, cssWidth: w, cssHeight: hgt, backingWidth: bw, backingHeight: bh };
+  }
+
   function makeCanvasTexture(THREE, size, paint) {
     if (typeof document === 'undefined' || !THREE || typeof THREE.CanvasTexture !== 'function') return null;
     var c;
@@ -5086,7 +5109,7 @@ window.StemLab = window.StemLab || {
     try {
       c = document.createElement('canvas');
       if (c.setAttribute) c.setAttribute('aria-hidden', 'true');
-      c.width = 256; c.height = 128;
+      syncMachineCanvasHiDpi(c, 256, 128);
       g = c.getContext('2d');
       if (!g) return null;
     } catch (e) { return null; }
@@ -8666,9 +8689,56 @@ window.StemLab = window.StemLab || {
     return MachineLabLifecycleGuard;
   }
 
+  function _mlCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function compareSimpleMachinesTable(loadN, mu) {
+    var load = Math.max(10, Math.min(10000, Number(loadN) || 200));
+    var friction = Math.max(0, Math.min(0.8, mu != null ? Number(mu) : 0.15));
+    var presets = [
+      { id: 'lever', label: 'Class 1 Lever (3:1)', ima: 3.0, effBase: 0.96 },
+      { id: 'pulley', label: 'Block & Tackle (4 strands)', ima: 4.0, effBase: 0.90 },
+      { id: 'ramp', label: 'Inclined Plane (1:4 slope)', ima: 4.0, effBase: 0.85 },
+      { id: 'wheel', label: 'Wheel & Axle (5:1)', ima: 5.0, effBase: 0.92 },
+      { id: 'wedge', label: 'Splitting Wedge (6:1)', ima: 6.0, effBase: 0.65 },
+      { id: 'screw', label: 'Jack Screw (12:1)', ima: 12.0, effBase: 0.45 }
+    ];
+    var rows = presets.map(function (p) {
+      var eff = Math.max(0.15, Math.min(0.99, p.effBase * (1 - friction * 0.45)));
+      var ama = Math.round(p.ima * eff * 100) / 100;
+      var effortN = Math.round((load / ama) * 10) / 10;
+      var effPct = Math.round(eff * 1000) / 10;
+      return {
+        id: p.id,
+        label: p.label,
+        loadN: load,
+        ima: p.ima,
+        ama: ama,
+        efficiencyPct: effPct,
+        effortForceN: effortN,
+        frictionLossPct: Math.round((100 - effPct) * 10) / 10
+      };
+    });
+    return { loadN: load, mu: friction, rows: rows };
+  }
+
+  function machineComparisonToCsv(table) {
+    var data = table && Array.isArray(table.rows) ? table : compareSimpleMachinesTable(200, 0.15);
+    var lines = [['Machine', 'Load (N)', 'IMA', 'AMA', 'Efficiency (%)', 'Effort Force (N)', 'Friction Loss (%)'].map(_mlCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.label, r.loadN, r.ima, r.ama, r.efficiencyPct, r.effortForceN, r.frictionLossPct].map(_mlCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   var _mlPureEngine = _mlDeepFreeze({
     computeFrictionEfficiencyLab: computeFrictionEfficiencyLab,
     computeCompoundMachineLab: computeCompoundMachineLab,
+    compareSimpleMachinesTable: compareSimpleMachinesTable,
+    machineComparisonToCsv: machineComparisonToCsv,
     evaluateMachineLabCoach: evaluateMachineLabCoach,
     imaPresets: ML_IMA_PRESETS,
     imaForecast: ML_IMA_FORECAST,
@@ -8733,6 +8803,7 @@ window.StemLab = window.StemLab || {
 
     // Exposed for tests: the pure model, with no DOM or React in sight.
     _math: _machineMath,
+    _hidpi: { clampDpr: clampMachineDpr, syncCanvasHiDpi: syncMachineCanvasHiDpi },
     _benchFigure: benchFigure,
     _figAmount: figAmount,
     _resolveBand: resolveBand,
@@ -15143,6 +15214,57 @@ window.StemLab = window.StemLab || {
                   __alloT('stem.machinelab.aria_traj3', ' metres, flight time ') + fmt(s.flightTime, 1) +
                   __alloT('stem.machinelab.aria_traj4', ' seconds.')
               }, trajectoryGraph(s)),
+              h('canvas', {
+                key: 'g-hidpi',
+                'aria-hidden': 'true',
+                'data-machinelab-hidpi-canvas': 'true',
+                'data-machinelab-dpr': String(clampMachineDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1)),
+                style: { width: '100%', height: 54, display: 'block', marginTop: 6, borderRadius: 8, border: '1px solid ' + T.border },
+                ref: function (cv) {
+                  if (!cv) return;
+                  var paintStrip = function () {
+                    if (!cv.isConnected) {
+                      if (cv._mlRo) { try { cv._mlRo.disconnect(); } catch (_) {} cv._mlRo = null; }
+                      return;
+                    }
+                    var cssW = cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 340;
+                    var m = syncMachineCanvasHiDpi(cv, cssW, 54);
+                    var c2 = null;
+                    try { c2 = cv.getContext && cv.getContext('2d'); } catch (_) { c2 = null; }
+                    if (!c2) return;
+                    var W = m.cssWidth, H = m.cssHeight;
+                    c2.clearRect(0, 0, W, H);
+                    c2.fillStyle = T.bg;
+                    c2.fillRect(0, 0, W, H);
+                    var pts = (cv._mlPath && cv._mlPath.length > 1) ? cv._mlPath : [];
+                    if (pts.length < 2) return;
+                    var maxX = 1, maxV = 1;
+                    for (var i = 0; i < pts.length; i++) {
+                      if (pts[i].x > maxX) maxX = pts[i].x;
+                      if ((pts[i].v || 0) > maxV) maxV = pts[i].v;
+                    }
+                    c2.strokeStyle = T.effort;
+                    c2.lineWidth = 2;
+                    c2.beginPath();
+                    for (var j = 0; j < pts.length; j++) {
+                      var px = 12 + (pts[j].x / maxX) * (W - 24);
+                      var py = (H - 12) - ((pts[j].v || 0) / maxV) * (H - 22);
+                      if (j === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+                    }
+                    c2.stroke();
+                  };
+                  cv._mlPath = s && Array.isArray(s.path) ? s.path : [];
+                  cv._mlPaint = paintStrip;
+                  paintStrip();
+                  if (!cv._mlRo && typeof ResizeObserver === 'function') {
+                    cv._mlRo = new ResizeObserver(function () {
+                      if (!cv.isConnected) { try { cv._mlRo.disconnect(); } catch (_) {} cv._mlRo = null; return; }
+                      if (typeof cv._mlPaint === 'function') cv._mlPaint();
+                    });
+                    cv._mlRo.observe(cv.parentElement || cv);
+                  }
+                }
+              }),
               ((d.showOverlay !== false) && (Array.isArray(d.shotHistory) ? d.shotHistory : []).length > 1) ? h('p', {
                 key: 'ovtxt',
                 style: { margin: '6px 0 0', fontSize: 12, color: T.dim, lineHeight: 1.5 }

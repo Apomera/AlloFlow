@@ -377,20 +377,23 @@
     var oauth = parsed.classroomOAuth && typeof parsed.classroomOAuth === 'object' ? parsed.classroomOAuth : null;
     var hub = parsed.progressHub && validateProgressHub(parsed.progressHub);
     if (parsed.progressHub != null && !hub) return { ok: false, error: 'Invalid Hub configuration. Use a public endpoint with no secret fields.' };
-    var mode = (oauth && oauth.enabled) ? 'oauth' : (parsed.allowedMailboxDomain || hub ? 'apps-script' : 'offline');
+    var hubMode = hub ? hub.mode : 'none';
+    var hubUrl = hub ? hub.endpointUrl : '';
+    var hubPseudo = !hub || hub.pseudonymousOnly !== false;
+    var mode = (oauth && oauth.enabled) ? 'oauth' : ((parsed.allowedMailboxDomain || hubMode !== 'none') ? 'apps-script' : 'offline');
     return {
       ok: true,
       fields: {
         mode: mode,
         name: typeof parsed.districtName === 'string' ? parsed.districtName : '',
-        progressHubMode: hub ? hub.mode : 'none',
-        progressHubUrl: hub ? hub.endpointUrl : '',
-        progressHubPseudonymous: !hub || hub.pseudonymousOnly,
         domain: typeof parsed.allowedMailboxDomain === 'string' ? parsed.allowedMailboxDomain : '',
         rtiPublicKey: typeof parsed.rtiDistrictPublicKey === 'string' ? parsed.rtiDistrictPublicKey : '',
         clientId: oauth && typeof oauth.clientId === 'string' ? oauth.clientId : '',
         origins: oauth && Array.isArray(oauth.allowedOrigins) ? oauth.allowedOrigins.join('\n') : '',
-        allowedAccountIds: oauth && Array.isArray(oauth.allowedAccountIds) ? oauth.allowedAccountIds.join('\n') : ''
+        allowedAccountIds: oauth && Array.isArray(oauth.allowedAccountIds) ? oauth.allowedAccountIds.join('\n') : '',
+        progressHubMode: hubMode,
+        progressHubUrl: hubUrl,
+        progressHubPseudonymous: hubPseudo
       }
     };
   }
@@ -1057,7 +1060,7 @@
       '<div class="grid">\n' +
       '<div class="card"><h2>Step 1 · Set Up Your Small Groups or Class (2 minutes)</h2>' + step1Html + '</div>\n' +
       '<div class="card"><h2>Step 2 · Run Mon–Fri Small-Group Studios &amp; Timed Lesson Blocks</h2>' +
-      '<p>Open <code>packets-week-planner.html</code> to organize Mon–Fri small groups across all 14 K–8 Literacy &amp; Visual Math studios, then click <strong>Launch rotation in Lesson Block</strong> (<code>packets-lesson-block.html</code>) for timed steps, Board mode, and the 12-studio Firm-Up Radar.</p></div>\n' +
+      '<p>Open <code>packets-week-planner.html</code> to organize Mon–Fri small groups across 17 K–12 Literacy &amp; Visual Math studios, then click <strong>Launch rotation in Lesson Block</strong> (<code>packets-lesson-block.html</code>) for timed steps, Board mode, and the 12-studio Firm-Up Radar.</p></div>\n' +
       '<div class="card"><h2>Step 3 · Share Practice, Family Notes &amp; Check Progress</h2>' +
       '<p>' + step3Extra + '</p></div>\n' +
       '</div>\n' +
@@ -1159,11 +1162,11 @@
       density: 'compact',
       sections: [{
         type: 'table',
-        heading: '3-Step Classroom Quick Start (14 K–8 Studios)',
+        heading: '3-Step Classroom Quick Start (17 K–12 Studios)',
         columns: ['Step', 'What to Do'],
         rows: [
           ['Step 1 · Set Up Small Groups (2 min)', step1],
-          ['Step 2 · Run Mon–Fri Studios & Blocks', 'Open packets-week-planner.html for Mon–Fri groups across all 14 K–8 Literacy & Visual Math studios, then click Launch rotation in Lesson Block (packets-lesson-block.html) for timers, Board mode, and the 12-studio Firm-Up Radar.'],
+          ['Step 2 · Run Mon–Fri Studios & Blocks', 'Open packets-week-planner.html for Mon–Fri groups across 17 K–12 Literacy & Visual Math studios, then click Launch rotation in Lesson Block (packets-lesson-block.html) for timers, Board mode, and the 12-studio Firm-Up Radar.'],
           ['Step 3 · Share Practice & Check Results', step3],
           ['Studio Keyboard Shortcuts', 'Space next step · V visual scaffold · R reveal answer · G Got it / N Not yet · Z Undo · A+ Larger text · B / Esc Board mode']
         ]
@@ -1423,7 +1426,9 @@
       { field: 'clientId', label: 'OAuth Client ID', before: normText(prev.clientId) || '(none)', after: normText(next.clientId) || '(none)', impact: 'high' },
       { field: 'origins', label: 'Authorized HTTPS origins', before: normLines(prev.origins) || '(none)', after: normLines(next.origins) || '(none)', impact: 'high' },
       { field: 'allowedAccountIds', label: 'Allowed teacher account IDs', before: normLines(prev.allowedAccountIds) || '(any Internal teacher)', after: normLines(next.allowedAccountIds) || '(any Internal teacher)', impact: 'medium' },
-      { field: 'rtiPublicKey', label: 'RTI recovery public key', before: summarizeKey(prev.rtiPublicKey), after: summarizeKey(next.rtiPublicKey), impact: 'high' }
+      { field: 'rtiPublicKey', label: 'RTI recovery public key', before: summarizeKey(prev.rtiPublicKey), after: summarizeKey(next.rtiPublicKey), impact: 'high' },
+      { field: 'progressHubMode', label: 'District Progress Hub mode', before: normText(prev.progressHubMode) || 'none', after: normText(next.progressHubMode) || 'none', impact: 'high' },
+      { field: 'progressHubUrl', label: 'District Progress Hub URL', before: normText(prev.progressHubUrl).replace(/\/+$/, '') || '(none)', after: normText(next.progressHubUrl).replace(/\/+$/, '') || '(none)', impact: 'high' }
     ];
 
     var changes = specs.filter(function (sp) { return sp.before !== sp.after; });
@@ -2513,10 +2518,15 @@
     a.href = url;
     a.download = fileName;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    var ok = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, ok ? 15000 : 0);
+    }
     return true;
   }
 
@@ -2526,6 +2536,7 @@
     var generatedRecovery = null;
     var generatedGwsProps = null;
     var loadedBaseline = null;
+    var loadedHubPseudonymous = true;
 
     function ensureSrStatus() {
       var node = $('ds-sr-status');
@@ -2635,7 +2646,10 @@
         clientId: $('ds-client-id') ? $('ds-client-id').value : '',
         origins: $('ds-origins') ? $('ds-origins').value : '',
         allowedAccountIds: $('ds-accounts') ? $('ds-accounts').value : '',
-        rtiPublicKey: $('ds-rti-pub') ? $('ds-rti-pub').value : ''
+        rtiPublicKey: $('ds-rti-pub') ? $('ds-rti-pub').value : '',
+        progressHubMode: $('ds-hub-mode') ? $('ds-hub-mode').value : 'none',
+        progressHubUrl: $('ds-hub-url') ? $('ds-hub-url').value : '',
+        progressHubPseudonymous: loadedHubPseudonymous
       };
     }
 
@@ -2657,6 +2671,10 @@
       if ($('ds-hub-url-wrap')) $('ds-hub-url-wrap').hidden = $('ds-hub-mode').value === 'none';
       if ($('ds-domain-wrap')) $('ds-domain-wrap').hidden = mode === 'offline';
       if ($('ds-oauth-wrap')) $('ds-oauth-wrap').hidden = mode !== 'oauth';
+      if ($('ds-hub-url-wrap')) {
+        var curHubMode = $('ds-hub-mode') ? $('ds-hub-mode').value : 'none';
+        $('ds-hub-url-wrap').hidden = curHubMode === 'none';
+      }
       var res = buildDistrictConfig(readFields());
       if ($('ds-chromebook-origin')) {
         var origin = $('ds-chromebook-origin').value.trim();
@@ -2989,6 +3007,9 @@
           if ($('ds-client-id')) $('ds-client-id').value = fld.clientId;
           if ($('ds-origins')) $('ds-origins').value = fld.origins;
           if ($('ds-accounts')) $('ds-accounts').value = fld.allowedAccountIds;
+          if ($('ds-hub-mode')) $('ds-hub-mode').value = fld.progressHubMode || 'none';
+          if ($('ds-hub-url')) $('ds-hub-url').value = fld.progressHubUrl || '';
+          loadedHubPseudonymous = fld.progressHubPseudonymous !== false;
           loadedBaseline = { fileName: f.name || 'district-config.json', fields: Object.assign({}, fld) };
           if ($('ds-load-status')) $('ds-load-status').textContent = 'Loaded ' + f.name + '. Review or update fields below.';
           refresh();

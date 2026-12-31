@@ -383,8 +383,8 @@ describe('the pages as files', () => {
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
       'packets-time-teach.html', 'packets-vocab-teach.html', 'packets-week-planner.html',
       'packets-word-problem-teach.html',
-      // 2026-12-22: Middle & High School Reading Pathways, student makers, and offline My Reading Progress tracker.
-      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html',
+      // 2026-12-22: Middle & High School Reading Pathways, student makers, Guided Reading Pathway, and offline My Reading Progress tracker.
+      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html', 'packets-pathway.html',
       'packets-my-progress.html', 'packets-packs.html#path=path_912_reading',
       // 2026-12-23: 5-Minute District Setup linked from Check it yourself IT row.
       'packets-choice.html#mode=writing', 'packets-typing.html', 'packets-math-placement.html', 'packets-math-secondary.html',
@@ -643,12 +643,17 @@ describe('the pages as files', () => {
     // thing ever added to a request is the question "has this file changed?" for a copy already saved.
     const source = read('packets-make.js');
     expect(source.match(/window\.fetch\([^;\n]*/g)).toEqual(['window.fetch(file.url)', "window.fetch(file.url, { headers: tag ? { 'If-None-Match': tag } : { 'If-Modified-Since': dated } }).then(function (reply) {", 'window.fetch(shard.url).then(function (reply) {']);
-    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude that single link line while still blocking POST/query strings everywhere.
-    const sourceWithoutHashHandoff = source.replace(
+    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude those two link lines while still blocking POST/query strings everywhere.
+    const sourceWithoutStoryTrail = source.replace(
       /link\.href = 'packets-story-trail\.html#subject=phonics&title=' \+ encodeURIComponent\(String\(titleStr\)\.slice\(0, 64\)\) \+ '&words=' \+ encodeURIComponent\(words\.join\(','\)\);/,
       ''
     );
-    expect(sourceWithoutHashHandoff).not.toBe(source);
+    expect(sourceWithoutStoryTrail).not.toBe(source);
+    const sourceWithoutHashHandoff = sourceWithoutStoryTrail.replace(
+      /tpLink\.setAttribute\('href', 'packets-typing\.html#custom=' \+ encodeURIComponent\(tpJoined\) \+ '&customLabel=' \+ encodeURIComponent\(tpLabel\) \+ '&zen=1'\);/,
+      ''
+    );
+    expect(sourceWithoutHashHandoff).not.toBe(sourceWithoutStoryTrail);
     expect(sourceWithoutHashHandoff).not.toMatch(/method\s*:|body\s*:|FormData|URLSearchParams|encodeURIComponent|\.search\b|[?&]\w+=/);
     // A store file's address is the store's folder plus a name the index gives, and only a plain file name is taken.
     expect(source).toContain("var WORD_STORE_INDEX = 'word_audio_shards/index.json';");
@@ -2831,7 +2836,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect([...places].sort((a, b) => a - b)).toEqual(places);
     // Start the paper path with both print actions. The shared script moves the links to their respective routes.
     expect(doc.querySelector('#paper > h3').textContent).toBe('Print materials');
-    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner']);
+    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner', 'open-typing-practice']);
     const paperMore = doc.querySelector('#paper > details#paper-more.more');
     expect(paperMore.hasAttribute('open')).toBe(false);
     expect(paperMore.querySelector('summary .more-name').textContent).toBe('More to print and download');

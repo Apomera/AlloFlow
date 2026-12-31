@@ -16,6 +16,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // Fills {value1}-style placeholders, so a translation can reorder them.
   var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-weathersystems-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-weathersystems-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"weatherSystems\"],[data-stem-tool-shell=\"weatherSystems\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"weatherSystems\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"weatherSystems\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"weatherSystems\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"weatherSystems\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"weatherSystems\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"weatherSystems\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"weatherSystems\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   if (typeof window === 'undefined' || !window.StemLab || typeof window.StemLab.registerTool !== 'function') return;
   if (window.StemLab.isRegistered && window.StemLab.isRegistered('weatherSystems')) return;
@@ -394,7 +395,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
 
   function wsReducedMotion() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
   }
 
   // The rising parcel layer inside the atmosphere profile. It owns its own clock so only this
@@ -529,11 +536,103 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       instability: data.instability != null ? Number(data.instability) : scenario.instability,
       terrain: data.terrain != null ? Number(data.terrain) : scenario.terrain,
       simHour: data.simHour != null ? Number(data.simHour) : 0,
+      hemisphere: data.hemisphere === 'S' ? 'S' : 'N',
+      latitudeDeg: data.latitudeDeg != null ? clamp(Math.abs(Number(data.latitudeDeg)), 5, 85) : 45,
       radar: data.radar !== false,
       fronts: data.fronts !== false,
       windLayer: data.windLayer !== false,
       motion: data.motion !== false
     };
+  }
+
+  // Exact hypsometric / barometric pressure reduction from sea-level pressure (hPa)
+  // to station elevation (m) at surface air temperature (deg C):
+  //   P(z) = P_0 * exp(-(g * M * z) / (R * T_K))
+  var GRAVITY_MS2 = 9.80665;
+  var DRY_AIR_MOLAR_MASS = 0.0289644; // kg/mol
+  var UNIVERSAL_GAS_R = 8.31446;      // J/(mol*K)
+  var DRY_AIR_GAS_R = 287.058;        // J/(kg*K)
+  var EARTH_OMEGA_RAD_S = 7.2921159e-5; // rad/s
+
+  function stationPressureFromSeaLevel(seaLevelHpa, elevationM, tempC) {
+    var p0 = Number(seaLevelHpa);
+    if (!isFinite(p0)) p0 = 1013.25;
+    var z = Math.max(0, Number(elevationM) || 0);
+    var tK = Math.max(150, (isFinite(Number(tempC)) ? Number(tempC) : 15) + 273.15);
+    return round(p0 * Math.exp(-(GRAVITY_MS2 * DRY_AIR_MOLAR_MASS * z) / (UNIVERSAL_GAS_R * tK)), 1);
+  }
+
+  function coriolisParameter(latitudeDeg, hemisphere) {
+    var lat = isFinite(Number(latitudeDeg)) ? Number(latitudeDeg) : 45;
+    var sign = hemisphere === 'S' || lat < 0 ? -1 : 1;
+    var absLat = clamp(Math.abs(lat), 5, 90);
+    return 2 * EARTH_OMEGA_RAD_S * Math.sin(absLat * Math.PI / 180) * sign;
+  }
+
+  // Geostrophic + Ekman surface-friction wind calculation:
+  //   v_g = (1 / (rho * f)) * (k_hat x grad(P))
+  // with Ekman boundary-layer speed damping and cross-isobar inflow toward low pressure.
+  function computeGeostrophicEkmanWind(options) {
+    var opts = options || {};
+    var latRaw = opts.latitudeDeg != null ? Number(opts.latitudeDeg) : 45;
+    var hemisphere = opts.hemisphere === 'S' || latRaw < 0 ? 'S' : 'N';
+    var absLat = clamp(Math.abs(isFinite(latRaw) ? latRaw : 45), 5, 90);
+    var f = coriolisParameter(absLat, hemisphere);
+    var tempC = isFinite(Number(opts.tempC)) ? Number(opts.tempC) : 15;
+    var pressureHpa = isFinite(Number(opts.pressureHpa)) ? Number(opts.pressureHpa) : 1013.25;
+    var rho = (pressureHpa * 100) / (DRY_AIR_GAS_R * Math.max(180, tempC + 273.15));
+    var dPdx = opts.dPdxPaM != null ? Number(opts.dPdxPaM) : (Number(opts.dPdxHpaPer100km) || 0) * 1e-3;
+    var dPdy = opts.dPdyPaM != null ? Number(opts.dPdyPaM) : (Number(opts.dPdyHpaPer100km) || 0) * 1e-3;
+    var ug = -dPdy / (rho * f);
+    var vg = dPdx / (rho * f);
+    var geoMs = Math.hypot(ug, vg);
+    var isMarine = opts.surface === 'ocean' || opts.surface === 'coast';
+    var frictionFactor = opts.frictionFactor != null ? clamp(Number(opts.frictionFactor), 0.25, 1) : (isMarine ? 0.85 : 0.72);
+    var inflowDeg = opts.inflowDeg != null ? clamp(Number(opts.inflowDeg), 0, 45) : (isMarine ? 12 : 22);
+    // Rotate v_g toward -grad(P): CCW (+alpha) in NH (f > 0), CW (-alpha) in SH (f < 0).
+    var rotRad = (f >= 0 ? 1 : -1) * inflowDeg * Math.PI / 180;
+    var cosR = Math.cos(rotRad);
+    var sinR = Math.sin(rotRad);
+    var us = frictionFactor * (ug * cosR - vg * sinR);
+    var vs = frictionFactor * (ug * sinR + vg * cosR);
+    var surfMs = Math.hypot(us, vs);
+    function metDirFrom(u, v) {
+      if (Math.hypot(u, v) < 1e-6) return 0;
+      return ((Math.round((Math.atan2(-u, -v) * 180) / Math.PI) % 360) + 360) % 360;
+    }
+    return {
+      hemisphere: hemisphere,
+      latitudeDeg: absLat * (hemisphere === 'S' ? -1 : 1),
+      coriolisF: f,
+      airDensityKgM3: round(rho, 3),
+      ug: round(ug, 2),
+      vg: round(vg, 2),
+      us: round(us, 2),
+      vs: round(vs, 2),
+      geostrophicSpeedMs: round(geoMs, 2),
+      geostrophicSpeedKmh: round(geoMs * 3.6, 1),
+      geostrophicDir: metDirFrom(ug, vg),
+      surfaceSpeedMs: round(surfMs, 2),
+      surfaceSpeedKmh: round(surfMs * 3.6, 1),
+      surfaceDir: metDirFrom(us, vs),
+      inflowAngleDeg: inflowDeg,
+      frictionFactor: frictionFactor
+    };
+  }
+
+  // Regional front arrival time derived dynamically from state.frontSpeed using the exact
+  // same front-kinematics formula as stationObservation / frontPassageHour:
+  //   frontX(h) = 0.28 + (h * frontSpeed) / 500  =>  tArrival = ((refX - 0.28) * 500) / frontSpeed
+  // Reference basin coordinates match each scenario's synoptic anchor so default speeds align
+  // with baseline timelines while changing frontSpeed shifts both regional and station timing together.
+  var REGIONAL_FRONT_REF_X = { coldFront: 0.64, warmFront: 0.52, summerStorm: 0.328, winterStorm: 0.472 };
+  function regionalFrontArrivalHour(state) {
+    var scenario = scenarioById(state && state.scenario);
+    if (scenario.frontType === 'none') return null;
+    var speed = Number(state && state.frontSpeed);
+    if (!(speed > 0)) return Infinity;
+    var refX = REGIONAL_FRONT_REF_X[scenario.id] != null ? REGIONAL_FRONT_REF_X[scenario.id] : 0.55;
+    return ((refX - 0.28) * 500) / speed;
   }
 
   // Rain, mixed or snow from a surface temperature. projectConditions applies these to the
@@ -554,35 +653,50 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var windSpeed = state.windSpeed;
     var windDir = state.windDir;
     var forcing = 0;
+    var arrivalHour = regionalFrontArrivalHour(state);
+    var frontMoving = arrivalHour != null && isFinite(arrivalHour);
+    var hemisphere = state.hemisphere === 'S' ? 'S' : 'N';
+    var latitudeDeg = state.latitudeDeg != null ? clamp(Math.abs(Number(state.latitudeDeg)), 5, 85) : 45;
+    var hemiWindDir = function (nhDir) {
+      if (hemisphere !== 'S') return nhDir;
+      return ((Math.round(180 - nhDir) % 360) + 360) % 360;
+    };
 
     if (scenario.id === 'coldFront') {
-      forcing = clamp(1 - Math.abs(h - 5) / 6, 0, 1);
-      temp -= h > 5 ? Math.min(12, (h - 5) * 1.7) : h * 0.15;
-      pressure += h > 5 ? (h - 5) * 1.3 : -h * 0.8;
-      humidity -= h > 5 ? (h - 5) * 4 : 0;
+      var coldT = frontMoving ? arrivalHour : Infinity;
+      var coldRate = frontMoving ? clamp(state.frontSpeed / 36, 0.35, 2.2) : 0;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - coldT) / (6 / Math.max(0.5, Math.sqrt(coldRate))), 0, 1) : 0.18;
+      temp -= h > coldT ? Math.min(12, (h - coldT) * 1.7) : h * 0.15;
+      pressure += h > coldT ? (h - coldT) * 1.3 : -h * 0.8;
+      humidity -= h > coldT ? (h - coldT) * 4 : 0;
       windSpeed += forcing * 18;
-      windDir = h > 5 ? 295 : state.windDir;
+      windDir = h > coldT ? hemiWindDir(295) : state.windDir;
     } else if (scenario.id === 'warmFront') {
-      forcing = clamp(1 - Math.abs(h - 6) / 8, 0, 1);
-      temp += h > 6 ? Math.min(10, (h - 6) * 1.1) : h * 0.2;
+      var warmT = frontMoving ? arrivalHour : Infinity;
+      var warmWindT = frontMoving ? warmT + (20 / Math.max(1, state.frontSpeed)) : Infinity;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - warmT) / 8, 0, 1) : 0.15;
+      temp += h > warmT ? Math.min(10, (h - warmT) * 1.1) : h * 0.2;
       pressure -= Math.min(8, h * 0.65);
       humidity += Math.min(10, h * 1.2);
       windSpeed += forcing * 8;
-      windDir = h > 7 ? 205 : state.windDir;
+      windDir = h > warmWindT ? hemiWindDir(205) : state.windDir;
     } else if (scenario.id === 'summerStorm') {
-      forcing = clamp(1 - Math.abs(h - 2) / 3.5, 0, 1);
+      var stormPeakT = frontMoving ? arrivalHour : Infinity;
+      var stormWindT = frontMoving ? stormPeakT + (12 / Math.max(1, state.frontSpeed)) : Infinity;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - stormPeakT) / 3.5, 0, 1) : 0.25;
       temp -= forcing * 7 + h * 0.1;
       pressure -= forcing * 5;
       humidity += forcing * 8;
       windSpeed += forcing * 28;
-      windDir = h > 3 ? 310 : state.windDir;
+      windDir = h > stormWindT ? hemiWindDir(310) : state.windDir;
     } else if (scenario.id === 'winterStorm') {
-      forcing = clamp(1 - Math.abs(h - 4) / 7, 0, 1);
+      var winterPeakT = frontMoving ? arrivalHour : Infinity;
+      forcing = frontMoving ? clamp(1 - Math.abs(h - winterPeakT) / 7, 0, 1) : 0.2;
       temp += Math.min(4, h * 0.45);
       pressure -= Math.min(13, h * 1.1);
       humidity += Math.min(6, h);
       windSpeed += forcing * 20;
-      windDir = 45 + h * 2;
+      windDir = hemiWindDir(45 + h * 2);
     } else {
       forcing = 0.05;
       temp += Math.sin((h / 24) * Math.PI) * 4;
@@ -601,6 +715,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (scenario.id === 'summerStorm' || (state.instability > 72 && temp > 15)) precipType = 'storms';
       else precipType = precipTypeForTemp(temp);
     }
+    // Derive synoptic horizontal pressure gradient consistent with current pressure anomaly & wind
+    var pAnomaly = Math.max(0.25, Math.abs(1013.25 - pressure) * 0.18 + forcing * 1.15);
+    var gradAngle = ((windDir - (hemisphere === 'S' ? -70 : 70)) * Math.PI) / 180;
+    var geostrophic = computeGeostrophicEkmanWind({
+      hemisphere: hemisphere,
+      latitudeDeg: latitudeDeg,
+      tempC: temp,
+      pressureHpa: pressure,
+      dPdxHpaPer100km: Math.sin(gradAngle) * pAnomaly,
+      dPdyHpaPer100km: Math.cos(gradAngle) * pAnomaly,
+      surface: 'land'
+    });
     return {
       hour: h,
       temperature: round(temp, 1),
@@ -612,7 +738,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       cloudCover: Math.round(cloudCover),
       precipPotential: Math.round(precipPotential),
       precipType: precipType,
-      forcing: forcing
+      forcing: forcing,
+      frontArrivalHour: frontMoving ? round(arrivalHour, 1) : null,
+      hemisphere: hemisphere,
+      coriolisF: geostrophic.coriolisF,
+      geostrophicWindKmh: geostrophic.geostrophicSpeedKmh,
+      ekmanWindKmh: geostrophic.surfaceSpeedKmh,
+      ekmanWindDir: geostrophic.surfaceDir,
+      ekmanInflowDeg: geostrophic.inflowAngleDeg
     };
   }
 
@@ -681,7 +814,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       temperature: round(temperature, 1),
       dewPoint: dewPointC(temperature, humidity),
       humidity: Math.round(humidity),
-      pressure: round(localPressure - station.elevation / 8500 * 100, 1),
+      pressure: stationPressureFromSeaLevel(localPressure, station.elevation, temperature),
       seaLevelPressure: round(localPressure, 1),
       windSpeed: Math.max(1, Math.round(base.windSpeed + station.x * 4 - station.y * 2)),
       windDir: (Math.round(localWindDir) + 360) % 360,
@@ -3910,6 +4043,10 @@ var GEOGRAPHY_PROFILES = {
     frontPositionFraction: frontPositionFraction,
     cardinal: cardinal,
     dewPointC: dewPointC,
+    stationPressureFromSeaLevel: stationPressureFromSeaLevel,
+    coriolisParameter: coriolisParameter,
+    computeGeostrophicEkmanWind: computeGeostrophicEkmanWind,
+    regionalFrontArrivalHour: regionalFrontArrivalHour,
     projectConditions: projectConditions,
     stationObservation: stationObservation,
     weatherObservationContextKey: weatherObservationContextKey,
@@ -4791,17 +4928,21 @@ var GEOGRAPHY_PROFILES = {
     if (!canvas || !canvas.getContext) return;
     var logicalWidth = 960;
     var logicalHeight = 500;
+    var fallbackDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
     if (window.StemLab && window.StemLab.setupHiDPI) window.StemLab.setupHiDPI(canvas, logicalWidth, logicalHeight);
     else {
-      canvas.width = logicalWidth;
-      canvas.height = logicalHeight;
+      canvas.width = Math.round(logicalWidth * fallbackDpr);
+      canvas.height = Math.round(logicalHeight * fallbackDpr);
+      canvas._dpr = fallbackDpr;
     }
-    canvas.style.width = '100%';
-    canvas.style.height = 'auto';
+    if (canvas.style) {
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+    }
     var g = canvas.getContext('2d');
-    if (!g) return;
-    var dpr = canvas._dpr || 1;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!g || typeof g.fillRect !== 'function' || typeof g.beginPath !== 'function' || typeof g.stroke !== 'function' || typeof g.arc !== 'function' || typeof g.save !== 'function' || typeof g.restore !== 'function') return;
+    var dpr = Math.max(1, Math.min(2.5, canvas._dpr || fallbackDpr || 1));
+    if (typeof g.setTransform === 'function') g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var W = logicalWidth;
     var H = logicalHeight;
     var current = projectConditions(state, state.simHour);
@@ -6177,7 +6318,7 @@ var GEOGRAPHY_PROFILES = {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-weathersystems-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-weathersystems-hc-extra-css';
-    st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible,[data-weather-hero] :is(button,input,select,summary):focus-visible{outline:3px solid #38bdf8!important;outline-offset:2px!important}@media (prefers-reduced-motion: reduce){[data-stem-tool-shell=\"weatherSystems\"] *,[data-weather-hero] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}@media (forced-colors: active){[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible,[data-weather-hero] :is(button,input,select,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-stem-tool-shell=\"weatherSystems\"] :is(button,[role=\"tab\"][aria-selected=\"true\"]){border:1px solid ButtonText!important}}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible,[data-weather-hero] :is(button,input,select,summary):focus-visible{outline:3px solid #38bdf8!important;outline-offset:2px!important}@media (prefers-reduced-motion: reduce){[data-stem-tool-shell=\"weatherSystems\"] *,[data-weather-hero] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}@media (forced-colors: active){[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible,[data-weather-hero] :is(button,input,select,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-stem-tool-shell=\"weatherSystems\"] :is(button,[role=\"tab\"][aria-selected=\"true\"]){border:1px solid ButtonText!important}[data-stem-tool-shell=\"weatherSystems\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"weatherSystems\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -6187,6 +6328,137 @@ var GEOGRAPHY_PROFILES = {
     st.textContent = '.ws-map-grid{display:grid;gap:.5rem;padding:.5rem .75rem}@media(min-width:640px){.ws-map-grid{gap:.75rem;padding:.65rem 1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}[data-stem-tool-shell="weatherSystems"]{overflow-x:clip}@media(forced-colors:active){[data-wx-lapse-bench]{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}[data-wx-lapse-bench] button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}[data-wx-lapse-bench] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}}';
     document.head.appendChild(st);
   })();
+  function _wsGetGraphAccess() {
+    return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+  }
+
+  function describeWave12Graph(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var ga = _wsGetGraphAccess();
+    if (cfg.kind === 'sounding') {
+      var prof = atmosphericProfile(cfg);
+      var sPts = prof.levels.map(function (lv) { return { x: lv.altitudeKm, y: lv.parcelTemperature }; });
+      var sBase = 'Vertical atmospheric sounding above ' + prof.station.name + ': surface ' + prof.surface.temperature + ' C, cloud base ' + (prof.cloudBaseWithinProfile ? prof.cloudBaseKm.toFixed(1) + ' km' : 'above 6 km') + ', stability ' + prof.stability.label + '.';
+      var sDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(sPts, { name: 'Lifted parcel temperature vs altitude (km)' }) : { text: sBase, points: sPts };
+      var sPlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(sPts, {}) : null;
+      return { kind: 'sounding', points: sPts, summary: sBase, description: sBase + (sDesc && sDesc.text ? ' ' + sDesc.text : ''), sonifyPlan: sPlan };
+    }
+    var st = resolvedState(cfg);
+    var fPts = [];
+    for (var hr = 0; hr <= 24; hr += 2) {
+      var cond = projectConditions(st, hr);
+      fPts.push({ x: hr, y: cond.temperature });
+    }
+    var sc = scenarioById(st.scenario);
+    var fBase = sc.name + ' 24-hour baroclinic front temperature profile from T+0h (' + fPts[0].y + ' C) to T+24h (' + fPts[fPts.length - 1].y + ' C).';
+    var fDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(fPts, { name: '24-hour front temperature profile (C)' }) : { text: fBase, points: fPts };
+    var fPlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(fPts, {}) : null;
+    return { kind: 'front', points: fPts, summary: fBase, description: fBase + (fDesc && fDesc.text ? ' ' + fDesc.text : ''), sonifyPlan: fPlan };
+  }
+
+  function WsGraphAccessBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var scopeId = String(props.scopeId || 'front');
+    var openSt = R.useState(false);
+    var descOpen = openSt[0], setDescOpen = openSt[1];
+    var playSt = R.useState(false);
+    var playing = playSt[0], setPlaying = playSt[1];
+    var gaKey = 'ws-ga-' + scopeId;
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = _wsGetGraphAccess();
+          if (g && g.isPlaying && g.isPlaying(gaKey) && g.stop) g.stop();
+        } catch (_e) {}
+      };
+    }, [gaKey]);
+
+    if (pts.length < 2) return null;
+    var ga = _wsGetGraphAccess();
+    var isDark = !!props.dark;
+    var isContrast = !!props.contrast;
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(pts, { name: props.primaryName || 'Atmospheric profile' })
+      : { text: props.summary || '', points: pts };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var btnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#0284c7') : (isContrast ? '#000000' : (ast && ast.panel ? ast.panel : (isDark ? '#1e293b' : '#ffffff'))),
+        color: on ? (isContrast ? '#000000' : '#ffffff') : (isContrast ? '#ffffff' : (ast && ast.text ? ast.text : (isDark ? '#f8fafc' : '#0f172a'))),
+        border: '1px solid ' + (isContrast ? '#ffff00' : (on ? '#38bdf8' : (ast && ast.border ? ast.border : (isDark ? '#475569' : '#bae6fd'))))
+      };
+    };
+
+    var togglePlay = function () {
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+        else if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(gaKey)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: gaKey, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    return el('div', {
+      'data-ws-graph-access': scopeId,
+      style: {
+        marginTop: 8, padding: '8px 10px', borderRadius: 10,
+        border: '1px solid ' + (isContrast ? '#ffff00' : (isDark ? '#334155' : '#bae6fd')),
+        background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.75)' : '#f0f9ff'),
+        display: 'flex', flexDirection: 'column', gap: 6
+      }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        el('button', {
+          type: 'button',
+          'data-ws-ga-describe': scopeId,
+          'aria-expanded': descOpen ? 'true' : 'false',
+          style: btnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+          }
+        }, descOpen ? 'Hide profile summary' : 'Describe profile'),
+        el('button', {
+          type: 'button',
+          'data-ws-ga-sonify': scopeId,
+          'aria-pressed': playing ? 'true' : 'false',
+          style: btnStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear profile')
+      ),
+      descOpen ? el('p', { 'data-ws-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a') } }, fullDesc) : null
+    );
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      window.__alloWeatherSystemsPure = Object.freeze(Object.assign({}, window.WeatherSystemsVisuals1129 || {}, {
+        atmosphericProfile: atmosphericProfile,
+        projectConditions: projectConditions,
+        describeWave12Graph: describeWave12Graph
+      }));
+    }
+  } catch (_e) {}
+
   function WeatherSystemsPrintSheetBtn(p) {
     var R = p.React;
     var st = R.useState(false);
@@ -6212,6 +6484,7 @@ var GEOGRAPHY_PROFILES = {
     desc: 'Explore fronts, pressure, humidity, wind, radar, station models, severe-weather hazards, and evidence-based forecasting.',
     color: 'sky',
     category: 'science',
+    themeMode: 'native',
     aliases: ['weather', 'forecast', 'meteorology', 'fronts', 'radar'],
     questHooks: [
       { id: 'inspect_stations', label: 'Inspect three weather stations', icon: '\uD83D\uDCCD', check: function (d) { return Object.keys(d.stationsViewed || {}).length >= 3; }, progress: function (d) { return Object.keys(d.stationsViewed || {}).length + '/3 stations'; } },
@@ -6263,6 +6536,7 @@ var GEOGRAPHY_PROFILES = {
       var immersiveCanvasRef = React.useRef(null);
       var immersiveRuntimeRef = React.useRef(null);
       var immersiveCameraMemoryRef = React.useRef(null);
+      var immersiveDynamicStateRef = React.useRef(null);
       // The renderer (and the old scene to retire) handed from one rebuild to the next.
       var immersiveRendererCarryRef = React.useRef(null);
       var immersiveStageRef = React.useRef(null);
@@ -7340,8 +7614,7 @@ var GEOGRAPHY_PROFILES = {
           return;
         }
         var view = geographicCameraView(preset);
-        var reduceMotion = false;
-        try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduceMotion = false; }
+        var reduceMotion = wsReducedMotion();
         runtime.map.easeTo({ center: [geographic.longitude, geographic.latitude], zoom: view.zoom, pitch: view.pitch, bearing: view.bearing, duration: reduceMotion ? 0 : 850, essential: false });
         update({ geographicCameraPreset: view.id, geographicAnalysisLens: 'custom', geographicInvestigationPaused: true, geographicViewport: { zoom: view.zoom, pitch: view.pitch, bearing: view.bearing } });
         if (announce) announce(__alloFill(__alloT('stem.weathersystems.sr_geographic_camera_moved_to_analysis_view_is_now_c', 'Geographic camera moved to {value1}. Analysis view is now custom.'), { value1: view.label }));
@@ -7379,8 +7652,7 @@ var GEOGRAPHY_PROFILES = {
         buildingLayerIds.forEach(function (layerId) {
           if (runtime.map.getLayer(layerId)) runtime.map.setLayoutProperty(layerId, 'visibility', buildingsVisible ? 'visible' : 'none');
         });
-        var reduceMotion = false;
-        try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduceMotion = false; }
+        var reduceMotion = wsReducedMotion();
         runtime.map.easeTo({ center: [geographic.longitude, geographic.latitude], zoom: view.zoom, pitch: view.pitch, bearing: view.bearing, duration: reduceMotion ? 0 : 850, essential: false });
         var patch = {
           geographicAnalysisLens: lens.id,
@@ -8172,8 +8444,7 @@ function openImmersiveTourStep(stepId) {
       React.useEffect(function () {
         var frame = 0;
         var started = Date.now();
-        var reduce = false;
-        try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+        var reduce = wsReducedMotion();
         function draw() {
           if (typeof document !== 'undefined' && document.hidden) {
             if (state.motion && !reduce) frame = window.requestAnimationFrame(draw);
@@ -8305,13 +8576,25 @@ function openImmersiveTourStep(stepId) {
         };
       }, [d.liveWeatherTimelinePlaying, timelineControlSnapshot.selectedIndex, timelineControlSnapshot.timelineKey, d.tab, d.immersiveDataSource, d.liveWeatherLoading]);
 
+      immersiveDynamicStateRef.current = {
+        d: d,
+        state: state,
+        scenario: scenario,
+        selectedStation: selectedStation,
+        station: station
+      };
+
       React.useEffect(function () {
         if ((d.tab || 'map') !== 'immersive' || geographicViewState(d).mode === 'geographic') return undefined;
         var canvas = immersiveCanvasRef.current;
         var THREE = window.THREE;
         if (!canvas || !THREE || !dataRoot._threeLoaded) return undefined;
-        var live = d.immersiveDataSource === 'live' ? activeLiveWeather(d) : null;
-        var model = projectConditions(state, state.simHour);
+        var initSnap = immersiveDynamicStateRef.current || { d: d, state: state, scenario: scenario, selectedStation: selectedStation, station: station };
+        var d0 = initSnap.d;
+        var s0 = initSnap.state;
+        var sc0 = initSnap.scenario;
+        var live = d0.immersiveDataSource === 'live' ? activeLiveWeather(d0) : null;
+        var model = projectConditions(s0, s0.simHour);
         var temperature = live ? live.temperature : model.temperature;
         var humidity = live ? live.humidity : model.humidity;
         var pressure = live ? live.pressure : model.pressure;
@@ -8321,8 +8604,7 @@ function openImmersiveTourStep(stepId) {
         var precipitation = live ? live.precipitation : (model.precipPotential >= 45 ? model.precipPotential / 35 : 0);
         var weatherCode = live ? live.weatherCode : (model.precipType === 'storms' ? 95 : model.precipType === 'snow' ? 73 : model.precipType === 'rain' ? 63 : 2);
         var geography = geographyProfile(d.immersiveGeography, state.scenario);
-        var reduceMotion = false;
-        try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduceMotion = false; }
+        var reduceMotion = wsReducedMotion();
         var quality = d.immersiveQuality || 'high';
         var qualityProfiles = {
           performance: { pixelRatio: 1, terrainX: 22, terrainY: 16, cloudPuffs: 4, maxClouds: 10, maxParticles: 720, shadows: false },
@@ -8505,7 +8787,7 @@ function openImmersiveTourStep(stepId) {
             update({ immersiveRenderError: 'WebGL stopped unexpectedly. The Canvas 2D map remains available.' });
           });
         }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatio));
+        renderer.setPixelRatio(Math.max(1, Math.min(2.5, Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, profile.pixelRatio || 2))));
         renderer.setSize(width, height, false);
         if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
@@ -8624,89 +8906,179 @@ function openImmersiveTourStep(stepId) {
         scene.add(sun);
         var rim = new THREE.DirectionalLight(0x67e8f9, stormy ? 0.46 : 0.32);
         rim.position.set(18, 8, -16); scene.add(rim);
-        scene.add(new THREE.AmbientLight(stormy ? 0x334155 : 0x64748b, 0.22));
-        if (!stormy && cloudCover < 85) {
-          // The fair scene had no sun at all, so nothing said "clear sky" and the shadows
-          // pointed at nothing. It fades as the deck thickens.
-          var sunTexture = makeSoftTexture(128, [[0, 'rgba(255,251,235,1)'], [0.16, 'rgba(255,241,180,0.92)'], [0.4, 'rgba(255,224,130,0.3)'], [1, 'rgba(255,224,130,0)']]);
-          if (sunTexture) {
-            var sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: clamp(1 - cloudCover / 110, 0.3, 1) }));
-            sunSprite.position.copy(sun.position).normalize().multiplyScalar(82);
-            sunSprite.scale.set(18, 18, 1);
-            scene.add(sunSprite);
-          }
+        var ambientLight = new THREE.AmbientLight(stormy ? 0x334155 : 0x64748b, 0.22);
+        scene.add(ambientLight);
+        var sunTexture = makeSoftTexture(128, [[0, 'rgba(255,251,235,1)'], [0.16, 'rgba(255,241,180,0.92)'], [0.4, 'rgba(255,224,130,0.3)'], [1, 'rgba(255,224,130,0)']]);
+        var sunSprite = null;
+        if (sunTexture) {
+          sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: clamp(1 - cloudCover / 110, 0.3, 1) }));
+          sunSprite.position.copy(sun.position).normalize().multiplyScalar(82);
+          sunSprite.scale.set(18, 18, 1);
+          sunSprite.visible = !stormy && cloudCover < 85;
+          scene.add(sunSprite);
         }
 
-        // 44x34 ended inside the camera frustum, so the near-left corner showed the edge of
-        // the world against the sky. Widened past the visible cone; the fog closes the rest.
+        // Continuous coastal-to-ridge displaced heightmap terrain mesh (replaces legacy 4-sided pyramid
+        // ridges and yellow box shoreline with PBR vertex-colored elevation contours + realistic water).
         var groundGeo = new THREE.PlaneGeometry(72, 58, profile.terrainX, profile.terrainY);
         var positions = groundGeo.attributes.position;
-        // Terrain height in the ground plane's own coordinates. Factored out so the stations
-        // and their halos can sit ON the ground instead of at a fixed height, which left them
-        // floating up to 0.9 above low ground and buried under high ground.
-        function terrainElevation(vx, vy) {
-          var ridgeLift = geography.ridge * 2.15 * Math.exp(-Math.pow((vx + 13) / 5.2, 2));
-          var riverCut = geography.river * 0.62 * Math.exp(-Math.pow(vy - Math.sin(vx * 0.28) * 3.1, 2) / 7);
-          var coastalShelf = geography.coast * Math.max(0, vx - 10) * 0.08;
-          var urbanGrade = geography.urban * 0.24 * Math.exp(-(Math.pow(vx - 2, 2) + Math.pow(vy - 2, 2)) / 58);
-          return Math.sin(vx * 0.28) * 0.45 + Math.cos(vy * 0.34) * 0.34 + Math.max(0, vx + 8) * state.terrain * 0.0022 * geography.terrainBoost + ridgeLift + urbanGrade - riverCut - coastalShelf;
+        var activeGeography = geography;
+        var activeTerrainFactor = state.terrain;
+        var activeStormy = stormy;
+        var activeWindSpeed = windSpeed;
+        var activeFlowRadians = flowRadians;
+        var activeThundery = thundery;
+        function terrainElevation(vx, vy, geoSpec, terrainVal) {
+          var g = geoSpec || activeGeography;
+          var tVal = terrainVal != null ? terrainVal : activeTerrainFactor;
+          // Multi-octave sculpted west mountain ridge (replaces discrete ConeGeometry pyramids)
+          var ridgeEnvelope = g.ridge * Math.exp(-Math.pow((vx + 13.5) / 5.6, 2));
+          var ridgeDetail = 0.68 + 0.32 * Math.sin(vy * 0.42 + 0.7) * Math.cos(vx * 0.55 - 0.4) + 0.18 * Math.sin(vy * 0.95 - vx * 0.48);
+          var ridgeLift = ridgeEnvelope * (2.65 * Math.max(0.25, ridgeDetail));
+          var foothills = g.ridge * 0.65 * Math.exp(-Math.pow((vx + 6.5) / 5.2, 2)) * (0.65 + 0.35 * Math.cos(vy * 0.52 + vx * 0.31));
+          // Sinuous river valley incision
+          var riverCenter = Math.sin(vx * 0.28) * 3.1;
+          var riverCut = g.river * 0.68 * Math.exp(-Math.pow(vy - riverCenter, 2) / 5.5);
+          // Smooth sandy beach shoreline transition into submerged coastal shelf (replaces yellow box strip)
+          var coastDrop = g.coast > 0 ? g.coast * (0.95 / (1 + Math.exp(-(vx - 9.8) * 0.68)) + Math.max(0, vx - 11.5) * 0.055) : 0;
+          var urbanGrade = g.urban * 0.24 * Math.exp(-(Math.pow(vx - 2, 2) + Math.pow(vy - 2, 2)) / 58);
+          var valleyRoll = Math.sin(vx * 0.24) * 0.38 + Math.cos(vy * 0.31) * 0.28 + Math.sin((vx + vy) * 0.16) * 0.14;
+          var slopeBoost = Math.max(0, 12 - vx) * tVal * 0.0014 * g.terrainBoost;
+          return valleyRoll + slopeBoost + ridgeLift + foothills + urbanGrade - riverCut - coastDrop;
         }
-        // World-space ground height at (x, z): the plane is laid flat by a -90deg turn about
-        // X and dropped 0.8, so world (x, z) is plane (vx = x, vy = -z).
         function groundHeightAt(x, z) { return -0.8 + terrainElevation(x, -z); }
-        for (var vertex = 0; vertex < positions.count; vertex += 1) {
-          positions.setZ(vertex, terrainElevation(positions.getX(vertex), positions.getY(vertex)));
+        var colorAttrArr = new Float32Array(positions.count * 3);
+        groundGeo.setAttribute('color', new THREE.BufferAttribute(colorAttrArr, 3));
+        var tmpTerrainCol = new THREE.Color();
+        var colSeabed = new THREE.Color(0x164e63);
+        var colBeach = new THREE.Color(0xd6c396);
+        var colMeadow = new THREE.Color(0x2f6b4f);
+        var colForest = new THREE.Color(0x23523d);
+        var colRock = new THREE.Color(0x64748b);
+        var colSnowPeak = new THREE.Color(0xe2e8f0);
+        function updateTerrainMeshGeometry(geoSpec, terrainVal, isStorm) {
+          activeGeography = geoSpec;
+          activeTerrainFactor = terrainVal;
+          var pos = groundGeo.attributes.position;
+          var cols = groundGeo.attributes.color;
+          var stormTint = isStorm ? 0.78 : 1.0;
+          for (var vi = 0; vi < pos.count; vi += 1) {
+            var vx = pos.getX(vi);
+            var vy = pos.getY(vi);
+            var elev = terrainElevation(vx, vy, geoSpec, terrainVal);
+            pos.setZ(vi, elev);
+            var worldY = -0.8 + elev;
+            if (geoSpec.coast > 0 && worldY < -0.66) {
+              tmpTerrainCol.copy(colSeabed);
+            } else if (geoSpec.coast > 0 && worldY < -0.36 && vx > 7.2) {
+              var sandT = clamp((worldY + 0.66) / 0.30, 0, 1);
+              tmpTerrainCol.copy(colSeabed).lerp(colBeach, sandT);
+            } else if (elev < 0.75) {
+              var meadowT = clamp((elev + 0.35) / 1.1, 0, 1);
+              tmpTerrainCol.copy(colMeadow).lerp(colForest, meadowT * 0.55);
+              if (geoSpec.coast > 0 && vx > 7.5 && vx < 10.6) {
+                tmpTerrainCol.lerp(colBeach, clamp(1 - Math.abs(vx - 9.2) / 1.8, 0, 0.72));
+              }
+            } else if (elev < 1.95) {
+              var rockT = clamp((elev - 0.75) / 1.2, 0, 1);
+              tmpTerrainCol.copy(colForest).lerp(colRock, rockT);
+            } else {
+              var peakT = clamp((elev - 1.95) / 1.15, 0, 1);
+              tmpTerrainCol.copy(colRock).lerp(colSnowPeak, peakT);
+            }
+            cols.setXYZ(vi, tmpTerrainCol.r * stormTint, tmpTerrainCol.g * stormTint, tmpTerrainCol.b * stormTint);
+          }
+          pos.needsUpdate = true;
+          cols.needsUpdate = true;
+          groundGeo.computeVertexNormals();
         }
-        positions.needsUpdate = true;
-        groundGeo.computeVertexNormals();
-        var groundMat = new THREE.MeshStandardMaterial({ color: stormy ? 0x285142 : geography.color, roughness: 0.82, metalness: 0.03, flatShading: false });
+        updateTerrainMeshGeometry(geography, state.terrain, stormy);
+        var groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.85, metalness: 0.04, flatShading: false });
         var ground = new THREE.Mesh(groundGeo, groundMat);
         ground.rotation.x = -Math.PI / 2; ground.position.y = -0.8; ground.receiveShadow = true;
         ground.userData.weatherFeatureId = 'terrainBase';
         scene.add(ground);
         var grid = new THREE.GridHelper(40, 20, 0x38bdf8, 0x164e63);
-        grid.position.y = -0.66; grid.material.transparent = true; grid.material.opacity = 0.18;
+        grid.position.y = -0.66; grid.material.transparent = true; grid.material.opacity = 0.14;
         scene.add(grid);
-var geographyGroup = new THREE.Group();
+        var geographyGroup = new THREE.Group();
         geographyGroup.name = 'Geographic base map';
         geographyGroup.userData.weatherFeatureId = 'terrainBase';
-        if (geography.coast > 0) {
-          var water = new THREE.Mesh(new THREE.PlaneGeometry(14, 34, 1, 1), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.5, metalness: 0.08, transparent: true, opacity: 0.78 }));
-          water.rotation.x = -Math.PI / 2;
-          water.position.set(16.2, -0.62, 0);
-          water.receiveShadow = true;
-          geographyGroup.add(water);
-          var shore = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.74 }));
-          shore.position.set(9.45, -0.52, 0);
-          geographyGroup.add(shore);
+        // Realistic animated coastal water surface (Fresnel specular sheen + shoreline surf foam)
+        var waterUniforms = {
+          uTime: { value: reduceMotion ? 1.8 : 0.0 },
+          uStormy: { value: stormy ? 1.0 : 0.0 },
+          uShallowColor: { value: new THREE.Color(0x0ea5e9) },
+          uDeepColor: { value: new THREE.Color(0x083344) },
+          uFoamColor: { value: new THREE.Color(0xe0f2fe) }
+        };
+        var waterMat = hasShaderMaterial ? new THREE.ShaderMaterial({
+          uniforms: waterUniforms,
+          vertexShader: [
+            'uniform float uTime;',
+            'varying vec2 vUv; varying vec3 vWorldPos;',
+            'void main(){',
+            '  vUv = uv;',
+            '  vec3 p = position;',
+            '  p.z += sin(p.x * 1.1 + uTime * 1.6) * 0.03 + cos(p.y * 0.85 - uTime * 1.2) * 0.025;',
+            '  vec4 wp = modelMatrix * vec4(p, 1.0);',
+            '  vWorldPos = wp.xyz;',
+            '  gl_Position = projectionMatrix * viewMatrix * wp;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uTime; uniform float uStormy; uniform vec3 uShallowColor; uniform vec3 uDeepColor; uniform vec3 uFoamColor;',
+            'varying vec2 vUv; varying vec3 vWorldPos;',
+            WEATHER_NOISE_GLSL,
+            'void main(){',
+            '  float depthT = smoothstep(0.0, 0.36, vUv.x);',
+            '  float ripple = wFbm(vWorldPos.xz * 0.42 + vec2(uTime * 0.25, -uTime * 0.18));',
+            '  vec3 base = mix(uShallowColor, uDeepColor, clamp(depthT + ripple * 0.14, 0.0, 1.0));',
+            '  base = mix(base, vec3(0.10, 0.18, 0.27), uStormy * 0.42);',
+            '  float foamBand = smoothstep(0.11, 0.0, vUv.x) * (0.55 + 0.45 * sin(vWorldPos.z * 1.8 + uTime * 2.4 + ripple * 5.0));',
+            '  float sparkle = smoothstep(0.68, 0.94, ripple) * (1.0 - uStormy * 0.65) * 0.22;',
+            '  vec3 col = mix(base + sparkle, uFoamColor, clamp(foamBand * 0.62, 0.0, 0.72));',
+            '  gl_FragColor = vec4(col, mix(0.76, 0.92, depthT));',
+            '}'
+          ].join('\n'),
+          transparent: true,
+          depthWrite: false
+        }) : new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.22, metalness: 0.18, transparent: true, opacity: 0.84 });
+        if (hasShaderMaterial) weatherShaderMats.push(waterMat);
+        var waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 58, 22, 26), waterMat);
+        waterMesh.rotation.x = -Math.PI / 2;
+        waterMesh.position.set(22.4, -0.64, 0);
+        waterMesh.receiveShadow = true;
+        waterMesh.visible = geography.coast > 0;
+        geographyGroup.add(waterMesh);
+        // Persistent sinuous river channel
+        var riverPoints = [];
+        for (var r = 0; r < 18; r += 1) {
+          var rx = -20 + r * (30 / 17);
+          var rz = -Math.sin(rx * 0.28) * 3.1;
+          riverPoints.push(new THREE.Vector3(rx, groundHeightAt(rx, rz) + 0.06, rz));
         }
-        if (geography.river > 0) {
-          var riverPoints = [];
-          for (var r = 0; r < 15; r += 1) {
-            var rx = -20 + r * (40 / 14);
-            riverPoints.push(new THREE.Vector3(rx, -0.48, Math.sin(rx * 0.28) * 3.1));
-          }
-          var river = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(riverPoints), 40, 0.08 + geography.river * 0.05, 8, false), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }));
-          geographyGroup.add(river);
+        var riverMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(riverPoints), 44, 0.14, 8, false),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.78 })
+        );
+        riverMesh.visible = geography.river > 0;
+        geographyGroup.add(riverMesh);
+        // Persistent low-profile urban cluster anchored onto terrain surface
+        var urbanGroup = new THREE.Group();
+        var urbanMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.62, metalness: 0.12 });
+        for (var blockIndex = 0; blockIndex < 18; blockIndex += 1) {
+          var heightBlock = 0.35 + ((blockIndex * 7) % 9) * 0.11;
+          var bx = -2 + (blockIndex % 6) * 0.9;
+          var bz = 1.5 + Math.floor(blockIndex / 6) * 1.05;
+          var building = new THREE.Mesh(new THREE.BoxGeometry(0.62, heightBlock, 0.82), urbanMat);
+          building.position.set(bx, groundHeightAt(bx, bz) + heightBlock / 2, bz);
+          building.userData.bx = bx; building.userData.bz = bz; building.userData.h = heightBlock;
+          building.castShadow = profile.shadows;
+          urbanGroup.add(building);
         }
-        if (geography.ridge > 0.4) {
-          for (var ridgeIndex = 0; ridgeIndex < 7; ridgeIndex += 1) {
-            var peak = new THREE.Mesh(new THREE.ConeGeometry(1.1 + ridgeIndex * 0.05, 2.2 + geography.ridge * 1.4, 4), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88, metalness: 0.02 }));
-            peak.position.set(-15 + ridgeIndex * 2.2, 0.55 + ridgeIndex * 0.02, -10 + (ridgeIndex % 3) * 6.5);
-            peak.rotation.y = Math.PI / 4;
-            peak.castShadow = profile.shadows;
-            geographyGroup.add(peak);
-          }
-        }
-        if (geography.urban > 0.5) {
-          for (var blockIndex = 0; blockIndex < 18; blockIndex += 1) {
-            var heightBlock = 0.35 + ((blockIndex * 7) % 9) * 0.11;
-            var building = new THREE.Mesh(new THREE.BoxGeometry(0.62, heightBlock, 0.82), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.66, metalness: 0.08 }));
-            building.position.set(-2 + (blockIndex % 6) * 0.9, -0.35 + heightBlock / 2, 1.5 + Math.floor(blockIndex / 6) * 1.05);
-            building.castShadow = profile.shadows;
-            geographyGroup.add(building);
-          }
-        }
+        urbanGroup.visible = geography.urban > 0.5;
+        geographyGroup.add(urbanGroup);
         scene.add(geographyGroup);
 
         // Air masses are extruded cross-sections, the same shapes the 2D "Vertical air-mass
@@ -9021,35 +9393,40 @@ var geographyGroup = new THREE.Group();
           cluster.add(puff);
           return puff;
         }
-        for (var cloudIndex = 0; cloudIndex < cloudCount; cloudIndex += 1) {
+        var cloudClusters = [];
+        for (var cloudIndex = 0; cloudIndex < profile.maxClouds; cloudIndex += 1) {
           var cluster = new THREE.Group();
+          var visibleNow = cloudIndex < cloudCount;
+          var activeCount = Math.max(1, cloudCount);
           // Unstable air builds upward. Every cluster used to be the same flat pancake at
           // one of three heights, so a thunderstorm sky and an overcast sky drew identically.
           var convective = clamp(state.instability / 100, 0, 1) * (stormy ? 1 : 0.4);
-          var along = (cloudIndex + 0.5) / cloudCount;
-          var clusterX = cloudBand.min + along * bandSpan + (sceneNoise(cloudIndex * 3.3) - 0.5) * (bandSpan / cloudCount);
+          var along = ((cloudIndex % activeCount) + 0.5) / activeCount;
+          var clusterX = cloudBand.min + along * bandSpan + (sceneNoise(cloudIndex * 3.3) - 0.5) * (bandSpan / activeCount);
           var clusterY = cloudBand.base + along * cloudBand.rise + sceneNoise(cloudIndex * 2.9) * (cloudBand.rise ? 0.6 : 1.4);
           var clusterZ = -9 + sceneNoise(cloudIndex * 7.7) * 18;
           var layered = cloudBand.rise > 0;
           var tower = !layered && convective > 0.45 && (frontType === 'outflow' ? cloudIndex % 2 === 0 : cloudIndex % 3 === 0);
           for (var puff = 0; puff < profile.cloudPuffs; puff += 1) {
             var puffT = puff / Math.max(1, profile.cloudPuffs - 1);
-            addPuff(cluster, (puffT - 0.5) * (layered ? 4.6 : 3.2) + (sceneNoise(cloudIndex + puff * 1.3) - 0.5) * 0.8, (sceneNoise(puff * 2.1 + cloudIndex) - 0.5) * 0.5, (puff % 2) * 0.7 - 0.35, layered ? 2.6 : 2.1 + sceneNoise(puff * 4.1) * 0.6, layered ? 0.85 : 0.35 + puffT * 0.4, layered ? 0.62 : 0.82);
+            var puffTone = layered ? 0.85 : 0.35 + puffT * 0.4;
+            var pSprite = addPuff(cluster, (puffT - 0.5) * (layered ? 4.6 : 3.2) + (sceneNoise(cloudIndex + puff * 1.3) - 0.5) * 0.8, (sceneNoise(puff * 2.1 + cloudIndex) - 0.5) * 0.5, (puff % 2) * 0.7 - 0.35, layered ? 2.6 : 2.1 + sceneNoise(puff * 4.1) * 0.6, puffTone, layered ? 0.62 : 0.82);
+            pSprite.userData.tone = puffTone;
           }
           if (tower) {
             // A convective tower: brooding dark rain base, puffs stacked to a height set by
             // instability, capped by an illuminated wide storm-anvil canopy once updrafts spread aloft.
-            addPuff(cluster, 0, -0.45, 0.15, 2.7, 0.08, 0.74);
+            addPuff(cluster, 0, -0.45, 0.15, 2.7, 0.08, 0.74).userData.tone = 0.08;
             var towerHeight = 1.6 + convective * 3.4;
             for (var level = 1; level <= 3; level += 1) {
               var levelT = level / 3;
-              addPuff(cluster, (sceneNoise(level * 5.7 + cloudIndex) - 0.5) * 0.9, levelT * towerHeight, 0, 2.25 - levelT * 0.55, 0.48 + levelT * 0.5, 0.88);
+              addPuff(cluster, (sceneNoise(level * 5.7 + cloudIndex) - 0.5) * 0.9, levelT * towerHeight, 0, 2.25 - levelT * 0.55, 0.48 + levelT * 0.5, 0.88).userData.tone = 0.48 + levelT * 0.5;
             }
             if (convective > 0.6) {
               var anvil = addPuff(cluster, 1.2, towerHeight + 0.85, 0, 2.5, 0.92, 0.56);
-              anvil.scale.set(7.8, 1.45, 1);
+              anvil.scale.set(7.8, 1.45, 1); anvil.userData.tone = 0.92;
               var anvilCrown = addPuff(cluster, 0.8, towerHeight + 1.25, -0.1, 2.1, 1.0, 0.48);
-              anvilCrown.scale.set(5.4, 0.95, 1);
+              anvilCrown.scale.set(5.4, 0.95, 1); anvilCrown.userData.tone = 1.0;
             }
           }
           if (layered && along > 0.62) {
@@ -9058,15 +9435,19 @@ var geographyGroup = new THREE.Group();
           }
           cluster.scale.setScalar(0.82 + sceneNoise(cloudIndex * 5.1) * 0.62);
           cluster.position.set(clusterX, clusterY, clusterZ);
+          cluster.visible = visibleNow;
           // Clouds ride the flow; a wind that runs along the band still drifts it a little.
           cluster.userData.drift = (0.0012 + windSpeed * 0.00003) * (Math.abs(Math.cos(flowRadians)) < 0.2 ? 0.2 : Math.cos(flowRadians));
           cluster.userData.bandMin = cloudBand.min - 1.5;
           cluster.userData.bandMax = cloudBand.max + 1.5;
+          cluster.userData.cloudIndex = cloudIndex;
           cloudGroup.add(cluster);
+          cloudClusters.push(cluster);
         }
         // GLSL Cyclonic Cloud-Vortex & FBM Storm-Band Canopy riding over the active cloud deck.
         var cyclonicVortexMat = null;
-        if (hasShaderMaterial && cloudCover >= 15) {
+        var vortexMesh = null;
+        if (hasShaderMaterial) {
           var vortexW = Math.max(14, bandSpan + 9);
           var vortexD = 22;
           var vortexGeo = new THREE.PlaneGeometry(vortexW, vortexD, quality === 'performance' ? 14 : 26, quality === 'performance' ? 10 : 18);
@@ -9128,11 +9509,11 @@ var geographyGroup = new THREE.Group();
             side: THREE.DoubleSide
           });
           weatherShaderMats.push(cyclonicVortexMat);
-          var vortexMesh = new THREE.Mesh(vortexGeo, cyclonicVortexMat);
+          vortexMesh = new THREE.Mesh(vortexGeo, cyclonicVortexMat);
           vortexMesh.rotation.x = -Math.PI / 2;
           vortexMesh.position.set(cloudBand.min + bandSpan * 0.5, cloudBand.base + cloudBand.rise * 0.42 + 1.65, 0);
           vortexMesh.renderOrder = 4;
-          vortexMesh.visible = !initialHC;
+          vortexMesh.visible = !initialHC && cloudCover >= 15;
           vortexMesh.raycast = weatherNoRaycast;
           cloudGroup.add(vortexMesh);
           weatherDecorativeMeshes.push(vortexMesh);
@@ -9358,6 +9739,8 @@ var geographyGroup = new THREE.Group();
           windAhead = { dir: preFrontal.windDir, speed: preFrontal.windSpeed };
           windBehind = { dir: postFrontal.windDir, speed: postFrontal.windSpeed };
         }
+        var windArrows = [];
+        var windRibbonMats = [];
         for (var arrowIndex = 0; arrowIndex < 14; arrowIndex += 1) {
           var arrowX = -16 + (arrowIndex * 5.7) % 32;
           var arrowZ = -9 + (arrowIndex * 4.3) % 18;
@@ -9368,7 +9751,10 @@ var geographyGroup = new THREE.Group();
           arrow.position.set(arrowX, 1.1 + (arrowIndex % 3) * 1.15, arrowZ);
           arrow.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(Math.cos(arrowFlow), 0.06, Math.sin(arrowFlow)).normalize());
           arrow.userData.speed = arrowWind.speed;
+          arrow.userData.arrowX = arrowX;
+          arrow.userData.arrowZ = arrowZ;
           windGroup.add(arrow);
+          windArrows.push(arrow);
         }
         // Smooth GLSL jet-stream & atmospheric wind-flow advection ribbons.
         if (hasShaderMaterial) {
@@ -9463,6 +9849,7 @@ var geographyGroup = new THREE.Group();
               side: THREE.DoubleSide
             });
             weatherShaderMats.push(rMat);
+            windRibbonMats.push({ mat: rMat, isJet: isJet });
             var rMesh = new THREE.Mesh(rGeo, rMat);
             rMesh.renderOrder = 4;
             rMesh.visible = !initialHC;
@@ -9485,6 +9872,7 @@ var geographyGroup = new THREE.Group();
         var arrivalIds = sceneStory && sceneStory.kind === 'arrival' ? sceneStory.arrivals.map(function (a) { return a.id; }) : [];
         canvas.setAttribute('data-weather-front-arrivals', arrivalIds.join(','));
         var arrivalPulses = [];
+        var stationEntries = [];
         STATIONS.forEach(function (stationItem, stationIndex) {
           var selected = stationItem.id === selectedStation;
           var stationX = (stationItem.x - 0.5) * 32;
@@ -9507,11 +9895,8 @@ var geographyGroup = new THREE.Group();
           stationRing.rotation.x = -Math.PI / 2;
           stationRing.position.y = 0.03;
           stationGroup.add(stationRing);
-          // Temperature halo: a soft ground disc on the fixed station scale, so the front's
-          // passage during forecast playback reads as colour sweeping station to station.
+          var halo = null;
           if (stationHaloTexture) {
-            // Subdivided and draped over the terrain: a flat disc floated over low ground and
-            // sank into slopes. Local (hx, hy, hz) turns into world (x + hx, base + hz, z - hy).
             var haloGeo = new THREE.PlaneGeometry(4.6, 4.6, 12, 12);
             var haloPositions = haloGeo.attributes.position;
             for (var hv = 0; hv < haloPositions.count; hv += 1) {
@@ -9519,49 +9904,51 @@ var geographyGroup = new THREE.Group();
               haloPositions.setZ(hv, groundHeightAt(stationX + hx, stationZ - hy) - stationBaseY + 0.05);
             }
             haloPositions.needsUpdate = true;
-            var halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ map: stationHaloTexture, color: new THREE.Color(stationTempColor(reading.temperature)), transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide }));
+            halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ map: stationHaloTexture, color: new THREE.Color(stationTempColor(reading.temperature)), transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide }));
             halo.rotation.x = -Math.PI / 2;
             halo.renderOrder = 2;
             halo.userData.stationTemperature = reading.temperature;
             stationGroup.add(halo);
           }
-          // The station's own reading rides above its marker, so the 3D view carries the same
-          // ground truth the 2D map pills do instead of four anonymous cones.
-          var labelTexture = makeLabelTexture(stationLabelText(stationItem.name, reading.temperature, live ? '' : stationPrecipWord(reading.precipType)), selected);
+          var labelStr = stationLabelText(stationItem.name, reading.temperature, live ? '' : stationPrecipWord(reading.precipType));
+          var labelTexture = makeLabelTexture(labelStr, selected);
+          var label = null;
           if (labelTexture) {
-            var label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+            label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthTest: false, depthWrite: false, fog: false }));
             label.position.y = 3.35;
-            // The canvas grows with the text, so the sprite keeps its aspect instead of
-            // stretching a wider canvas into the old 256-px slot.
             label.scale.set(4.2 * labelTexture.image.width / 256, 1.18, 1);
             label.renderOrder = 1001;
             stationGroup.add(label);
           }
-          if (arrivalIds.indexOf(stationItem.id) !== -1) {
-            var pulseMaterial = new THREE.MeshBasicMaterial({ color: frontColor, transparent: true, opacity: reduceMotion ? 0.7 : 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false });
-            var pulse = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 48), pulseMaterial);
-            pulse.rotation.x = -Math.PI / 2;
-            // At the highest ground under its largest reach (1.45 x 3.2), so a slope never
-            // buries half of it.
-            var pulseTop = 0;
-            for (var pa = 0; pa < 16; pa += 1) {
-              for (var pr = 1; pr <= 4.7; pr += 1.2) {
-                pulseTop = Math.max(pulseTop, groundHeightAt(stationX + Math.cos(pa / 16 * Math.PI * 2) * pr, stationZ + Math.sin(pa / 16 * Math.PI * 2) * pr) - stationBaseY);
-              }
+          var pulseMaterial = new THREE.MeshBasicMaterial({ color: frontColor, transparent: true, opacity: reduceMotion ? 0.7 : 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false });
+          var pulse = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 48), pulseMaterial);
+          pulse.rotation.x = -Math.PI / 2;
+          var pulseTop = 0;
+          for (var pa = 0; pa < 16; pa += 1) {
+            for (var pr = 1; pr <= 4.7; pr += 1.2) {
+              pulseTop = Math.max(pulseTop, groundHeightAt(stationX + Math.cos(pa / 16 * Math.PI * 2) * pr, stationZ + Math.sin(pa / 16 * Math.PI * 2) * pr) - stationBaseY);
             }
-            pulse.position.y = pulseTop + 0.15;
-            pulse.renderOrder = 5;
-            // Reduced motion: one still ring, drawn at the size the pulse would reach.
-            if (reduceMotion) pulse.scale.setScalar(2);
-            stationGroup.add(pulse);
-            arrivalPulses.push(pulse);
           }
-          if (selected && quality !== 'performance') {
-            var beacon = new THREE.PointLight(0xfbbf24, 0.85, 6, 2);
+          pulse.position.y = pulseTop + 0.15;
+          pulse.renderOrder = 5;
+          pulse.visible = arrivalIds.indexOf(stationItem.id) !== -1;
+          pulse.userData.activeArrival = pulse.visible;
+          if (reduceMotion) pulse.scale.setScalar(2);
+          stationGroup.add(pulse);
+          arrivalPulses.push(pulse);
+          var beacon = null;
+          if (quality !== 'performance') {
+            beacon = new THREE.PointLight(0xfbbf24, selected ? 0.85 : 0, 6, 2);
             beacon.position.y = 1.8;
+            beacon.visible = selected;
             stationGroup.add(beacon);
           }
           stationsGroup.add(stationGroup);
+          stationEntries.push({
+            item: stationItem, group: stationGroup, marker: marker, mast: mast, ring: stationRing,
+            halo: halo, label: label, labelKey: labelStr + '|' + (selected ? '1' : '0'),
+            pulse: pulse, beacon: beacon, x: stationX, z: stationZ
+          });
         });
         scene.add(stationsGroup);
         // Where each feature's callout should point in the scene; projected to the screen every
@@ -9936,33 +10323,268 @@ var geographyGroup = new THREE.Group();
           callout.style.left = left + '%';
           callout.style.top = top + '%';
         }
+        // Smooth in-place weather-state updater: keeps persistent scene/terrain/water/cloud/wind/station
+        // meshes alive across 1.4 s timeline ticks and slider changes without tearing down WebGL state!
+        var lastTerrainSig = geography.id + '|' + state.terrain + '|' + (stormy ? 1 : 0);
+        var lastFrontX = frontX;
+        var lastFrontType = frontType;
+        var tmpDirVec = new THREE.Vector3();
+        var xUnitVec = new THREE.Vector3(1, 0, 0);
+        function syncWeatherState(snap) {
+          if (!snap) return;
+          var nd = snap.d;
+          var ns = snap.state;
+          var nsc = snap.scenario;
+          var nSel = snap.selectedStation;
+          var nStation = snap.station || station;
+          var nLive = nd.immersiveDataSource === 'live' ? activeLiveWeather(nd) : null;
+          var nModel = projectConditions(ns, ns.simHour);
+          var nHumidity = nLive ? nLive.humidity : nModel.humidity;
+          var nPressure = nLive ? nLive.pressure : nModel.pressure;
+          var nWindSpeed = nLive ? nLive.windSpeed : nModel.windSpeed;
+          var nWindDir = nLive ? nLive.windDir : nModel.windDir;
+          var nCloudCover = nLive ? nLive.cloudCover : nModel.cloudCover;
+          var nPrecip = nLive ? nLive.precipitation : (nModel.precipPotential >= 45 ? nModel.precipPotential / 35 : 0);
+          var nWeatherCode = nLive ? nLive.weatherCode : (nModel.precipType === 'storms' ? 95 : nModel.precipType === 'snow' ? 73 : nModel.precipType === 'rain' ? 63 : 2);
+          var nGeo = geographyProfile(nd.immersiveGeography, ns.scenario);
+          var nStormy = nWeatherCode >= 51 || nPrecip > 0;
+          var nThundery = nWeatherCode >= 95 || (!nLive && nModel.precipType === 'storms');
+          var nFrontType = nsc.frontType;
+          var nHasFront = nFrontType !== 'none';
+          var nFrontX = immersiveFrontX(ns);
+          var nFlowRad = (nWindDir + 90) * Math.PI / 180;
+          activeStormy = nStormy;
+          activeWindSpeed = nWindSpeed;
+          activeFlowRadians = nFlowRad;
+          activeThundery = nThundery;
+
+          // 1. Atmosphere, sky uniforms, fog, lights (in-place)
+          if (scene.background && scene.background.setHex) scene.background.setHex(nStormy ? 0x111827 : nCloudCover > 65 ? 0x334155 : 0x0c4a6e);
+          if (scene.fog) {
+            scene.fog.color.setHex(nStormy ? 0x1e293b : 0x7dd3fc);
+            scene.fog.density = nStormy ? 0.022 : 0.011;
+          }
+          renderer.toneMappingExposure = nStormy ? 0.92 : 1.0;
+          skyUniforms.topColor.value.setHex(nStormy ? 0x0b1220 : 0x06466d);
+          skyUniforms.midColor.value.setHex(nStormy ? 0x24344c : 0x2483b8);
+          skyUniforms.horizonColor.value.setHex(nStormy ? 0x4c5d75 : 0x9be0fc);
+          skyUniforms.groundColor.value.setHex(nStormy ? 0x151e30 : 0xdbeafe);
+          skyUniforms.sunGlowColor.value.setHex(nStormy ? 0x94a3b8 : 0xfff3c4);
+          skyUniforms.sunGlowStrength.value = nStormy ? 0.1 : clamp(1 - nCloudCover / 115, 0.12, 0.42);
+          skyUniforms.exponent.value = nStormy ? 0.72 : 0.48;
+          skyUniforms.uStormy.value = nStormy ? 1.0 : 0.0;
+          skyUniforms.uCloudCover.value = clamp(nCloudCover / 100, 0, 1);
+          hemisphere.color.setHex(nStormy ? 0x94a3b8 : 0xbae6fd);
+          hemisphere.intensity = nStormy ? 0.72 : 0.8;
+          sun.color.setHex(nStormy ? 0xc7d2fe : 0xfff7d6);
+          sun.intensity = nStormy ? 1.0 : 1.4;
+          sun.position.set(nStormy ? -14 : -26, nStormy ? 24 : 18, nStormy ? 12 : -30);
+          skyUniforms.sunDir.value.copy(sun.position).normalize();
+          rim.intensity = nStormy ? 0.46 : 0.32;
+          ambientLight.color.setHex(nStormy ? 0x334155 : 0x64748b);
+          if (sunSprite) {
+            sunSprite.visible = !nStormy && nCloudCover < 85;
+            sunSprite.material.opacity = clamp(1 - nCloudCover / 110, 0.3, 1);
+            sunSprite.position.copy(sun.position).normalize().multiplyScalar(82);
+          }
+
+          // 2. Terrain heightmap & water surface (in-place when geography/terrain/storminess changes)
+          var nextTerrainSig = nGeo.id + '|' + ns.terrain + '|' + (nStormy ? 1 : 0);
+          if (nextTerrainSig !== lastTerrainSig) {
+            lastTerrainSig = nextTerrainSig;
+            updateTerrainMeshGeometry(nGeo, ns.terrain, nStormy);
+            waterMesh.visible = nGeo.coast > 0;
+            riverMesh.visible = nGeo.river > 0;
+            urbanGroup.visible = nGeo.urban > 0.5;
+            urbanGroup.children.forEach(function (bldg) {
+              if (bldg.userData && bldg.userData.bx != null) {
+                bldg.position.y = groundHeightAt(bldg.userData.bx, bldg.userData.bz) + bldg.userData.h / 2;
+              }
+            });
+          }
+          if (waterUniforms && waterUniforms.uStormy) waterUniforms.uStormy.value = nStormy ? 1.0 : 0.0;
+
+          // 3. Front plane & air-mass shift (in-place translation/uniform update)
+          var nFrontColor = nFrontType === 'warm' ? 0xef4444 : nFrontType === 'occluded' ? 0xa855f7 : nFrontType === 'outflow' ? 0x14b8a6 : 0x38bdf8;
+          var nFrontEdge = nFrontType === 'warm' ? 0xfecaca : nFrontType === 'occluded' ? 0xe9d5ff : nFrontType === 'outflow' ? 0x99f6e4 : 0xbae6fd;
+          var nFrontWarm = nFrontType === 'warm' ? 0xfb923c : nFrontType === 'occluded' ? 0xe879f9 : nFrontType === 'outflow' ? 0x5eead4 : 0x7dd3fc;
+          var nFrontCold = nFrontType === 'warm' ? 0xf43f5e : nFrontType === 'occluded' ? 0x6366f1 : nFrontType === 'outflow' ? 0x0d9488 : 0x0284c7;
+          if (frontMat && frontMat.uniforms) {
+            frontMat.uniforms.uBaseColor.value.setHex(nFrontColor);
+            frontMat.uniforms.uWarmColor.value.setHex(nFrontWarm);
+            frontMat.uniforms.uColdColor.value.setHex(nFrontCold);
+            frontMat.uniforms.uEdgeColor.value.setHex(nFrontEdge);
+            frontMat.uniforms.uSpeed.value = clamp(0.45 + ns.frontSpeed / 36, 0.35, 2.2);
+            frontMat.uniforms.uOpacity.value = nHasFront ? 0.56 : 0.08;
+          }
+          var frontDeltaX = nFrontX - lastFrontX;
+          if (Math.abs(frontDeltaX) > 1e-4 || nFrontType !== lastFrontType) {
+            frontPlane.position.x = nFrontX - frontX;
+            airMassGroup.position.x = nHasFront ? (nFrontX - frontX) * 0.5 : 0;
+            lastFrontX = nFrontX;
+            lastFrontType = nFrontType;
+          }
+          var nFrontGroundX = nFrontType === 'outflow' ? nFrontX + 3 : nFrontX;
+          var nFrontSym = frontMapSymbol(nHasFront ? nFrontType : 'none', ns.frontSpeed, nFrontGroundX, -10.5, 10.5);
+          canvas.setAttribute('data-weather-front-symbol', nFrontSym.kind);
+
+          // 4. Clouds & cyclonic vortex canopy (in-place position/color/count update)
+          var nCloudBand = nFrontType === 'cold'
+            ? { min: nFrontX - 3.5, max: nFrontX + 5.5, base: 4.6, rise: 0 }
+            : nFrontType === 'warm'
+              ? { min: nFrontX + 1, max: Math.min(22, nFrontX + 21), base: 4.0, rise: 4.6 }
+              : nFrontType === 'occluded'
+                ? { min: nFrontX - 8, max: nFrontX + 8, base: 4.8, rise: 0 }
+                : nFrontType === 'outflow'
+                  ? { min: nFrontX - 8, max: nFrontX + 4, base: 4.2, rise: 0 }
+                  : { min: -18, max: 18, base: 5.4, rise: 0 };
+          var nBandSpan = Math.max(2, nCloudBand.max - nCloudBand.min);
+          var nCloudCount = Math.max(2, Math.min(profile.maxClouds, Math.round(nCloudCover / 7)));
+          var nLowCol = new THREE.Color(nStormy ? 0x64748b : 0xdbe4ee);
+          var nHighCol = new THREE.Color(nStormy ? 0xcbd5e1 : 0xffffff);
+          var driftBase = (0.0012 + nWindSpeed * 0.00003) * (Math.abs(Math.cos(nFlowRad)) < 0.2 ? 0.2 : Math.cos(nFlowRad));
+          cloudClusters.forEach(function (cl, ci) {
+            cl.visible = ci < nCloudCount;
+            var alongN = ((ci % nCloudCount) + 0.5) / nCloudCount;
+            cl.position.x = nCloudBand.min + alongN * nBandSpan + (sceneNoise(ci * 3.3) - 0.5) * (nBandSpan / nCloudCount);
+            cl.position.y = nCloudBand.base + alongN * nCloudBand.rise + sceneNoise(ci * 2.9) * (nCloudBand.rise ? 0.6 : 1.4);
+            cl.userData.drift = driftBase;
+            cl.userData.bandMin = nCloudBand.min - 1.5;
+            cl.userData.bandMax = nCloudBand.max + 1.5;
+            cl.children.forEach(function (sp) {
+              if (sp.material && sp.material.color) {
+                var tone = sp.userData.tone != null ? sp.userData.tone : 0.6;
+                sp.material.color.copy(nLowCol).lerp(nHighCol, tone);
+              }
+            });
+          });
+          if (cyclonicVortexMat && vortexMesh) {
+            var nSwirl = clamp((1018 - nPressure) / 24, 0, 1) * (nStormy ? 1.0 : 0.45) + (nFrontType === 'occluded' ? 0.45 : 0);
+            var hemiSwirlSign = ns.hemisphere === 'S' ? -1 : 1;
+            cyclonicVortexMat.uniforms.uSwirl.value = clamp(nSwirl, 0.12, 1.35) * hemiSwirlSign;
+            cyclonicVortexMat.uniforms.uWindVec.value.set(Math.cos(nFlowRad), Math.sin(nFlowRad));
+            cyclonicVortexMat.uniforms.uWindSpeed.value = clamp(0.25 + nWindSpeed / 42, 0.25, 2.2);
+            cyclonicVortexMat.uniforms.uCoverage.value = clamp(nCloudCover / 100, 0.18, 1.0);
+            cyclonicVortexMat.uniforms.uStormy.value = nStormy ? 1.0 : 0.0;
+            cyclonicVortexMat.uniforms.uLowColor.value.setHex(nStormy ? 0x334155 : 0xcbd5e1);
+            cyclonicVortexMat.uniforms.uHighColor.value.setHex(nStormy ? 0xdbeafe : 0xfffbeb);
+            vortexMesh.position.x = nCloudBand.min + nBandSpan * 0.5;
+            vortexMesh.position.y = nCloudBand.base + nCloudBand.rise * 0.42 + 1.65;
+            vortexMesh.visible = !weatherIsHighContrast() && nCloudCover >= 15;
+          }
+
+          // 5. Wind arrows & advection ribbons (in-place orientation & speed update)
+          var nAhead = { dir: nWindDir, speed: nWindSpeed };
+          var nBehind = nAhead;
+          if (!nLive && (nFrontType === 'cold' || nFrontType === 'warm' || nFrontType === 'outflow')) {
+            var preF = projectConditions(ns, 0);
+            var postF = projectConditions(ns, 24);
+            nAhead = { dir: preF.windDir, speed: preF.windSpeed };
+            nBehind = { dir: postF.windDir, speed: postF.windSpeed };
+          }
+          windArrows.forEach(function (arr) {
+            var behindF = nHasFront && arr.userData.arrowX < nFrontX;
+            var aw = behindF ? nBehind : nAhead;
+            var af = (aw.dir + 90) * Math.PI / 180;
+            tmpDirVec.set(Math.cos(af), 0.06, Math.sin(af)).normalize();
+            arr.quaternion.setFromUnitVectors(xUnitVec, tmpDirVec);
+            arr.userData.speed = aw.speed;
+            arr.children.forEach(function (part) {
+              if (part.material && part.material.color) part.material.color.setHex(behindF ? 0x38bdf8 : 0xa5f3fc);
+            });
+          });
+          windRibbonMats.forEach(function (entry) {
+            if (entry.mat && entry.mat.uniforms && entry.mat.uniforms.uSpeed) {
+              entry.mat.uniforms.uSpeed.value = clamp(0.45 + nWindSpeed / 28, 0.35, 2.4) * (entry.isJet ? 1.25 : 0.9);
+            }
+          });
+
+          // 6. Stations: ground heights, halos, labels & arrival pulse rings (in-place)
+          var nStory = nLive ? null : forecastNarration(ns, ns.simHour);
+          var nArrivalIds = nStory && nStory.kind === 'arrival' ? nStory.arrivals.map(function (a) { return a.id; }) : [];
+          canvas.setAttribute('data-weather-front-arrivals', nArrivalIds.join(','));
+          stationEntries.forEach(function (ent) {
+            var isSel = ent.item.id === nSel;
+            var rd = stationObservation(ns, ent.item);
+            var baseY = groundHeightAt(ent.x, ent.z) + 0.02;
+            ent.group.position.y = baseY;
+            ent.marker.material.color.setHex(isSel ? 0xfbbf24 : 0xf8fafc);
+            ent.marker.material.emissive.setHex(isSel ? 0x92400e : 0x0f172a);
+            ent.marker.material.emissiveIntensity = isSel ? 0.72 : 0.16;
+            ent.mast.material.color.setHex(isSel ? 0xfde68a : 0xe2e8f0);
+            ent.ring.material.color.setHex(isSel ? 0xfbbf24 : 0xbae6fd);
+            ent.ring.material.opacity = isSel ? 0.92 : 0.5;
+            if (ent.halo) {
+              ent.halo.material.color.set(stationTempColor(rd.temperature));
+              ent.halo.userData.stationTemperature = rd.temperature;
+              var hp = ent.halo.geometry.attributes.position;
+              for (var hvi = 0; hvi < hp.count; hvi += 1) {
+                hp.setZ(hvi, groundHeightAt(ent.x + hp.getX(hvi), ent.z - hp.getY(hvi)) - baseY + 0.05);
+              }
+              hp.needsUpdate = true;
+            }
+            var nextLabelStr = stationLabelText(ent.item.name, rd.temperature, nLive ? '' : stationPrecipWord(rd.precipType));
+            var nextLabelKey = nextLabelStr + '|' + (isSel ? '1' : '0');
+            if (ent.label && nextLabelKey !== ent.labelKey) {
+              var oldMap = ent.label.material.map;
+              var freshMap = makeLabelTexture(nextLabelStr, isSel);
+              if (freshMap) {
+                ent.label.material.map = freshMap;
+                ent.label.material.needsUpdate = true;
+                ent.label.scale.set(4.2 * freshMap.image.width / 256, 1.18, 1);
+                ent.labelKey = nextLabelKey;
+                if (oldMap && oldMap.dispose) oldMap.dispose();
+              }
+            }
+            var isArr = nArrivalIds.indexOf(ent.item.id) !== -1;
+            ent.pulse.visible = isArr;
+            ent.pulse.userData.activeArrival = isArr;
+            ent.pulse.material.color.setHex(nFrontColor);
+            if (ent.beacon) {
+              ent.beacon.visible = isSel;
+              ent.beacon.intensity = isSel ? 0.85 : 0;
+            }
+          });
+
+          // 7. Precipitation visibility & anchors
+          if (precipitationPoints) {
+            precipitationPoints.visible = (nPrecip > 0 || nWeatherCode >= 51 || (!nLive && nModel.precipType !== 'none')) && immersiveFocusProfile(nd.immersiveFocus).layers.precipitation;
+          }
+          featureAnchorById.airMasses.set(nFrontType === 'warm' ? nFrontX - 9 : nFrontX - 8, 6.4, -3);
+          featureAnchorById.cloudLayer.set(nCloudBand.min + nBandSpan * 0.5, nCloudBand.base + nCloudBand.rise * 0.5 + 2.2, -2);
+          featureAnchorById.precipitation.set(nCloudBand.min + nBandSpan * 0.5, 2.4, 5);
+          featureAnchorById.stationMarkers.set((nStation.x - 0.5) * 32, groundHeightAt((nStation.x - 0.5) * 32, (nStation.y - 0.5) * 23) + 0.02 + 3.8, (nStation.y - 0.5) * 23);
+        }
+        immersiveRuntimeRef.current.syncWeatherState = syncWeatherState;
+
         renderer.setAnimationLoop(function () {
           if (typeof document !== 'undefined' && document.hidden) { clock.getDelta(); return; }
           var delta = Math.min(0.05, clock.getDelta());
           var sceneSeconds = clock.elapsedTime;
           var hcNow = weatherIsHighContrast();
           for (var dm = 0; dm < weatherDecorativeMeshes.length; dm += 1) {
-            weatherDecorativeMeshes[dm].visible = !hcNow;
+            weatherDecorativeMeshes[dm].visible = !hcNow && (weatherDecorativeMeshes[dm] !== vortexMesh || skyUniforms.uCloudCover.value >= 0.15);
           }
           var intraCloudGlow = 0;
           if (!reduceMotion) {
             // Arrival rings expand and fade, three times, then stay gone.
             for (var ap = 0; ap < arrivalPulses.length; ap += 1) {
+              var ring = arrivalPulses[ap];
+              if (!ring.userData.activeArrival) { ring.visible = false; continue; }
               var cycle = sceneSeconds / 1.4;
               var phase = cycle - Math.floor(cycle);
-              var ring = arrivalPulses[ap];
               ring.visible = cycle < 3;
               ring.scale.setScalar(1 + phase * 2.2);
               ring.material.opacity = 0.9 * (1 - phase);
             }
             cloudGroup.children.forEach(function (cluster) {
-              if (cluster.userData.drift == null) return;
+              if (cluster.userData.drift == null || !cluster.visible) return;
               cluster.position.x += cluster.userData.drift * delta * 1000;
               if (cluster.position.x > cluster.userData.bandMax) cluster.position.x = cluster.userData.bandMin;
               if (cluster.position.x < cluster.userData.bandMin) cluster.position.x = cluster.userData.bandMax;
             });
-            if (precipitationPoints) {
-              var driftX = Math.cos(flowRadians) * windSpeed * 0.018 * delta;
+            if (precipitationPoints && precipitationPoints.visible) {
+              var driftX = Math.cos(activeFlowRadians) * activeWindSpeed * 0.018 * delta;
               var bandMin = precipitationPoints.userData.bandMin;
               var bandSpanValue = precipitationPoints.userData.bandSpan;
               var cellAt = precipitationPoints.userData.cellAt;
@@ -10012,7 +10634,7 @@ var geographyGroup = new THREE.Group();
                 }
               }
             }
-            if (thundery && !hcNow) {
+            if (activeThundery && !hcNow) {
               // Gentle sub-3Hz-safe intra-cloud sheet luminescence (~0.07 Hz smooth wave).
               var slowRumble = Math.pow(Math.max(0, Math.sin(sceneSeconds * 0.44 + 0.7)), 10);
               intraCloudGlow = clamp(Math.max(intraCloudGlow, slowRumble * 0.42), 0, 1);
@@ -10133,7 +10755,13 @@ var geographyGroup = new THREE.Group();
           }, 0);
           immersiveRuntimeRef.current = null;
         };
-      }, [d.tab, d.immersiveSceneMode, dataRoot._threeLoaded, d.immersiveDataSource, d.immersiveQuality, d.liveWeather && d.liveWeather.observedAt, d.liveWeatherTimelineIndex, state.scenario, state.simHour, state.temp, state.humidity, state.pressure, state.windSpeed, state.windDir, state.terrain, d.immersiveGeography, selectedStation]);
+      }, [d.tab, d.immersiveSceneMode, dataRoot._threeLoaded, d.immersiveQuality]);
+
+      React.useEffect(function () {
+        var runtime = immersiveRuntimeRef.current;
+        if (!runtime || !runtime.syncWeatherState) return;
+        runtime.syncWeatherState(immersiveDynamicStateRef.current);
+      }, [d.tab, d.immersiveSceneMode, dataRoot._threeLoaded, d.immersiveDataSource, d.immersiveQuality, d.liveWeather && d.liveWeather.observedAt, d.liveWeatherTimelineIndex, state.scenario, state.simHour, state.temp, state.humidity, state.pressure, state.windSpeed, state.windDir, state.frontSpeed, state.instability, state.terrain, state.hemisphere, d.immersiveGeography, selectedStation]);
 
       React.useEffect(function () {
         var runtime = immersiveRuntimeRef.current;
@@ -10701,7 +11329,7 @@ var geographyGroup = new THREE.Group();
                 h('button', { type: 'button', onClick: function () { update({ badgeBoardOpen: !open }); }, 'aria-expanded': open, 'aria-controls': 'meteorologist-badge-grid', className: buttonClass + ' text-xs' }, open ? 'Hide badges' : 'Show badges')
               ),
               open && h('div', { id: 'meteorologist-badge-grid', className: 'mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_meteorologist_achievement_badges', 'Meteorologist achievement badges') }, badges.map(function (badge) {
-                return h('div', { key: badge.id, role: 'listitem', 'aria-label': badge.title + (badge.complete ? ' earned' : ' in progress'), className: 'rounded-xl border p-3 transition-colors motion-reduce:transition-none ' + (badge.complete ? (dark ? 'border-amber-400/40 bg-amber-400/10' : 'border-amber-200 bg-amber-50') : (dark ? 'border-slate-700 bg-slate-900/70' : 'border-slate-200 bg-white/80')) },
+                return h('div', { key: badge.id, role: 'listitem', 'aria-label': badge.complete ? __alloT('stem.weathersystems.a11y_badge_earned_aria', '{title} earned').replace('{title}', function () { return badge.title; }) : __alloT('stem.weathersystems.a11y_badge_progress_aria', '{title} in progress').replace('{title}', function () { return badge.title; }), className: 'rounded-xl border p-3 transition-colors motion-reduce:transition-none ' + (badge.complete ? (dark ? 'border-amber-400/40 bg-amber-400/10' : 'border-amber-200 bg-amber-50') : (dark ? 'border-slate-700 bg-slate-900/70' : 'border-slate-200 bg-white/80')) },
                   h('div', { className: 'flex items-start justify-between gap-2' },
                     h('span', { className: 'text-xl ' + (badge.complete ? '' : 'grayscale opacity-60'), 'aria-hidden': true }, badge.icon),
                     h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black ' + (badge.complete ? 'bg-amber-300 text-amber-950' : (dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600')) }, badge.complete ? '\u2713 Earned' : badge.progress)
@@ -10784,7 +11412,7 @@ var geographyGroup = new THREE.Group();
                     type: 'button',
                     onClick: function () { openStage(stage); },
                     'aria-current': recommended ? 'step' : undefined,
-                    'aria-label': stage.label + '. ' + (stage.complete ? 'Complete. ' : recommended ? 'Recommended next step. ' : 'Not yet complete. ') + stage.detail,
+                    'aria-label': __alloT('stem.weathersystems.a11y_stage_aria', '{label}. {status} {detail}').replace('{label}', function () { return stage.label; }).replace('{status}', stage.complete ? __alloT('stem.weathersystems.a11y_stage_complete', 'Complete.') : recommended ? __alloT('stem.weathersystems.a11y_stage_recommended', 'Recommended next step.') : __alloT('stem.weathersystems.a11y_stage_incomplete', 'Not yet complete.')).replace('{detail}', function () { return stage.detail; }),
                     className: 'min-h-20 w-full rounded-xl border p-2.5 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-400 ' + stateClass
                   },
                     h('div', { className: 'flex items-start justify-between gap-2' },
@@ -11142,7 +11770,7 @@ var geographyGroup = new THREE.Group();
           ),
           h('svg', {
             viewBox: '0 0 720 250', className: 'mt-2 h-auto w-full', role: 'img',
-            'aria-label': 'West-to-east station transect. ' + networkSummary + (checked ? '. Strongest modeled contrast is ' + analysis.strongest.label + '.' : '. Boundary result is hidden until checked.')
+            'aria-label': __alloT('stem.weathersystems.a11y_transect_aria', 'West-to-east station transect. {summary}{result}').replace('{summary}', function () { return networkSummary; }).replace('{result}', checked ? __alloT('stem.weathersystems.a11y_transect_checked', '. Strongest modeled contrast is {label}.').replace('{label}', function () { return analysis.strongest.label; }) : __alloT('stem.weathersystems.a11y_transect_hidden', '. Boundary result is hidden until checked.'))
           },
             h('line', { x1: 70, y1: 92, x2: 650, y2: 92, stroke: chartBaseline, strokeWidth: 5, strokeLinecap: 'round' }),
             checked && analysis.hasFront && h('g', null,
@@ -11460,15 +12088,27 @@ var geographyGroup = new THREE.Group();
 
       function pressureWindDiagram() {
         var activeCentre = scenario.id === 'fair' ? 'high' : 'low';
+        var hemi = state.hemisphere === 'S' ? 'S' : 'N';
+        var hemiSign = hemi === 'S' ? -1 : 1;
+        var latDeg = state.latitudeDeg || 45;
+        var geoWind = computeGeostrophicEkmanWind({
+          hemisphere: hemi,
+          latitudeDeg: latDeg,
+          tempC: current.temperature,
+          pressureHpa: current.pressure,
+          dPdxHpaPer100km: 0,
+          dPdyHpaPer100km: activeCentre === 'low' ? -1.4 : 1.0,
+          surface: 'land'
+        });
         var centres = [
           {
             id: 'low', letter: 'L', cx: 186, tint: seriesColor.precipPotential,
-            title: 'Low pressure', spin: 'counterclockwise', flow: 'inward',
+            title: 'Low pressure', spin: hemi === 'S' ? 'clockwise' : 'counterclockwise', flow: 'inward',
             vertical: 'Air converges and rises.', weather: 'Rising air cools, water vapour condenses: cloud and precipitation are favoured.'
           },
           {
             id: 'high', letter: 'H', cx: 534, tint: seriesColor.temperature,
-            title: 'High pressure', spin: 'clockwise', flow: 'outward',
+            title: 'High pressure', spin: hemi === 'S' ? 'counterclockwise' : 'clockwise', flow: 'outward',
             vertical: 'Air sinks and spreads outward.', weather: 'Sinking air warms and dries, which suppresses cloud growth: skies tend to clear.'
           }
         ];
@@ -11476,17 +12116,15 @@ var geographyGroup = new THREE.Group();
           var inward = centre.id === 'low';
           var cy = pos.cy;
           return [0, 1, 2, 3].map(function (i) {
-            var angle = -Math.PI / 2 + i * Math.PI / 2 + (inward ? 0.5 : -0.5);
+            var angle = -Math.PI / 2 + i * Math.PI / 2 + hemiSign * (inward ? 0.5 : -0.5);
             var outer = 104 * k;
             var inner = 58 * k;
             var startR = inward ? outer : inner;
             var endR = inward ? inner : outer;
-            // Tangential offset is what turns a straight in/outflow into a spiral. SVG y
-            // points down, so increasing angle sweeps CLOCKWISE on screen: a Northern
-            // Hemisphere low (counterclockwise from above) therefore needs a negative
-            // offset, and a high a positive one. Getting this sign backwards draws
-            // anticyclonic flow around a low, which is the opposite of the physics.
-            var swirl = inward ? -0.62 : 0.62;
+            // Tangential offset turns straight in/outflow into a Coriolis spiral.
+            // NH (hemiSign = +1): low spirals CCW (-0.62), high CW (+0.62).
+            // SH (hemiSign = -1): Coriolis reverses, so low spirals CW (+0.62), high CCW (-0.62).
+            var swirl = hemiSign * (inward ? -0.62 : 0.62);
             var x1 = pos.cx + Math.cos(angle) * startR;
             var y1 = cy + Math.sin(angle) * startR * 0.72;
             var x2 = pos.cx + Math.cos(angle + swirl) * endR;
@@ -11498,14 +12136,31 @@ var geographyGroup = new THREE.Group();
             });
           });
         }
-        return h('section', { className: panelClass + ' p-4', 'data-weather-pressure-wind': true, 'aria-labelledby': 'weather-pressure-wind-title' },
+        return h('section', { className: panelClass + ' p-4', 'data-weather-pressure-wind': true, 'data-weather-hemisphere': hemi, 'aria-labelledby': 'weather-pressure-wind-title' },
           h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
             h('div', null,
               h('p', { className: 'text-xs font-black uppercase tracking-widest ' + skyAccentClass }, 'Why the wind turns'),
               h('h3', { id: 'weather-pressure-wind-title', className: 'text-base font-black' }, 'Pressure centres and wind'),
               h('p', { className: 'mt-1 text-xs ' + mutedClass }, band === 'K-2' ? 'Air moves toward low pressure and away from high pressure. That is what makes wind.' : 'Wind does not blow straight from high to low. Earth’s rotation bends it, so air spirals — and that spiral is why the wind shifts as a system passes.')
             ),
-            h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-sky-950 text-sky-300' : 'bg-sky-100 text-sky-800') }, 'This scenario: ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure'))
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('div', { role: 'group', 'aria-label': 'Hemisphere selector for Coriolis deflection', className: 'inline-flex rounded-full border p-0.5 ' + (dark ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-slate-100') },
+                [{ id: 'N', label: 'N Hemisphere (+' + latDeg + '°)' }, { id: 'S', label: 'S Hemisphere (-' + latDeg + '°)' }].map(function (opt) {
+                  var activeH = hemi === opt.id;
+                  return h('button', {
+                    key: opt.id,
+                    type: 'button',
+                    'aria-pressed': activeH,
+                    'data-weather-hemisphere-btn': opt.id,
+                    onClick: function () { update({ hemisphere: opt.id }); },
+                    className: 'rounded-full px-2.5 py-1 text-xs font-bold transition-colors ' + (activeH
+                      ? (dark ? 'bg-sky-500 text-slate-950' : 'bg-sky-700 text-white')
+                      : (dark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-slate-950'))
+                  }, opt.label);
+                })
+              ),
+              h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-sky-950 text-sky-300' : 'bg-sky-100 text-sky-800') }, 'This scenario: ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure'))
+            )
           ),
           // Measured: side by side on a wide panel, stacked one above the other on a phone,
           // where the side-by-side drawing printed its labels at about 5 px.
@@ -11513,7 +12168,7 @@ var geographyGroup = new THREE.Group();
             var L = wsPressurePanelLayout(renderedWidth);
             return h('svg', {
               viewBox: '0 0 ' + L.width + ' ' + L.height, className: 'mt-3 h-auto w-full', role: 'img',
-              'aria-label': 'Plan view of two pressure centres in the Northern Hemisphere. Around a low, air spirals counterclockwise and inward, then rises, favouring cloud and precipitation. Around a high, air sinks and spirals clockwise and outward, which suppresses cloud. This scenario is centred on ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure') + '.'
+              'aria-label': 'Plan view of two pressure centres in the ' + (hemi === 'S' ? 'Southern' : 'Northern') + ' Hemisphere. Around a low, air spirals ' + (hemi === 'S' ? 'clockwise' : 'counterclockwise') + ' and inward, then rises, favouring cloud and precipitation. Around a high, air sinks and spirals ' + (hemi === 'S' ? 'counterclockwise' : 'clockwise') + ' and outward, which suppresses cloud. This scenario is centred on ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure') + '.'
             },
               h('defs', null, centres.map(function (centre) {
                 return h('marker', { key: centre.id, id: 'weather-pressure-arrow-' + centre.id, markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: 'auto' },
@@ -11553,7 +12208,15 @@ var geographyGroup = new THREE.Group();
               h('p', { className: 'mt-1 text-xs leading-relaxed ' + mutedClass }, centre.weather)
             );
           })),
-          h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'These spiral directions are for the Northern Hemisphere. South of the equator the Coriolis deflection reverses, so a low spirals clockwise instead.')
+          h('div', { className: 'mt-3 rounded-lg border px-3 py-2 text-xs ' + (dark ? 'border-slate-700 bg-slate-950/60 text-slate-200' : 'border-sky-200 bg-sky-50/70 text-slate-800'), 'data-weather-geostrophic-readout': true },
+            h('span', { className: 'font-black ' + skyAccentClass }, 'Geostrophic & Ekman balance: '),
+            'f = 2\u03A9 sin(\u03C6) = ' + (geoWind.coriolisF * 1e4).toFixed(2) + ' \u00D7 10\u207B\u2074 s\u207B\u00B9 | ',
+            'Aloft v_g = ' + geoWind.geostrophicSpeedKmh + ' km/h (' + cardinal(geoWind.geostrophicDir) + ') | ',
+            'Surface Ekman = ' + geoWind.surfaceSpeedKmh + ' km/h (' + cardinal(geoWind.surfaceDir) + ', ' + geoWind.inflowAngleDeg + '\u00B0 inflow toward low)'
+          ),
+          h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, hemi === 'S'
+            ? 'Southern Hemisphere active (f < 0): South of the equator the Coriolis deflection reverses, deflecting air to the left so lows spiral clockwise and highs counterclockwise.'
+            : 'Northern Hemisphere active (f > 0): Coriolis deflects moving air to the right, so lows spiral counterclockwise and highs clockwise. South of the equator the Coriolis deflection reverses — toggle South above to see it.')
         );
       }
 
@@ -12778,6 +13441,24 @@ var geographyGroup = new THREE.Group();
                 h('span', null, '\uD83D\uDFE9\uD83D\uDFE8\uD83D\uDFE5 Radar: light to intense'),
                 h('span', null, '\uD83C\uDF24\uFE0F Sky and ground colour follow the model: ' + appearance.skyLabel + ' over ' + appearance.groundLabel)
               ),
+              h('div', { className: 'px-3 pb-2' },
+                h(WsGraphAccessBar, {
+                  React: React,
+                  scopeId: 'front-series',
+                  primaryName: scenario.name + ' 24-hour temperature profile (C)',
+                  points: (function () {
+                    var pts = [];
+                    for (var hr = 0; hr <= 24; hr += 2) {
+                      pts.push({ x: hr, y: projectConditions(state, hr).temperature });
+                    }
+                    return pts;
+                  })(),
+                  summary: scenario.name + ' at T+' + state.simHour + 'h: ' + current.temperature + ' C, ' + current.pressure + ' hPa, wind ' + current.windSpeed + ' km/h.',
+                  dark: dark,
+                  contrast: contrast,
+                  announce: announce
+                })
+              ),
               h('div', {
                 className: 'border-t px-3 py-3 ' + (dark ? 'border-slate-700 bg-slate-950/45' : 'border-sky-100 bg-white/70'),
                 role: 'group',
@@ -13001,7 +13682,7 @@ var geographyGroup = new THREE.Group();
             h('p', { className: 'text-xs font-black uppercase tracking-widest ' + skyAccentClass }, 'Follow the evidence'),
             h('h3', { id: 'weather-replay-title', className: 'mt-1 text-lg font-black' }, 'Hour-by-hour model review'),
             h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'The curve shows the teaching model’s precipitation potential, not a measured probability. Review the first wet hour and conditions at your forecast target.'),
-            h('svg', { viewBox: '0 0 600 205', role: 'img', 'aria-label': 'Modeled precipitation potential from T+' + forecastWindow.startHour + ' to T+' + forecastWindow.endHour + ' hours. Selected T+' + point.hour + ': ' + conditions.precipPotential + ' percent.', className: 'mt-3 h-auto w-full' },
+            h('svg', { viewBox: '0 0 600 205', role: 'img', 'aria-label': __alloT('stem.weathersystems.a11y_precip_potential_aria', 'Modeled precipitation potential from T+{start} to T+{end} hours. Selected T+{selected}: {pct} percent.').replace('{start}', forecastWindow.startHour).replace('{end}', forecastWindow.endHour).replace('{selected}', point.hour).replace('{pct}', conditions.precipPotential), className: 'mt-3 h-auto w-full' },
               [0, 50, 100].map(function (value) { return h('g', { key: value }, h('line', { x1: plotLeft, x2: plotRight, y1: yFor(value), y2: yFor(value), stroke: chartGrid }), h('text', { x: plotLeft - 8, y: yFor(value) + 4, textAnchor: 'end', fontSize: 11, fill: chartMutedInk }, value + '%')); }),
               h('line', { x1: xFor(forecastWindow.targetHour), x2: xFor(forecastWindow.targetHour), y1: plotTop, y2: plotBottom, stroke: dark ? '#fdba74' : '#c2410c', strokeDasharray: '6 4' }),
               h('text', { x: xFor(forecastWindow.targetHour), y: 14, textAnchor: 'middle', fontSize: 11, fontWeight: 700, fill: chartInk }, 'Forecast target'),
@@ -13223,7 +13904,7 @@ var geographyGroup = new THREE.Group();
                 backgroundColor: weight.color,
                 marginLeft: index === 0 ? 0 : '2px'
               },
-              title: weight.label + ': ' + weight.points + ' points'
+              title: __alloT('stem.weathersystems.a11y_weight_points', '{label}: {points} points').replace('{label}', weight.label).replace('{points}', weight.points)
             });
           });
           // Each label carries its own colour key, so a segment is never matched by hue alone.
@@ -13336,7 +14017,7 @@ var geographyGroup = new THREE.Group();
               )),
               h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'Shading spans the minimum and maximum of these nine members. It is not a confidence interval. Charts and tables scroll sideways on small screens.'),
               h('label', { htmlFor: 'weather-ensemble-hour', className: 'mt-3 block text-xs font-bold' }, 'Review ensemble hour'),
-              h('input', { id: 'weather-ensemble-hour', type: 'range', min: ensemble.window.startHour, max: ensemble.window.endHour, step: 'any', value: point.hour, 'aria-valuetext': 'T+' + point.hour + ' hours', className: 'h-8 w-full accent-violet-500', onChange: function (event) { update({ ensembleReviewHour: Number(event.target.value) }); }, onKeyDown: function (event) {
+              h('input', { id: 'weather-ensemble-hour', type: 'range', min: ensemble.window.startHour, max: ensemble.window.endHour, step: 'any', value: point.hour, 'aria-valuetext': __alloT('stem.weathersystems.a11y_hours_vt', 'T+{hour} hours').replace('{hour}', point.hour), className: 'h-8 w-full accent-violet-500', onChange: function (event) { update({ ensembleReviewHour: Number(event.target.value) }); }, onKeyDown: function (event) {
                 var index = points.indexOf(point), nextIndex = null;
                 if (event.key === 'ArrowRight' || event.key === 'ArrowUp') nextIndex = Math.min(points.length - 1, index + 1);
                 if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') nextIndex = Math.max(0, index - 1);
@@ -13435,7 +14116,7 @@ var geographyGroup = new THREE.Group();
                 ),
                 h('svg', {
                   viewBox: '0 0 300 26', className: 'mt-1 h-auto w-full', role: 'img',
-                  'aria-label': axis.label + ' across the teaching ensemble. ' + describeSpread(ensemble.members.map(function (member) { return member[axis.id]; }), axis.unit)
+                  'aria-label': __alloT('stem.weathersystems.a11y_axis_ensemble_spread', '{label} across the teaching ensemble. {spread}').replace('{label}', axis.label).replace('{spread}', describeSpread(ensemble.members.map(function (member) { return member[axis.id]; }), axis.unit))
                 },
                   h('line', { x1: 8, y1: 13, x2: 292, y2: 13, stroke: chartBaseline, strokeWidth: 1 }),
                   ensemble.members.map(function (member) {
@@ -13815,7 +14496,7 @@ var geographyGroup = new THREE.Group();
                   'I took this outdoor reading at the saved forecast site.'),
                 h('div', { className: 'flex flex-wrap gap-2' },
                   h('button', { type: 'submit', className: buttonClass }, reading ? 'Update thermometer reading' : 'Save thermometer reading'),
-                  h('button', { type: 'button', className: buttonClass, 'aria-label': (reading ? 'Restore saved reading' : 'Reset entry') + ', ' + controlContext, onClick: resetReadingEntry }, reading ? 'Restore saved reading' : 'Reset entry'),
+                  h('button', { type: 'button', className: buttonClass, 'aria-label': (reading ? __alloT('stem.weathersystems.a11y_restore_reading_aria', 'Restore saved reading, {context}') : __alloT('stem.weathersystems.a11y_reset_entry_aria', 'Reset entry, {context}')).replace('{context}', function () { return controlContext; }), onClick: resetReadingEntry }, reading ? 'Restore saved reading' : 'Reset entry'),
                   reading && h('button', { type: 'button', className: buttonClass, onClick: function () { saveReading(null); } }, 'Clear thermometer reading')
                 ),
                 h('p', { className: 'text-xs ' + mutedClass }, reading ? 'Restore discards unsubmitted edits only; the saved reading and Undo are kept. Clear removes the saved reading.' : 'Reset discards the unsubmitted entry only; saved forecasts and Undo are kept.')
@@ -14069,7 +14750,7 @@ var geographyGroup = new THREE.Group();
                   h('div', { className: 'h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all motion-reduce:transition-none', style: { width: progress + '%' } })
                 )
               ),
-              h('div', { className: 'space-y-3', role: 'list', 'aria-label': band + ' weather reasoning prompts' }, questions.map(function (question, index) {
+              h('div', { className: 'space-y-3', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_band_reasoning_prompts', '{band} weather reasoning prompts').replace('{band}', band) }, questions.map(function (question, index) {
                 var selected = responses[question.id] || '';
                 var isSupported = selected === question.correct;
                 var promptId = 'weather-reasoning-prompt-' + question.id;
@@ -14724,7 +15405,7 @@ var geographyGroup = new THREE.Group();
                   function py(height) { return bottom - height / 6 * (bottom - top); }
                   function pathFor(item, key) { return item.levels.map(function (level, i) { return (i ? 'L' : 'M') + round(px(level[key]), 2) + ',' + round(py(level.altitudeKm), 2); }).join(' '); }
                   var midY = Math.round((top + bottom) / 2);
-                  return h('svg', { viewBox: '0 0 ' + frame.width + ' ' + frame.height, className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': (showingTest ? 'Test' : 'Baseline') + ' temperature profile. ' + sampleDescription, 'data-weather-atmosphere-chart': showingTest ? 'test' : 'baseline' },
+                  return h('svg', { viewBox: '0 0 ' + frame.width + ' ' + frame.height, className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': __alloT('stem.weathersystems.a11y_profile_aria', '{kind} temperature profile. {description}').replace('{kind}', showingTest ? __alloT('stem.weathersystems.a11y_profile_test', 'Test') : __alloT('stem.weathersystems.a11y_profile_baseline', 'Baseline')).replace('{description}', function () { return sampleDescription; }), 'data-weather-atmosphere-chart': showingTest ? 'test' : 'baseline' },
                     h('rect', { x: left, y: top, width: right - left, height: bottom - top, rx: 6, fill: dark ? '#0b1830' : '#f0f9ff' }),
                     profile.cloudBaseKm < 6 && h('rect', { x: left, y: top, width: right - left, height: py(profile.cloudBaseKm) - top, fill: dark ? '#164e63' : '#bae6fd', opacity: 0.35 }),
                     [0, 1, 2, 3, 4, 5, 6].map(function (height) { return h('g', { key: height }, h('line', { x1: left, x2: right, y1: py(height), y2: py(height), stroke: chartGrid }), h('text', { x: left - 10, y: py(height) + 4, textAnchor: 'end', fill: chartMutedInk, fontSize: frame.font }, height)); }),
@@ -14760,6 +15441,16 @@ var geographyGroup = new THREE.Group();
                   h('p', { className: 'flex-1 text-xs leading-relaxed ' + mutedClass, style: { minWidth: '12rem' } }, __alloT('stem.weathersystems.parcel_lift_hint', 'Watch the gap between the parcel and its dew point close as it rises and cools.'))
                 ),
                 parcelLiftShown && parcelLift.done === parcelLift.token && h('p', { className: 'mt-2 text-sm font-bold leading-relaxed', 'data-ws-parcel-summary': true }, parcelLiftText),
+                h(WsGraphAccessBar, {
+                  React: React,
+                  scopeId: 'sounding',
+                  primaryName: 'Atmospheric sounding parcel temperature vs altitude (km)',
+                  points: profile.levels.map(function (lv) { return { x: lv.altitudeKm, y: lv.parcelTemperature }; }),
+                  summary: parcelLiftText,
+                  dark: dark,
+                  contrast: contrast,
+                  announce: announce
+                }),
                 h('div', { className: 'flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold' }, [
                   ['━', 'Surrounding air', airColor], ['┄', 'Rising parcel', parcelColor], ['···', 'Parcel dew point', dewColor]
                 ].map(function (item) { return h('span', { key: item[1] }, h('span', { 'aria-hidden': true, style: { color: item[2], fontSize: '1.2rem' } }, item[0] + ' '), item[1]); }), showingTest && h('span', { className: mutedClass }, '– – Gray: baseline paths')),
@@ -14993,7 +15684,7 @@ var geographyGroup = new THREE.Group();
         }
 
         function experimentDataTable(points, xKey, xLabel) {
-          return h('div', { className: 'mt-3 overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': xLabel + ' comparison data' },
+          return h('div', { className: 'mt-3 overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.weathersystems.a11y_comparison_data', '{label} comparison data').replace('{label}', xLabel) },
             h('table', { className: 'w-full text-left text-xs', style: { minWidth: 420 } },
               h('caption', { className: 'pb-2 text-left font-bold' }, metric.label + ' · baseline and one-variable test'),
               h('thead', null, h('tr', { className: 'border-b ' + (dark ? 'border-slate-700' : 'border-slate-200') }, ['' + xLabel, 'Baseline', 'Test', 'Change'].map(function (label) { return h('th', { key: label, scope: 'col', className: 'px-2 py-2' }, label); }))),
@@ -15439,7 +16130,7 @@ var geographyGroup = new THREE.Group();
               update({ simHour: hour, playing: false, timeAdvanced: hour > 0 });
             },
             'aria-label': __alloT('stem.weathersystems.forecast_hour_slider', 'Forecast model hour'),
-            'aria-valuetext': 'T+' + forecastHour + ' h',
+            'aria-valuetext': __alloT('stem.weathersystems.a11y_t_plus_h_vt', 'T+{hour} h').replace('{hour}', forecastHour),
             'data-weather-forecast-hour': forecastHour,
             style: { accentColor: '#67e8f9' },
             className: 'mx-1 h-11 w-28 cursor-pointer sm:w-36'
@@ -15670,7 +16361,7 @@ var geographyGroup = new THREE.Group();
                     )
                   ),
                   h('div', { className: 'mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5' }, stageLegendItems.map(function (item) {
-                    return h('div', { key: item.id, className: 'flex min-w-0 items-center gap-1.5 text-[0.625rem] ' + (item.enabled ? 'text-slate-100' : 'text-slate-500'), 'aria-label': item.label + ': ' + (item.enabled ? 'on' : 'off') + '. ' + item.detail },
+                    return h('div', { key: item.id, className: 'flex min-w-0 items-center gap-1.5 text-[0.625rem] ' + (item.enabled ? 'text-slate-100' : 'text-slate-500'), 'aria-label': __alloT('stem.weathersystems.a11y_item_toggle_aria', '{label}: {state}. {detail}').replace('{label}', function () { return item.label; }).replace('{state}', item.enabled ? __alloT('stem.weathersystems.a11y_item_on', 'on') : __alloT('stem.weathersystems.a11y_item_off', 'off')).replace('{detail}', function () { return item.detail; }) },
                       h('span', { className: 'h-2.5 w-2.5 shrink-0 rounded-full border border-white/70', style: { backgroundColor: item.color, opacity: item.enabled ? 1 : 0.28 }, 'aria-hidden': true }),
                       h('span', { className: 'truncate' }, item.label)
                     );
@@ -15681,7 +16372,7 @@ var geographyGroup = new THREE.Group();
                       var active = immersiveFocus === option.id;
                       return h('button', { key: option.id, type: 'button', onClick: function () { applyImmersiveFocus(option.id); }, 'aria-pressed': active, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-left text-[0.625rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, option.label);
                     })),
-                    !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'stage', className: 'mt-2 flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[0.625rem] font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? 'border-cyan-300/50 bg-cyan-300/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300') }, h('span', null, 'Visual spotlight'), h('span', { 'aria-hidden': true }, immersiveFocusSpotlight ? 'On' : 'Off'))
+                    !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': immersiveFocusSpotlight ? __alloT('stem.weathersystems.a11y_spotlight_off', 'Turn off the visual focus spotlight') : __alloT('stem.weathersystems.a11y_spotlight_on', 'Turn on the visual focus spotlight'), 'data-weather-focus-spotlight-toggle': 'stage', className: 'mt-2 flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[0.625rem] font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? 'border-cyan-300/50 bg-cyan-300/15 text-cyan-100' : 'border-white/10 bg-white/5 text-slate-300') }, h('span', null, 'Visual spotlight'), h('span', { 'aria-hidden': true }, immersiveFocusSpotlight ? 'On' : 'Off'))
                   ),
                   h('p', { className: 'mt-2 border-t border-white/10 pt-2 text-[0.625rem] leading-relaxed text-slate-300' }, geographicMode ? 'These layers are geographic evidence or derived terrain context.' : 'Colored channels explain what the 3D scene is encoding; teaching layers are simplified, not direct measurements.')
                 );
@@ -15739,7 +16430,7 @@ var geographyGroup = new THREE.Group();
                       return h('button', {
                         key: view.id, type: 'button', disabled: !d.geographicMapReady,
                         onClick: function () { setGeographicCameraPreset(view.id); },
-                        'aria-label': view.label + ' camera view',
+                        'aria-label': __alloT('stem.weathersystems.a11y_camera_view', '{label} camera view').replace('{label}', view.label),
                         'aria-pressed': active,
                         className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 disabled:opacity-40 ' + (active ? 'border-emerald-300 bg-emerald-300 text-emerald-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, h('span', { className: 'text-sm', 'aria-hidden': true }, view.icon), h('span', null, view.label));
@@ -15776,7 +16467,7 @@ var geographyGroup = new THREE.Group();
         var stageLegendPill = immersiveStageMode && d.immersiveStageLegendCollapsed === true && h('button', { type: 'button', onClick: function () { update({ immersiveStageLegendCollapsed: false }); }, 'aria-expanded': false, 'data-weather-stage-legend-toggle': 'expand', className: 'pointer-events-auto min-h-11 rounded-xl border border-cyan-300/30 bg-slate-950/90 px-3 py-2 text-[0.6875rem] font-black text-cyan-100 shadow-2xl backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200' }, 'Scene legend + focus \u25BE');
         if (d.immersiveStageLegendCollapsed === true) stageLegendPanel = false;
         function fullscreenToggleButton() {
-          return h('button', { type: 'button', onClick: toggleImmersiveFullscreen, 'aria-pressed': immersiveFullscreen, 'data-weather-fullscreen-toggle': true, 'aria-label': immersiveFullscreen ? 'Exit the fullscreen 3D view' : 'Open the 3D view fullscreen', className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ' + (immersiveFullscreen ? 'border-amber-300 bg-amber-300 text-amber-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, h('span', { className: 'text-sm', 'aria-hidden': true }, immersiveFullscreen ? '\u2716' : '\u26F6'), h('span', null, immersiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
+          return h('button', { type: 'button', onClick: toggleImmersiveFullscreen, 'aria-pressed': immersiveFullscreen, 'data-weather-fullscreen-toggle': true, 'aria-label': immersiveFullscreen ? __alloT('stem.weathersystems.a11y_exit_fs_3d', 'Exit the fullscreen 3D view') : __alloT('stem.weathersystems.a11y_open_fs_3d', 'Open the 3D view fullscreen'), className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ' + (immersiveFullscreen ? 'border-amber-300 bg-amber-300 text-amber-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10') }, h('span', { className: 'text-sm', 'aria-hidden': true }, immersiveFullscreen ? '\u2716' : '\u26F6'), h('span', null, immersiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'));
         }
         return h('div', { className: 'mx-auto max-w-[1680px] space-y-4 p-3 sm:p-4', 'data-weather-immersive-lab': true, 'data-weather-stage-mode': immersiveStageMode ? 'on' : 'off', 'data-weather-presenter-mode': immersivePresenterMode ? 'on' : 'off', 'data-weather-scene-summary': immersiveSceneSummaryOpen ? 'on' : 'off', 'data-weather-checkpoint-runner': immersiveCheckpointRunnerOpen ? 'on' : 'off', 'data-weather-focus-spotlight': immersiveFocusSpotlight ? 'on' : 'off' },
           h('section', { className: 'overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-950 via-indigo-950/90 to-cyan-950 text-white shadow-2xl' },
@@ -15786,14 +16477,15 @@ var geographyGroup = new THREE.Group();
                 h('h3', { className: 'mt-1 text-2xl font-black' }, 'Immersive 3D Weather Space'),
                 h('p', { className: 'mt-2 text-sm leading-relaxed text-slate-300' }, geographicMode ? 'Explore the selected location with an open vector map, published administrative labels, hillshade, and 3D elevation. The highlighted site connects the geographic context to the live observation.' : 'A high-fidelity atmospheric digital twin for inspecting air masses, frontal structure, terrain, cloud layers, precipitation, wind vectors, and observation stations. Live observations can drive the scene while the Canvas map remains the evidence-analysis view.')
               ),
-              h('div', { className: 'flex flex-wrap items-center gap-2', 'data-weather-immersive-status-bar': true, role: 'status', 'aria-label': geographicMode ? 'Geographic 3D status' : 'Conceptual 3D status' },
+              h('div', { className: 'flex flex-wrap items-center gap-2', 'data-weather-immersive-status-bar': true, role: 'status', 'aria-labelledby': 'weather-3d-status-label' },
+                h('span', { id: 'weather-3d-status-label', className: 'sr-only' }, geographicMode ? 'Geographic 3D status' : 'Conceptual 3D status'),
                 h('span', { className: 'rounded-full bg-cyan-300 px-3 py-1.5 text-[0.6875rem] font-black text-cyan-950' }, geographicMode ? (d.geographicMapReady ? '\u25CF Geographic layers ready' : '\u25CB Loading geographic layers') : (engineReady ? '\u25CF 3D engine ready' : '\u25CB Loading 3D engine')),
                 h('span', { className: 'rounded-full px-3 py-1.5 text-[0.6875rem] font-black ' + (geographicMode ? 'bg-emerald-300 text-emerald-950' : (xrAvailable ? 'bg-violet-300 text-violet-950' : 'bg-white/10 text-slate-300')) }, geographicMode ? 'Open geographic data' : (xrAvailable ? 'WebXR detected' : 'Desktop 3D available')),
                 h('span', { className: 'rounded-full bg-white/10 px-3 py-1.5 text-[0.6875rem] font-black text-slate-200', 'data-weather-geographic-terrain-capability': geographicMode ? geographicTerrainCapability.code : undefined }, geographicMode ? geographicTerrainCapability.label : (immersiveQuality === 'high' ? 'High fidelity' : immersiveQuality === 'balanced' ? 'Balanced quality' : 'Performance mode')),
-                h('button', { type: 'button', onClick: toggleImmersiveSceneSummary, 'aria-pressed': immersiveSceneSummaryOpen, 'aria-label': immersiveSceneSummaryOpen ? 'Hide text scene summary' : 'Open text scene summary', className: 'min-h-11 rounded-lg border border-sky-300/35 bg-sky-300/10 px-3 py-1.5 text-[0.625rem] font-black text-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200' }, immersiveSceneSummaryOpen ? 'Hide text summary' : 'Text summary'),
-                teacherMode && h('button', { type: 'button', onClick: toggleImmersiveCheckpointRunner, 'aria-pressed': immersiveCheckpointRunnerOpen, 'aria-label': immersiveCheckpointRunnerOpen ? 'Pause guided checkpoint run' : 'Start guided checkpoint run', className: 'min-h-11 rounded-lg border border-emerald-300/35 bg-emerald-300/10 px-3 py-1.5 text-[0.625rem] font-black text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200' }, immersiveCheckpointRunnerOpen ? 'Pause run' : 'Start guided run'),
-                teacherMode && h('button', { type: 'button', onClick: toggleImmersivePresenterMode, 'aria-pressed': immersivePresenterMode, 'aria-label': immersivePresenterMode ? 'Exit presenter mode' : 'Open presenter mode', className: 'min-h-11 rounded-lg border border-fuchsia-300/35 bg-fuchsia-300/10 px-3 py-1.5 text-[0.625rem] font-black text-fuchsia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-200' }, immersivePresenterMode ? 'Exit presenter' : 'Presenter mode'),
-                h('button', { type: 'button', onClick: toggleImmersiveStageMode, 'aria-pressed': immersiveStageMode, 'aria-label': immersiveStageMode ? 'Exit 3D stage mode' : 'Enter 3D stage mode', className: 'min-h-11 rounded-lg border border-amber-300/35 bg-amber-300/10 px-3 py-1.5 text-[0.625rem] font-black text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200' }, immersiveStageMode ? 'Exit stage mode' : 'Enter stage mode')
+                h('button', { type: 'button', onClick: toggleImmersiveSceneSummary, 'aria-pressed': immersiveSceneSummaryOpen, className: 'min-h-11 rounded-lg border border-sky-300/35 bg-sky-300/10 px-3 py-1.5 text-[0.625rem] font-black text-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200' }, immersiveSceneSummaryOpen ? 'Hide text summary' : 'Text summary'),
+                teacherMode && h('button', { type: 'button', onClick: toggleImmersiveCheckpointRunner, 'aria-pressed': immersiveCheckpointRunnerOpen, className: 'min-h-11 rounded-lg border border-emerald-300/35 bg-emerald-300/10 px-3 py-1.5 text-[0.625rem] font-black text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200' }, immersiveCheckpointRunnerOpen ? 'Pause run' : 'Start guided run'),
+                teacherMode && h('button', { type: 'button', onClick: toggleImmersivePresenterMode, 'aria-pressed': immersivePresenterMode, className: 'min-h-11 rounded-lg border border-fuchsia-300/35 bg-fuchsia-300/10 px-3 py-1.5 text-[0.625rem] font-black text-fuchsia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-200' }, immersivePresenterMode ? 'Exit presenter' : 'Presenter mode'),
+                h('button', { type: 'button', onClick: toggleImmersiveStageMode, 'aria-pressed': immersiveStageMode, className: 'min-h-11 rounded-lg border border-amber-300/35 bg-amber-300/10 px-3 py-1.5 text-[0.625rem] font-black text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200' }, immersiveStageMode ? 'Exit stage mode' : 'Enter stage mode')
               )
             ),
             h('div', { className: 'grid gap-4 p-3 sm:p-5 ' + (immersiveStageMode ? 'xl:grid-cols-1' : 'xl:grid-cols-[minmax(0,1fr)_380px]'), 'data-weather-immersive-layout': immersiveStageMode ? 'stage' : 'control-rail' },
@@ -15887,7 +16579,7 @@ var geographyGroup = new THREE.Group();
                         type: 'button',
                         disabled: !engineReady || !!engineError,
                         onClick: function () { setImmersiveCameraPreset(view.id); },
-                        'aria-label': view.label + ' camera view',
+                        'aria-label': __alloT('stem.weathersystems.a11y_camera_view', '{label} camera view').replace('{label}', view.label),
                         'aria-pressed': active,
                         className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.6875rem] font-black transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:opacity-40 ' + (active ? 'border-cyan-300 bg-cyan-300 text-cyan-950 shadow-lg' : 'border-white/10 bg-white/5 text-slate-100 hover:bg-white/10')
                       }, h('span', { className: 'text-sm', 'aria-hidden': true }, view.icon), h('span', null, view.label));
@@ -16160,9 +16852,9 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                           h('p', { className: 'px-3 pt-2 text-[0.625rem] font-bold text-slate-300', 'data-weather-feature-evidence-time': true }, selectedFeatureEvidence.sourceLabel),
                           h('dl', { className: 'grid grid-cols-2 gap-2 p-3', 'aria-label': selectedGlossaryFeature.label + ' current evidence values' }, selectedFeatureEvidence.metrics.map(function (metric) {
                             return h('div', { key: metric.label, className: 'rounded-lg border border-white/10 bg-white/5 px-2.5 py-2', 'data-weather-evidence-kind': metric.kind },
-                              h('div', { className: 'flex flex-wrap items-start justify-between gap-1.5' },
-                                h('dt', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-slate-300' }, metric.label),
-                                h('span', { className: 'rounded-full border px-1.5 py-0.5 text-[0.5rem] font-black uppercase tracking-wide ' + (evidenceKindClasses[metric.kind] || evidenceKindClasses.model), 'aria-label': (evidenceKindLabels[metric.kind] || 'Model') + ' value' }, evidenceKindLabels[metric.kind] || 'Model')
+                              h('dt', { className: 'flex flex-wrap items-start justify-between gap-1.5 text-[0.5625rem] font-black uppercase tracking-wide text-slate-300' },
+                                h('span', null, metric.label),
+                                h('span', { className: 'rounded-full border px-1.5 py-0.5 text-[0.5rem] font-black uppercase tracking-wide ' + (evidenceKindClasses[metric.kind] || evidenceKindClasses.model), 'aria-label': __alloT('stem.weathersystems.a11y_metric_val_aria', '{label} value').replace('{label}', function () { return evidenceKindLabels[metric.kind] || 'Model'; }) }, evidenceKindLabels[metric.kind] || 'Model')
                               ),
                               h('dd', { className: 'mt-1 text-[0.6875rem] font-black text-white' }, metric.value)
                             );
@@ -16428,7 +17120,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                     )
                   ),
                   !geographicMode && h('p', { className: 'mt-1 text-[0.6875rem] leading-relaxed text-slate-300', role: 'status', 'aria-live': 'polite', 'data-weather-focus-status': true }, focusDetail.detail),
-                  !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': (immersiveFocusSpotlight ? 'Turn off' : 'Turn on') + ' the visual focus spotlight', 'data-weather-focus-spotlight-toggle': 'controls', className: 'mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? focusSpotlightTheme.state : 'border-white/10 bg-white/5 text-slate-300') },
+                  !geographicMode && h('button', { type: 'button', onClick: toggleImmersiveFocusSpotlight, 'aria-pressed': immersiveFocusSpotlight, 'aria-label': immersiveFocusSpotlight ? __alloT('stem.weathersystems.a11y_spotlight_off', 'Turn off the visual focus spotlight') : __alloT('stem.weathersystems.a11y_spotlight_on', 'Turn on the visual focus spotlight'), 'data-weather-focus-spotlight-toggle': 'controls', className: 'mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 ' + (immersiveFocusSpotlight ? focusSpotlightTheme.state : 'border-white/10 bg-white/5 text-slate-300') },
                     h('span', { className: 'flex min-w-0 items-center gap-2' },
                       h('span', { className: 'h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_12px_currentColor]', style: { backgroundColor: focusSpotlightTheme.color }, 'aria-hidden': true }),
                       h('span', { className: 'min-w-0' }, h('span', { className: 'block text-[0.6875rem] font-black' }, 'Visual spotlight'), h('span', { className: 'block truncate text-[0.5625rem] font-medium opacity-80' }, 'Ground halo follows analysis focus'))
@@ -16543,7 +17235,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                       h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-wide text-emerald-300' }, 'Guided field investigation'),
                       h('h4', { id: 'weather-geographic-investigation-title', className: 'mt-1 text-sm font-black' }, geographicInvestigationPaused ? 'Custom exploration' : geographicFieldStep.label)
                     ),
-                    h('span', { className: 'rounded-full px-2 py-1 text-[0.6875rem] font-black ' + (geographicInvestigationPaused ? 'bg-amber-300 text-amber-950' : 'bg-emerald-300 text-emerald-950'), 'aria-label': geographicInvestigationPaused ? 'Guided investigation paused' : 'Step ' + (geographicFieldStep.index + 1) + ' of ' + geographicFieldStep.total }, geographicInvestigationPaused ? 'Paused' : (geographicFieldStep.index + 1) + '/' + geographicFieldStep.total)
+                    h('span', { className: 'rounded-full px-2 py-1 text-[0.6875rem] font-black ' + (geographicInvestigationPaused ? 'bg-amber-300 text-amber-950' : 'bg-emerald-300 text-emerald-950'), 'aria-label': geographicInvestigationPaused ? __alloT('stem.weathersystems.a11y_investigation_paused', 'Guided investigation paused') : __alloT('stem.weathersystems.a11y_investigation_step_aria', 'Step {step} of {total}').replace('{step}', geographicFieldStep.index + 1).replace('{total}', geographicFieldStep.total) }, geographicInvestigationPaused ? 'Paused' : (geographicFieldStep.index + 1) + '/' + geographicFieldStep.total)
                   ),
                   h('p', { id: 'weather-geographic-investigation-prompt', className: 'mt-3 text-xs font-bold leading-relaxed text-white', 'data-weather-geographic-investigation-prompt': true }, geographicInvestigationPaused ? 'Camera or evidence layers were adjusted manually.' : geographicFieldStep.prompt),
                   h('p', { className: 'mt-1 text-[0.6875rem] leading-relaxed ' + (geographicInvestigationPaused ? 'text-amber-100' : 'text-emerald-100'), 'data-weather-geographic-investigation-status': geographicInvestigationPaused ? 'paused' : 'active' }, geographicInvestigationPaused ? 'Choose a numbered step or resume the previous step to restore its coordinated camera and layers.' : geographicFieldStep.evidence),
@@ -16971,7 +17663,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
               }, '\uD83D\uDCCB Copy mission brief')
             ),
             h('div', { className: 'p-4' },
-              h('div', { className: 'grid gap-2 sm:grid-cols-2', role: 'list', 'aria-label': band + ' classroom mission choices' }, missions.map(function (item) {
+              h('div', { className: 'grid gap-2 sm:grid-cols-2', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_band_mission_choices', '{band} classroom mission choices').replace('{band}', band) }, missions.map(function (item) {
                 var selected = item.id === mission.id;
                 return h('div', { key: item.id, role: 'listitem' }, h('button', {
                   type: 'button',
@@ -17029,7 +17721,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                   h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-emerald-950 text-emerald-300' : 'bg-emerald-100 text-emerald-900') }, band + ' pathway')
                 ),
                 h('p', { className: 'mt-2 text-sm leading-relaxed ' + mutedClass }, support.description),
-                h('ul', { className: 'mt-3 grid gap-2 md:grid-cols-3', 'aria-label': support.label + ' mission supports' }, support.supports.map(function (item) {
+                h('ul', { className: 'mt-3 grid gap-2 md:grid-cols-3', 'aria-label': __alloT('stem.weathersystems.a11y_mission_supports', '{label} mission supports').replace('{label}', support.label) }, support.supports.map(function (item) {
                   return h('li', { key: item, className: 'rounded-lg border p-3 text-xs font-bold leading-relaxed ' + (dark ? 'border-emerald-900 bg-slate-950/60' : 'border-emerald-100 bg-white') }, '\u2713 ' + item);
                 }))
               ),
@@ -17368,7 +18060,7 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
               )
             ),
             h('div', { className: 'p-4' },
-              h('div', { className: 'grid gap-3 md:grid-cols-2', role: 'list', 'aria-label': band + ' teacher conference look-fors' }, criteria.map(function (criterion, index) {
+              h('div', { className: 'grid gap-3 md:grid-cols-2', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_band_conference_lookfors', '{band} teacher conference look-fors').replace('{band}', band) }, criteria.map(function (criterion, index) {
                 var selected = ratings[criterion.id] || '';
                 return h('div', { key: criterion.id, role: 'listitem', className: 'rounded-xl border p-4 ' + (dark ? 'border-slate-700 bg-slate-950/60' : 'border-slate-200 bg-white') },
                   h('div', { className: 'flex items-start justify-between gap-3' },

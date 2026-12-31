@@ -32,11 +32,27 @@
 
   function createHandlers({
       inputText, sourceTopic, leveledTextLanguage, currentUiLanguage, history,
-      stickers, stickersMapRef, generatedContent, _isCanvasEnv, resolvePacketsPageUrl,
+      stickers, stickersMapRef, generatedContent, _isCanvasEnv, resolvePacketsPageUrl: hostResolvePacketsPageUrl,
       addToast, warnLog, t, setConfirmDialog
   }) {
     // Large recordings or a slow first download can outlast the browser's
     // permission to open a tab. Ask for a fresh click after storage commits.
+    const resolvePacketsPageUrl = (targetHref) => {
+      const cleanRel = String(targetHref || '').replace(/^\.?\//, '');
+      if (typeof hostResolvePacketsPageUrl === 'function') {
+        try {
+          const resolved = hostResolvePacketsPageUrl(cleanRel);
+          if (resolved && typeof resolved === 'string') return resolved;
+        } catch (_) {}
+      }
+      const proto = String(window.location?.protocol || '').toLowerCase();
+      const host = String(window.location?.hostname || '').toLowerCase();
+      const isLocalOrElectron = proto === 'file:' || proto === 'app:' || !host
+        || /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(host)
+        || /(?:^|\.)(?:local|localhost)$|staging/i.test(host)
+        || !!(window.electronAPI || window.__alloElectron);
+      return (isLocalOrElectron ? './' : 'https://alloflow-cdn.pages.dev/') + cleanRel;
+    };
     const openPacket = async (targetHref, title) => {
       if (window.navigator?.userActivation?.isActive === false) {
         const confirmed = await new Promise(resolve => setConfirmDialog({
@@ -93,7 +109,7 @@
       for (let gi = 0; gi < glossaryHist.length && customSupports.length < 40; gi++) {
         let entries = glossaryHist[gi].data;
         if (typeof entries === 'string') {
-          try { entries = JSON.parse(entries); } catch (_) { entries = []; }
+          try { entries = JSON.parse(entries, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { entries = []; }
         }
         if (!Array.isArray(entries)) continue;
         for (let ei = 0; ei < entries.length && customSupports.length < 40; ei++) {

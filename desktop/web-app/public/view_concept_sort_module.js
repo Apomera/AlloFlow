@@ -463,6 +463,146 @@ function conceptSortNormalizePlacementReasons(raw) {
   });
   return out;
 }
+function conceptSortResolveStudentPlacements(categories, items, ownResp, propsObj, lastCompletion) {
+  var cats = Array.isArray(categories) ? categories.filter(Boolean) : [];
+  var itemList = Array.isArray(items) ? items.filter(Boolean) : [];
+  var validCatIds = new Set(cats.map(function (c) {
+    return String(c.id);
+  }));
+  var itemById = {};
+  itemList.forEach(function (it) {
+    if (it && it.id != null) itemById[String(it.id)] = it;
+  });
+  var map = {};
+  var assign = function (itemId, catId) {
+    if (itemId == null || catId == null) return;
+    var ik = String(itemId);
+    var ck = String(catId);
+    if (ik === '__proto__' || ik === 'constructor' || ik === 'prototype') return;
+    if (!ck || ck === 'deck' || ck === 'bank' || !validCatIds.has(ck)) return;
+    if (Object.prototype.hasOwnProperty.call(itemById, ik)) map[ik] = ck;
+  };
+  var ingestMap = function (raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+    Object.keys(raw).forEach(function (k) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+      var v = raw[k];
+      if (Array.isArray(v) && validCatIds.has(String(k))) {
+        v.forEach(function (entry) {
+          var entryId = entry && typeof entry === 'object' ? entry.id : entry;
+          assign(entryId, k);
+        });
+      } else if (typeof v === 'string' || typeof v === 'number') {
+        assign(k, v);
+      }
+    });
+  };
+  // Never read item.categoryId as a student placement — only explicit student container/placement state.
+  itemList.forEach(function (it) {
+    if (it && it.id != null && it.currentContainer != null) assign(it.id, it.currentContainer);
+  });
+  if (ownResp && typeof ownResp === 'object') {
+    ingestMap(ownResp.placements);
+    ingestMap(ownResp.sortedItems);
+    ingestMap(ownResp.buckets);
+  }
+  if (propsObj && typeof propsObj === 'object') {
+    ingestMap(propsObj.placements);
+    ingestMap(propsObj.studentPlacements);
+    ingestMap(propsObj.sortedItems);
+  }
+  var completionPlacedCount = 0;
+  if (lastCompletion && typeof lastCompletion === 'object') {
+    if (lastCompletion.completedAll === true) {
+      // Student has already completed and verified 100% of the board in this session.
+      itemList.forEach(function (it) {
+        if (it && it.id != null && it.categoryId != null) assign(it.id, it.categoryId);
+      });
+      completionPlacedCount = itemList.length;
+    } else {
+      if (Array.isArray(lastCompletion.incorrectPlacements)) {
+        lastCompletion.incorrectPlacements.forEach(function (inc) {
+          if (inc && inc.itemId != null && inc.placedCategoryId != null) {
+            assign(inc.itemId, inc.placedCategoryId);
+          }
+        });
+      }
+      var cCorrect = Number(lastCompletion.correctPlacements);
+      var cIncorrect = Array.isArray(lastCompletion.incorrectPlacements) ? lastCompletion.incorrectPlacements.length : 0;
+      if (Number.isFinite(cCorrect) && cCorrect >= 0) {
+        completionPlacedCount = Math.min(itemList.length, Math.round(cCorrect) + cIncorrect);
+      }
+    }
+  }
+  var mapPlacedCount = Object.keys(map).length;
+  var explicitPlacedCount = ownResp && Number.isFinite(Number(ownResp.placedCount)) ? Math.max(0, Math.min(itemList.length, Math.round(Number(ownResp.placedCount)))) : 0;
+  return {
+    placements: map,
+    placedCount: Math.max(mapPlacedCount, explicitPlacedCount, completionPlacedCount),
+    totalCount: itemList.length
+  };
+}
+function conceptSortBuildPlainText(opts) {
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var title = String(cfg.title || 'Concept Sort').trim();
+  var cats = Array.isArray(cfg.categories) ? cfg.categories.filter(Boolean) : [];
+  var items = Array.isArray(cfg.items) ? cfg.items.filter(Boolean) : [];
+  var isTeacher = cfg.isTeacher === true;
+  var placements = cfg.studentPlacements && typeof cfg.studentPlacements === 'object' ? cfg.studentPlacements : {};
+  var placementReasons = conceptSortNormalizePlacementReasons(cfg.placementReasons);
+  var reasoningText = String(cfg.reasoningText || '').trim();
+  if (!cats.length && !items.length) return '';
+  var parts = [];
+  if (title) parts.push(title);
+  if (isTeacher) {
+    var catIdSet = new Set(cats.map(function (c) {
+      return String(c.id);
+    }));
+    cats.forEach(function (c) {
+      var catItems = items.filter(function (it) {
+        return String(it.categoryId) === String(c.id);
+      });
+      var lines = [String(c.label || c.id || 'Category') + ':'];
+      if (catItems.length) {
+        catItems.forEach(function (it) {
+          lines.push('- ' + String(it.content || '').trim());
+        });
+      } else {
+        lines.push('- (No items)');
+      }
+      parts.push(lines.join('\n'));
+    });
+    var orphans = items.filter(function (it) {
+      return !catIdSet.has(String(it.categoryId));
+    });
+    if (orphans.length) {
+      parts.push('Uncategorized:\n' + orphans.map(function (it) {
+        return '- ' + String(it.content || '').trim();
+      }).join('\n'));
+    }
+  } else {
+    var placedCount = Number.isFinite(Number(cfg.placedCount)) ? Math.max(0, Math.min(items.length, Math.round(Number(cfg.placedCount)))) : Object.keys(placements).length;
+    if (items.length > 0) parts.push('Placed: ' + placedCount + '/' + items.length);
+    cats.forEach(function (c) {
+      var cId = String(c.id);
+      var placedHere = items.filter(function (it) {
+        return it && it.id != null && Object.prototype.hasOwnProperty.call(placements, String(it.id)) && String(placements[String(it.id)]) === cId;
+      });
+      var lines = [String(c.label || c.id || 'Category') + ':'];
+      if (placedHere.length) {
+        placedHere.forEach(function (it) {
+          var reason = placementReasons[String(it.id)];
+          lines.push('- ' + String(it.content || '').trim() + (reason ? ' — ' + reason.trim() : ''));
+        });
+      } else {
+        lines.push('- (None placed yet)');
+      }
+      parts.push(lines.join('\n'));
+    });
+    if (reasoningText) parts.push('Sorting Reasoning:\n' + reasoningText);
+  }
+  return parts.join('\n\n');
+}
 function conceptSortBuildPortfolioHtml(opts) {
   var cfg = opts && typeof opts === 'object' ? opts : {};
   var data = cfg.data && typeof cfg.data === 'object' ? cfg.data : {};
@@ -819,6 +959,16 @@ function ConceptSortView(props) {
   speakingCsRef.current = isSpeakingCs;
   var mountedCsRef = React.useRef(true);
   var editFocusRafRef = React.useRef(null);
+  var _csCopiedState = React.useState(false);
+  var csCopied = _csCopiedState[0],
+    setCsCopied = _csCopiedState[1];
+  var _csCopySrState = React.useState('');
+  var csCopySrStatus = _csCopySrState[0],
+    setCsCopySrStatus = _csCopySrState[1];
+  var csCopyTimerRef = React.useRef(null);
+  var _csLastCompletionState = React.useState(null);
+  var csLastCompletion = _csLastCompletionState[0],
+    setCsLastCompletion = _csLastCompletionState[1];
   var stopConceptSortSpeech = function () {
     if (typeof window !== 'undefined') {
       try {
@@ -836,6 +986,13 @@ function ConceptSortView(props) {
     setOpenRefineItemId(null);
     _localReasoningState[1]('');
     _localPlacementReasonsState[1]({});
+    setCsLastCompletion(null);
+    if (csCopyTimerRef.current) {
+      clearTimeout(csCopyTimerRef.current);
+      csCopyTimerRef.current = null;
+    }
+    setCsCopied(false);
+    setCsCopySrStatus('');
     if (speakingCsRef.current || spokeRef.current) stopConceptSortSpeech();
   }, [csResId]);
   React.useEffect(function () {
@@ -857,6 +1014,10 @@ function ConceptSortView(props) {
     }
     return function () {
       mountedCsRef.current = false;
+      if (csCopyTimerRef.current) {
+        clearTimeout(csCopyTimerRef.current);
+        csCopyTimerRef.current = null;
+      }
       if (typeof window !== 'undefined') {
         window.removeEventListener('allo-speech-state', onSpeechState);
         window.removeEventListener('alloflow-mute-changed', onMuteChange);
@@ -1068,11 +1229,27 @@ function ConceptSortView(props) {
   var csUpdateCategoryLabel = typeof props.csUpdateCategoryLabel === 'function' ? props.csUpdateCategoryLabel : function () {};
   var csUpdateItemText = typeof props.csUpdateItemText === 'function' ? props.csUpdateItemText : function () {};
   const editButtons = React.useRef(new Map()),
+    moveSelects = React.useRef(new Map()),
     editFocusTicket = React.useRef(0);
   const editKey = (kind, id) => JSON.stringify([generatedContent?.id, kind, id]);
   const editButtonRef = (kind, id) => element => {
     const key = editKey(kind, id);
     if (element) editButtons.current.set(key, element);else editButtons.current.delete(key);
+  };
+  const moveSelectRef = id => element => {
+    const key = editKey('move', id);
+    if (element) moveSelects.current.set(key, element);else moveSelects.current.delete(key);
+  };
+  const returnMoveFocus = id => {
+    const key = editKey('move', id),
+      ticket = ++editFocusTicket.current;
+    if (editFocusRafRef.current !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(editFocusRafRef.current);
+    editFocusRafRef.current = requestAnimationFrame(() => {
+      editFocusRafRef.current = null;
+      const sel = moveSelects.current.get(key),
+        active = document.activeElement;
+      if (ticket === editFocusTicket.current && sel?.isConnected && (!active || active === document.body || !active.isConnected)) sel.focus();
+    });
   };
   const beginEdit = (kind, id, text) => {
     editFocusTicket.current++;
@@ -1301,6 +1478,181 @@ function ConceptSortView(props) {
     });
     return (String(it.content || '') + ' ' + String(cat?.label || '')).toLowerCase().indexOf(reviewQuery) !== -1;
   }).length : reviewItems.length;
+  var isTeacherReviewView = Boolean(isTeacherMode && !isIndependentMode);
+  var studentPlacementInfo = conceptSortResolveStudentPlacements(playableCats, playableItems, ownResp, props, csLastCompletion);
+  var progressTotalItems = isTeacherReviewView ? reviewItems.length : studentPlacementInfo.totalCount;
+  var progressPlacedItems = isTeacherReviewView ? Math.max(0, reviewItems.length - orphanItems.length) : studentPlacementInfo.placedCount;
+  var progressPct = progressTotalItems > 0 ? Math.max(0, Math.min(100, Math.round(progressPlacedItems / progressTotalItems * 100))) : 0;
+  var conceptSortPlainText = conceptSortBuildPlainText({
+    title: generatedContent?.title || _conceptSortText(t, 'concept_sort.default_title', 'Concept Sort'),
+    categories: isTeacherReviewView ? reviewCategories : playableCats,
+    items: isTeacherReviewView ? reviewItems : playableItems,
+    isTeacher: isTeacherReviewView,
+    studentPlacements: studentPlacementInfo.placements,
+    placedCount: studentPlacementInfo.placedCount,
+    placementReasons: studentPlacementReasons,
+    reasoningText: studentReasoning
+  });
+  var handleCopyConceptSort = function () {
+    if (!conceptSortPlainText) return;
+    var onCopied = function () {
+      if (!mountedCsRef.current) return;
+      setCsCopied(true);
+      var srMsg = _conceptSortText(t, 'concept_sort.copied_sr', 'Concept sort copied to clipboard.');
+      setCsCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try {
+          props.announceToSR(srMsg);
+        } catch (_) {}
+      }
+      var toastFn = typeof props.addToast === 'function' ? props.addToast : typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null;
+      if (toastFn) {
+        try {
+          toastFn(_conceptSortText(t, 'concept_sort.copied_toast', 'Concept sort copied to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (csCopyTimerRef.current) clearTimeout(csCopyTimerRef.current);
+      csCopyTimerRef.current = setTimeout(function () {
+        csCopyTimerRef.current = null;
+        if (mountedCsRef.current) setCsCopied(false);
+      }, 2000);
+    };
+    var fallbackCopy = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = conceptSortPlainText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ta.setSelectionRange(0, conceptSortPlainText.length);
+          } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) onCopied();
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(conceptSortPlainText)).then(onCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  };
+  var wrappedHandleGameCompletion = function (kind, payload) {
+    if (kind === 'conceptSort' && payload && typeof payload === 'object') {
+      setCsLastCompletion({
+        completedAll: Number(payload.correctPlacements) >= Number(payload.totalItems) && Number(payload.totalItems) > 0,
+        correctPlacements: payload.correctPlacements,
+        incorrectPlacements: payload.incorrectPlacements
+      });
+    } else if (kind === 'conceptSortAttempt' && payload && typeof payload === 'object') {
+      setCsLastCompletion({
+        completedAll: false,
+        correctPlacements: payload.correctPlacements,
+        incorrectPlacements: payload.incorrectPlacements
+      });
+    }
+    if (typeof handleGameCompletion === 'function') {
+      return handleGameCompletion.apply(null, arguments);
+    }
+    return undefined;
+  };
+  var conceptSortProgressPill = progressTotalItems > 0 ? /*#__PURE__*/React.createElement("div", {
+    "data-concept-sort-progress": "true",
+    className: "inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-900"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tabular-nums"
+  }, progressPlacedItems, "/", progressTotalItems, " ", isTeacherReviewView ? _conceptSortText(t, 'concept_sort.categorized_label', 'categorized') : _conceptSortText(t, 'concept_sort.placed_label', 'placed')), /*#__PURE__*/React.createElement("div", {
+    role: "progressbar",
+    "aria-label": isTeacherReviewView ? _conceptSortText(t, 'concept_sort.categorized_progress_aria', 'Categorized cards progress') : _conceptSortText(t, 'concept_sort.placed_progress_aria', 'Card placement progress'),
+    "aria-valuemin": 0,
+    "aria-valuemax": progressTotalItems,
+    "aria-valuenow": progressPlacedItems,
+    "aria-valuetext": progressPlacedItems + ' of ' + progressTotalItems,
+    className: "w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden"
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-concept-sort-progress-fill": "true",
+    className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none",
+    style: {
+      width: progressPct + '%'
+    }
+  }))) : null;
+  var conceptSortCopyButton = /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-concept-sort-copy": "true",
+    disabled: !conceptSortPlainText,
+    onClick: handleCopyConceptSort,
+    title: isTeacherReviewView ? _conceptSortText(t, 'concept_sort.copy_sort_teacher_tip', 'Copy full categorized concept sort') : _conceptSortText(t, 'concept_sort.copy_sort_student_tip', 'Copy categories and your placed cards'),
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, csCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    focusable: "false",
+    width: "14",
+    height: "14",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "9",
+    width: "13",
+    height: "13",
+    rx: "2",
+    ry: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+  })), /*#__PURE__*/React.createElement("span", null, csCopied ? _conceptSortText(t, 'common.copied_short', 'Copied') : _conceptSortText(t, 'concept_sort.copy_sort', 'Copy sort')));
+  var handleOpenOfflineConceptSort = function () {
+    var cats = Array.isArray(reviewCategories) && reviewCategories.length ? reviewCategories : playableCats;
+    var items = Array.isArray(reviewItems) && reviewItems.length ? reviewItems : playableItems;
+    if (!cats.length || !items.length) return;
+    var clean = function (s) {
+      return String(s == null ? '' : s).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var catById = {};
+    var catLines = [];
+    cats.slice(0, 8).forEach(function (c) {
+      if (!c) return;
+      var lbl = clean(c.label);
+      if (!lbl) return;
+      catById[String(c.id)] = lbl;
+      catLines.push(lbl);
+    });
+    var cardLines = [];
+    items.slice(0, 32).forEach(function (it) {
+      if (!it) return;
+      var txt = clean(it.content);
+      var catLbl = catById[String(it.categoryId)];
+      if (txt && catLbl) cardLines.push(txt + ' | ' + catLbl);
+    });
+    if (!catLines.length || !cardLines.length) return;
+    var topicTitle = clean(generatedContent?.title || generatedContent?.config?.topic || 'Concept Sort').slice(0, 80);
+    var base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-choice.html' : 'https://alloflow-cdn.pages.dev/packets-choice.html';
+    var url = base + '#activity=concept_sort&topic=' + encodeURIComponent(topicTitle) + '&cats=' + encodeURIComponent(catLines.join('\n')) + '&cards=' + encodeURIComponent(cardLines.join('\n').slice(0, 2800)) + '&from=alloflow';
+    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+  };
+  var conceptSortOfflineButton = /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-concept-sort-open-offline": "true",
+    disabled: !playableCats.length || !playableItems.length,
+    onClick: handleOpenOfflineConceptSort,
+    title: "Open in AlloFlow Packets to build a zero-AI offline student Concept Sort (.html) file",
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+  }, /*#__PURE__*/React.createElement("span", null, "Offline Sort Packet"), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "→"));
   var handleConceptSortGroupKeyDown = function (e) {
     if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
@@ -1546,7 +1898,7 @@ function ConceptSortView(props) {
     className: "rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900"
   }, generatedContent.data.requireReasons && /*#__PURE__*/React.createElement("p", null, _conceptSortText(t, 'resource_nav.adjust.reasons', 'Require a reason for each placement before checking')), generatedContent.data.hidePictures && /*#__PURE__*/React.createElement("p", null, _conceptSortText(t, 'resource_nav.adjust.picture_review', 'Pictures are available here for review. Students sort without picture cues.'))), /*#__PURE__*/React.createElement("div", {
     "data-concept-sort-review-bar": "true",
-    className: "flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"
+    className: "no-print print:hidden flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1602,7 +1954,7 @@ function ConceptSortView(props) {
     categories: reviewCategories.length,
     items: reviewItems.length
   }) || `${reviewCategories.length} categories · ${reviewItems.length} items`))), reviewItems.length >= 6 && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center gap-2"
+    className: "no-print print:hidden flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "relative flex-1 min-w-[12rem] max-w-sm"
   }, /*#__PURE__*/React.createElement("input", {
@@ -1846,8 +2198,13 @@ function ConceptSortView(props) {
         "aria-label": `${t('concept_sort.edit_item') || 'Edit item'} ${item.content}`
       }, bt(item.content)), /*#__PURE__*/React.createElement("select", {
         value: cat.__orphans ? '' : item.categoryId,
+        ref: moveSelectRef(item.id),
+        "data-concept-sort-move": item.id,
         onChange: e => {
-          if (e.target.value) csMoveItem(item.id, e.target.value);
+          if (e.target.value) {
+            csMoveItem(item.id, e.target.value);
+            returnMoveFocus(item.id);
+          }
         },
         "data-concept-sort-action": true,
         style: {
@@ -2042,7 +2399,7 @@ function ConceptSortView(props) {
         className: "hidden xl:inline text-xs font-semibold"
       }, _conceptSortText(t, 'common.delete', 'Delete')))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("div", {
         hidden: !!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim(),
-        className: `${!!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim() ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`
+        className: `${!!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim() ? 'hidden' : 'flex'} items-center gap-1 px-1`
       }, /*#__PURE__*/React.createElement("input", {
         type: "text",
         value: refineInput,
@@ -2166,7 +2523,7 @@ function ConceptSortView(props) {
     playSound: playSound,
     onGenerateItem: !csTextDoor?.disabled ? handleGenerateConceptItem : undefined,
     onScoreUpdate: handleGameScoreUpdate,
-    onGameComplete: handleGameCompletion,
+    onGameComplete: wrappedHandleGameCompletion,
     onExplainIncorrect: !csTextDoor?.disabled ? handleExplainConceptSortItem : undefined,
     imageScale: conceptSortImageScale,
     onImageScaleChange: setConceptSortImageScale,
@@ -2178,7 +2535,9 @@ function ConceptSortView(props) {
 ConceptSortView.helpers = {
   conceptSortAuditReasoning: conceptSortAuditReasoning,
   conceptSortBuildPortfolioHtml: conceptSortBuildPortfolioHtml,
-  conceptSortNormalizePlacementReasons: conceptSortNormalizePlacementReasons
+  conceptSortNormalizePlacementReasons: conceptSortNormalizePlacementReasons,
+  conceptSortResolveStudentPlacements: conceptSortResolveStudentPlacements,
+  conceptSortBuildPlainText: conceptSortBuildPlainText
 };
 
   window.AlloModules = window.AlloModules || {};

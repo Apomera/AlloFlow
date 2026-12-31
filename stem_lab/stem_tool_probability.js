@@ -58,6 +58,7 @@ window.StemLab = window.StemLab || {
   // Fills {value1}-style placeholders, so a translation can reorder them.
   var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-probability-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-probability-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"probability\"],[data-stem-tool-shell=\"probability\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"probability\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"probability\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"probability\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"probability\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"probability\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"probability\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"probability\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   // ── Audio + WCAG (auto-injected) ──
   function isProbGlobalMuted() {
@@ -180,7 +181,7 @@ window.StemLab = window.StemLab || {
       '@media (forced-colors:active){[data-probability-root] .prob-track{border:1px solid CanvasText}[data-probability-root] .prob-track-fill{forced-color-adjust:none;background:Highlight!important}[data-probability-root] .prob-target{forced-color-adjust:none;background:CanvasText!important;box-shadow:0 0 0 1px Canvas!important}}',
       // Bayes tree: the stacked version under 600 px of card width (labels stay 12 px+).
       '.prob-bayes-tall{display:none}@container (max-width:600px){.prob-bayes-wide{display:none!important}.prob-bayes-tall{display:block!important}}',
-      '@media(forced-colors:active){[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],[role="progressbar"]){border-color:ButtonText!important}}'
+      '@media(forced-colors:active){[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],[role="progressbar"]){border-color:ButtonText!important}[data-probability-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-probability-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1417,7 +1418,18 @@ window.StemLab = window.StemLab || {
       }
     } catch (e) { /* resize stays static — still usable */ }
     _v3.booted = true;
+    var _v3Resume = function () {
+      if (!_v3.booted || (typeof document !== 'undefined' && document.hidden)) return;
+      if (!_v3.raf) _v3.raf = window.requestAnimationFrame(tick);
+    };
+    _v3._visResume = _v3Resume;
     var tick = function () {
+      if (!_v3.booted) { _v3.raf = null; return; }
+      if (typeof document !== 'undefined' && document.hidden) {
+        _v3.raf = null;
+        document.addEventListener('visibilitychange', _v3Resume, { once: true });
+        return;
+      }
       _v3.raf = window.requestAnimationFrame(tick);
       var w = _v3.want;
       if (w) {
@@ -1432,6 +1444,11 @@ window.StemLab = window.StemLab || {
     if (_v3.onStatus) _v3.onStatus('ok');
   }
   function _v3Teardown() {
+    _v3.booted = false;
+    if (_v3._visResume && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', _v3._visResume);
+      _v3._visResume = null;
+    }
     if (_v3.raf) { window.cancelAnimationFrame(_v3.raf); _v3.raf = null; }
     if (_v3.ro) { try { _v3.ro.disconnect(); } catch (e) {} _v3.ro = null; }
     if (_v3.controls && _v3.controls.dispose) { try { _v3.controls.dispose(); } catch (e) {} }
@@ -1954,6 +1971,130 @@ window.StemLab = window.StemLab || {
     });
   }
 
+  function ProbGraphAccessBar(props) {
+    var React = props.React, h = React.createElement;
+    var th = props.theme || {};
+    var empPts = Array.isArray(props.empirical) ? props.empirical : [];
+    var theoPts = Array.isArray(props.theoretical) ? props.theoretical : [];
+    var summary = String(props.summary || '');
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(''); var playingKey = playState[0], setPlayingKey = playState[1];
+    var keyBase = 'prob-ga-' + String(props.kind || 'dist');
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && (g.isPlaying(keyBase + '-emp') || g.isPlaying(keyBase + '-theo')) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, [keyBase]);
+
+    if (empPts.length < 2 && theoPts.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var primary = empPts.length >= 2 ? empPts : theoPts;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(primary, { name: props.name || 'Probability distribution' })
+      : { text: summary, points: [] };
+    var fullDesc = summary ? (summary + (descObj && descObj.text ? ' ' + descObj.text : '')) : (descObj && descObj.text || '');
+    var explorePts = primary.map(function (p) {
+      return { x: p.x, y: p.y, kind: '', feature: p.label ? String(p.label) : '' };
+    });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeLabel = activePt
+      ? ((activePt.feature ? activePt.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y)))
+      : 'Focus & press Left/Right arrows';
+
+    var btnBg = th.isContrast ? '#000000' : (th.isDark ? '#1e293b' : '#ffffff');
+    var btnInk = th.isContrast ? '#ffff00' : (th.isDark ? '#f1f5f9' : '#1e293b');
+    var btnBorder = th.isContrast ? '#ffff00' : (th.isDark ? '#475569' : '#cbd5e1');
+    var activeBg = th.isContrast ? '#ffff00' : (th.isDark ? '#4c1d95' : '#ede9fe');
+    var activeInk = th.isContrast ? '#000000' : (th.isDark ? '#ffffff' : '#4c1d95');
+    var mkBtnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? activeBg : btnBg, color: on ? activeInk : btnInk, border: '1px solid ' + btnBorder
+      };
+    };
+
+    var playSeries = function (which, pts) {
+      var k = keyBase + '-' + which;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || pts.length < 2) {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlayingKey('');
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, { ymin: 0, ymax: 100 });
+      if (plan) {
+        setPlayingKey(which);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlayingKey(''); } });
+        if (!hd) setPlayingKey('');
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, onMove: function (i) { setStepIdx(i); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+    };
+
+    return h('div', {
+      'data-probability-graph-access': 'true',
+      style: { marginTop: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: th.isContrast ? '#000000' : (th.isDark ? '#0f172a' : '#f8fafc'), display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        h('button', {
+          type: 'button', 'data-prob-ga-describe': 'true', 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkBtnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc);
+          }
+        }, descOpen ? 'Hide distribution summary' : 'Describe distribution'),
+        empPts.length >= 2 && h('button', {
+          type: 'button', 'data-prob-ga-sonify': 'empirical', 'aria-pressed': playingKey === 'emp' ? 'true' : 'false',
+          style: mkBtnStyle(playingKey === 'emp'),
+          onClick: function () { playSeries('emp', empPts); }
+        }, playingKey === 'emp' ? 'Stop empirical audio' : 'Hear empirical'),
+        theoPts.length >= 2 && h('button', {
+          type: 'button', 'data-prob-ga-sonify': 'theoretical', 'aria-pressed': playingKey === 'theo' ? 'true' : 'false',
+          style: mkBtnStyle(playingKey === 'theo'),
+          onClick: function () { playSeries('theo', theoPts); }
+        }, playingKey === 'theo' ? 'Stop theoretical audio' : 'Hear theoretical'),
+        h('button', {
+          type: 'button', 'data-prob-ga-step': 'true', style: mkBtnStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var p = explorePts[next];
+            var msg = (p.feature ? p.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(p) : ('x=' + p.x + ', y=' + p.y));
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg);
+          }
+        }, 'Step bars (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeLabel)
+      ),
+      descOpen ? h('p', { 'data-prob-ga-summary': 'true', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+    );
+  }
+
   // The stage component. Its only state is "how many of the recorded trials are
   // revealed so far" plus the clock of the current replay.
   function ProbStage(props) {
@@ -2394,6 +2535,22 @@ window.StemLab = window.StemLab || {
         );
       }
     }
+
+    var gaEmpirical = outcomes.slice(0, G.MAX_COLS).map(function (o, i) {
+      var cnt = countOf(o.key);
+      var empPct = n > 0 ? Math.round((cnt / n) * 1000) / 10 : Math.round((Number(o.prob) || 0) * 1000) / 10;
+      return { x: i + 1, y: empPct, label: nameOf(o.key) + ' (' + empPct + '% observed, ' + (Math.round((Number(o.prob) || 0) * 1000) / 10) + '% theoretical)' };
+    });
+    var gaTheoretical = outcomes.slice(0, G.MAX_COLS).map(function (o, i) {
+      var thPct = Math.round((Number(o.prob) || 0) * 1000) / 10;
+      return { x: i + 1, y: thPct, label: nameOf(o.key) + ' (' + thPct + '% expected)' };
+    });
+    var gaSummaryText = outcomes.length
+      ? ((props.label || 'Distribution') + ': ' + n + ' trials across ' + outcomes.length + ' outcomes. ' + outcomes.slice(0, 8).map(function (o) {
+          var empPct = n > 0 ? ((countOf(o.key) / n) * 100).toFixed(1) : '0.0';
+          return nameOf(o.key) + ' observed ' + empPct + '% vs theoretical ' + ((Number(o.prob) || 0) * 100).toFixed(1) + '%';
+        }).join('; ') + '.')
+      : '';
 
     return h('div', { 'data-probability-stage-wrap': kind },
       props.forecast && stageEl
@@ -5300,7 +5457,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   ),
                   React.createElement("div", { style: { minWidth: 0 } },
                     React.createElement("span", { className: "prob-hero-badge" }, t('stem.probability.hero_badge', 'Probability · Chance & Distributions')),
-                    React.createElement("h3", { className: "text-lg font-black mt-0.5", style: { color: '#ffffff' } }, ctx.hostOwnsBack
+                    React.createElement("h2", { className: "text-lg font-black mt-0.5", style: { color: '#ffffff' } }, ctx.hostOwnsBack
                       ? t('stem.probability.study_choose', 'Choose an experiment')
                       : t('stem.probability.probability_lab', "\uD83C\uDFB2 Probability Lab"))
                   )
@@ -5962,7 +6119,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               // captions read); the theme's own card in dark; black in high contrast.
               return React.createElement('div', { 'data-probability-monty': 'true', className: 'rounded-xl p-4 mb-4', style: { background: isContrast ? '#000000' : isDark ? _cardBg : 'linear-gradient(135deg, #312e81 0%, #4338ca 100%)', color: '#ffffff', border: isContrast ? '2px solid #00ff00' : isDark ? '1px solid ' + _border : 'none' } },
                 React.createElement('div', { className: 'text-center mb-3' },
-                  React.createElement('div', { className: 'text-lg font-bold' }, t('stem.probability.the_monty_hall_problem', '🚪 The Monty Hall Problem')),
+                  React.createElement('div', { className: 'text-lg font-bold', style: { color: isContrast ? '#ffff00' : '#ffffff' } }, t('stem.probability.the_monty_hall_problem', '🚪 The Monty Hall Problem')),
                   React.createElement('div', { className: 'text-xs text-indigo-100 mt-1 italic max-w-xl mx-auto' }, t('stem.probability.behind_one_door_a_prize_behind_two_goa', 'Behind one door: a prize. Behind two: goats. Pick a door, the host opens a goat-door, then you choose: stay or switch?'))
                 ),
                 // Stage instruction
@@ -6628,7 +6785,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                         )
                       : engine === 'webgl-lost'
                       ? h('div', { role: 'alert', 'data-probability-webgl-lost': 'true', className: 'rounded-lg p-4 text-center', style: { border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.6)' : '#94a3b8'), background: isContrast ? '#000000' : isDark ? '#0b1220' : '#f8fafc', color: body, minHeight: 120, display: 'grid', gap: 8, justifyItems: 'center' } },
-                          h('h5', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: head } }, t('stem.probability.webgl_lost_title', '3D view paused')),
+                          h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: head } }, t('stem.probability.webgl_lost_title', '3D view paused')),
                           h('p', { style: { margin: 0, fontSize: 12, lineHeight: 1.5 } },
                             t('stem.probability.webgl_lost_detail', 'This device ran low on graphics memory, so the 3D view stopped. Your work is saved, and every number below still works without it.')),
                           h('button', {

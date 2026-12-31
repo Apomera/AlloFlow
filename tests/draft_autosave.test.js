@@ -73,6 +73,7 @@ beforeEach(() => {
     lzLoaded: true, isTeacherMode: true, isStorageDisabled: false, isCanvas: false,
     showStudentEntry: false, activeSessionCode: '', selectedProfileId: 'fictional', studentWorkSaveAttempt: 0,
     studentWorkActorRef: { current: '' }, studentWorkHydrationGenerationRef: { current: 0 },
+    liveStudentWorkspaceRef: { current: null },
     draftHydratedRef: { current: true }, gradePrefsLoadedRef: { current: true },
     isStudentWorkLoaded: { current: true }, _resourceMutationStateRef: { current: {} }, setInputText: vi.fn(),
     _alloShouldSuppressLearnerDeviceStorage: (teacher, entry, code) => entry || (!teacher && !!code),

@@ -11318,6 +11318,8 @@ function packUpRace(){
   }
   if(camMode === 'orbit' && !lens.open) fitCoasterView('overview', false);
 }
+function clabMin(arr, start){ let m = Infinity; for(let i = start || 0; i < arr.length; i++) if(arr[i] < m) m = arr[i]; return m; }
+function clabMax(arr, start){ let m = -Infinity; for(let i = start || 0; i < arr.length; i++) if(arr[i] > m) m = arr[i]; return m; }
 function finishQuestion(){
   const q = lab.q, r = lab.results;
   stopRun();

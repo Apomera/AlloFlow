@@ -419,14 +419,20 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-epidemic-triage]{background:#000000!important;border:2px solid #ffffff!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast [data-epidemic-tool] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}',
       '@media (forced-colors:active){[data-epidemic-tool] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-epidemic-tool] button,[data-epidemic-tool] [role="tab"],[data-epidemic-tool] input,[data-epidemic-tool] select,[data-epidemic-tool] [role="progressbar"]{border:1px solid ButtonText}}',
-      '@media (max-width:760px){.epi-triage-grid{grid-template-columns:1fr!important}.epi-hero-deck{padding:14px!important}}'
+      '@media (max-width:760px){.epi-triage-grid{grid-template-columns:1fr!important}.epi-hero-deck{padding:14px!important}}',
+      '@media print{[data-epidemic-tool] :is(button,[role="tablist"],input[type="range"],[data-epi-particle-view]){display:none!important}[data-epidemic-tool],[data-epidemic-tool] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-epidemic-tool] :is(svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(_s);
   }
 
   function epidemicPrefersReducedMotion() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-    catch (e) { return false; }
+    try {
+      if (typeof document !== 'undefined') {
+        var de = document.documentElement, bd = document.body;
+        if ((de && de.classList && de.classList.contains('reduce-motion')) || (bd && bd.classList && bd.classList.contains('reduce-motion'))) return true;
+      }
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
   }
 
   function epidemicReadableInk(hex) {
@@ -939,34 +945,100 @@ window.StemLab = window.StemLab || {
     return { peakInfected: peakInfected, peakDay: peakDay, attackRate: attackRate, initialEffectiveR: initialEffectiveR };
   }
 
+  // Exact continuous-time step transition probability for a constant hazard rate over dt days:
+  //   P(event in dt) = 1 - exp(-rate * dt)
+  function exactStepProbability(ratePerDay, dtDays) {
+    var rate = Math.max(0, Number(ratePerDay) || 0);
+    var dt = Math.max(0, Number(dtDays) || 1);
+    return 1 - Math.exp(-rate * dt);
+  }
+
+  // Calibrate per-tick particle transmission probability from R0, infectious period,
+  // arena dimensions, population size, and infection radius via 2D kinetic collision rate.
+  function calibrateParticlePInf(r0, infectPeriod, numP, infRadius, cw, ch) {
+    var safeR0 = Math.max(0, Number(r0) || 0);
+    if (safeR0 <= 0) return 0;
+    var period = Math.max(1, Number(infectPeriod) || 10);
+    var nAgents = Math.max(2, Number(numP) || 80);
+    var rad = Math.max(2, Number(infRadius) || 12);
+    var area = Math.max(400, (Number(cw) || 360) * (Number(ch) || 180));
+    var recoveryTicks = Math.max(8, Math.round(period * 8));
+    var vRel = 1.35; // mean relative speed in px/tick for uniform [-1.05, 1.05] velocities
+    var dwellTicks = Math.max(3, (Math.PI * rad) / (2 * vRel));
+    var expectedEncounters = Math.max(0.5, ((nAgents - 1) / area) * (2 * rad * vRel) * recoveryTicks);
+    var pEncounter = Math.min(0.985, safeR0 / expectedEncounters);
+    var pTick = 1 - Math.pow(Math.max(1e-6, 1 - pEncounter), 1 / dwellTicks);
+    return Math.max(0, Math.min(0.85, pTick));
+  }
+
+  // ── 4th-order Runge-Kutta (RK4) SIR / SIRS Solver ──
+  // Adaptive substeps ensure beta*h <= 0.2 even for high-R0 Measles/Malaria, eliminating
+  // Forward-Euler overshoot/renormalization distortion and conserving S + I + R = 100%.
+  // Optional parameters:
+  //   waningRate (omega, 1/day): immunity loss R -> S (SIRS)
+  //   vaccineEfficacy (VE, 0..1, default 1): leaky vaccine protection fraction
+  //   hospRate (0..1, default 0.15): fraction of active infections requiring hospital/ICU care
+  //   icuCapacityPct (default 5% active infected ceiling matching HOSP_CAPACITY_PCT)
   function solveSIR(params) {
-    var r0 = params.r0, vaccRate = params.vaccRate || 0, infectPeriod = params.infectPeriod, popSize = params.popSize;
+    var r0 = Math.max(0, Number(params.r0) || 0);
+    var vaccRate = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+    var infectPeriod = Math.max(0.5, Number(params.infectPeriod) || 10);
     var gamma = 1 / infectPeriod;
     var beta = r0 * gamma;
-    var dt = 0.5, simDays = Math.max(30, Math.min(730, Number(params.simDays) || 300));
-    var initR = Math.max(0, Math.min(100, Number(vaccRate) || 0)) / 100;
+    var omega = Math.max(0, Number(params.waningRate) || (params.immunityDays > 0 ? 1 / Number(params.immunityDays) : 0));
+    var ve = params.vaccineEfficacy != null ? Math.max(0, Math.min(1, Number(params.vaccineEfficacy))) : 1;
+    var hospRate = params.hospRate != null ? Math.max(0, Math.min(1, Number(params.hospRate))) : 0.15;
+    var icuCapI = params.icuCapacityPct != null ? Math.max(0.1, Number(params.icuCapacityPct)) : (typeof HOSP_CAPACITY_PCT === 'number' ? HOSP_CAPACITY_PCT : 5);
+    var simDays = Math.max(30, Math.min(730, Math.round(Number(params.simDays) || 300)));
+    var initR = (vaccRate / 100) * ve;
     var requestedSeed = Math.max(0.01, Number(params.initialInfectedPct) || 0.1) / 100;
     var initI = Math.min(requestedSeed, Math.max(0.00001, 1 - initR - 0.00001));
     var S = Math.max(0, 1 - initR - initI);
     var I = initI;
     var R = initR;
-    var data = [{ day: 0, S: S * 100, I: I * 100, R: R * 100 }];
-    for (var t = dt; t <= simDays; t += dt) {
-      var dS = -beta * S * I * dt;
-      var dI = (beta * S * I - gamma * I) * dt;
-      var dR = gamma * I * dt;
-      S = Math.max(0, S + dS);
-      I = Math.max(0, I + dI);
-      R = Math.max(0, R + dR);
-      // Clamping each compartment to [0,1] independently let the population quietly grow
-      // or shrink when a large R₀ made an Euler step overshoot — the three curves are
-      // supposed to sum to the whole population at every instant. Renormalising restores
-      // that and is a no-op on well-behaved runs.
-      var total = S + I + R;
-      if (total > 0) { S /= total; I /= total; R /= total; }
-      if (Math.round(t * 2) % 2 === 0) {
-        data.push({ day: Math.round(t), S: S * 100, I: I * 100, R: R * 100 });
+
+    // Choose substeps/day so RK4 stays strictly inside its stability region (dt <= 0.25 day, beta*dt <= 0.2)
+    var maxRate = Math.max(beta, gamma, omega, 0.5);
+    var substeps = Math.max(4, Math.min(40, Math.ceil(maxRate * 5)));
+    var h = 1 / substeps;
+
+    function deriv(s, i, r) {
+      var inf = beta * s * i;
+      var rec = gamma * i;
+      var wane = omega * r;
+      return [-inf + wane, inf - rec, rec - wane];
+    }
+
+    function pushRow(day) {
+      var iPct = I * 100;
+      var hPct = iPct * hospRate;
+      var icuCapH = icuCapI * hospRate;
+      data.push({
+        day: day,
+        S: S * 100,
+        I: iPct,
+        R: R * 100,
+        H: hPct,
+        icuLoadPct: icuCapH > 0 ? (hPct / icuCapH) * 100 : 0,
+        icuOverCapacity: iPct > icuCapI
+      });
+    }
+
+    var data = [];
+    pushRow(0);
+    for (var day = 1; day <= simDays; day++) {
+      for (var step = 0; step < substeps; step++) {
+        var k1 = deriv(S, I, R);
+        var k2 = deriv(S + 0.5 * h * k1[0], I + 0.5 * h * k1[1], R + 0.5 * h * k1[2]);
+        var k3 = deriv(S + 0.5 * h * k2[0], I + 0.5 * h * k2[1], R + 0.5 * h * k2[2]);
+        var k4 = deriv(S + h * k3[0], I + h * k3[1], R + h * k3[2]);
+        S = Math.max(0, S + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+        I = Math.max(0, I + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+        R = Math.max(0, R + (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]));
       }
+      var total = S + I + R;
+      if (total > 0 && Math.abs(total - 1) > 1e-12) { S /= total; I /= total; R /= total; }
+      pushRow(day);
     }
     return data;
   }
@@ -1033,7 +1105,7 @@ window.StemLab = window.StemLab || {
     var immune = Math.max(0, Math.min(100, Number(params.vaccRate) || 0)) / 100;
     var requestedSeed = Math.max(0.01, Number(params.initialInfectedPct) || 0.1) / 100;
     var beta = r0 / infectPeriod;
-    var recoveryProb = Math.min(1, 1 / infectPeriod);
+    var recoveryProb = exactStepProbability(1 / infectPeriod, 1);
     var trajectories = [];
 
     for (var run = 0; run < runs; run++) {
@@ -1078,34 +1150,72 @@ window.StemLab = window.StemLab || {
     if (!_epiEnsembleCache || _epiEnsembleCache.key !== key) _epiEnsembleCache = { key: key, trajectories: _epiStochasticRuns(params).trajectories };
     return _epiEnsembleCache.trajectories;
   }
+  // ── 4th-order Runge-Kutta (RK4) SEIR / SEIRS Solver ──
   function solveSEIR(params) {
-    var r0 = params.r0, vaccRate = params.vaccRate || 0, infectPeriod = params.infectPeriod, latentPeriod = params.latentPeriod || 5, popSize = params.popSize;
+    var r0 = Math.max(0, Number(params.r0) || 0);
+    var vaccRate = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+    var infectPeriod = Math.max(0.5, Number(params.infectPeriod) || 10);
+    var latentPeriod = Math.max(0.5, Number(params.latentPeriod) || 5);
     var gamma = 1 / infectPeriod;
     var sigma = 1 / latentPeriod;
     var beta = r0 * gamma;
-    var dt = 0.5, simDays = Math.max(30, Math.min(730, Number(params.simDays) || 300));
-    var initR = Math.max(0, Math.min(100, Number(vaccRate) || 0)) / 100;
+    var omega = Math.max(0, Number(params.waningRate) || (params.immunityDays > 0 ? 1 / Number(params.immunityDays) : 0));
+    var ve = params.vaccineEfficacy != null ? Math.max(0, Math.min(1, Number(params.vaccineEfficacy))) : 1;
+    var hospRate = params.hospRate != null ? Math.max(0, Math.min(1, Number(params.hospRate))) : 0.15;
+    var icuCapI = params.icuCapacityPct != null ? Math.max(0.1, Number(params.icuCapacityPct)) : (typeof HOSP_CAPACITY_PCT === 'number' ? HOSP_CAPACITY_PCT : 5);
+    var simDays = Math.max(30, Math.min(730, Math.round(Number(params.simDays) || 300)));
+    var initR = (vaccRate / 100) * ve;
     var requestedSeed = Math.max(0.01, Number(params.initialInfectedPct) || 0.1) / 100;
     var initSeed = Math.min(requestedSeed, Math.max(0.00002, 1 - initR - 0.00001));
     var S = Math.max(0, 1 - initR - initSeed);
     var E = initSeed * 0.5;
     var I = initSeed * 0.5;
     var R = initR;
-    var data = [{ day: 0, S: S * 100, E: E * 100, I: I * 100, R: R * 100 }];
-    for (var t = dt; t <= simDays; t += dt) {
-      var dS = -beta * S * I * dt;
-      var dE = (beta * S * I - sigma * E) * dt;
-      var dI = (sigma * E - gamma * I) * dt;
-      var dR = gamma * I * dt;
-      S = Math.max(0, S + dS);
-      E = Math.max(0, E + dE);
-      I = Math.max(0, I + dI);
-      R = Math.max(0, R + dR);
-      var totalSEIR = S + E + I + R;   // same conservation fix as solveSIR
-      if (totalSEIR > 0) { S /= totalSEIR; E /= totalSEIR; I /= totalSEIR; R /= totalSEIR; }
-      if (Math.round(t * 2) % 2 === 0) {
-        data.push({ day: Math.round(t), S: S * 100, E: E * 100, I: I * 100, R: R * 100 });
+
+    var maxRate = Math.max(beta, gamma, sigma, omega, 0.5);
+    var substeps = Math.max(4, Math.min(40, Math.ceil(maxRate * 5)));
+    var h = 1 / substeps;
+
+    function deriv(s, e, i, r) {
+      var inf = beta * s * i;
+      var prog = sigma * e;
+      var rec = gamma * i;
+      var wane = omega * r;
+      return [-inf + wane, inf - prog, prog - rec, rec - wane];
+    }
+
+    function pushRow(day) {
+      var iPct = I * 100;
+      var hPct = iPct * hospRate;
+      var icuCapH = icuCapI * hospRate;
+      data.push({
+        day: day,
+        S: S * 100,
+        E: E * 100,
+        I: iPct,
+        R: R * 100,
+        H: hPct,
+        icuLoadPct: icuCapH > 0 ? (hPct / icuCapH) * 100 : 0,
+        icuOverCapacity: iPct > icuCapI
+      });
+    }
+
+    var data = [];
+    pushRow(0);
+    for (var day = 1; day <= simDays; day++) {
+      for (var step = 0; step < substeps; step++) {
+        var k1 = deriv(S, E, I, R);
+        var k2 = deriv(S + 0.5 * h * k1[0], E + 0.5 * h * k1[1], I + 0.5 * h * k1[2], R + 0.5 * h * k1[3]);
+        var k3 = deriv(S + 0.5 * h * k2[0], E + 0.5 * h * k2[1], I + 0.5 * h * k2[2], R + 0.5 * h * k2[3]);
+        var k4 = deriv(S + h * k3[0], E + h * k3[1], I + h * k3[2], R + h * k3[3]);
+        S = Math.max(0, S + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+        E = Math.max(0, E + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+        I = Math.max(0, I + (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]));
+        R = Math.max(0, R + (h / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]));
       }
+      var totalSEIR = S + E + I + R;
+      if (totalSEIR > 0 && Math.abs(totalSEIR - 1) > 1e-12) { S /= totalSEIR; E /= totalSEIR; I /= totalSEIR; R /= totalSEIR; }
+      pushRow(day);
     }
     return data;
   }
@@ -1894,6 +2004,8 @@ window.StemLab = window.StemLab || {
     compareMapHistories: compareMapHistories,
     solveSIR: solveSIR,
     solveSEIR: solveSEIR,
+    exactStepProbability: exactStepProbability,
+    calibrateParticlePInf: calibrateParticlePInf,
     gridRates: gridRates,
     pathogenGridRates: pathogenGridRates,
     getPathogenInterventions: getPathogenInterventions,
@@ -1923,6 +2035,206 @@ window.StemLab = window.StemLab || {
     _epiIsGlobalMuted: _epiIsGlobalMuted
   });
   window.__EpidemicCore = __EpidemicCore;
+
+  function getEpidemicGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var series = (cfg.series === 'S' || cfg.series === 'E' || cfg.series === 'R') ? cfg.series : 'I';
+    var data = [];
+    if (Array.isArray(input) && input.length >= 2) {
+      data = input;
+    } else if (input && typeof input === 'object' && Array.isArray(input.data) && input.data.length >= 2) {
+      data = input.data;
+    } else {
+      var p = (input && typeof input === 'object') ? input : {};
+      var useSeir = p.model === 'seir' || cfg.model === 'seir';
+      var simParams = {
+        r0: typeof p.r0 === 'number' ? p.r0 : 2.5,
+        vaccRate: typeof p.vaccRate === 'number' ? p.vaccRate : 0,
+        infectPeriod: typeof p.infectPeriod === 'number' ? p.infectPeriod : 10,
+        latentPeriod: typeof p.latentPeriod === 'number' ? p.latentPeriod : 5,
+        popSize: typeof p.popSize === 'number' ? p.popSize : 1000000,
+        simDays: typeof p.simDays === 'number' ? p.simDays : 180,
+        initialInfectedPct: typeof p.initialInfectedPct === 'number' ? p.initialInfectedPct : 0.1
+      };
+      data = useSeir ? solveSEIR(simParams) : solveSIR(simParams);
+    }
+    var stride = Math.max(1, Math.floor(data.length / 60));
+    var samples = [];
+    for (var i = 0; i < data.length; i += stride) {
+      var pt = data[i];
+      if (!pt) continue;
+      var xVal = typeof pt.day === 'number' ? pt.day : (typeof pt.x === 'number' ? pt.x : i);
+      var yVal = typeof pt[series] === 'number' ? pt[series] : (typeof pt.y === 'number' ? pt.y : 0);
+      if (isFinite(xVal) && isFinite(yVal)) samples.push({ x: xVal, y: Number(yVal.toFixed(2)) });
+    }
+    if (data.length > 1) {
+      var lastPt = data[data.length - 1];
+      var lastX = typeof lastPt.day === 'number' ? lastPt.day : (typeof lastPt.x === 'number' ? lastPt.x : data.length - 1);
+      var lastY = typeof lastPt[series] === 'number' ? lastPt[series] : (typeof lastPt.y === 'number' ? lastPt.y : 0);
+      if (!samples.length || samples[samples.length - 1].x !== lastX) {
+        samples.push({ x: lastX, y: Number(lastY.toFixed(2)) });
+      }
+    }
+    var seriesLabel = series === 'S' ? 'Susceptible' : (series === 'E' ? 'Exposed' : (series === 'R' ? 'Recovered' : 'Infected'));
+    var name = cfg.name || ('Epidemic ' + seriesLabel + ' curve');
+    var ga = getEpidemicGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'day', yLabel: 'population %' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      var peak = samples.reduce(function(best, cur) { return cur.y > best.y ? cur : best; }, samples[0] || { x: 0, y: 0 });
+      summary = name + ': peaks at ' + peak.y.toFixed(1) + '% on day ' + peak.x + ' across ' + samples.length + ' samples.';
+    }
+    return { name: name, series: series, samples: samples, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  function EpidemicWave12GraphBar(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var isContrast = !!props.isContrast;
+    var isDark = !isContrast && !!props.isDark;
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+
+    function handleDescribe() {
+      var res = describeWave12Graph(props.data, { series: props.series || 'I' });
+      var ga = getEpidemicGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonify() {
+      var ga = getEpidemicGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'epidemic-sir-curve';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph(props.data, { series: props.series || 'I' });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? ((astPal && astPal.panel) || '#1e293b') : '#eef2ff'),
+      color: isContrast ? '#ffff00' : (isDark ? '#c7d2fe' : '#312e81'),
+      border: '2px solid ' + (isContrast ? '#ffff00' : (isDark ? '#818cf8' : '#4f46e5'))
+    };
+    return h('div', { 'data-epi-graph-access': 'true', className: 'pt-1 space-y-1.5' },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'data-epi-graph-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe epidemic curve'),
+        h('button', { type: 'button', 'data-epi-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, sonifying ? 'Stop curve audio' : 'Hear infected curve')
+      ),
+      descText ? h('p', { 'data-epi-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'm-0 text-xs leading-relaxed text-slate-700' }, descText) : null
+    );
+  }
+
+  function _epiCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function compareInterventionScenarios(baseParams) {
+    var bp = Object.assign({ r0: 2.5, vaccRate: 0, infectPeriod: 7, popSize: 100000, simDays: 120, initialInfectedPct: 0.5 }, baseParams || {});
+    var pop = Math.max(100, Number(bp.popSize) || 100000);
+    var runScenario = function (id, label, params) {
+      var data = __EpidemicCore.solveSIR(params);
+      var peakI = 0, peakDay = 0;
+      for (var i = 0; i < data.length; i++) {
+        if (data[i].I > peakI) { peakI = data[i].I; peakDay = data[i].day; }
+      }
+      var last = data.length ? data[data.length - 1] : { S: 100, I: 0, R: 0 };
+      var initVacc = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+      var attackRatePct = Math.max(0, Math.round((last.R - initVacc + last.I) * 10) / 10);
+      return {
+        id: id,
+        label: label,
+        r0: Math.round((Number(params.r0) || 0) * 100) / 100,
+        vaccRate: initVacc,
+        peakI: Math.round(peakI * 10) / 10,
+        peakDay: peakDay,
+        attackRatePct: attackRatePct,
+        estimatedInfected: Math.round((attackRatePct / 100) * pop)
+      };
+    };
+    var baseline = runScenario('baseline', 'Unmitigated Baseline (0% vax)', Object.assign({}, bp, { vaccRate: 0 }));
+    var current = runScenario('current', 'Current Settings (' + Math.round(bp.vaccRate) + '% vax)', bp);
+    var combined = runScenario('combined', 'Current + 30% Transmission Cut', Object.assign({}, bp, { r0: Math.max(0.2, (Number(bp.r0) || 2.5) * 0.7) }));
+    var rows = [baseline, current, combined].map(function (sc) {
+      var peakDrop = baseline.peakI > 0 ? Math.round(((baseline.peakI - sc.peakI) / baseline.peakI) * 1000) / 10 : 0;
+      var averted = Math.max(0, baseline.estimatedInfected - sc.estimatedInfected);
+      return Object.assign({}, sc, { peakReductionPct: peakDrop, infectionsAverted: averted });
+    });
+    return {
+      advisoryOnly: true,
+      popSize: pop,
+      rows: rows
+    };
+  }
+
+  function epidemicSeriesToCsv(data, meta) {
+    var series = Array.isArray(data) ? data : [];
+    var m = meta || {};
+    var hasE = series.some(function (row) { return row && typeof row.E === 'number'; });
+    var headers = hasE
+      ? ['Day', 'Susceptible (%)', 'Exposed (%)', 'Infected (%)', 'Recovered (%)', 'Model']
+      : ['Day', 'Susceptible (%)', 'Infected (%)', 'Recovered (%)', 'Model'];
+    var label = String(m.label || 'SIR Educational Model');
+    var lines = [headers.map(_epiCsvCell).join(',')];
+    series.forEach(function (row) {
+      if (!row) return;
+      var vals = hasE
+        ? [row.day, Number(row.S).toFixed(2), Number(row.E).toFixed(2), Number(row.I).toFixed(2), Number(row.R).toFixed(2), label]
+        : [row.day, Number(row.S).toFixed(2), Number(row.I).toFixed(2), Number(row.R).toFixed(2), label];
+      lines.push(vals.map(_epiCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  try {
+    window.__alloEpidemicPure = Object.assign(window.__alloEpidemicPure || {}, __EpidemicCore, {
+      describeWave12Graph: describeWave12Graph,
+      EpidemicWave12GraphBar: EpidemicWave12GraphBar,
+      compareInterventionScenarios: compareInterventionScenarios,
+      epidemicSeriesToCsv: epidemicSeriesToCsv
+    });
+  } catch (_) {}
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Town picture (visuals pass 2026-11-29)
@@ -3603,7 +3915,14 @@ window.StemLab = window.StemLab || {
       // places. `if (addToast)` does not save it — a bare reference to an
       // undeclared name throws inside the if() itself; only typeof tolerates one.
       var addToast = ctx.addToast;
-      var callTTS = ctx.callTTS;
+      var _rawCallTTS = ctx.callTTS;
+      var callTTS = typeof _rawCallTTS === 'function' ? function (text, a, b, opts) {
+        if (_epiIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawCallTTS(text, a, b, opts);
+      } : null;
       var stopTTS = ctx.stopTTS;
       var onSafetyFlag = ctx.onSafetyFlag;
       var a11yClick = ctx.a11yClick;
@@ -3837,7 +4156,7 @@ window.StemLab = window.StemLab || {
       var initialInfectedPct = (typeof d.initialInfectedPct === 'number' && isFinite(d.initialInfectedPct)) ? d.initialInfectedPct : 0.1;
       var chartPlaybackRunning = d.chartPlaybackRunning || false;
       var chartPlaybackSpeed = d.chartPlaybackSpeed || 1;
-      var reducedMotion = epidemicPrefersReducedMotion();
+      var reducedMotion = !!ctx.reduceMotion || epidemicPrefersReducedMotion();
       var stochasticSummary = d.stochasticSummary || null;
       // Read as .initialEffectiveR/.peak/.attackRate, each with .toFixed(), so
       // a bare {} is as broken as a string. Require the numeric fields.
@@ -3848,9 +4167,20 @@ window.StemLab = window.StemLab || {
       // Rendered straight into the tree; an object makes React throw.
       var historySimulationNote = typeof d.historySimulationNote === 'string' ? d.historySimulationNote : null;
       var selectedPreset = (Number.isInteger(d.selectedPreset) && d.selectedPreset >= 0 && d.selectedPreset < PRESETS.length) ? d.selectedPreset : 0;
+      var EPI_TAB_GROUPS = [
+        { id: 'all', label: 'All workspaces', ids: null },
+        { id: 'models', label: 'Core Models', ids: ['sir', 'seir', 'r0explorer'] },
+        { id: 'policy', label: 'Vaccines & Policy', ids: ['vaccination', 'interventions', 'outbreak'] },
+        { id: 'spatial', label: 'Spatial & Tracing', ids: ['outbreakmap', 'contacttrace'] },
+        { id: 'practice', label: 'History & Practice', ids: ['history', 'scenarios', 'challenge', 'battle', 'learn', 'inquiry'] }
+      ];
+      var epiNavGroup = typeof d.epiNavGroup === 'string' && EPI_TAB_GROUPS.some(function(g) { return g.id === d.epiNavGroup; }) ? d.epiNavGroup : 'all';
+      var activeGroupObj = EPI_TAB_GROUPS.find(function(g) { return g.id === epiNavGroup; }) || EPI_TAB_GROUPS[0];
       var EPI_CORE_TABS = ['sir', 'seir', 'r0explorer', 'vaccination', 'interventions', 'outbreak', 'challenge', 'inquiry'];
-      var showFullEpiNav = !!d.showEpiLibrary || EPI_CORE_TABS.indexOf(tab) === -1;
-      var visibleSubtools = (showFullEpiNav ? SUBTOOLS : SUBTOOLS.filter(function(st) { return EPI_CORE_TABS.indexOf(st.id) !== -1; })).filter(function(st) { return st.id !== 'scenarios' || !!callGemini; });
+      var showFullEpiNav = !!d.showEpiLibrary || EPI_CORE_TABS.indexOf(tab) === -1 || epiNavGroup !== 'all';
+      var visibleSubtools = (showFullEpiNav ? SUBTOOLS : SUBTOOLS.filter(function(st) { return EPI_CORE_TABS.indexOf(st.id) !== -1; }))
+        .filter(function(st) { return st.id !== 'scenarios' || !!callGemini; })
+        .filter(function(st) { return !activeGroupObj.ids || activeGroupObj.ids.indexOf(st.id) !== -1 || st.id === tab; });
       var currentSubtool = SUBTOOLS.find(function(st) { return st.id === tab; }) || SUBTOOLS[0];
       var epiRoutes = [
         { id: 'sir', label: 'Model spread', hint: 'Start with SIR curves.' },
@@ -3972,15 +4302,17 @@ window.StemLab = window.StemLab || {
         var measuredWidth = canvas.clientWidth || (canvas.parentNode && canvas.parentNode.clientWidth) || 700;
         var cw = Math.max(240, Math.min(900, Math.round(measuredWidth))), ch = 200;
         // PL7 batch 3: HiDPI — scale internal buffer by dpr, keep CSS at logical.
-        var _epiDpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        var _epiDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
         var targetW = Math.round(cw * _epiDpr), targetH = Math.round(ch * _epiDpr);
         if (canvas.width !== targetW) canvas.width = targetW;
         if (canvas.height !== targetH) canvas.height = targetH;
+        canvas.setAttribute('data-hidpi-dpr', String(_epiDpr));
         // Keep CSS width responsive; only the backing buffer uses the measured size.
         canvas.style.height = ch + 'px';
         var cx = canvas._epiCtx || (canvas._epiCtx = canvas.getContext && canvas.getContext('2d'));
         if (!cx) return;
-        cx.setTransform(_epiDpr, 0, 0, _epiDpr, 0, 0);
+        if (typeof cx.setTransform === 'function') cx.setTransform(_epiDpr, 0, 0, _epiDpr, 0, 0);
+        if (typeof cx.fillRect !== 'function' || typeof cx.beginPath !== 'function' || typeof cx.stroke !== 'function' || typeof cx.arc !== 'function' || typeof cx.save !== 'function' || typeof cx.restore !== 'function') return;
 
         if (!particleRunning) {
           // Clean static atmospheric preview backdrop when idle (no DOM/aria mutations, no rAF)
@@ -4053,7 +4385,7 @@ window.StemLab = window.StemLab || {
         var infRadius = 12;
         var infRadiusSq = infRadius * infRadius;
         var shieldRadiusSq = (infRadius * 1.15) * (infRadius * 1.15);
-        var pInf = Math.min(0.7, r0 * 0.04);
+        var pInf = calibrateParticlePInf(r0, infectPeriod, numP, infRadius, cw, ch);
         var recoveryTicks = Math.round(infectPeriod * 8);
         var frameCount = 0;
         var ambientPhase = 0;
@@ -4224,22 +4556,75 @@ window.StemLab = window.StemLab || {
           }
           cx.fillRect(0, 0, cw, ch);
 
-          // Subtle epidemiological arena coordinate grid & soft district zones
+          // Spatial community zones: 4 household clusters + central School/Work hub + Hospital wing & ICU bar
           cx.save();
-          cx.strokeStyle = isHC ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.10)';
+          cx.strokeStyle = isHC ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.09)';
           cx.lineWidth = 0.75;
           var gridStep = 28;
           cx.beginPath();
           for (var gx = gridStep; gx < cw; gx += gridStep) { cx.moveTo(gx, 0); cx.lineTo(gx, ch); }
           for (var gy = gridStep; gy < ch; gy += gridStep) { cx.moveTo(0, gy); cx.lineTo(cw, gy); }
           cx.stroke();
-          // Soft concentric radar/zone rings
-          cx.strokeStyle = isHC ? 'rgba(255,255,0,0.45)' : 'rgba(56,189,248,0.08)';
-          cx.lineWidth = 1;
-          cx.beginPath();
-          cx.arc(cw * 0.5, ch * 0.5, Math.min(cw, ch) * 0.28, 0, Math.PI * 2);
-          cx.arc(cw * 0.5, ch * 0.5, Math.min(cw, ch) * 0.44, 0, Math.PI * 2);
-          cx.stroke();
+
+          // Household community districts (4 corners)
+          var hhW = Math.min(82, cw * 0.22), hhH = Math.min(54, ch * 0.28);
+          var homes = [
+            { x: 8, y: 44, label: 'Homes NW' },
+            { x: 8, y: ch - hhH - 8, label: 'Homes SW' },
+            { x: cw - hhW - 8, y: ch - hhH - 8, label: 'Homes SE' }
+          ];
+          homes.forEach(function(hm) {
+            cx.fillStyle = isHC ? 'rgba(255,255,255,0.06)' : 'rgba(56,189,248,0.07)';
+            cx.strokeStyle = isHC ? 'rgba(255,255,255,0.55)' : 'rgba(56,189,248,0.28)';
+            cx.lineWidth = 1;
+            cx.fillRect(hm.x, hm.y, hhW, hhH);
+            cx.strokeRect(hm.x, hm.y, hhW, hhH);
+            cx.fillStyle = isHC ? '#ffffff' : 'rgba(186,230,253,0.75)';
+            cx.font = 'bold 9px system-ui, sans-serif';
+            cx.textAlign = 'left';
+            cx.fillText(hm.label, hm.x + 5, hm.y + 11);
+          });
+
+          // Central School / Work Transit Hub
+          var hubW = Math.min(116, cw * 0.30), hubH = Math.min(72, ch * 0.38);
+          var hubX = (cw - hubW) * 0.5, hubY = (ch - hubH) * 0.5;
+          cx.fillStyle = isHC ? 'rgba(255,255,0,0.08)' : 'rgba(251,191,36,0.08)';
+          cx.strokeStyle = isHC ? '#ffff00' : 'rgba(251,191,36,0.38)';
+          cx.lineWidth = 1.2;
+          cx.setLineDash([4, 3]);
+          cx.fillRect(hubX, hubY, hubW, hubH);
+          cx.strokeRect(hubX, hubY, hubW, hubH);
+          cx.setLineDash([]);
+          cx.fillStyle = isHC ? '#ffff00' : 'rgba(253,230,138,0.85)';
+          cx.font = 'bold 9px system-ui, sans-serif';
+          cx.textAlign = 'center';
+          cx.fillText('SCHOOL / WORK HUB', cw * 0.5, hubY + 11);
+
+          // Top-right Hospital Wing + Live ICU Capacity Bar
+          var hospW = Math.min(114, cw * 0.31), hospH = 38;
+          var hospX = cw - hospW - 6, hospY = 4;
+          var icuCapFrac = (typeof HOSP_CAPACITY_PCT === 'number' ? HOSP_CAPACITY_PCT : 5) / 100;
+          var icuRatio = Math.min(1.6, infFrac / Math.max(0.01, icuCapFrac));
+          var icuOver = infFrac > icuCapFrac;
+          cx.fillStyle = isHC ? '#000000' : (icuOver ? 'rgba(127,29,29,0.82)' : 'rgba(15,23,42,0.82)');
+          cx.strokeStyle = isHC ? (icuOver ? '#ff5555' : '#00ff00') : (icuOver ? '#f87171' : 'rgba(56,189,248,0.45)');
+          cx.lineWidth = icuOver ? 1.5 : 1;
+          cx.fillRect(hospX, hospY, hospW, hospH);
+          cx.strokeRect(hospX, hospY, hospW, hospH);
+          cx.fillStyle = icuOver ? '#fca5a5' : (isHC ? '#00ff00' : '#bae6fd');
+          cx.font = 'bold 9px system-ui, sans-serif';
+          cx.textAlign = 'left';
+          cx.fillText('+ HOSPITAL ICU ' + Math.round(icuRatio * 100) + '%', hospX + 6, hospY + 13);
+          var barX = hospX + 6, barY = hospY + 20, barW = hospW - 12, barH = 9;
+          cx.fillStyle = 'rgba(148,163,184,0.22)';
+          cx.fillRect(barX, barY, barW, barH);
+          var fillW = Math.min(barW, barW * Math.min(1, icuRatio));
+          cx.fillStyle = icuOver ? '#ef4444' : (icuRatio > 0.7 ? '#f59e0b' : '#22c55e');
+          cx.fillRect(barX, barY, fillW, barH);
+          // 100% capacity threshold tick
+          cx.strokeStyle = '#ffffff';
+          cx.lineWidth = 1.2;
+          cx.beginPath(); cx.moveTo(barX + barW - 1, barY - 2); cx.lineTo(barX + barW - 1, barY + barH + 2); cx.stroke();
 
           // R0 Supercriticality ambient radar pulses around active outbreak centroid (bypassed in High-Contrast)
           if (!isHC) {
@@ -4537,6 +4922,16 @@ window.StemLab = window.StemLab || {
             return;
           }
           if (epidemicPrefersReducedMotion()) { draw(); window._epiParticles = null; return; }
+          if (typeof document !== 'undefined' && document.hidden) {
+            window._epiParticles = null;
+            var onEpiVis = function() {
+              if (typeof document === 'undefined' || document.hidden) return;
+              document.removeEventListener('visibilitychange', onEpiVis);
+              if (document.contains(canvas) && canvas._epiSignature === signature) animate();
+            };
+            document.addEventListener('visibilitychange', onEpiVis);
+            return;
+          }
           step();
           draw();
           window._epiParticles = requestAnimationFrame(animate);
@@ -6241,6 +6636,26 @@ window.StemLab = window.StemLab || {
           )
         ),
 
+        h('div', { className: 'flex flex-wrap items-center gap-1.5', 'data-epi-nav-groups': 'true', role: 'group', 'aria-labelledby': 'stem-epidemic-nav-groups-label' },
+          h('span', { id: 'stem-epidemic-nav-groups-label', className: 'text-[0.6875rem] font-extrabold text-slate-600' }, 'Groups:'),
+          EPI_TAB_GROUPS.map(function(grp) {
+            var isGrpActive = epiNavGroup === grp.id;
+            return h('button', {
+              key: grp.id,
+              type: 'button',
+              'aria-pressed': isGrpActive ? 'true' : 'false',
+              onClick: function() {
+                var patch = { epiNavGroup: grp.id, showEpiLibrary: true };
+                if (grp.ids && grp.ids.indexOf(tab) === -1) patch.tab = grp.ids[0];
+                updMulti(patch);
+              },
+              className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-extrabold transition-colors ' + (isGrpActive
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-700 hover:bg-indigo-100 border border-slate-300')
+            }, grp.label);
+          })
+        ),
+
         h('div', { className: 'flex flex-wrap gap-1.5', role: 'tablist', 'aria-label': __alloT('stem.epidemic.a11y_subtools', 'Epidemic modeling tools') },
           visibleSubtools.map(function(st, tabIndex) {
             var active = tab === st.id;
@@ -6446,6 +6861,22 @@ window.StemLab = window.StemLab || {
               h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide m-0' }, __alloT('stem.epidemic.sir_curves', 'SIR Curves')),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('button', { type: 'button', onClick: runStochasticEnsemble, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-rose-100 text-rose-800' }, stochasticSummary ? '↻ Re-run stochastic ensemble' : '🎲 Run 24 stochastic runs'),
+                h('button', { type: 'button', 'data-epi-export-csv': 'true', onClick: function () {
+                  try {
+                    var csv = epidemicSeriesToCsv(sirData, { label: 'SIR R0=' + r0.toFixed(1) + ' Vax=' + vaccRate + '%' });
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'epidemic-sir-r0-' + r0.toFixed(1) + '.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    announceToSR('SIR curve CSV exported.');
+                  } catch (_) {}
+                }, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-indigo-100 text-indigo-800' }, '📊 Export SIR CSV'),
+                h('button', { type: 'button', 'data-epi-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-slate-100 text-slate-800' }, '🖨️ Print report'),
                 stochasticSummary && h('span', { className: 'text-xs text-slate-600' }, epiFill(__alloT('stem.epidemic.ensemble_note', 'Thin lines: {k} runs with chance. Shaded band: the middle 80% of them. In a big population they nearly overlap, because luck evens out. Try a Population of 1,000 (More settings).'), { k: stochasticSummary.runs }))
               )
             ),
@@ -6581,6 +7012,31 @@ window.StemLab = window.StemLab || {
               );
             })
           ),
+          // Scenario comparison disclosure (educational SIR model)
+          (function () {
+            var comp = compareInterventionScenarios({ r0: r0, vaccRate: vaccRate, infectPeriod: infectPeriod, popSize: popSize, simDays: simDays, initialInfectedPct: initialInfectedPct });
+            return h('details', { className: glassCard, 'data-epi-scenario-compare': 'true' },
+              h('summary', { className: 'text-xs font-bold text-slate-700 cursor-pointer' }, '⚖️ Scenario Impact Comparison (Baseline vs. Current vs. −30% Transmission)'),
+              h('p', { className: 'text-xs text-slate-600 mt-2 mb-2' }, 'Deterministic SIR comparison for a closed population of ' + fmtNum(comp.popSize) + ' (teaching model only, not a clinical forecast).'),
+              h('div', { style: { overflowX: 'auto' } },
+                h('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+                  h('thead', null, h('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                    ['Scenario', 'Peak I', 'Peak Day', 'Attack Rate', 'Peak Cut', 'Est. Averted'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '6px 8px' } }, col); })
+                  )),
+                  h('tbody', null, comp.rows.map(function (r) {
+                    return h('tr', { key: r.id, className: 'border-b border-slate-200 text-slate-800' },
+                      h('th', { scope: 'row', style: { textAlign: 'left', padding: '6px 8px' } }, r.label),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.peakI.toFixed(1) + '%'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, 'Day ' + r.peakDay),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.attackRatePct.toFixed(1) + '%'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.peakReductionPct + '%'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, fmtNum(r.infectionsAverted))
+                    );
+                  }))
+                )
+              )
+            );
+          })(),
           // Particle sim (older picture; kept behind one disclosure)
           h('details', { className: glassCard, 'data-epi-disclosure': 'true', 'data-epi-particle-view': 'true', open: !!d.showParticleView || particleRunning,
             onToggle: function(e) {
@@ -7165,7 +7621,7 @@ window.StemLab = window.StemLab || {
                 h('button', { type: 'button', onClick: closeOutbreakDeepDive,
                   style: { background: 'rgba(15,23,42,0.6)', border: '1px solid var(--allo-stem-border, #334155)', color: 'var(--allo-stem-text, #cbd5e1)', cursor: 'pointer', borderRadius: 8, padding: '6px 12px', fontWeight: 700, fontSize: 13 } }, __alloT('stem.epidemic.close', '✕ Close'))
               ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 h('div', { style: { background: 'rgba(15,23,42,0.7)', borderRadius: 10, padding: 12 } },
                   h('div', { style: { fontSize: 11, fontWeight: 700, color: '#86efac', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 6 } }, __alloT('stem.epidemic.epidemiology', '📊 Epidemiology')),
                   h('p', { style: { margin: 0, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13, lineHeight: 1.55 } }, dd.knowledge)
@@ -7297,7 +7753,7 @@ window.StemLab = window.StemLab || {
                   h('button', { type: 'button', onClick: readOutbreak,
                     style: { background: 'transparent', border: '1px solid #38bdf8', color: '#38bdf8', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, __alloT('stem.epidemic.re_read', '↻ Re-read')),
                   h('button', { type: 'button', onClick: dismissOutbreakAIRead,
-                    style: { background: 'transparent', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #cbd5e1)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '✕')
+                    style: { background: 'transparent', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #cbd5e1)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '✕ Dismiss')
                 )
               ),
               h('p', { style: { margin: '0 0 10px 0', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13.5, lineHeight: 1.6 } }, outbreak.aiReadResponse),
@@ -7549,7 +8005,7 @@ window.StemLab = window.StemLab || {
               campaignPicture,
 
               // Demographic group preview
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 DEMOGRAPHIC_GROUPS.map(function(g) {
                   return h('div', { key: g.id, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderLeft: '3px solid ' + g.color, borderRadius: 10, padding: 12 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 } },
@@ -7808,7 +8264,7 @@ window.StemLab = window.StemLab || {
             ) : null,
 
             // Group cards with interventions
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 10 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,310px), 1fr))', gap: 10 } },
               outbreak.groups.map(function(g) {
                 var def = getGroupDef(g.id);
                 return h('div', { key: g.id, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, padding: 12, borderLeft: '3px solid ' + def.color } },
@@ -8150,7 +8606,7 @@ window.StemLab = window.StemLab || {
               }
               var currentStep = Math.min(mapViewStep, maxSteps);
               return h('div', null,
-                h('svg', { role: 'img', 'aria-label': 'Clinical map trajectories through day ' + currentStep + ', including a dashed no-additional-response infectious baseline', viewBox: '0 0 ' + w2 + ' ' + ht2, className: 'w-full', style: { maxHeight: ht2 + 'px' } },
+                h('svg', { role: 'img', 'aria-label': __alloT('stem.epidemic.a11y_clinical_map_trajectories', 'Clinical map trajectories through day {day}, including a dashed no-additional-response infectious baseline').replace('{day}', currentStep), viewBox: '0 0 ' + w2 + ' ' + ht2, className: 'w-full', style: { maxHeight: ht2 + 'px' } },
                   h('title', null, 'Spatial clinical trajectories'),
                   h('desc', null, 'Solid lines show the response run. The dashed infectious line is the same seeded starting map with quarantine and pathogen-specific interventions off. The gold marker shows the current day.'),
                   !ctx.isContrast && h('defs', null,

@@ -235,856 +235,1273 @@
   },
   "metadata": {
     "di_model_intro": {
+      "studio": "All DI Studios",
       "kind": "direction",
       "text": "Watch and listen to the model first before you try on your own.",
-      "spoken": "Watch and listen to the model first before you try on your own.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3805,
+      "spoken": "Watch and listen to the model first before you try on your own."
     },
     "di_chain_swap": {
+      "studio": "Word Chaining",
       "kind": "direction",
       "text": "Listen to the new word. Tap the sound tile that changes.",
-      "spoken": "Listen to the new word. Tap the sound tile that changes.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4215,
+      "spoken": "Listen to the new word. Tap the sound tile that changes."
     },
     "di_chain_blend": {
+      "studio": "Word Chaining",
       "kind": "direction",
       "text": "Touch each sound tile from left to right and blend the word smoothly.",
-      "spoken": "Touch each sound tile from left to right and blend the word smoothly.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4860,
+      "spoken": "Touch each sound tile from left to right and blend the word smoothly."
     },
     "di_chain_retry": {
+      "studio": "Word Chaining",
       "kind": "direction",
       "text": "Not quite. Listen to the target word again and try another sound.",
-      "spoken": "Not quite. Listen to the target word again and try another sound.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4625,
+      "spoken": "Not quite. Listen to the target word again and try another sound."
     },
     "di_spelling_listen": {
+      "studio": "Spelling & Dictation",
       "kind": "direction",
       "text": "Listen to the whole word, tap each sound box, and spell the word.",
-      "spoken": "Listen to the whole word, tap each sound box, and spell the word.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4765,
+      "spoken": "Listen to the whole word, tap each sound box, and spell the word."
     },
     "di_vocab_context": {
+      "studio": "Academic Vocabulary",
       "kind": "direction",
       "text": "Read or listen to the sentence clue, then choose the matching meaning.",
-      "spoken": "Read or listen to the sentence clue, then choose the matching meaning.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4320,
+      "spoken": "Read or listen to the sentence clue, then choose the matching meaning."
     },
     "di_morph_parts": {
+      "studio": "Morphology",
       "kind": "direction",
       "text": "Break the word into its prefix, base, and suffix to find the meaning.",
-      "spoken": "Break the word into its prefix, base, and suffix to find the meaning.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 5355,
+      "spoken": "Break the word into its prefix, base, and suffix to find the meaning."
     },
     "di_math_model": {
+      "studio": "Math DI",
       "kind": "direction",
       "text": "Study the worked visual model first, then try the next problem step by step.",
-      "spoken": "Study the worked visual model first, then try the next problem step by step.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 5235,
+      "spoken": "Study the worked visual model first, then try the next problem step by step."
     },
     "di_math_schema": {
+      "studio": "Math Word Problem",
       "kind": "direction",
       "text": "Identify what the problem is asking, place the known amounts in the bar model, and solve.",
-      "spoken": "Identify what the problem is asking, place the known amounts in the bar model, and solve.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 6215,
+      "spoken": "Identify what the problem is asking, place the known amounts in the bar model, and solve."
     },
     "wp_combine": {
+      "studio": "Word Problems",
+      "tier": 1,
       "kind": "direction",
       "text": "Two or more parts combine to make one total whole.",
-      "spoken": "Two or more parts combine to make one total whole.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4365,
+      "spoken": "Two or more parts combine to make one total whole."
     },
     "wp_compare": {
+      "studio": "Word Problems",
+      "tier": 1,
       "kind": "direction",
       "text": "Two quantities are compared side by side to find how many more or fewer.",
-      "spoken": "Two quantities are compared side by side to find how many more or fewer.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 5740,
+      "spoken": "Two quantities are compared side by side to find how many more or fewer."
     },
     "wp_change": {
+      "studio": "Word Problems",
+      "tier": 1,
       "kind": "direction",
       "text": "One starting amount increases or decreases to reach an ending amount.",
-      "spoken": "One starting amount increases or decreases to reach an ending amount.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 5230,
+      "spoken": "One starting amount increases or decreases to reach an ending amount."
     },
     "wp_equal_groups": {
+      "studio": "Word Problems",
+      "tier": 1,
       "kind": "direction",
       "text": "Equal-sized groups repeat to build a total amount.",
-      "spoken": "Equal-sized groups repeat to build a total amount.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4310,
+      "spoken": "Equal-sized groups repeat to build a total amount."
     },
     "spell_sent_1_the_big_ship_saile": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The big ship sailed across the bay.",
-      "spoken": "The big ship sailed across the bay.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2920,
+      "spoken": "The big ship sailed across the bay."
     },
     "spell_sent_2_we_had_a_quick_cha": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "We had a quick chat before lunch.",
-      "spoken": "We had a quick chat before lunch.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2100,
+      "spoken": "We had a quick chat before lunch."
     },
     "spell_sent_3_he_cut_a_thin_slic": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "He cut a thin slice of apple.",
-      "spoken": "He cut a thin slice of apple.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2700,
+      "spoken": "He cut a thin slice of apple."
     },
     "spell_sent_4_tell_me_when_the_b": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Tell me when the bell rings.",
-      "spoken": "Tell me when the bell rings.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 1700,
+      "spoken": "Tell me when the bell rings."
     },
     "spell_sent_5_a_green_frog_sat_o": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "A green frog sat on the log.",
-      "spoken": "A green frog sat on the log.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2890,
+      "spoken": "A green frog sat on the log."
     },
     "spell_sent_6_they_stopped_at_th": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "They stopped at the bike shop.",
-      "spoken": "They stopped at the bike shop.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2105,
+      "spoken": "They stopped at the bike shop."
     },
     "spell_sent_7_the_bright_stars_s": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The bright stars shine at night.",
-      "spoken": "The bright stars shine at night.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2790,
+      "spoken": "The bright stars shine at night."
     },
     "spell_sent_8_find_the_ocean_on": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Find the ocean on the classroom globe.",
-      "spoken": "Find the ocean on the classroom globe.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2940,
+      "spoken": "Find the ocean on the classroom globe."
     },
     "spell_sent_9_the_kids_waited_in": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The kids waited in line for the slide.",
-      "spoken": "The kids waited in line for the slide.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2590,
+      "spoken": "The kids waited in line for the slide."
     },
     "spell_sent_10_maya_practiced_a_s": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Maya practiced a song on her flute.",
-      "spoken": "Maya practiced a song on her flute.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3005,
+      "spoken": "Maya practiced a song on her flute."
     },
     "spell_sent_11_the_brave_puppy_st": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The brave puppy stepped into the yard.",
-      "spoken": "The brave puppy stepped into the yard.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3010,
+      "spoken": "The brave puppy stepped into the yard."
     },
     "spell_sent_12_a_tall_crane_lifte": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "A tall crane lifted steel beams.",
-      "spoken": "A tall crane lifted steel beams.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2805,
+      "spoken": "A tall crane lifted steel beams."
     },
     "spell_sent_13_the_morning_train": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The morning train arrived right on time.",
-      "spoken": "The morning train arrived right on time.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2940,
+      "spoken": "The morning train arrived right on time."
     },
     "spell_sent_14_dry_leaves_float_d": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Dry leaves float down the quiet stream.",
-      "spoken": "Dry leaves float down the quiet stream.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3220,
+      "spoken": "Dry leaves float down the quiet stream."
     },
     "spell_sent_15_a_hammerhead_shark": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "A hammerhead shark swam past the reef.",
-      "spoken": "A hammerhead shark swam past the reef.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3150,
+      "spoken": "A hammerhead shark swam past the reef."
     },
     "spell_sent_16_dark_clouds_warned": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Dark clouds warned us of a summer storm.",
-      "spoken": "Dark clouds warned us of a summer storm.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2750,
+      "spoken": "Dark clouds warned us of a summer storm."
     },
     "spell_sent_17_one_puffy_cloud_dr": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "One puffy cloud drifted across the sky.",
-      "spoken": "One puffy cloud drifted across the sky.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3475,
+      "spoken": "One puffy cloud drifted across the sky."
     },
     "spell_sent_18_fresh_green_sprout": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Fresh green sprouts pushed through the soil.",
-      "spoken": "Fresh green sprouts pushed through the soil.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3340,
+      "spoken": "Fresh green sprouts pushed through the soil."
     },
     "spell_sent_19_she_unlocked_the_s": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "She unlocked the supply closet before class.",
-      "spoken": "She unlocked the supply closet before class.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3180,
+      "spoken": "She unlocked the supply closet before class."
     },
     "spell_sent_20_the_rabbit_kept_ho": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The rabbit kept hopping toward the garden.",
-      "spoken": "The rabbit kept hopping toward the garden.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2965,
+      "spoken": "The rabbit kept hopping toward the garden."
     },
     "spell_sent_21_be_careful_when_me": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "Be careful when measuring hot water.",
-      "spoken": "Be careful when measuring hot water.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2655,
+      "spoken": "Be careful when measuring hot water."
     },
     "spell_sent_22_the_coach_kept_rep": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The coach kept replaying the final pass.",
-      "spoken": "The coach kept replaying the final pass.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2865,
+      "spoken": "The coach kept replaying the final pass."
     },
     "spell_sent_23_that_was_the_happi": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "That was the happiest moment of the trip.",
-      "spoken": "That was the happiest moment of the trip.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2990,
+      "spoken": "That was the happiest moment of the trip."
     },
     "spell_sent_24_the_tiny_chick_loo": {
+      "studio": "Spelling & Dictation",
+      "tier": 2,
       "kind": "sentence",
       "text": "The tiny chick looked helpless in the nest.",
-      "spoken": "The tiny chick looked helpless in the nest.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3280,
+      "spoken": "The tiny chick looked helpless in the nest."
     },
     "vocab_def_1_the_natural_home_w": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "the natural home where a plant or animal lives",
-      "spoken": "the natural home where a plant or animal lives",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3295,
+      "spoken": "the natural home where a plant or animal lives"
     },
     "vocab_def_2_to_change_in_a_way": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to change in a way that helps you live in a new place",
-      "spoken": "to change in a way that helps you live in a new place",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3895,
+      "spoken": "to change in a way that helps you live in a new place"
     },
     "vocab_def_3_a_safe_place_that": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "a safe place that protects you from weather or danger",
-      "spoken": "a safe place that protects you from weather or danger",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4415,
+      "spoken": "a safe place that protects you from weather or danger"
     },
     "vocab_def_4_to_watch_and_notic": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to watch and notice details carefully",
-      "spoken": "to watch and notice details carefully",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3260,
+      "spoken": "to watch and notice details carefully"
     },
     "vocab_def_5_to_stay_alive_eve": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to stay alive, even when conditions are hard",
-      "spoken": "to stay alive, even when conditions are hard",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3985,
+      "spoken": "to stay alive, even when conditions are hard"
     },
     "vocab_def_6_to_use_clues_to_sa": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to use clues to say what might happen next",
-      "spoken": "to use clues to say what might happen next",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3380,
+      "spoken": "to use clues to say what might happen next"
     },
     "vocab_def_7_to_look_at_two_thi": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to look at two things to see how they are alike and different",
-      "spoken": "to look at two things to see how they are alike and different",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4150,
+      "spoken": "to look at two things to see how they are alike and different"
     },
     "vocab_def_8_facts_or_lines_fro": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "facts or lines from a text that prove an idea",
-      "spoken": "facts or lines from a text that prove an idea",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3845,
+      "spoken": "facts or lines from a text that prove an idea"
     },
     "vocab_def_9_careful_so_you_avo": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "careful so you avoid mistakes or danger",
-      "spoken": "careful so you avoid mistakes or danger",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3680,
+      "spoken": "careful so you avoid mistakes or danger"
     },
     "vocab_def_10_to_solve_a_problem": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to solve a problem or settle a disagreement",
-      "spoken": "to solve a problem or settle a disagreement",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3870,
+      "spoken": "to solve a problem or settle a disagreement"
     },
     "vocab_def_11_to_study_the_parts": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to study the parts of something closely to understand how it works",
-      "spoken": "to study the parts of something closely to understand how it works",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4870,
+      "spoken": "to study the parts of something closely to understand how it works"
     },
     "vocab_def_12_to_tell_the_most_i": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to tell the most important ideas briefly in your own words",
-      "spoken": "to tell the most important ideas briefly in your own words",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4000,
+      "spoken": "to tell the most important ideas briefly in your own words"
     },
     "vocab_def_13_to_give_clear_reas": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to give clear reasons or proof for your answer",
-      "spoken": "to give clear reasons or proof for your answer",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3320,
+      "spoken": "to give clear reasons or proof for your answer"
     },
     "vocab_def_14_to_show_clear_diff": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to show clear differences between two ideas or things",
-      "spoken": "to show clear differences between two ideas or things",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4285,
+      "spoken": "to show clear differences between two ideas or things"
     },
     "vocab_def_15_to_judge_how_stron": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "to judge how strong, fair, or accurate something is",
-      "spoken": "to judge how strong, fair, or accurate something is",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4430,
+      "spoken": "to judge how strong, fair, or accurate something is"
     },
     "vocab_ex_1_a_pond_is_a_habita": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "A pond is a habitat for frogs and water lilies.",
-      "spoken": "A pond is a habitat for frogs and water lilies.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3895,
+      "spoken": "A pond is a habitat for frogs and water lilies."
     },
     "vocab_ex_2_desert_plants_adap": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Desert plants adapt by storing water inside their stems.",
-      "spoken": "Desert plants adapt by storing water inside their stems.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4110,
+      "spoken": "Desert plants adapt by storing water inside their stems."
     },
     "vocab_ex_3_the_rabbit_ran_int": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "The rabbit ran into a burrow for shelter from the rain.",
-      "spoken": "The rabbit ran into a burrow for shelter from the rain.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4045,
+      "spoken": "The rabbit ran into a burrow for shelter from the rain."
     },
     "vocab_ex_4_we_observe_how_the": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "We observe how the seeds sprout each morning.",
-      "spoken": "We observe how the seeds sprout each morning.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3045,
+      "spoken": "We observe how the seeds sprout each morning."
     },
     "vocab_ex_5_thick_fur_helps_ar": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Thick fur helps arctic foxes survive freezing winters.",
-      "spoken": "Thick fur helps arctic foxes survive freezing winters.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4655,
+      "spoken": "Thick fur helps arctic foxes survive freezing winters."
     },
     "vocab_ex_6_look_at_the_dark_c": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Look at the dark clouds and predict what will happen.",
-      "spoken": "Look at the dark clouds and predict what will happen.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3505,
+      "spoken": "Look at the dark clouds and predict what will happen."
     },
     "vocab_ex_7_compare_the_two_ma": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Compare the two main characters in the story.",
-      "spoken": "Compare the two main characters in the story.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2900,
+      "spoken": "Compare the two main characters in the story."
     },
     "vocab_ex_8_point_to_evidence": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Point to evidence in the paragraph that supports your answer.",
-      "spoken": "Point to evidence in the paragraph that supports your answer.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3625,
+      "spoken": "Point to evidence in the paragraph that supports your answer."
     },
     "vocab_ex_9_the_cautious_hiker": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "The cautious hiker tested the icy bridge before stepping on it.",
-      "spoken": "The cautious hiker tested the icy bridge before stepping on it.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4030,
+      "spoken": "The cautious hiker tested the icy bridge before stepping on it."
     },
     "vocab_ex_10_the_friends_talked": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "The friends talked calmly to resolve the argument.",
-      "spoken": "The friends talked calmly to resolve the argument.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3570,
+      "spoken": "The friends talked calmly to resolve the argument."
     },
     "vocab_ex_11_analyze_the_graph": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Analyze the graph to see which month had the most rain.",
-      "spoken": "Analyze the graph to see which month had the most rain.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3565,
+      "spoken": "Analyze the graph to see which month had the most rain."
     },
     "vocab_ex_12_summarize_the_chap": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Summarize the chapter in three clear sentences.",
-      "spoken": "Summarize the chapter in three clear sentences.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3440,
+      "spoken": "Summarize the chapter in three clear sentences."
     },
     "vocab_ex_13_justify_your_math": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Justify your math strategy using a diagram.",
-      "spoken": "Justify your math strategy using a diagram.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3360,
+      "spoken": "Justify your math strategy using a diagram."
     },
     "vocab_ex_14_contrast_how_the_t": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Contrast how the two authors describe the same event.",
-      "spoken": "Contrast how the two authors describe the same event.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4270,
+      "spoken": "Contrast how the two authors describe the same event."
     },
     "vocab_ex_15_evaluate_whether_t": {
+      "studio": "Academic Vocabulary",
+      "tier": 2,
       "kind": "sentence",
       "text": "Evaluate whether the claim is backed by reliable data.",
-      "spoken": "Evaluate whether the claim is backed by reliable data.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3705,
+      "spoken": "Evaluate whether the claim is backed by reliable data."
     },
     "morph_ex_1_un_happy": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "un plus happy means not happy; feeling sad. Maya felt unhappy when the picnic rained out.",
-      "spoken": "un plus happy means not happy; feeling sad. Maya felt unhappy when the picnic rained out.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 7600,
+      "spoken": "un plus happy means not happy; feeling sad. Maya felt unhappy when the picnic rained out."
     },
     "morph_ex_2_re_play": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "re plus play means play again. Let us replay the last math game together.",
-      "spoken": "re plus play means play again. Let us replay the last math game together.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 6795,
+      "spoken": "re plus play means play again. Let us replay the last math game together."
     },
     "morph_ex_3_care_ful": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "care plus ful means full of care; paying close attention. Be careful when carrying the glass jar.",
-      "spoken": "care plus ful means full of care; paying close attention. Be careful when carrying the glass jar.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 10205,
+      "spoken": "care plus ful means full of care; paying close attention. Be careful when carrying the glass jar."
     },
     "morph_ex_4_hope_less": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "hope plus less means without hope; feeling like it cannot work. The puzzle looked hopeless until we sorted the edges.",
-      "spoken": "hope plus less means without hope; feeling like it cannot work. The puzzle looked hopeless until we sorted the edges.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 9610,
+      "spoken": "hope plus less means without hope; feeling like it cannot work. The puzzle looked hopeless until we sorted the edges."
     },
     "morph_ex_5_pre_view": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "pre plus view means look at or see before the main part. We will preview the chapter headings before reading.",
-      "spoken": "pre plus view means look at or see before the main part. We will preview the chapter headings before reading.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 9060,
+      "spoken": "pre plus view means look at or see before the main part. We will preview the chapter headings before reading."
     },
     "morph_ex_6_dis_agree": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "dis plus agree means not agree; hold a different view. Friends can disagree politely and share reasons.",
-      "spoken": "dis plus agree means not agree; hold a different view. Friends can disagree politely and share reasons.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8725,
+      "spoken": "dis plus agree means not agree; hold a different view. Friends can disagree politely and share reasons."
     },
     "morph_ex_7_un_predict_able": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "un plus predict plus able means not able to be known ahead of time. Spring mountain weather can be unpredictable.",
-      "spoken": "un plus predict plus able means not able to be known ahead of time. Spring mountain weather can be unpredictable.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 10600,
+      "spoken": "un plus predict plus able means not able to be known ahead of time. Spring mountain weather can be unpredictable."
     },
     "morph_ex_8_re_construct_ion": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "re plus construct plus ion means the process of building something again. The museum showed a reconstruction of the ancient ship.",
-      "spoken": "re plus construct plus ion means the process of building something again. The museum showed a reconstruction of the ancient ship.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 10195,
+      "spoken": "re plus construct plus ion means the process of building something again. The museum showed a reconstruction of the ancient ship."
     },
     "morph_ex_9_trans_port_ation": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "trans plus port plus ation means a system for carrying people or goods across places. Buses and trains provide public transportation.",
-      "spoken": "trans plus port plus ation means a system for carrying people or goods across places. Buses and trains provide public transportation.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 11570,
+      "spoken": "trans plus port plus ation means a system for carrying people or goods across places. Buses and trains provide public transportation."
     },
     "morph_ex_10_dis_agree_ment": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "dis plus agree plus ment means a state of not agreeing. The group solved their disagreement by testing both ideas.",
-      "spoken": "dis plus agree plus ment means a state of not agreeing. The group solved their disagreement by testing both ideas.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 10555,
+      "spoken": "dis plus agree plus ment means a state of not agreeing. The group solved their disagreement by testing both ideas."
     },
     "morph_ex_11_in_vis_ible": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "in plus vis plus ible means not able to be seen. Air is invisible, yet we can feel the wind move.",
-      "spoken": "in plus vis plus ible means not able to be seen. Air is invisible, yet we can feel the wind move.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 10520,
+      "spoken": "in plus vis plus ible means not able to be seen. Air is invisible, yet we can feel the wind move."
     },
     "morph_ex_12_re_new_able": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "re plus new plus able means able to be made new or replaced naturally. Solar and wind power are renewable energy sources.",
-      "spoken": "re plus new plus able means able to be made new or replaced naturally. Solar and wind power are renewable energy sources.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 12030,
+      "spoken": "re plus new plus able means able to be made new or replaced naturally. Solar and wind power are renewable energy sources."
     },
     "morph_ex_13_auto_bio_graph_y": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "auto plus bio plus graph plus y means the story of a person’s own life written by themselves. She wrote an autobiography about growing up near the coast.",
-      "spoken": "auto plus bio plus graph plus y means the story of a person’s own life written by themselves. She wrote an autobiography about growing up near the coast.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 11880,
+      "spoken": "auto plus bio plus graph plus y means the story of a person’s own life written by themselves. She wrote an autobiography about growing up near the coast."
     },
     "morph_ex_14_micro_scope": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "micro plus scope means a tool used to look closely at tiny objects. We viewed pond cells through the lab microscope.",
-      "spoken": "micro plus scope means a tool used to look closely at tiny objects. We viewed pond cells through the lab microscope.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 9110,
+      "spoken": "micro plus scope means a tool used to look closely at tiny objects. We viewed pond cells through the lab microscope."
     },
     "morph_ex_15_thermo_meter": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "thermo plus meter means an instrument that measures heat or temperature. The thermometer dropped below freezing overnight.",
-      "spoken": "thermo plus meter means an instrument that measures heat or temperature. The thermometer dropped below freezing overnight.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8490,
+      "spoken": "thermo plus meter means an instrument that measures heat or temperature. The thermometer dropped below freezing overnight."
     },
     "morph_ex_16_chrono_log_ical": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "chrono plus log plus ical means arranged in the order of time from earliest to latest. Put the historical events in chronological order.",
-      "spoken": "chrono plus log plus ical means arranged in the order of time from earliest to latest. Put the historical events in chronological order.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 11355,
+      "spoken": "chrono plus log plus ical means arranged in the order of time from earliest to latest. Put the historical events in chronological order."
     },
     "morph_ex_17_bene_fic_ial": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "bene plus fic plus ial means producing a good or helpful result. Daily independent reading is beneficial for vocabulary growth.",
-      "spoken": "bene plus fic plus ial means producing a good or helpful result. Daily independent reading is beneficial for vocabulary growth.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 11690,
+      "spoken": "bene plus fic plus ial means producing a good or helpful result. Daily independent reading is beneficial for vocabulary growth."
     },
     "morph_ex_18_contra_dict": {
+      "studio": "Morphology",
+      "tier": 2,
       "kind": "sentence",
       "text": "contra plus dict means to say the opposite of another statement. The new fossil evidence seemed to contradict the earlier claim.",
-      "spoken": "contra plus dict means to say the opposite of another statement. The new fossil evidence seemed to contradict the earlier claim.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 10210,
+      "spoken": "contra plus dict means to say the opposite of another statement. The new fossil evidence seemed to contradict the earlier claim."
     },
     "word_cape": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "cape",
-      "spoken": "cape",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 635,
+      "spoken": "cape"
     },
     "word_tape": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "tape",
-      "spoken": "tape",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 1580,
+      "spoken": "tape"
     },
     "word_mad": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "mad",
-      "spoken": "mad",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 565,
+      "spoken": "mad"
     },
     "word_train": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "train",
-      "spoken": "train",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 665,
+      "spoken": "train"
     },
     "word_main": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "main",
-      "spoken": "main",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 645,
+      "spoken": "main"
     },
     "word_pain": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "pain",
-      "spoken": "pain",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 720,
+      "spoken": "pain"
     },
     "word_paid": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "paid",
-      "spoken": "paid",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 600,
+      "spoken": "paid"
     },
     "word_maid": {
+      "studio": "Word Chaining",
+      "tier": 1,
       "kind": "word",
       "text": "maid",
-      "spoken": "maid",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 600,
+      "spoken": "maid"
     },
     "word_globe": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "globe",
-      "spoken": "globe",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 620,
+      "spoken": "globe"
     },
     "word_flute": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "flute",
-      "spoken": "flute",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 545,
+      "spoken": "flute"
     },
     "word_float": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "float",
-      "spoken": "float",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 715,
+      "spoken": "float"
     },
     "word_storm": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "storm",
-      "spoken": "storm",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 830,
+      "spoken": "storm"
     },
     "word_cloud": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "cloud",
-      "spoken": "cloud",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 680,
+      "spoken": "cloud"
     },
     "word_unlocked": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "unlocked",
-      "spoken": "unlocked",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 860,
+      "spoken": "unlocked"
     },
     "word_hopping": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "hopping",
-      "spoken": "hopping",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 740,
+      "spoken": "hopping"
     },
     "word_careful": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "careful",
-      "spoken": "careful",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 710,
+      "spoken": "careful"
     },
     "word_replaying": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "replaying",
-      "spoken": "replaying",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 860,
+      "spoken": "replaying"
     },
     "word_happiest": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "happiest",
-      "spoken": "happiest",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 910,
+      "spoken": "happiest"
     },
     "word_helpless": {
+      "studio": "Spelling & Dictation",
+      "tier": 1,
       "kind": "word",
       "text": "helpless",
-      "spoken": "helpless",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 825,
+      "spoken": "helpless"
     },
     "word_adapt": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "adapt",
-      "spoken": "adapt",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 720,
+      "spoken": "adapt"
     },
     "word_shelter": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "shelter",
-      "spoken": "shelter",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 765,
+      "spoken": "shelter"
     },
     "word_observe": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "observe",
-      "spoken": "observe",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 850,
+      "spoken": "observe"
     },
     "word_survive": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "survive",
-      "spoken": "survive",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 875,
+      "spoken": "survive"
     },
     "word_predict": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "predict",
-      "spoken": "predict",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 725,
+      "spoken": "predict"
     },
     "word_compare": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "compare",
-      "spoken": "compare",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 755,
+      "spoken": "compare"
     },
     "word_evidence": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "evidence",
-      "spoken": "evidence",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 795,
+      "spoken": "evidence"
     },
     "word_cautious": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "cautious",
-      "spoken": "cautious",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 795,
+      "spoken": "cautious"
     },
     "word_resolve": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "resolve",
-      "spoken": "resolve",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 850,
+      "spoken": "resolve"
     },
     "word_analyze": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "analyze",
-      "spoken": "analyze",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 930,
+      "spoken": "analyze"
     },
     "word_summarize": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "summarize",
-      "spoken": "summarize",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 1045,
+      "spoken": "summarize"
     },
     "word_justify": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "justify",
-      "spoken": "justify",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 830,
+      "spoken": "justify"
     },
     "word_contrast": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "contrast",
-      "spoken": "contrast",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 925,
+      "spoken": "contrast"
     },
     "word_evaluate": {
+      "studio": "Academic Vocabulary",
+      "tier": 1,
       "kind": "word",
       "text": "evaluate",
-      "spoken": "evaluate",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 960,
+      "spoken": "evaluate"
     },
     "wp_story_1_maya_packed_8_red": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "Maya packed 8 red apples and 6 green apples for the class picnic. How many apples did she pack in all?",
-      "spoken": "Maya packed 8 red apples and 6 green apples for the class picnic. How many apples did she pack in all?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8210,
+      "spoken": "Maya packed 8 red apples and 6 green apples for the class picnic. How many apples did she pack in all?"
     },
     "wp_story_2_there_were_15_bird": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "There were 15 birds resting on a fence. Then 7 birds flew away. How many birds are still on the fence?",
-      "spoken": "There were 15 birds resting on a fence. Then 7 birds flew away. How many birds are still on the fence?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 7220,
+      "spoken": "There were 15 birds resting on a fence. Then 7 birds flew away. How many birds are still on the fence?"
     },
     "wp_story_3_devon_read_14_page": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "Devon read 14 pages and Leo read 9 pages. How many more pages did Devon read than Leo?",
-      "spoken": "Devon read 14 pages and Leo read 9 pages. How many more pages did Devon read than Leo?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 7300,
+      "spoken": "Devon read 14 pages and Leo read 9 pages. How many more pages did Devon read than Leo?"
     },
     "wp_story_4_a_basket_holds_12": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "A basket holds 12 markers in all. Five markers are blue and the rest are yellow. How many markers are yellow?",
-      "spoken": "A basket holds 12 markers in all. Five markers are blue and the rest are yellow. How many markers are yellow?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8170,
+      "spoken": "A basket holds 12 markers in all. Five markers are blue and the rest are yellow. How many markers are yellow?"
     },
     "wp_story_5_coach_kim_set_up_4": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "Coach Kim set up 4 tables with 6 science kits on each table. How many science kits are there in total?",
-      "spoken": "Coach Kim set up 4 tables with 6 science kits on each table. How many science kits are there in total?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8175,
+      "spoken": "Coach Kim set up 4 tables with 6 science kits on each table. How many science kits are there in total?"
     },
     "wp_story_6_a_baker_placed_5_b": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "A baker placed 5 boxes of muffins on the counter. Each box holds 8 muffins. How many muffins are on the counter?",
-      "spoken": "A baker placed 5 boxes of muffins on the counter. Each box holds 8 muffins. How many muffins are on the counter?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 7540,
+      "spoken": "A baker placed 5 boxes of muffins on the counter. Each box holds 8 muffins. How many muffins are on the counter?"
     },
     "wp_story_7_a_maple_tree_is_32": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "A maple tree is 32 feet tall and a pine sapling is 18 feet tall. How much taller is the maple tree?",
-      "spoken": "A maple tree is 32 feet tall and a pine sapling is 18 feet tall. How much taller is the maple tree?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8330,
+      "spoken": "A maple tree is 32 feet tall and a pine sapling is 18 feet tall. How much taller is the maple tree?"
     },
     "wp_story_8_the_school_library": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "The school library had 46 graphic novels. After a book fair, they added 19 more. How many graphic novels do they have now?",
-      "spoken": "The school library had 46 graphic novels. After a book fair, they added 19 more. How many graphic novels do they have now?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 9025,
+      "spoken": "The school library had 46 graphic novels. After a book fair, they added 19 more. How many graphic novels do they have now?"
     },
     "wp_story_9_six_teams_each_col": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "Six teams each collected 15 cans for the food drive. How many cans did the teams collect altogether?",
-      "spoken": "Six teams each collected 15 cans for the food drive. How many cans did the teams collect altogether?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 7475,
+      "spoken": "Six teams each collected 15 cans for the food drive. How many cans did the teams collect altogether?"
     },
     "wp_story_10_team_north_scored": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "Team North scored 84 points and Team South scored 67 points. By how many points did Team North win?",
-      "spoken": "Team North scored 84 points and Team South scored 67 points. By how many points did Team North win?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8020,
+      "spoken": "Team North scored 84 points and Team South scored 67 points. By how many points did Team North win?"
     },
     "wp_story_11_two_garden_beds_ho": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "Two garden beds hold 125 tulips in all. Bed A has 78 tulips. How many tulips are in Bed B?",
-      "spoken": "Two garden beds hold 125 tulips in all. Bed A has 78 tulips. How many tulips are in Bed B?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8295,
+      "spoken": "Two garden beds hold 125 tulips in all. Bed A has 78 tulips. How many tulips are in Bed B?"
     },
     "wp_story_12_a_water_tank_held": {
+      "studio": "Word Problems",
+      "tier": 2,
       "kind": "story",
       "text": "A water tank held 240 liters in the morning. After watering the field, 85 liters were used. How many liters remain?",
-      "spoken": "A water tank held 240 liters in the morning. After watering the field, 85 liters were used. How many liters remain?",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 8640,
+      "spoken": "A water tank held 240 liters in the morning. After watering the field, 85 liters were used. How many liters remain?"
     },
     "sent_stem_1_frogs_live_near_po": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "Frogs live near ponds because blank",
-      "spoken": "Frogs live near ponds because blank",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2590,
+      "spoken": "Frogs live near ponds because blank"
     },
     "sent_stem_2_frogs_live_near_po": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "Frogs live near ponds, but blank",
-      "spoken": "Frogs live near ponds, but blank",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 3240,
+      "spoken": "Frogs live near ponds, but blank"
     },
     "sent_stem_3_frogs_live_near_po": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "Frogs live near ponds, so blank",
-      "spoken": "Frogs live near ponds, so blank",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 2955,
+      "spoken": "Frogs live near ponds, so blank"
     },
     "sent_stem_4_the_bear_slept": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "The bear slept.",
-      "spoken": "The bear slept.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 1380,
+      "spoken": "The bear slept."
     },
     "sent_stem_5_the_students_cheer": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "The students cheered.",
-      "spoken": "The students cheered.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 1595,
+      "spoken": "The students cheered."
     },
     "sent_stem_6_the_seeds_sprouted": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "The seeds sprouted.",
-      "spoken": "The seeds sprouted.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 1525,
+      "spoken": "The seeds sprouted."
     },
     "sent_stem_7_honeybees_collect": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "Honeybees collect nectar. Honeybees make honey. They store it in the hive.",
-      "spoken": "Honeybees collect nectar. Honeybees make honey. They store it in the hive.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 6655,
+      "spoken": "Honeybees collect nectar. Honeybees make honey. They store it in the hive."
     },
     "sent_stem_8_the_river_rose_qui": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "The river rose quickly. Heavy rain fell all night.",
-      "spoken": "The river rose quickly. Heavy rain fell all night.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 4355,
+      "spoken": "The river rose quickly. Heavy rain fell all night."
     },
     "sent_stem_9_glaciers_look_froz": {
+      "studio": "Sentence Writing",
+      "tier": 2,
       "kind": "sentence",
       "text": "Glaciers look frozen solid. Glaciers slowly move downhill.",
-      "spoken": "Glaciers look frozen solid. Glaciers slowly move downhill.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 5110,
+      "spoken": "Glaciers look frozen solid. Glaciers slowly move downhill."
     },
     "fluency_passage_1": {
+      "studio": "Fluency",
+      "tier": 2,
       "kind": "passage",
       "text": "Sam walked down the narrow path to the wide pond. Soft green grass grew along the muddy marsh. A bright green frog sat still on a flat stone near the shore. Sam stepped closer and heard a sudden splash. Small rings began to ripple across the clear water. Two white ducks watched the frog glide safely under a shady leaf.",
-      "spoken": "Sam walked down the narrow path to the wide pond. Soft green grass grew along the muddy marsh. A bright green frog sat still on a flat stone near the shore. Sam stepped closer and heard a sudden splash. Small rings began to ripple across the clear water. Two white ducks watched the frog glide safely under a shady leaf.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 22440,
+      "spoken": "Sam walked down the narrow path to the wide pond. Soft green grass grew along the muddy marsh. A bright green frog sat still on a flat stone near the shore. Sam stepped closer and heard a sudden splash. Small rings began to ripple across the clear water. Two white ducks watched the frog glide safely under a shady leaf."
     },
     "fluency_passage_2": {
+      "studio": "Fluency",
+      "tier": 2,
       "kind": "passage",
       "text": "When a scout honeybee discovers a patch of bright flowers, she drinks sweet nectar and collects yellow pollen on her legs. Then she flies straight back to the dark hive to tell her sisters where to go. Because bees cannot draw pictures or speak words, the scout performs a special pattern called a waggle dance. She walks forward while shaking her body, then loops around to repeat the line. The angle of her dance points toward the sun, and the length of her shake tells the other bees how far they must fly.",
-      "spoken": "When a scout honeybee discovers a patch of bright flowers, she drinks sweet nectar and collects yellow pollen on her legs. Then she flies straight back to the dark hive to tell her sisters where to go. Because bees cannot draw pictures or speak words, the scout performs a special pattern called a waggle dance. She walks forward while shaking her body, then loops around to repeat the line. The angle of her dance points toward the sun, and the length of her shake tells the other bees how far they must fly.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 31775,
+      "spoken": "When a scout honeybee discovers a patch of bright flowers, she drinks sweet nectar and collects yellow pollen on her legs. Then she flies straight back to the dark hive to tell her sisters where to go. Because bees cannot draw pictures or speak words, the scout performs a special pattern called a waggle dance. She walks forward while shaking her body, then loops around to repeat the line. The angle of her dance points toward the sun, and the length of her shake tells the other bees how far they must fly."
     },
     "fluency_passage_3": {
+      "studio": "Fluency",
+      "tier": 2,
       "kind": "passage",
       "text": "High in cold mountain ranges, winter snow falls faster than summer sunlight can melt it away. Year after year, fresh layers press down on older snow until heavy ice crystals lock together into a glacier. Even though a glacier looks completely frozen, gravity pulls the massive sheet downhill like an extremely slow river. As the ice creeps forward, trapped boulders scrape against the ground underneath and carve deep, U-shaped valleys through solid rock. In warmer months, streams of bright blue meltwater rush from the edge of the ice. That steady flow feeds mountain rivers, fills drinking reservoirs, and supports wildlife many miles downstream.",
-      "spoken": "High in cold mountain ranges, winter snow falls faster than summer sunlight can melt it away. Year after year, fresh layers press down on older snow until heavy ice crystals lock together into a glacier. Even though a glacier looks completely frozen, gravity pulls the massive sheet downhill like an extremely slow river. As the ice creeps forward, trapped boulders scrape against the ground underneath and carve deep, U-shaped valleys through solid rock. In warmer months, streams of bright blue meltwater rush from the edge of the ice. That steady flow feeds mountain rivers, fills drinking reservoirs, and supports wildlife many miles downstream.",
-      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)"
+      "voice": "Vertex AI gemini-3.8-flash-tts (Kore)",
+      "ms": 43625,
+      "spoken": "High in cold mountain ranges, winter snow falls faster than summer sunlight can melt it away. Year after year, fresh layers press down on older snow until heavy ice crystals lock together into a glacier. Even though a glacier looks completely frozen, gravity pulls the massive sheet downhill like an extremely slow river. As the ice creeps forward, trapped boulders scrape against the ground underneath and carve deep, U-shaped valleys through solid rock. In warmer months, streams of bright blue meltwater rush from the edge of the ice. That steady flow feeds mountain rivers, fills drinking reservoirs, and supports wildlife many miles downstream."
     },
     "di_math_am_s1": {
       "kind": "direction",

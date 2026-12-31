@@ -181,7 +181,11 @@ window.StemLab = window.StemLab || {
       '@keyframes allo-vol-fade { from { opacity: 0; } to { opacity: 1; } }',
       '.allo-vol-fade { animation: allo-vol-fade 0.4s ease-out 1.3s both; }',
       '@media (prefers-reduced-motion: reduce) { .allo-vol-anim, [data-vol-fig] rect { transition: none !important; } .allo-vol-fade { animation: none !important; opacity: 1 !important; } }',
-      '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } }'
+      '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) * { color: HighlightText !important; forced-color-adjust: none !important; } }',
+      '[data-volume-root][data-volume-theme="dark"]{color:#e2e8f0;}',
+      '[data-volume-root][data-volume-theme="dark"] .bg-white,[data-volume-root][data-volume-theme="dark"] .bg-slate-50,[data-volume-root][data-volume-theme="dark"] .bg-emerald-50,[data-volume-root][data-volume-theme="dark"] .bg-cyan-50,[data-volume-root][data-volume-theme="dark"] .bg-amber-50,[data-volume-root][data-volume-theme="dark"] .bg-pink-50{background-color:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;}',
+      '[data-volume-root][data-volume-theme="dark"] .text-slate-600,[data-volume-root][data-volume-theme="dark"] .text-slate-700,[data-volume-root][data-volume-theme="dark"] .text-slate-800,[data-volume-root][data-volume-theme="dark"] .text-cyan-700,[data-volume-root][data-volume-theme="dark"] .text-cyan-800,[data-volume-root][data-volume-theme="dark"] .text-emerald-800,[data-volume-root][data-volume-theme="dark"] .text-amber-800{color:#e2e8f0!important;}',
+      '@media print{[data-volume-root] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-volume-root],[data-volume-root] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-volume-root] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -612,10 +616,15 @@ window.StemLab = window.StemLab || {
       batch = window.StemLab.makeVoxelBatch(T, {
         capacity: capacity,
         geometry: unitGeometry(),
-        material: new T.MeshPhongMaterial({
-          color: 0xffffff, specular: 0x394859, shininess: 32, side: T.DoubleSide,
-          clippingPlanes: [clipPlane], clipShadows: true
-        }),
+        material: typeof T.MeshStandardMaterial === 'function'
+          ? new T.MeshStandardMaterial({
+              color: 0xffffff, roughness: 0.38, metalness: 0.12, side: T.DoubleSide,
+              clippingPlanes: [clipPlane], clipShadows: true
+            })
+          : new T.MeshPhongMaterial({
+              color: 0xffffff, specular: 0x394859, shininess: 32, side: T.DoubleSide,
+              clippingPlanes: [clipPlane], clipShadows: true
+            }),
         clippingPlanes: [clipPlane],
         castShadow: true,
         receiveShadow: true,
@@ -730,7 +739,9 @@ window.StemLab = window.StemLab || {
         var cut = vox.filter(function (v) { return v.z === mdl.crossSection; });
         if (cut.length) {
           var caps = new T.InstancedMesh(new T.PlaneGeometry(0.95, 0.95),
-            new T.MeshPhongMaterial({ color: 0xff8c38, side: T.DoubleSide, shininess: 12 }), cut.length);
+            typeof T.MeshStandardMaterial === 'function'
+              ? new T.MeshStandardMaterial({ color: 0xff8c38, side: T.DoubleSide, roughness: 0.45, metalness: 0.08 })
+              : new T.MeshPhongMaterial({ color: 0xff8c38, side: T.DoubleSide, shininess: 12 }), cut.length);
           caps.frustumCulled = false;
           dummy.rotation.x = -Math.PI / 2;
           cut.forEach(function (v, i) {
@@ -857,7 +868,7 @@ window.StemLab = window.StemLab || {
     function resize() {
       if (!renderer || !canvasEl) return;
       var w = canvasEl.clientWidth || 1, hgt = canvasEl.clientHeight || 1;
-      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, hgt, false);
       camera.aspect = w / hgt;
@@ -2248,10 +2259,11 @@ window.StemLab = window.StemLab || {
   }
 
   window.StemLab.registerTool('volume', {
+    themeMode: 'native',
     icon: '\uD83D\uDCE6', label: '3D Volume Explorer',
     desc: 'Build 3D solids, solve volume challenges, and measure irregular objects with water displacement.',
     color: 'emerald', category: 'math',
-    _engine: _VOLUME_ENGINE,
+    _engine: (typeof window !== 'undefined' && window.__alloVolumePure) ? window.__alloVolumePure : _VOLUME_ENGINE,
     questHooks: [
       { id: 'solve_5', label: 'Solve 5 volume challenges', icon: '📦', check: function(d) { return ((d.score && d.score.correct) || 0) >= 5; }, progress: function(d) { return ((d.score && d.score.correct) || 0) + '/5 solved'; } },
       { id: 'word_3', label: 'Solve 3 word problems', icon: '📖', check: function(d) { return (d.wpSolved || 0) >= 3; }, progress: function(d) { return (d.wpSolved || 0) + '/3 word problems'; } },
@@ -2278,7 +2290,9 @@ window.StemLab = window.StemLab || {
       try { callGemini = ctx && ctx.callGemini; } catch (_) { callGemini = null; }
       // Wave 43: 5-signal fail-closed AI gate (ZERO isTeacherMode bypass).
       var _aiOn = _volAiUsable(ctx, callGemini);
-      var reducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reducedMotion = !!(ctx && ctx.reduceMotion) ||
+        (typeof document !== 'undefined' && !!((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')))) ||
+        (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var activeProfileId = (function () {
         try {
           if (ctx && typeof ctx.activeProfileId === 'string' && ctx.activeProfileId.trim()) return ctx.activeProfileId.trim();
@@ -4683,7 +4697,7 @@ window.StemLab = window.StemLab || {
               if (!badges.layerMaster) checkBadges({ layerMaster: true });
             },
             'aria-label': __alloT('stem.volume.visible_layers', 'Visible layers'),
-            'aria-valuetext': (showLayers != null ? showLayers : dims.h) + ' of ' + dims.h + ' layers',
+            'aria-valuetext': __alloT('stem.volume.a11y_layers_of_vt', '{count} of {total} layers').replace('{count}', showLayers != null ? showLayers : dims.h).replace('{total}', dims.h),
             className: 'flex-1 h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-600'
           }),
           h('span', { className: 'text-xs font-mono text-emerald-700' },
@@ -5114,7 +5128,7 @@ window.StemLab = window.StemLab || {
                   max: String(VOLUME_DIM_MAX),
                   step: _v.allowFractional ? '0.5' : '1',
                   value: dims[dim],
-                  'aria-valuetext': label + ' ' + dims[dim] + ' units',
+                  'aria-valuetext': __alloT('stem.volume.a11y_label_units_vt', '{label} {value} units').replace('{label}', label).replace('{value}', dims[dim]),
                   onChange: function(e) {
                     var nd = _volSafeAssignPlain(dims);
                     nd[dim] = parseFloat(e.target.value);
@@ -6071,9 +6085,9 @@ window.StemLab = window.StemLab || {
               if (!next) { setTimeout(function() { playSound('place'); }, 0); }
               announceToSR(next ? 'Sound muted' : 'Sound on');
             },
-            'aria-label': muted ? 'Unmute sound effects' : 'Mute sound effects',
+            'aria-label': muted ? __alloT('stem.volume.a11y_unmute_sfx', 'Unmute sound effects') : __alloT('stem.volume.a11y_mute_sfx', 'Mute sound effects'),
             'aria-pressed': muted,
-            title: muted ? 'Unmute (sounds are off)' : 'Mute (sounds are on)',
+            title: muted ? __alloT('stem.volume.a11y_unmute_title', 'Unmute (sounds are off)') : __alloT('stem.volume.a11y_mute_title', 'Mute (sounds are on)'),
             className: 'p-1 ml-2 rounded-md text-base hover:bg-slate-100 transition-colors motion-reduce:transition-none ' + (muted ? 'text-slate-400' : 'text-emerald-700')
           }, muted ? '\uD83D\uDD07' : '\uD83D\uDD0A'),
           // Reset
@@ -6176,7 +6190,7 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'pb-3 text-sm', style: { color: w43MutedInk } },
                 h('p', null, headerDescription),
                 h('p', { className: 'mt-1' }, meta.hint),
-                h('ol', { className: 'mt-2 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? 'Displacement investigation pathway' : 'Volume reasoning pathway' },
+                h('ol', { className: 'mt-2 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? __alloT('stem.volume.a11y_displacement_pathway', 'Displacement investigation pathway') : __alloT('stem.volume.a11y_volume_pathway', 'Volume reasoning pathway') },
                   volumePathway.map(function(step) {
                     return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
                       h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-300 font-black text-slate-950' }, step.n),
@@ -6316,7 +6330,7 @@ window.StemLab = window.StemLab || {
                   'data-volume-cell': cellKey,
                   'data-volume-cell-layer': String(activeBuildLayer),
                   'data-volume-target': isTarget ? 'true' : undefined,
-                  'aria-label': (occupied ? 'Remove' : 'Place') + ' cube at column ' + (cellX + 1) + ', row ' + (cellY + 1) + ', layer ' + (activeBuildLayer + 1)
+                  'aria-label': (occupied ? __alloT('stem.volume.a11y_cube_remove_aria', 'Remove cube at column {col}, row {row}, layer {layer}') : __alloT('stem.volume.a11y_cube_place_aria', 'Place cube at column {col}, row {row}, layer {layer}')).replace('{col}', cellX + 1).replace('{row}', cellY + 1).replace('{layer}', activeBuildLayer + 1)
                     + (isTarget ? __alloT('stem.volume.a11y_cell_part_of_target', ', part of the target shape') : ''),
                   'aria-pressed': occupied,
                   onClick: function() { toggleFreeformCube(cellX, cellY, activeBuildLayer); },
@@ -6376,27 +6390,27 @@ window.StemLab = window.StemLab || {
               )
             ),
             h('p', { className: 'text-xs font-semibold text-indigo-800' }, 'The grid is a top-down view. The 3D preview updates immediately; click a 3D cube to remove it or an outlined top face to stack.'),
-            h('div', { className: 'grid grid-cols-8 gap-1', role: 'group', 'aria-label': 'Block placement grid for layer ' + (activeBuildLayer + 1) }, placementCells),
+            h('div', { className: 'grid grid-cols-8 gap-1', role: 'group', 'aria-label': __alloT('stem.volume.a11y_block_grid_layer', 'Block placement grid for layer {n}').replace('{n}', activeBuildLayer + 1) }, placementCells),
             h('div', { className: 'flex flex-wrap justify-end gap-2' },
               h('button', {
                 type: 'button', onClick: fillActiveBuildLayer, disabled: activeLayerCount === 64,
-                'aria-label': 'Fill every square on layer ' + (activeBuildLayer + 1),
+                'aria-label': __alloT('stem.volume.a11y_fill_layer', 'Fill every square on layer {n}').replace('{n}', activeBuildLayer + 1),
                 className: 'px-3 py-1.5 text-xs font-bold bg-indigo-700 text-white rounded-lg hover:bg-indigo-600 disabled:opacity-40'
               }, 'Fill layer'),
               h('button', {
                 type: 'button', onClick: duplicateActiveBuildLayer, disabled: activeLayerCount === 0 || activeBuildLayer >= 9,
-                'aria-label': 'Duplicate layer ' + (activeBuildLayer + 1) + ' to layer ' + (activeBuildLayer + 2),
+                'aria-label': __alloT('stem.volume.a11y_duplicate_layer_aria', 'Duplicate layer {from} to layer {to}').replace('{from}', activeBuildLayer + 1).replace('{to}', activeBuildLayer + 2),
                 className: 'px-3 py-1.5 text-xs font-bold bg-violet-100 text-violet-800 rounded-lg hover:bg-violet-200 disabled:opacity-40 border border-violet-300'
               }, 'Duplicate up'),
               h('button', {
                 type: 'button', onClick: clearActiveBuildLayer, disabled: activeLayerCount === 0,
-                'aria-label': 'Clear every block from layer ' + (activeBuildLayer + 1),
+                'aria-label': __alloT('stem.volume.a11y_clear_layer', 'Clear every block from layer {n}').replace('{n}', activeBuildLayer + 1),
                 className: 'px-3 py-1.5 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg hover:bg-rose-100 disabled:opacity-40 border border-rose-200'
               }, 'Clear layer'),
               h('button', { type: 'button', 'aria-label': __alloT('stem.volume.undo_last_placement_u', 'Undo last placement (U)'),
                 onClick: doUndo,
                 disabled: !undoStack.length,
-                title: 'Undo (U) - ' + undoStack.length + ' step' + (undoStack.length === 1 ? '' : 's') + ' available',
+                title: (undoStack.length === 1 ? __alloT('stem.volume.a11y_undo_one_step', 'Undo (U) - {n} step available') : __alloT('stem.volume.a11y_undo_many_steps', 'Undo (U) - {n} steps available')).replace('{n}', undoStack.length),
                 className: 'px-3 py-1.5 text-xs font-bold bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 disabled:opacity-40 border border-amber-300'
               }, '\u21B6 Undo (' + undoStack.length + ')'),
               h('button', { type: 'button', 'aria-label': __alloT('stem.volume.clear_all', 'Clear All'),
@@ -7464,7 +7478,7 @@ window.StemLab = window.StemLab || {
                 try { cvEl._volMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { cvEl._volMq = null; }
                 var W = cvEl.offsetWidth || 600;
                 var H = cvEl.offsetHeight || 220;
-                var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+                var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
                 cvEl.width = W * dpr; cvEl.height = H * dpr;
                 c2.scale(dpr, dpr);
                 cvEl._volTime = 0;
@@ -7475,7 +7489,23 @@ window.StemLab = window.StemLab || {
                   var frameNow = performance.now();
                   var frameDelta = Math.max(0, (frameNow - cvEl._volLastFrame) / 1000);
                   cvEl._volLastFrame = frameNow;
-                  if (cvEl._volMq) cvEl._volPaused = !!(cvEl._volUserPaused || cvEl._volMq.matches);
+                  var docHidden = typeof document !== 'undefined' && !!document.hidden;
+                  var clsReduce = typeof document !== 'undefined' && !!((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')));
+                  if (cvEl._volMq) cvEl._volPaused = !!(cvEl._volUserPaused || cvEl._volMq.matches || clsReduce || (ctx && ctx.reduceMotion));
+                  // Hidden tab: stop scheduling rAF until visible again to save battery.
+                  if (docHidden && !cvEl._volDirty) {
+                    if (!cvEl._volVisBound && typeof document !== 'undefined') {
+                      cvEl._volVisBound = true;
+                      document.addEventListener('visibilitychange', function() {
+                        cvEl._volVisBound = false;
+                        if (!document.hidden && cvEl.isConnected) {
+                          cvEl._volLastFrame = performance.now();
+                          cvEl._volAnim = requestAnimationFrame(drawVol);
+                        }
+                      }, { once: true });
+                    }
+                    return;
+                  }
                   // Paused and nothing resized: keep the last picture instead of redrawing it.
                   if (cvEl._volPaused && !cvEl._volDirty) { cvEl._volAnim = requestAnimationFrame(drawVol); return; }
                   cvEl._volDirty = false;
@@ -7629,7 +7659,7 @@ window.StemLab = window.StemLab || {
                 drawVol();
                 var ro = new ResizeObserver(function() {
                   W = cvEl.offsetWidth; H = cvEl.offsetHeight;
-                  dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+                  dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
                   cvEl.width = W * dpr; cvEl.height = H * dpr;
                   c2.setTransform(1, 0, 0, 1, 0, 0); c2.scale(dpr, dpr); // reset first — scale() is cumulative
                   cvEl._volDirty = true;
@@ -7641,6 +7671,11 @@ window.StemLab = window.StemLab || {
             })
           )
         ),
+        h(getVolumeCavalieriCanvas(React), {
+          isDark: w43Dark,
+          isContrast: w43HC,
+          announceToSR: announceToSR
+        }),
         pendingDeleteName ? renderDeleteDialog() : null
       );
     }
@@ -7794,10 +7829,15 @@ window.StemLab = window.StemLab || {
         var a = document.createElement('a');
         a.href = pngUrl;
         a.download = 'alloflow-volume-' + Date.now() + '.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function() { URL.revokeObjectURL(pngUrl); }, 1000);
+        var okD = false;
+        try {
+          document.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(pngUrl); } catch (_) {} }, okD ? 1000 : 0);
+        }
       }, 'image/png');
     };
     function downloadSVG() {
@@ -7805,10 +7845,15 @@ window.StemLab = window.StemLab || {
       var a = document.createElement('a');
       a.href = url;
       a.download = 'alloflow-volume-' + Date.now() + '.svg';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0);
+      }
     }
     img.onerror = downloadSVG;
     img.src = url;

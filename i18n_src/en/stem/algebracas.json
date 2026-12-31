@@ -262,6 +262,10 @@
     "export_worked_steps_aria": "Export Algebra CAS Worked Steps as printable HTML",
     "worked_steps_exported_sr": "Downloaded printable Algebra CAS Worked Steps (.html).",
     "worked_steps_exported_toast": "Worked Steps (.html) downloaded",
-    "export_worked_steps": "Export Worked Steps (.html)"
+    "export_worked_steps": "Export Worked Steps (.html)",
+    "intro_g68_standalone": "Solve and check linear equations step by step, with a visual balance scale and algebra tiles.",
+    "intro_g912_standalone": "Exact local linear solving with checked algebraic steps, a visual balance scale, and interactive equation building.",
+    "solve_hint_standalone": "Linear equations in x — including fractions and parentheses — are solved and verified locally on this device, with every algebraic rule named and a worked example you can fade into your own work.",
+    "practice_hint_standalone": "Exact local linear, multi-step, and fraction practice at three levels, checked directly by the math engine with full worked solutions."
   }
 }

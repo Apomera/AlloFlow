@@ -45,6 +45,11 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(menuPages).toContain('packets-my-progress.html');
     expect(menuPages).toContain('packets-pathway.html');
     expect(menuPages).toContain('packets-district-console.html');
+    expect(menuPages).toContain('packets-coord-teach.html');
+    expect(menuPages).toContain('packets-ratio-teach.html');
+    expect(menuPages).toContain('packets-geom-teach.html');
+    expect(menuPages).toContain('packets-data-teach.html');
+    expect(menuPages.length).toBe(56);
     expect(menuPages).toContain('packets-reading-plan.html');
     expect(menuPages).toContain('packets-literacy.html');
     expect(menuPages.length).toBe(menuCount);

@@ -146,69 +146,13 @@
       margin: 1080,
       cellPadV: 140,
       cellPadH: 150
-    },
-    largePrintAPH: {
-      name: 'largePrintAPH',
-      label: 'APH Large Print (20pt)',
-      bodyHp: 40,
-      smallHp: 36,
-      dirHp: 40,
-      wordHp: 48,
-      headingHp: 48,
-      titleHp: 56,
-      traceHp: 88,
-      lineTw: 360,
-      paraAfter: 200,
-      itemBefore: 180,
-      itemAfter: 200,
-      secBefore: 360,
-      secAfter: 160,
-      writeLineHeight: 840,
-      boxHeight: 900,
-      boxWidth: 920,
-      margin: 1440,
-      cellPadV: 140,
-      cellPadH: 160,
-      defaultFont: 'Atkinson Hyperlegible',
-      singleColumn: true,
-      noItalics: true,
-      highContrastInk: true
-    },
-    braillePrep: {
-      name: 'braillePrep',
-      label: 'Braille-Prep Linear',
-      bodyHp: 24,
-      smallHp: 24,
-      dirHp: 24,
-      wordHp: 24,
-      headingHp: 28,
-      titleHp: 32,
-      traceHp: 24,
-      lineTw: 240,
-      paraAfter: 120,
-      itemBefore: 80,
-      itemAfter: 80,
-      secBefore: 240,
-      secAfter: 80,
-      writeLineHeight: 240,
-      boxHeight: 360,
-      boxWidth: 400,
-      margin: 1440,
-      cellPadV: 0,
-      cellPadH: 0,
-      defaultFont: 'Arial',
-      singleColumn: true,
-      linearUnboxed: true,
-      noBoxes: true,
-      noBorders: true,
-      graphicPlaceholders: true
     }
   };
 
   function resolveDensity(raw) {
     var key = String(raw == null ? 'standard' : raw).trim().toLowerCase().replace(/[\s-]+/g, '_');
     if (key === 'compact' || key === 'tight') return DENSITY.compact;
-    if (key === 'large_print' || key === 'largeprint' || key === 'low_vision' || key === '18pt') return DENSITY.large_print;
+    if (key === 'large_print' || key === 'largeprint' || key === 'low_vision' || key === 'aph' || key === '18pt') return DENSITY.large_print;
     if (key === 'primary' || key === 'large' || key === 'k1') return DENSITY.primary;
     if (key === 'largeprintaph' || key === 'large_print_aph' || key === 'large-print-aph' || key === 'aph' || key === 'aph_large_print' || key === 'aph-large-print') {
       return DENSITY.largePrintAPH;
@@ -5371,8 +5315,6 @@
 
     var rawText = '';
     if (raw.prompt != null && String(raw.prompt).trim()) rawText = String(raw.prompt).trim();
-    else if (raw.question != null && String(raw.question).trim()) rawText = String(raw.question).trim();
-    else if (raw.expr != null && String(raw.expr).trim()) rawText = String(raw.expr).trim();
     else if (raw.text != null && String(raw.text).trim()) rawText = String(raw.text).trim();
     else if (raw.display != null && String(raw.display).trim()) rawText = String(raw.display).trim();
     else if (raw.expression != null && String(raw.expression).trim()) rawText = String(raw.expression).trim();
@@ -5433,7 +5375,7 @@
       answer: ans,
       hint: String(raw.hint || '').trim(),
       aidUri: typeof raw.aidUri === 'string' ? raw.aidUri.trim() : (typeof raw.imageUri === 'string' ? raw.imageUri.trim() : ''),
-      aidLabel: String(raw.aidLabel || raw.imageAlt || raw.diagramAlt || raw.visualAid || raw.graphicDescription || '').trim(),
+      aidLabel: String(raw.aidLabel || raw.imageAlt || raw.diagramAlt || '').trim(),
       diagramUri: typeof raw.diagramUri === 'string' ? raw.diagramUri.trim() : '',
       essentialVisual: !!raw.essentialVisual,
       workspaceType: String(raw.workspaceType || '').trim(),
@@ -5915,26 +5857,6 @@
 
     if (!items.length) {
       body.push(pXml([rXml('No math problems are available yet.', { italic: true, sz: d.bodyHp })], { before: 120, after: 120 }));
-    } else if (d && d.linearUnboxed) {
-      items.forEach(function (it) {
-        var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
-        var eqText = it.isPair
-          ? (it.left + ' or ' + it.right)
-          : ((it.hasEquals || it.hasBlank) ? it.expr : (it.expr + ' = ____'));
-        var runs = [rXml(tag + ' ', { bold: true, sz: d.bodyHp, color: '000000' })];
-        if (!it.isPair) {
-          runs.push(buildOmmlEquationXml(eqText));
-        } else {
-          runs.push(rXml(eqText, { sz: d.bodyHp, color: '000000' }));
-        }
-        body.push(pXml(runs, { style: 'Normal', before: 60, after: 60 }));
-        if (!isProbeMath && (it.aidUri || it.aidLabel)) {
-          body.push(pXml([rXml('[Graphic description: ' + String(it.aidLabel || ('Visual model for ' + it.expr)) + ']', { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
-        }
-        if (it.hint && !isProbeMath) {
-          body.push(pXml([rXml('Hint: ' + it.hint, { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
-        }
-      });
     } else if (practiceItems.length > 0 && separatePractice) {
       var pracHeading = String(o.practiceHeading || m.practiceHeading || 'Practice \u2014 These do not count.').trim();
       body.push(sectionHeadXml(pracHeading, '', d, false));
@@ -11852,9 +11774,6 @@
     resolveDensity: resolveDensity,
     escapeXml: xmlEsc,
     formatMathRunsXml: formatMathRunsXml,
-    buildOmmlEquationXml: buildOmmlEquationXml,
-    exportBraillePrepText: exportBraillePrepText,
-    downloadText: downloadText,
     prepareImagesAsync: prepareImagesAsync,
     buildWordSoundsDocx: buildWordSoundsDocx,
     buildVocabDocx: buildVocabDocx,

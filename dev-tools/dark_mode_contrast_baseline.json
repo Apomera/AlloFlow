@@ -3,27 +3,20 @@
   "accepted": {
     "AlloFlowANTI.txt": {
       "DARK-VARIANT-PAIRED|dark:bg-gray-800+bg-white": 1,
-      "DARK-VARIANT-PAIRED|dark:bg-slate-800+bg-white": 1,
       "DARK-VARIANT-PAIRED|dark:text-gray-100+text-gray-900": 1,
       "DARK-VARIANT-PAIRED|dark:text-gray-300+text-gray-600": 2,
-      "DARK-VARIANT|dark:border-slate-700": 1,
       "DARK-VARIANT|dark:hover:bg-gray-700": 1,
-      "STATE-LIGHT-BG|hover:bg-gray-100": 1,
-      "STYLE-LITERAL-VS-VAR|position:'fixed',bottom:'var(--alloflow-fab-stack-clear, 5.5": 1
+      "STATE-LIGHT-BG|hover:bg-gray-100": 1
     },
     "accessibility_lab_module.js": {
       "PORTAL-ESCAPE|document.body": 1
     },
-    "allobot_source.jsx": {
-      "CSS-LITERAL-VS-VAR|.allobot-satellite-control": 1,
-      "CSS-LITERAL-VS-VAR|.allobot-satellite-control[data-allobot-satellite-kind=\"hide": 1,
-      "CSS-LITERAL-VS-VAR|.allobot-satellite-control[data-allobot-satellite-state=\"lis": 1
-    },
     "allohaven_module.js": {
-      "PORTAL-ESCAPE|document.body": 2
+      "PORTAL-ESCAPE|document.body": 1
     },
     "app_styles_source.jsx": {
-      "CSS-LITERAL-VS-VAR|/* Portaled glossary tooltips follow the active reading them": 1,
+      "DARK-ONLY-DEF|#allo-resource [data-lesson-map-next-cue],.theme-contrast #allo-resour": 1,
+      "DARK-ONLY-DEF|#allo-resource [data-lesson-map=\"true\"] :is([data-lesson-map-step],.lm": 1,
       "DARK-ONLY-DEF|.allo-docsuite": 1,
       "DARK-ONLY-DEF|.allo-docsuite [class*=\"bg-gradient\"]": 1,
       "DARK-ONLY-DEF|.allo-docsuite [data-reading-options] button:disabled, .theme-contrast": 1,
@@ -81,6 +74,8 @@
       "DARK-ONLY-DEF|[data-allo-qr-preserve=\"true\"], .theme-contrast [data-allo-qr-preserve": 1,
       "DARK-ONLY-DEF|[data-glossary-tooltip=\"true\"]:not([data-reading-theme]) [data-glossar": 5,
       "DARK-ONLY-DEF|[data-glossary-tooltip=\"true\"]:not([data-reading-theme]), [data-glossa": 1,
+      "DARK-ONLY-DEF|[data-lesson-tools-slot] button": 1,
+      "DARK-ONLY-DEF|[data-lesson-tools-slot] button:focus-visible": 1,
       "DARK-ONLY-DEF|[data-live-lesson-run], .theme-contrast [data-live-lesson-run] *:not(s": 1,
       "DARK-ONLY-DEF|[data-sel-tool-shell] button:is([aria-selected=\"true\"], [aria-pressed=": 1,
       "DARK-ONLY-DEF|[data-stem-tool-shell] .leaflet-bar a:hover:not(#hc-h):not(#hc-h):not(": 1,
@@ -94,12 +89,6 @@
       "DARK-ONLY-DEF|[style*=\"color: #cbd5e1\"], .theme-contrast [style*=\"color:#cbd5e1\"], .": 1,
       "DARK-ONLY-DEF|a[href]:not([class*=\"bg-\"]):not([data-stem-tool-surface] *)": 1,
       "DARK-ONLY-DEF|h1, .theme-contrast h2, .theme-contrast h3, .theme-contrast h4, .theme": 1
-    },
-    "applied_challenge_source.jsx": {
-      "CSS-LITERAL-VS-VAR|[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-": 2
-    },
-    "story_forge_source.jsx": {
-      "CSS-LITERAL-VS-VAR|.sf-modal-root[data-reading-theme]:not([data-reading-theme=\"": 1
     },
     "view_guided_mode_banner_source.jsx": {
       "CSS-LITERAL-VS-VAR|:is([data-reading-theme=\"warm\"],[data-reading-theme=\"sepia\"]": 1
@@ -117,26 +106,6 @@
     },
     "view_simplified_source.jsx": {
       "STYLE-LITERAL-VS-VAR| backgroundColor: 'var(--adapted-paper, #ffffff)', color: 'v": 1
-    },
-    "visual_panel_source.jsx": {
-      "STYLE-LITERAL-VS-VAR| ...pos, zIndex: 4, background: 'var(--allo-rt-surface, rgba": 1,
-      "STYLE-LITERAL-VS-VAR| background: 'var(--allo-rt-surface, white)', borderRadius: ": 1,
-      "STYLE-LITERAL-VS-VAR| cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: ": 1,
-      "STYLE-LITERAL-VS-VAR| display: \"flex\", alignItems: \"center\", gap: \"3px\", padding:": 1,
-      "STYLE-LITERAL-VS-VAR| display: \"flex\", alignItems: \"center\", gap: \"5px\", padding:": 2,
-      "STYLE-LITERAL-VS-VAR| display: \"inline-flex\", alignItems: \"center\", gap: \"5px\", f": 2,
-      "STYLE-LITERAL-VS-VAR| display: 'flex', alignItems: 'center', gap: '5px', padding:": 2,
-      "STYLE-LITERAL-VS-VAR| flexShrink: 0, display: 'inline-flex', alignItems: 'center'": 1,
-      "STYLE-LITERAL-VS-VAR| marginTop: \"8px\", textAlign: \"left\", background: \"var(--all": 1,
-      "STYLE-LITERAL-VS-VAR| minHeight: \"32px\", padding: \"4px 8px\", borderRadius: \"6px\",": 1,
-      "STYLE-LITERAL-VS-VAR| minHeight: 28, padding: '2px 8px', borderRadius: 6, border:": 2,
-      "STYLE-LITERAL-VS-VAR| minHeight: 44, padding: '10px 24px', borderRadius: '10px', ": 1,
-      "STYLE-LITERAL-VS-VAR| minHeight: 44, padding: '6px 12px', borderRadius: 8, border": 1,
-      "STYLE-LITERAL-VS-VAR| padding: '4px 8px', borderRadius: '6px', border: '1px solid": 2,
-      "STYLE-LITERAL-VS-VAR| padding: '4px 8px', borderRadius: '6px', border: confirmCle": 1,
-      "STYLE-LITERAL-VS-VAR| padding: '4px 8px', borderRadius: '6px', border: drawingMod": 4,
-      "STYLE-LITERAL-VS-VAR| position: 'absolute', left: `${uLabel.x}%`, top: `${uLabel.": 1,
-      "STYLE-LITERAL-VS-VAR| position: 'absolute', top: 6, right: 6, zIndex: 9, display:": 1
     }
   }
 }

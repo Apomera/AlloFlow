@@ -6,6 +6,7 @@
     st.id = 'allo-coding-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
     document.head.appendChild(st);
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-codingplayground-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-codingplayground-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"codingPlayground\"],[data-stem-tool-shell=\"codingPlayground\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"codingPlayground\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"codingPlayground\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"codingPlayground\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"codingPlayground\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"codingPlayground\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"codingPlayground\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"codingPlayground\"] :is(button,a){white-space:normal}}@media screen and (max-width:360px){[data-stem-tool-shell=\"codingPlayground\"]{overflow-x:clip;padding-left:6px!important;padding-right:6px!important}[data-stem-tool-shell=\"codingPlayground\"] section.relative.overflow-hidden{overflow-x:clip!important;padding-left:6px!important;padding-right:6px!important}[data-stem-tool-shell=\"codingPlayground\"] section.relative.overflow-hidden>div.absolute.inset-0{max-width:100%!important;box-sizing:border-box;flex-wrap:wrap;overflow:hidden;padding:8px!important}[data-stem-tool-shell=\"codingPlayground\"] section.relative.overflow-hidden>div.absolute.inset-0 button{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}";document.head.appendChild(_m);})();
   })();
 (function() {
   if (typeof document === 'undefined') return;
@@ -97,9 +98,12 @@
       '[data-coding-tool="true"] .coding-mode-toggle > button:focus-visible { position: relative; z-index: 1; }' +
       '[data-coding-tool="true"] button { transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }' +
       '[data-coding-tool="true"] button:not([disabled]):hover { transform: translateY(-1px); }' +
+      '@media screen {' +
       'html:not(.theme-contrast) [data-coding-tool="true"] .coding-run-btn:not([disabled]) { background-color: #15803d !important; color: #ffffff !important; }' +
       'html:not(.theme-contrast) [data-coding-tool="true"] .coding-run-btn:not([disabled]):hover { background-color: #166534 !important; }' +
+      '}' +
       '.theme-contrast [data-coding-tool="true"] .coding-run-btn:not([disabled]) { background-color: #000000 !important; color: #00ff00 !important; border: 2px solid #00ff00 !important; }' +
+      '@media (forced-colors: active) { [data-coding-tool="true"] .coding-mode-toggle > button { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-coding-tool="true"] .coding-mode-toggle > button[aria-pressed="true"], [data-stem-tool-shell="codingPlayground"] button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]), [data-coding-tool="true"] button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }' +
       '@media (prefers-reduced-motion: reduce) { [data-coding-tool="true"] button { transition: none !important; transform: none !important; } }';
     if (document.head) document.head.appendChild(style);
   })();
@@ -564,7 +568,7 @@
 
     return React.createElement("div", {
       "data-coding-replacement-dialog-overlay": "true",
-      className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4",
+      className: "fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/80 p-4",
       onMouseDown: function(event) {
         if (event.target === event.currentTarget) props.onCancel();
       }
@@ -897,21 +901,21 @@
       var lines = [];
       for (var i = 0; i < blks.length; i++) {
         var b = blks[i];
-        if (b.type === 'forward') lines.push(indent + 'forward(' + (b.distance || 50) + ')');
-        else if (b.type === 'backward') lines.push(indent + 'backward(' + (b.distance || 50) + ')');
-        else if (b.type === 'right') lines.push(indent + 'right(' + (b.degrees || 90) + ')');
-        else if (b.type === 'left') lines.push(indent + 'left(' + (b.degrees || 90) + ')');
+        if (b.type === 'forward') lines.push(indent + 'forward(' + (b.distance != null ? b.distance : 50) + ')');
+        else if (b.type === 'backward') lines.push(indent + 'backward(' + (b.distance != null ? b.distance : 50) + ')');
+        else if (b.type === 'right') lines.push(indent + 'right(' + (b.degrees != null ? b.degrees : 90) + ')');
+        else if (b.type === 'left') lines.push(indent + 'left(' + (b.degrees != null ? b.degrees : 90) + ')');
         else if (b.type === 'penup') lines.push(indent + 'penUp()');
         else if (b.type === 'pendown') lines.push(indent + 'penDown()');
         else if (b.type === 'color') lines.push(indent + 'setColor("' + (b.color || '#6366f1') + '")');
-        else if (b.type === 'width') lines.push(indent + 'setWidth(' + (b.width || 2) + ')');
-        else if (b.type === 'circle') lines.push(indent + 'circle(' + (b.radius || 30) + ')');
+        else if (b.type === 'width') lines.push(indent + 'setWidth(' + (b.width != null ? b.width : 2) + ')');
+        else if (b.type === 'circle') lines.push(indent + 'circle(' + (b.radius != null ? b.radius : 30) + ')');
         else if (b.type === 'goto') lines.push(indent + 'goto(' + (b.x != null ? b.x : 250) + ', ' + (b.y != null ? b.y : 250) + ')');
         else if (b.type === 'home') lines.push(indent + 'home()');
         else if (b.type === 'setVar') lines.push(indent + 'setVar("' + (b.varName || 'size') + '", ' + (b.varValue != null ? b.varValue : 50) + ')');
         else if (b.type === 'changeVar') lines.push(indent + 'changeVar("' + (b.varName || 'size') + '", ' + (b.varDelta != null ? b.varDelta : 10) + ')');
         else if (b.type === 'repeat') {
-          lines.push(indent + 'repeat(' + (b.times || 4) + ', function() {');
+          lines.push(indent + 'repeat(' + (b.times != null ? b.times : 4) + ', function() {');
           if (b.children && b.children.length > 0) lines.push(blocksToText(b.children, indent + '  '));
           lines.push(indent + '})');
         }
@@ -933,18 +937,18 @@
           lines.push(indent + '}');
         }
         else if (b.type === 'callFunction') lines.push(indent + (b.funcName || 'myShape') + '()');
-        else if (b.type === 'random') lines.push(indent + 'random("' + (b.varName || 'r') + '", ' + (b.randomMin || 0) + ', ' + (b.randomMax || 100) + ')');
+        else if (b.type === 'random') lines.push(indent + 'random("' + (b.varName || 'r') + '", ' + (b.randomMin != null ? b.randomMin : 0) + ', ' + (b.randomMax != null ? b.randomMax : 100) + ')');
         else if (b.type === 'stamp') lines.push(indent + 'stamp()');
-        else if (b.type === 'arc') lines.push(indent + 'arc(' + (b.arcAngle || 180) + ', ' + (b.arcRadius || 30) + ')');
-        else if (b.type === 'playNote') lines.push(indent + 'playNote(' + (b.frequency || 440) + ', ' + (b.duration || 200) + ')');
+        else if (b.type === 'arc') lines.push(indent + 'arc(' + (b.arcAngle != null ? b.arcAngle : 180) + ', ' + (b.arcRadius != null ? b.arcRadius : 30) + ')');
+        else if (b.type === 'playNote') lines.push(indent + 'playNote(' + (b.frequency != null ? b.frequency : 440) + ', ' + (b.duration != null ? b.duration : 200) + ')');
         else if (b.type === 'spawnTurtle') lines.push(indent + 'spawnTurtle("' + (b.turtleName || 'bob') + '")');
         else if (b.type === 'switchTurtle') lines.push(indent + 'switchTurtle("' + (b.turtleName || 'bob') + '")');
-        else if (b.type === 'pitch') lines.push(indent + 'pitch(' + (b.degrees || 30) + ')');
-        else if (b.type === 'yaw') lines.push(indent + 'yaw(' + (b.degrees || 30) + ')');
-        else if (b.type === 'forward3D') lines.push(indent + 'forward3D(' + (b.distance || 50) + ')');
-        else if (b.type === 'roll') lines.push(indent + 'roll(' + (b.degrees || 30) + ')');
-        else if (b.type === 'moveUp') lines.push(indent + 'moveUp(' + (b.distance || 30) + ')');
-        else if (b.type === 'moveDown') lines.push(indent + 'moveDown(' + (b.distance || 30) + ')');
+        else if (b.type === 'pitch') lines.push(indent + 'pitch(' + (b.degrees != null ? b.degrees : 30) + ')');
+        else if (b.type === 'yaw') lines.push(indent + 'yaw(' + (b.degrees != null ? b.degrees : 30) + ')');
+        else if (b.type === 'forward3D') lines.push(indent + 'forward3D(' + (b.distance != null ? b.distance : 50) + ')');
+        else if (b.type === 'roll') lines.push(indent + 'roll(' + (b.degrees != null ? b.degrees : 30) + ')');
+        else if (b.type === 'moveUp') lines.push(indent + 'moveUp(' + (b.distance != null ? b.distance : 30) + ')');
+        else if (b.type === 'moveDown') lines.push(indent + 'moveDown(' + (b.distance != null ? b.distance : 30) + ')');
         else if (b.type) lines.push(indent + '// unsupported: ' + String(b.type));
       }
       return lines.join('\n');
@@ -983,10 +987,10 @@
             blks.push({ type: 'ifelse', condition: m[1].trim(), children: ifChildren, elseChildren: elseChildren });
             continue;
           }
-          else if ((m = line.match(/^repeat\((\d+)/))) {
+          else if ((m = line.match(/^repeat\((.+?)(?:,\s*function\s*\(\s*\)\s*\{|\)\s*\{)\s*$/))) {
             i++;
             var children = parse();
-            blks.push({ type: 'repeat', times: parseInt(m[1]), children: children });
+            blks.push({ type: 'repeat', times: parseScalarExpression(m[1]), children: children });
             continue;
           }
           else if ((m = line.match(/^while\s*\((.+)\)\s*\{/))) {
@@ -1004,16 +1008,16 @@
           else if ((m = line.match(/^(\w+)\(\)$/))) { blks.push({ type: 'callFunction', funcName: m[1] }); }
           else if ((m = line.match(/^random\("([^"]+)",\s*(-?[\d.]+),\s*(-?[\d.]+)\)/))) { blks.push({ type: 'random', varName: m[1], randomMin: parseFloat(m[2]), randomMax: parseFloat(m[3]) }); }
           else if (line.match(/^stamp\(\)/)) { blks.push({ type: 'stamp' }); }
-          else if ((m = line.match(/^arc\(([\d.]+),\s*([\d.]+)\)/))) { blks.push({ type: 'arc', arcAngle: parseFloat(m[1]), arcRadius: parseFloat(m[2]) }); }
+          else if ((m = line.match(/^arc\((.+)\)\s*;?$/)) && (args = splitArguments(m[1]))) { blks.push({ type: 'arc', arcAngle: parseScalarExpression(args[0]), arcRadius: parseScalarExpression(args[1]) }); }
           else if ((m = line.match(/^playNote\(([\d.]+)(?:,\s*([\d.]+))?\)/))) { blks.push({ type: 'playNote', frequency: parseFloat(m[1]), duration: m[2] ? parseFloat(m[2]) : 200 }); }
           else if ((m = line.match(/^spawnTurtle\("([^"]+)"\)/))) { blks.push({ type: 'spawnTurtle', turtleName: m[1] }); }
           else if ((m = line.match(/^switchTurtle\("([^"]+)"\)/))) { blks.push({ type: 'switchTurtle', turtleName: m[1] }); }
-          else if ((m = line.match(/^pitch\((\d+)\)/))) { blks.push({ type: 'pitch', degrees: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^yaw\((\d+)\)/))) { blks.push({ type: 'yaw', degrees: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^forward3D\(([\$\w]+)\)/))) { blks.push({ type: 'forward3D', distance: isNaN(m[1]) ? m[1] : parseInt(m[1]) }); }
-          else if ((m = line.match(/^roll\((\d+)\)/))) { blks.push({ type: 'roll', degrees: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^moveUp\((\d+)\)/))) { blks.push({ type: 'moveUp', distance: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^moveDown\((\d+)\)/))) { blks.push({ type: 'moveDown', distance: parseFloat(m[1]) }); }
+          else if ((m = line.match(/^pitch\((.+)\)\s*;?$/))) { blks.push({ type: 'pitch', degrees: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^yaw\((.+)\)\s*;?$/))) { blks.push({ type: 'yaw', degrees: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^forward3D\((.+)\)\s*;?$/))) { blks.push({ type: 'forward3D', distance: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^roll\((.+)\)\s*;?$/))) { blks.push({ type: 'roll', degrees: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^moveUp\((.+)\)\s*;?$/))) { blks.push({ type: 'moveUp', distance: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^moveDown\((.+)\)\s*;?$/))) { blks.push({ type: 'moveDown', distance: parseScalarExpression(m[1]) }); }
           else { errors.push({ line: i + 1, text: line }); }
           i++;
         }
@@ -1043,29 +1047,80 @@
       var extraTurtles = (opts.extraTurtles || []).slice();
       var vars = Object.create(null);
       var pitchAngle = opts.pitchAngle || 0, yawAngle = opts.yawAngle || 0, rollAngle = opts.rollAngle || 0, turtleZ = opts.turtleZ || 0;
-      // A typed repeat(1000000, ...) froze the tab here, before MAXSTEPS could stop it. Stop expanding at a limit,
-      // leave an empty repeat at once, and budget the array copies that an if or a call inside a big repeat makes.
+      // ── True 3×3 orthonormal 3D turtle basis (fwd, left, up) with Rodrigues rotations ──
+      function _vNorm(v) {
+        var len = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        return len > 1e-12 ? [v[0] / len, v[1] / len, v[2] / len] : [0, 0, 0];
+      }
+      function _vCross(a, b) {
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      }
+      function _vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function _rodrigues(v, axis, rad) {
+        var c = Math.cos(rad), s = Math.sin(rad);
+        var k = _vNorm(axis);
+        var kxv = _vCross(k, v);
+        var kdv = _vDot(k, v);
+        return [
+          v[0] * c + kxv[0] * s + k[0] * kdv * (1 - c),
+          v[1] * c + kxv[1] * s + k[1] * kdv * (1 - c),
+          v[2] * c + kxv[2] * s + k[2] * kdv * (1 - c)
+        ];
+      }
+      function _orthonormalize(b3) {
+        b3.fwd = _vNorm(b3.fwd);
+        var uDotF = _vDot(b3.up, b3.fwd);
+        b3.up = _vNorm([b3.up[0] - uDotF * b3.fwd[0], b3.up[1] - uDotF * b3.fwd[1], b3.up[2] - uDotF * b3.fwd[2]]);
+        b3.left = _vNorm(_vCross(b3.up, b3.fwd));
+        return b3;
+      }
+      function _makeBasis(angleDeg, pDeg, yDeg, rDeg) {
+        var aRad = (angleDeg != null ? angleDeg : -90) * Math.PI / 180;
+        var b3 = {
+          fwd: [Math.cos(aRad), Math.sin(aRad), 0],
+          left: [-Math.sin(aRad), Math.cos(aRad), 0],
+          up: [0, 0, 1]
+        };
+        if (yDeg) _yawBasis(b3, yDeg);
+        if (pDeg) _pitchBasis(b3, pDeg);
+        if (rDeg) _rollBasis(b3, rDeg);
+        return _orthonormalize(b3);
+      }
+      function _yawBasis(b3, deg) {
+        var rad = deg * Math.PI / 180;
+        b3.fwd = _rodrigues(b3.fwd, b3.up, rad);
+        b3.left = _rodrigues(b3.left, b3.up, rad);
+        _orthonormalize(b3);
+      }
+      function _pitchBasis(b3, deg) {
+        // Positive pitch rotates nose (fwd) upward toward +up (around -left axis in right-handed frame)
+        var rad = -deg * Math.PI / 180;
+        b3.fwd = _rodrigues(b3.fwd, b3.left, rad);
+        b3.up = _rodrigues(b3.up, b3.left, rad);
+        _orthonormalize(b3);
+      }
+      function _rollBasis(b3, deg) {
+        var rad = deg * Math.PI / 180;
+        b3.left = _rodrigues(b3.left, b3.fwd, rad);
+        b3.up = _rodrigues(b3.up, b3.fwd, rad);
+        _orthonormalize(b3);
+      }
+      var basis3D = _makeBasis(t.angle != null ? t.angle : -90, pitchAngle, yawAngle, rollAngle);
+      // Dynamic runtime expansion of repeat/ifelse/while/callFunction with strict budgets so
+      // repeat($var), repeat(0), and repeat(1000000) all behave safely without freezing the tab.
       var FLAT_LIMIT = MAXSTEPS * 2, COPY_LIMIT = 2e8, LINE_LIMIT = 200000, copyWork = 0, flatCapped = false;
-      function flattenBlocks(bArr, into) {
-        var out = into || [];
+      function cloneList(bArr) {
+        var out = [];
         if (!Array.isArray(bArr)) return out;
         for (var j = 0; j < bArr.length; j++) {
           if (out.length >= FLAT_LIMIT) { flatCapped = true; break; }
           var blk = bArr[j];
           if (!blk || typeof blk !== 'object') continue;
-          if (blk.type === 'repeat') {
-            var times = blk.times || 4;
-            for (var r = 0; r < times; r++) {
-              var sizeBefore = out.length;
-              flattenBlocks(blk.children || [], out);
-              if (out.length === sizeBefore) break;
-              if (out.length >= FLAT_LIMIT) { flatCapped = true; break; }
-            }
-          } else { out.push(blk); }
+          out.push(blk);
         }
         return out;
       }
-      var flat = flattenBlocks(blocks);
+      var flat = cloneList(blocks);
       var idx = 0;
       var frames = [];
       var diag = { cappedWhile: false, cappedSteps: flatCapped, unknownCalls: [] };
@@ -1073,6 +1128,26 @@
         if (flatCapped) diag.cappedSteps = true;
         if (frames.length >= MAXSTEPS || copyWork > COPY_LIMIT) { diag.cappedSteps = true; break; }
         var b = flat[idx];
+        // Runtime repeat expansion (supports dynamic $variables, expressions, and repeat(0) -> 0 iterations)
+        if (b.type === 'repeat') {
+          var rawTimes = b.times != null ? b.times : 4;
+          var repTimes = Math.max(0, Math.floor(resolveVal(rawTimes, vars, t)));
+          var repChildren = Array.isArray(b.children) ? b.children : [];
+          if (repTimes > 0 && repChildren.length > 0) {
+            var expanded = [];
+            for (var rr = 0; rr < repTimes; rr++) {
+              for (var rc = 0; rc < repChildren.length; rc++) {
+                if (expanded.length + flat.length - idx >= FLAT_LIMIT) { flatCapped = true; diag.cappedSteps = true; break; }
+                expanded.push(repChildren[rc]);
+              }
+              if (flatCapped) break;
+            }
+            copyWork += flat.length + expanded.length;
+            flat = flat.slice(0, idx + 1).concat(expanded).concat(flat.slice(idx + 1));
+          }
+          idx++;
+          continue;
+        }
         var preLen = allLines.length, pre3DLen = lines3D.length, audio = null;
         if (b.type === 'setVar') {
           var setVn = b.varName || 'size';
@@ -1088,7 +1163,7 @@
         } else if (b.type === 'ifelse') {
           var condResult = evalCondition(b.condition || 'x > 250', t, vars);
           var branch = condResult ? (b.children || []) : (b.elseChildren || []);
-          var branchFlat = flattenBlocks(branch);
+          var branchFlat = cloneList(branch);
           copyWork += flat.length + branchFlat.length;
           flat = flat.slice(0, idx + 1).concat(branchFlat).concat(flat.slice(idx + 1));
         } else if (b.type === 'forward') {
@@ -1106,9 +1181,13 @@
           if (t.penDown) { allLines.push({ x1: t.x, y1: t.y, x2: nx2, y2: ny2, color: t.color, width: t.width }); }
           t.x = nx2; t.y = ny2;
         } else if (b.type === 'right') {
-          t.angle = (t.angle + resolveVal(b.degrees != null ? b.degrees : 90, vars, t)) % 360;
+          var rDeg = resolveVal(b.degrees != null ? b.degrees : 90, vars, t);
+          t.angle = ((t.angle + rDeg) % 360 + 360) % 360;
+          _yawBasis(basis3D, rDeg);
         } else if (b.type === 'left') {
-          t.angle = (t.angle - resolveVal(b.degrees != null ? b.degrees : 90, vars, t) + 360) % 360;
+          var lDeg = resolveVal(b.degrees != null ? b.degrees : 90, vars, t);
+          t.angle = ((t.angle - lDeg) % 360 + 360) % 360;
+          _yawBasis(basis3D, -lDeg);
         } else if (b.type === 'penup') {
           t.penDown = false;
         } else if (b.type === 'pendown') {
@@ -1141,10 +1220,12 @@
         } else if (b.type === 'home') {
           if (t.penDown) { allLines.push({ x1: t.x, y1: t.y, x2: 250, y2: 250, color: t.color, width: t.width }); }
           t.x = 250; t.y = 250; t.angle = -90;
+          turtleZ = 0; pitchAngle = 0; yawAngle = 0; rollAngle = 0;
+          basis3D = _makeBasis(-90, 0, 0, 0);
         } else if (b.type === 'while') {
           var iterCount = b._simIterCount || 0;
           if (iterCount < 1000 && evalCondition(b.condition || 'x < 450', t, vars)) {
-            var whileBody = flattenBlocks(b.children || []);
+            var whileBody = cloneList(b.children || []);
             var whileMarker = Object.assign({}, b, { _simIterCount: iterCount + 1 });
             copyWork += flat.length + whileBody.length;
             flat = flat.slice(0, idx + 1).concat(whileBody).concat([whileMarker]).concat(flat.slice(idx + 1));
@@ -1160,7 +1241,7 @@
           var _fn = b.funcName || 'myShape';
           var funcBody = (_isSafeKey(_fn) && _hasOwn.call(vars, '__func_' + _fn)) ? vars['__func_' + _fn] : null;
           if (funcBody && funcBody.length > 0) {
-            var callBody = flattenBlocks(_cloneBlockSafe(funcBody, 0));
+            var callBody = cloneList(_cloneBlockSafe(funcBody, 0));
             copyWork += flat.length + callBody.length;
             flat = flat.slice(0, idx + 1).concat(callBody).concat(flat.slice(idx + 1));
           } else if (diag.unknownCalls.indexOf(_fn) < 0) { diag.unknownCalls.push(_fn); }
@@ -1185,7 +1266,7 @@
         } else if (b.type === 'arc') {
           var arcAngle = resolveVal(b.arcAngle != null ? b.arcAngle : 180, vars, t);
           var arcRadius = resolveVal(b.arcRadius != null ? b.arcRadius : 30, vars, t);
-          if (t.penDown) {
+          if (arcAngle !== 0) {
             var arcSegs = Math.max(8, Math.ceil(Math.abs(arcAngle) / 10));
             var arcStep = arcAngle / arcSegs;
             var prevX = t.x, prevY = t.y;
@@ -1193,23 +1274,28 @@
               var stepDist = (2 * arcRadius * Math.sin(Math.abs(arcStep) * Math.PI / 360));
               var ax = prevX + Math.cos((t.angle + arcStep * (ai - 0.5)) * Math.PI / 180) * stepDist;
               var ay = prevY + Math.sin((t.angle + arcStep * (ai - 0.5)) * Math.PI / 180) * stepDist;
-              allLines.push({ x1: prevX, y1: prevY, x2: ax, y2: ay, color: t.color, width: t.width });
+              if (t.penDown) {
+                allLines.push({ x1: prevX, y1: prevY, x2: ax, y2: ay, color: t.color, width: t.width });
+              }
               prevX = ax; prevY = ay;
             }
             t.x = prevX; t.y = prevY;
           }
-          t.angle = (t.angle + arcAngle) % 360;
+          t.angle = ((t.angle + arcAngle) % 360 + 360) % 360;
+          _yawBasis(basis3D, arcAngle);
         } else if (b.type === 'pitch') {
-          pitchAngle = (pitchAngle + resolveVal(b.degrees || 30, vars, t)) % 360;
+          var pDeg = resolveVal(b.degrees != null ? b.degrees : 30, vars, t);
+          pitchAngle = ((pitchAngle + pDeg) % 360 + 360) % 360;
+          _pitchBasis(basis3D, pDeg);
         } else if (b.type === 'yaw') {
-          yawAngle = (yawAngle + resolveVal(b.degrees || 30, vars, t)) % 360;
+          var yDeg = resolveVal(b.degrees != null ? b.degrees : 30, vars, t);
+          yawAngle = ((yawAngle + yDeg) % 360 + 360) % 360;
+          _yawBasis(basis3D, yDeg);
         } else if (b.type === 'forward3D') {
-          var dist3D = resolveVal(b.distance || 50, vars, t);
-          var radAngle = t.angle * Math.PI / 180;
-          var radPitch = pitchAngle * Math.PI / 180;
-          var dx3 = Math.cos(radAngle) * Math.cos(radPitch) * dist3D;
-          var dy3 = Math.sin(radAngle) * Math.cos(radPitch) * dist3D;
-          var dz3 = Math.sin(radPitch) * dist3D;
+          var dist3D = resolveVal(b.distance != null ? b.distance : 50, vars, t);
+          var dx3 = basis3D.fwd[0] * dist3D;
+          var dy3 = basis3D.fwd[1] * dist3D;
+          var dz3 = basis3D.fwd[2] * dist3D;
           var nx3 = t.x + dx3, ny3 = t.y + dy3, nz3 = turtleZ + dz3;
           if (t.penDown) {
             lines3D.push({ x1: t.x, y1: t.y, z1: turtleZ, x2: nx3, y2: ny3, z2: nz3, color: t.color, width: t.width });
@@ -1221,9 +1307,11 @@
           }
           t.x = nx3; t.y = ny3; turtleZ = nz3;
         } else if (b.type === 'roll') {
-          rollAngle = (rollAngle + resolveVal(b.degrees || 30, vars, t)) % 360;
+          var rlDeg = resolveVal(b.degrees != null ? b.degrees : 30, vars, t);
+          rollAngle = ((rollAngle + rlDeg) % 360 + 360) % 360;
+          _rollBasis(basis3D, rlDeg);
         } else if (b.type === 'moveUp') {
-          var upDist = resolveVal(b.distance || 30, vars, t);
+          var upDist = resolveVal(b.distance != null ? b.distance : 30, vars, t);
           var nzUp = turtleZ + upDist;
           if (t.penDown) {
             lines3D.push({ x1: t.x, y1: t.y, z1: turtleZ, x2: t.x, y2: t.y, z2: nzUp, color: t.color, width: t.width });
@@ -1235,7 +1323,7 @@
           }
           turtleZ = nzUp;
         } else if (b.type === 'moveDown') {
-          var downDist = resolveVal(b.distance || 30, vars, t);
+          var downDist = resolveVal(b.distance != null ? b.distance : 30, vars, t);
           var nzDown = turtleZ - downDist;
           if (t.penDown) {
             lines3D.push({ x1: t.x, y1: t.y, z1: turtleZ, x2: t.x, y2: t.y, z2: nzDown, color: t.color, width: t.width });
@@ -1257,15 +1345,17 @@
           if (found) {
             t.x = found.x; t.y = found.y; t.angle = found.angle;
             t.penDown = found.penDown; t.color = found.color; t.width = found.width;
+            basis3D = _makeBasis(t.angle, pitchAngle, yawAngle, rollAngle);
           }
         } else if (b.type === 'playNote') {
-          audio = { frequency: resolveVal(b.frequency != null ? b.frequency : 440, vars, t), duration: (b.duration || 200) };
+          audio = { frequency: resolveVal(b.frequency != null ? b.frequency : 440, vars, t), duration: (b.duration != null ? b.duration : 200) };
         }
         var _uv = Object.create(null); for (var vk in vars) { if (_hasOwn.call(vars, vk) && _isSafeKey(vk) && vk.indexOf('__func_') !== 0 && typeof vars[vk] === 'number') _uv[vk] = vars[vk]; }
-        frames.push({ turtle: Object.assign(Object.create(null), t), add: allLines.slice(preLen), add3D: lines3D.slice(pre3DLen), stepIdx: idx, blockType: b.type, blockLabel: describeBlockStep(b), vars: _uv, pitchAngle: pitchAngle, yawAngle: yawAngle, rollAngle: rollAngle, turtleZ: turtleZ, extraTurtles: extraTurtles.slice(), audio: audio });
+        var basisSnap = { fwd: basis3D.fwd.slice(), left: basis3D.left.slice(), up: basis3D.up.slice() };
+        frames.push({ turtle: Object.assign(Object.create(null), t), add: allLines.slice(preLen), add3D: lines3D.slice(pre3DLen), stepIdx: idx, blockType: b.type, blockLabel: describeBlockStep(b), vars: _uv, pitchAngle: pitchAngle, yawAngle: yawAngle, rollAngle: rollAngle, turtleZ: turtleZ, basis3D: basisSnap, extraTurtles: extraTurtles.slice(), audio: audio });
         idx++;
       }
-      return { frames: frames, finalTurtle: t, finalLines: allLines, finalLines3D: lines3D, finalExtraTurtles: extraTurtles, vars: vars, diagnostics: diag };
+      return { frames: frames, finalTurtle: t, finalZ: turtleZ, finalBasis3D: { fwd: basis3D.fwd.slice(), left: basis3D.left.slice(), up: basis3D.up.slice() }, finalLines: allLines, finalLines3D: lines3D, finalExtraTurtles: extraTurtles, vars: vars, diagnostics: diag };
     }
     return _deepFreeze({ resolveVal: resolveVal, evaluateExpression: evaluateExpression, evalCondition: evalCondition, getEndpoints: getEndpoints, blocksToText: blocksToText, textToBlocks: textToBlocks, parseWithErrors: parseWithErrors, simulate: simulate, describeBlockStep: describeBlockStep });
   })();
@@ -3131,6 +3221,7 @@
           // Right: Active-block execution trace list
           h('div', {
             className: 'rounded-lg p-2.5 flex flex-col',
+            tabIndex: 0,
             style: { backgroundColor: isContrast ? '#000000' : '#0f172a', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(99,102,241,0.35)', maxHeight: '420px', overflowY: 'auto', minWidth: 0 }
           },
             h('div', { className: 'text-xs font-bold mb-2', style: { color: isContrast ? '#ffff00' : '#c7d2fe' } },
@@ -4704,7 +4795,7 @@
                 block.type === 'repeatR' && h("input", { type: "number", min: 1, max: 20, value: block.times || 3, "aria-label": t('stem.coding.repeat_count', "Repeat count"),
                   onChange: function (e) { robotSetTimes(path, parseInt(e.target.value) || 3); },
                   className: "w-10 px-1 py-0.5 bg-white/20 rounded text-[0.6875rem] text-white text-center border-0 outline-none focus:ring-2 focus:ring-indigo-400" }),
-                h("button", { "aria-label": t('stem.coding.remove_robot_block', "Remove robot block"), onClick: function () { robotRemoveAt(path); }, className: "text-white/60 hover:text-white text-xs px-1" }, "\u2715")
+                h("button", { "aria-label": t('stem.coding.remove_robot_block', "Remove robot block"), onClick: function () { robotRemoveAt(path); }, className: "text-slate-200 hover:text-white text-xs px-1" }, "\u2715")
               ),
               isControl && depth < 2 && h("div", { className: "ml-4 mt-1 space-y-1 border-l-2 pl-2", style: { borderColor: bdef ? bdef.color + "60" : "#475569" } },
                 (block.children || []).map(function (child, ci) { return renderRobotNode(child, path.concat(["children", ci]), depth + 1); }),
@@ -5692,15 +5783,41 @@
             }
           }
 
-          // ── 2D Studio Turtle Canvas Pass (zero-GC live motion, preserves exact user drawing semantics) ──
+          // ── HiDPI Backing-Store + ResizeObserver helper (logical 500×500 space, host _codingCanvasRef safe) ──
+          function syncCodingHiDPI(cvs, c2) {
+            var dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            var cssW = cvs.offsetWidth || 500;
+            var cssH = cvs.offsetHeight || cssW || 500;
+            var physW = Math.max(500, Math.round(cssW * dpr));
+            var physH = Math.max(500, Math.round(cssH * dpr));
+            if (cvs.width !== physW) cvs.width = physW;
+            if (cvs.height !== physH) cvs.height = physH;
+            var sx = physW / 500, sy = physH / 500;
+            if (typeof c2.setTransform === 'function') c2.setTransform(sx, 0, 0, sy, 0, 0);
+            else c2.scale(sx, sy);
+          }
+          function ensureCodingResizeObserver(cvs, redrawCb) {
+            cvs._codingRedraw = redrawCb;
+            if (cvs._codingRO || typeof ResizeObserver !== 'function') return;
+            cvs._codingRO = new ResizeObserver(function() {
+              if (!cvs.isConnected) {
+                if (cvs._codingRO) { cvs._codingRO.disconnect(); cvs._codingRO = null; }
+                return;
+              }
+              if (typeof cvs._codingRedraw === 'function') cvs._codingRedraw();
+            });
+            cvs._codingRO.observe(cvs);
+          }
+
+          // ── 2D Studio Turtle Canvas Pass (zero-GC live motion, crisp HiDPI, preserves exact user drawing semantics) ──
           function draw2DStudioCanvas(nowMs) {
             if (show3D || !canvasRef || !canvasRef.current) return;
             var cvs = canvasRef.current;
             var ctx = cvs.getContext('2d');
             if (!ctx) return;
             var W = 500, H = 500;
-            if (cvs.width !== W) cvs.width = W;
-            if (cvs.height !== H) cvs.height = H;
+            syncCodingHiDPI(cvs, ctx);
+            ensureCodingResizeObserver(cvs, function() { draw2DStudioCanvas(); });
             var hc = !!(highContrastMode || isHostContrast);
             var liveAnim = !reducedMotion && !hc;
             var tNow = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : (typeof performance !== 'undefined' && performance.now ? performance.now() : 0);
@@ -6020,6 +6137,8 @@
             var canvas = canvasRef.current;
             var ctx = canvas.getContext('2d');
             if (!ctx) return;
+            syncCodingHiDPI(canvas, ctx);
+            ensureCodingResizeObserver(canvas, function() { draw3DOverlay(); });
             var hc3 = !!(highContrastMode || isHostContrast);
 
             // Clear canvas completely for 3D render
@@ -6130,6 +6249,16 @@
                       _codeRafId = 0;
                       return;
                     }
+                    if (typeof document !== 'undefined' && document.hidden) {
+                      _codeRafId = 0;
+                      var _resume2D = function() {
+                        if (!document.hidden && !_codeRafId && _codingMotion.drawFn && _codingMotion.canvas && _codingMotion.canvas.isConnected) {
+                          _codeRafId = requestAnimationFrame(_tick2D);
+                        }
+                      };
+                      document.addEventListener('visibilitychange', _resume2D, { once: true });
+                      return;
+                    }
                     _codingMotion.drawFn(ts);
                     _codeRafId = requestAnimationFrame(_tick2D);
                   };
@@ -6162,7 +6291,7 @@
                 cdef ? cdef.label : child.type,
                 cdef && cdef.param && child.type !== 'color' ? ' ' + (child[cdef.param] || cdef.defaultVal) + (cdef.unit || '') : ''
               ),
-              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.remove_child_block', "Remove child block"), onClick: function () { removeChildBlock(parentIdx, ci, isElse); }, className: "text-white/50 hover:text-red-300 text-xs" }, "×")
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.remove_child_block', "Remove child block"), onClick: function () { removeChildBlock(parentIdx, ci, isElse); }, className: "text-slate-200 hover:text-red-300 text-xs" }, "×")
             );
           }
 
@@ -6583,7 +6712,7 @@
                   }, className: "flex-1 px-2 py-1 rounded text-[0.625rem] font-bold", style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, t('stem.coding.log_this_complexity', '📋 Log this complexity')),
                   React.createElement("button", { type: 'button', onClick: function() { setIQ({ n: 100, loopDepth: 1, dataStruct: 'array', recursion: 0 }); }, className: "px-2 py-1 rounded text-[0.625rem]", style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.reset', 'Reset'))
                 ),
-                iq.log.length > 0 && React.createElement("div", { className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
+                iq.log.length > 0 && React.createElement("div", { tabIndex: 0, className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                   iq.log.slice(-5).map(function(e, i) { return React.createElement("div", { key: i }, e.t + '  ' + e.state + ' · n' + e.n + ' ld' + e.ld + ' ' + e.ds + ' rec' + e.rec + ' → ' + e.ops + ' ops'); })
                 ),
                 React.createElement("label", { htmlFor: "coding-complexity-hypothesis", className: "block text-[0.625rem] font-bold opacity-85 mb-1" }, t('stem.coding.your_hypothesis_which_change_buys_the_', 'Your hypothesis (which change buys the biggest speedup — smaller n, fewer loops, or different data structure?)')),
@@ -6628,7 +6757,7 @@
                   React.createElement("circle", { cx: 20, cy: 20, r: 2.6, fill: isHostContrast ? "#ffff00" : "#fbbf24" })
                 )),
               React.createElement("div", { className: "flex-1", style: { minWidth: '180px' } },
-                React.createElement("div", { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isHostContrast ? '#00ff00' : '#c7d2fe', marginBottom: '1px' } },
+                React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isHostContrast ? '#00ff00' : '#c7d2fe', marginBottom: '1px' } },
                   t('stem.coding.badge_subject', 'Technology · Visual & Text Coding Studio')),
                 React.createElement("h2", { className: "text-white font-bold text-lg m-0", style: { color: isHostContrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, t('stem.coding.coding_playground', "Coding Playground")),
                 React.createElement("p", { className: "text-indigo-100 text-xs m-0 mt-0.5", style: { color: isHostContrast ? '#ffffff' : '#e0e7ff' } },
@@ -6683,7 +6812,7 @@
                 title: t('stem.coding.undo_ctrl_z', 'Undo (Ctrl+Z)'),
                 'aria-label': t('stem.coding.undo', 'Undo'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
+                  (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-slate-300 cursor-not-allowed')
               }, "↩"),
               React.createElement("button", {
                 type: 'button',
@@ -6691,7 +6820,7 @@
                 title: t('stem.coding.redo_ctrl_y', 'Redo (Ctrl+Y)'),
                 'aria-label': t('stem.coding.redo', 'Redo'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
+                  (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-slate-300 cursor-not-allowed')
               }, "↪"),
               // Export PNG
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.png_aria', "PNG"),
@@ -6723,21 +6852,21 @@
                   disabled: aiLoading || (playgroundMode === 'robot' ? robotBlocks.length === 0 : (blocks.length === 0 && !(codeMode === 'text' && textCode.trim()))),
                   title: t('stem.coding.ai_explains_what_your_code_does', "AI explains what your code does"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all " +
-                    (aiLoading ? "bg-white/5 text-white/30 cursor-wait" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading ? "bg-white/5 text-slate-300 cursor-wait" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, aiLoading ? "⏳" : "🤖 Explain"),
                 React.createElement("button", { type: "button", "aria-label": t('stem.coding.suggest', "Suggest"),
                   onClick: handleSuggestNext,
                   disabled: aiLoading,
                   title: t('stem.coding.ai_suggests_what_to_try_next', "AI suggests what to try next"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all border-l border-white/20 " +
-                    (aiLoading ? "bg-white/5 text-white/30" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading ? "bg-white/5 text-slate-300" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, t('stem.coding.suggest_2', "💡 Suggest")),
                 React.createElement("button", { type: "button", "aria-label": t('stem.coding.debug', "Debug"),
                   onClick: handleDebugHelp,
                   disabled: aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)),
                   title: t('stem.coding.ai_helps_debug_your_challenge_attempt', "AI helps debug your challenge attempt"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all border-l border-white/20 " +
-                    (aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)) ? "bg-white/5 text-white/30" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)) ? "bg-white/5 text-slate-300" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, t('stem.coding.debug_2', "🐛 Debug"))
               ),
               // SVG Export + Share
@@ -6806,13 +6935,13 @@
                 onClick: function () { upd('showGrid', !showGrid); },
                 title: showGrid ? t('stem.coding.hide_grid', 'Hide grid') : t('stem.coding.show_grid', 'Show grid'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (showGrid ? 'bg-white/20 text-white' : 'bg-white/5 text-white/40')
+                  (showGrid ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-200')
               }, "⊞"),
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.toggle_canvas_coordinate_display', "Toggle canvas coordinate display"),
                 onClick: function () { upd('showCoords', !showCoords); },
                 title: showCoords ? t('stem.coding.hide_coordinates', 'Hide coordinates') : t('stem.coding.show_coordinates', 'Show coordinates'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (showCoords ? 'bg-white/20 text-white' : 'bg-white/5 text-white/40')
+                  (showCoords ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-200')
               }, "📐"),
               // Tutorial help button
               tutorialDismissed && React.createElement("button", { type: 'button', "aria-label": t('stem.coding.reopen_coding_tutorial', "Reopen coding tutorial"),
@@ -6890,7 +7019,7 @@
             // ══════════════════════════
             // ROBOT GRID MODE UI
             // ══════════════════════════
-            playgroundMode === 'robot' && React.createElement("div", { className: "coding-robot-layout col-span-2 grid gap-4", style: { gridTemplateColumns: codeMode === 'visual' ? "minmax(480px, 1.25fr) minmax(320px, 1fr) 260px" : "200px 1fr 260px" } },
+            playgroundMode === 'robot' && React.createElement("div", { className: "coding-robot-layout col-span-2 grid gap-4", style: { gridTemplateColumns: codeMode === 'visual' ? "minmax(min(100%,480px), 1.25fr) minmax(min(100%,320px), 1fr) 260px" : "200px 1fr 260px" } },
               // Robot Toolbox
               codeMode === 'visual' ? React.createElement(CodingBlocklyWorkspace, {
                 React: React,
@@ -6903,7 +7032,7 @@
                 onProgramChange: function(nextProgram, nextWorkspaceState) {
                   updMulti({ robotBlocks: nextProgram, robotBlocklyState: nextWorkspaceState });
                 }
-              }) : React.createElement("div", { className: "coding-toolbox bg-slate-800/80 backdrop-blur-sm rounded-xl p-3 border border-slate-700/60 shadow-lg", style: { maxHeight: '500px', overflowY: 'auto' } },
+              }) : React.createElement("div", { tabIndex: 0, className: "coding-toolbox bg-slate-800/80 backdrop-blur-sm rounded-xl p-3 border border-slate-700/60 shadow-lg", style: { maxHeight: '500px', overflowY: 'auto' } },
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_commands', "\uD83E\uDD16 Robot Commands")),
                 React.createElement("div", { className: "space-y-1" },
                   ROBOT_BLOCKS.map(function(rb) {
@@ -7111,6 +7240,16 @@
                               _codeRobotRafId = 0;
                               return;
                             }
+                            if (typeof document !== 'undefined' && document.hidden) {
+                              _codeRobotRafId = 0;
+                              var _resumeRob = function() {
+                                if (!document.hidden && !_codeRobotRafId && _codingRobotMotion.drawFn && _codingRobotMotion.canvas && _codingRobotMotion.canvas.isConnected) {
+                                  _codeRobotRafId = requestAnimationFrame(_tickRobot);
+                                }
+                              };
+                              document.addEventListener('visibilitychange', _resumeRob, { once: true });
+                              return;
+                            }
                             _codingRobotMotion.drawFn(ts);
                             _codeRobotRafId = requestAnimationFrame(_tickRobot);
                           };
@@ -7125,7 +7264,7 @@
                   })
                 ),
                 // Robot Program controls (always visible in Robot mode, including Visual Blocks)
-                React.createElement("div", { className: "bg-slate-800/60 rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '200px', overflowY: 'auto' } },
+                React.createElement("div", { tabIndex: 0, className: "bg-slate-800/60 rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '200px', overflowY: 'auto' } },
                   React.createElement("div", { className: "flex items-center justify-between mb-2" },
                     React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider" }, "\uD83D\uDCDD Program (" + robotBlocks.length + ")"),
                     React.createElement("div", { className: "flex gap-1" },
@@ -7162,7 +7301,7 @@
                 )
               ),
               // Right sidebar — Robot Challenges
-              React.createElement("div", { className: "bg-slate-800/60 backdrop-blur-sm rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '600px', overflowY: 'auto' } },
+              React.createElement("div", { tabIndex: 0, className: "bg-slate-800/60 backdrop-blur-sm rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '600px', overflowY: 'auto' } },
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_challenges', "\uD83C\uDFAF Robot Challenges")),
                 React.createElement("div", { className: "space-y-1.5" },
                   ROBOT_CHALLENGES.map(function(ch, ci) {
@@ -7295,7 +7434,7 @@
                       },
                         // Drag handle
                         React.createElement("span", {
-                          className: "text-white/40 text-[0.6875rem] cursor-grab mr-0.5 select-none",
+                          className: "text-slate-200 text-[0.6875rem] cursor-grab mr-0.5 select-none",
                           title: t('stem.coding.drag_to_reorder', "Drag to reorder")
                         }, "⠿"),
                         React.createElement("span", { className: "flex-1 truncate" },
@@ -7318,7 +7457,7 @@
                         }),
                         // Goto dual param editor (x, y)
                         b.type === 'goto' && React.createElement("span", { className: "flex items-center gap-0.5" },
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "x"),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "x"),
                           React.createElement("input", {
                             type: "number", value: b.x != null ? b.x : 250,
                             'aria-label': t('stem.coding.goto_x_coordinate', 'Goto X coordinate'),
@@ -7326,7 +7465,7 @@
                             className: "w-10 px-1 py-0.5 rounded text-[0.6875rem] bg-white/20 text-white text-center",
                             style: { appearance: 'textfield' }
                           }),
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "y"),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "y"),
                           React.createElement("input", {
                             type: "number", value: b.y != null ? b.y : 250,
                             'aria-label': t('stem.coding.goto_y_coordinate', 'Goto Y coordinate'),
@@ -7351,7 +7490,7 @@
                             className: "w-12 min-h-6 px-1 py-0.5 rounded text-[0.6875rem] bg-white/20 text-white text-center",
                             placeholder: "name"
                           }),
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "="),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "="),
                           React.createElement("input", {
                             type: "number", value: b.varValue != null ? b.varValue : 50,
                             'aria-label': t('stem.coding.variable_value', 'Variable value'),
@@ -7369,7 +7508,7 @@
                             className: "w-12 min-h-6 px-1 py-0.5 rounded text-[0.6875rem] bg-white/20 text-white text-center",
                             placeholder: "name"
                           }),
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "+="),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "+="),
                           React.createElement("input", {
                             type: "number", value: b.varDelta != null ? b.varDelta : 10,
                             'aria-label': t('stem.coding.variable_amount_to_add', 'Amount to add to variable'),
@@ -7425,7 +7564,7 @@
                   // Line numbers
                   React.createElement("div", {
                     'aria-hidden': 'true',
-                    style: { background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text-soft, #475569)', fontFamily: 'monospace', fontSize: '11px', padding: '12px 8px 12px 6px', textAlign: 'right', lineHeight: '1.5', userSelect: 'none', borderRight: '1px solid var(--allo-stem-border, #1e293b)', minWidth: '28px' }
+                    style: { background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text-soft, #475569)', fontFamily: 'monospace', fontSize: '0.75rem', padding: '12px 8px 12px 6px', textAlign: 'right', lineHeight: '1.5', userSelect: 'none', borderRight: '1px solid var(--allo-stem-border, #1e293b)', minWidth: '28px' }
                   }, (textCode || '').split('\n').map(function(_, i) { return React.createElement('div', { key: i }, i + 1); })),
                   React.createElement("textarea", {
                     'aria-label': t('stem.coding.code_editor_2', 'Code editor'),

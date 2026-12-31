@@ -5168,7 +5168,92 @@
     ].join('\n');
   }
 
+  function getPowerUpItemsForStep(step) {
+    var s = Math.round(Number(step) || 11);
+    if (s < 11 || s > 16) return [];
+    return POWERUP_ITEMS.concat(POWERUP_EXTRA_ITEMS).filter(function (it) { return it.step === s; });
+  }
+
+  function buildCelebrationVignetteSvg(doc, step, kind, isCardsSkin) {
+    if (!doc || typeof doc.createElementNS !== 'function') return null;
+    var s = Math.max(1, Math.min(16, Math.round(Number(step) || 1)));
+    if (s >= 11 || isCardsSkin) return null;
+    var pal = WORLD_PALETTES[s] || WORLD_PALETTES[1];
+    var ns = 'http://www.w3.org/2000/svg';
+    var mk = function (tag, attrs, text) {
+      var n = doc.createElementNS(ns, tag);
+      if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+      if (text != null) n.textContent = String(text);
+      return n;
+    };
+    var svg = mk('svg', {
+      viewBox: '0 0 132 104',
+      class: 'pw-celebration-vignette',
+      role: 'img',
+      'aria-label': (kind === 'step' ? 'Milestone lantern celebration for ' : 'Unit lantern celebration for ') + pal.title
+    });
+    svg.appendChild(mk('rect', { x: 2, y: 2, width: 128, height: 100, rx: 16, fill: pal.sky, stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    svg.appendChild(mk('ellipse', { cx: 66, cy: 104, rx: 72, ry: 28, fill: pal.hill1 }));
+    svg.appendChild(mk('path', { d: 'M 24 84 Q 66 16 108 84', fill: 'none', stroke: '#0f766e', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', opacity: 0.6 }));
+    // Glowing Story Trail lantern medallion
+    svg.appendChild(mk('circle', { cx: 66, cy: 52, r: 26, fill: '#fef08a', opacity: 0.72, class: 'pw-scene-glow' }));
+    svg.appendChild(mk('rect', { x: 52, y: 34, width: 28, height: 34, rx: 8, fill: '#f59e0b', stroke: '#92400e', 'stroke-width': 2 }));
+    svg.appendChild(mk('rect', { x: 57, y: 40, width: 18, height: 22, rx: 4, fill: '#fef9c3' }));
+    svg.appendChild(mk('text', { x: 66, y: 56, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#92400e' }, kind === 'step' ? '★' : '✓'));
+    // Gentle floating sparkles (reduced-motion safe)
+    [[26, 28], [104, 30], [34, 62], [98, 60]].forEach(function (pt, idx) {
+      svg.appendChild(mk('circle', {
+        cx: pt[0], cy: pt[1], r: idx % 2 === 0 ? 3.5 : 2.5,
+        fill: '#f59e0b', class: 'pw-cel-sparkle'
+      }));
+    });
+    return svg;
+  }
+
+  function balanceCapstoneChoices(cap, formOffset) {
+    if (!cap || typeof cap !== 'object' || !Array.isArray(cap.questions)) return cap;
+    var stepOffset = Math.abs((Number(cap.step) || 11) - 11);
+    var offset = Number(formOffset) || 0;
+    var mcIdx = 0;
+    var questions = cap.questions.map(function (q, qi) {
+      if (!q || q.kind === 'evidence_click' || !Array.isArray(q.choices) || q.choices.length < 2 ||
+          !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) {
+        return q ? Object.assign({}, q) : q;
+      }
+      var len = q.choices.length;
+      var target = (stepOffset + offset + mcIdx) % len;
+      mcIdx += 1;
+      var correct = q.choices[q.answer];
+      var distractors = [];
+      for (var i = 0; i < len; i += 1) {
+        if (i !== q.answer) distractors.push(q.choices[i]);
+      }
+      var mixed = shuffle(distractors, 'pu-cap:' + cap.step + ':' + (cap.form || '') + ':' + (cap.title || '') + ':' + qi);
+      var ordered = [];
+      var dPtr = 0;
+      for (var p = 0; p < len; p += 1) {
+        ordered.push(p === target ? correct : mixed[dPtr++]);
+      }
+      return Object.assign({}, q, { choices: ordered, answer: target });
+    });
+    return Object.assign({}, cap, {
+      sentences: Array.isArray(cap.sentences) ? cap.sentences.slice() : cap.sentences,
+      questions: questions,
+    });
+  }
+
+  function getPowerUpCapstonesForStep(step) {
+    var s = Math.round(Number(step) || 11);
+    var out = [];
+    if (POWERUP_CAPSTONES[s]) out.push(balanceCapstoneChoices(POWERUP_CAPSTONES[s], 0));
+    if (POWERUP_ALT_CAPSTONES[s]) out.push(balanceCapstoneChoices(POWERUP_ALT_CAPSTONES[s], 1));
+    return out;
+  }
+
   var api = {
+    buildCelebrationVignetteSvg: buildCelebrationVignetteSvg,
+    getPowerUpCapstonesForStep: getPowerUpCapstonesForStep,
+    getPowerUpItemsForStep: getPowerUpItemsForStep,
     VERSION: VERSION,
     POWERUP_MILESTONES: POWERUP_MILESTONES,
     POWERUP_PLACEMENT_ITEMS: POWERUP_PLACEMENT_ITEMS,

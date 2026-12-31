@@ -29,6 +29,9 @@ const STYLE = 'Read in a warm, clear, calm K-12 math teacher voice with crisp pr
 const STATE_DIR = path.join(os.homedir(), '.alloflow', 'tts-cache');
 const CONCURRENCY = 3;
 
+// Every prompt's `text` matches the exact DOM textContent set in the 6 Visual Math DI studios
+// (so packets_di_audio_refresher.js matches it automatically via normLookup).
+// Optional `spoken` cleans up math symbols (+, −, <, =, >, :00, 1/2, (V)) for natural pronunciation.
 const MATH_DI_PROMPTS = [
   { id: 'di_math_am_s1', text: 'Ask students how each factor breaks into tens/hundreds and ones, and how many boxes the area model will need.', spoken: 'Ask students how each factor breaks into tens, hundreds, and ones, and how many boxes the area model will need.' },
   { id: 'di_math_am_s2a', text: 'Check every box’s partial product together before summing.' },
@@ -127,14 +130,24 @@ async function synthRetry(pipeline, spoken, id, tmpDir) {
   for (let attempt = 1; attempt <= 5; attempt++) {
     try {
       return await pipeline.ensureSentenceClip({
-        text: spoken, language: 'en', structural: false, model: MODEL, voice: VOICE, style: STYLE,
-        stateDir: STATE_DIR, provider: 'vertex', tmpDir,
+        text: spoken,
+        language: 'en',
+        structural: false,
+        model: MODEL,
+        voice: VOICE,
+        style: STYLE,
+        stateDir: STATE_DIR,
+        provider: 'vertex',
+        tmpDir,
       });
     } catch (err) {
       lastErr = err;
       const msg = String((err && err.message) || err || '');
-      if (!/terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg) || attempt >= 5) throw err;
+      if (!/terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg) || attempt >= 5) {
+        throw err;
+      }
       const waitMs = Math.min(30000, Math.round(1500 * Math.pow(2, attempt - 1) + Math.random() * 800));
+      console.warn(`  [${id}] transient error (${attempt}/5): ${msg} — retrying in ${waitMs}ms`);
       await new Promise((r) => setTimeout(r, waitMs));
     }
   }
@@ -161,7 +174,10 @@ async function main() {
   const pipeline = resolveVertexPipeline();
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'math-di-tts-'));
   const merge = { kind: 'alloflow-di-audio-bank', version: 1, words: {}, directions: {}, metadata: {} };
-  let cursor = 0; let done = 0; let cacheHits = 0;
+  let cursor = 0;
+  let done = 0;
+  let cacheHits = 0;
+
   try {
     console.log(`Vertex AI Gemini TTS Math DI Studio Recording (${todo.length} new / ${MATH_DI_PROMPTS.length} total, voice ${VOICE}, concurrency ${concurrency})`);
     async function worker() {
@@ -185,6 +201,7 @@ async function main() {
     const workers = [];
     for (let i = 0; i < Math.min(concurrency, todo.length); i++) workers.push(worker());
     await Promise.all(workers);
+
     const mergePath = path.join(tmpDir, 'math_di_merge.json');
     fs.writeFileSync(mergePath, JSON.stringify(merge), 'utf8');
     execFileSync(process.execPath, [path.join(ROOT, 'dev-tools/build_di_audio_bank.cjs'), mergePath], { stdio: 'inherit' });
@@ -193,5 +210,7 @@ async function main() {
   }
 }
 
-if (require.main === module) main().catch((err) => { console.error(err); process.exitCode = 1; });
+if (require.main === module) {
+  main().catch((err) => { console.error(err); process.exitCode = 1; });
+}
 module.exports = { MATH_DI_PROMPTS };

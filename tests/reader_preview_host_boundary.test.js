@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -9,7 +10,7 @@ const current=readFileSync(resolve(process.env.ALLO_HOST_CANDIDATE || 'AlloFlowA
 const after=current.includes('const readingPreviewTimeRef = useRef') ? current : patchHost(current);
 let cleanups=[];
 afterEach(()=>{cleanups.reverse().forEach(fn=>fn?.());cleanups=[];document.body.replaceChildren();vi.restoreAllMocks();vi.useRealTimers();});
-function effect(source,marker,deps){const point=source.indexOf(marker);expect(point).toBeGreaterThan(0);const start=source.lastIndexOf('  useEffect(() => {',point),end=source.indexOf('\n  },',point);const close=source.indexOf(');',end)+2;new Function('useEffect',...Object.keys(deps),source.slice(start,close))(fn=>cleanups.push(fn()),...Object.values(deps));}
+function effect(source,marker,deps){const point=indexOfOrThrow(source,marker);const start=source.lastIndexOf('  useEffect(() => {',point),end=indexOfOrThrow(source,'\n  },',{from:point});const close=indexOfOrThrow(source,');',{from:end})+2;new Function('useEffect',...Object.keys(deps),source.slice(start,close))(fn=>cleanups.push(fn()),...Object.values(deps));}
 function modal(){const node=document.createElement('div');node.setAttribute('data-student-preview','');node.setAttribute('data-help-ignore','');node.innerHTML='<button>Display</button>';document.body.append(node);return node;}
 function preview(owner,active){window.dispatchEvent(new CustomEvent('alloflow:reading-preview',{detail:{owner,active}}));}
 function mountClock(source){
