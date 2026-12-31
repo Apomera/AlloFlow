@@ -163,5 +163,6 @@
   "sayNow": "Fale em voz alta agora",
   "largeText": "Texto grande",
   "highContrast": "Alto contraste",
-  "printSummary": "Imprimir resumo de estudos"
+  "printSummary": "Imprimir resumo de estudos",
+  "nightMode": "Modo noturno"
 }

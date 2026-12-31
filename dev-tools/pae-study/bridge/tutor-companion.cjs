@@ -132,7 +132,7 @@ const TUTOR_TRACKS = Object.freeze([
     shortLabel: '3. CASAS Reading & Math',
     title: 'CASAS Reading, Listening & Applied Math',
     audience: 'Learners building everyday reading, listening, and math skills aligned with CASAS STEPS & GOALS',
-    whereToOpen: 'Library → Practice (CASAS 100) + CASAS Tab (40 Simulator, 36 Docs, 30 Diagnostic)',
+    whereToOpen: 'Library → Practice (CASAS 100) + CASAS Tab (Listening STEPS, 40 Sim, 36 Docs, Diag)',
     offlinePack: 'Save just one track → ESOL (~34–36\u00a0MB)',
     steps: [
       {
@@ -157,7 +157,7 @@ const TUTOR_TRACKS = Object.freeze([
         time: 'Min 6–12',
         heading: 'Authentic Document & Applied Math Drill',
         bullets: [
-          'Open 1 CASAS Authentic Document (36 Qs) or 4 items in CASAS STEPS/GOALS Practice Simulator (Form A or B).',
+          'Open 1 CASAS Listening STEPS drill (audio-first, toggle Show transcript after) or 1 Authentic Document.',
           'Have the learner point to the exact row, date, or dollar figure on the document before selecting an option.',
           'If doing Pre/Post Diagnostic (Form A/B), open the collapsible question review panel to walk through each rationale.',
         ],
@@ -190,7 +190,7 @@ const TUTOR_TRACKS = Object.freeze([
     shortLabel: '4. HiSET & College',
     title: 'HiSET High School Equivalency & College Transitions',
     audience: 'Learners studying for HiSET Reading, Writing, Math, Science, Social Studies & ACCUPLACER',
-    whereToOpen: 'Library → Practice (HiSET 100, ACCUPLACER 100) + HiSET Tab (Formula Sheet & Writing)',
+    whereToOpen: 'Library → Practice (HiSET/ACC) + HiSET Tab (Chart/Exp Lab, Score 2/4/6 Essays)',
     offlinePack: 'Save just one track → HiSET (~21–22\u00a0MB)',
     steps: [
       {
@@ -216,7 +216,7 @@ const TUTOR_TRACKS = Object.freeze([
         heading: 'Formula Reference or Paired-Passage Writing',
         bullets: [
           'Math focus: open the in-quiz Exam Toolkit (safe Calculator, Formula Sheet drawer, Scratchpad) while solving 3–4 items.',
-          'Writing focus: open 1 HiSET Writing prompt, play studio audio for Passage A and Passage B, and list 2 claims.',
+          'Science/Social focus: work 1 HiSET Chart/Experiment Lab; Writing: compare Score 2 · 4 · 6 Model Essays.',
           'Have the learner state which passage gives stronger evidence and draft a 3-sentence thesis + counterpoint.',
         ],
       },
@@ -333,7 +333,7 @@ const TUTOR_TRACKS = Object.freeze([
         bullets: [
           'CNA track: do 3 Clinical Math drills (military time, I&O mL, lb/kg) or 4 Timed CNA items with domain mastery bars.',
           'CDL/BMV track: flip 4 Maine Road Signs flashcards + quiz, or drill 4 Timed CDL-B pre-trip / air-brake checks.',
-          'Digital Skills: complete 1 Northstar module (5 studio-audio tasks) + 1 drill in the 6-drill offline typing sandbox.',
+          'Career tools: try the RAM-only Resume Workshop or Maine Paycheck & Budget Simulator (zero storage).',
         ],
       },
       {

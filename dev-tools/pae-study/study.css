@@ -27,7 +27,7 @@ h3 { font-size: 1.05rem }
 h4 { font-size: .98rem }
 p { margin-top: .55rem; color: var(--muted) }
 a { color: var(--teal); text-underline-offset: .15em }
-button, select, summary, input[type=text], input[type=number], textarea {
+button, select, summary, input[type=text], input[type=number], input[type=search], textarea {
   min-height: 2.75rem;
   font: inherit;
   line-height: 1.35;
@@ -37,7 +37,7 @@ button, select, summary {
   color: var(--teal);
   cursor: pointer;
 }
-button, select, input[type=text], input[type=number], textarea {
+button, select, input[type=text], input[type=number], input[type=search], textarea {
   border-radius: .65rem;
   padding: .6rem .95rem;
   background: var(--paper);
@@ -2012,7 +2012,1167 @@ body.projector-mode input {
   min-height: 3.2rem;
 }
 @media print {
-  .projector-exit-btn, .projector-toggle-btn { display: none }
+  .projector-exit-btn, .projector-toggle-btn, .director-tour-bar, .pae-reading-ruler { display: none !important }
+}
+/* Phase 14: Goal Launcher Focus Mode, Today's Goal, Milestone Certificate, UDL Comfort Themes, Reading Ruler & Director Tour */
+.goal-launcher-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem 1rem;
+  margin-bottom: .75rem;
+}
+.goal-launcher-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.todays-goal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  padding: .35rem .8rem;
+  border-radius: 999px;
+  border: 1.5px solid #8eb8b0;
+  background: #edf7f4;
+  color: var(--ink);
+  font-size: .88rem;
+  font-weight: 700;
+}
+.todays-goal-pill.is-met {
+  background: #e6f6ec;
+  border-color: #226b46;
+  color: #144d30;
+}
+.goal-focus-btn {
+  min-height: 2.75rem;
+  padding: .4rem .85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--teal);
+  background: var(--paper);
+  color: var(--teal);
+  font-weight: 700;
+}
+.goal-focus-btn[aria-pressed=true] {
+  background: var(--teal);
+  color: #fff;
+}
+.launcher-card.is-selected-goal {
+  border: 2.5px solid var(--teal);
+  background: var(--pale);
+}
+body.focus-goal-mode .studio-tabs button.is-focus-hidden {
+  display: none;
+}
+.milestone-cert-list {
+  list-style: none;
+  margin: .65rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: .55rem;
+}
+.milestone-cert-item {
+  padding: .65rem .8rem;
+  border-radius: .7rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.milestone-cert-item.is-earned {
+  background: #effaf2;
+  border-color: #226b46;
+  color: #144d30;
+}
+.milestone-cert-print {
+  border: 5px double #005f59;
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  background: #ffffff;
+  color: #162f39;
+}
+.milestone-cert-print h1 { font-size: 1.85rem; color: #005f59; margin-bottom: .35rem }
+.milestone-cert-print .cert-write-line {
+  margin: 1.25rem auto;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #162f39;
+}
+.milestone-cert-print ul {
+  text-align: start;
+  max-width: 34rem;
+  margin: 1rem auto;
+  padding-inline-start: 1.25rem;
+}
+.udl-theme-row { margin-top: .45rem }
+#udl-comfort-bar button { min-width: 2.75rem; min-height: 2.75rem }
+.udl-theme-row button[aria-pressed=true],
+#pae-ruler-toggle[aria-pressed=true],
+#pae-dyslexia-toggle[aria-pressed=true],
+#pae-large-text-toggle[aria-pressed=true] {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+.pae-reading-ruler {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 3.4rem;
+  pointer-events: none;
+  z-index: 900;
+  background: rgba(250, 204, 21, .2);
+  border-top: 2px solid #005f59;
+  border-bottom: 2px solid #005f59;
+  top: 30%;
+}
+.pae-reading-ruler[data-ruler-band="0"] { top: 4% }
+.pae-reading-ruler[data-ruler-band="1"] { top: 9% }
+.pae-reading-ruler[data-ruler-band="2"] { top: 14% }
+.pae-reading-ruler[data-ruler-band="3"] { top: 19% }
+.pae-reading-ruler[data-ruler-band="4"] { top: 24% }
+.pae-reading-ruler[data-ruler-band="5"] { top: 29% }
+.pae-reading-ruler[data-ruler-band="6"] { top: 34% }
+.pae-reading-ruler[data-ruler-band="7"] { top: 39% }
+.pae-reading-ruler[data-ruler-band="8"] { top: 44% }
+.pae-reading-ruler[data-ruler-band="9"] { top: 49% }
+.pae-reading-ruler[data-ruler-band="10"] { top: 54% }
+.pae-reading-ruler[data-ruler-band="11"] { top: 59% }
+.pae-reading-ruler[data-ruler-band="12"] { top: 64% }
+.pae-reading-ruler[data-ruler-band="13"] { top: 69% }
+.pae-reading-ruler[data-ruler-band="14"] { top: 74% }
+.pae-reading-ruler[data-ruler-band="15"] { top: 79% }
+.pae-reading-ruler[data-ruler-band="16"] { top: 84% }
+.pae-reading-ruler[data-ruler-band="17"] { top: 88% }
+.pae-reading-ruler[data-ruler-band="18"] { top: 91% }
+.pae-reading-ruler[data-ruler-band="19"] { top: 94% }
+body.dyslexia-spacing {
+  letter-spacing: .045em;
+  word-spacing: .16em;
+  line-height: 1.85;
+}
+body.dyslexia-spacing p,
+body.dyslexia-spacing li,
+body.dyslexia-spacing label,
+body.dyslexia-spacing .read-along-sentence {
+  line-height: 2.05;
+}
+body.large-text main {
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+/* Warm Paper Theme (glare-free cream, WCAG AA >= 6:1) */
+html[data-theme="warm"] {
+  --ink: #1e2932;
+  --muted: #404b54;
+  --teal: #005852;
+  --line: #c9bea6;
+  --pale: #efe5ce;
+  --amber: #7a3e00;
+  --paper: #fbf6ea;
+  background: #f3ead6;
+}
+html[data-theme="warm"] .lab-card,
+html[data-theme="warm"] .subpanel,
+html[data-theme="warm"] .row,
+html[data-theme="warm"] .launcher-card,
+html[data-theme="warm"] .study-plan-step,
+html[data-theme="warm"] .pae-ra-story-box,
+html[data-theme="warm"] .read-along-q-card {
+  background: var(--paper);
+}
+/* Soft Night Dark Theme (WCAG AA >= 4.5:1 across ALL surfaces, inputs, badges & buttons) */
+html[data-theme="night"] {
+  color-scheme: dark;
+  --ink: #f3f4f6;
+  --muted: #d1d5db;
+  --teal: #5eead4;
+  --line: #374151;
+  --pale: #134e4a;
+  --amber: #fcd34d;
+  --paper: #1f2937;
+  background: #111827;
+  color: #f3f4f6;
+}
+html[data-theme="night"] body,
+html[data-theme="night"] main,
+html[data-theme="night"] header.mast {
+  background: #111827;
+  color: #f3f4f6;
+}
+html[data-theme="night"] .lab-card,
+html[data-theme="night"] .subpanel,
+html[data-theme="night"] .sub-banner,
+html[data-theme="night"] .row,
+html[data-theme="night"] .mod-tile,
+html[data-theme="night"] .launcher-card,
+html[data-theme="night"] .study-plan-step,
+html[data-theme="night"] .milestone-cert-item,
+html[data-theme="night"] .pae-num-stage,
+html[data-theme="night"] .pae-ra-story-box,
+html[data-theme="night"] .read-along-q-card,
+html[data-theme="night"] .pae-vmath-panel,
+html[data-theme="night"] .pae-vc-box,
+html[data-theme="night"] .pae-pron-ear,
+html[data-theme="night"] .pae-sent-bank,
+html[data-theme="night"] .l1-cognate-drawer,
+html[data-theme="night"] .l1-cognate-item,
+html[data-theme="night"] .hiset-toolbar,
+html[data-theme="night"] .slip-kpi,
+html[data-theme="night"] .metric-card,
+html[data-theme="night"] .waitlist-banner,
+html[data-theme="night"] .pae-offline-home-card,
+html[data-theme="night"] .guided-lang-banner {
+  background: #1f2937;
+  color: #f3f4f6;
+  border-color: #4b5563;
+}
+html[data-theme="night"] button,
+html[data-theme="night"] select,
+html[data-theme="night"] input[type=text],
+html[data-theme="night"] input[type=number],
+html[data-theme="night"] input[type=search],
+html[data-theme="night"] textarea {
+  background: #1f2937;
+  color: #f3f4f6;
+  border-color: #6b7280;
+}
+html[data-theme="night"] input::placeholder,
+html[data-theme="night"] textarea::placeholder {
+  color: #cbd5e1;
+  opacity: 1;
+}
+html[data-theme="night"] button:where(:not(.primary):not(:disabled):not([aria-selected="true"]):not([aria-pressed="true"])),
+html[data-theme="night"] select,
+html[data-theme="night"] summary,
+html[data-theme="night"] a {
+  color: #5eead4;
+}
+html[data-theme="night"] button:disabled {
+  background: #111827;
+  color: #9ca3af;
+  border-color: #374151;
+}
+html[data-theme="night"] button.primary:not(:disabled),
+html[data-theme="night"] button[aria-selected=true],
+html[data-theme="night"] button[aria-pressed=true],
+html[data-theme="night"] #udl-comfort-bar button[aria-pressed=true],
+html[data-theme="night"] .udl-theme-row button[aria-pressed=true],
+html[data-theme="night"] #pae-ruler-toggle[aria-pressed=true],
+html[data-theme="night"] #pae-dyslexia-toggle[aria-pressed=true],
+html[data-theme="night"] #pae-large-text-toggle[aria-pressed=true],
+html[data-theme="night"] .goal-focus-btn[aria-pressed=true],
+html[data-theme="night"] .pae-vmath-tab-btn[aria-selected=true],
+html[data-theme="night"] .read-along-vocab-btn[aria-pressed=true],
+html[data-theme="night"] .pae-tile-btn.is-placed,
+html[data-theme="night"] .projector-exit-btn,
+html[data-theme="night"] .pae-gp-cta-btn,
+html[data-theme="night"] .pae-gp-next-btn {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .studio-tabs,
+html[data-theme="night"] .mode-switch,
+html[data-theme="night"] #udl-comfort-bar,
+html[data-theme="night"] #pae-settings {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f3f4f6;
+}
+html[data-theme="night"] .studio-tabs button,
+html[data-theme="night"] .mode-switch button {
+  background: transparent;
+  color: #e2e8f0;
+  border-color: transparent;
+}
+html[data-theme="night"] .studio-tabs button[aria-selected=true],
+html[data-theme="night"] .mode-switch button[aria-pressed=true] {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] #tracks > button[aria-pressed="true"],
+html[data-theme="night"] #cred-tracks > button[aria-pressed="true"],
+html[data-theme="night"] #tracks > button[aria-pressed="true"] b,
+html[data-theme="night"] #tracks > button[aria-pressed="true"] small,
+html[data-theme="night"] #cred-tracks > button[aria-pressed="true"] b,
+html[data-theme="night"] #cred-tracks > button[aria-pressed="true"] small,
+html[data-theme="night"] button[aria-pressed="true"] small,
+html[data-theme="night"] button.primary small {
+  color: #ffffff;
+}
+html[data-theme="night"] details.pae-more-tools,
+html[data-theme="night"] details.pae-more-tools > summary,
+html[data-theme="night"] .pae-gp-shell,
+html[data-theme="night"] .pae-gp-runner,
+html[data-theme="night"] .pae-gp-step-card,
+html[data-theme="night"] .pae-gp-item-card,
+html[data-theme="night"] .pae-gp-day-btn,
+html[data-theme="night"] .pae-gp-path-card,
+html[data-theme="night"] .self-check-panel,
+html[data-theme="night"] .diff-box,
+html[data-theme="night"] .timer-bar,
+html[data-theme="night"] .quiz-item,
+html[data-theme="night"] .outline-row,
+html[data-theme="night"] .mail-body,
+html[data-theme="night"] .sign-card,
+html[data-theme="night"] .dropzone,
+html[data-theme="night"] .pae-toolkit-drawer,
+html[data-theme="night"] .pae-toolkit-panel,
+html[data-theme="night"] .pae-formula-card,
+html[data-theme="night"] .pae-calc-readout,
+html[data-theme="night"] .doc-table th,
+html[data-theme="night"] .doc-footnotes,
+html[data-theme="night"] .pae-offline-lang-chip,
+html[data-theme="night"] .pae-offline-lang-chip.is-core,
+html[data-theme="night"] .pae-offline-status,
+html[data-theme="night"] .chip-btn {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+html[data-theme="night"] details.pae-more-tools > summary {
+  color: #5eead4;
+}
+html[data-theme="night"] .pae-gp-path-card.is-selected,
+html[data-theme="night"] .pae-gp-day-btn.is-active {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-gp-path-card.is-selected .pae-gp-path-title,
+html[data-theme="night"] .pae-gp-path-card.is-selected .pae-gp-path-progress,
+html[data-theme="night"] .pae-gp-path-card.is-selected .pae-gp-path-desc,
+html[data-theme="night"] .pae-gp-path-card.is-selected small {
+  color: #ffffff;
+}
+html[data-theme="night"] .pae-gp-level-badge,
+html[data-theme="night"] .pae-gp-item-gloss,
+html[data-theme="night"] .pae-gp-path-card.is-selected .pae-gp-level-badge {
+  background: #0b3c39;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-gp-day-btn.is-done {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+html[data-theme="night"] .pae-gp-focus-text,
+html[data-theme="night"] .pae-gp-step-title,
+html[data-theme="night"] .pae-gp-step-prompt,
+html[data-theme="night"] .pae-gp-path-desc,
+html[data-theme="night"] .pae-gp-path-progress {
+  color: #e2e8f0;
+}
+html[data-theme="night"] .pae-gp-path-title {
+  color: #5eead4;
+}
+html[data-theme="night"] .next-student-btn,
+html[data-theme="night"] .pae-offline-clear-btn,
+html[data-theme="night"] .pae-calc-clear {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #f87171;
+}
+html[data-theme="night"] .pae-num-fb,
+html[data-theme="night"] .pae-num-fb-why {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-num-fb.is-wrong {
+  background: #451a03;
+  color: #fef08a;
+  border-color: #f59e0b;
+}
+html[data-theme="night"] .pae-calc-keypad button.pae-calc-fn,
+html[data-theme="night"] .pae-calc-keypad button.pae-calc-op,
+html[data-theme="night"] .pae-calc-fn,
+html[data-theme="night"] .pae-calc-op {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #64748b;
+}
+html[data-theme="night"] .pae-calc-keypad button.pae-calc-clear,
+html[data-theme="night"] .pae-calc-clear {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #f87171;
+}
+html[data-theme="night"] .pae-calc-keypad button.pae-calc-eq,
+html[data-theme="night"] .pae-calc-eq {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] article[data-alpha-id],
+html[data-theme="night"] .prelit-alpha-card,
+html[data-theme="night"] .prelit-card,
+html[data-theme="night"] .prelit-sight-card,
+html[data-theme="night"] .prelit-sign-card,
+html[data-theme="night"] .waitlist-slip-disclaimer,
+html[data-theme="night"] .confidence-bar,
+html[data-theme="night"] #confidence-bar,
+html[data-theme="night"] .spaced-review-box,
+html[data-theme="night"] .pae-casas-shell,
+html[data-theme="night"] .pae-exam-shell {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+html[data-theme="night"] .domain-lesson-btn.is-done {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+html[data-theme="night"] .flag {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+html[data-theme="night"] .active-timer-pill,
+html[data-theme="night"] .todays-goal-pill,
+html[data-theme="night"] .l1-bridge-card,
+html[data-theme="night"] .pae-vmath-readout,
+html[data-theme="night"] .pae-sent-tray,
+html[data-theme="night"] .read-along-sentence.is-active,
+html[data-theme="night"] .read-along-vocab-card,
+html[data-theme="night"] .read-along-vocab-btn,
+html[data-theme="night"] .pae-ra-efl-badge,
+html[data-theme="night"] .pae-pron-word-pill,
+html[data-theme="night"] .slip-code-bar code,
+html[data-theme="night"] .study-plan-num,
+html[data-theme="night"] .l1-focus-btn,
+html[data-theme="night"] .projector-toggle-btn,
+html[data-theme="night"] .coach-jump-pill {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .study-plan-step.is-done,
+html[data-theme="night"] .milestone-cert-item.is-earned,
+html[data-theme="night"] .todays-goal-pill.is-met,
+html[data-theme="night"] .pae-ra-done-badge,
+html[data-theme="night"] .flag.ready {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+html[data-theme="night"] .active-timer-pill.is-paused,
+html[data-theme="night"] .flag.practice,
+html[data-theme="night"] .domain-due-pill {
+  background: #451a03;
+  color: #fef08a;
+  border-color: #f59e0b;
+}
+html[data-theme="night"] .slip-qr-wrap,
+html[data-theme="night"] .pae-vmath-svg-wrap,
+html[data-theme="night"] .pae-num-visual {
+  background: #ffffff;
+  color: #162f39;
+}
+html[data-theme="night"] .slip-qr-wrap .small {
+  color: #162f39;
+}
+html[data-theme="night"] .pae-reading-ruler {
+  background: rgba(94, 234, 212, .16);
+  border-color: #5eead4;
+}
+/* AAA High Contrast Theme (>= 7:1 contrast & crisp borders) */
+html[data-theme="contrast"] {
+  color-scheme: light;
+  --ink: #000000;
+  --muted: #111111;
+  --teal: #00423d;
+  --line: #000000;
+  --pale: #e6f4f2;
+  --amber: #5c2d00;
+  --paper: #ffffff;
+  background: #ffffff;
+  color: #000000;
+}
+html[data-theme="contrast"] .lab-card,
+html[data-theme="contrast"] .row,
+html[data-theme="contrast"] .launcher-card,
+html[data-theme="contrast"] .study-plan-step,
+html[data-theme="contrast"] button,
+html[data-theme="contrast"] select,
+html[data-theme="contrast"] input,
+html[data-theme="contrast"] textarea {
+  border-width: 2px;
+  border-color: #000000;
+}
+/* Director & Teacher 6-Stop Showcase Tour Banner */
+.director-tour-bar {
+  position: sticky;
+  top: 0;
+  z-index: 940;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  padding: .85rem 1.15rem;
+  background: #162f39;
+  color: #ffffff;
+  border-bottom: 3px solid #2dd4bf;
+}
+.director-tour-copy {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.director-tour-copy strong {
+  display: block;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+.director-tour-copy .small {
+  color: #e2f5f2;
+  margin-top: .2rem;
+}
+.tour-step-badge {
+  display: inline-block;
+  margin-bottom: .25rem;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: .8rem;
+  font-weight: 750;
+}
+.director-tour-actions button {
+  background: #ffffff;
+  color: #162f39;
+  border-color: #ffffff;
+}
+.director-tour-actions button.primary {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+.is-tour-highlight {
+  outline: 4px solid #6f32c5;
+  outline-offset: 4px;
+  border-radius: .85rem;
+}
+/* Phase 15: Maine Career Resume Workshop, 60-Term Vocab Flashcards, USCIS 6/10 Officer Mock & PAE Roadmap */
+.pae-resume-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: .6rem;
+}
+.pae-resume-field {
+  display: grid;
+  gap: .25rem;
+  font-size: .9rem;
+  font-weight: 650;
+  color: var(--ink);
+  min-width: 0;
+}
+.pae-resume-field input {
+  width: 100%;
+  min-width: 0;
+}
+.pae-resume-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.pae-resume-chip {
+  min-height: 2.75rem;
+  padding: .4rem .75rem;
+  border-radius: .6rem;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .92rem;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.pae-resume-chip[aria-pressed=true] {
+  background: #e9f6f2;
+  border-color: var(--teal);
+  color: #0b3c39;
+}
+.pae-resume-preview {
+  padding: 1.15rem 1.25rem;
+  border-radius: .8rem;
+  border: 1.5px solid var(--teal);
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+  overflow-wrap: anywhere;
+}
+.pae-resume-preview h3 { margin: 0; font-size: 1.2rem; color: var(--ink) }
+.pae-resume-preview h4 { margin: .35rem 0 0; font-size: .96rem; text-transform: uppercase; letter-spacing: .04em; color: var(--teal) }
+.pae-resume-preview ul { margin: .2rem 0 0; padding-inline-start: 1.25rem; display: grid; gap: .25rem }
+.resume-print-sheet {
+  background: #ffffff;
+  color: #162f39;
+  padding: 1rem 1.25rem;
+  max-width: 48rem;
+  margin: 0 auto;
+  font-size: 10.5pt;
+  line-height: 1.45;
+}
+.resume-print-sheet h1 { font-size: 1.55rem; color: #162f39; margin: 0 0 .2rem }
+.resume-print-sheet h2 { font-size: 1.05rem; color: #005f59; border-bottom: 1.5px solid #005f59; padding-bottom: .15rem; margin: .85rem 0 .35rem; text-transform: uppercase }
+.resume-print-sheet ul { margin: .25rem 0; padding-inline-start: 1.2rem }
+.pae-vocab-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  text-align: center;
+  gap: .55rem;
+  width: 100%;
+  min-height: 12.5rem;
+  padding: 1.35rem 1.25rem;
+  border-radius: .95rem;
+  border: 2px solid var(--teal);
+  background: #f3faf7;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pae-vocab-card.is-flipped {
+  background: var(--paper);
+  border-color: #16454d;
+  text-align: start;
+  place-items: start;
+}
+.pae-vocab-term {
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+.pae-vocab-track-pill {
+  display: inline-block;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  background: #e9f6f2;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  font-size: .82rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+.pae-officer-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  padding: 1rem;
+  border-radius: .85rem;
+  border: 1px solid var(--line);
+  background: #fbfdfd;
+}
+.pae-officer-scorebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem .85rem;
+}
+.pae-officer-result {
+  padding: 1rem 1.15rem;
+  border-radius: .85rem;
+  border: 2px solid var(--teal);
+  background: #effaf2;
+  color: #144d30;
+  display: grid;
+  gap: .45rem;
+}
+.pae-officer-result.is-retry {
+  background: #fff7e6;
+  border-color: #c58a2b;
+  color: #5c3200;
+}
+.pae-roadmap-steps {
+  list-style: none;
+  margin: .65rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: .7rem;
+}
+.pae-roadmap-step {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  padding: .85rem .95rem;
+  border-radius: .8rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+/* Phase 15 Soft Night dark-theme parity */
+html[data-theme="night"] .pae-resume-preview,
+html[data-theme="night"] .pae-resume-chip,
+html[data-theme="night"] .pae-vocab-card,
+html[data-theme="night"] .pae-vocab-card.is-flipped,
+html[data-theme="night"] .pae-officer-stage,
+html[data-theme="night"] .pae-roadmap-step,
+html[data-theme="night"] .pae-officeholders-table,
+html[data-theme="night"] .pae-officeholders-table th,
+html[data-theme="night"] .pae-officeholders-table td {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+html[data-theme="night"] .pae-resume-chip[aria-pressed=true],
+html[data-theme="night"] .pae-vocab-track-pill {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-vocab-term,
+html[data-theme="night"] .pae-resume-preview h3 {
+  color: #ffffff;
+}
+html[data-theme="night"] .pae-resume-preview h4 {
+  color: #5eead4;
+}
+html[data-theme="night"] .pae-officer-result {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+html[data-theme="night"] .pae-officer-result.is-retry {
+  background: #451a03;
+  color: #fef08a;
+  border-color: #f59e0b;
+}
+html[data-theme="night"] .pae-mobile-audio-bar {
+  background: #0f172a;
+  color: #f8fafc;
+  border-top-color: #5eead4;
+}
+html[data-theme="night"] .pae-mobile-audio-bar .pae-mobile-audio-actions button,
+html[data-theme="night"] .pae-mobile-audio-bar button {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-mobile-audio-bar .pae-mobile-audio-actions button.pae-audio-stop-btn,
+html[data-theme="night"] .pae-mobile-audio-bar button.pae-audio-stop-btn,
+html[data-theme="night"] .pae-offline-clear-btn,
+html[data-theme="night"] .pae-offline-chip-remove:hover:not(:disabled),
+html[data-theme="night"] .typing-feedback.is-mismatch,
+html[data-theme="night"] .spaced-outcome.is-high-priority,
+html[data-theme="night"] .file-sort-row.wrong {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #f87171;
+}
+html[data-theme="night"] .quiz-fb.wrong,
+html[data-theme="night"] .feedback.review,
+html[data-theme="night"] .metric-card.warn,
+html[data-theme="night"] .attach-pill,
+html[data-theme="night"] .ns-pill.tvm {
+  background: #451a03;
+  color: #fef08a;
+  border-color: #f59e0b;
+}
+/* Phase 16: CASAS Listening STEPS, HiSET Chart/Experiment Lab, Annotated Model Essays & Maine Budget Simulator */
+.pae-listen-transcript {
+  margin: .35rem 0;
+  padding: .85rem 1rem;
+  border-radius: .75rem;
+  border-inline-start: 4px solid var(--teal);
+  background: #f3faf7;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.pae-chart-visual {
+  padding: .75rem;
+  border-radius: .8rem;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #162f39;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pae-chart-visual svg {
+  width: min(100%, 34rem);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.pae-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: .55rem;
+  margin-top: .55rem;
+}
+.pae-exp-box {
+  padding: .65rem .8rem;
+  border-radius: .65rem;
+  border: 1px solid var(--line);
+  background: #f8fbfb;
+  color: var(--ink);
+  display: grid;
+  gap: .2rem;
+}
+.pae-exp-box strong { color: var(--teal); font-size: .88rem; text-transform: uppercase; letter-spacing: .03em }
+.pae-essay-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: .75rem;
+}
+.pae-essay-tab-btn {
+  min-height: 2.75rem;
+  padding: .45rem .9rem;
+  border-radius: .65rem;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pae-essay-tab-btn[aria-selected=true] {
+  background: var(--teal);
+  color: #ffffff;
+  border-color: var(--teal);
+}
+.pae-essay-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+  padding: 1rem;
+  border-radius: .8rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.pae-essay-callouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.pae-essay-callout {
+  padding: .45rem .7rem;
+  border-radius: .6rem;
+  border: 1px solid var(--teal);
+  background: #e9f6f2;
+  color: #0b3c39;
+  font-size: .9rem;
+}
+.pae-essay-callout.is-gap {
+  background: #fff7e6;
+  border-color: #c58a2b;
+  color: #5c3200;
+}
+.pae-essay-rubric-list {
+  list-style: none;
+  margin: .35rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: .45rem;
+}
+.pae-essay-rubric-item {
+  padding: .55rem .75rem;
+  border-radius: .65rem;
+  border: 1px solid var(--line);
+  background: #fbfdfd;
+  color: var(--ink);
+  font-size: .9rem;
+}
+.pae-essay-rubric-item.is-met {
+  background: #effaf2;
+  border-color: #226b46;
+  color: #144d30;
+}
+.pae-budget-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: .55rem;
+}
+.pae-budget-kpi {
+  padding: .7rem .85rem;
+  border-radius: .75rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  gap: .15rem;
+}
+.pae-budget-kpi strong { font-size: .84rem; color: var(--muted) }
+.pae-budget-kpi span { font-size: 1.25rem; font-weight: 800; color: var(--ink) }
+.pae-budget-kpi.is-surplus { background: #effaf2; border-color: #226b46 }
+.pae-budget-kpi.is-surplus span { color: #144d30 }
+.pae-budget-kpi.is-shortfall { background: #fff5f5; border-color: #b83227 }
+.pae-budget-kpi.is-shortfall span { color: #8c1d18 }
+.pae-budget-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .85rem;
+  font-size: .88rem;
+}
+/* Phase 16 Soft Night dark-theme parity */
+html[data-theme="night"] .pae-listen-transcript,
+html[data-theme="night"] .pae-exp-box,
+html[data-theme="night"] .pae-essay-body,
+html[data-theme="night"] .pae-essay-tab-btn,
+html[data-theme="night"] .pae-essay-rubric-item,
+html[data-theme="night"] .pae-budget-kpi,
+html[data-theme="night"] .pae-lab-table,
+html[data-theme="night"] .pae-lab-table th,
+html[data-theme="night"] .pae-lab-table td,
+html[data-theme="night"] .pae-casas-stimulus,
+html[data-theme="night"] .pae-casas-stimulus-head,
+html[data-theme="night"] .pae-casas-stimulus-lines,
+html[data-theme="night"] .pae-formula-details,
+html[data-theme="night"] .pae-formula-details > summary,
+html[data-theme="night"] .passage-card,
+html[data-theme="night"] #hiset-passage-a,
+html[data-theme="night"] #hiset-passage-b,
+html[data-theme="night"] .sub-box,
+html[data-theme="night"] .doc-card,
+html[data-theme="night"] .doc-stage,
+html[data-theme="night"] .doc-audio-bar,
+html[data-theme="night"] .flashcard-box {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+html[data-theme="night"] .pae-formula-details > summary {
+  color: #5eead4;
+}
+html[data-theme="night"] .pae-essay-tab-btn[aria-selected=true],
+html[data-theme="night"] .pae-essay-callout {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-essay-callout.is-gap {
+  background: #451a03;
+  color: #fef08a;
+  border-color: #f59e0b;
+}
+html[data-theme="night"] .pae-essay-rubric-item.is-met,
+html[data-theme="night"] .pae-budget-kpi.is-surplus {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+html[data-theme="night"] .pae-budget-kpi.is-surplus span,
+html[data-theme="night"] .pae-budget-kpi span {
+  color: #ffffff;
+}
+html[data-theme="night"] .pae-budget-kpi.is-surplus strong,
+html[data-theme="night"] .pae-budget-kpi.is-shortfall strong {
+  color: #e5e7eb;
+}
+html[data-theme="night"] .pae-budget-kpi.is-shortfall {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #f87171;
+}
+html[data-theme="night"] .pae-budget-kpi.is-shortfall span {
+  color: #fecaca;
+}
+html[data-theme="night"] .pae-chart-visual {
+  background: #ffffff;
+  color: #162f39;
+}
+html[data-theme="night"] .pae-chart-visual .pae-lab-table,
+html[data-theme="night"] .pae-chart-visual .pae-lab-table th,
+html[data-theme="night"] .pae-chart-visual .pae-lab-table td {
+  background: #ffffff;
+  color: #162f39;
+  border-color: #cbdad9;
+}
+html[data-theme="night"] .pae-exp-box strong {
+  color: #5eead4;
+}
+/* Phase 17 #1: Instant Quick-Find Activity Search Bar */
+.quick-find-bar {
+  margin: .75rem 0;
+  padding: .85rem 1rem;
+  border-radius: .85rem;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.quick-find-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+  margin-bottom: .45rem;
+}
+.quick-find-label {
+  font-weight: 750;
+  font-size: .98rem;
+  color: var(--ink);
+}
+.quick-find-status {
+  margin-top: 0;
+  color: var(--muted);
+}
+.quick-find-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: stretch;
+}
+.quick-find-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  width: 100%;
+}
+.quick-find-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.quick-find-clear {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: .5rem .9rem;
+}
+.quick-find-results {
+  margin-top: .6rem;
+}
+.quick-find-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: .5rem;
+}
+.quick-find-list > li {
+  min-width: 0;
+}
+.quick-find-hit {
+  width: 100%;
+  min-height: 2.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .2rem;
+  text-align: start;
+  padding: .65rem .85rem;
+  border-radius: .65rem;
+  border: 1.5px solid var(--line);
+  background: #f8fbfb;
+  color: var(--ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.quick-find-hit:hover {
+  border-color: var(--teal);
+  background: var(--pale);
+  text-decoration: none;
+}
+.quick-find-hit-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem .5rem;
+}
+.quick-find-hit-title {
+  font-weight: 750;
+  color: var(--teal);
+  font-size: .96rem;
+}
+.quick-find-hit-badge {
+  font-size: .78rem;
+  font-weight: 700;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  background: var(--pale);
+  color: #0b3c39;
+  border: 1px solid var(--teal);
+}
+.quick-find-hit-desc {
+  font-size: .86rem;
+  font-weight: 450;
+  color: var(--muted);
+}
+.quick-find-empty {
+  margin: 0;
+  padding: .55rem .75rem;
+  border-radius: .55rem;
+  background: #fff7e6;
+  border: 1px solid #c58a2b;
+  color: #5c3200;
+  font-size: .92rem;
+}
+html[data-theme="warm"] .quick-find-bar,
+html[data-theme="warm"] .quick-find-hit {
+  background: var(--paper);
+}
+html[data-theme="night"] .quick-find-bar {
+  background: #1f2937;
+  color: #f3f4f6;
+  border-color: #4b5563;
+}
+html[data-theme="night"] .quick-find-label {
+  color: #f3f4f6;
+}
+html[data-theme="night"] .quick-find-hit {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+html[data-theme="night"] .quick-find-hit:hover {
+  background: #134e4a;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .quick-find-hit-title {
+  color: #5eead4;
+}
+html[data-theme="night"] .quick-find-hit-badge {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .quick-find-hit-desc {
+  color: #d1d5db;
+}
+html[data-theme="night"] .quick-find-empty {
+  background: #451a03;
+  color: #fef08a;
+  border-color: #f59e0b;
+}
+html[data-theme="contrast"] .quick-find-bar,
+html[data-theme="contrast"] .quick-find-hit {
+  border-width: 2px;
+  border-color: #000000;
+  background: #ffffff;
+  color: #000000;
+}
+html[data-theme="contrast"] .quick-find-hit-title,
+html[data-theme="contrast"] .quick-find-hit-desc,
+html[data-theme="contrast"] .quick-find-label {
+  color: #000000;
+}
+html[data-theme="contrast"] .quick-find-hit-badge {
+  background: #e6f4f2;
+  color: #000000;
+  border: 2px solid #000000;
+}
+@media (max-width: 30rem) {
+  .quick-find-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 25rem) {
   .row .row-actions { grid-area: auto; justify-content: flex-start }

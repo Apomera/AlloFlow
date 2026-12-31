@@ -7,7 +7,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const MarkdownIt = require('markdown-it');
 
-module.exports = function pilotStart(guide, kit, printPhrases = false, languageGuide = false, tutorGuide = false, itBrief = false) {
+module.exports = function pilotStart(guide, kit, printPhrases = false, languageGuide = false, tutorGuide = false, itBrief = false, lobbyPoster = false, directorBrief = false) {
   const md = new MarkdownIt({ html: false });
   const source = String(guide).replace(/\r\n/g, '\n').replace(/^# [^\n]+\n/, '');
   const tokens = md.parse(source, {});
@@ -41,6 +41,8 @@ module.exports = function pilotStart(guide, kit, printPhrases = false, languageG
     .replace('__PHRASES__', printPhrases ? '<a href="staff/PAE-Everyday-Phrases.pdf"><strong>Print phrase cards</strong>Choose one page per language · PDF</a>' : '')
     .replace('__TUTOR__', tutorGuide ? '<a href="staff/PAE-Tutor-Companion.pdf"><strong>Print tutor companion</strong>Six 1-on-1 volunteer session sheets · PDF</a>' : '')
     .replace('__IT_BRIEF__', itBrief ? '<a href="staff/PAE-IT-Privacy-Accessibility-Brief.pdf"><strong>Print IT &amp; privacy brief</strong>One-page security, zero-PII &amp; WCAG 2.1 AA summary · PDF</a>' : '')
+    .replace('__POSTER__', lobbyPoster ? '<a href="staff/PAE-Lobby-Poster.pdf"><strong>Print lobby wall poster</strong>One-page 16-language waiting-room poster for 14 Locust St · PDF</a>' : '')
+    .replace('__DIRECTOR_BRIEF__', directorBrief ? '<a href="staff/PAE-Director-Executive-Brief.pdf"><strong>Print director executive brief</strong>One-page leadership overview &amp; 3-minute live demo script · PDF</a>' : '')
     .replace('__NAV__', () => nav.join('\n'))
     .replace('__GUIDE__', () => content);
 };

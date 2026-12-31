@@ -1137,16 +1137,16 @@ describe('Adult education offline study file', () => {
     expect($('spaced-review-btn').hidden).toBe(true);
   });
 
-  it('ships accurate ~80 MB / ~9 MB offline copy with zero stale sizes and isolates English/numeric fragments cleanly in ar/ps/fa RTL', () => {
-    // 1. Source ui_i18n.json and built pae-library.html contain zero stale ~10 MB / ~6 MB / ~35 MB / ~72 MB / 237 studio strings
+  it('ships accurate ~87 MB / ~9 MB offline copy with zero stale sizes and isolates English/numeric fragments cleanly in ar/ps/fa RTL', () => {
+    // 1. Source ui_i18n.json and built pae-library.html contain zero stale ~10 MB / ~6 MB / ~35 MB / ~72 MB / ~80 MB / 237 studio strings
     const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
     for (const code of rawI18n.order) {
       const btn = rawI18n.languages[code].strings.offlineHomeSaveBtn;
-      expect(btn, `${code}.offlineHomeSaveBtn`).toMatch(/80\s*(?:MB|Mo|ميجابايت)/);
-      expect(JSON.stringify(rawI18n.languages[code].strings)).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|约\s*10\s*MB|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|约\s*72\s*MB|237/);
+      expect(btn, `${code}.offlineHomeSaveBtn`).toMatch(/87\s*(?:MB|Mo|ميجابايت)/);
+      expect(JSON.stringify(rawI18n.languages[code].strings)).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|约\s*10\s*MB|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|约\s*72\s*MB|~80\s*(?:MB|Mo|ميجابايت)|约\s*80\s*MB|237/);
     }
-    expect(page).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|all 237 studio audio clips/i);
-    expect(page).toContain('~80 MB');
+    expect(page).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|~6\s*MB|~35\s*MB|~72\s*(?:MB|Mo|ميجابايت)|~80\s*(?:MB|Mo|ميجابايت)|all 237 studio audio clips/i);
+    expect(page).toContain('~87 MB');
     expect(page).toContain('Guided pack (~9 MB)');
 
     // 2. RTL BiDi isolation across fa, ar, ps with active 1-answer domain state
@@ -1620,6 +1620,307 @@ describe('Adult education offline study file', () => {
     expect(decoded.verificationCode).toBe(deep2.$('waitlist-slip-code').textContent);
     deep2.click('waitlist-slip-print-btn');
     expect(deep2.$('printed').querySelector('.slip-print-qr-row svg')).not.toBeNull();
+  });
+
+  it('supports Phase 14 Goal Focus Mode, Today Goal & Milestone Certificate, UDL Reading Comfort (Themes/Ruler/Dyslexia/Large Text + Arabic RTL fix), and 6-Stop Director Tour', () => {
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) { w.print = vi.fn(); },
+    });
+
+    // 1. Goal Launcher Focus Mode hides unrelated tabs while keeping Dashboard & Study Hours visible
+    expect($('goal-launcher')).not.toBeNull();
+    expect($('todays-goal-pill').textContent).toContain("Today's goal");
+    $('goal-launchers').querySelector('[data-goal-id="citizenship"]').click();
+    click('goal-focus-toggle');
+    expect(win.document.body.classList.contains('focus-goal-mode')).toBe(true);
+    expect($('studio-tab-uscis').classList.contains('is-focus-hidden')).toBe(false);
+    expect($('studio-tab-dashboard').classList.contains('is-focus-hidden')).toBe(false);
+    expect($('studio-tab-hours').classList.contains('is-focus-hidden')).toBe(false);
+    expect($('studio-tab-diglit').classList.contains('is-focus-hidden')).toBe(true);
+    click('goal-focus-toggle');
+    expect(win.document.body.classList.contains('focus-goal-mode')).toBe(false);
+
+    // 2. UDL Reading Comfort: Warm Paper, Soft Night, AAA High Contrast, Reading Ruler, Dyslexia Spacing, Large Text
+    click('pae-theme-warm');
+    expect(win.document.documentElement.dataset.theme).toBe('warm');
+    click('pae-theme-night');
+    expect(win.document.documentElement.dataset.theme).toBe('night');
+    click('pae-theme-contrast');
+    expect(win.document.documentElement.dataset.theme).toBe('contrast');
+    expect(win.document.documentElement.dataset.udlHc).toBe('1');
+    click('pae-ruler-toggle');
+    expect($('pae-reading-ruler').hidden).toBe(false);
+    click('pae-dyslexia-toggle');
+    expect(win.document.body.classList.contains('dyslexia-spacing')).toBe(true);
+    click('pae-large-text-toggle');
+    expect(win.document.body.classList.contains('large-text')).toBe(true);
+
+    // Arabic RTL fix: #pron-l1-bridge English tips carry lang="en" dir="ltr"
+    $('ui-lang').value = 'ar';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    expect($('pron-l1-bridge').querySelector('.l1-tips-list').getAttribute('dir')).toBe('ltr');
+    expect($('pron-l1-bridge').querySelector('.l1-tips-list').getAttribute('lang')).toBe('en');
+    $('ui-lang').value = 'en';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+
+    // 3. Milestone Certificate unlocks on completing 1 Quick Lesson & prints clean zero-PII 1-page certificate
+    $('domains').querySelector('[data-lesson-domain="hiset-reading"]').click();
+    $('ql-check-choices').querySelector('[data-ql-choice="0"]').click();
+    click('ql-back');
+    click('studio-tab-hours');
+    expect($('milestone-cert-status').textContent).toContain('1 of 4 milestones earned');
+    click('milestone-cert-print-btn');
+    expect(win.print).toHaveBeenCalledOnce();
+    expect($('printed').querySelector('.milestone-cert-print')).not.toBeNull();
+    expect($('printed').textContent).toContain('write on paper only');
+    expect($('printed').querySelectorAll('input, textarea')).toHaveLength(0);
+
+    // Clear all resets Focus Mode, Themes, Ruler, Dyslexia Spacing, Large Text & Milestones cleanly
+    click('pae-next-student-btn');
+    expect(win.document.documentElement.dataset.theme).toBeUndefined();
+    expect($('pae-reading-ruler').hidden).toBe(true);
+    expect(win.document.body.classList.contains('dyslexia-spacing')).toBe(false);
+    expect(win.document.body.classList.contains('large-text')).toBe(false);
+    expect($('milestone-cert-status').textContent).toContain('Complete any milestone');
+
+    // 4. 6-Stop Director Showcase Tour launches ONLY via #tour=1 or ?tour=1 and exits cleanly on Escape
+    expect($('pae-director-tour').hidden).toBe(true);
+    const tour = openFile({ url: 'https://alloflow.example/pae-library.html#tour=1' });
+    expect(tour.$('pae-director-tour').hidden).toBe(false);
+    expect(tour.$('tour-step-badge').textContent).toBe('Step 1 of 6');
+    for (let s = 2; s <= 6; s += 1) {
+      tour.click('tour-next');
+      expect(tour.$('tour-step-badge').textContent).toBe('Step ' + s + ' of 6');
+    }
+    tour.win.document.dispatchEvent(new tour.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(tour.$('pae-director-tour').hidden).toBe(true);
+  });
+
+  it('supports Phase 15 Career Resume Workshop, 60-Term Vocab Flashcards (with backup save/restore), USCIS 6/10 Oral Officer Mock + Maine Officeholders Card, and PAE 4-Step Roadmap', async () => {
+    const downloads = [];
+    const audioCalls = [];
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        w.Blob = Blob;
+        w.URL.createObjectURL = blob => { downloads.push(blob); return 'blob:p15-' + downloads.length; };
+        w.URL.revokeObjectURL = vi.fn();
+        w.HTMLAnchorElement.prototype.click = vi.fn();
+        w.print = vi.fn();
+        w.Audio = class FakeAudio {
+          constructor(src) { this.src = src || ''; this.playbackRate = 1; }
+          canPlayType() { return 'probably'; }
+          play() { audioCalls.push({ src: this.src, rate: this.playbackRate }); return Promise.resolve(); }
+          pause() {}
+          removeAttribute() {}
+        };
+      },
+    });
+
+    // 1. Career Resume & Cover Letter Workshop (4 Maine industries, print & download, wiped on Clear all)
+    click('studio-tab-career');
+    const resMount = $('career-resume-mount');
+    expect(resMount.querySelectorAll('[data-resume-industry]')).toHaveLength(4);
+    const nameInput = resMount.querySelector('[data-resume-field="name"]');
+    nameInput.value = 'Sam Portland';
+    nameInput.dispatchEvent(new win.Event('input', { bubbles: true }));
+    resMount.querySelector('.pae-resume-print-btn').click();
+    expect(win.print).toHaveBeenCalledTimes(1);
+    expect($('printed').querySelector('.resume-print-sheet').textContent).toContain('Sam Portland');
+
+    // 2. 60-Term Track Vocabulary Flashcards (quick-jump from Dashboard, flip, audio, backup round-trip)
+    click('studio-tab-dashboard');
+    click('dashboard-vocab-open-btn');
+    expect($('tab-esol').hidden).toBe(false);
+    const vocMount = $('vocab-flashcard-mount');
+    expect(vocMount.querySelectorAll('[data-vocab-track]')).toHaveLength(7);
+    vocMount.querySelector('[data-vocab-track="hiset"]').click();
+    vocMount.querySelector('.pae-vocab-listen-btn').click();
+    expect(audioCalls.at(-1)).toEqual({ src: './pae_bridge_audio/vocab-hiset-01.mp3', rate: 1 });
+    vocMount.querySelector('.pae-vocab-card').click();
+    vocMount.querySelector('.pae-vocab-know-btn').click();
+    expect(vocMount.textContent).toContain('1 of 60 mastered');
+
+    // Save offline backup preserves vocabMastered and restores cleanly (never saves Resume contact name)
+    click('save');
+    const savedHtml = await downloads.at(-1).text();
+    expect(savedHtml.includes('Sam Portland')).toBe(false);
+    const seed = JSON.parse(savedHtml.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1]);
+    expect(seed.vocabMastered).toEqual({ 'vocab-hiset-01': true });
+    const restored = openFile({ html: savedHtml });
+    restored.click('studio-tab-esol');
+    expect(restored.$('vocab-flashcard-mount').textContent).toContain('1 of 60 mastered');
+
+    // 3. USCIS 10-Question Oral Officer Mock (6/10 auto-pass) + Maine Officeholders Prep Card
+    click('studio-tab-uscis');
+    const offMount = $('uscis-officer-mount');
+    offMount.querySelector('.pae-officer-start-btn').click();
+    offMount.querySelector('.pae-officer-play-q').click();
+    expect(audioCalls.at(-1).src).toMatch(/^\.\/pae_bridge_audio\/uscis-civics-\d{3}\.mp3$/);
+    for (let i = 0; i < 6; i += 1) offMount.querySelector('.pae-officer-accurate-btn').click();
+    expect(offMount.textContent).toContain('Passed Official 6/10');
+    expect($('uscis-maine-officeholders').textContent).toContain('maine.gov');
+    click('uscis-officeholders-print-btn');
+    expect($('printed').textContent).toContain('Governor of Maine');
+
+    // 4. PAE 4-Step Roadmap in Study Hours tab
+    click('studio-tab-hours');
+    expect($('pae-roadmap-card').querySelectorAll('.pae-roadmap-step')).toHaveLength(4);
+    expect($('pae-roadmap-card').textContent).toContain('14 Locust St');
+
+    // Clear all wipes Resume contact fields, Vocab mastered count, and USCIS Officer mock cleanly
+    click('pae-next-student-btn');
+    expect(resMount.querySelector('.pae-resume-preview').textContent).toContain('[Your Name]');
+    expect(resMount.querySelector('.pae-resume-preview').textContent).not.toContain('Sam Portland');
+    expect(vocMount.textContent).toContain('0 of 60 mastered');
+  });
+
+  it('supports Phase 16 CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 2/4/6 Model Essays, Maine Paycheck/Budget Simulator, and deep-links', () => {
+    const audioCalls = [];
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html#tab=casas&sub=listening',
+      beforeParse(w) {
+        w.Audio = class FakeAudio {
+          constructor(src) { this.src = src || ''; this.playbackRate = 1; }
+          canPlayType() { return 'probably'; }
+          play() { audioCalls.push({ src: this.src, rate: this.playbackRate }); return Promise.resolve(); }
+          pause() {}
+          removeAttribute() {}
+        };
+      },
+    });
+
+    // 1. Deep-link opened CASAS Listening STEPS with transcript hidden by default
+    expect($('tab-casas').hidden).toBe(false);
+    const listenMount = $('casas-listening-mount');
+    expect(listenMount.querySelectorAll('[data-casas-listen-efl]')).toHaveLength(7);
+    expect(listenMount.querySelector('.pae-listen-transcript').hidden).toBe(true);
+    listenMount.querySelector('.pae-casas-listen-play').click();
+    expect(audioCalls.at(-1)).toEqual({ src: './pae_bridge_audio/casas-listen-01.mp3', rate: 1 });
+    listenMount.querySelector('.pae-casas-listen-trans-btn').click();
+    expect(listenMount.querySelector('.pae-listen-transcript').hidden).toBe(false);
+
+    // 2. HiSET Science & Social Chart/Experiment Lab + Annotated Model Essays
+    click('studio-tab-hiset');
+    const chartMount = $('hiset-chart-lab-mount');
+    expect(chartMount.querySelector('.pae-chart-visual')).not.toBeNull();
+    chartMount.querySelector('.pae-hiset-lab-listen').click();
+    expect(audioCalls.at(-1)).toEqual({ src: './pae_bridge_audio/hiset-lab-01.mp3', rate: 1 });
+
+    const essayMount = $('hiset-model-essays-mount');
+    expect(essayMount.querySelectorAll('[data-model-score]')).toHaveLength(3);
+    essayMount.querySelector('[data-model-score="6"]').click();
+    expect(essayMount.querySelector('[data-model-score="6"]').getAttribute('aria-selected')).toBe('true');
+
+    // 3. Maine Paycheck, Overtime & Monthly Budget Simulator + Clear All reset
+    click('studio-tab-career');
+    const budMount = $('maine-budget-mount');
+    expect(budMount.querySelector('svg[data-budget-svg="stacked"]')).not.toBeNull();
+    const wageIn = budMount.querySelector('[data-budget-field="wage"]');
+    wageIn.value = '25';
+    wageIn.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect(budMount.textContent).toContain('$1150.00');
+    click('pae-next-student-btn');
+    expect(budMount.querySelector('[data-budget-field="wage"]').value).toBe('18.5');
+  });
+
+  it('supports Phase 17 Quick-Find activity search (resume, balance scale, listening, N-400), Escape/Clear-All reset, and ~87 MB copy across all 16 locales', () => {
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+    });
+    const input = $('pae-quick-find-input');
+    const clearBtn = $('pae-quick-find-clear');
+    const resultsBox = $('pae-quick-find-results');
+    const list = $('pae-quick-find-list');
+    expect(input).not.toBeNull();
+    expect(resultsBox.hidden).toBe(true);
+    expect(clearBtn.hidden).toBe(true);
+
+    const typeQuery = q => {
+      input.value = q;
+      input.dispatchEvent(new win.Event('input', { bubbles: true }));
+    };
+
+    // 1. "resume" -> Career Resume & Cover Letter Workshop
+    typeQuery('resume');
+    expect(resultsBox.hidden).toBe(false);
+    expect(clearBtn.hidden).toBe(false);
+    const resumeHits = list.querySelectorAll('button.quick-find-hit');
+    expect(resumeHits.length).toBeGreaterThanOrEqual(1);
+    expect(resumeHits.length).toBeLessThanOrEqual(6);
+    expect(resumeHits[0].dataset.quickFindId).toBe('career-resume');
+    resumeHits[0].click();
+    expect($('tab-career').hidden).toBe(false);
+    expect(resultsBox.hidden).toBe(true);
+    expect(input.value).toBe('');
+
+    // 2. "balance scale" -> HiSET Math Quick Lesson + Visual Math Balance Scale manipulative
+    click('studio-tab-dashboard');
+    typeQuery('balance scale');
+    const balHits = list.querySelectorAll('button.quick-find-hit');
+    expect(balHits.length).toBeGreaterThanOrEqual(1);
+    expect(balHits[0].dataset.quickFindId).toBe('visual-math-manipulatives');
+    balHits[0].click();
+    expect($('quick-lesson-view').hidden).toBe(false);
+    expect($('ql-visual-math-mount').hidden).toBe(false);
+    expect($('ql-visual-math-mount').querySelector('svg[data-vmath-svg="balance"]')).not.toBeNull();
+
+    // 3. "listening" -> CASAS Listening STEPS Audio-First Studio
+    click('ql-done-btn');
+    click('studio-tab-dashboard');
+    typeQuery('listening');
+    const listenHits = list.querySelectorAll('button.quick-find-hit');
+    expect(listenHits[0].dataset.quickFindId).toBe('casas-listening');
+    listenHits[0].click();
+    expect($('tab-casas').hidden).toBe(false);
+
+    // 4. "N-400" -> USCIS tab with N-400 sub-tab active
+    click('studio-tab-dashboard');
+    typeQuery('N-400');
+    const n400Hits = list.querySelectorAll('button.quick-find-hit');
+    expect(n400Hits[0].dataset.quickFindId).toBe('uscis-n400');
+    n400Hits[0].click();
+    expect($('tab-uscis').hidden).toBe(false);
+    expect($('uscis-tab-n400').getAttribute('aria-selected')).toBe('true');
+
+    // 5. "model essay" opens #more-tools-hiset disclosure automatically
+    click('studio-tab-dashboard');
+    typeQuery('model essay');
+    const essayHits = list.querySelectorAll('button.quick-find-hit');
+    expect(essayHits[0].dataset.quickFindId).toBe('hiset-model-essays');
+    essayHits[0].click();
+    expect($('tab-hiset').hidden).toBe(false);
+    expect($('more-tools-hiset').open).toBe(true);
+
+    // 6. Broad query caps results at 6 max, Escape clears cleanly, and Clear All wipes active search
+    click('studio-tab-dashboard');
+    typeQuery('a');
+    expect(list.querySelectorAll('button.quick-find-hit').length).toBeLessThanOrEqual(6);
+    input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('');
+    expect(resultsBox.hidden).toBe(true);
+    expect(clearBtn.hidden).toBe(true);
+
+    typeQuery('paystub');
+    expect(resultsBox.hidden).toBe(false);
+    click('pae-next-student-btn');
+    expect(input.value).toBe('');
+    expect(resultsBox.hidden).toBe(true);
+
+    // 7. Localized Quick-Find strings & ~87 MB offline copy across all 16 locales
+    const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    expect(rawI18n.order).toHaveLength(16);
+    for (const code of rawI18n.order) {
+      const s = rawI18n.languages[code].strings;
+      expect(s.offlineHomeSaveBtn, `${code}.offlineHomeSaveBtn`).toMatch(/87\s*(?:MB|Mo|ميجابايت)/);
+      expect(s.quickFindLabel, `${code}.quickFindLabel`).toBeTruthy();
+      expect(s.quickFindPlaceholder, `${code}.quickFindPlaceholder`).toBeTruthy();
+      expect(s.quickFindClear, `${code}.quickFindClear`).toBeTruthy();
+      expect(s.quickFindEmpty, `${code}.quickFindEmpty`).toBeTruthy();
+    }
+    expect(page).toContain('Save for Offline Home Use (~87 MB)');
+    expect($('pae-offline-save-btn').textContent).not.toContain('~80 MB');
   });
 });
 

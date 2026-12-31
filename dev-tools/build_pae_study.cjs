@@ -242,6 +242,25 @@ function validateHisetWriting(hw) {
       throw Error('Invalid volunteer tutor quick-launch guide ' + String(g.id));
     }
   }
+  if (!Array.isArray(hw.modelEssays) || hw.modelEssays.length !== 3) {
+    throw Error('Expected 3 annotated modelEssays (scores 2, 4, 6) in hiset_writing.json.');
+  }
+  const seenScores = new Set();
+  const validTags = new Set(['Thesis', 'Evidence', 'Counterclaim', 'Transitions', 'Gap']);
+  for (const e of hw.modelEssays) {
+    if (!e || ![2, 4, 6].includes(e.score) || seenScores.has(e.score) ||
+        typeof e.label !== 'string' || !e.label.trim() ||
+        typeof e.summaryVerdict !== 'string' || !e.summaryVerdict.trim() ||
+        !Number.isInteger(e.wordCount) || e.wordCount <= 0 ||
+        !Array.isArray(e.paragraphs) || e.paragraphs.length < 2 || e.paragraphs.some(p => typeof p !== 'string' || !p.trim()) ||
+        !Array.isArray(e.callouts) || e.callouts.length < 3 ||
+        e.callouts.some(c => !c || !validTags.has(c.tag) || typeof c.note !== 'string' || !c.note.trim()) ||
+        !Array.isArray(e.rubricBreakdown) || e.rubricBreakdown.length !== 6 ||
+        e.rubricBreakdown.some(r => !r || typeof r.criterion !== 'string' || !r.criterion.trim() || typeof r.met !== 'boolean' || typeof r.note !== 'string' || !r.note.trim())) {
+      throw Error('Invalid HiSET modelEssay entry for score ' + String(e && e.score));
+    }
+    seenScores.add(e.score);
+  }
   return hw;
 }
 
@@ -894,6 +913,167 @@ function validateL1Bridge(lb, esolLab) {
   return lb;
 }
 
+function validateVocabFlashcards(vf) {
+  if (!vf || typeof vf.title !== 'string' || !vf.title.trim() || !Array.isArray(vf.cards) || vf.cards.length !== 60) {
+    throw Error('Expected 60 track vocabulary flashcards in track_vocab_flashcards.json.');
+  }
+  const serialized = JSON.stringify(vf);
+  if (/https?:\/\/|<\/script|\beval\s*\(|\bFunction\s*\(|\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b|SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(serialized)) {
+    throw Error('track_vocab_flashcards.json violated security/privacy/offline invariant.');
+  }
+  const tracks = ['hiset', 'casas', 'uscis', 'cna', 'cdl', 'diglit'];
+  const trackCounts = Object.fromEntries(tracks.map(t => [t, 0]));
+  const ids = new Set();
+  for (const c of vf.cards) {
+    if (!c || typeof c.id !== 'string' || !/^vocab-(?:hiset|casas|uscis|cna|cdl|diglit)-(?:0[1-9]|10)$/.test(c.id) ||
+        ids.has(c.id) || !tracks.includes(c.track) || !c.id.startsWith('vocab-' + c.track + '-') ||
+        typeof c.term !== 'string' || !c.term.trim() ||
+        typeof c.plainDef !== 'string' || !c.plainDef.trim() ||
+        typeof c.example !== 'string' || !c.example.trim() ||
+        typeof c.tip !== 'string' || !c.tip.trim() ||
+        typeof c.audioText !== 'string' || !c.audioText.trim()) {
+      throw Error('Invalid vocabulary flashcard ' + String(c && c.id));
+    }
+    ids.add(c.id);
+    trackCounts[c.track] += 1;
+  }
+  for (const tr of tracks) {
+    if (trackCounts[tr] !== 10) throw Error('Expected 10 vocabulary flashcards for track ' + tr + ', got ' + trackCounts[tr]);
+  }
+  return vf;
+}
+
+function validateCareerResumeTemplates(rt) {
+  const expectedIds = ['healthcare_cna', 'hospitality_food', 'trades_cdl_warehouse', 'office_childcare_retail'];
+  if (!rt || typeof rt.title !== 'string' || !rt.title.trim() ||
+      typeof rt.disclaimer !== 'string' || !rt.disclaimer.trim() ||
+      !Array.isArray(rt.industries) || rt.industries.length !== 4) {
+    throw Error('Expected 4 Maine career resume industries in career_resume_templates.json.');
+  }
+  const serialized = JSON.stringify(rt);
+  if (/https?:\/\/|<\/script|\beval\s*\(|\bFunction\s*\(|\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b|SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(serialized)) {
+    throw Error('career_resume_templates.json violated security/privacy/offline invariant.');
+  }
+  const ids = new Set();
+  for (const ind of rt.industries) {
+    const cl = ind && ind.coverLetter;
+    if (!ind || typeof ind.id !== 'string' || !expectedIds.includes(ind.id) || ids.has(ind.id) ||
+        typeof ind.label !== 'string' || !ind.label.trim() ||
+        typeof ind.summaryTemplate !== 'string' || !ind.summaryTemplate.trim() ||
+        !Array.isArray(ind.coreSkills) || ind.coreSkills.length !== 8 || ind.coreSkills.some(s => typeof s !== 'string' || !s.trim()) ||
+        !Array.isArray(ind.actionBullets) || ind.actionBullets.length !== 8 || ind.actionBullets.some(s => typeof s !== 'string' || !s.trim()) ||
+        !Array.isArray(ind.transferablePrompts) || ind.transferablePrompts.length !== 4 || ind.transferablePrompts.some(s => typeof s !== 'string' || !s.trim()) ||
+        !cl || typeof cl.opening !== 'string' || !cl.opening.trim() ||
+        typeof cl.body !== 'string' || !cl.body.trim() ||
+        typeof cl.closing !== 'string' || !cl.closing.trim()) {
+      throw Error('Invalid Maine career resume template industry ' + String(ind && ind.id));
+    }
+    ids.add(ind.id);
+  }
+  return rt;
+}
+
+function validateCasasListening(cl) {
+  if (!cl || typeof cl.title !== 'string' || !cl.title.trim() ||
+      typeof cl.disclaimer !== 'string' || !cl.disclaimer.trim() ||
+      !Array.isArray(cl.items) || cl.items.length !== 24) {
+    throw Error('Expected 24 CASAS Listening STEPS items in casas_listening_steps.json.');
+  }
+  const serialized = JSON.stringify(cl);
+  if (/https?:\/\/|<\/script|\beval\s*\(|\bFunction\s*\(|\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b|SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(serialized)) {
+    throw Error('casas_listening_steps.json violated security/privacy/offline invariant.');
+  }
+  const eflCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const ids = new Set();
+  for (const it of cl.items) {
+    if (!it || typeof it.id !== 'string' || !/^casas-listen-(?:0[1-9]|1\d|2[0-4])$/.test(it.id) || ids.has(it.id) ||
+        !Number.isInteger(it.eflLevel) || it.eflLevel < 1 || it.eflLevel > 6 ||
+        typeof it.context !== 'string' || !it.context.trim() ||
+        typeof it.speakerRole !== 'string' || !it.speakerRole.trim() ||
+        typeof it.transcript !== 'string' || !it.transcript.trim() ||
+        typeof it.audioText !== 'string' || !it.audioText.trim() ||
+        typeof it.prompt !== 'string' || !it.prompt.trim() ||
+        !Array.isArray(it.choices) || it.choices.length !== 4 || new Set(it.choices).size !== 4 ||
+        it.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+        !Number.isInteger(it.answerIndex) || it.answerIndex < 0 || it.answerIndex > 3 ||
+        typeof it.rationale !== 'string' || !it.rationale.trim()) {
+      throw Error('Invalid CASAS Listening STEPS item ' + String(it && it.id));
+    }
+    validateChoiceRationales(it.choiceRationales, 4, 'CASAS listening ' + it.id);
+    ids.add(it.id);
+    eflCounts[it.eflLevel] += 1;
+  }
+  for (const lvl of [1, 2, 3, 4, 5, 6]) {
+    if (eflCounts[lvl] !== 4) throw Error('Expected 4 CASAS Listening items for EFL ' + lvl + ', got ' + eflCounts[lvl]);
+  }
+  return cl;
+}
+
+function validateHisetLabs(hl) {
+  if (!hl || typeof hl.title !== 'string' || !hl.title.trim() ||
+      typeof hl.disclaimer !== 'string' || !hl.disclaimer.trim() ||
+      !Array.isArray(hl.labs) || hl.labs.length !== 12) {
+    throw Error('Expected 12 HiSET Science & Social labs in hiset_science_social_lab.json.');
+  }
+  const serialized = JSON.stringify(hl);
+  if (/https?:\/\/|<\/script|\beval\s*\(|\bFunction\s*\(|\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b|SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(serialized)) {
+    throw Error('hiset_science_social_lab.json violated security/privacy/offline invariant.');
+  }
+  const subjCounts = { science: 0, social: 0 };
+  const labIds = new Set();
+  const qIds = new Set();
+  let totalQ = 0;
+  for (const lab of hl.labs) {
+    if (!lab || typeof lab.id !== 'string' || !/^hiset-lab-(?:0[1-9]|1[0-2])$/.test(lab.id) || labIds.has(lab.id) ||
+        !['science', 'social'].includes(lab.subject) ||
+        typeof lab.title !== 'string' || !lab.title.trim() ||
+        typeof lab.context !== 'string' || !lab.context.trim() ||
+        !['bar', 'line', 'table', 'experiment'].includes(lab.chartType) ||
+        !lab.chartData || typeof lab.chartData !== 'object' ||
+        typeof lab.caption !== 'string' || !lab.caption.trim() ||
+        typeof lab.audioText !== 'string' || !lab.audioText.trim() ||
+        !Array.isArray(lab.questions) || lab.questions.length !== 2) {
+      throw Error('Invalid HiSET Science/Social lab ' + String(lab && lab.id));
+    }
+    const cd = lab.chartData;
+    if (lab.chartType === 'bar' || lab.chartType === 'line') {
+      if (!Array.isArray(cd.labels) || !cd.labels.length || !Array.isArray(cd.series) || !cd.series.length ||
+          cd.series.some(s => !s || typeof s.name !== 'string' || !Array.isArray(s.values) || s.values.length !== cd.labels.length || s.values.some(v => typeof v !== 'number' || !Number.isFinite(v)))) {
+        throw Error('Invalid bar/line chartData in ' + lab.id);
+      }
+    } else if (lab.chartType === 'table') {
+      if (!Array.isArray(cd.headers) || !cd.headers.length || !Array.isArray(cd.rows) || !cd.rows.length ||
+          cd.rows.some(r => !Array.isArray(r) || r.length !== cd.headers.length)) {
+        throw Error('Invalid table chartData in ' + lab.id);
+      }
+    } else if (lab.chartType === 'experiment') {
+      for (const k of ['hypothesis', 'independentVar', 'dependentVar', 'controlGroup', 'experimentalGroup', 'results']) {
+        if (typeof cd[k] !== 'string' || !cd[k].trim()) throw Error('Missing experiment field ' + k + ' in ' + lab.id);
+      }
+    }
+    lab.questions.forEach((q, idx) => {
+      const expectedId = lab.id + '-q' + (idx + 1);
+      if (!q || q.id !== expectedId || qIds.has(q.id) ||
+          typeof q.prompt !== 'string' || !q.prompt.trim() ||
+          !Array.isArray(q.choices) || q.choices.length !== 4 || new Set(q.choices).size !== 4 ||
+          q.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+          !Number.isInteger(q.answerIndex) || q.answerIndex < 0 || q.answerIndex > 3 ||
+          typeof q.rationale !== 'string' || !q.rationale.trim()) {
+        throw Error('Invalid HiSET lab question ' + String(q && q.id));
+      }
+      validateChoiceRationales(q.choiceRationales, 4, 'HiSET lab ' + q.id);
+      qIds.add(q.id);
+      totalQ += 1;
+    });
+    labIds.add(lab.id);
+    subjCounts[lab.subject] += 1;
+  }
+  if (subjCounts.science !== 6 || subjCounts.social !== 6 || totalQ !== 24) {
+    throw Error('Expected 6 science, 6 social labs, and 24 questions in hiset_science_social_lab.json.');
+  }
+  return hl;
+}
+
 // Keep the reader and reflow controls inside the one-file, hash-pinned page.
 // Only the browser preference fallback is omitted. The page provides a
 // session-only quiet toggle and listens for the host's UDL events.
@@ -943,6 +1123,10 @@ function buildPaeStudy() {
   const esolLab = validateEsolLab(JSON.parse(source('esol_pronunciation_grammar.json')));
   const readAlongStories = validateReadAlongStories(JSON.parse(source('read_along_stories.json')));
   const l1Bridge = validateL1Bridge(JSON.parse(source('l1_phonology_cognates.json')), esolLab);
+  const vocabFlashcards = validateVocabFlashcards(JSON.parse(source('track_vocab_flashcards.json')));
+  const careerResumeTemplates = validateCareerResumeTemplates(JSON.parse(source('career_resume_templates.json')));
+  const casasListening = validateCasasListening(JSON.parse(source('casas_listening_steps.json')));
+  const hisetLabs = validateHisetLabs(JSON.parse(source('hiset_science_social_lab.json')));
   // Use the bundled Kazuhiko Arase encoder (MIT), excluding its HTML/image
   // renderers. The study library draws its own accessible SVG from the matrix.
   const qr = fs.readFileSync(path.join(root, 'qrcode.js'), 'utf8').replace(/\r\n/g, '\n')
@@ -990,6 +1174,7 @@ function buildPaeStudy() {
     prelitPhonics, diagnosticTvm,
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
     domainLessons, esolLab, readAlongStories, l1Bridge,
+    vocabFlashcards, careerResumeTemplates, casasListening, hisetLabs,
   };
   content.extraBridgeAudio = buildExtraLibraryAudioMap(content);
   const data = JSON.stringify(content).replace(/</g, '\\u003c');

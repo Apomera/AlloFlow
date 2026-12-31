@@ -27,6 +27,10 @@
     esolLab = null,
     readAlongStories = null,
     l1Bridge = null,
+    vocabFlashcards = null,
+    careerResumeTemplates = null,
+    casasListening = null,
+    hisetLabs = null,
     extraBridgeAudio = {},
   } = paeBankData;
   const v4Addons = (typeof window !== 'undefined' && window.PaeStudyV4Addons) ? window.PaeStudyV4Addons : null;
@@ -441,8 +445,30 @@
   let pronLabCtrl = null;
   let sentGramCtrl = null;
   let readAlongCtrl = null;
+  let careerResumeCtrl = null;
+  let vocabFlashcardCtrl = null;
+  let uscisOfficerCtrl = null;
+  let casasListenCtrl = null;
+  let hisetChartLabCtrl = null;
+  let hisetModelEssaysCtrl = null;
+  let maineBudgetCtrl = null;
+  let lastResumePrint = null;
+  const vocabMastered = Object.create(null);
+  if (vocabFlashcards && Array.isArray(vocabFlashcards.cards) && initial.vocabMastered && typeof initial.vocabMastered === 'object') {
+    for (const c of vocabFlashcards.cards) {
+      if (c && c.id && initial.vocabMastered[c.id] === true) vocabMastered[c.id] = true;
+    }
+  }
   let qlVisualMathCtrl = null;
   let projectorMode = false;
+  let activeGoalId = '';
+  let focusGoalMode = false;
+  let activeColorTheme = 'light';
+  let readingRulerOn = false;
+  let dyslexiaSpacingOn = false;
+  let largeTextOn = false;
+  let directorTourActive = false;
+  let directorTourStep = 0;
   const storiesDone = Object.create(null);
   if (readAlongStories && Array.isArray(readAlongStories.stories) && initial.storiesDone && typeof initial.storiesDone === 'object') {
     for (const st of readAlongStories.stories) {
@@ -611,6 +637,13 @@
     renderL1PhonologyAndCognates();
     updateActiveTimerPill();
     renderWaitlistSummarySlip();
+    if ($('pae-quick-find-input')) {
+      $('pae-quick-find-input').placeholder = t(
+        'quickFindPlaceholder',
+        'Search: resume, balance scale, listening, N-400, paystub, stories...'
+      );
+      if ($('pae-quick-find-input').value.trim()) renderQuickFindResults($('pae-quick-find-input').value);
+    }
     if ($('ql-start-practice')) {
       $('ql-start-practice').textContent = t('startPracticeArrow', 'Start 5 practice questions →');
     }
@@ -807,7 +840,7 @@
     const sgSt = sentGramCtrl?.getState?.();
     return !!(guided?.totalCompletedCount || guided?.activeStepIndex || guided?.activeLessonIndex || numSt?.completed ||
       pronSt?.completed || sgSt?.sentencesCompleted || sgSt?.grammarCompleted ||
-      Object.keys(lessonsDone).length || Object.keys(storiesDone).length || totalActiveSeconds() > 0 ||
+      Object.keys(lessonsDone).length || Object.keys(storiesDone).length || Object.keys(vocabMastered).length || totalActiveSeconds() > 0 ||
       spoken || Object.keys(marks).length || Object.keys(credMarks).length || Object.keys(spacedReview).length ||
       Object.keys(esolDone).length || Object.keys(diglitDone).length ||
       Object.keys(casasMarks).length || Object.keys(readingDone).length ||
@@ -1365,7 +1398,9 @@
         pronBox.replaceChildren();
         const title = el('h3', 'Tips for ' + ph.languageName + ' speakers');
         title.id = 'pron-l1-title';
-        const sumP = el('p', ph.summary || '', 'small');
+        title.setAttribute('lang', 'en');
+        title.setAttribute('dir', 'ltr');
+        const sumP = ltrEl('p', ph.summary || '', 'small');
         const focusRow = el('div', undefined, 'l1-focus-row');
         const pairList = Array.isArray(esolLab?.minimalPairs) ? esolLab.minimalPairs : [];
         for (const pairId of (ph.focusPairs || [])) {
@@ -1378,12 +1413,18 @@
             }
           });
           b.className = 'l1-focus-btn';
+          b.setAttribute('lang', 'en');
+          b.setAttribute('dir', 'ltr');
           b.dataset.focusPair = pairId;
           focusRow.append(b);
         }
         const ul = el('ul', undefined, 'l1-tips-list');
+        ul.setAttribute('lang', 'en');
+        ul.setAttribute('dir', 'ltr');
         for (const tip of (ph.tips || [])) {
           const li = el('li');
+          li.setAttribute('lang', 'en');
+          li.setAttribute('dir', 'ltr');
           li.append(el('strong', tip.contrast + ': '), document.createTextNode(tip.tip + (tip.example ? ' (' + tip.example + ')' : '')));
           ul.append(li);
         }
@@ -1437,8 +1478,14 @@
 
   function applyDeepLinkFromHash() {
     const rawHash = String(location.hash || '').replace(/^#/, '');
+    const searchParams = new URLSearchParams(String(location.search || ''));
+    const hashParams = new URLSearchParams(rawHash);
+    if (searchParams.get('tour') === '1' || hashParams.get('tour') === '1') {
+      startDirectorTour(0);
+      return;
+    }
     if (!rawHash || !/(?:^|&)(?:tab|sub|lesson|projector)=/i.test(rawHash)) return;
-    const params = new URLSearchParams(rawHash);
+    const params = hashParams;
     const tabParam = (params.get('tab') || '').trim().toLowerCase();
     const subParam = (params.get('sub') || '').trim().toLowerCase();
     const lessonParam = (params.get('lesson') || '').trim();
@@ -1479,10 +1526,346 @@
       if ($('prelit-tab-numeracy')) $('prelit-tab-numeracy').click();
       $('prelit-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
       $('prelit-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'vocab') {
+      setStudioTab('tab-esol', { scrollTop: false });
+      $('vocab-flashcard-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('vocab-flashcards-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'resume') {
+      setStudioTab('tab-career', { scrollTop: false });
+      $('career-resume-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('career-resume-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'budget') {
+      setStudioTab('tab-career', { scrollTop: false });
+      $('maine-budget-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('maine-budget-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'listening') {
+      setStudioTab('tab-casas', { scrollTop: false });
+      $('casas-listening-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('casas-listening-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'charts') {
+      setStudioTab('tab-hiset', { scrollTop: false });
+      $('hiset-chart-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('hiset-chart-lab-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'essays') {
+      setStudioTab('tab-hiset', { scrollTop: false });
+      if ($('more-tools-hiset')) $('more-tools-hiset').open = true;
+      $('hiset-model-essays')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
     } else if (subParam === 'cna' || subParam === 'cdl') {
       setStudioTab('tab-career', { scrollTop: true });
       setCareerV4ExamTab(subParam);
     }
+  }
+
+  // ==================== PHASE 14: GOAL FOCUS MODE, MILESTONE CERTIFICATE, UDL COMFORT & DIRECTOR TOUR ====================
+  const GOAL_TAB_MAP = {
+    english: ['tab-dashboard', 'tab-esol', 'tab-casas', 'tab-hours'],
+    hiset: ['tab-dashboard', 'tab-hiset', 'tab-casas', 'tab-hours'],
+    citizenship: ['tab-dashboard', 'tab-uscis', 'tab-hours'],
+    jobs: ['tab-dashboard', 'tab-career', 'tab-diglit', 'tab-hours'],
+  };
+
+  function selectStudyGoal(goalId, opts = {}) {
+    activeGoalId = GOAL_TAB_MAP[goalId] ? goalId : '';
+    if ($('goal-launchers')) {
+      for (const card of $('goal-launchers').querySelectorAll('.launcher-card[data-goal-id]')) {
+        card.classList.toggle('is-selected-goal', card.dataset.goalId === activeGoalId);
+      }
+    }
+    applyGoalFocusUi();
+    if (!opts.silent && activeGoalId) {
+      notify('Goal selected. Toggle "Focus on my goal" anytime to simplify tabs.');
+    }
+  }
+
+  function applyGoalFocusUi() {
+    const enabled = Boolean(focusGoalMode && activeGoalId && GOAL_TAB_MAP[activeGoalId]);
+    if (document.body) document.body.classList.toggle('focus-goal-mode', enabled);
+    if ($('goal-focus-toggle')) {
+      $('goal-focus-toggle').setAttribute('aria-pressed', String(enabled));
+      $('goal-focus-toggle').textContent = enabled
+        ? t('showAllToolsBtn', 'Show all tools')
+        : t('focusGoalBtn', 'Focus on my goal');
+    }
+    const allowed = enabled ? new Set(GOAL_TAB_MAP[activeGoalId]) : null;
+    if ($('studio-tabs')) {
+      for (const btn of $('studio-tabs').querySelectorAll('button[data-studio-tab]')) {
+        btn.classList.toggle('is-focus-hidden', Boolean(allowed && !allowed.has(btn.dataset.studioTab)));
+      }
+    }
+  }
+
+  function renderTodaysGoalAndMilestones() {
+    const d = collectWaitlistSlipData();
+    const qTried = d.totalTried;
+    const totalCorrect = d.trackSummaries.reduce((s, tr) => s + tr.correct, 0);
+    const activeMin = d.activeMinutes;
+    const goalMet = qTried >= 5 || activeMin >= 10;
+
+    if ($('todays-goal-pill')) {
+      const lbl = t('todaysGoalLabel', "Today's goal");
+      const val = goalMet ? 'Met ✓' : (Math.min(qTried, 5) + '/5 Q · ' + Math.min(activeMin, 10) + '/10 min');
+      const bdi = el('bdi', val);
+      bdi.setAttribute('dir', 'ltr');
+      $('todays-goal-pill').replaceChildren(el('span', lbl + ': '), bdi);
+      $('todays-goal-pill').classList.toggle('is-met', goalMet);
+    }
+
+    const milestones = [
+      { id: 'story', label: 'Complete 1 Read-Along Portland Story (' + d.storiesCompleted + '/1)', earned: d.storiesCompleted >= 1 },
+      { id: 'lesson', label: 'Complete 1 Domain Quick Lesson (' + d.lessonsCompleted + '/1)', earned: d.lessonsCompleted >= 1 },
+      { id: 'quiz80', label: 'Answer 5+ practice questions at ≥ 80% accuracy (' + qTried + ' tried)', earned: qTried >= 5 && (totalCorrect / qTried) >= 0.8 },
+      { id: 'time10', label: 'Complete 10+ active or logged study minutes (' + d.totalMinutes + ' min)', earned: d.totalMinutes >= 10 },
+    ];
+    const earnedList = milestones.filter(m => m.earned);
+    if ($('milestone-cert-list')) {
+      $('milestone-cert-list').replaceChildren();
+      for (const m of milestones) {
+        const li = el('li', (m.earned ? '✓ ' : '○ ') + m.label, 'milestone-cert-item' + (m.earned ? ' is-earned' : ''));
+        li.dataset.milestoneId = m.id;
+        $('milestone-cert-list').append(li);
+      }
+    }
+    if ($('milestone-cert-status')) {
+      $('milestone-cert-status').textContent = earnedList.length
+        ? (earnedList.length + ' of ' + milestones.length + ' milestones earned! Print your Zero-PII Milestone Certificate below.')
+        : 'Complete any milestone below to unlock your Zero-PII Milestone Certificate (or preview a sample anytime).';
+    }
+    if ($('milestone-cert-print-btn')) {
+      $('milestone-cert-print-btn').textContent = earnedList.length
+        ? t('milestoneCertPrintBtn', 'Print Milestone Certificate')
+        : t('milestoneCertPreviewBtn', 'Preview Sample Certificate');
+    }
+    return { d, milestones, earnedList };
+  }
+
+  function printCareerResumeDraft(draft, mode) {
+    const sheet = $('printed');
+    if (!sheet || !draft) return;
+    const wrap = el('div', undefined, 'resume-print-sheet');
+    wrap.append(
+      el('h1', draft.displayName),
+      el('p', draft.contactLine),
+    );
+    if (mode === 'cover') {
+      wrap.append(
+        el('h2', 'Cover Letter · ' + draft.displayRole),
+        el('p', 'Dear ' + draft.displayEmployer + ','),
+        el('p', draft.coverOpening),
+        el('p', draft.coverBody),
+      );
+      if (draft.bullets.length) {
+        const ul = el('ul');
+        for (const b of draft.bullets.slice(0, 3)) ul.append(el('li', b));
+        wrap.append(ul);
+      }
+      wrap.append(
+        el('p', draft.coverClosing),
+        el('p', 'Sincerely,'),
+        el('p', draft.displayName),
+      );
+    } else {
+      wrap.append(
+        el('h2', 'Professional Summary · ' + draft.displayRole),
+        el('p', draft.summary),
+        el('h2', 'Core Skills'),
+        el('p', draft.skills.join(' · ')),
+        el('h2', 'Relevant Experience & Accomplishments'),
+      );
+      const ul = el('ul');
+      for (const b of draft.bullets) ul.append(el('li', b));
+      wrap.append(ul);
+    }
+    sheet.replaceChildren(wrap);
+  }
+
+  function printUscisOfficeholdersCard() {
+    const sheet = $('printed');
+    if (!sheet) return;
+    const wrap = el('div', undefined, 'resume-print-sheet');
+    wrap.append(
+      el('h1', t('uscisOfficeholdersTitle', 'Maine & Federal Current Officeholders Prep Card')),
+      el('p', 'Portland Adult Education · Verify current officials on usa.gov and maine.gov before your interview · Write names on paper only.'),
+    );
+    const rows = [
+      ['Governor of Maine', 'maine.gov'],
+      ['Maine U.S. Senator #1', 'usa.gov / senate.gov'],
+      ['Maine U.S. Senator #2', 'usa.gov / senate.gov'],
+      ['Maine U.S. Representative (District 1 — Portland)', 'usa.gov / house.gov'],
+      ['President of the United States', 'usa.gov'],
+      ['Vice President of the United States', 'usa.gov'],
+      ['Speaker of the U.S. House of Representatives', 'usa.gov / house.gov'],
+      ['Chief Justice of the United States', 'usa.gov / supremecourt.gov'],
+    ];
+    const table = el('table');
+    table.setAttribute('lang', 'en');
+    table.setAttribute('dir', 'ltr');
+    const hdr = table.createTHead().insertRow();
+    for (const h of ['Office', 'Verify At', 'Current Name (Write on Paper)']) {
+      const th = el('th', h);
+      th.scope = 'col';
+      hdr.append(th);
+    }
+    const tb = table.createTBody();
+    for (const [office, src] of rows) {
+      const tr = tb.insertRow();
+      const th = el('th', office);
+      th.scope = 'row';
+      tr.append(th, el('td', src), el('td', '______________________________'));
+    }
+    wrap.append(table);
+    sheet.replaceChildren(wrap);
+  }
+
+  function printMilestoneCertificate() {
+    const sheet = $('printed');
+    if (!sheet) return;
+    const { d, earnedList } = renderTodaysGoalAndMilestones();
+    const wrap = el('div', undefined, 'milestone-cert-print');
+    wrap.append(
+      el('p', 'ALLOFLOW · PORTLAND ADULT EDUCATION LEARNING LAB', 'small'),
+      el('h1', t('milestoneCertTitle', 'Milestone Certificate')),
+      el('p', earnedList.length ? 'Independent Self-Study Milestone Recognition' : 'Sample Milestone Certificate Preview'),
+      el('p', 'Awarded to (write on paper only): ________________________________________', 'cert-write-line'),
+      el('p', 'Date: ' + d.date + ' · Total practice: ' + d.totalMinutes + ' min · Quick Lessons: ' + d.lessonsCompleted + ' · Read-Along Stories: ' + d.storiesCompleted),
+    );
+    const ul = el('ul');
+    const items = earnedList.length ? earnedList : [{ label: 'Sample preview — complete 1 story, 1 Quick Lesson, 5+ questions at 80%+, or 10+ minutes to earn your certificate.' }];
+    for (const m of items) ul.append(el('li', m.label));
+    wrap.append(
+      ul,
+      el('p', t('waitlistSlipDisclaimer', 'Independent self-study practice summary only. Does not replace official placement, attendance, or exam scores.'), 'small'),
+    );
+    sheet.replaceChildren(wrap);
+  }
+
+  function setColorTheme(theme, opts = {}) {
+    const valid = ['light', 'warm', 'night', 'contrast'];
+    activeColorTheme = valid.includes(theme) ? theme : 'light';
+    const doc = document.documentElement;
+    if (activeColorTheme === 'light') {
+      delete doc.dataset.theme;
+      delete doc.dataset.udlHc;
+    } else {
+      doc.dataset.theme = activeColorTheme;
+      if (activeColorTheme === 'contrast') doc.dataset.udlHc = '1';
+      else delete doc.dataset.udlHc;
+    }
+    for (const key of valid) {
+      const btn = $('pae-theme-' + key);
+      if (btn) btn.setAttribute('aria-pressed', String(key === activeColorTheme));
+    }
+    if ($('pae-contrast')) $('pae-contrast').setAttribute('aria-pressed', String(activeColorTheme === 'contrast'));
+    if (!opts.silent) notify('Color theme: ' + activeColorTheme);
+  }
+
+  function setReadingRuler(on, opts = {}) {
+    readingRulerOn = Boolean(on);
+    if ($('pae-reading-ruler')) $('pae-reading-ruler').hidden = !readingRulerOn;
+    if ($('pae-ruler-toggle')) $('pae-ruler-toggle').setAttribute('aria-pressed', String(readingRulerOn));
+    if (!opts.silent) notify(readingRulerOn ? 'Reading ruler on.' : 'Reading ruler off.');
+  }
+
+  function setDyslexiaSpacing(on, opts = {}) {
+    dyslexiaSpacingOn = Boolean(on);
+    if (document.body) document.body.classList.toggle('dyslexia-spacing', dyslexiaSpacingOn);
+    if ($('pae-dyslexia-toggle')) $('pae-dyslexia-toggle').setAttribute('aria-pressed', String(dyslexiaSpacingOn));
+    if (!opts.silent) notify(dyslexiaSpacingOn ? 'Dyslexia-friendly spacing on.' : 'Dyslexia-friendly spacing off.');
+  }
+
+  function setLargeText(on, opts = {}) {
+    largeTextOn = Boolean(on);
+    if (document.body) document.body.classList.toggle('large-text', largeTextOn);
+    if ($('pae-large-text-toggle')) $('pae-large-text-toggle').setAttribute('aria-pressed', String(largeTextOn));
+    if (!opts.silent) notify(largeTextOn ? 'Large text (1.2×) on.' : 'Large text off.');
+  }
+
+  const DIRECTOR_TOUR_STOPS = [
+    {
+      title: '1. Leveled Read-Along Portland Stories (EFL 1–4)',
+      desc: '12 everyday Maine stories with studio narration (1.0× & 0.75×), sentence-by-sentence Follow Mode, tap-to-define inline vocabulary, and 24 audited comprehension checks.',
+      run: () => { home(); setStudioTab('tab-esol', { scrollTop: false }); return $('read-along-lab'); },
+    },
+    {
+      title: '2. Pronunciation & Voice Lab + 15-Language L1 Tips',
+      desc: '20 minimal pairs with studio audio, opt-in RAM-only Record & Compare My Voice (zero upload), and personalized L1 sound tips across 15 home languages.',
+      run: () => { home(); setStudioTab('tab-esol', { scrollTop: false }); return $('pronunciation-lab'); },
+    },
+    {
+      title: '3. HiSET Math Quick Lesson + SVG Visual Math Manipulatives',
+      desc: '30 domain Quick Lessons with worked examples, studio audio, and 4 interactive pure-DOM SVG manipulatives (Balance Scale, Fraction Bars, Double Number Line, Coordinate Plane).',
+      run: () => { openQuickLesson('hiset-math', false); return $('ql-visual-math-mount') || $('quick-lesson-view'); },
+    },
+    {
+      title: '4. Practice Runner + In-Quiz Exam Toolkit & Strikethrough',
+      desc: 'Per-choice rationales, Leitner spaced review, 1-tap answer strikethrough, and a collapsible Calculator / Formula Sheet / Scratchpad / Visual Math drawer.',
+      run: () => {
+        practice({ domain: 'hiset-math' });
+        const det = $('lesson-toolkit-mount')?.querySelector('details');
+        if (det) det.open = true;
+        return $('lesson');
+      },
+    },
+    {
+      title: '5. Selective Per-Track Offline Packs (Zero Account)',
+      desc: 'Learners save only the tracks they need (~9–39 MB) or the Full Library (~87 MB) with strict SHA-256 verification and zero personal data stored.',
+      run: () => {
+        home();
+        setStudioTab('tab-dashboard', { scrollTop: false });
+        if ($('more-tools-offline')) $('more-tools-offline').open = true;
+        return $('pae-offline-home-card') || $('dashboard');
+      },
+    },
+    {
+      title: '6. Waitlist Study Summary Slip + 1-Scan QR Code',
+      desc: 'Idle-aware active study minutes, deterministic SHA-256 verification code, 1-page printable intake slip, and compact PAE1 QR scanned directly into Staff Cohort Totals.',
+      run: () => { home(); setStudioTab('tab-hours', { scrollTop: false }); return $('waitlist-slip-card'); },
+    },
+  ];
+
+  function clearTourHighlight() {
+    for (const elNode of document.querySelectorAll('.is-tour-highlight')) {
+      elNode.classList.remove('is-tour-highlight');
+    }
+  }
+
+  function renderDirectorTourStep() {
+    const bar = $('pae-director-tour');
+    if (!bar) return;
+    clearTourHighlight();
+    if (!directorTourActive) {
+      bar.hidden = true;
+      return;
+    }
+    const total = DIRECTOR_TOUR_STOPS.length;
+    directorTourStep = Math.max(0, Math.min(total - 1, directorTourStep));
+    const stop = DIRECTOR_TOUR_STOPS[directorTourStep];
+    bar.hidden = false;
+    if ($('tour-step-badge')) $('tour-step-badge').textContent = 'Step ' + (directorTourStep + 1) + ' of ' + total;
+    if ($('director-tour-title')) $('director-tour-title').textContent = stop.title;
+    if ($('director-tour-desc')) $('director-tour-desc').textContent = stop.desc;
+    if ($('tour-prev')) $('tour-prev').disabled = directorTourStep === 0;
+    if ($('tour-next')) $('tour-next').textContent = directorTourStep === total - 1 ? 'Finish tour ✓' : 'Next →';
+    const targetEl = stop.run();
+    if (targetEl) {
+      targetEl.classList.add('is-tour-highlight');
+      targetEl.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+    }
+  }
+
+  function startDirectorTour(stepIdx = 0) {
+    directorTourActive = true;
+    directorTourStep = stepIdx;
+    renderDirectorTourStep();
+    $('director-tour-title')?.focus?.({ preventScroll: true });
+  }
+
+  function stopDirectorTour() {
+    if (!directorTourActive) return;
+    directorTourActive = false;
+    clearTourHighlight();
+    if ($('pae-director-tour')) $('pae-director-tour').hidden = true;
+    home();
+    setStudioTab('tab-dashboard', { scrollTop: true });
   }
 
   function renderPersonalStudyPlan() {
@@ -3293,7 +3676,7 @@
   }
 
   function hideAllStopButtons() {
-    for (const id of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop', 'signs-audio-stop', 'cm-audio-stop', 'diag-audio-stop', 'hiset-write-audio-stop', 'hiset-exam-audio-stop', 'diglit-audio-stop', 'cred-exam-audio-stop', 'ql-audio-stop', 'pron-audio-stop', 'sg-audio-stop', 'ra-audio-stop']) {
+    for (const id of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop', 'signs-audio-stop', 'cm-audio-stop', 'diag-audio-stop', 'hiset-write-audio-stop', 'hiset-exam-audio-stop', 'diglit-audio-stop', 'cred-exam-audio-stop', 'ql-audio-stop', 'pron-audio-stop', 'sg-audio-stop', 'ra-audio-stop', 'vocab-audio-stop', 'casas-listen-audio-stop', 'hiset-lab-audio-stop']) {
       if ($(id)) $(id).hidden = true;
     }
   }
@@ -4012,6 +4395,7 @@
     }
     wrap.append(table);
     preview.append(wrap);
+    renderTodaysGoalAndMilestones();
   }
 
   function printWaitlistSummarySlip() {
@@ -4139,6 +4523,7 @@
       if (prelitAudioFirst) payload.prelitAudioFirst = true;
       if (Object.keys(lessonsDone).length) payload.lessonsDone = lessonsDone;
       if (Object.keys(storiesDone).length) payload.storiesDone = storiesDone;
+      if (Object.keys(vocabMastered).length) payload.vocabMastered = vocabMastered;
       if (totalActiveSeconds() > 0) {
         const cleanActive = {};
         for (const k of ACTIVE_TRACK_KEYS) {
@@ -4204,6 +4589,8 @@
     Object.keys(reviewNotes).forEach(id => delete reviewNotes[id]);
     Object.keys(lessonsDone).forEach(id => delete lessonsDone[id]);
     Object.keys(storiesDone).forEach(id => delete storiesDone[id]);
+    Object.keys(vocabMastered).forEach(id => delete vocabMastered[id]);
+    lastResumePrint = null;
     for (const k of ACTIVE_TRACK_KEYS) activeTimeByTrack[k] = 0;
     activeQuickLesson = null;
     activeQuickLessonIsCred = false;
@@ -4237,6 +4624,7 @@
     civicsSearchQuery = '';
     if ($('civics-search')) $('civics-search').value = '';
     renderCivicsDeck();
+    clearQuickFind({ keepFocus: false });
     if ($('sb-pw-input')) { $('sb-pw-input').value = ''; evaluatePracticePassword(''); }
     hisetDraft = '';
     if ($('hiset-draft')) $('hiset-draft').value = '';
@@ -4286,6 +4674,19 @@
     renderClinicalMath();
     for (const det of document.querySelectorAll('details.pae-more-tools')) det.open = false;
     setProjectorMode(false, { silent: true });
+    if (directorTourActive) stopDirectorTour();
+    activeGoalId = '';
+    focusGoalMode = false;
+    if ($('goal-launchers')) {
+      for (const card of $('goal-launchers').querySelectorAll('.launcher-card.is-selected-goal')) {
+        card.classList.remove('is-selected-goal');
+      }
+    }
+    applyGoalFocusUi();
+    setColorTheme('light', { silent: true });
+    setReadingRuler(false, { silent: true });
+    setDyslexiaSpacing(false, { silent: true });
+    setLargeText(false, { silent: true });
     if (qlVisualMathCtrl && typeof qlVisualMathCtrl.reset === 'function') {
       try { qlVisualMathCtrl.reset(); } catch (_) {}
     }
@@ -4309,6 +4710,13 @@
   if ($('waitlist-slip-export-json-btn')) {
     $('waitlist-slip-export-json-btn').onclick = exportWaitlistSlipJson;
   }
+  if ($('dashboard-vocab-open-btn')) {
+    $('dashboard-vocab-open-btn').onclick = () => {
+      setStudioTab('tab-esol', { scrollTop: false });
+      $('vocab-flashcard-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('vocab-flashcards-title')?.focus?.({ preventScroll: true });
+    };
+  }
   if ($('dashboard-slip-open-btn')) {
     $('dashboard-slip-open-btn').onclick = () => {
       setStudioTab('tab-hours', { scrollTop: false });
@@ -4323,8 +4731,43 @@
   }
   window.addEventListener('beforeprint', () => {
     if (printMode === 'slip') printWaitlistSummarySlip();
+    else if (printMode === 'cert') printMilestoneCertificate();
+    else if (printMode === 'resume' && lastResumePrint) printCareerResumeDraft(lastResumePrint.draft, lastResumePrint.mode);
+    else if (printMode === 'officeholders') printUscisOfficeholdersCard();
     else printSheet();
   });
+  if ($('uscis-officeholders-print-btn')) {
+    $('uscis-officeholders-print-btn').onclick = () => {
+      printMode = 'officeholders';
+      printUscisOfficeholdersCard();
+      window.print();
+    };
+  }
+  if ($('milestone-cert-print-btn')) {
+    $('milestone-cert-print-btn').onclick = () => {
+      printMode = 'cert';
+      printMilestoneCertificate();
+      window.print();
+    };
+  }
+  if ($('goal-focus-toggle')) {
+    $('goal-focus-toggle').onclick = () => {
+      if (!activeGoalId) activeGoalId = 'english';
+      focusGoalMode = !focusGoalMode;
+      applyGoalFocusUi();
+    };
+  }
+  if ($('goal-launchers')) {
+    for (const card of $('goal-launchers').querySelectorAll('.launcher-card[data-goal-id]')) {
+      card.addEventListener('click', () => selectStudyGoal(card.dataset.goalId, { silent: true }));
+    }
+  }
+  if ($('tour-prev')) $('tour-prev').onclick = () => { directorTourStep -= 1; renderDirectorTourStep(); };
+  if ($('tour-next')) $('tour-next').onclick = () => {
+    if (directorTourStep >= DIRECTOR_TOUR_STOPS.length - 1) stopDirectorTour();
+    else { directorTourStep += 1; renderDirectorTourStep(); }
+  };
+  if ($('tour-exit')) $('tour-exit').onclick = stopDirectorTour;
   window.addEventListener('afterprint', () => { printMode = 'scorecard'; });
   $('save').onclick = $('save-bottom').onclick = save;
   if ($('pae-next-student-btn')) {
@@ -4389,7 +4832,7 @@
   };
   $('hear-options').onclick = () => speak(Array.from($('options').children, node => (node.querySelector('label') || node).textContent).join('. '));
   $('hear-answer').onclick = () => speak($('model').textContent + (round.oral ? '' : ' ' + ($('choice-why') && !$('choice-why').hidden ? $('choice-why').textContent + ' ' : '') + $('why').textContent));
-  for (const stopId of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop', 'signs-audio-stop', 'cm-audio-stop', 'diag-audio-stop', 'hiset-write-audio-stop', 'hiset-exam-audio-stop', 'diglit-audio-stop', 'cred-exam-audio-stop', 'ql-audio-stop', 'pron-audio-stop', 'sg-audio-stop', 'ra-audio-stop']) {
+  for (const stopId of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop', 'signs-audio-stop', 'cm-audio-stop', 'diag-audio-stop', 'hiset-write-audio-stop', 'hiset-exam-audio-stop', 'diglit-audio-stop', 'cred-exam-audio-stop', 'ql-audio-stop', 'pron-audio-stop', 'sg-audio-stop', 'ra-audio-stop', 'vocab-audio-stop', 'casas-listen-audio-stop', 'hiset-lab-audio-stop']) {
     if ($(stopId)) $(stopId).onclick = stopPlayback;
   }
   document.addEventListener('keydown', event => {
@@ -4416,6 +4859,7 @@
       setProjectorMode(false);
       $('pae-projector-btn')?.focus?.();
     }
+    if (directorTourActive) stopDirectorTour();
   });
   $('record').onclick = record;
   $('replay').onclick = async () => {
@@ -4684,6 +5128,8 @@
     Object.keys(reviewNotes).forEach(id => delete reviewNotes[id]);
     Object.keys(lessonsDone).forEach(id => delete lessonsDone[id]);
     Object.keys(storiesDone).forEach(id => delete storiesDone[id]);
+    Object.keys(vocabMastered).forEach(id => delete vocabMastered[id]);
+    lastResumePrint = null;
     for (const k of ACTIVE_TRACK_KEYS) activeTimeByTrack[k] = 0;
     activeQuickLesson = null;
     activeQuickLessonIsCred = false;
@@ -8321,7 +8767,7 @@
   }
 
   function renderOfflineFullButtonLabel() {
-    const base = t('offlineHomeSaveBtn', 'Save for Offline Home Use (~80 MB)');
+    const base = t('offlineHomeSaveBtn', 'Save for Offline Home Use (~87 MB)');
     const bytes = Number(offlineFullLibraryBytes) || 0;
     for (const id of ['pae-offline-save-btn', 'pae-offline-home-shortcut']) {
       const btn = $(id);
@@ -9306,6 +9752,95 @@
         },
       );
     }
+    if ($('vocab-flashcard-mount') && vocabFlashcards && typeof v4Addons.mountVocabFlashcardStudio === 'function') {
+      vocabFlashcardCtrl = v4Addons.mountVocabFlashcardStudio(
+        $('vocab-flashcard-mount'),
+        vocabFlashcards,
+        {
+          initialMastered: vocabMastered,
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'vocab-audio-stop', 'vocab-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+          onChange: st => {
+            Object.keys(vocabMastered).forEach(k => delete vocabMastered[k]);
+            if (st && st.vocabMastered) {
+              for (const [k, v] of Object.entries(st.vocabMastered)) {
+                if (v === true) vocabMastered[k] = true;
+              }
+            }
+            updateSaveButtonLabels();
+          },
+        },
+      );
+    }
+    if ($('career-resume-mount') && careerResumeTemplates && typeof v4Addons.mountCareerResumeWorkshop === 'function') {
+      careerResumeCtrl = v4Addons.mountCareerResumeWorkshop(
+        $('career-resume-mount'),
+        careerResumeTemplates,
+        {
+          onPrint: (draft, mode) => {
+            lastResumePrint = { draft, mode };
+            printMode = 'resume';
+            printCareerResumeDraft(draft, mode);
+            window.print();
+          },
+          onDownloadTxt: (txt, mode) => {
+            const link = el('a');
+            try {
+              const name = mode === 'cover' ? ('AlloFlow-Maine-Cover-Letter-' + todayIso() + '.txt') : ('AlloFlow-Maine-Resume-' + todayIso() + '.txt');
+              link.href = URL.createObjectURL(new Blob([String(txt || '') + '\n'], { type: 'text/plain;charset=utf-8' }));
+              link.download = name;
+              document.body.append(link);
+              link.click();
+              notify('Downloaded plain-text ATS draft: ' + name + ' (nothing saved in browser storage).');
+            } catch (_) {
+              notify('Could not download the draft text file.');
+            } finally {
+              link.remove();
+              if (link.href) setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+            }
+          },
+        },
+      );
+    }
+    if ($('uscis-officer-mount') && Array.isArray(civics) && civics.length && typeof v4Addons.mountUscisOfficerMock === 'function') {
+      uscisOfficerCtrl = v4Addons.mountUscisOfficerMock(
+        $('uscis-officer-mount'),
+        civics,
+        {
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'uscis-audio-stop', 'uscis-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+        },
+      );
+    }
+    if ($('casas-listening-mount') && casasListening && typeof v4Addons.mountCasasListeningSteps === 'function') {
+      casasListenCtrl = v4Addons.mountCasasListeningSteps(
+        $('casas-listening-mount'),
+        casasListening,
+        {
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'casas-listen-audio-stop', 'casas-listen-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+        },
+      );
+    }
+    if ($('hiset-chart-lab-mount') && hisetLabs && typeof v4Addons.mountHisetChartLab === 'function') {
+      hisetChartLabCtrl = v4Addons.mountHisetChartLab(
+        $('hiset-chart-lab-mount'),
+        hisetLabs,
+        {
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'hiset-lab-audio-stop', 'hiset-lab-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+        },
+      );
+    }
+    if ($('hiset-model-essays-mount') && Array.isArray(hisetWriting?.modelEssays) && hisetWriting.modelEssays.length && typeof v4Addons.mountHisetModelEssays === 'function') {
+      hisetModelEssaysCtrl = v4Addons.mountHisetModelEssays(
+        $('hiset-model-essays-mount'),
+        hisetWriting.modelEssays,
+      );
+    }
+    if ($('maine-budget-mount') && typeof v4Addons.mountMaineBudgetLab === 'function') {
+      maineBudgetCtrl = v4Addons.mountMaineBudgetLab($('maine-budget-mount'));
+    }
     if (typeof v4Addons.createVoiceCompareWidget === 'function') {
       if ($('rp-voice-compare-mount')) {
         rpVoiceCompare = v4Addons.createVoiceCompareWidget($('rp-voice-compare-mount'), {
@@ -9368,7 +9903,7 @@
         else if (typeof vc.erase === 'function') vc.erase();
       } catch (_) {}
     }
-    for (const runner of [casasSim, cnaTimedExam, cdlTimedExam, numeracyCtrl, pronLabCtrl, sentGramCtrl, readAlongCtrl]) {
+    for (const runner of [casasSim, cnaTimedExam, cdlTimedExam, numeracyCtrl, pronLabCtrl, sentGramCtrl, readAlongCtrl, vocabFlashcardCtrl, careerResumeCtrl, uscisOfficerCtrl, casasListenCtrl, hisetChartLabCtrl, hisetModelEssaysCtrl, maineBudgetCtrl]) {
       if (!runner) continue;
       try {
         if (doReset && typeof runner.reset === 'function') runner.reset();
@@ -9414,17 +9949,513 @@
     window.addEventListener('alloflow-udl-change', fromHost);
     quiet.onclick = () => setQuiet(!readerQuiet());
     contrast.onclick = () => {
-      if (doc.dataset.udlHc === '1') delete doc.dataset.udlHc;
-      else doc.dataset.udlHc = '1';
-      contrast.setAttribute('aria-pressed', String(doc.dataset.udlHc === '1'));
+      setColorTheme(activeColorTheme === 'contrast' ? 'light' : 'contrast', { silent: true });
     };
+    for (const key of ['light', 'warm', 'night', 'contrast']) {
+      const btn = $('pae-theme-' + key);
+      if (btn) btn.onclick = () => setColorTheme(key);
+    }
+    if ($('pae-ruler-toggle')) $('pae-ruler-toggle').onclick = () => setReadingRuler(!readingRulerOn);
+    if ($('pae-dyslexia-toggle')) $('pae-dyslexia-toggle').onclick = () => setDyslexiaSpacing(!dyslexiaSpacingOn);
+    if ($('pae-large-text-toggle')) $('pae-large-text-toggle').onclick = () => setLargeText(!largeTextOn);
+    const updateRulerFromY = clientY => {
+      if (!readingRulerOn || !$('pae-reading-ruler')) return;
+      const vh = window.innerHeight || 800;
+      const band = Math.max(0, Math.min(19, Math.floor((clientY / vh) * 20)));
+      $('pae-reading-ruler').dataset.rulerBand = String(band);
+    };
+    document.addEventListener('pointermove', ev => updateRulerFromY(ev.clientY), { passive: true });
+    document.addEventListener('focusin', ev => {
+      if (!readingRulerOn || !ev.target || typeof ev.target.getBoundingClientRect !== 'function') return;
+      const r = ev.target.getBoundingClientRect();
+      if (r && r.height > 0) updateRulerFromY(r.top + r.height / 2);
+    });
     setQuiet(readerQuiet() || initial.srQuiet === true || host?.isScreenReaderQuiet?.());
+  }
+
+  // ==================== PHASE 17 #1: INSTANT QUICK-FIND ACTIVITY SEARCH ====================
+  function jumpToQuickFindSection(tabId, focusId, opts = {}) {
+    home();
+    setStudioTab(tabId, { scrollTop: false });
+    if (opts.detailsId && $(opts.detailsId)) $(opts.detailsId).open = true;
+    if (typeof opts.afterTab === 'function') opts.afterTab();
+    const scrollTarget = $(opts.scrollId || focusId);
+    scrollTarget?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+    const focusTarget = $(focusId);
+    focusTarget?.focus?.({ preventScroll: true });
+  }
+
+  const QUICK_FIND_INDEX = [
+    {
+      id: 'career-resume',
+      title: 'Maine Career Resume & Cover Letter Workshop',
+      badge: 'Career & Jobs',
+      desc: 'Build a 1-page ATS resume & Maine cover letter in memory only.',
+      keywords: 'resume cover letter cv job application ats print career work portfolio currículo رزومه 简历 سيرة',
+      jump: () => jumpToQuickFindSection('tab-career', 'career-resume-title', { scrollId: 'career-resume-lab' }),
+    },
+    {
+      id: 'maine-budget',
+      title: 'Maine Paycheck, Overtime & Monthly Budget Simulator',
+      badge: 'Career & Jobs',
+      desc: 'Estimate gross/net paystub, 1.5x overtime, and Portland rent & groceries.',
+      keywords: 'paystub paycheck budget overtime wage hourly gross net rent groceries money finance tax salario mushahar 工资 راتب',
+      jump: () => jumpToQuickFindSection('tab-career', 'maine-budget-title', { scrollId: 'maine-budget-lab' }),
+    },
+    {
+      id: 'visual-math-manipulatives',
+      title: 'Visual Math Manipulatives & HiSET Math Quick Lesson',
+      badge: 'HiSET Prep',
+      desc: 'Interactive Algebra Balance Scale, Fraction & % Bars, Double Number Line & Slope.',
+      keywords: 'balance scale fraction percent double number line coordinate plane slope algebra math manipulative visual graph equation balanza ترازو 天平 cân',
+      jump: query => {
+        openQuickLesson('hiset-math', false);
+        const q = String(query || '').toLowerCase();
+        const toolKey = /fraction|percent|\bbar/.test(q) ? 'bars'
+          : /slope|coordinate|intercept/.test(q) ? 'slope'
+          : /double|ratio|rate/.test(q) ? 'doubleline'
+          : 'balance';
+        const tabBtn = $('ql-visual-math-mount')?.querySelector('[data-vmath-tab="' + toolKey + '"]');
+        if (tabBtn) tabBtn.click();
+        $('ql-visual-math-mount')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      },
+    },
+    {
+      id: 'casas-listening',
+      title: 'CASAS Listening STEPS Audio-First Studio',
+      badge: 'CASAS Docs',
+      desc: '24 audio-first Maine workplace, clinic & transit listening drills.',
+      keywords: 'listening casas steps audio voicemail announcement clinic metro bus schedule workplace escucha écoute شنیداری 听力',
+      jump: () => jumpToQuickFindSection('tab-casas', 'casas-listening-title', { scrollId: 'casas-listening-lab' }),
+    },
+    {
+      id: 'casas-docs',
+      title: 'Authentic Everyday Portland Documents (CASAS)',
+      badge: 'CASAS Docs',
+      desc: '12 real-world Maine documents: METRO bus schedule, paystub, clinic & lease.',
+      keywords: 'casas documents bus metro schedule paystub lease notice utility bill clinic portland everyday reading',
+      jump: () => jumpToQuickFindSection('tab-casas', 'casas-docs-title', { scrollId: 'casas-docs-lab' }),
+    },
+    {
+      id: 'casas-sim',
+      title: 'CASAS STEPS & GOALS Practice Simulator',
+      badge: 'CASAS Docs',
+      desc: 'Timed EFL-leveled CASAS reading & math practice items.',
+      keywords: 'casas steps goals simulator practice reading math efl test',
+      jump: () => jumpToQuickFindSection('tab-casas', 'casas-v4-sim-heading', { scrollId: 'casas-v4-sim-lab' }),
+    },
+    {
+      id: 'uscis-n400',
+      title: 'USCIS N-400 Application Vocabulary',
+      badge: 'USCIS Civics',
+      desc: 'Plain-language definitions & audio for N-400 interview words.',
+      keywords: 'n-400 n400 naturalization application vocabulary form interview definitions citizenship',
+      jump: () => jumpToQuickFindSection('tab-uscis', 'uscis-tab-n400', {
+        scrollId: 'uscis-suite',
+        afterTab: () => setUscisTab('n400'),
+      }),
+    },
+    {
+      id: 'uscis-civics',
+      title: 'USCIS 100 Oral Civics Flashcards & Practice',
+      badge: 'USCIS Civics',
+      desc: '100 civics questions with audio plus 65/20 special consideration filter.',
+      keywords: 'civics citizenship 100 questions history government constitution 65/20 oral uscis',
+      jump: () => jumpToQuickFindSection('tab-uscis', 'uscis-suite-title', {
+        scrollId: 'uscis-suite',
+        afterTab: () => setUscisTab('civics'),
+      }),
+    },
+    {
+      id: 'uscis-officer-mock',
+      title: 'USCIS 10-Question Oral Officer Mock (6/10 Pass Gate)',
+      badge: 'USCIS Civics',
+      desc: 'Realistic spoken officer simulation that stops automatically at 6 correct.',
+      keywords: 'officer mock oral interview 6/10 pass gate civics simulation citizenship test',
+      jump: () => jumpToQuickFindSection('tab-uscis', 'uscis-officer-title', { scrollId: 'uscis-mock-officer' }),
+    },
+    {
+      id: 'uscis-officeholders',
+      title: 'Maine & Federal Current Officeholders Prep Card',
+      badge: 'USCIS Civics',
+      desc: 'Study sheet for Maine Governor, U.S. Senators, Representatives & Capitol.',
+      keywords: 'officeholders governor senator representative president vice president maine augusta portland civics',
+      jump: () => jumpToQuickFindSection('tab-uscis', 'uscis-officeholders-title', { scrollId: 'uscis-maine-officeholders' }),
+    },
+    {
+      id: 'uscis-reading-writing',
+      title: 'USCIS Reading & Writing Dictation Test',
+      badge: 'USCIS Civics',
+      desc: 'Practice official-style citizenship reading aloud & writing dictation.',
+      keywords: 'uscis reading dictation writing test sentences citizenship naturalization',
+      jump: () => jumpToQuickFindSection('tab-uscis', 'uscis-tab-reading', {
+        scrollId: 'uscis-suite',
+        afterTab: () => setUscisTab('reading'),
+      }),
+    },
+    {
+      id: 'pronunciation-lab',
+      title: 'Pronunciation & Voice Lab (20 Minimal Pairs)',
+      badge: 'ESOL Practice',
+      desc: '20 sound-contrast pairs, L1 tips in 15 languages & private voice comparison.',
+      keywords: 'pronunciation minimal pairs speaking voice record compare sounds l1 phonology accent esol',
+      jump: () => jumpToQuickFindSection('tab-esol', 'pron-lab-title', { scrollId: 'pronunciation-lab' }),
+    },
+    {
+      id: 'sentence-grammar',
+      title: 'Sentence Builder & Workplace Grammar',
+      badge: 'ESOL Practice',
+      desc: '20 word-order tile drills and 25 workplace grammar cloze items.',
+      keywords: 'sentence builder grammar cloze tiles verbs tense workplace english writing esol',
+      jump: () => jumpToQuickFindSection('tab-esol', 'sent-gram-lab-title', { scrollId: 'esol-sentence-grammar-lab' }),
+    },
+    {
+      id: 'read-along-stories',
+      title: 'Leveled Read-Along Portland Stories (EFL 1–4)',
+      badge: 'ESOL Practice',
+      desc: '12 Maine everyday stories with narration, Follow Mode & tap-to-define words.',
+      keywords: 'stories read-along read along reading portland bus metro clinic library follow mode audio cognates histoires historias قصص 故事',
+      jump: () => jumpToQuickFindSection('tab-esol', 'read-along-title', { scrollId: 'read-along-lab' }),
+    },
+    {
+      id: 'vocab-flashcards',
+      title: '60-Term Track Vocabulary Flashcards',
+      badge: 'ESOL Practice',
+      desc: 'Flip & mark mastered across ESOL, HiSET, USCIS, CNA & CDL tracks.',
+      keywords: 'flashcards vocab vocabulary terms definitions study cards esol hiset civics cna cdl',
+      jump: () => jumpToQuickFindSection('tab-esol', 'vocab-flashcards-title', { scrollId: 'vocab-flashcard-lab' }),
+    },
+    {
+      id: 'survival-numeracy',
+      title: 'LESLLA Survival Numeracy (Money, Clock, Dosage)',
+      badge: 'ESOL Practice',
+      desc: '25 visual SVG drills for U.S. money, analog clocks, medicine dosage & calendars.',
+      keywords: 'numeracy money coins bills change clock time thermometer dosage pill bottle calendar temperature leslla math',
+      jump: () => jumpToQuickFindSection('tab-esol', 'prelit-tab-numeracy', {
+        scrollId: 'prelit-lab',
+        afterTab: () => setPrelitTab('numeracy'),
+      }),
+    },
+    {
+      id: 'prelit-phonics',
+      title: 'Pre-Literate Alphabet, Sight Words & Survival Signs',
+      badge: 'ESOL Practice',
+      desc: '26 letter sounds, 30 sight words, 18 everyday signs & 12 spoken drills.',
+      keywords: 'alphabet phonics letters sight words survival signs pre-literate efl 1 beginner esol',
+      jump: () => jumpToQuickFindSection('tab-esol', 'prelit-title', {
+        scrollId: 'prelit-lab',
+        afterTab: () => setPrelitTab('alpha'),
+      }),
+    },
+    {
+      id: 'esol-phrasebook',
+      title: '16-Language Portland Survival Phrasebook & Role-Play',
+      badge: 'ESOL Practice',
+      desc: 'Spoken phrases in 16 languages plus clinic, work & landlord role-plays.',
+      keywords: 'phrasebook roleplay role-play shadowing 16 languages clinic pharmacy landlord school bus translate',
+      jump: () => jumpToQuickFindSection('tab-esol', 'phrasebook-title', {
+        scrollId: 'phrasebook-lab',
+        detailsId: 'more-tools-esol',
+      }),
+    },
+    {
+      id: 'hiset-calc',
+      title: 'HiSET Scientific Calculator & Formula Reference Sheet',
+      badge: 'HiSET Prep',
+      desc: 'Interactive scientific calculator & official-style geometry/algebra formulas.',
+      keywords: 'calculator formula sheet scientific math geometry area volume quadratic pythagorean hiset',
+      jump: () => jumpToQuickFindSection('tab-hiset', 'hiset-v4-calc-heading', { scrollId: 'hiset-v4-calc-lab' }),
+    },
+    {
+      id: 'hiset-charts',
+      title: 'HiSET Science & Social Studies Chart & Experiment Lab',
+      badge: 'HiSET Prep',
+      desc: '12 SVG bar/line graphs, tables & controlled experiment drills.',
+      keywords: 'chart graph table experiment data science social studies hypothesis bar line hiset',
+      jump: () => jumpToQuickFindSection('tab-hiset', 'hiset-chart-lab-title', { scrollId: 'hiset-chart-lab' }),
+    },
+    {
+      id: 'hiset-model-essays',
+      title: 'HiSET Annotated Model Essays (Score 2 vs 4 vs 6)',
+      badge: 'HiSET Prep',
+      desc: 'Compare annotated rubric strengths and gaps on the Maine transit prompt.',
+      keywords: 'model essay score 2 4 6 rubric annotated sample writing transit hiset',
+      jump: () => jumpToQuickFindSection('tab-hiset', 'hiset-model-essays-title', {
+        scrollId: 'hiset-model-essays',
+        detailsId: 'more-tools-hiset',
+      }),
+    },
+    {
+      id: 'hiset-essay-workshop',
+      title: 'HiSET Writing & Essay Workshop',
+      badge: 'HiSET Prep',
+      desc: 'Timed 45-min draft editor, 5-part outline, transitions & 6-point self-check.',
+      keywords: 'essay writing draft outline transition words rubric timer hiset',
+      jump: () => jumpToQuickFindSection('tab-hiset', 'hiset-writing-title', {
+        scrollId: 'hiset-writing-lab',
+        detailsId: 'more-tools-hiset',
+      }),
+    },
+    {
+      id: 'hiset-exam',
+      title: 'Timed HiSET Simulated Exam',
+      badge: 'HiSET Prep',
+      desc: 'Timed practice subtests with question palette, flagging & coach report.',
+      keywords: 'hiset simulated exam timed test diploma ged reading math science social studies writing',
+      jump: () => jumpToQuickFindSection('tab-hiset', 'hiset-exam-heading', { scrollId: 'hiset-exam-lab' }),
+    },
+    {
+      id: 'career-cna-cdl',
+      title: 'Maine CNA, Driver/CDL-B & ACCUPLACER Prep',
+      badge: 'Career & Jobs',
+      desc: 'Practice banks & timed credential exams for CNA, CDL-B & college placement.',
+      keywords: 'cna cdl cdl-b driver license accuplacer nursing assistant commercial credential exam maine',
+      jump: () => jumpToQuickFindSection('tab-career', 'cred-title', { scrollId: 'cred-lab' }),
+    },
+    {
+      id: 'career-road-signs',
+      title: 'Maine Road Signs Visual Studio',
+      badge: 'Career & Jobs',
+      desc: 'Interactive SVG road signs quiz for Maine permit & CDL-B prep.',
+      keywords: 'road signs traffic driving dmv bmv permit stop yield speed limit cdl maine',
+      jump: () => jumpToQuickFindSection('tab-career', 'road-signs-title', {
+        scrollId: 'road-signs-lab',
+        detailsId: 'more-tools-career',
+      }),
+    },
+    {
+      id: 'career-clinical-math',
+      title: 'CNA Clinical & Paycheck Math Drills',
+      badge: 'Career & Jobs',
+      desc: 'Hands-on dosage, intake/output & shift wage calculations.',
+      keywords: 'clinical math dosage intake output ml cc cna nursing healthcare paycheck',
+      jump: () => jumpToQuickFindSection('tab-career', 'clinical-math-title', {
+        scrollId: 'clinical-math-lab',
+        detailsId: 'more-tools-career',
+      }),
+    },
+    {
+      id: 'career-nmrc-interview',
+      title: 'NMRC Job Interview Simulator',
+      badge: 'Career & Jobs',
+      desc: 'Practice Maine employer interview answers using the STAR method.',
+      keywords: 'nmrc job interview star method hiring employer questions practice career',
+      jump: () => jumpToQuickFindSection('tab-career', 'nmrc-interview-title', {
+        scrollId: 'nmrc-interview-lab',
+        detailsId: 'more-tools-career',
+      }),
+    },
+    {
+      id: 'diglit-typing',
+      title: 'Offline Keyboard & Typing Practice Drill',
+      badge: 'Digital Skills',
+      desc: '6 practical Maine form, phone, email & shift-reply typing drills.',
+      keywords: 'typing keyboard practice wpm speed accuracy shift symbols email address digital literacy',
+      jump: () => jumpToQuickFindSection('tab-diglit', 'diglit-typing-title', { scrollId: 'diglit-typing-sandbox' }),
+    },
+    {
+      id: 'diglit-email-scam',
+      title: 'Email & Phishing Scam Inbox Sandbox',
+      badge: 'Digital Skills',
+      desc: 'Spot phishing scams, check passwords & organize files safely offline.',
+      keywords: 'email scam phishing inbox spam safety password job portal folders files northstar digital',
+      jump: () => jumpToQuickFindSection('tab-diglit', 'sandboxes-title', {
+        scrollId: 'diglit-sandboxes-lab',
+        detailsId: 'more-tools-diglit',
+        afterTab: () => setSandboxTab('email'),
+      }),
+    },
+    {
+      id: 'hours-slip-qr',
+      title: 'Waitlist Study Summary Slip & 1-Scan QR',
+      badge: 'Study Hours',
+      desc: 'Zero-PII 1-page intake slip, SHA-256 verification code & scannable QR.',
+      keywords: 'slip qr code intake waitlist summary print json verification study hours log',
+      jump: () => jumpToQuickFindSection('tab-hours', 'waitlist-slip-title', { scrollId: 'waitlist-slip-card' }),
+    },
+    {
+      id: 'hours-certificate',
+      title: 'Printable Milestone Certificate',
+      badge: 'Study Hours',
+      desc: 'Zero-PII printable achievement certificate with unlocked adult milestones.',
+      keywords: 'certificate milestone award print achievement record study hours',
+      jump: () => jumpToQuickFindSection('tab-hours', 'milestone-cert-title', { scrollId: 'milestone-cert-card' }),
+    },
+    {
+      id: 'offline-home',
+      title: 'Save for Offline Home Use (~87 MB) & Track Packs',
+      badge: 'Offline',
+      desc: 'Cache only the tracks you need (~9–39 MB) or the Full Library (~87 MB).',
+      keywords: 'offline download save home wifi phone cache track pack 87 mb backup',
+      jump: () => jumpToQuickFindSection('tab-dashboard', 'files-title', {
+        scrollId: 'pae-offline-home-panel',
+        detailsId: 'more-tools-offline',
+      }),
+    },
+    {
+      id: 'diagnostic-check',
+      title: 'Adaptive Diagnostic Pre/Post Self-Check',
+      badge: 'Dashboard',
+      desc: '15-item Form A pre-check & matched Form B post-check to pick your focus.',
+      keywords: 'diagnostic placement pre-test post-test self-check level start',
+      jump: () => jumpToQuickFindSection('tab-dashboard', 'diagnostic-title', {
+        scrollId: 'diagnostic-lab',
+        detailsId: 'more-tools-diagnostic',
+      }),
+    },
+  ];
+
+  function scoreQuickFindEntry(entry, normQuery, tokens) {
+    const titleLow = entry.title.toLowerCase();
+    const badgeLow = entry.badge.toLowerCase();
+    const descLow = entry.desc.toLowerCase();
+    const kwLow = entry.keywords.toLowerCase();
+    const hay = titleLow + ' ' + badgeLow + ' ' + descLow + ' ' + kwLow;
+    for (const tok of tokens) {
+      if (!hay.includes(tok)) return 0;
+    }
+    let score = 0;
+    if (titleLow.includes(normQuery)) score += 120;
+    if (kwLow.includes(normQuery)) score += 90;
+    if (titleLow.startsWith(normQuery)) score += 40;
+    const titleWords = titleLow.split(/[\s/()&,-]+/);
+    const kwWords = kwLow.split(/[\s/()&,-]+/);
+    for (const tok of tokens) {
+      if (titleWords.some(w => w.startsWith(tok))) score += 30;
+      else if (titleLow.includes(tok)) score += 15;
+      if (kwWords.some(w => w.startsWith(tok))) score += 20;
+      else if (kwLow.includes(tok)) score += 10;
+      if (descLow.includes(tok) || badgeLow.includes(tok)) score += 6;
+    }
+    return score;
+  }
+
+  function clearQuickFind(opts = {}) {
+    const input = $('pae-quick-find-input');
+    const clearBtn = $('pae-quick-find-clear');
+    const resultsBox = $('pae-quick-find-results');
+    const list = $('pae-quick-find-list');
+    const status = $('pae-quick-find-status');
+    if (input) input.value = '';
+    if (clearBtn) clearBtn.hidden = true;
+    if (resultsBox) resultsBox.hidden = true;
+    if (list) list.replaceChildren();
+    if (status) status.textContent = '';
+    if (opts.keepFocus && input) input.focus();
+  }
+
+  function renderQuickFindResults(rawQuery) {
+    const clearBtn = $('pae-quick-find-clear');
+    const resultsBox = $('pae-quick-find-results');
+    const list = $('pae-quick-find-list');
+    const status = $('pae-quick-find-status');
+    if (!resultsBox || !list) return [];
+    const norm = String(rawQuery || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!norm) {
+      if (clearBtn) clearBtn.hidden = true;
+      resultsBox.hidden = true;
+      list.replaceChildren();
+      if (status) status.textContent = '';
+      return [];
+    }
+    if (clearBtn) clearBtn.hidden = false;
+    const tokens = norm.split(' ').filter(Boolean);
+    const hits = QUICK_FIND_INDEX
+      .map((entry, idx) => ({ entry, idx, score: scoreQuickFindEntry(entry, norm, tokens) }))
+      .filter(item => item.score > 0)
+      .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+      .slice(0, 6);
+
+    list.replaceChildren();
+    resultsBox.hidden = false;
+    if (!hits.length) {
+      const emptyLi = el('li');
+      emptyLi.append(el('p', t('quickFindEmpty', 'No matching activity found. Try: resume, listening, math, N-400, stories, or offline.'), 'quick-find-empty'));
+      list.append(emptyLi);
+      if (status) status.textContent = '0 matches';
+      return [];
+    }
+    if (status) status.textContent = hits.length + (hits.length === 1 ? ' match' : ' matches');
+    for (const { entry } of hits) {
+      const li = el('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-find-hit';
+      btn.dataset.quickFindId = entry.id;
+      const top = el('span', null, 'quick-find-hit-top');
+      top.append(
+        el('span', entry.title, 'quick-find-hit-title'),
+        el('span', entry.badge, 'quick-find-hit-badge')
+      );
+      const desc = el('span', entry.desc, 'quick-find-hit-desc');
+      btn.append(top, desc);
+      btn.onclick = () => {
+        const activeQuery = $('pae-quick-find-input')?.value || rawQuery;
+        clearQuickFind({ keepFocus: false });
+        entry.jump(activeQuery);
+        notify('Opened ' + entry.title + '.');
+      };
+      li.append(btn);
+      list.append(li);
+    }
+    return hits;
+  }
+
+  function initQuickFindSearch() {
+    const input = $('pae-quick-find-input');
+    const clearBtn = $('pae-quick-find-clear');
+    const list = $('pae-quick-find-list');
+    if (!input) return;
+    input.oninput = () => renderQuickFindResults(input.value);
+    input.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') {
+        if (input.value || !$('pae-quick-find-results')?.hidden) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          clearQuickFind({ keepFocus: true });
+        }
+      } else if (ev.key === 'ArrowDown') {
+        const firstHit = list?.querySelector('button.quick-find-hit');
+        if (firstHit) {
+          ev.preventDefault();
+          firstHit.focus();
+        }
+      } else if (ev.key === 'Enter') {
+        const firstHit = list?.querySelector('button.quick-find-hit');
+        if (firstHit) {
+          ev.preventDefault();
+          firstHit.click();
+        }
+      }
+    });
+    if (list) {
+      list.addEventListener('keydown', ev => {
+        const buttons = Array.from(list.querySelectorAll('button.quick-find-hit'));
+        const idx = buttons.indexOf(document.activeElement);
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          clearQuickFind({ keepFocus: true });
+        } else if (ev.key === 'ArrowDown' && idx >= 0 && idx < buttons.length - 1) {
+          ev.preventDefault();
+          buttons[idx + 1].focus();
+        } else if (ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          if (idx > 0) buttons[idx - 1].focus();
+          else input.focus();
+        }
+      });
+    }
+    if (clearBtn) {
+      clearBtn.onclick = () => clearQuickFind({ keepFocus: true });
+    }
   }
 
   // Initial render
   initStudioTabs();
   initViewModeSwitch();
   initLanguageSwitcher();
+  initQuickFindSearch();
   renderWaitlist();
   initPrelitPhonics();
   renderDigLitAreaFilters();

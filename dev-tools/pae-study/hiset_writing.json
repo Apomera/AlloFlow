@@ -435,5 +435,197 @@
       ],
       "encouragementTip": "Many New Mainers bring years of international professional experience—help them translate those real accomplishments into concise, proud American interview stories."
     }
+  ],
+  "modelEssays": [
+    {
+      "score": 2,
+      "promptId": "hiset-transit",
+      "label": "Score 2 · Developing (Needs Revision)",
+      "summaryVerdict": "States a clear opinion and mentions Passage A, but runs only two short paragraphs, leaves out Passage B’s main counterargument, uses informal wording, and lacks a structured rebuttal or conclusion.",
+      "wordCount": 103,
+      "paragraphs": [
+        "I think free buses in Portland are a really good idea because lots of people take the bus to work and school every day. Paying two dollars every time adds up fast and people have to pay rent and buy groceries too. Passage A says public transit is like a library so everyone should use it for free.",
+        "Also the bus driver does not have to wait for people to find coins in the snow so the ride goes faster. Some people say buses need money but the city can just pay for it. Free buses help everybody in town get around better."
+      ],
+      "callouts": [
+        {
+          "tag": "Thesis",
+          "note": "Takes a recognizable side in sentence 1 (\"free buses... are a really good idea\"), though the claim stays broad rather than listing specific reasons."
+        },
+        {
+          "tag": "Evidence",
+          "note": "Cites two details from Passage A ($2 fares and faster boarding), but never quotes or engages specific evidence from Passage B."
+        },
+        {
+          "tag": "Gap",
+          "note": "Dismisses the opposing view in one vague sentence (\"the city can just pay for it\") without addressing budget cuts, frequency, or targeted free passes."
+        },
+        {
+          "tag": "Gap",
+          "note": "Stops after only two paragraphs (~105 words) with repetitive informal starters (\"Also\", \"really good\") and no concluding synthesis."
+        }
+      ],
+      "rubricBreakdown": [
+        {
+          "criterion": "Clear Position / Thesis",
+          "met": true,
+          "note": "States a preference for free buses early, though the thesis lacks a specific roadmap."
+        },
+        {
+          "criterion": "Evidence from Both Passages",
+          "met": false,
+          "note": "Draws only from Passage A and omits concrete facts or quotes from Passage B."
+        },
+        {
+          "criterion": "Addressing the Counterargument",
+          "met": false,
+          "note": "Briefly mentions cost without engaging Passage B’s reliability or budget-competition argument."
+        },
+        {
+          "criterion": "Logical Paragraph Organization",
+          "met": false,
+          "note": "Combines ideas into two short paragraphs with no dedicated counterclaim paragraph or formal conclusion."
+        },
+        {
+          "criterion": "Academic Transitions & Tone",
+          "met": false,
+          "note": "Uses conversational phrasing (\"really good\", \"just pay for it\") and minimal academic transitions."
+        },
+        {
+          "criterion": "Conventions & Proofreading",
+          "met": true,
+          "note": "Mostly readable sentences, though several run slightly loose without clear punctuation."
+        }
+      ]
+    },
+    {
+      "score": 4,
+      "promptId": "hiset-transit",
+      "label": "Score 4 · Passing (Competent)",
+      "summaryVerdict": "Meets HiSET passing expectations with a clear thesis, accurate evidence from both passages, a respectful counterclaim and rebuttal, logical 3-paragraph organization, and clean standard English.",
+      "wordCount": 182,
+      "paragraphs": [
+        "Greater Portland should keep modest bus fares while offering free passes to students, seniors, and low-income riders so transit agencies can fund frequent, reliable service. Although free buses sound attractive, dependable schedules matter most for working families.",
+        "First, Passage B explains that riders consistently report frequency and reliability matter far more than saving two dollars per trip. A free bus that arrives only every forty-five minutes or stops before a late hospital shift does not help a nurse or parent get home safely. Keeping affordable fares alongside targeted free passes gives relief to households who need it while keeping a dedicated revenue stream for hiring drivers and extending evening routes.",
+        "On the other hand, supporters of fare-free transit in Passage A point out that daily fares can cost commuters over eighty dollars per month and slow boarding during snowy mornings. However, Passage B warns that giving up millions in fare revenue forces transit to compete with schools and road repairs during city budget cuts. Therefore, keeping modest fares paired with free passes for low-income riders protects both household budgets and reliable service."
+      ],
+      "callouts": [
+        {
+          "tag": "Thesis",
+          "note": "Opens with a focused, debatable claim clearly backing modest fares plus targeted free passes for reliable service."
+        },
+        {
+          "tag": "Evidence",
+          "note": "Accurately paraphrases specific facts from both Passage B (45-minute waits, late shifts) and Passage A ($80/month, winter boarding)."
+        },
+        {
+          "tag": "Counterclaim",
+          "note": "Uses \"On the other hand\" and \"However\" to acknowledge Passage A fairly before explaining why Passage B’s budget risk outweighs it."
+        },
+        {
+          "tag": "Transitions",
+          "note": "Guides the reader cleanly with academic transitions (\"First,\", \"On the other hand,\", \"However,\", \"Therefore,\")."
+        },
+        {
+          "tag": "Gap",
+          "note": "To reach a top Score 6, expand into four developed paragraphs with direct integrated quotes, deeper analysis of boarding-speed alternatives, and a fuller conclusion."
+        }
+      ],
+      "rubricBreakdown": [
+        {
+          "criterion": "Clear Position / Thesis",
+          "met": true,
+          "note": "States a steady, specific stance in paragraph 1 and stays consistent through the final sentence."
+        },
+        {
+          "criterion": "Evidence from Both Passages",
+          "met": true,
+          "note": "Integrates accurate supporting details from both Passage A and Passage B in the writer’s own words."
+        },
+        {
+          "criterion": "Addressing the Counterargument",
+          "met": true,
+          "note": "Fairly states Passage A’s cost and boarding points and answers them with Passage B’s funding warning."
+        },
+        {
+          "criterion": "Logical Paragraph Organization",
+          "met": true,
+          "note": "Follows a clear intro, evidence body, and counterclaim-conclusion structure (could separate conclusion for a 6)."
+        },
+        {
+          "criterion": "Academic Transitions & Tone",
+          "met": true,
+          "note": "Maintains a respectful, formal civic tone with clear paragraph and sentence transitions."
+        },
+        {
+          "criterion": "Conventions & Proofreading",
+          "met": true,
+          "note": "Demonstrates solid control of sentence boundaries, punctuation, and standard grammar."
+        }
+      ]
+    },
+    {
+      "score": 6,
+      "promptId": "hiset-transit",
+      "label": "Score 6 · Strong (Exemplary)",
+      "summaryVerdict": "Demonstrates top-tier persuasive writing: sharp thesis, smoothly integrated quotation and analysis from both passages, nuanced concession and practical rebuttal, varied academic transitions, and strong four-paragraph flow.",
+      "wordCount": 341,
+      "paragraphs": [
+        "Deciding whether Greater Portland should eliminate bus fares permanently or retain modest fares with targeted discounts requires weighing immediate household savings against long-term service reliability. After comparing both arguments, the region should keep modest fares alongside free passes for students, seniors, and low-income riders, because frequent, dependable evening and winter service delivers greater practical value to working families than an underfunded fare-free system.",
+        "As the Transit Finance Analyst in Passage B demonstrates, \"riders consistently report that frequency and reliability matter far more than saving two dollars per trip.\" For hospital aides, hospitality staff, and adult learners commuting across Portland, South Portland, and Westbrook, a bus that runs only every forty-five minutes—or ends before a late shift finishes—creates far higher costs in missed wages and winter waits than a modest fare. Maintaining a dedicated fare stream allows transit agencies to recruit drivers, expand evening hours, and extend routes into neighboring towns where workers actually live.",
+        "Supporters of universal fare-free transit in Passage A make two compelling points: daily fares can exceed eighty dollars a month for tight household budgets, and removing cash collection speeds up winter boarding while fares cover less than fifteen percent of operating expenses. Admittedly, eliminating boarding delays and protecting low-wage commuters are vital goals. However, Passage B exposes a critical structural risk that Passage A overlooks: relinquishing millions in dedicated fare revenue forces transit agencies to compete every year against public schools, housing programs, and road repairs. During an economic downturn, city councils routinely trim discretionary transit funding first, causing route cancellations that hurt the exact workers fare-free policies aim to assist. Furthermore, boarding speed can be solved cleanly through tap-and-go smart cards and prepaid passes without sacrificing dedicated funding.",
+        "Ultimately, public policy should protect vulnerable budgets without gambling away dependable routes. By pairing modest standard fares with automatic free passes for low-income residents, seniors, and adult learners—and adopting fast tap-card boarding—Greater Portland captures the equity and speed highlighted in Passage A while preserving the stable, frequent service that Passage B proves working families depend on every day."
+      ],
+      "callouts": [
+        {
+          "tag": "Thesis",
+          "note": "Frames the exact policy trade-off immediately and anchors the essay with a precise, compelling claim."
+        },
+        {
+          "tag": "Evidence",
+          "note": "Blends a direct quote from Passage B seamlessly into original real-world analysis of missed shift wages, plus cites Passage A’s $80/month and 15% figures accurately."
+        },
+        {
+          "tag": "Counterclaim",
+          "note": "Grants genuine credit to Passage A (\"Admittedly...\") before exposing the municipal downturn risk and offering a concrete alternative (tap-and-go smart cards)."
+        },
+        {
+          "tag": "Transitions",
+          "note": "Uses varied, authoritative connectors (\"As the Transit Finance Analyst...\", \"Admittedly...\", \"However...\", \"Furthermore...\", \"Ultimately...\") across four purposeful paragraphs."
+        }
+      ],
+      "rubricBreakdown": [
+        {
+          "criterion": "Clear Position / Thesis",
+          "met": true,
+          "note": "Presents a nuanced, unmistakable claim early and sustains a unified argument through every paragraph."
+        },
+        {
+          "criterion": "Evidence from Both Passages",
+          "met": true,
+          "note": "Weaves exact quotes and statistics from both Passage A and Passage B with original practical reasoning."
+        },
+        {
+          "criterion": "Addressing the Counterargument",
+          "met": true,
+          "note": "Evaluates Passage A’s strongest points respectfully and refutes them with both structural risk analysis and smart-card solutions."
+        },
+        {
+          "criterion": "Logical Paragraph Organization",
+          "met": true,
+          "note": "Four purposeful paragraphs—framing intro, primary evidence, full counterclaim/rebuttal, and synthesizing conclusion."
+        },
+        {
+          "criterion": "Academic Transitions & Tone",
+          "met": true,
+          "note": "Varied, precise academic transitions and polished, objective civic voice throughout."
+        },
+        {
+          "criterion": "Conventions & Proofreading",
+          "met": true,
+          "note": "Strong, varied sentence structures and crisp standard English mechanics with zero distracting errors."
+        }
+      ]
+    }
   ]
 }

@@ -2,17 +2,18 @@
 'use strict';
 
 /**
- * PAE Waitlist Bridge & Test Prep Hub — 936-MCQ Quality & Audio-Stem Parity Auditor
+ * PAE Waitlist Bridge & Test Prep Hub — 984-MCQ Quality & Audio-Stem Parity Auditor
  *
- * Zero-dependency Node CJS CLI auditing all 936 PAE multiple-choice questions:
+ * Zero-dependency Node CJS CLI auditing all 984 PAE multiple-choice questions:
  *   - 600 shared Test Prep Hub pilot questions (6 packs x 100: HiSET, CASAS, USCIS,
  *     Maine CNA, Maine Driver/CDL-B, ACCUPLACER)
- *   - 336 PAE-exclusive practice questions across 12 banks (ESOL/Workforce 50,
+ *   - 384 PAE-exclusive practice questions across 14 banks (ESOL/Workforce 50,
  *     Timed Maine CNA 20, Timed Maine CDL-B 20, Maine BMV Road Signs 18,
  *     Maine CNA Clinical Math 18, CASAS STEPS/GOALS Practice 40,
  *     CASAS Authentic Documents 36, Pre/Post Diagnostic 30,
  *     LESLLA Survival Numeracy 25, Domain Mini-Lessons 30,
- *     ESOL Workplace Grammar Cloze 25, Read-Along Portland Stories 24)
+ *     ESOL Workplace Grammar Cloze 25, Read-Along Portland Stories 24,
+ *     CASAS Listening STEPS 24, HiSET Science & Social Lab 24)
  *
  * Audits every bank and every item for:
  *   1. Structural integrity (exact bank counts, unique IDs, 4 unique non-empty choices,
@@ -65,9 +66,9 @@ const EXTREME_ABS_RE = /\b(?:always|never|only|entirely|completely|guarantees?|i
 const SCAFFOLDING_RE = /\b(?:is not best because|does not meet the defining condition or distinction|the supported response is|does not represent the best available answer|this feedback evaluates a different response|this feedback directly evaluates the selected response|the candidate selected)\b/i;
 
 const THRESHOLDS = Object.freeze({
-  expectedTotalMcqs: 936,
+  expectedTotalMcqs: 984,
   expectedSharedMcqs: 600,
-  expectedPaeExclusiveMcqs: 336,
+  expectedPaeExclusiveMcqs: 384,
   maxLongestStrictPct: 35.0,
   maxShortestStrictPct: 40.0,
   minMeanLenRatio: 0.85,
@@ -385,6 +386,55 @@ function loadAllMcqBanks(root = DEFAULT_ROOT) {
     expectedCount: 24,
     exactKeyBalance: false,
     items: readAlongItems,
+  });
+
+  // 12. CASAS Listening STEPS (6 EFL levels x 4 = 24 MCQs)
+  const casasListening = readJson(root, 'dev-tools/pae-study/casas_listening_steps.json');
+  const casasListeningItems = Array.isArray(casasListening.items) ? casasListening.items : [];
+  banks.push({
+    id: 'casas-listening-steps',
+    group: 'pae-exclusive',
+    label: 'PAE CASAS Listening STEPS',
+    sourceFile: 'dev-tools/pae-study/casas_listening_steps.json',
+    expectedCount: 24,
+    exactKeyBalance: false,
+    items: casasListeningItems.map((it) => ({
+      id: it.id,
+      prompt: it.prompt,
+      choices: it.choices,
+      answerIndex: it.answerIndex,
+      rationale: it.rationale || it.explanation || '',
+      choiceRationales: it.choiceRationales,
+      audioClipId: it.id,
+      sourceFile: 'dev-tools/pae-study/casas_listening_steps.json',
+    })),
+  });
+
+  // 13. HiSET Science & Social Studies Chart/Experiment Lab (12 labs x 2 = 24 MCQs)
+  const hisetLab = readJson(root, 'dev-tools/pae-study/hiset_science_social_lab.json');
+  const hisetLabItems = [];
+  for (const lab of hisetLab.labs || []) {
+    for (const q of lab.questions || []) {
+      hisetLabItems.push({
+        id: q.id,
+        prompt: q.prompt,
+        choices: q.choices,
+        answerIndex: q.answerIndex,
+        rationale: q.rationale || q.explanation || '',
+        choiceRationales: q.choiceRationales,
+        audioClipId: lab.id,
+        sourceFile: 'dev-tools/pae-study/hiset_science_social_lab.json',
+      });
+    }
+  }
+  banks.push({
+    id: 'hiset-science-social-lab',
+    group: 'pae-exclusive',
+    label: 'PAE HiSET Science & Social Lab',
+    sourceFile: 'dev-tools/pae-study/hiset_science_social_lab.json',
+    expectedCount: 24,
+    exactKeyBalance: false,
+    items: hisetLabItems,
   });
 
   return banks;
@@ -947,7 +997,8 @@ function formatHelp() {
     '  --bank=<id>           Audit a single bank ID (hiset, casas, uscis, cna, cdl, acc,',
     '                        esol-workforce, timed-cna, timed-cdl, road-signs, clinical-math,',
     '                        casas-practice, casas-docs, diagnostic, leslla-numeracy,',
-    '                        domain-mini-lessons, esol-grammar-cloze, read-along-stories)',
+    '                        domain-mini-lessons, esol-grammar-cloze, read-along-stories,',
+    '                        casas-listening-steps, hiset-science-social-lab)',
     '  --report-json=<path>  Write full JSON audit report to <path> (never inside site/)',
     '  --strict-warnings     Exit non-zero on warnings as well as hard errors',
     '  --json                Emit compact summary JSON to stdout',

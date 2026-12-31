@@ -1554,3 +1554,238 @@ describe('Phase 13 — Compact Slip QR (PAE1) & 4 Pure-DOM Inline-SVG Visual Mat
     expect(tk.getState().activeTab).toBe('calc');
   }, 15000);
 });
+
+describe('Phase 15 — Maine Career Resume Workshop, 60-Term Vocab Flashcards & USCIS 6/10 Officer Mock', () => {
+  it('mounts Career Resume & Cover Letter Workshop across 4 Maine sectors with tap-to-add bullets, print/download callbacks, reset wipe, and 0 axe violations', async () => {
+    const templatesData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/career_resume_templates.json'), 'utf8'));
+    expect(templatesData.industries).toHaveLength(4);
+    const { win, doc, mount } = createTestHost();
+    const prints = [];
+    const downloads = [];
+
+    const ctrl = Addons.mountCareerResumeWorkshop(mount, templatesData, {
+      onPrint: (draft, mode) => prints.push({ draft, mode }),
+      onDownloadTxt: (txt, mode) => downloads.push({ txt, mode }),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    expect(mount.querySelectorAll('[data-resume-industry]')).toHaveLength(4);
+    expect(mount.querySelector('.pae-resume-preview').textContent).toContain('[Your Name]');
+    mount.querySelector('[data-resume-industry="hospitality_food"]').click();
+    expect(ctrl.getState().industryId).toBe('hospitality_food');
+
+    // Enter temporary RAM-only name & toggle bullet + switch to Cover Letter preview
+    const nameInput = mount.querySelector('[data-resume-field="name"]');
+    nameInput.value = 'Jordan Maine';
+    nameInput.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect(mount.querySelector('.pae-resume-preview').textContent).toContain('Jordan Maine');
+    mount.querySelector('[data-resume-bullet="4"]').click();
+    mount.querySelector('.pae-resume-print-btn').click();
+    expect(prints).toHaveLength(1);
+    expect(prints[0].mode).toBe('resume');
+
+    mount.querySelector('[data-resume-mode="cover"]').click();
+    mount.querySelector('.pae-resume-dl-btn').click();
+    expect(downloads).toHaveLength(1);
+    expect(downloads[0].mode).toBe('cover');
+    expect(downloads[0].txt).toContain('Jordan Maine');
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Reset wipes all RAM contact fields cleanly
+    ctrl.reset();
+    expect(ctrl.getState().hasContactInput).toBe(false);
+    expect(mount.querySelector('.pae-resume-preview').textContent).toContain('[Your Name]');
+    expect(mount.querySelector('.pae-resume-preview').textContent).not.toContain('Jordan Maine');
+  }, 15000);
+
+  it('mounts all 60 Track Vocabulary Flashcards with flip, studio MP3 audio (1.0x/0.75x), Leitner self-rating, shuffle, reset, and 0 axe violations', async () => {
+    const vocabData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/track_vocab_flashcards.json'), 'utf8'));
+    expect(vocabData.cards).toHaveLength(60);
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+
+    const ctrl = Addons.mountVocabFlashcardStudio(mount, vocabData, {
+      initialMastered: { 'vocab-cdl-01': true },
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    expect(ctrl.getState()).toMatchObject({ total: 60, masteredCount: 1, flipped: false });
+    expect(mount.querySelectorAll('[data-vocab-track]')).toHaveLength(7);
+    mount.querySelector('[data-vocab-track="hiset"]').click();
+    const firstHiset = vocabData.cards.find(c => c.track === 'hiset');
+    expect(mount.querySelector('.pae-vocab-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/' + firstHiset.id + '.mp3');
+    mount.querySelector('.pae-vocab-listen-btn').click();
+    mount.querySelector('.pae-vocab-slow-btn').click();
+    expect(played).toEqual([
+      { url: './pae_bridge_audio/' + firstHiset.id + '.mp3', rate: 1 },
+      { url: './pae_bridge_audio/' + firstHiset.id + '.mp3', rate: 0.75 },
+    ]);
+
+    // Flip card to definition & rate "I know this"
+    mount.querySelector('.pae-vocab-card').click();
+    expect(ctrl.getState().flipped).toBe(true);
+    expect(mount.querySelector('.pae-vocab-card').textContent).toContain(firstHiset.plainDef);
+    mount.querySelector('.pae-vocab-know-btn').click();
+    expect(ctrl.getState().masteredCount).toBe(2);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    ctrl.reset();
+    expect(ctrl.getState().masteredCount).toBe(0);
+  }, 15000);
+
+  it('runs the USCIS 10-Question Oral Officer Mock with auto-pass at 6/10, auto-stop at 5 misses, 65/20 mode, studio audio, and 0 axe violations', async () => {
+    const mockCivics = Array.from({ length: 25 }, (_, i) => ({
+      id: i + 1,
+      q: 'Civics question ' + (i + 1) + '?',
+      a: 'Official answer ' + (i + 1),
+      topic: 'Principles',
+      is6520: i < 20,
+    }));
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+
+    const ctrl = Addons.mountUscisOfficerMock(mount, mockCivics, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    mount.querySelector('.pae-officer-start-btn').click();
+    expect(ctrl.getState().status).toBe('active');
+    mount.querySelector('.pae-officer-play-q').click();
+    mount.querySelector('.pae-officer-reveal-btn').click();
+    expect(played[0].url).toMatch(/^\.\/pae_bridge_audio\/uscis-civics-\d{3}\.mp3$/);
+    expect(played[1].url).toMatch(/^\.\/pae_bridge_audio\/uscis-civics-ans-\d{3}\.mp3$/);
+
+    // 6 accurate answers auto-passes immediately!
+    for (let i = 0; i < 6; i += 1) {
+      mount.querySelector('.pae-officer-accurate-btn').click();
+    }
+    expect(ctrl.getState().status).toBe('passed');
+    expect(mount.textContent).toContain('Passed Official 6/10');
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // 65/20 mode + 5 misses auto-ends in retry state
+    mount.querySelector('.pae-officer-6520-btn').click();
+    expect(ctrl.getState().only6520).toBe(true);
+    for (let i = 0; i < 5; i += 1) {
+      mount.querySelector('.pae-officer-miss-btn').click();
+    }
+    expect(ctrl.getState().status).toBe('retry');
+    expect(ctrl.getState().missed).toBe(5);
+  }, 15000);
+});
+
+describe('Phase 16 — CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 2/4/6 Model Essays & Maine Paycheck/Budget Simulator', () => {
+  it('mounts all 24 CASAS Listening STEPS drills with transcript hidden by default, audio playback, zero double Correct!, reset, and 0 axe violations', async () => {
+    const data = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/casas_listening_steps.json'), 'utf8'));
+    expect(data.items).toHaveLength(24);
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+
+    const ctrl = Addons.mountCasasListeningSteps(mount, data, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    expect(mount.querySelectorAll('[data-casas-listen-efl]')).toHaveLength(7);
+    const transBox = mount.querySelector('.pae-listen-transcript');
+    const transBtn = mount.querySelector('.pae-casas-listen-trans-btn');
+    expect(transBox.hidden).toBe(true);
+    expect(transBtn.getAttribute('aria-expanded')).toBe('false');
+
+    const first = data.items[0];
+    mount.querySelector('.pae-casas-listen-play').click();
+    mount.querySelector('.pae-casas-listen-slow').click();
+    expect(played).toEqual([
+      { url: './pae_bridge_audio/' + first.id + '.mp3', rate: 1 },
+      { url: './pae_bridge_audio/' + first.id + '.mp3', rate: 0.75 },
+    ]);
+
+    transBtn.click();
+    expect(transBox.hidden).toBe(false);
+    expect(transBtn.getAttribute('aria-expanded')).toBe('true');
+
+    mount.querySelector('[data-choice-idx="' + first.answerIndex + '"]').click();
+    const fbText = mount.querySelector('.pae-num-fb').textContent;
+    expect(fbText).toContain('Correct! ');
+    expect(fbText).not.toMatch(/Correct!\s*Correct:/i);
+    expect(ctrl.getState()).toMatchObject({ total: 24, completed: 1, correct: 1 });
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    ctrl.reset();
+    expect(ctrl.getState()).toMatchObject({ completed: 0, correct: 0, transcriptOpen: false });
+  }, 15000);
+
+  it('mounts all 12 HiSET Science & Social Chart/Experiment Labs (bar, line, table, experiment) with studio audio, MCQs, and 0 axe violations', async () => {
+    const data = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/hiset_science_social_lab.json'), 'utf8'));
+    expect(data.labs).toHaveLength(12);
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+
+    const ctrl = Addons.mountHisetChartLab(mount, data, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    expect(mount.querySelectorAll('[data-hiset-lab-subject]')).toHaveLength(3);
+    const first = data.labs[0];
+    mount.querySelector('.pae-hiset-lab-listen').click();
+    expect(played[0]).toEqual({ url: './pae_bridge_audio/' + first.id + '.mp3', rate: 1 });
+
+    // Visit every chartType present in the 12 labs to ensure zero runtime/DOM errors
+    const seenTypes = new Set();
+    data.labs.forEach((lab, i) => {
+      ctrl.goTo(i);
+      seenTypes.add(lab.chartType);
+      expect(mount.querySelector('.pae-chart-visual')).not.toBeNull();
+    });
+    expect(seenTypes.size).toBeGreaterThanOrEqual(3);
+
+    ctrl.goTo(0);
+    const q0 = first.questions[0];
+    const qCard = mount.querySelector('[data-hiset-lab-qid="' + q0.id + '"]');
+    qCard.querySelector('[data-choice-idx="' + q0.answerIndex + '"]').click();
+    expect(qCard.querySelector('.pae-num-fb').textContent).toContain('Correct! ');
+    expect(qCard.querySelector('.pae-num-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+    expect(ctrl.getState()).toMatchObject({ totalLabs: 12, totalQ: 24, answeredQ: 1, correctQ: 1 });
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+    ctrl.reset();
+    expect(ctrl.getState().answeredQ).toBe(0);
+  }, 15000);
+
+  it('mounts Annotated HiSET Score 2 / 4 / 6 Model Essays and Interactive Maine Paycheck & Budget Simulator with 0 axe violations', async () => {
+    const writingData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/hiset_writing.json'), 'utf8'));
+    expect(writingData.modelEssays).toHaveLength(3);
+
+    const { win, doc, mount } = createTestHost();
+    const essayHost = doc.createElement('div');
+    const budgetHost = doc.createElement('div');
+    mount.append(essayHost, budgetHost);
+
+    const essays = Addons.mountHisetModelEssays(essayHost, writingData.modelEssays);
+    expect(essayHost.querySelectorAll('[data-model-score]')).toHaveLength(3);
+    essayHost.querySelector('[data-model-score="6"]').click();
+    expect(essays.getState().activeScore).toBe(6);
+    expect(essayHost.querySelectorAll('.pae-essay-rubric-item.is-met').length).toBeGreaterThanOrEqual(5);
+
+    const budget = Addons.mountMaineBudgetLab(budgetHost);
+    expect(budgetHost.querySelector('svg[data-budget-svg="stacked"]')).not.toBeNull();
+    // 20/hr * 40 reg + 30/hr * 10 OT = 800 + 300 = 1100 weekly gross
+    budget.setField('wage', 20);
+    budget.setField('regHours', 40);
+    budget.setField('otHours', 10);
+    budget.setField('taxPct', 20);
+    expect(budget.getState().calc.weeklyGross).toBe(1100);
+    expect(budget.getState().calc.weeklyOt).toBe(300);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    budget.reset();
+    expect(budget.getState().wage).toBe(18.5);
+  }, 15000);
+});

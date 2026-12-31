@@ -312,21 +312,22 @@ describe('Local language review', () => {
     expect(w.localStorage.length + w.sessionStorage.length).toBe(0);
   });
 
-  it('plays all 45 EN and 45 localized (44 spokenLocal + startintro) prompts and km/rn/ps/fa card glosses directly in language-review.html', async () => {
+  it('plays all 46 EN and 46 localized (45 spokenLocal + startintro) prompts and km/rn/ps/fa card glosses directly in language-review.html', async () => {
     const { get, change, count, w } = staff();
     w.HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue();
     w.HTMLMediaElement.prototype.pause = vi.fn();
     w.HTMLMediaElement.prototype.load = vi.fn();
 
-    // All 45 English spoken prompts expose Listen buttons (including startintro, largeText, highContrast).
+    // All 46 English spoken prompts expose Listen buttons (including startintro, largeText, highContrast, nightMode).
     change('#language', 'en');
     change('#section', 'all');
     const enButtons = [...w.document.querySelectorAll('button[aria-label^="Listen in English · "]')];
-    expect(enButtons).toHaveLength(45);
+    expect(enButtons).toHaveLength(46);
     for (const [key, expectedFile] of [
       ['intro', 'startintro.mp3'],
       ['largeText', 'largetext.mp3'],
       ['highContrast', 'highcontrast.mp3'],
+      ['nightMode', 'nightmode.mp3'],
     ]) {
       const btn = w.document.querySelector(`button[aria-label="Listen in English · ${key}"]`);
       expect(btn, 'en.' + key).toBeTruthy();
@@ -334,12 +335,12 @@ describe('Local language review', () => {
       expect(get('#player').src).toContain('/site/pae_bridge_audio/' + expectedFile);
     }
 
-    // All 44 spokenLocal + startintro = 45 localized spoken prompts expose Listen buttons in non-EN languages.
+    // All 45 spokenLocal + startintro = 46 localized spoken prompts expose Listen buttons in non-EN languages.
     change('#language', 'so');
     change('#section', 'all');
     expect(get('#voice').textContent).toContain('Spoken guidance and Words and phrases include draft recordings');
     const localButtons = [...w.document.querySelectorAll('button[aria-label^="Listen · Soomaali · "]')];
-    expect(localButtons).toHaveLength(45);
+    expect(localButtons).toHaveLength(46);
 
     for (const [key, expectedFile] of [
       ['intro', 'so/startintro.mp3'],
@@ -353,6 +354,7 @@ describe('Local language review', () => {
       ['revisitNote', 'so/revisitnote.mp3'],
       ['largeText', 'so/largetext.mp3'],
       ['highContrast', 'so/highcontrast.mp3'],
+      ['nightMode', 'so/nightmode.mp3'],
     ]) {
       const btn = w.document.querySelector(`button[aria-label="Listen · Soomaali · ${key}"]`);
       expect(btn, key).toBeTruthy();
@@ -451,7 +453,7 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
   it('computes the exact edition hash matching language-review.cjs', () => {
     const { tmp } = makeTempWorkspace();
     const builtPrompts = JSON.parse(files['pae_bridge_audio/manifest.json']);
-    expect(Object.keys(builtPrompts.clips).length).toBeGreaterThanOrEqual(2619);
+    expect(Object.keys(builtPrompts.clips).length).toBeGreaterThanOrEqual(2731);
     expect(builtPrompts.clips['casas-doc-q-casas-doc-01-q1']).toBeTruthy();
     expect(builtPrompts.clips['esol-q-esol-l1-01-1']).toBeTruthy();
     expect(builtPrompts.clips['mcq-hiset-001']).toBeTruthy();
@@ -462,6 +464,10 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
     expect(builtPrompts.clips['esol-sent-01']).toBeTruthy();
     expect(builtPrompts.clips['esol-gram-01']).toBeTruthy();
     expect(builtPrompts.clips['story-efl1-metro']).toBeTruthy();
+    expect(builtPrompts.clips['vocab-hiset-01']).toBeTruthy();
+    expect(builtPrompts.clips['ar/nightMode']).toBeTruthy();
+    expect(builtPrompts.clips['casas-listen-01']).toBeTruthy();
+    expect(builtPrompts.clips['hiset-lab-01']).toBeTruthy();
     const expectedFromBuilt = JSON.parse(review.match(/id="content">(.+?)<\/script>/)[1]).edition;
     expect(reviewCli.computeCurrentEdition(tmp)).toBe(expectedFromBuilt);
 

@@ -70,7 +70,7 @@ describe('PAE Waitlist Bridge public release', () => {
     const { desiredBridgeClips } = require('../dev-tools/pae-study/bridge/build.cjs');
     const clips = Object.values(JSON.parse(read('pae_bridge_audio/manifest.json')).clips);
     expect(clips).toHaveLength(desiredBridgeClips().length);
-    expect(clips.length).toBeGreaterThanOrEqual(2619);
+    expect(clips.length).toBeGreaterThanOrEqual(2731);
     expect(clips.filter(entry => entry.category === 'library-uscis-civics' && entry.core === 0)).toHaveLength(100);
     expect(clips.filter(entry => entry.category === 'library-uscis-n400' && entry.core === 0)).toHaveLength(18);
     expect(clips.filter(entry => entry.category === 'library-extra-pb' && entry.core === 0)).toHaveLength(96);
@@ -103,6 +103,10 @@ describe('PAE Waitlist Bridge public release', () => {
     expect(clips.filter(entry => entry.category === 'library-esol-sentence' && entry.core === 0)).toHaveLength(20);
     expect(clips.filter(entry => entry.category === 'library-esol-grammar' && entry.core === 0)).toHaveLength(25);
     expect(clips.filter(entry => entry.category === 'library-read-along' && entry.core === 0)).toHaveLength(12);
+    expect(clips.filter(entry => entry.category === 'library-vocab-card' && entry.core === 0)).toHaveLength(60);
+    expect(clips.filter(entry => entry.category === 'library-casas-listening' && entry.core === 0)).toHaveLength(24);
+    expect(clips.filter(entry => entry.category === 'library-hiset-lab' && entry.core === 0)).toHaveLength(12);
+    expect(clips.filter(entry => entry.core === 1)).toHaveLength(1111);
     const replies = [...new Set(Object.values(course.sets).flatMap(s => s.options.filter(v => !v.startsWith('@'))))];
     const captions = JSON.parse(read('dev-tools/pae-study/bridge/answer-clips.json'));
     expect(replies).toHaveLength(Object.keys(captions).length);
@@ -127,9 +131,9 @@ describe('PAE Waitlist Bridge public release', () => {
   it('ships the same controls, word meanings, and recorded audio metadata across all 16 locales', () => {
     expect(course.languages.map(item => item.code)).toEqual(['en','pt','fr','ar','so','sw','es','ht','vi','zh','ln','rw','km','rn','ps','fa']);
     expect(course.languages.filter(item => item.dir === 'rtl').map(item => item.code)).toEqual(['ar','ps','fa']);
-    expect(Object.keys(course.ui.en).length).toBeGreaterThanOrEqual(165);
-    expect(course.spoken).toHaveLength(45);
-    expect(course.spokenLocal).toHaveLength(44);
+    expect(Object.keys(course.ui.en).length).toBeGreaterThanOrEqual(166);
+    expect(course.spoken).toHaveLength(46);
+    expect(course.spokenLocal).toHaveLength(45);
     const cards = Object.values(course.cards).filter(c => c.meaning);
     expect(cards.length).toBeGreaterThanOrEqual(66);
     for (const { code, recorded, libraryRecorded, extraAudio, librarySupported, previewAudio, voiceNote, libraryNote } of course.languages) {
@@ -155,8 +159,8 @@ describe('PAE Waitlist Bridge public release', () => {
     const locales = ['en', 'pt', 'fr', 'ar', 'so', 'sw', 'es', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
     const enJson = JSON.parse(read('dev-tools/pae-study/bridge/en.json'));
     const expectedKeys = Object.keys(enJson).sort();
-    expect(expectedKeys.length).toBeGreaterThanOrEqual(165);
-    for (const required of ['storageFull', 'practiceSay', 'sayNow', 'largeText', 'highContrast', 'printSummary']) {
+    expect(expectedKeys.length).toBeGreaterThanOrEqual(166);
+    for (const required of ['storageFull', 'practiceSay', 'sayNow', 'largeText', 'highContrast', 'printSummary', 'nightMode']) {
       expect(expectedKeys).toContain(required);
     }
     for (const code of locales) {
@@ -171,6 +175,7 @@ describe('PAE Waitlist Bridge public release', () => {
       expect(course.ui[code].largeText, code).toBe(localeJson.largeText);
       expect(course.ui[code].highContrast, code).toBe(localeJson.highContrast);
       expect(course.ui[code].printSummary, code).toBe(localeJson.printSummary);
+      expect(course.ui[code].nightMode, code).toBe(localeJson.nightMode);
     }
   });
 
@@ -922,7 +927,7 @@ describe('Guided visits and private learning records', () => {
     }
   });
 
-  it('plays all 44+1 localized spoken UI prompts (startintro, menu largeText/highContrast, privacy, download, audioTest, revisitNote) before OS TTS', async () => {
+  it('plays all 45+1 localized spoken UI prompts (startintro, menu largeText/highContrast/nightMode, privacy, download, audioTest, revisitNote) before OS TTS', async () => {
     const speak = vi.fn();
     let receive;
     const worker = { state: 'activated', scriptURL: 'https://example.test/learning/pae-offline-sw.js', postMessage: vi.fn() };
@@ -958,12 +963,14 @@ describe('Guided visits and private learning records', () => {
     expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/ready.mp3');
     clips.at(-1).onended();
     expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/audiotest.mp3');
-    // Menu explain -> largeText -> highContrast -> lab
+    // Menu explain -> largeText -> highContrast -> nightMode -> lab
     await click('menu');
     await click('explain:more');
     expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/largetext.mp3');
     clips.at(-1).onended();
     expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/highcontrast.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/nightmode.mp3');
     clips.at(-1).onended();
     expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/lab.mp3');
     // Privacy explain -> privacy -> private
@@ -1380,6 +1387,43 @@ describe('Guided visits and private learning records', () => {
     }
     expect(html).toMatch(/\.slip-name\s*\{[^}]*display:\s*none/);
     expect(html).toMatch(/@media print\s*\{[\s\S]*\.slip-name\s*\{[^}]*display:\s*flex/);
+  });
+
+  it('toggles Soft Night mode cleanly in Menu, stays mutually exclusive with High Contrast, saves/restores, and resets on print or switch learner', async () => {
+    const { win, click, button, progress } = launch('?lang=ar');
+    await click('goal:english');
+    await click('menu');
+    const nightBtn = button('night');
+    expect(nightBtn).toBeTruthy();
+    expect(nightBtn.textContent).toBe(course.ui.ar.nightMode);
+    expect(nightBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(win.document.documentElement.dataset.night).toBe('');
+    await click('night');
+    expect(button('night').getAttribute('aria-pressed')).toBe('true');
+    expect(win.document.documentElement.dataset.night).toBe('true');
+    expect(win.document.documentElement.dataset.contrast).toBe('');
+    expect(progress().night).toBe(true);
+    expect(model.restore(progress()).night).toBe(true);
+    // Toggling High Contrast disables Night cleanly (never clashing dark + light tokens)
+    await click('contrast');
+    expect(button('contrast').getAttribute('aria-pressed')).toBe('true');
+    expect(button('night').getAttribute('aria-pressed')).toBe('false');
+    expect(win.document.documentElement.dataset.contrast).toBe('high');
+    expect(win.document.documentElement.dataset.night).toBe('');
+    expect(progress().night).toBe(false);
+    // Toggling Night back on disables High Contrast
+    await click('night');
+    expect(win.document.documentElement.dataset.night).toBe('true');
+    expect(win.document.documentElement.dataset.contrast).toBe('');
+    // Backward compatibility: older backups without night field default cleanly to false
+    const legacy = { ...progress() };
+    delete legacy.night;
+    expect(model.restore(legacy).night).toBe(false);
+    // Switching learner clears Night mode cleanly
+    await click('people');
+    expect(win.document.documentElement.dataset.night).toBe('');
+    expect(html).toMatch(/:root\[data-night="?true"?\]\s*\{[^}]*--paper:\s*#0f172a/);
+    expect(html).toMatch(/@media print\s*\{[\s\S]*:root\[data-night="?true"?\][\s\S]*background:\s*(?:white|#fff)\s*!important/);
   });
 
   it('lets a visitor change the picker language and begin quietly without opening someone else’s record', async () => {

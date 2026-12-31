@@ -5071,6 +5071,39 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/pae-maine-workforce-esol-pilot-qa.json",
       "nativeQaSha256": "db4f21c3171b33e8157bf07511fa80ddcac1023961aaa16a89bf34ceab70f11a"
+    },
+    {
+      "id": "pae-adult-ed-applied-labs-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "PAE Adult Ed Applied Labs: Numeracy, Quick Lessons, ESOL Stories, Listening & HiSET Data",
+      "shortTitle": "PAE Adult Ed Applied Labs",
+      "description": "152 original text-accessible adult-education studio items spanning LESLLA survival numeracy (25), cross-track domain quick lesson checks (30), workplace grammar cloze (25), leveled Portland read-along stories (24), CASAS Listening STEPS transcripts (24), and HiSET Science and Social Studies data and experiment labs (24).",
+      "disclaimer": "This is an independent, unofficial study resource built for adult education practice and is not affiliated with, endorsed by, or sponsored by CASAS, PSI/HiSET, USCIS, or any official licensing or testing agency. Practice results never predict official assessment scores or NRS EFL gains.",
+      "credentialOwner": "Maine Adult Education / Cross-Track Applied Labs (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "PAE Cross-Track Applied Studios (LESLLA, ESOL, CASAS Listening & HiSET Data Labs)",
+      "blueprintEffective": "Public adult-education competencies reviewed 2026-12-31.",
+      "officialBlueprintUrl": "https://www.casas.org/product-overviews/assessments/steps",
+      "itemCount": 152,
+      "domainCount": 6,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/pae-adult-ed-applied-labs-pilot.json",
+      "sha256": "4d7199cd6c80500e40b62eb4bcc0498ff10b8a8eeed95e1266ad24a1a44b9d62",
+      "learningLibraryUrl": "",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/pae-adult-ed-applied-labs-pilot-qa.json",
+      "nativeQaSha256": "f8afbcfe268f5c01545798dc34fbd53db9763533372526ae98c08f15aa8824f7"
     }
   ]
 }

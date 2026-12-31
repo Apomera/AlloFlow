@@ -16,8 +16,8 @@ const englishNames = { en:'English', pt:'Portuguese', fr:'French', ar:'Arabic', 
 const spoken = ['language', 'goal', 'helpText', 'say', 'intro', 'picture', 'word', 'letter', 'reply', 'check', 'good',
   'again', 'done', 'continue', 'english', 'school', 'citizen', 'drive', 'health', 'job', 'next', 'finish',
   'audioTest', 'audioPlayed', 'audioTips', 'revisitNote', 'privacy', 'personal', 'evidence', 'download', 'verify', 'guest', 'ready',
-  'libraryOffline', 'offlineInvite', 'unmute', 'checking', 'reviewLater', 'lab', 'privacyNotice', 'quietText', 'private', 'remember', 'largeText', 'highContrast'];
-// All 44 UI spoken keys (excluding cards.intro, whose UI title uses startintro)
+  'libraryOffline', 'offlineInvite', 'unmute', 'checking', 'reviewLater', 'lab', 'privacyNotice', 'quietText', 'private', 'remember', 'largeText', 'highContrast', 'nightMode'];
+// All 45 UI spoken keys (excluding cards.intro, whose UI title uses startintro)
 // are recorded across all 15 non-English languages.
 const spokenLocal = spoken.filter(key => key !== 'intro');
 
@@ -48,6 +48,9 @@ function loadBridgeContent() {
     domainLessons: readStudy('domain_mini_lessons.json'),
     esolLab: readStudy('esol_pronunciation_grammar.json'),
     readAlongStories: readStudy('read_along_stories.json'),
+    vocabFlashcards: readStudy('track_vocab_flashcards.json'),
+    casasListening: readStudy('casas_listening_steps.json'),
+    hisetLabs: readStudy('hiset_science_social_lab.json'),
     i18n: readStudy('ui_i18n.json'),
     bank: [
       loadTrack('hiset-complete-foundation-pilot', 'HiSET'),
@@ -441,6 +444,31 @@ function prepareBridgeData(content) {
   }
   for (const row of readAlong) {
     addClip(row.id, row.id + '.mp3', 'en', row.audioText, 'library-read-along', 0);
+  }
+  // Phase 15 library-only English studio audio (core = 0, locale = ''):
+  // 60 Track Vocabulary Flashcards (10 terms x 6 tracks).
+  const vocabCards = data.vocabFlashcards?.cards;
+  if (!Array.isArray(vocabCards) || vocabCards.length !== 60) {
+    throw Error('Expected 60 track vocabulary flashcards for library studio clips.');
+  }
+  for (const row of vocabCards) {
+    addClip(row.id, row.id + '.mp3', 'en', row.audioText, 'library-vocab-card', 0);
+  }
+  // Phase 16 library-only English studio audio (core = 0, locale = ''):
+  // 24 CASAS Listening STEPS drills + 12 HiSET Science & Social Chart/Experiment Labs.
+  const casasListeningItems = data.casasListening?.items;
+  if (!Array.isArray(casasListeningItems) || casasListeningItems.length !== 24) {
+    throw Error('Expected 24 CASAS Listening STEPS items for library studio clips.');
+  }
+  for (const row of casasListeningItems) {
+    addClip(row.id, row.id + '.mp3', 'en', row.audioText, 'library-casas-listening', 0);
+  }
+  const hisetLabItems = data.hisetLabs?.labs;
+  if (!Array.isArray(hisetLabItems) || hisetLabItems.length !== 12) {
+    throw Error('Expected 12 HiSET Science & Social labs for library studio clips.');
+  }
+  for (const row of hisetLabItems) {
+    addClip(row.id, row.id + '.mp3', 'en', row.audioText, 'library-hiset-lab', 0);
   }
   return { course, ui, languages, desiredClips: desired, extraBridgeAudio };
 }

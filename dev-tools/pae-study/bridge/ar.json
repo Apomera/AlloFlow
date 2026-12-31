@@ -163,5 +163,6 @@
   "sayNow": "انطقها بصوت مسموع الآن",
   "largeText": "نص كبير",
   "highContrast": "تباين عالٍ",
-  "printSummary": "طباعة بطاقة الملخّص"
+  "printSummary": "طباعة بطاقة الملخّص",
+  "nightMode": "الوضع الليلي"
 }

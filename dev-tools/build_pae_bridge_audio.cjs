@@ -158,6 +158,9 @@ const CATEGORY_VOICE_MAP = Object.freeze({
   'library-esol-sentence': 'Zephyr',
   'library-esol-grammar': 'Kore',
   'library-read-along': 'Leda',
+  'library-vocab-card': 'Leda',
+  'library-casas-listening': 'Zephyr',
+  'library-hiset-lab': 'Orus',
   challenge: 'Aoede',
   question: 'Aoede',
   answer: 'Orus',
@@ -307,6 +310,9 @@ function loadBridgeContent() {
     domainLessons: loadJsonFile('dev-tools/pae-study/domain_mini_lessons.json'),
     esolLab: loadJsonFile('dev-tools/pae-study/esol_pronunciation_grammar.json'),
     readAlongStories: loadJsonFile('dev-tools/pae-study/read_along_stories.json'),
+    vocabFlashcards: loadJsonFile('dev-tools/pae-study/track_vocab_flashcards.json'),
+    casasListening: loadJsonFile('dev-tools/pae-study/casas_listening_steps.json'),
+    hisetLabs: loadJsonFile('dev-tools/pae-study/hiset_science_social_lab.json'),
     i18n: loadJsonFile('dev-tools/pae-study/ui_i18n.json'),
   };
 }

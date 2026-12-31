@@ -425,6 +425,15 @@
       "bytes": 7104,
       "sha256": "44aa758facb3dc0bbc27a34c7ffd37151f4da2a9974ffefb0b9f1f04b1c126a3"
     },
+    "nightMode": {
+      "file": "nightmode.mp3",
+      "lang": "en",
+      "category": "ui-en",
+      "core": 1,
+      "text": "Night mode",
+      "bytes": 6528,
+      "sha256": "3d08e2d189e35e3a32b9ea88016b59aca4c4dd0e449ad759981be8f87ffa87d4"
+    },
     "startintro": {
       "file": "startintro.mp3",
       "lang": "en",
@@ -1820,6 +1829,15 @@
       "bytes": 8064,
       "sha256": "ed292cb4910728c2acc9873b6edcd6ef793c22ac18e9a9ae08bcb53061360556"
     },
+    "pt/nightMode": {
+      "file": "pt/nightmode.mp3",
+      "lang": "pt",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Modo noturno",
+      "bytes": 6816,
+      "sha256": "c45a2f7a3b1d227fdb8c86fee8678eab226765064efb554608d3c9d2aa01c578"
+    },
     "pt/startintro": {
       "file": "pt/startintro.mp3",
       "lang": "pt",
@@ -2224,6 +2242,15 @@
       "text": "Contraste élevé",
       "bytes": 7776,
       "sha256": "d08b0a45a365ae61788ec60cd1ab3d313b092e381e92c0acd08d1ecf5bd25e4d"
+    },
+    "fr/nightMode": {
+      "file": "fr/nightmode.mp3",
+      "lang": "fr",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Mode nuit",
+      "bytes": 6336,
+      "sha256": "660a9e236f433ed37a3af819beed760c19ee3d658959c57665da0de89228a41d"
     },
     "fr/startintro": {
       "file": "fr/startintro.mp3",
@@ -2630,6 +2657,15 @@
       "bytes": 7776,
       "sha256": "9a1da8b4c697dbf22da59984f63caf3828b7eb23139467fc93ec8f39bf0b6e10"
     },
+    "ar/nightMode": {
+      "file": "ar/nightmode.mp3",
+      "lang": "ar",
+      "category": "ui-local",
+      "core": 1,
+      "text": "الوضع الليلي",
+      "bytes": 7584,
+      "sha256": "72d61297b05b3331986c701e7886fc9413c1a95caf4930b06df6a42dd4cd0ad8"
+    },
     "ar/startintro": {
       "file": "ar/startintro.mp3",
       "lang": "ar",
@@ -3034,6 +3070,15 @@
       "text": "Kala-duwanaansho midab oo sarreeya",
       "bytes": 13056,
       "sha256": "1044dfd2c3157bb0ba6cc80213439b87e09753a716deb5385cc184f2d748550f"
+    },
+    "so/nightMode": {
+      "file": "so/nightmode.mp3",
+      "lang": "so",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Habka habeenkii",
+      "bytes": 7008,
+      "sha256": "ab3358a209c84f814ddf810b81339967fbb9fc0bcd15606258f49c262e27bd16"
     },
     "so/startintro": {
       "file": "so/startintro.mp3",
@@ -3440,6 +3485,15 @@
       "bytes": 10176,
       "sha256": "9cd55f343d3ba462d5bcecb6d2bd50c22372c2654eb2379e4b074499df10579b"
     },
+    "sw/nightMode": {
+      "file": "sw/nightmode.mp3",
+      "lang": "sw",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Hali ya usiku",
+      "bytes": 6048,
+      "sha256": "e2079a874ea1467b33696a2c6d8380b470bb90af2b3a3d25a0367affecbd5c35"
+    },
     "sw/startintro": {
       "file": "sw/startintro.mp3",
       "lang": "sw",
@@ -3844,6 +3898,15 @@
       "text": "Alto contraste",
       "bytes": 6816,
       "sha256": "0a81ccd9edcd917f13173c2f2d0aaaf0d6a2baa1f9fd440798eaf27796a6b2ea"
+    },
+    "es/nightMode": {
+      "file": "es/nightmode.mp3",
+      "lang": "es",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Modo nocturno",
+      "bytes": 6624,
+      "sha256": "fc2a265ccf0e9a831816498103576ed5eb616c82d98d8c582e83462c45534225"
     },
     "es/startintro": {
       "file": "es/startintro.mp3",
@@ -4250,6 +4313,15 @@
       "bytes": 7584,
       "sha256": "22471756568fe3f25c6a73166e33e039ffe75754eb7b140d0258ecbf6163b6a7"
     },
+    "ht/nightMode": {
+      "file": "ht/nightmode.mp3",
+      "lang": "ht",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Mòd lannwit",
+      "bytes": 6816,
+      "sha256": "d7c9e6ee63a09320bf49f49f898d4fa36499e0df529fcc19939e9140a207eb6f"
+    },
     "ht/startintro": {
       "file": "ht/startintro.mp3",
       "lang": "ht",
@@ -4654,6 +4726,15 @@
       "text": "Độ tương phản cao",
       "bytes": 8064,
       "sha256": "dbb5d930eb7112a60e1379d900cfc1229f7582a768b512fb352d52a96060aded"
+    },
+    "vi/nightMode": {
+      "file": "vi/nightmode.mp3",
+      "lang": "vi",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Chế độ ban đêm",
+      "bytes": 7104,
+      "sha256": "01e2510fc4f8a7ab3052a5e699e291fbf44d6363ecf750ccda166d803183af4e"
     },
     "vi/startintro": {
       "file": "vi/startintro.mp3",
@@ -5060,6 +5141,15 @@
       "bytes": 8064,
       "sha256": "5b425f0cbe5129c1b3d467630d75450852ff544821db5a1a82104279b5672632"
     },
+    "zh/nightMode": {
+      "file": "zh/nightmode.mp3",
+      "lang": "zh",
+      "category": "ui-local",
+      "core": 1,
+      "text": "夜间模式",
+      "bytes": 6816,
+      "sha256": "fcf734b5d68dedb56e319225e69756e36a55df342e5fe7fdb4076011d489a7c9"
+    },
     "zh/startintro": {
       "file": "zh/startintro.mp3",
       "lang": "zh",
@@ -5464,6 +5554,15 @@
       "text": "Bokeseni makasi ya langi",
       "bytes": 9696,
       "sha256": "efdff1bda61679f4a4e174fcabf392c8816b4ff83abb7fb03b990589a0011bcf"
+    },
+    "ln/nightMode": {
+      "file": "ln/nightmode.mp3",
+      "lang": "ln",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Lolenge ya butu",
+      "bytes": 8448,
+      "sha256": "61905ccfe650f8a52613ed9b1a5a981938486f650ab5d9292c6860944162ef0c"
     },
     "ln/startintro": {
       "file": "ln/startintro.mp3",
@@ -5870,6 +5969,15 @@
       "bytes": 11616,
       "sha256": "da4adbdd27c8d38e96d3d6e3c96761e869b449645860221753ca4c770b1c58aa"
     },
+    "rw/nightMode": {
+      "file": "rw/nightmode.mp3",
+      "lang": "rw",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Uburyo bwa nijoro",
+      "bytes": 8256,
+      "sha256": "ff7b88692f50391e013894959053949bea995e6849cb10bc5a3a17f46d9f22ca"
+    },
     "rw/startintro": {
       "file": "rw/startintro.mp3",
       "lang": "rw",
@@ -6274,6 +6382,15 @@
       "text": "កម្រិតពណ៌ខ្ពស់",
       "bytes": 6816,
       "sha256": "ecd3c33efc9f2d2cd953f261fe33871fcedd9acb4e69aaaf49a314e42bf0412a"
+    },
+    "km/nightMode": {
+      "file": "km/nightmode.mp3",
+      "lang": "km",
+      "category": "ui-local",
+      "core": 1,
+      "text": "របៀបពេលយប់",
+      "bytes": 7776,
+      "sha256": "48d1df52d773ca33a160d01bdbb85cc5d00b3cf6e12e1707eebc9f6e159a0669"
     },
     "km/startintro": {
       "file": "km/startintro.mp3",
@@ -6680,6 +6797,15 @@
       "bytes": 11424,
       "sha256": "8bc49dd370c3302069546859b73cd60f97734f7a99d1e79513411d509663656c"
     },
+    "rn/nightMode": {
+      "file": "rn/nightmode.mp3",
+      "lang": "rn",
+      "category": "ui-local",
+      "core": 1,
+      "text": "Uburyo bw’ijoro",
+      "bytes": 7488,
+      "sha256": "c87a148cff07c6bd38b65d8c97607155c199b9ec4f21604054fd5660ac6458c2"
+    },
     "rn/startintro": {
       "file": "rn/startintro.mp3",
       "lang": "rn",
@@ -7085,6 +7211,15 @@
       "bytes": 6624,
       "sha256": "26e86b8b13d4940a40b50e8f15ab33c921c1d7322f2e69d2761ec32d75173120"
     },
+    "ps/nightMode": {
+      "file": "ps/nightmode.mp3",
+      "lang": "ps",
+      "category": "ui-local",
+      "core": 1,
+      "text": "د شپې حالت",
+      "bytes": 7776,
+      "sha256": "58e5f5768596ffee90a21c09e319884a245d926e9bdcd033561bfec91c8fdda7"
+    },
     "ps/startintro": {
       "file": "ps/startintro.mp3",
       "lang": "ps",
@@ -7489,6 +7624,15 @@
       "text": "کنتراست بالا",
       "bytes": 8928,
       "sha256": "7174d66ac2f3993031977fa5f46392153f75d728db94bbc319ece313cc31a95b"
+    },
+    "fa/nightMode": {
+      "file": "fa/nightmode.mp3",
+      "lang": "fa",
+      "category": "ui-local",
+      "core": 1,
+      "text": "حالت شب",
+      "bytes": 6624,
+      "sha256": "68f9ceb6ecd665ffa2ca8c2571bf2612830acb279b681271252941d49cf69e2a"
     },
     "fa/startintro": {
       "file": "fa/startintro.mp3",
@@ -23590,6 +23734,870 @@
       "text": "Applying for a Portland CareerCenter Training Voucher. When Jean-Luc wanted to move from dishwashing into a commercial driving career, an advisor told him about Maine workforce training vouchers. Approved funding can cover CDL Class B tuition, exam fees, and required safety gear for high-demand occupations across Maine. Before any tuition is authorized, applicants complete an intake assessment, attend an orientation session, and conduct two employer informational interviews. During his informational interviews with local transit and delivery supervisors, Jean-Luc asked about winter routes, shift schedules, and entry-level pay. His career coach emphasized one critical rule: vouchers pay the training school directly, so learners should wait for written authorization before paying out of pocket. By completing every prerequisite in order and tracking deadlines in a notebook, Jean-Luc secured approval without taking on personal debt.",
       "bytes": 235488,
       "sha256": "1bc9fe3ecb1f8e23e876413865eea162946159745229a4e240b650ef85fe4846"
+    },
+    "vocab-hiset-01": {
+      "file": "vocab-hiset-01.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Inference. A logical conclusion drawn from text clues even when not stated directly. From her packed coat and shovel, we infer heavy snow is coming.",
+      "bytes": 45696,
+      "sha256": "4f2ceb568107bf4f95d6604a8448e73c36d4af7dfa5f4780da4776b6954f38d3"
+    },
+    "vocab-hiset-02": {
+      "file": "vocab-hiset-02.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Main Idea. The central message that connects all the major details of a passage. The main idea explains why evening buses help both workers and students.",
+      "bytes": 45216,
+      "sha256": "7c94f3b4caa11283318adb3331f3119814488e0d4cab938e3d50098fa5b210cb"
+    },
+    "vocab-hiset-03": {
+      "file": "vocab-hiset-03.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Evidence. Facts, numbers, or quotes used to prove a claim in reading or essays. The author cites a three-year study as evidence for evening childcare.",
+      "bytes": 42528,
+      "sha256": "7d10c5681fcfcb59e5512988ec5d881df0058e62e59f4f55228fc77744119a2e"
+    },
+    "vocab-hiset-04": {
+      "file": "vocab-hiset-04.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Comma Splice. An error where two complete sentences are joined by only a comma. Fix a comma splice by adding a linking word like but, so, or yet.",
+      "bytes": 44448,
+      "sha256": "3d4267dcf0af5f96cc7b5bcf26cc503f6b21e5f050f051ecb8d585765a23cd1b"
+    },
+    "vocab-hiset-05": {
+      "file": "vocab-hiset-05.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Slope. The steady rate of change of a line, found by dividing rise by run. Earning twenty dollars each hour is a constant slope of twenty.",
+      "bytes": 41376,
+      "sha256": "541d2dcae5bdbd63fe43cc67f552680121baca67a4769624be49eb2b84bbd0ae"
+    },
+    "vocab-hiset-06": {
+      "file": "vocab-hiset-06.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Equation. A math statement showing two expressions have the exact same value. In 2x + 5 = 15, whatever you do to one side you must do to the other.",
+      "bytes": 45504,
+      "sha256": "2b8f6d1641a7fcacf4e7804c0ea890a70fcf064a362613fc131d70f842e1d785"
+    },
+    "vocab-hiset-07": {
+      "file": "vocab-hiset-07.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Independent Variable. The single factor a scientist deliberately changes during an experiment. Changing water temperature across three cups makes temperature independent.",
+      "bytes": 45024,
+      "sha256": "f1cf4298616a942dbfb686abb5167c023e0e9b7f195d03ac1f16eb4ac2679d39"
+    },
+    "vocab-hiset-08": {
+      "file": "vocab-hiset-08.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Control Group. The baseline group kept under normal conditions for fair scientific comparison. Plain water without salt acts as the control group in a freezing test.",
+      "bytes": 46176,
+      "sha256": "44d76ff968186685613a49c9c26db700eed74281d88a669d6f748ec99bed752d"
+    },
+    "vocab-hiset-09": {
+      "file": "vocab-hiset-09.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Primary Source. A firsthand record created during the actual historical event. An 1820 letter from a Maine statehood delegate is a primary source.",
+      "bytes": 41664,
+      "sha256": "6499eba12a9fa463a8d8aaebd8554d34c700b0d6b031d46c87bbbff62a5923be"
+    },
+    "vocab-hiset-10": {
+      "file": "vocab-hiset-10.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Supply and Demand. The economic balance between how much is available and how many people want it. When winter coats are scarce and demand rises, store prices climb.",
+      "bytes": 44448,
+      "sha256": "f3f1c54a069c9b8c4d0527772645bf67b6ca04d3757c67e970c1172a30d948c8"
+    },
+    "vocab-casas-01": {
+      "file": "vocab-casas-01.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Unit Price. The cost for one single pound, ounce, or item inside a package. A ten-pound rice bag at twelve dollars has a unit price of one twenty.",
+      "bytes": 45408,
+      "sha256": "591fd999425ba9442001f28edbbdc8ed09333ec097890a411c30f19313bc0c5c"
+    },
+    "vocab-casas-02": {
+      "file": "vocab-casas-02.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Gross Pay. Total wages earned before taxes or benefit deductions are taken out. Regular hours plus overtime hours equal your weekly gross pay.",
+      "bytes": 42624,
+      "sha256": "840e10e09a2be993358885822ee7c652896805607fbd44af8e7621f73486c7d9"
+    },
+    "vocab-casas-03": {
+      "file": "vocab-casas-03.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Net Pay. The take-home money left after taxes and deductions are subtracted. Net pay is the exact amount deposited into your checking account.",
+      "bytes": 38688,
+      "sha256": "235409e39fabe37878c3ef074d51491d66c3fecd7ebcf023d046ed37bc765dbf"
+    },
+    "vocab-casas-04": {
+      "file": "vocab-casas-04.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Deduction. An amount subtracted from gross wages for taxes, health plans, or retirement. Federal tax and Social Security appear as deductions on every paystub.",
+      "bytes": 46944,
+      "sha256": "7a06794668fffceb79bcf22e77b303db7c0be5d4575fd1f7474d293af596f4af"
+    },
+    "vocab-casas-05": {
+      "file": "vocab-casas-05.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Lease. A signed legal contract setting rent, rules, and dates for an apartment. A twelve-month Maine lease lists which utilities are included in rent.",
+      "bytes": 45696,
+      "sha256": "41935b70e57b6a712fbba28075756e2f518e873da64ac767c685e65d83ecbd59"
+    },
+    "vocab-casas-06": {
+      "file": "vocab-casas-06.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Security Deposit. Refundable money held by a landlord to cover unpaid rent or damage. In Maine, landlords must return a written-lease deposit within thirty days.",
+      "bytes": 44544,
+      "sha256": "3e516bcf70c79d831b4bdba14a11b1c4383799cfc306297389246a2b4a60e7c7"
+    },
+    "vocab-casas-07": {
+      "file": "vocab-casas-07.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Overdraft Fee. A bank penalty charged when a payment drops your balance below zero. Linking a savings account helps prevent a thirty-five-dollar overdraft fee.",
+      "bytes": 41856,
+      "sha256": "b335302d5e7bcba956fe49314696585ba968a971500ba50d5da9dcbbeab9281d"
+    },
+    "vocab-casas-08": {
+      "file": "vocab-casas-08.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Copay. A fixed small fee a patient pays at a clinic visit or pharmacy counter. Marcus paid a four-dollar copay when picking up his refill.",
+      "bytes": 40896,
+      "sha256": "f04900ecf719365912cce5bfe19044894d5b4dc22a5c100dbfdbab9efa6f5286"
+    },
+    "vocab-casas-09": {
+      "file": "vocab-casas-09.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Detour. A temporary alternate route used when a regular street or bus stop closes. During Congress Street road work, Route One uses a Spring Street detour.",
+      "bytes": 43296,
+      "sha256": "8f162bcdad44519fe908ab0eb1d523e153bbcd1ecbd79f48c9903df45f68e7f4"
+    },
+    "vocab-casas-10": {
+      "file": "vocab-casas-10.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Refill. An extra supply of the same prescription medicine approved by your doctor. Zero refills remaining means the pharmacy must contact your clinic first.",
+      "bytes": 44256,
+      "sha256": "6166a2eb24bd332b904751f34b7f7d1dd35ce014f61a39af56b04bceed618a81"
+    },
+    "vocab-uscis-01": {
+      "file": "vocab-uscis-01.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Constitution. The supreme written law that sets up the United States government. The U.S. Constitution was written in seventeen eighty-seven.",
+      "bytes": 39168,
+      "sha256": "970cd3290a75ca944bd327a172b024afeec71518cf5f108f07fd9692eb5c3a58"
+    },
+    "vocab-uscis-02": {
+      "file": "vocab-uscis-02.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Amendment. A formal written change or addition made to the U.S. Constitution. The Constitution currently has twenty-seven total amendments.",
+      "bytes": 37056,
+      "sha256": "72b127dd99191743080752ca438b34b47a984a24af73bcdbaa8b48f7e251aa33"
+    },
+    "vocab-uscis-03": {
+      "file": "vocab-uscis-03.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Bill of Rights. The first ten amendments protecting individual freedoms and legal rights. The Bill of Rights guarantees freedom of speech and religion.",
+      "bytes": 39744,
+      "sha256": "d6fb6ef66af0acc789b6502abdcbb5d8ad36fd26e34904b5b742b066ff23c050"
+    },
+    "vocab-uscis-04": {
+      "file": "vocab-uscis-04.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Rule of Law. The principle that every person and government leader must obey the law. Under the rule of law, no president or official is above the law.",
+      "bytes": 42624,
+      "sha256": "fc91919f2679dc61cc114d1ef3f8157ee2a5ff2bfc49f44e8222155d924d89c8"
+    },
+    "vocab-uscis-05": {
+      "file": "vocab-uscis-05.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Checks and Balances. The constitutional system stopping any one branch from becoming too powerful. Congress can override a presidential veto through checks and balances.",
+      "bytes": 47616,
+      "sha256": "76525eb749c6edda752524170a1eb4f403fd0ec98622654874f4c856355fbd56"
+    },
+    "vocab-uscis-06": {
+      "file": "vocab-uscis-06.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Veto. The President’s power to reject a bill passed by Congress. If the President issues a veto, Congress needs a two-thirds vote to pass it.",
+      "bytes": 41568,
+      "sha256": "e4af89a351a40a32a65afd4d28ecfd128a4991516d28f95bba82e27e89866790"
+    },
+    "vocab-uscis-07": {
+      "file": "vocab-uscis-07.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Cabinet. The group of top department secretaries who advise the President. The Secretary of Education and Attorney General serve in the Cabinet.",
+      "bytes": 36384,
+      "sha256": "8b97653f660ca8d0791fb11b562af0ec8cbd0da173a415d406f338dc75dd5e16"
+    },
+    "vocab-uscis-08": {
+      "file": "vocab-uscis-08.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Naturalization. The legal process by which a lawful permanent resident becomes a U.S. citizen. Applicants submit Form N-400 to apply for naturalization.",
+      "bytes": 40704,
+      "sha256": "772cdfca35c20de9c5652097449d95552b1eba9949ccebab224c79d365f6a12a"
+    },
+    "vocab-uscis-09": {
+      "file": "vocab-uscis-09.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Oath of Allegiance. The final solemn promise to support and defend the U.S. Constitution. New citizens take the Oath of Allegiance at their citizenship ceremony.",
+      "bytes": 43296,
+      "sha256": "bb6acd7f4cb067545c09314886ef481930c3043b2961c9840e9f63ccc7092c04"
+    },
+    "vocab-uscis-10": {
+      "file": "vocab-uscis-10.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Federalism. Sharing government power between the national government and individual states. States issue driver licenses while the federal government prints money.",
+      "bytes": 44448,
+      "sha256": "f2e22a6eab0b135bb66877b944702d2ed16ff30307f67c419e024c5bfe8cfcfc"
+    },
+    "vocab-cna-01": {
+      "file": "vocab-cna-01.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Scope of Practice. The exact care tasks a Maine CNA is legally trained and permitted to perform. Measuring vital signs is inside CNA scope, while giving medicine is not.",
+      "bytes": 48384,
+      "sha256": "f97791e7bdcccc62bff4f2591509e05f7423cd8d578031d15795b9c46c47110a"
+    },
+    "vocab-cna-02": {
+      "file": "vocab-cna-02.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "HIPAA. Federal law protecting the privacy of every resident’s health information. Under HIPAA, never discuss a resident’s diagnosis in a public hallway.",
+      "bytes": 40224,
+      "sha256": "4d53a16302a6ed3b4f2d4444ae6df05908532d0d68c031fbedd1b70f33f7a069"
+    },
+    "vocab-cna-03": {
+      "file": "vocab-cna-03.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Mandated Reporter. A healthcare worker legally required to report suspected abuse or neglect right away. As a mandated reporter, a CNA reports any unexplained bruise to the nurse.",
+      "bytes": 50304,
+      "sha256": "ea024da2c812fcea71ace3c0fec38e80fe9dadb0bb2aa6872036f9369ad58b13"
+    },
+    "vocab-cna-04": {
+      "file": "vocab-cna-04.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Hand Hygiene. Cleaning hands with soap and water or alcohol rub to stop germs from spreading. Wash with soap and warm water after caring for a resident with C. diff.",
+      "bytes": 40128,
+      "sha256": "1ebae3361b9fe68b0235baeff92f990a45a6152b701da3ddba0d59cde3d34630"
+    },
+    "vocab-cna-05": {
+      "file": "vocab-cna-05.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "PPE. Personal Protective Equipment such as gloves, gowns, masks, and goggles. Put on your gown before gloves, and remove dirty gloves first.",
+      "bytes": 42144,
+      "sha256": "d199e21fd52b647f97fe7631f7a96dd2aa317cd9d8105fcf37fc49c82d1d908b"
+    },
+    "vocab-cna-06": {
+      "file": "vocab-cna-06.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Gait Belt. A sturdy strap placed snugly over clothing to steady a resident during transfers. Lock wheelchair brakes and check the gait belt before standing a resident.",
+      "bytes": 42336,
+      "sha256": "70c264f37b7dc9d2c81352e44665435c1a592e22347901f0f6986409cb3c2068"
+    },
+    "vocab-cna-07": {
+      "file": "vocab-cna-07.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Intake and Output. Measuring all fluids a resident drinks and excretes in milliliters. Six ounces of water equals one hundred eighty milliliters of intake.",
+      "bytes": 44064,
+      "sha256": "93b1aa3c10f6cdd7ba5810b697bb04c287d5bcb0b3f73a5ef4cd2a160691882e"
+    },
+    "vocab-cna-08": {
+      "file": "vocab-cna-08.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Dysphagia. Difficulty swallowing food or liquids safely without choking or aspirating. Sit a resident with dysphagia upright at ninety degrees during meals.",
+      "bytes": 40896,
+      "sha256": "da74010b6ec173ffb8693f671e72268b4ac018f8ff62ce352ce9b1a5759f448c"
+    },
+    "vocab-cna-09": {
+      "file": "vocab-cna-09.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Restorative Care. Daily support that helps residents keep or rebuild independence and strength. Allowing extra time to button a sweater is good restorative care.",
+      "bytes": 45504,
+      "sha256": "fb1556bf4268cdc4388dd653a49f6ceb9ef9946019ec5b9c5d4d87ee2e1f5f56"
+    },
+    "vocab-cna-10": {
+      "file": "vocab-cna-10.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Objective Charting. Recording only measured facts you directly see, hear, smell, or feel. Chart \"ate half of lunch\" instead of writing an opinion like \"felt picky.\"",
+      "bytes": 47808,
+      "sha256": "1d31192d8b3bf7cf6193a1e4aec328e7797f66379db0e4be60475525281087f9"
+    },
+    "vocab-cdl-01": {
+      "file": "vocab-cdl-01.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "GVWR. Gross Vehicle Weight Rating—the maximum safe loaded weight of a vehicle. A single vehicle with a GVWR of twenty-six thousand one pounds requires Class B.",
+      "bytes": 56256,
+      "sha256": "4a2306275079f890b549b834e7696e7927136a1d08f029e5133aac12cd38977d"
+    },
+    "vocab-cdl-02": {
+      "file": "vocab-cdl-02.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Pre-Trip Inspection. A full safety walk-around checking tires, brakes, lights, and fluids before driving. Front steer tires need at least four thirty-seconds inch tread during pre-trip.",
+      "bytes": 50496,
+      "sha256": "56e348db1e57ba33d9798ca79a534b9c64372eaafbdd53a1a1e23cfb86b1e370"
+    },
+    "vocab-cdl-03": {
+      "file": "vocab-cdl-03.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Air Governor. The valve controlling when the air compressor pumps air into brake tanks. The air governor normally cuts out around one hundred twenty-five p s i.",
+      "bytes": 40128,
+      "sha256": "804b3fee24224df8ba061f88ed55d954b2b37781c3d141849937958d84e71b77"
+    },
+    "vocab-cdl-04": {
+      "file": "vocab-cdl-04.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Spring Brakes. Powerful emergency and parking brakes held off by air pressure. If air pressure falls between twenty and forty-five p s i, spring brakes pop out.",
+      "bytes": 48288,
+      "sha256": "fe50dcbad3e068eacce35e2d1a5d30d848b0d2aa6f5a7c3f17f3ab3cbcc2f9b0"
+    },
+    "vocab-cdl-05": {
+      "file": "vocab-cdl-05.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Slack Adjuster. The mechanical arm connecting the air-brake pushrod to the wheel brake cam. Check during pre-trip that pushrod travel stays within safe slack limits.",
+      "bytes": 44544,
+      "sha256": "4fe088e494b504984c1bedbb645e14e20385046881db3b246386c70f7d0aece1"
+    },
+    "vocab-cdl-06": {
+      "file": "vocab-cdl-06.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "No-Zone. Large blind spots around the front, back, and sides of a truck or bus. Scan mirrors every few seconds to spot cars entering your side No-Zones.",
+      "bytes": 39936,
+      "sha256": "b5f57650b0c61ca6e5899565fbe6d677f2fcfb458d7582c992eb6e688316bf18"
+    },
+    "vocab-cdl-07": {
+      "file": "vocab-cdl-07.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Off-Tracking. When a long vehicle’s rear wheels follow a tighter inner path during a turn. Swing carefully on right turns so off-tracking rear tires clear the curb.",
+      "bytes": 44928,
+      "sha256": "94ac65e70ba8a14859962f954b6b262746157caec53803de3e604b8367d066d7"
+    },
+    "vocab-cdl-08": {
+      "file": "vocab-cdl-08.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Black Ice. A thin, clear frozen glaze on winter roads that looks like wet pavement. Slow down gently on Maine bridges where black ice forms first.",
+      "bytes": 47808,
+      "sha256": "cb5eb3ddb736dc15a4846c3d30154f0d7541f3d69a737c2230dbfd83cb580327"
+    },
+    "vocab-cdl-09": {
+      "file": "vocab-cdl-09.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Hydroplaning. When tires ride up on a film of rain water and lose contact with the road. Worn tire tread increases hydroplaning risk during heavy rainstorms.",
+      "bytes": 42816,
+      "sha256": "e3f49c420f352af7b6ee1a82db650082329aad8823a39253649b7e083b076924"
+    },
+    "vocab-cdl-10": {
+      "file": "vocab-cdl-10.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Hours of Service. Federal rest and driving limits designed to prevent dangerous driver fatigue. Property-carrying drivers follow the eleven-hour driving limit under Hours of Service.",
+      "bytes": 46848,
+      "sha256": "aa5ee7b255e153f3b02ef3baebc7f880756f9923f7886d92211ae4fff8fd05a7"
+    },
+    "vocab-diglit-01": {
+      "file": "vocab-diglit-01.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Phishing. A scam email or text pretending to be a trusted agency to steal passwords or money. A fake toll text using a dot x y z web link is phishing.",
+      "bytes": 48768,
+      "sha256": "5d560bd954e4f8c4b6eda45bcb12b4e7b0410887451f0f4c0f2bd62222b36bb2"
+    },
+    "vocab-diglit-02": {
+      "file": "vocab-diglit-02.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Passphrase. A long password made of four random words that is easy to remember yet hard to guess. A twelve-character passphrase protects your email far better than a birthday.",
+      "bytes": 45696,
+      "sha256": "3baf7c76ed1df2705127f8ac341641b789f30bb43b891466313cec5e52be0266"
+    },
+    "vocab-diglit-03": {
+      "file": "vocab-diglit-03.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Two-Factor Authentication. A second login check—such as a phone code—added on top of your password. Turning on two-factor authentication blocks hackers even if they guess your password.",
+      "bytes": 48384,
+      "sha256": "7d136b32c65860c624b5191c5000f13d482be59cdbf76109144d6ba22196a4cd"
+    },
+    "vocab-diglit-04": {
+      "file": "vocab-diglit-04.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Attachment. A separate file—such as a PDF resume—sent along with an email message. Check that your PDF attachment is added before clicking Send on a job email.",
+      "bytes": 44544,
+      "sha256": "e6d809c673ada66b626f030585c4c85a4b29ac95c3fbdfa454d2e8982ce583ad"
+    },
+    "vocab-diglit-05": {
+      "file": "vocab-diglit-05.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "PDF. Portable Document Format—a locked file layout that looks identical on every screen. Export your resume as a PDF so margins never shift for hiring managers.",
+      "bytes": 49248,
+      "sha256": "8a9db28481050f8be82f34b1dd14dfd1ea549a2aecdab8ebd26ea8bed0edadcd"
+    },
+    "vocab-diglit-06": {
+      "file": "vocab-diglit-06.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Browser Tab. One open web page window sitting along the top bar of your internet browser. Sign out and close every browser tab before leaving a shared Chromebook.",
+      "bytes": 42816,
+      "sha256": "4fe2f74935133ab680dada7c10e59e174386dcb91aeb08540df71008baf6ed44"
+    },
+    "vocab-diglit-07": {
+      "file": "vocab-diglit-07.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Commenter Access. A cloud sharing setting that lets a teacher suggest edits without changing your text. Give your career coach Commenter access when sharing a draft cover letter.",
+      "bytes": 42528,
+      "sha256": "8ab10e58c780a81806ed3068af149c0b10c4b07e79a0be3aec2f48a6bffdc7b9"
+    },
+    "vocab-diglit-08": {
+      "file": "vocab-diglit-08.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Telehealth Portal. A secure clinic website used for video doctor visits, messages, and test results. Log into your telehealth portal fifteen minutes early to test audio and video.",
+      "bytes": 50016,
+      "sha256": "cb9faf75d573448f4736a49de37af0c040f329504bc133e52c916fe6768e568c"
+    },
+    "vocab-diglit-09": {
+      "file": "vocab-diglit-09.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Required Field. An online form box—marked with a red star—that must be filled before submitting. Complete every required field on a job portal to get a confirmation number.",
+      "bytes": 46368,
+      "sha256": "a8295def2e02ac7032b0920436d134f3cdc2490a95492e4efe503a559a245648"
+    },
+    "vocab-diglit-10": {
+      "file": "vocab-diglit-10.mp3",
+      "lang": "en",
+      "category": "library-vocab-card",
+      "core": 0,
+      "text": "Sign Out. Closing your logged-in session completely so the next person cannot open your account. Always click Sign Out and refuse Remember Password on a library computer.",
+      "bytes": 45216,
+      "sha256": "6d5610ffa4647d550aea8628631527feb46a52d4be461e4598af7464e4706653"
+    },
+    "casas-listen-01": {
+      "file": "casas-listen-01.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hello! Welcome to Portland Adult Education at fourteen Locust Street. Our registration desk opens at eight thirty in the morning and closes at twelve thirty on Friday.",
+      "bytes": 37344,
+      "sha256": "af18672314d47a19ccd89222cd771a3a63fc02c1dc2a8cc2c8a574d360762e54"
+    },
+    "casas-listen-02": {
+      "file": "casas-listen-02.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hi Nadia, this is Bayside Clinic calling about your visit tomorrow. Please arrive at nine fifteen and bring your photo ID and MaineCare card to the front desk.",
+      "bytes": 38976,
+      "sha256": "04b428cc75b93d10acd781592f97ee8948cd65ba9b445a3e4e5a440325a13e97"
+    },
+    "casas-listen-03": {
+      "file": "casas-listen-03.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Attention METRO riders at Elm Street Pulse. The Route Two bus to Forest Avenue is now boarding at Bay Five. Please have your two-dollar cash fare or smart card ready.",
+      "bytes": 47616,
+      "sha256": "215b2c4010188119490bcd205840e541d2ebc432b353e46c54c4c33ee32f957d"
+    },
+    "casas-listen-04": {
+      "file": "casas-listen-04.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Good afternoon, David. Your allergy medicine is ready at Congress Street Pharmacy. Your copay is five dollars, and our pickup counter stays open until six o clock tonight.",
+      "bytes": 38304,
+      "sha256": "d7c17f3ee36acbf552eb055396f0a18611815f2d7a651d70be2f5e920d180efc"
+    },
+    "casas-listen-05": {
+      "file": "casas-listen-05.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hello, this is Nurse Kelly at East End School calling for Carlos. Your daughter has a mild fever of one hundred degrees and is resting in the health office. Please come sign her out at the main office door when you can.",
+      "bytes": 49056,
+      "sha256": "fb9030fe58e8f671491132c4084b85b6134f899129a437fc3791a7f75f0c6a23"
+    },
+    "casas-listen-06": {
+      "file": "casas-listen-06.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hi Fatima, this is Elena at Harbor Hotel. Tomorrow’s morning huddle moved from seven o clock to seven thirty because our laundry truck is running late. Please clock in at seven twenty-five in the basement break room.",
+      "bytes": 48384,
+      "sha256": "c62cd1fef57a6ece64c816fb72bf746874029f6d59f2530e1711bddc5b134670"
+    },
+    "casas-listen-07": {
+      "file": "casas-listen-07.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "This is a Portland winter parking alert. A citywide snow ban begins tonight at ten p.m. and ends tomorrow at six a.m. Free yellow-zone parking lots open at five p.m. so residents can move cars off street plow routes.",
+      "bytes": 57504,
+      "sha256": "eafb0bb91cd91186ba8e6ba1f730c443e9f6052e19548aa1f7692f882d80b992"
+    },
+    "casas-listen-08": {
+      "file": "casas-listen-08.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hi Jean, this is Portland Community Dental calling about your Thursday cleaning at ten a.m. Our hygienist is out sick, so we moved your visit to Monday at one thirty. Please call us back if Monday does not fit your work shift.",
+      "bytes": 55488,
+      "sha256": "5cf62d2c6bda790c6052d288dc95170f049ce796718daaf01c5c9a39e84a84c1"
+    },
+    "casas-listen-09": {
+      "file": "casas-listen-09.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hello tenants at forty-two Danforth Street. A licensed technician will inspect apartment radiators this Wednesday between nine a.m. and noon to make sure every room holds sixty-eight degrees. Please move sofas two feet away from vents before Wednesday morning.",
+      "bytes": 67296,
+      "sha256": "c6b2c55c4aa02fc26201f9f6306a09e7d30d2b52136f4a0c86e624df775acb87"
+    },
+    "casas-listen-10": {
+      "file": "casas-listen-10.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Good morning, Amina. Your video visit with Dr. Park is confirmed for Thursday at two thirty, and a Somali medical interpreter will join the screen at two twenty-five. If your home Wi-Fi drops out, call us by Wednesday afternoon to switch to a phone call.",
+      "bytes": 62016,
+      "sha256": "a2e55fd796d7c30a0af0c1ec8901a556650d0133903d6e259c5bd0e689a44a77"
+    },
+    "casas-listen-11": {
+      "file": "casas-listen-11.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Quick morning update for the kitchen crew. Because of Congress Street paving, the dairy truck will unload at the side alley door at eight thirty instead of the front dock. Check milk temperatures with a clean probe before signing, and reject anything above forty-one degrees.",
+      "bytes": 63168,
+      "sha256": "095b4d4c5cfbef4a52da3a4b055f61ede29aa95ac9e9595e486c5030bc8ecced"
+    },
+    "casas-listen-12": {
+      "file": "casas-listen-12.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Congratulations on your job offer at Casco Senior Living, Sam. Orientation starts Tuesday at eight a.m. in Cedar Room. For federal Form I-9 verification, bring original unexpired documents—either your passport or both your Maine ID and Social Security card. Photocopies cannot be accepted.",
+      "bytes": 81024,
+      "sha256": "b8e1d3f1f63952b385fb48dae5f6a53487221ada1492ee492e131b0478324b22"
+    },
+    "casas-listen-13": {
+      "file": "casas-listen-13.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hello, this is Priya from Casco Credit Union about your October statement. An automatic utility payment dropped your balance twenty-two dollars below zero, causing a thirty-five-dollar fee. Because this is your first overdraft in twelve months, we can waive it if you bring the balance above zero within five business days.",
+      "bytes": 78528,
+      "sha256": "39983f777e4d4b5f88db016d8cd736a2298d9508b3c9884c404aca04a599876b"
+    },
+    "casas-listen-14": {
+      "file": "casas-listen-14.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Welcome to the Greater Portland Hiring Fair. General employer booths stay open downstairs until three p.m., and our career coaches near Entrance B offer quick ten-minute resume checks. Healthcare recruiters holding on-the-spot CNA and dietary interviews are upstairs in Room two-oh-four—be sure to sign their clipboard before one thirty.",
+      "bytes": 82656,
+      "sha256": "8c1ed8f691105b8d7d91d4deebbf72d6b5f9e8cb6c21923dedc9bd08dda7180f"
+    },
+    "casas-listen-15": {
+      "file": "casas-listen-15.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "A quick reminder from Portland Public Works. Curbside household trash goes in official purple city bags by six thirty a.m. Clean cardboard, rinsed metal cans, and numbered plastic bottles belong loose—not inside plastic bags—in your blue recycling cart, because plastic shopping bags jam our sorting rollers.",
+      "bytes": 80448,
+      "sha256": "20a4d1406e666b29c337274fdec3c0ccc06b36378ed00aa2a5815898739ec92e"
+    },
+    "casas-listen-16": {
+      "file": "casas-listen-16.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hi Samira, this is Jordan in Payroll. Your four Saturday overtime hours were added at one-and-a-half times pay, so your net deposit of one thousand one hundred eleven dollars lands Friday morning. If you want to adjust next year’s health plan, return the open-enrollment form to the front office by Wednesday, November fifth.",
+      "bytes": 74976,
+      "sha256": "6bec7c1ae9ee600c86c468e3d566067e06ec28eae9ae2f630f7eb24f66cb8896"
+    },
+    "casas-listen-17": {
+      "file": "casas-listen-17.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hi Sofia, this is the clinical coordinator checking files for our November CNA cohort. Your quiz average is ninety-four percent, which is terrific, but your two-step TB result is missing. Partner hospitals defer any trainee whose file stays incomplete fewer than ten business days before clinicals start, so please upload it by Friday.",
+      "bytes": 82368,
+      "sha256": "6a958751bc5e1eee022fe9174614b872063548e9ca1c396a9419ddcda837de2c"
+    },
+    "casas-listen-18": {
+      "file": "casas-listen-18.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "This is a courtesy call from Pine Tree Electric. Our Equal Payment Plan averages high winter bills evenly across twelve months at zero extra charge. Between November fifteenth and April fifteenth, Maine winter rules protect residential homes—so if you fall behind, call customer support right away to set up a payment plan.",
+      "bytes": 77376,
+      "sha256": "d17a5e9bc27f961e08d1f74d4f63bdacd191070bb6aaa5e2b14b98120502d27b"
+    },
+    "casas-listen-19": {
+      "file": "casas-listen-19.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Hi Hassan, this is Fore River Management calling about your August thirty-first move-out. Please schedule your walk-through three days early and leave a written forwarding address with your keys so we can mail your deposit within thirty days. Normal paint scuffing counts as wear and tear and will not be charged.",
+      "bytes": 62496,
+      "sha256": "0460d18a6119ce1ccf4976aca4882a6545a9fbb3cb9dde88bd059e21ce58c599"
+    },
+    "casas-listen-20": {
+      "file": "casas-listen-20.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Team reminder on shift trades: you may swap with a trained coworker in the same role if both sign the swap form forty-eight hours ahead. Keep in mind that any swap pushing either worker past forty weekly hours needs manager pre-approval, and you remain responsible for your shift until I sign off.",
+      "bytes": 69504,
+      "sha256": "3801587dbb01d4c946f371fd0b3ccc41a2efe3cbb4d31f2bd770862011173db7"
+    },
+    "casas-listen-21": {
+      "file": "casas-listen-21.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Welcome to the Portland CareerCenter grant briefing. Approved WIOA vouchers pay tuition, state exams, and boots or scrubs for CNA and CDL-B training. First complete intake testing, orientation, and two employer interviews—and wait for written approval rather than paying out of pocket, since vouchers pay schools directly.",
+      "bytes": 81024,
+      "sha256": "c89cd8fb5603b51e0d5a7d62f82770975a60e15a0aa40cd5ab0c6adc4a40719d"
+    },
+    "casas-listen-22": {
+      "file": "casas-listen-22.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Attention night crew: we installed an automatic sanitizer dispenser in Closet B. Press the blue button to fill spray bottles with cool water—hot water creates irritating chemical vapors. If a bottle’s secondary hazard label peels off or turns unreadable, bring it to the shift lead for replacement rather than guessing.",
+      "bytes": 80736,
+      "sha256": "d4c3d7ab4f073e282ab4f7d33b7f7fd082810b4db2707bc4e412526e20a85a6d"
+    },
+    "casas-listen-23": {
+      "file": "casas-listen-23.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Under Maine Earned Paid Leave, workers at covered companies with over ten staff earn one paid hour per forty hours worked, up to forty hours a year. Accrual starts on day one, though staff wait one hundred twenty calendar days before using hours for illness, family care, or personal needs with notice.",
+      "bytes": 74976,
+      "sha256": "e922330e4f4f69cd8672667ef3eba1e21de3c67e91b9c6284306f73675b0e66e"
+    },
+    "casas-listen-24": {
+      "file": "casas-listen-24.mp3",
+      "lang": "en",
+      "category": "library-casas-listening",
+      "core": 0,
+      "text": "Thank you for asking about electric buses in Maine winters. Cold air does trim battery range by roughly twenty percent on freezing mornings. Rather than cutting routes, planners schedule brief midday top-up charges at the downtown hub, keeping ninety-eight percent of runs on time while removing diesel exhaust from streets.",
+      "bytes": 79584,
+      "sha256": "4269197c70ff884e86fa317d47a6064817e13897dfbfaad334d621cd69c21015"
+    },
+    "hiset-lab-01": {
+      "file": "hiset-lab-01.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Portland Community Garden Tomato Sunlight Trial. Students compared two identical raised beds with the same soil and watering. The control bed received 4 hours of sun under shade cloth and yielded 6.8 pounds of tomatoes. The experimental bed received 8 hours of direct sun and yielded 14.2 pounds over eight weeks.",
+      "bytes": 82848,
+      "sha256": "85b8294d48049c34bb5536688e24b1f45358225effe91dc17286ad28b465692f"
+    },
+    "hiset-lab-02": {
+      "file": "hiset-lab-02.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Casco Bay Surface Water Temperature line chart from 2015 to 2025. August peak temperatures rose from 64 degrees Fahrenheit in 2015 to 66 in 2019 and 70 in 2025. February low temperatures rose from 36 degrees in 2015 to 38 in 2021 and 40 degrees Fahrenheit in 2025.",
+      "bytes": 85536,
+      "sha256": "c9a852a0a5558c0e0745aeac9c0260b94699479e832d6267b038fdaf58fec9ee"
+    },
+    "hiset-lab-03": {
+      "file": "hiset-lab-03.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Home Weatherization and Winter Heating Fuel Use bar chart. An uninsulated Maine home used 920 gallons of heating oil per year. Attic-only insulation lowered use to 710 gallons. Adding wall and attic insulation reached 560 gallons, and full air sealing with a heat pump cut oil use to 310 gallons.",
+      "bytes": 93024,
+      "sha256": "37aa162b75f9e062f30aa9c7f31aec6e2f93827f51904327d13dc06f198f64c7"
+    },
+    "hiset-lab-04": {
+      "file": "hiset-lab-04.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Soap Scrub versus Water-Only Hand Hygiene Swab Lab. Ten control students rinsed hands in warm water for 20 seconds and averaged 48 bacterial colonies after 48 hours. Ten experimental students scrubbed with liquid soap and warm water for 20 seconds and averaged 6 colonies, an 87.5 percent reduction.",
+      "bytes": 87936,
+      "sha256": "51146a7164e989791f5d349829854ee4ca8537b6cd892a03ccfff2b634cd4ac4"
+    },
+    "hiset-lab-05": {
+      "file": "hiset-lab-05.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Maine Coastal Water Temperature and Dissolved Oxygen table. At 6 AM water was 15 degrees Celsius with 8.6 milligrams per liter of dissolved oxygen. At 10 AM it was 17.5 degrees and 8.2. At 2 PM it peaked at 21 degrees with 7.1, and at 6 PM it cooled to 19 degrees with 7.6 milligrams per liter.",
+      "bytes": 92544,
+      "sha256": "ea218161b1dd5069fe76945f0857dd45cb025f5eb7d1fea0791264c0d8ebe65b"
+    },
+    "hiset-lab-06": {
+      "file": "hiset-lab-06.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Winter Road Salt and Roadside Seed Germination experiment. Fifty white clover seeds were tested in three dishes at 20 degrees Celsius. The control dish in 0 percent salt sprouted 94 percent of seeds. At 1 percent salt, germination dropped to 62 percent, and at 3 percent salt, it fell to 18 percent.",
+      "bytes": 85056,
+      "sha256": "4a74f834140ea2d06bff7e92e45342e6f8ab97dce0a15ce778f579cfb9baa45c"
+    },
+    "hiset-lab-07": {
+      "file": "hiset-lab-07.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Greater Portland Commuter Mode Share bar chart comparing 2018 and 2024. Driving alone fell from 74 percent in 2018 to 60 percent in 2024. METRO bus rose from 8 to 11 percent, walking and biking moved from 12 to 13 percent, and working from home climbed from 6 to 16 percent.",
+      "bytes": 86976,
+      "sha256": "c4ae1ccccc6a732f6d46d0d2b05ae8a59c21dcb226a608b46069b90018c11bb5"
+    },
+    "hiset-lab-08": {
+      "file": "hiset-lab-08.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Entry Wage Index versus 1-Bedroom Rent Index line chart from 2019 to 2024, where 2019 equals 100. The wage index rose steadily to 110 in 2021 and 126 in 2024. The rent index stood at 104 in 2020, jumped to 130 in 2022, and reached 146 in 2024.",
+      "bytes": 98496,
+      "sha256": "8c05c5c1efcc64a85c01136c6d08fd1beca5a3183bbfb87ae2580a270bf5532d"
+    },
+    "hiset-lab-09": {
+      "file": "hiset-lab-09.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Federalism table showing shared and separate civic powers. Immigration and citizenship law is set at the federal level. Public education relies mainly on state and local control with federal civil-rights grants. Interstate highways and driver or CNA licensing combine federal baseline standards with Maine state operations.",
+      "bytes": 85248,
+      "sha256": "820cd055e7461ab11a65b4a45e4da42fb54c8c4c39e012ebc2f4ecedaf5af9c5"
+    },
+    "hiset-lab-10": {
+      "file": "hiset-lab-10.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Voter Turnout by Election Type bar chart for sample Maine precincts. Turnout reached 78 percent in Presidential elections, 64 percent in Midterm Governor races, 39 percent in Municipal Council elections, and 26 percent in off-cycle Special Bond votes.",
+      "bytes": 67968,
+      "sha256": "5117ce79f673866e561c1f72481bed269bc5b5fe4d347bb177060b9f0d7c311d"
+    },
+    "hiset-lab-11": {
+      "file": "hiset-lab-11.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Maine Wind and Solar Electricity Share line chart from 2016 to 2024. The combined wind and solar share rose from 18 percent in 2016 to 23 percent in 2018, 27 percent in 2020, 34 percent in 2022, and 41 percent in 2024.",
+      "bytes": 82368,
+      "sha256": "21c897778b735e0da798da3fb711557b3d890f5babb9bd9eb23d00ecbf45c394"
+    },
+    "hiset-lab-12": {
+      "file": "hiset-lab-12.mp3",
+      "lang": "en",
+      "category": "library-hiset-lab",
+      "core": 0,
+      "text": "Illustrative Municipal Operating Budget Summary totaling 300 million dollars. Public Schools and Adult Ed receive 144 million dollars or 48 percent. Public Safety receives 54 million or 18 percent. Public Works and Transit receive 48 million or 16 percent, and Health, Housing and Admin receive 54 million or 18 percent.",
+      "bytes": 93504,
+      "sha256": "e4045848ab39ffa582f6cfeafdfeec32cd7d9d0d278b7fa549ffa2c3565ad4d4"
     }
   }
 }

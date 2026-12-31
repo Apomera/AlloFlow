@@ -12,6 +12,8 @@ const makePhraseSheets = require('../dev-tools/pae-study/bridge/phrase-sheets.cj
 const makeTutorCompanion = require('../dev-tools/pae-study/bridge/tutor-companion.cjs');
 const makeDeskTents = require('../dev-tools/pae-study/bridge/desk-tents.cjs');
 const makeItBrief = require('../dev-tools/pae-study/bridge/it-privacy-brief.cjs');
+const makeLobbyPoster = require('../dev-tools/pae-study/bridge/lobby-poster.cjs');
+const makeDirectorBrief = require('../dev-tools/pae-study/bridge/director-brief.cjs');
 const decode = require('../vendor/jsqr-1.4.0.js');
 const guide = readFileSync(resolve(import.meta.dirname, '../pae-study.html'), 'utf8');
 const { languages, ui } = JSON.parse(guide.match(/id="lesson-data">(.+?)<\/script>/)[1]);
@@ -56,7 +58,7 @@ describe('Waitlist Bridge take-home invitations', () => {
     const build = require('../dev-tools/pae-study/bridge/pilot-start.cjs');
     const protocol = readFileSync(resolve(import.meta.dirname, '../docs/pae-waitlist-bridge-pilot.md'), 'utf8');
     for (const kit of [null, 'PAE-Waitlist-Bridge-Pilot-Kit.pdf']) {
-      const startHtml = build(protocol, kit, !!kit, !!kit, !!kit, !!kit);
+      const startHtml = build(protocol, kit, !!kit, !!kit, !!kit, !!kit, !!kit, !!kit);
       expect(startHtml).toContain("connect-src 'none'");
       expect(startHtml).toContain("form-action 'none'");
       const styleBody = startHtml.match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -69,20 +71,23 @@ describe('Waitlist Bridge take-home invitations', () => {
       const local = links.filter(href => !href.startsWith('https:') && !href.startsWith('#'));
       for (const href of links.filter(href => href.startsWith('#'))) expect(doc.getElementById(href.slice(1))).toBeTruthy();
       expect([...new Set(local)].sort()).toEqual([
-        'site/pae-study.html', 'site/pae-library.html', 'site/pae-study.html?shared=1',
-        'staff/pae-language-review.html',
+        'site/pae-study.html', 'site/pae-library.html', 'site/pae-library.html#tour=1', 'site/pae-study.html?shared=1',
+        'staff/pae-director-brief.html', 'staff/pae-language-review.html',
         'staff/pae-welcome-cards.html', 'staff/pae-listening-cards.html',
         'staff/pae-waitlist-bridge-observation.html', 'staff/pae-waitlist-bridge-totals.html',
         'staff/pae-everyday-phrases.html', 'staff/pae-tutor-companion.html',
-        'staff/pae-desk-tents.html', 'staff/pae-it-privacy-brief.html', 'staff/pae-device-check.html',
+        'staff/pae-desk-tents.html', 'staff/pae-lobby-poster.html', 'staff/pae-it-privacy-brief.html', 'staff/pae-device-check.html',
         ...(kit ? [
           'staff/' + kit, 'staff/PAE-Everyday-Phrases.pdf', 'staff/PAE-Language-Guide.pdf',
-          'staff/PAE-Tutor-Companion.pdf', 'staff/PAE-IT-Privacy-Accessibility-Brief.pdf'
+          'staff/PAE-Tutor-Companion.pdf', 'staff/PAE-IT-Privacy-Accessibility-Brief.pdf',
+          'staff/PAE-Lobby-Poster.pdf', 'staff/PAE-Director-Executive-Brief.pdf'
         ] : [])
       ].sort());
       expect(local.filter(href => href.includes('?'))).toEqual(['site/pae-study.html?shared=1']);
       expect(doc.querySelector('nav.preview a[href*="shared"]')).toBeNull();
       expect(doc.querySelector('nav.preview a[href="site/pae-library.html"]').textContent).toContain('16 languages');
+      expect(doc.querySelector('nav.links a[href="site/pae-library.html#tour=1"]').textContent).toContain('2-Minute Director & Staff Tour');
+      expect(doc.querySelector('nav.links a[href="staff/pae-director-brief.html"]').textContent).toContain('PAE Director Executive Brief');
       expect(doc.querySelector('nav.links a[href="staff/pae-welcome-cards.html"]').textContent).toContain('QR Starter Pack');
       expect(doc.querySelector('nav.links a[href="staff/pae-welcome-cards.html"]').textContent).toContain('16-language recorded sound board');
       expect(doc.querySelector('nav.links a[href="staff/pae-device-check.html"]').textContent).toContain('Multi-Device Pilot Readiness Matrix');
@@ -93,20 +98,40 @@ describe('Waitlist Bridge take-home invitations', () => {
       expect(doc.querySelector('nav.links a[href="staff/pae-everyday-phrases.html"]').textContent).toContain('six printable packs');
       expect(doc.querySelector('nav.links a[href="staff/pae-tutor-companion.html"]').textContent).toContain('1-on-1 Tutor Companion');
       expect(doc.querySelector('nav.links a[href="staff/pae-desk-tents.html"]').textContent).toContain('QR table tents');
+      expect(doc.querySelector('nav.links a[href="staff/pae-lobby-poster.html"]').textContent).toContain('14 Locust St');
       expect(doc.querySelector('nav.links a[href="staff/pae-it-privacy-brief.html"]').textContent).toContain('WCAG 2.1 AA');
-      expect(startHtml).toContain('4,104');
-      expect(startHtml).toContain('2,619 bridge + 237 core + 720 multilingual + 528 pre-literate');
-      expect(startHtml).toContain('1,524 library-only studio recordings');
-      expect(startHtml).toContain('936 audited MCQs');
-      expect(startHtml).toContain('~108 MB');
+      expect(startHtml).toContain('4,216');
+      expect(startHtml).toContain('2,731 bridge + 237 core + 720 multilingual + 528 pre-literate');
+      expect(startHtml).toContain('1,620 library-only studio recordings');
+      expect(startHtml).toContain('984 audited MCQs');
+      expect(startHtml).toContain('20 banks');
+      expect(startHtml).toContain('152 Test Prep Hub packs');
+      expect(startHtml).toContain('7 printable PDFs');
+      expect(startHtml).toContain('~115 MB');
       expect(startHtml).toContain('~8–9 MB');
-      expect(startHtml).toContain('~9–36 MB');
-      expect(startHtml).toContain('~80 MB');
+      expect(startHtml).toContain('~9–39 MB');
+      expect(startHtml).toContain('~87 MB');
+      expect(startHtml).toContain('Quick-Find');
+      expect(startHtml).toContain('PAE Director Executive Brief');
       expect(startHtml).toContain('12 Leveled Read-Along Portland Stories (EFL 1–4)');
+      expect(startHtml).toContain('60-Term Track Vocabulary Flashcard Deck');
+      expect(startHtml).toContain('CASAS Listening STEPS Audio-First Studio');
+      expect(startHtml).toContain('HiSET Science &amp; Social Studies Data &amp; Experiment Lab');
+      expect(startHtml).toContain('HiSET Annotated Score 2 · 4 · 6 Model Essays');
+      expect(startHtml).toContain('Maine Career Resume &amp; Cover Letter Workshop');
+      expect(startHtml).toContain('Maine Paycheck, Overtime &amp; Monthly Budget Simulator');
+      expect(startHtml).toContain('10-Question USCIS Oral Officer Mock (6/10 pass gate)');
       expect(startHtml).toContain('Language Bridge &amp; Cognates');
       expect(startHtml).toContain('4 interactive Visual Math Manipulatives');
       expect(startHtml).toContain('Projector Mode');
       expect(startHtml).toContain('PAE1|');
+      expect(startHtml).toContain('Goal Launcher');
+      expect(startHtml).toContain('Focus Mode');
+      expect(startHtml).toContain('Zero-PII Printable Milestone Certificates');
+      expect(startHtml).toContain('Reading Ruler');
+      expect(startHtml).toContain('Soft Night');
+      expect(startHtml).toContain('Dyslexia-Friendly Spacing');
+      expect(startHtml).toContain('2-Minute Director &amp; Staff Showcase Tour');
       expect(startHtml).toContain('LESLLA Survival Numeracy');
       expect(startHtml).toContain('Pronunciation &amp; Voice Lab');
       expect(startHtml).toContain('Sentence Builder &amp; Grammar');
@@ -115,7 +140,7 @@ describe('Waitlist Bridge take-home invitations', () => {
       expect(startHtml).toContain('My Personal Study Plan');
       expect(startHtml).toContain('Waitlist Study Summary Slip');
       expect(startHtml).toContain('PAE-XXXX-XXXX');
-      expect(startHtml).not.toMatch(/3,?290|3,?972|3,?997|4,?092|710 library-only|1,?392 library-only|1,?417 library-only|1,?512 library-only|832 audited|857 audited|912 audited|~63 MB|~73–75 MB|~9–35 MB|~35 MB|~10 MB/i);
+      expect(startHtml).not.toMatch(/3,?290|3,?972|3,?997|4,?092|4,?104|4,?180|710 library-only|1,?392 library-only|1,?417 library-only|1,?512 library-only|1,?524 library-only|1,?584 library-only|832 audited|857 audited|912 audited|936 audited|~63 MB|~73–75 MB|~80 MB|~9–35 MB|~9–36 MB|~113 MB|~35 MB|~10 MB/i);
       expect(doc.querySelectorAll('#evaluate-the-pilot ~ table')[0].querySelectorAll('tbody tr')).toHaveLength(7);
     }
   });
@@ -1290,7 +1315,10 @@ describe('1-on-1 Volunteer Tutor Companion sheets', () => {
     }
     expect(doc.getElementById('sheet-leslla').textContent).toContain('LESLLA Survival Numeracy');
     expect(doc.getElementById('sheet-esol').textContent).toContain('Read-Along Portland Story');
+    expect(doc.getElementById('sheet-casas').textContent).toContain('Listening STEPS');
     expect(doc.getElementById('sheet-hiset').textContent).toMatch(/~80\s*MB/);
+    expect(doc.getElementById('sheet-hiset').textContent).toContain('Score 2 · 4 · 6 Model Essays');
+    expect(doc.getElementById('sheet-workforce').textContent).toContain('Paycheck & Budget Simulator');
   });
 });
 
@@ -1406,5 +1434,128 @@ describe('1-Page IT Security, Privacy & Accessibility Brief', () => {
     expect(txt).toContain('verify_pae_host_bundle.cjs');
     expect(txt).toContain('package_pae_pilot.cjs --check-extracted');
     expect(txt).toContain('audit_pae_mcq_quality.cjs');
+  });
+});
+
+describe('Waiting-Room Lobby QR Poster', () => {
+  it('enforces strict SHA-256 CSP, renders all 16 native-script/RTL languages, and generates independently decodable custom HTTPS QR codes', () => {
+    const posterHtml = makeLobbyPoster(guide);
+    expect(posterHtml).toContain("connect-src 'none'");
+    expect(posterHtml).toContain("form-action 'none'");
+    expect(/\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|innerHTML/i.test(posterHtml)).toBe(false);
+    for (const [, body] of posterHtml.matchAll(/<(?:style|script)>([\s\S]*?)<\/(?:style|script)>/g)) {
+      expect(posterHtml).toContain("'sha256-" + createHash('sha256').update(body).digest('base64') + "'");
+    }
+
+    const { window } = new JSDOM(posterHtml, {
+      url: 'https://staff.example.org/pae-lobby-poster.html',
+      runScripts: 'dangerously',
+      beforeParse(w) { w.print = vi.fn(); }
+    });
+    open.push(window);
+    const doc = window.document;
+    const get = s => doc.querySelector(s);
+    const all = s => [...doc.querySelectorAll(s)];
+    const setAddr = val => {
+      const inp = get('#address');
+      inp.value = val;
+      inp.dispatchEvent(new window.Event('input', { bubbles: true }));
+    };
+
+    expect(get('a')).toBeNull();
+    expect(get('#poster-sheet').textContent).toContain('Start Learning While You Wait');
+    expect(get('#poster-sheet').textContent).toContain('14 Locust Street');
+    expect(get('#poster-sheet').textContent).toContain('16 Languages');
+    expect(get('#poster-sheet').textContent).toContain('No Login');
+    expect(get('#poster-sheet').textContent).toContain('Works Offline');
+
+    // All 16 languages rendered in native script with exact dir (RTL for ar/ps/fa)
+    const chips = all('#lang-grid .lang-chip');
+    expect(chips).toHaveLength(16);
+    for (const { code, name, englishName, dir } of languages) {
+      const chip = get('#lang-grid .lang-chip[lang="' + code + '"]');
+      expect(chip, code).toBeTruthy();
+      expect(chip.dir).toBe(dir);
+      expect(chip.querySelector('.native').textContent).toBe(name);
+      expect(chip.querySelector('.eng').textContent).toBe(englishName);
+    }
+
+    // Default preview mode prints cleanly without a URL and renders no QR SVG yet
+    expect(get('#poster-qr svg')).toBeNull();
+    expect(get('#print').disabled).toBe(false);
+
+    // Rejects invalid/private/non-HTTPS URLs cleanly and disables print
+    for (const bad of [
+      'http://school.example.org/pae-study.html',
+      'https://localhost/pae-study.html',
+      'https://192.168.1.9/pae-study.html',
+      'https://school.example.org/pae-study.html?lang=ar',
+      'https://school.example.org/pae-study.html#coach',
+      'https://school.example.org/index.html'
+    ]) {
+      setAddr(bad);
+      expect(get('#poster-qr svg'), bad).toBeNull();
+      expect(get('#print').disabled, bad).toBe(true);
+      expect(get('#status').classList.contains('warning'), bad).toBe(true);
+    }
+
+    // Valid HTTPS link generates decodable SVG QR and switches cleanly between study and library
+    const studyUrl = 'https://school.example.org/learning/pae-study.html';
+    const libraryUrl = 'https://school.example.org/learning/pae-library.html';
+    setAddr(studyUrl);
+    expect(get('#print').disabled).toBe(false);
+    expect(readQr(get('#poster-qr svg'))).toBe(studyUrl);
+    expect(get('#qr-url').hidden).toBe(false);
+    expect(get('#qr-url').textContent).toBe(studyUrl);
+
+    get('#target-page').value = 'library';
+    get('#target-page').dispatchEvent(new window.Event('change', { bubbles: true }));
+    expect(readQr(get('#poster-qr svg'))).toBe(libraryUrl);
+    expect(get('#qr-url').textContent).toBe(libraryUrl);
+
+    get('#print').click();
+    expect(window.print).toHaveBeenCalledOnce();
+    get('#clear-url').click();
+    expect(get('#poster-qr svg')).toBeNull();
+    expect(get('#qr-url').hidden).toBe(true);
+    expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+  }, 30000);
+});
+
+describe('1-Page PAE Director Executive Brief & 3-Minute Demo Script', () => {
+  it('stays script-free and form-free with strict SHA-256 CSP and presents proof points, Essential Ed/BurlingtonEnglish context, 3-minute demo script, and 6-week pilot checklist', () => {
+    const briefHtml = makeDirectorBrief();
+    const { window } = new JSDOM(briefHtml);
+    open.push(window);
+    const doc = window.document;
+
+    expect(doc.querySelector('script,iframe,[src],form,input,button,a')).toBeNull();
+    expect(briefHtml).toContain("default-src 'none'");
+    expect(briefHtml).toContain("form-action 'none'");
+    const styleText = doc.querySelector('style').textContent;
+    expect(briefHtml).toContain("'sha256-" + createHash('sha256').update(styleText).digest('base64') + "'");
+    expect(styleText).toContain('@media print');
+    expect(styleText).toContain('height:10.16in');
+
+    const sheets = [...doc.querySelectorAll('section.sheet')];
+    expect(sheets).toHaveLength(1);
+    const txt = sheets[0].textContent;
+    expect(txt).toContain('PAE Director Executive Brief & 3-Minute Demo Script');
+    expect(txt).toContain('16 Languages');
+    expect(txt).toContain('4,216');
+    expect(txt).toContain('984 Audited MCQs');
+    expect(txt).toContain('20 Banks');
+    expect(txt).toContain('7 Staff PDFs');
+    expect(txt).toContain('Essential Education');
+    expect(txt).toContain('BurlingtonEnglish');
+    expect(txt).toContain('3-Minute Live Demo Script');
+    expect(txt).toContain('site/pae-library.html#tour=1');
+    expect(txt).toContain('Airplane Mode');
+    expect(txt).toContain('~87 MB');
+    expect(txt).toContain('~9–39 MB');
+    expect(txt).toContain('PAE1|');
+    expect(txt).toContain('Clear all');
+    expect(txt).toContain('6-Week Pilot Launch Checklist');
+    expect(txt).toContain('14 Locust St');
   });
 });

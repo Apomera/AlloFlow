@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "title": "Maine Adult Career Resume & Cover Letter Templates",
+  "disclaimer": "Independent self-study career draft only. Keep personal contact details in paper or private files on shared computers—AlloFlow never saves or uploads your resume. Placeholder header: [Your Name] · Portland, ME · [Phone] · [Email].",
+  "industries": [
+    {
+      "id": "healthcare_cna",
+      "label": "Healthcare, CNA & Direct Care",
+      "summaryTemplate": "Compassionate, dependable direct-care candidate in Greater Portland, ME focused on safe patient assistance, clear team communication, infection prevention, and respectful resident support. Bilingual and multilingual communication strengths welcomed across Maine clinics and care facilities.",
+      "coreSkills": [
+        "Activities of Daily Living (ADL) & Mobility Support",
+        "Vital Signs, Intake/Output (mL) & Accurate Charting",
+        "Infection Control, Hand Hygiene & PPE Safety",
+        "Resident Rights, Dignity & Privacy (HIPAA Awareness)",
+        "Safe Transfers, Gait Belt & Fall Prevention",
+        "Calm Multilingual Patient & Family Communication",
+        "Team Handoff Reporting & Time Management",
+        "Basic Clinical Math & 24-Hour Military Time"
+      ],
+      "actionBullets": [
+        "Assisted residents and family members with daily routines, safe mobility, and comfortable meal setup while honoring dignity and personal preferences.",
+        "Measured and recorded temperatures, intake/output fluids in milliliters, and shift observations accurately for supervising nurses.",
+        "Followed strict hand-hygiene, PPE, and surface-sanitizing protocols to protect vulnerable patients and maintain a clean care environment.",
+        "Communicated calmly with diverse patients, families, and care teams, using plain language and visual cues to reduce anxiety.",
+        "Supported safe room organization, clean linen restocking, and timely call-bell response across busy day and evening shifts.",
+        "Reported changes in comfort, appetite, or mobility promptly to the charge nurse within approved direct-care scope of practice.",
+        "Collaborated reliably with nurses, therapists, and dietary staff to keep resident schedules running smoothly and on time.",
+        "Practiced Maine CNA safety standards, clinical measurement conversions, and patient privacy rules through ongoing adult education."
+      ],
+      "transferablePrompts": [
+        "Have you cared for an aging parent, child, or neighbor at home? Describe organizing meals, appointments, or daily comfort calmly.",
+        "Did you work in healthcare, pharmacy, or community health outside the United States? List practical care and listening strengths clearly.",
+        "Give an example of staying patient and reliable during a busy or stressful day when someone needed steady help.",
+        "List every language you speak or understand—multilingual staff are a major asset for Greater Portland patients and families."
+      ],
+      "coverLetter": {
+        "opening": "[Your Name] · Portland, ME · [Phone] · [Email]\n\nDear Hiring Team,\n\nI am writing to express my strong interest in the Healthcare / Direct Care role with your Greater Portland team. I bring steady reliability, genuine compassion for residents and patients, and careful attention to safety and clear communication.",
+        "body": "Through hands-on caregiving and focused study in Maine healthcare terminology, infection control, resident rights, and clinical math, I have built practical habits that support busy nursing teams. I take pride in following procedures accurately, responding calmly to patient needs, and working respectfully with families from many cultural and language backgrounds.",
+        "closing": "I would welcome the chance to meet in person, share how my practical experience and dedication fit your facility, and learn how I can support your team. Thank you for your time and consideration.\n\nSincerely,\n[Your Name]"
+      }
+    },
+    {
+      "id": "hospitality_food",
+      "label": "Hospitality, Food Service & Housekeeping",
+      "summaryTemplate": "Warm, organized hospitality and food-service worker in Portland, ME known for fast, accurate station prep, spotless sanitation, welcoming guest service, and dependable teamwork during peak seasonal and weekend shifts.",
+      "coreSkills": [
+        "Friendly Guest Service & Active Listening",
+        "Food Safety, Temperature Checks & Cross-Contamination Prevention",
+        "Kitchen Prep, Dish Station & Fast Table Reset",
+        "Hotel Housekeeping, Linen Care & Room Inspection",
+        "Point-of-Sale (POS) Cash Handling & Basic Math",
+        "High-Volume Shift Pacing & Multitasking",
+        "Multilingual Guest Assistance & Teamwork",
+        "Workplace Safety, Slip Prevention & Punctuality"
+      ],
+      "actionBullets": [
+        "Welcomed guests warmly and answered common questions clearly during busy breakfast, lunch, and coastal tourist dinner rushes.",
+        "Prepared ingredients, portioned menu items, and kept prep counters labeled, rotated (FIFO), and sanitized to Maine food-safety standards.",
+        "Turned over guest rooms and dining areas thoroughly on tight schedules while checking linens, supplies, and spotless presentation.",
+        "Maintained clean dish, glassware, and utensil flow so servers and line cooks stayed stocked throughout high-volume shifts.",
+        "Handled customer orders, menu requests, and basic cash or card transactions accurately with a calm, courteous attitude.",
+        "Restocked dry goods, paper supplies, and beverage stations proactively before rush periods to prevent service delays.",
+        "Communicated clearly with kitchen, front-desk, and housekeeping teammates to flag low inventory or special guest requests early.",
+        "Arrived on time for early morning, weekend, and seasonal shifts with a strong focus on safe lifting and wet-floor awareness."
+      ],
+      "transferablePrompts": [
+        "Have you cooked for large family gatherings, community events, or a family shop? Highlight safe food prep, pacing, and cleanliness.",
+        "Think of a time you helped an upset or confused customer feel respected and solved their problem calmly.",
+        "Describe how you stay organized and keep quality high when several tasks need attention at the same time.",
+        "Mention your availability for flexible morning, evening, or weekend shifts common in Portland hotels and restaurants."
+      ],
+      "coverLetter": {
+        "opening": "[Your Name] · Portland, ME · [Phone] · [Email]\n\nDear Hiring Manager,\n\nI am excited to apply for the Hospitality and Food Service position at your Portland location. I enjoy creating a clean, welcoming space for guests and supporting teammates during fast-paced shifts.",
+        "body": "I bring a strong work ethic, careful sanitation habits, and a calm, respectful approach to customer service. Whether preparing stations, keeping dining or guest rooms spotless, or helping visitors from diverse backgrounds feel welcome, I focus on accuracy, teamwork, and dependability from start to finish.",
+        "closing": "Thank you for considering my application. I am available to meet at your convenience to discuss how I can contribute reliably to your hospitality team.\n\nSincerely,\n[Your Name]"
+      }
+    },
+    {
+      "id": "trades_cdl_warehouse",
+      "label": "Trades, Driving, CDL & Warehouse Logistics",
+      "summaryTemplate": "Safety-first warehouse, delivery, and skilled-trades candidate in Southern Maine experienced in accurate order fulfillment, pre-trip vehicle checks, safe material handling, tool care, and dependable on-time schedules in all Maine weather conditions.",
+      "coreSkills": [
+        "Workplace Safety, PPE & Hazard Awareness",
+        "Pre-Trip Vehicle Inspection & Defensive Driving Habits",
+        "Receiving, Packing, Inventory Labels & Barcode Scanning",
+        "Safe Lifting, Pallet Jack & Material Handling",
+        "Tape Measure, Basic Shop Math & Reading Work Orders",
+        "Hand & Power Tool Care and Clean Work Areas",
+        "Route Scheduling & On-Time Local Delivery Support",
+        "Reliable Attendance in Early & Four-Season Shifts"
+      ],
+      "actionBullets": [
+        "Picked, packed, labeled, and verified outgoing shipments accurately against packing slips to prevent delivery errors.",
+        "Inspected work areas, tools, and loading zones daily for clear walkways, proper PPE use, and safe material stacking.",
+        "Practiced Maine BMV road signs, defensive driving habits, and systematic vehicle pre-trip inspection routines.",
+        "Loaded and unloaded carts, boxes, and supplies using safe team-lifting techniques to prevent injuries and product damage.",
+        "Tracked incoming stock quantities and organized warehouse shelves cleanly so teammates could locate parts quickly.",
+        "Followed written and spoken work orders, measurements, and supervisor checklists carefully to meet daily production targets.",
+        "Maintained tools, equipment, and shop floors in neat, ready-to-use condition at the end of every shift.",
+        "Communicated promptly with dispatchers and crew leads regarding route conditions, missing parts, or completed jobs."
+      ],
+      "transferablePrompts": [
+        "Have you repaired vehicles, built furniture, worked in construction, farming, or transport? Highlight hands-on tool and safety habits.",
+        "Describe how you double-check measurements, addresses, or part numbers so work is done right the first time.",
+        "Share an example of spotting a safety hazard early and fixing or reporting it before anyone got hurt.",
+        "Note your driver license status, safe driving record, or progress studying for a Maine permit or CDL-B."
+      ],
+      "coverLetter": {
+        "opening": "[Your Name] · Portland, ME · [Phone] · [Email]\n\nDear Hiring Manager,\n\nI am writing to apply for the Trades, Driving, or Warehouse Logistics opening with your Southern Maine crew. I take pride in showing up on time, putting safety first, and completing physical work accurately.",
+        "body": "I bring practical hands-on reliability, careful attention to work orders and inventory details, and steady teamwork in busy indoor and outdoor settings. I am committed to safe equipment handling, clear communication with supervisors, and continuous learning in Maine driving and workplace safety standards.",
+        "closing": "I would appreciate the opportunity to meet with you, walk through my practical background, and discuss how I can support your daily operations. Thank you for your time.\n\nSincerely,\n[Your Name]"
+      }
+    },
+    {
+      "id": "office_childcare_retail",
+      "label": "Office Support, Childcare & Retail Customer Service",
+      "summaryTemplate": "Approachable, detail-oriented customer service, office support, and childcare assistant in Portland, ME skilled in welcoming families and shoppers, organizing records accurately, using everyday computer tools, and supporting calm, inclusive spaces.",
+      "coreSkills": [
+        "Front-Desk Greeting, Phone Etiquette & Scheduling",
+        "Basic Office Computers, Email & Online Forms (Northstar Skills)",
+        "Cash Register, Inventory Restocking & Store Presentation",
+        "Patient, Supportive Childcare & Classroom Assistance",
+        "Accurate Data Entry, Filing & Bilingual Form Help",
+        "Calm Problem-Solving & Customer Follow-Through",
+        "Confidentiality & Respectful Handling of Sensitive Information",
+        "Organized Multitasking & Dependable Team Support"
+      ],
+      "actionBullets": [
+        "Greeted visitors, families, and shoppers warmly at the front desk or sales floor and guided them clearly to the right resource.",
+        "Completed accurate data entry, appointment scheduling, and digital form checks using email, word processing, and browser tools.",
+        "Supported children and adult learners with structured activities, clean learning stations, and calm, encouraging redirection.",
+        "Operated checkout counters, processed payments accurately, and kept retail displays neat, priced, and well-stocked.",
+        "Answered routine phone and in-person questions politely, taking clear written messages and routing urgent issues promptly.",
+        "Protected client, student, and family confidentiality by keeping sign-in sheets, contact forms, and computer screens secure.",
+        "Organized supplies, printed packets, and shared workstations neatly before opening and closing shifts.",
+        "Bridged communication across diverse Greater Portland communities with patience, clear English, and multilingual support."
+      ],
+      "transferablePrompts": [
+        "Have you helped organize community events, school parent groups, or a family business? Describe scheduling, budgets, or welcoming guests.",
+        "Highlight everyday computer skills you practice—email, safe web forms, typing accuracy, documents, or virtual meetings.",
+        "Share a time you stayed calm and helpful while assisting a child, customer, or neighbor who needed extra patience.",
+        "Describe how you keep paperwork, messages, and shared spaces neat so coworkers can rely on your handoffs."
+      ],
+      "coverLetter": {
+        "opening": "[Your Name] · Portland, ME · [Phone] · [Email]\n\nDear Hiring Team,\n\nI am pleased to apply for the Office Support, Childcare, or Retail Customer Service position with your organization in Portland, ME. I bring a warm, patient demeanor, strong organization, and practical everyday computer and communication skills.",
+        "body": "I enjoy helping visitors, families, and customers feel heard and respected while keeping daily tasks accurate and on schedule. From organizing materials and assisting with digital forms to maintaining welcoming front-desk or classroom spaces, I focus on reliability, confidentiality, and positive teamwork.",
+        "closing": "Thank you for reviewing my application. I would welcome the chance to speak with you about how my communication strengths and dependability can serve your clients and staff.\n\nSincerely,\n[Your Name]"
+      }
+    }
+  ]
+}

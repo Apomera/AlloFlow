@@ -363,6 +363,7 @@ function menuScreen() {
     control('language', 'languageChange', 'globe') + quiet() +
     control('large', 'largeText', p.large ? 'check' : 'eye', 'subtle comfort', 'aria-pressed="' + Boolean(p.large) + '"') +
     control('contrast', 'highContrast', p.contrast ? 'check' : 'eye', 'subtle comfort', 'aria-pressed="' + Boolean(p.contrast) + '"') +
+    control('night', 'nightMode', p.night ? 'check' : 'eye', 'subtle comfort', 'aria-pressed="' + Boolean(p.night) + '"') +
     control('offline', 'offline', 'download') +
     (p.goal ? control('privacy', 'storage', 'lock') : control('restore', 'restore', 'record')) +
     control('people', 'switch', 'people') + linkLibrary() + '</nav><div class="lab-note"><h2 lang="en">Portland Adult Education · Learning Lab</h2><p>' +
@@ -786,6 +787,7 @@ function draw(focus = true) {
   document.documentElement.dir = locale.dir;
   document.documentElement.dataset.large = p.large ? 'true' : '';
   document.documentElement.dataset.contrast = p.contrast ? 'high' : '';
+  document.documentElement.dataset.night = p.night && !p.contrast ? 'true' : '';
   document.body.dataset.screen = screen;
   const render = {
     language: startScreen, goal: goalScreen, home: homeScreen, learn: lessonScreen, result: resultScreen,
@@ -1228,7 +1230,7 @@ async function dispatch(action, value, button) {
           d.ready ? ['ready', testResult || 'audioTest'] : ['offlineInvite', 'audioPack', 'download', 'verify'])],
         people: ['privacy', 'guest', 'new'],
         privacy: ['privacy', 'private'], record: ['personal', 'privacyNotice'], review: ['evidence'],
-        pin: ['remember'], menu: ['languageChange', 'largeText', 'highContrast', 'offline', 'switch', 'lab'], focus: ['guide', 'support', 'challenge'],
+        pin: ['remember'], menu: ['languageChange', 'largeText', 'highContrast', 'nightMode', 'offline', 'switch', 'lab'], focus: ['guide', 'support', 'challenge'],
         phrases: ['phraseTip']
       }[screen] || [];
       const keys = [value, ...more];
@@ -1284,10 +1286,19 @@ async function dispatch(action, value, button) {
       return;
     case 'contrast':
       p.contrast = !p.contrast;
+      if (p.contrast) p.night = false;
       save();
       draw(false);
       $('stage').querySelector('[data-do=contrast]')?.focus({ preventScroll: true });
       announce(t('highContrast') + (p.contrast ? ' · ' + t('good') : ''));
+      return;
+    case 'night':
+      p.night = !p.night;
+      if (p.night) p.contrast = false;
+      save();
+      draw(false);
+      $('stage').querySelector('[data-do=night]')?.focus({ preventScroll: true });
+      announce(t('nightMode') + (p.night ? ' · ' + t('good') : ''));
       return;
     case 'continue':
       lastBadge = 0;

@@ -163,5 +163,6 @@
   "sayNow": "Dites-le à voix haute maintenant",
   "largeText": "Grand texte",
   "highContrast": "Contraste élevé",
-  "printSummary": "Imprimer la fiche récapitulative"
+  "printSummary": "Imprimer la fiche récapitulative",
+  "nightMode": "Mode nuit"
 }

@@ -509,6 +509,81 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 10px; }
 :root[data-contrast="high"] .milestones li { background: #e8eeec; border: 1px solid var(--ink); }
 :root[data-contrast="high"] .milestones .met { background: #ffd447; color: #000000; border: 2px solid #5c3a00; }
 :root[data-contrast="high"] progress { background: #c5d6d0; border: 1px solid var(--ink); }
+:root[data-night="true"] {
+  color-scheme: dark;
+  --paper: #0f172a;
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+  --teal: #0f766e;
+  --deep: #5eead4;
+  --wash: #1e293b;
+  --line: #475569;
+}
+:root[data-night="true"] :focus-visible { outline: 4px solid #38bdf8; outline-offset: 3px; }
+:root[data-night="true"] #mast { border-bottom-color: #334155; }
+:root[data-night="true"] .foot-actions { border-top-color: #334155; }
+:root[data-night="true"] .primary, :root[data-night="true"] .listen, :root[data-night="true"] .sound-large { background: #0f766e; color: #ffffff; }
+:root[data-night="true"] .primary { box-shadow: inset 0 -3px 0 #115e59; }
+:root[data-night="true"] .outline, :root[data-night="true"] .menu, :root[data-night="true"] .keep,
+:root[data-night="true"] .saved-chip, :root[data-night="true"] .home-pill, :root[data-night="true"] .phrase-chip,
+:root[data-night="true"] .download, :root[data-night="true"] .list, :root[data-night="true"] #receipt,
+:root[data-night="true"] .phrase-list li, :root[data-night="true"] .display-card, :root[data-night="true"] .language-tile,
+:root[data-night="true"] .goal-card, :root[data-night="true"] .profile, :root[data-night="true"] .answer,
+:root[data-night="true"] .record-choice, :root[data-night="true"] .echo-cue, :root[data-night="true"] .goal-preview,
+:root[data-night="true"] .english-line .sound, :root[data-night="true"] .gloss .sound,
+:root[data-night="true"] .question .sound, :root[data-night="true"] .worked-example .sound {
+  background: #1e293b; color: #f8fafc; border-color: #475569; box-shadow: none;
+}
+:root[data-night="true"] .outline { border-color: #5eead4; color: #5eead4; }
+:root[data-night="true"] .phrase-chip[aria-pressed=true],
+:root[data-night="true"] .comfort[aria-pressed=true], :root[data-night="true"] .quiet[aria-pressed=true],
+:root[data-night="true"] .speed[data-slow=true] { background: #0f766e; border-color: #5eead4; color: #ffffff; }
+:root[data-night="true"] .example, :root[data-night="true"] .question, :root[data-night="true"] .resume,
+:root[data-night="true"] .goal-english, :root[data-night="true"] .result-goal-progress,
+:root[data-night="true"] #progress-region, :root[data-night="true"] #audio-check,
+:root[data-night="true"] .lab-note, :root[data-night="true"] .worked-example, :root[data-night="true"] .stats div,
+:root[data-night="true"] .invite {
+  background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+}
+:root[data-night="true"] #help-box .example { background: #0f172a; }
+:root[data-night="true"] .goal-english { border-color: #14b8a6; }
+:root[data-night="true"] .eyebrow, :root[data-night="true"] .focus .resume-step { color: #5eead4; }
+:root[data-night="true"] .danger, :root[data-night="true"] .chip-remove { color: #fca5a5; }
+:root[data-night="true"] .answer.right-answer { background: #064e3b; border-color: #34d399; color: #f8fafc; box-shadow: 0 0 0 2px #34d399; }
+:root[data-night="true"] .answer.wrong-answer { background: #451a1a; border-color: #f87171; color: #f8fafc; }
+:root[data-night="true"] .answer.wrong-answer .icon { background: #b91c1c; }
+:root[data-night="true"] .tip, :root[data-night="true"] #help-box, :root[data-night="true"] .home-pill.is-due,
+:root[data-night="true"] .echo-cue.is-speaking, :root[data-night="true"] #progress-region.storage-full,
+:root[data-night="true"] #audio-check.no-sound p, :root[data-night="true"] #audio-warning,
+:root[data-night="true"] .language-grid #message, :root[data-night="true"] .keep[aria-pressed=true] {
+  background: #3b2809; border: 1.5px solid #f59e0b; color: #fef3c7;
+}
+:root[data-night="true"] .tip .sound { background: #1e293b; border-color: #f59e0b; color: #fef3c7; }
+:root[data-night="true"] .echo-bar { background: #5c3d0c; }
+:root[data-night="true"] .echo-bar i { background: #fbbf24; }
+:root[data-night="true"] .milestones li { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+:root[data-night="true"] .milestones .met { background: #78350f; color: #fef3c7; border-color: #f59e0b; }
+:root[data-night="true"] .playing { background: #fbbf24 !important; color: #0f172a !important; box-shadow: 0 0 0 3px #fef3c7; }
+:root[data-night="true"] #message { background: #f8fafc; color: #0f172a; }
+:root[data-night="true"] .pin input { background: #1e293b; color: #f8fafc; border-color: #5eead4; }
+:root[data-night="true"] progress { background: #334155; }
+:root[data-night="true"] progress::-webkit-progress-bar { background: #334155; }
+:root[data-night="true"] progress::-webkit-progress-value { background: #14b8a6; }
+:root[data-night="true"] progress::-moz-progress-bar { background: #14b8a6; }
+@media (hover:hover) {
+  :root[data-night="true"] .language-tile:has(.select-language:hover),
+  :root[data-night="true"] .goal-card:hover, :root[data-night="true"] .profile:hover {
+    background: #24344c; border-color: #5eead4; box-shadow: none;
+  }
+  :root[data-night="true"] .subtle:hover, :root[data-night="true"] .sound:hover, :root[data-night="true"] .library:hover,
+  :root[data-night="true"] .menu:hover, :root[data-night="true"] .outline:hover, :root[data-night="true"] .help:hover {
+    background: #334155;
+  }
+  :root[data-night="true"] .primary:hover, :root[data-night="true"] .sound-large:hover, :root[data-night="true"] .listen:hover {
+    background: #115e59;
+  }
+  :root[data-night="true"] .chip-remove:hover { background: #451a1a; }
+}
 @media (prefers-contrast: more) {
   :root {
     --paper: #ffffff;
@@ -531,9 +606,10 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 10px; }
 }
 @media print {
   @page { size: letter portrait; margin: 12mm; }
-  :root, body { background: white; color: black; font-size: 11pt; }
+  :root, :root[data-night="true"], body { background: white !important; color: black !important; font-size: 11pt; --paper: #ffffff; --ink: #000000; --muted: #222222; --line: #596565; --wash: #ffffff; --deep: #000000; --teal: #000000; }
   #mast, footer, #message, .no-print, button, .sr-only { display: none !important; }
-  main, .compact, #receipt { max-width: none; border: none; padding: 0; margin: 0; }
+  main, .compact, #receipt, :root[data-night="true"] #receipt { max-width: none; border: none; padding: 0; margin: 0; background: white !important; color: black !important; }
+  :root[data-night="true"] .stats div, :root[data-night="true"] .worked-example, :root[data-night="true"] .milestones li, :root[data-night="true"] .milestones .met { background: white !important; color: black !important; border: 1px solid #596565 !important; }
   body[data-screen=record] #receipt { break-inside: avoid; }
   .slip-name { display: flex; align-items: baseline; gap: .5rem; margin: .45rem 0 .7rem; font-weight: 700; font-size: 10.5pt; }
   .slip-blank { flex: 1; border-bottom: 1.5px solid #000; min-height: 1em; }

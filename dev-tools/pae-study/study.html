@@ -27,6 +27,15 @@
         <div class="udl-comfort-row">
           <button type="button" data-udl-toggle="srQuiet" id="pae-sr-quiet" aria-pressed="false">Screen reader mode (quiet audio)</button>
           <button type="button" data-udl-toggle="hc" id="pae-contrast" aria-pressed="false">High contrast</button>
+          <button type="button" id="pae-ruler-toggle" aria-pressed="false" data-i18n="readingRulerBtn">Reading ruler</button>
+          <button type="button" id="pae-dyslexia-toggle" aria-pressed="false" data-i18n="dyslexiaSpacingBtn">Dyslexia spacing</button>
+          <button type="button" id="pae-large-text-toggle" aria-pressed="false" data-i18n="largeTextBtn">Large text (1.2×)</button>
+        </div>
+        <div class="udl-comfort-row udl-theme-row" role="group" aria-label="Color theme">
+          <button type="button" id="pae-theme-light" data-pae-theme="light" aria-pressed="true" data-i18n="themeLight">Light</button>
+          <button type="button" id="pae-theme-warm" data-pae-theme="warm" aria-pressed="false" data-i18n="themeWarm">Warm Paper</button>
+          <button type="button" id="pae-theme-night" data-pae-theme="night" aria-pressed="false" data-i18n="themeNight">Soft Night</button>
+          <button type="button" id="pae-theme-contrast" data-pae-theme="contrast" aria-pressed="false">AAA High Contrast</button>
         </div>
       </div>
     <div class="mast-controls">
@@ -47,6 +56,19 @@
     </details>
   </header>
   <button type="button" id="pae-projector-exit-btn" class="projector-exit-btn" hidden data-i18n="exitProjectorBtn">Exit Projector</button>
+  <div id="pae-reading-ruler" class="pae-reading-ruler" data-ruler-band="6" aria-hidden="true" hidden></div>
+  <section id="pae-director-tour" class="director-tour-bar" hidden aria-labelledby="director-tour-title" lang="en" dir="ltr">
+    <div class="director-tour-copy">
+      <span id="tour-step-badge" class="tour-step-badge">Step 1 of 6</span>
+      <strong id="director-tour-title" tabindex="-1">2-Minute Director &amp; Teacher Showcase Tour</strong>
+      <p id="director-tour-desc" class="small"></p>
+    </div>
+    <div class="actions director-tour-actions">
+      <button type="button" id="tour-prev">← Back</button>
+      <button type="button" class="primary" id="tour-next">Next →</button>
+      <button type="button" id="tour-exit">End tour</button>
+    </div>
+  </section>
   <main id="main" tabindex="-1">
     <noscript>Open this file in a web browser with JavaScript enabled. It works without an internet connection.</noscript>
     <section id="pae-guided-lang-banner" class="guided-lang-banner" hidden aria-labelledby="pae-guided-lang-title">
@@ -119,24 +141,48 @@
         <!-- PAE v4.1: Guided 3-Path Daily Learner Stepper (Day 1–12) -->
         <section id="pae-guided-paths-mount" class="pae-guided-paths-mount" aria-label="My Daily 15-Minute Learning Path"></section>
 
-        <section class="launcher-section" aria-label="Choose a Learning Lab Goal Studio">
+        <!-- Phase 17 #1: Instant Quick-Find Activity Search Bar -->
+        <section id="pae-quick-find" class="quick-find-bar" aria-labelledby="pae-quick-find-label">
+          <div class="quick-find-head">
+            <label id="pae-quick-find-label" for="pae-quick-find-input" class="quick-find-label" data-i18n="quickFindLabel">Quick-Find any activity or tool</label>
+            <span id="pae-quick-find-status" class="small quick-find-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="quick-find-row">
+            <input type="search" id="pae-quick-find-input" class="quick-find-input" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search: resume, balance scale, listening, N-400, paystub, stories...">
+            <button type="button" id="pae-quick-find-clear" class="quick-find-clear" hidden data-i18n="quickFindClear">Clear</button>
+          </div>
+          <div id="pae-quick-find-results" class="quick-find-results" role="region" aria-label="Quick-Find matching activities" hidden>
+            <ul id="pae-quick-find-list" class="quick-find-list"></ul>
+          </div>
+        </section>
+
+        <section id="goal-launcher" class="launcher-section goal-launcher-card" aria-labelledby="goal-launcher-title">
+          <div class="goal-launcher-head">
+            <div>
+              <h2 id="goal-launcher-title" data-i18n="whereDoIStartTitle">Where Do I Start?</h2>
+            </div>
+            <div class="goal-launcher-controls">
+              <span id="todays-goal-pill" class="todays-goal-pill" role="status" aria-live="polite"><span data-i18n="todaysGoalLabel">Today's goal</span>: <bdi dir="ltr">0/5 Q · 0/10 min</bdi></span>
+              <button type="button" id="goal-focus-toggle" class="goal-focus-btn" aria-pressed="false" data-i18n="focusGoalBtn">Focus on my goal</button>
+            </div>
+          </div>
           <div class="launcher-grid welcome-launcher-grid" id="goal-launchers">
-            <button type="button" class="launcher-card" data-launch-tab="tab-esol">
+            <button type="button" class="launcher-card" data-launch-tab="tab-esol" data-goal-id="english">
               <span class="launcher-icon" aria-hidden="true">💬</span>
               <strong data-i18n="welcomeLearnEnglish">Learn English</strong>
               <small data-i18n="welcomeLearnEnglishDesc">Phonics, listening, speaking &amp; everyday English</small>
             </button>
-            <button type="button" class="launcher-card" data-launch-tab="tab-hiset">
+            <button type="button" class="launcher-card" data-launch-tab="tab-hiset" data-goal-id="hiset">
               <span class="launcher-icon" aria-hidden="true">🎓</span>
               <strong data-i18n="welcomeHiset">High School Diploma / HiSET</strong>
               <small data-i18n="welcomeHisetDesc">Practice tests, math tools &amp; essay workshop</small>
             </button>
-            <button type="button" class="launcher-card" data-launch-tab="tab-uscis">
+            <button type="button" class="launcher-card" data-launch-tab="tab-uscis" data-goal-id="citizenship">
               <span class="launcher-icon" aria-hidden="true">🏛️</span>
               <strong data-i18n="welcomeCitizenship">US Citizenship</strong>
               <small data-i18n="welcomeCitizenshipDesc">100 Civics questions, reading, writing &amp; N-400</small>
             </button>
-            <button type="button" class="launcher-card" data-launch-tab="tab-career">
+            <button type="button" class="launcher-card" data-launch-tab="tab-career" data-goal-id="jobs">
               <span class="launcher-icon" aria-hidden="true">💼</span>
               <strong data-i18n="welcomeJobComputer">Job &amp; Computer Skills</strong>
               <small data-i18n="welcomeJobComputerDesc">CNA, CDL-B, interviews &amp; Northstar computer skills</small>
@@ -161,9 +207,10 @@
             <button type="button" id="welcome-diagnostic-link" class="welcome-diag-btn" data-i18n="welcomeDiagnosticLink">Choose what to practice (15-min self-check)</button>
             <div class="welcome-strip-right">
               <span id="active-timer-pill" class="active-timer-pill" role="status" aria-live="off"><span data-i18n="activeTimerActive">Active study</span> · <bdi dir="ltr">0 min</bdi></span>
+              <button type="button" id="dashboard-vocab-open-btn" class="pae-slip-shortcut-btn" data-i18n="vocabFlashcardsBtn">Vocab Flashcards (60)</button>
               <button type="button" id="dashboard-slip-open-btn" class="pae-slip-shortcut-btn" data-i18n="waitlistSlipOpenBtn">Waitlist Study Summary Slip</button>
               <button type="button" class="pae-learner-only" data-launch-tab="tab-diglit" data-i18n="tabDiglit">Digital Skills</button>
-              <button type="button" id="pae-offline-home-shortcut" class="pae-offline-shortcut-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~80 MB)</button>
+              <button type="button" id="pae-offline-home-shortcut" class="pae-offline-shortcut-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~87 MB)</button>
             </div>
           </div>
         </section>
@@ -334,7 +381,7 @@
         <details class="pae-more-tools" id="more-tools-offline">
           <summary><span data-i18n="saveOffline">Save offline copy</span> &amp; <span data-i18n="clearBorrowed">Clear on borrowed device</span></summary>
         <section class="files" aria-labelledby="files-title">
-          <h2 id="files-title" data-i18n="keepStudyingOffline">Keep studying offline</h2>
+          <h2 id="files-title" tabindex="-1" data-i18n="keepStudyingOffline">Keep studying offline</h2>
           <p data-i18n="offlineNotice">This tab keeps your scores until you close or reload it. Save a new copy to continue later. Open the latest HTML file in your browser, even without Wi-Fi.</p>
           <p lang="en" dir="ltr"><b>On a shared device,</b> keep the file somewhere private and remove your downloads when you are done. Anyone with your file can see its saved scores.</p>
           <div class="actions">
@@ -345,7 +392,7 @@
             <h3 data-i18n="offlineHomeTitle">Offline Home Use (Full Audio &amp; Lab)</h3>
             <p class="small" data-i18n="offlineHomeHint">Optional for home Wi-Fi or phones: saves this Learning Lab and studio audio clips to this browser for offline study. Never saves student scores or files.</p>
             <div class="actions">
-              <button type="button" id="pae-offline-save-btn" class="pae-offline-save-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~80 MB)</button>
+              <button type="button" id="pae-offline-save-btn" class="pae-offline-save-btn" data-i18n="offlineHomeSaveBtn">Save for Offline Home Use (~87 MB)</button>
               <button type="button" id="pae-offline-verify-btn" hidden data-i18n="offlineVerifyBtn">Verify saved files</button>
               <button type="button" id="pae-offline-clear-btn" class="pae-offline-clear-btn" hidden data-i18n="offlineHomeClearBtn">Remove Offline Copy</button>
             </div>
@@ -523,6 +570,21 @@
             <div id="ra-cognate-body" class="l1-cognate-body"></div>
           </details>
           <div id="read-along-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 15 #2: 60-Term Track Vocabulary Flashcard Studio -->
+        <section class="lab-card" id="vocab-flashcard-lab" aria-labelledby="vocab-flashcards-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">6 Tracks × 10 Essential Adult-Ed Terms · Flip, Studio Audio &amp; Leitner Self-Rating</p>
+              <h2 id="vocab-flashcards-title" tabindex="-1" data-i18n="vocabFlashcardsTitle">60-Term Track Vocabulary Flashcards</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="vocab-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="vocab-audio-note" class="small" role="status"></span>
+            </div>
+          </div>
+          <div id="vocab-flashcard-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
 
         <!-- PAE ESOL Levels 1-5 & Workforce English Lab -->
@@ -845,6 +907,22 @@
           <div id="hiset-v4-calc-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
 
+        <!-- Phase 16 #2: HiSET Science & Social Studies Chart & Experiment Lab -->
+        <section class="lab-card" id="hiset-chart-lab" aria-labelledby="hiset-chart-lab-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">12 Visual Data-Literacy &amp; Experiment Scenarios · Pure-DOM SVG Charts &amp; Studio Audio</p>
+              <h2 id="hiset-chart-lab-title" tabindex="-1" data-i18n="hisetChartsTitle">HiSET Science &amp; Social Studies Chart &amp; Experiment Lab</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="hiset-lab-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="hiset-lab-audio-note" class="small" role="status"></span>
+            </div>
+          </div>
+          <p class="small" data-i18n="hisetChartsSubtitle">12 interactive charts, tables, and experiment diagrams with studio descriptions and visual-reading questions.</p>
+          <div id="hiset-chart-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
         <!-- Offline HiSET Writing & Essay Workshop -->
         <details class="pae-more-tools" id="more-tools-hiset">
           <summary><span data-i18n="moreToolsGeneric">More Study Tools &amp; Printables</span> · <span data-i18n="hisetEssayHeading">HiSET Writing &amp; Essay Workshop</span></summary>
@@ -913,6 +991,12 @@
               <button type="button" id="hiset-clear-draft">Clear draft</button>
             </div>
           </div>
+          <!-- Phase 16 #3: HiSET Annotated Score 2 vs 4 vs 6 Model Essay Comparison -->
+          <div class="sub-box" id="hiset-model-essays" lang="en" dir="ltr">
+            <h3 id="hiset-model-essays-title" tabindex="-1" data-i18n="hisetModelEssaysTitle">Annotated HiSET Model Essays (Score 2 vs 4 vs 6)</h3>
+            <p class="small">Compare real rubric strengths and gaps on the Maine Public Transit essay prompt before submitting your draft.</p>
+            <div id="hiset-model-essays-mount" class="pae-v4-mount"></div>
+          </div>
         </section>
         </details>
       </div>
@@ -962,6 +1046,22 @@
             <div class="count">2 Timed Forms · 25 Min · Cohort Playlist Jump</div>
           </div>
           <div id="casas-v4-sim-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 16 #1: CASAS Listening STEPS Audio-First Studio (24 Drills across EFL 1-6) -->
+        <section class="lab-card" id="casas-listening-lab" aria-labelledby="casas-listening-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">EFL 1–6 · 24 Portland/Maine Audio-First Scenarios · Transcript Hidden by Default</p>
+              <h2 id="casas-listening-title" tabindex="-1" data-i18n="casasListeningTitle">CASAS Listening STEPS Audio-First Studio</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="casas-listen-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="casas-listen-audio-note" class="small" role="status"></span>
+            </div>
+          </div>
+          <p class="small" data-i18n="casasListeningSubtitle">24 real-life Portland/Maine audio scenarios across EFL 1–6. Listen first, open the transcript only when needed, and review why each choice works.</p>
+          <div id="casas-listening-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
       </div>
 
@@ -1073,6 +1173,52 @@
             <!-- PAE v4 Upgrade #4: Turn-by-Turn USCIS N-400 Voice Simulator -->
             <div id="n400-voice-sim-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
             <div id="n400-list" class="module-grid" lang="en" dir="ltr"></div>
+          </div>
+        </section>
+
+        <!-- Phase 15 #3A: Realistic 10-Question USCIS Oral Officer Mock (6/10 Pass Gate) -->
+        <section class="lab-card" id="uscis-mock-officer" aria-labelledby="uscis-officer-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Official-Style Oral Civics Simulation · Auto-Pass at 6/10 or End at 5 Misses</p>
+              <h2 id="uscis-officer-title" tabindex="-1" data-i18n="uscisOfficerMockTitle">USCIS 10-Question Oral Officer Mock (6/10 Pass Gate)</h2>
+            </div>
+          </div>
+          <div id="uscis-officer-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 15 #3B: Maine & Federal Current Officeholders Prep Card -->
+        <section class="lab-card" id="uscis-maine-officeholders" aria-labelledby="uscis-officeholders-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Portland / Maine District 1 &amp; Federal Officials · Paper Write-In Prep</p>
+              <h2 id="uscis-officeholders-title" tabindex="-1" data-i18n="uscisOfficeholdersTitle">Maine &amp; Federal Current Officeholders Prep Card</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" class="primary" id="uscis-officeholders-print-btn">Print Prep Card</button>
+            </div>
+          </div>
+          <p class="small">Officeholders can change after elections. Before your official interview, verify current names on <strong>usa.gov</strong> and <strong>maine.gov</strong> and write them on paper below — nothing is hardcoded or saved on this device.</p>
+          <div class="table-wrap" lang="en" dir="ltr">
+            <table class="log-table pae-officeholders-table" aria-label="Maine and federal current officeholders study checklist">
+              <thead>
+                <tr>
+                  <th scope="col">Office / Civics Question</th>
+                  <th scope="col">Where to Verify</th>
+                  <th scope="col">Write Current Name on Paper</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Governor of Maine</th><td>maine.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">Maine U.S. Senator #1</th><td>usa.gov / senate.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">Maine U.S. Senator #2</th><td>usa.gov / senate.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">Maine U.S. Representative (District 1 — Portland)</th><td>usa.gov / house.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">President of the United States</th><td>usa.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">Vice President of the United States</th><td>usa.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">Speaker of the U.S. House of Representatives</th><td>usa.gov / house.gov</td><td>______________________________</td></tr>
+                <tr><th scope="row">Chief Justice of the United States</th><td>usa.gov / supremecourt.gov</td><td>______________________________</td></tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
@@ -1303,6 +1449,30 @@
           </div>
           <div id="cna-timed-exam-mount" class="pae-v4-mount" role="tabpanel" aria-labelledby="v4-exam-tab-cna" lang="en" dir="ltr"></div>
           <div id="cdl-timed-exam-mount" class="pae-v4-mount" role="tabpanel" aria-labelledby="v4-exam-tab-cdl" hidden lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 15 #1: Zero-PII Maine Career Resume & Cover Letter Workshop -->
+        <section class="lab-card" id="career-resume-lab" aria-labelledby="career-resume-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">4 Maine Sectors · Tap-to-Add ATS Bullets · RAM-Only Zero-Storage Draft</p>
+              <h2 id="career-resume-title" tabindex="-1" data-i18n="careerResumeTitle">Maine Career Resume &amp; Cover Letter Workshop</h2>
+            </div>
+          </div>
+          <p class="small" data-i18n="careerResumeSubtitle">Build a clean 1-page ATS resume or cover letter for Portland/Maine jobs — stays in browser memory only and clears on Next Student.</p>
+          <div id="career-resume-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 16 #4: Interactive Maine Paycheck, Overtime & Monthly Budget Simulator -->
+        <section class="lab-card" id="maine-budget-lab" aria-labelledby="maine-budget-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Workforce Math &amp; Financial Literacy · Illustrative RAM-Only Planning Tool</p>
+              <h2 id="maine-budget-title" tabindex="-1" data-i18n="maineBudgetTitle">Maine Paycheck, Overtime &amp; Monthly Budget Simulator</h2>
+            </div>
+          </div>
+          <p class="small" data-i18n="maineBudgetSubtitle">Explore hourly pay, 1.5× overtime, estimated take-home pay, and monthly Maine living costs — stays in RAM only.</p>
+          <div id="maine-budget-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
 
         <!-- NEW v3: 18 Pure-Vector SVG Maine Road Signs -->
@@ -1546,6 +1716,61 @@
           </div>
           <div id="waitlist-slip-preview" class="waitlist-slip-preview" aria-live="polite"></div>
           <p class="small waitlist-slip-disclaimer" data-i18n="waitlistSlipDisclaimer">Independent self-study practice summary only. Does not replace official placement, attendance, or exam scores.</p>
+        </section>
+
+        <!-- Phase 14 #2: Dignified Adult Milestones & Zero-PII Printable Milestone Certificate -->
+        <section class="lab-card milestone-cert-card" id="milestone-cert-card" aria-labelledby="milestone-cert-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Zero-PII Self-Study Recognition · Write Name on Paper Only</p>
+              <h2 id="milestone-cert-title" tabindex="-1" data-i18n="milestoneCertTitle">Milestone Certificate</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" class="primary" id="milestone-cert-print-btn" data-i18n="milestoneCertPreviewBtn">Preview Sample Certificate</button>
+            </div>
+          </div>
+          <p id="milestone-cert-status" class="small" role="status" aria-live="polite"></p>
+          <ul id="milestone-cert-list" class="milestone-cert-list"></ul>
+        </section>
+
+        <!-- Phase 15 #5: How Waitlist Bridge Connects to PAE (4-Step Roadmap) -->
+        <section class="lab-card pae-roadmap-card" id="pae-roadmap-card" aria-labelledby="pae-roadmap-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Portland Adult Education · 14 Locust St, Portland, ME · Free · Zero Login</p>
+              <h2 id="pae-roadmap-title" tabindex="-1" data-i18n="paeRoadmapTitle">How Waitlist Bridge Connects to Portland Adult Education</h2>
+            </div>
+          </div>
+          <ol class="pae-roadmap-steps" lang="en" dir="ltr">
+            <li class="pae-roadmap-step">
+              <span class="study-plan-num" aria-hidden="true">1</span>
+              <div class="study-plan-copy">
+                <strong>Practice Free Anytime (Zero Account)</strong>
+                <span class="small">Study English, HiSET, Citizenship, Jobs, or Computer Skills on your phone or Chromebook — works offline with zero login and zero personal data stored.</span>
+              </div>
+            </li>
+            <li class="pae-roadmap-step">
+              <span class="study-plan-num" aria-hidden="true">2</span>
+              <div class="study-plan-copy">
+                <strong>Print or Save Your Optional Study Slip / QR</strong>
+                <span class="small">When you want to share your practice, print your 1-page Zero-PII Study Summary Slip (write your name on paper only) or scan its PAE1 QR code at intake.</span>
+              </div>
+            </li>
+            <li class="pae-roadmap-step">
+              <span class="study-plan-num" aria-hidden="true">3</span>
+              <div class="study-plan-copy">
+                <strong>Attend Official PAE Intake &amp; CASAS Placement</strong>
+                <span class="small">Bring your optional slip to Portland Adult Education (14 Locust St, Portland, ME) for official advising and placement — practicing is optional and never affects your waitlist spot.</span>
+              </div>
+            </li>
+            <li class="pae-roadmap-step">
+              <span class="study-plan-num" aria-hidden="true">4</span>
+              <div class="study-plan-copy">
+                <strong>Join Your PAE Class &amp; Learning Lab</strong>
+                <span class="small">Start your PAE class or Learning Lab stronger with vocabulary, reading, math, digital, and career tools you can keep using at home.</span>
+              </div>
+            </li>
+          </ol>
         </section>
 
         <section class="sub-banner" aria-labelledby="official-attendance-title">

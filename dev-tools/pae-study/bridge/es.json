@@ -163,5 +163,6 @@
   "sayNow": "Dilo en voz alta ahora",
   "largeText": "Texto grande",
   "highContrast": "Alto contraste",
-  "printSummary": "Imprimir hoja de resumen"
+  "printSummary": "Imprimir hoja de resumen",
+  "nightMode": "Modo nocturno"
 }

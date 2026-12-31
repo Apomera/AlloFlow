@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE__'; script-src 'sha256-__SCRIPT__'">
+<title>Waiting-Room Lobby QR Poster · AlloFlow PAE</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.4 "Segoe UI",Arial,sans-serif;color:#112f44;background:#e9f1f1;--ink:#112f44;--teal:#055452;--teal-deep:#033c3b;--mint:#e3f3ee;--line:#98bab3;--gold-bg:#faf5e6;--gold-line:#c8b88a}
+body,h1,h2,h3,p,ul,ol{margin:0}
+body{padding:clamp(.8rem,2.5vw,1.6rem)}
+.shell{width:min(76rem,100%);margin:0 auto;display:grid;grid-template-columns:minmax(18rem,21.5rem) minmax(0,1fr);gap:clamp(1rem,2.6vw,1.8rem);align-items:start}
+#setup{background:#ffffff;border:1px solid var(--line);border-top:6px solid var(--teal);border-radius:.9rem;padding:1.1rem;min-width:0}
+#setup h1{font-size:1.38rem;line-height:1.2;color:#0e2c40;margin-bottom:.4rem}
+#setup .lead{font-size:.93rem;color:#2c4a59;margin-bottom:.9rem}
+label.field-label{display:block;font-weight:700;font-size:.95rem;margin:.7rem 0 .3rem;color:#0e2c40}
+input[type=url],select,button{display:block;width:100%;min-height:48px;padding:.65rem .8rem;font:inherit;color:inherit;border:1px solid #4c706a;border-radius:.6rem;background:#ffffff}
+select,button{cursor:pointer}
+button{margin:.75rem 0 .35rem;background:var(--teal);color:#ffffff;border:0;font-weight:700}
+button.secondary{background:#ffffff;color:var(--teal);border:1px solid #357068;margin:.4rem 0 0}
+button:disabled{background:#d9e2e0;color:#3b525a;cursor:default}
+:is(input,select,button):focus-visible{outline:3px solid #145bc2;outline-offset:3px}
+[aria-invalid=true]{border:2px solid #962a0b}
+#status{font-size:.92rem;color:#055452;margin:.45rem 0;min-height:1.3em}
+#status.warning{color:#8a2b0d;font-weight:650}
+.setup-note{margin-top:.85rem;padding-top:.75rem;border-top:1px solid #c3d7d1;font-size:.88rem;color:#2b4a59}
+.setup-note code{font-family:Consolas,"Courier New",monospace;font-size:.92em;color:#0c3a4c}
+.poster-wrap{min-width:0}
+.poster-sheet{width:min(100%,8.5in);margin:0 auto;background:#ffffff;border:2px solid var(--teal);border-radius:.75rem;padding:clamp(14px,2.8vw,.34in);display:flex;flex-direction:column;gap:11px;box-shadow:0 8px 26px rgba(10,40,52,.09)}
+.poster-banner{background:var(--teal);color:#ffffff;border-radius:.55rem;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.poster-kicker{font-size:9.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#d6f5ec;margin-bottom:4px}
+.poster-title{font-size:clamp(1.65rem,3.6vw,2.25rem);line-height:1.1;letter-spacing:-.025em;font-weight:800;color:#ffffff}
+.poster-loc{flex:none;background:#ffffff;color:var(--teal-deep);border-radius:.45rem;padding:6px 10px;font-size:9.2pt;font-weight:750;text-align:right;line-height:1.28;white-space:nowrap}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pill{background:var(--mint);color:#033c3b;border:1px solid #88b5ab;border-radius:999px;padding:4px 12px;font-size:10.5pt;font-weight:750}
+.hero-grid{display:grid;grid-template-columns:2.45in minmax(0,1fr);gap:14px;align-items:center}
+.qr-card{border:2.5px solid var(--teal);border-radius:.65rem;padding:9px;background:#ffffff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.poster-qr{width:100%;max-width:2.2in;aspect-ratio:1;display:grid;place-items:center;background:#ffffff}
+.poster-qr svg{display:block;width:100%;height:auto}
+.poster-qr.empty{border:2px dashed #6b9188;border-radius:.5rem;padding:12px;background:#f5faf8;color:#1d4352;font-size:9.5pt;line-height:1.35;font-weight:600}
+.qr-caption{font-size:9.6pt;font-weight:750;color:var(--teal-deep)}
+.qr-url{font-family:Consolas,"Courier New",monospace;font-size:8.2pt;color:#154355;overflow-wrap:anywhere;background:#f2f8f6;border:1px solid #c3d9d2;border-radius:.35rem;padding:3px 6px;width:100%}
+.steps-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.steps-panel h2{font-size:13pt;color:var(--teal-deep);border-bottom:2px solid #c6ddd7;padding-bottom:4px}
+.step-list{list-style:none;padding:0;display:grid;gap:7px}
+.step-list li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:9px;align-items:center;background:#f4faf8;border:1px solid #b4d1c9;border-radius:.55rem;padding:8px 10px}
+.step-num{width:2rem;height:2rem;border-radius:50%;background:var(--teal);color:#ffffff;font-weight:800;font-size:11.5pt;display:grid;place-items:center}
+.step-copy strong{display:block;font-size:10.6pt;color:#0e2c40;line-height:1.2}
+.step-copy span{display:block;font-size:9.2pt;color:#284857;margin-top:2px;line-height:1.3}
+.tracks-line{background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:.5rem;padding:7px 10px;font-size:9.3pt;color:#3d2b07;line-height:1.32}
+.tracks-line strong{color:#4b3204}
+.lang-box{border:1px solid #9abcb4;border-radius:.6rem;padding:9px 11px;background:#fbfdfc}
+.lang-box h2{font-size:11pt;color:var(--teal-deep);margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.lang-box h2 span{font-size:9pt;font-weight:600;color:#2c4d5b}
+.lang-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lang-chip{border:1px solid #b8d2cb;border-radius:.45rem;background:#ffffff;padding:5px 7px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.lang-chip .native{font-size:10.5pt;font-weight:750;color:#0e2c40;line-height:1.22}
+.lang-chip .eng{font-size:8pt;color:#2f505e;line-height:1.2;margin-top:1px}
+.lang-chip[dir=rtl]{text-align:right}
+.lang-chip[dir=rtl] .eng{direction:ltr;text-align:right}
+.poster-foot{margin-top:auto;padding-top:7px;border-top:2px solid #c4dbd6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:8.7pt;color:#264654}
+.poster-foot strong{color:#0e2c40}
+@media screen and (max-width:960px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:640px){
+ .poster-banner,.poster-foot{flex-direction:column}
+ .poster-loc{text-align:left}
+ .hero-grid{grid-template-columns:minmax(0,1fr)}
+ .qr-card{max-width:17rem;margin:0 auto}
+ .lang-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@page{size:Letter;margin:.38in}
+@media print{
+ body{background:#ffffff;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #setup{display:none}
+ .shell,.poster-wrap{display:block;width:100%;margin:0;padding:0}
+ .poster-sheet{width:100%;height:10.16in;border-width:2pt;border-radius:.1in;padding:.18in .2in;gap:9px;box-shadow:none;overflow:hidden;break-after:auto}
+ .poster-banner{padding:11px 15px}
+ .poster-title{font-size:21pt}
+ .pill{font-size:9.8pt;padding:3px 10px}
+ .hero-grid{grid-template-columns:2.35in minmax(0,1fr);gap:13px}
+ .qr-card{padding:8px}
+ .poster-qr{max-width:2.05in}
+ .step-list li{padding:7px 9px}
+ .lang-box{padding:8px 10px}
+ .lang-grid{gap:5px}
+ .lang-chip{padding:4px 6px}
+ .lang-chip .native{font-size:10pt}
+ .poster-foot{padding-top:6px;font-size:8.4pt}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside id="setup" aria-label="Lobby poster setup">
+<h1>Waiting-Room Lobby QR Poster</h1>
+<p class="lead">Print a bold, 1-page US Letter wall poster for Portland Adult Education’s waiting room (14 Locust St). Paste your approved public HTTPS link below to embed a live scannable QR code offline.</p>
+<label class="field-label" for="address">Approved public HTTPS address</label>
+<input type="url" id="address" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-site.org/pae-study.html">
+<label class="field-label" for="target-page">Destination page</label>
+<select id="target-page">
+<option value="study">Guided Entry — pae-study.html (Recommended for lobby)</option>
+<option value="library">Full Study Library — pae-library.html</option>
+</select>
+<p id="status" role="status" aria-live="polite"></p>
+<button type="button" id="print">Print 1-page lobby poster</button>
+<button type="button" id="clear-url" class="secondary">Clear address (preview mode)</button>
+<p class="setup-note">Works 100% offline with zero network requests and zero browser storage. Accepts public HTTPS URLs ending in <code>/pae-study.html</code> or <code>/pae-library.html</code>. Keep this staff file off the public <code>site/</code> web root.</p>
+</aside>
+<main class="poster-wrap">
+<section class="poster-sheet" id="poster-sheet" aria-labelledby="poster-title">
+<header class="poster-banner">
+<div>
+<p class="poster-kicker">AlloFlow · Portland Adult Education · Learning Lab</p>
+<h1 class="poster-title" id="poster-title">Start Learning While You Wait</h1>
+</div>
+<div class="poster-loc">14 Locust Street<br>Portland, Maine<br>Free · Walk-In</div>
+</header>
+<div class="pill-row" aria-label="Key benefits">
+<span class="pill">Free</span>
+<span class="pill">16 Languages</span>
+<span class="pill">No Login</span>
+<span class="pill">Works Offline</span>
+<span class="pill">Private &amp; Voluntary</span>
+</div>
+<div class="hero-grid">
+<div class="qr-card">
+<div id="poster-qr" class="poster-qr empty"></div>
+<p class="qr-caption" id="qr-caption">Point your phone camera here</p>
+<p class="qr-url" id="qr-url" dir="ltr" hidden></p>
+</div>
+<div class="steps-panel">
+<h2>Start in 30 Seconds on Your Phone</h2>
+<ol class="step-list">
+<li><span class="step-num" aria-hidden="true">1</span><div class="step-copy"><strong>Scan the QR code with your phone camera</strong><span>No app download, no email, and no account needed.</span></div></li>
+<li><span class="step-num" aria-hidden="true">2</span><div class="step-copy"><strong>Choose your language &amp; listen or read</strong><span>Tap any of 16 languages with slow 0.75× studio audio or Quiet Mode.</span></div></li>
+<li><span class="step-num" aria-hidden="true">3</span><div class="step-copy"><strong>Save on Wi-Fi to practice at home</strong><span>Download a small offline pack (~8–9 MB) before leaving the Learning Lab.</span></div></li>
+</ol>
+<p class="tracks-line"><strong>Practice at your own pace:</strong> Everyday English &amp; Read-Along Stories · Survival Math · CASAS &amp; HiSET · U.S. Citizenship (Civics 100 &amp; N-400) · Maine CNA, Driving/CDL &amp; Resume Prep · Computer Skills.</p>
+</div>
+</div>
+<section class="lang-box" aria-labelledby="lang-heading">
+<h2 id="lang-heading">Choose Your Language <span>16 guided &amp; study languages available</span></h2>
+<ul class="lang-grid" id="lang-grid">
+__LANG_CHIPS__
+</ul>
+</section>
+<footer class="poster-foot">
+<span><strong>Voluntary independent practice:</strong> Using AlloFlow has zero effect on your PAE waitlist order, placement, or enrollment.</span>
+<span>Zero tracking · Ask Learning Lab staff for headphones, paper phrase cards, or an interpreter.</span>
+</footer>
+</section>
+</main>
+</div>
+<script>
+'use strict';
+__ENCODER__
+const $ = id => document.getElementById(id);
+const input = $('address');
+const targetSelect = $('target-page');
+const qrBox = $('poster-qr');
+const qrCaption = $('qr-caption');
+const qrUrl = $('qr-url');
+const statusEl = $('status');
+const printBtn = $('print');
+
+function validatePublicUrl(raw, targetKind) {
+  if (!/^https:\/\/[^/]+\/(?:[^/?#]+\/)*pae-(?:study|library)\.html$/i.test(raw) || /[\s\\@?#]/.test(raw)) return null;
+  let url;
+  try { url = new URL(raw); } catch (_) { return null; }
+  const host = url.hostname.replace(/\.$/, '');
+  if (url.username || url.password ||
+    /(^|\.)(localhost|local)$|^(0|127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\.|^\[(:{2}1?|f[cd][\da-f]{2}:.*|fe[89ab][\da-f]:.*)\]$/i.test(host) ||
+    (!host.includes('.') && !host.startsWith('['))) return null;
+  const wantFile = targetKind === 'library' ? '/pae-library.html' : '/pae-study.html';
+  url.pathname = url.pathname.replace(/\/pae-(?:study|library)\.html$/i, wantFile);
+  return url.origin + url.pathname;
+}
+
+function qrSvg(targetUrl) {
+  const qr = qrcode(0, 'M');
+  qr.addData(targetUrl, 'Byte');
+  qr.make();
+  const size = qr.getModuleCount();
+  const width = size + 8;
+  let cells = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (qr.isDark(r, c)) cells += 'M' + (c + 4) + ',' + (r + 4) + 'h1v1h-1z';
+    }
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + width);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', targetUrl);
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  const bg = document.createElementNS(svg.namespaceURI, 'rect');
+  bg.setAttribute('width', width);
+  bg.setAttribute('height', width);
+  bg.setAttribute('fill', '#fff');
+  const ink = document.createElementNS(svg.namespaceURI, 'path');
+  ink.setAttribute('d', cells);
+  ink.setAttribute('fill', '#000');
+  svg.append(bg, ink);
+  return svg;
+}
+
+function render() {
+  qrBox.replaceChildren();
+  const raw = input.value.trim();
+  const targetUrl = raw ? validatePublicUrl(raw, targetSelect.value) : null;
+  let svg = null;
+  let tooLong = false;
+  if (targetUrl) {
+    try { svg = qrSvg(targetUrl); }
+    catch (_) { tooLong = true; }
+  }
+  const badUrl = Boolean(raw && (!targetUrl || tooLong));
+  input.setAttribute('aria-invalid', String(badUrl));
+  statusEl.classList.toggle('warning', badUrl);
+
+  if (svg && targetUrl) {
+    qrBox.className = 'poster-qr';
+    qrBox.append(svg);
+    qrCaption.textContent = 'Scan with your phone camera';
+    qrUrl.textContent = targetUrl;
+    qrUrl.hidden = false;
+    statusEl.textContent = 'QR code ready for ' + targetUrl + '. Print on US Letter paper or cardstock.';
+    printBtn.disabled = false;
+  } else {
+    qrBox.className = 'poster-qr empty';
+    qrBox.textContent = 'Enter your approved HTTPS link in staff/pae-lobby-poster.html to print a custom QR code—or place a PAE QR sticker here.';
+    qrCaption.textContent = 'Ask PAE staff for today’s link';
+    qrUrl.textContent = '';
+    qrUrl.hidden = true;
+    statusEl.textContent = badUrl
+      ? (tooLong
+        ? 'This address is too long for a QR code. Ask the program for a shorter HTTPS address.'
+        : 'Use a public HTTPS link ending in /pae-study.html or /pae-library.html (no query string, #, localhost, or LAN IP).')
+      : 'Preview mode ready. Paste your approved HTTPS address above to generate a live scannable QR code.';
+    printBtn.disabled = badUrl;
+  }
+}
+
+input.addEventListener('input', render);
+targetSelect.addEventListener('change', render);
+$('clear-url').addEventListener('click', () => {
+  input.value = '';
+  render();
+  input.focus();
+});
+printBtn.addEventListener('click', () => {
+  if (!printBtn.disabled) window.print();
+});
+render();
+</script>
+</body>
+</html>

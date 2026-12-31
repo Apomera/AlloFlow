@@ -1526,6 +1526,16 @@
       "portfolioCategories": [
         "workforce-vocational"
       ]
+    },
+    {
+      "id": "pae-adult-ed-applied-labs-pilot",
+      "sourcePath": "test_prep/pae-adult-ed-applied-labs-pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

@@ -28,6 +28,14 @@ const APPLIED_PACKS = [
     expectedDomains: 4,
     expectedPrefix: 'pae-mwe-',
   },
+  {
+    id: 'pae-adult-ed-applied-labs-pilot',
+    packFile: 'pae-adult-ed-applied-labs-pilot.json',
+    qaFile: 'pae-adult-ed-applied-labs-pilot-qa.json',
+    expectedItems: 152,
+    expectedDomains: 6,
+    expectedPrefix: 'pae-lab-',
+  },
 ];
 
 const ALL_CHECKED_OUT_PAE_FILES = [
@@ -39,6 +47,7 @@ const ALL_CHECKED_OUT_PAE_FILES = [
   'accuplacer_college_transitions_foundation_pilot.json',
   'pae-casas-applied-documents-pilot.json',
   'pae-maine-workforce-esol-pilot.json',
+  'pae-adult-ed-applied-labs-pilot.json',
 ];
 
 const AXE_OPTIONS = {
@@ -139,10 +148,10 @@ afterAll(() => {
 });
 
 describe('PAE Applied Test Prep Hub public packs (catalog, lazy load, rationales, integrity)', () => {
-  it('validates the 151-entry manifest, mirror parity, QA pass, and zero duplicate item IDs across all PAE packs', () => {
-    expect(registry.entries).toHaveLength(151);
-    expect(manifest.entries).toHaveLength(151);
-    expect(new Set(manifest.entries.map((e) => e.id)).size).toBe(151);
+  it('validates the 152-entry manifest, mirror parity, QA pass, and zero duplicate item IDs across all PAE packs', () => {
+    expect(registry.entries).toHaveLength(152);
+    expect(manifest.entries).toHaveLength(152);
+    expect(new Set(manifest.entries.map((e) => e.id)).size).toBe(152);
 
     const validated = Hub.validateManifest(manifest);
     expect(validated.valid).toBe(true);
@@ -187,7 +196,7 @@ describe('PAE Applied Test Prep Hub public packs (catalog, lazy load, rationales
       expect(qa.metrics.fillerHits).toBe(0);
     }
 
-    // Zero duplicate item IDs across all 8 checked-out PAE packs (832 items) + embedded demo
+    // Zero duplicate item IDs across all 9 checked-out PAE packs (984 items) + embedded demo
     const seenIds = new Map();
     for (const demo of Hub.listPacks().filter((p) => p.id === 'workplace-safety-foundations-demo')) {
       for (const item of demo.items || []) seenIds.set(item.id, demo.id);
@@ -201,10 +210,10 @@ describe('PAE Applied Test Prep Hub public packs (catalog, lazy load, rationales
         seenIds.set(item.id, pack.id);
       }
     }
-    expect(paeItemCount).toBe(832);
+    expect(paeItemCount).toBe(984);
   });
 
-  it('shows both new public packs in the Test Prep Hub catalog under workforce-vocational with 0 prefetch and 0 axe violations', async () => {
+  it('shows all three public PAE applied packs in the Test Prep Hub catalog under workforce-vocational with 0 prefetch and 0 axe violations', async () => {
     const manifestBytes = fs.readFileSync(resolve(root, 'test_prep/pack_manifest.json'));
     const requestedUrls = [];
     setFetch(vi.fn(async (url) => {
@@ -216,13 +225,18 @@ describe('PAE Applied Test Prep Hub public packs (catalog, lazy load, rationales
 
     await mount();
     await waitUntil(
-      () => Boolean(packCard('pae-casas-applied-documents-pilot') && packCard('pae-maine-workforce-esol-pilot')),
-      'Expected both new public PAE applied pack cards in the Explore catalog.',
+      () => Boolean(
+        packCard('pae-casas-applied-documents-pilot') &&
+        packCard('pae-maine-workforce-esol-pilot') &&
+        packCard('pae-adult-ed-applied-labs-pilot'),
+      ),
+      'Expected all three public PAE applied pack cards in the Explore catalog.',
     );
 
     // Zero prefetch before explicit click
     expect(requestedUrls.some((u) => u.includes('pae-casas-applied-documents-pilot.json'))).toBe(false);
     expect(requestedUrls.some((u) => u.includes('pae-maine-workforce-esol-pilot.json'))).toBe(false);
+    expect(requestedUrls.some((u) => u.includes('pae-adult-ed-applied-labs-pilot.json'))).toBe(false);
 
     for (const spec of APPLIED_PACKS) {
       const card = packCard(spec.id);
@@ -233,12 +247,13 @@ describe('PAE Applied Test Prep Hub public packs (catalog, lazy load, rationales
       ]);
     }
 
-    // Filter to workforce-vocational and verify both new packs remain visible while k12-college-readiness packs hide
+    // Filter to workforce-vocational and verify all 3 applied PAE packs remain visible while k12-college-readiness packs hide
     const wfBtn = host.querySelector('[data-test-prep-catalog-category="workforce-vocational"]');
     expect(wfBtn).toBeTruthy();
     await act(async () => { wfBtn.click(); });
     expect(packCard('pae-casas-applied-documents-pilot')).toBeTruthy();
     expect(packCard('pae-maine-workforce-esol-pilot')).toBeTruthy();
+    expect(packCard('pae-adult-ed-applied-labs-pilot')).toBeTruthy();
     expect(packCard('maine-cna-medical-foundation-pilot')).toBeTruthy();
     expect(packCard('maine-driver-cdl-b-foundation-pilot')).toBeTruthy();
     expect(packCard('hiset-complete-foundation-pilot')).toBeNull();
@@ -247,15 +262,17 @@ describe('PAE Applied Test Prep Hub public packs (catalog, lazy load, rationales
     expect(axeResults.violations.map((v) => v.id)).toEqual([]);
   }, 30_000);
 
-  it('fails closed with TestPrepIntegrityError when new public pack bytes are tampered with before registration', async () => {
-    const entry = manifest.entries.find((e) => e.id === 'pae-casas-applied-documents-pilot');
-    const pack = JSON.parse(fs.readFileSync(resolve(root, 'test_prep/pae-casas-applied-documents-pilot.json'), 'utf8'));
-    const tampered = Buffer.from(JSON.stringify({ ...pack, title: 'Tampered PAE Pack' }), 'utf8');
+  it('fails closed with TestPrepIntegrityError when public PAE applied pack bytes are tampered with before registration', async () => {
+    for (const packId of ['pae-casas-applied-documents-pilot', 'pae-adult-ed-applied-labs-pilot']) {
+      const entry = manifest.entries.find((e) => e.id === packId);
+      const pack = JSON.parse(fs.readFileSync(resolve(root, 'test_prep', `${packId}.json`), 'utf8'));
+      const tampered = Buffer.from(JSON.stringify({ ...pack, title: 'Tampered PAE Pack' }), 'utf8');
 
-    setFetch(vi.fn(async () => responseBytes(tampered)));
-    await expect(Hub.loadManifestPack(entry, { register: false }))
-      .rejects.toMatchObject({ name: 'TestPrepIntegrityError' });
-    expect(Hub.listPacks().some((p) => p.id === entry.id)).toBe(false);
+      setFetch(vi.fn(async () => responseBytes(tampered)));
+      await expect(Hub.loadManifestPack(entry, { register: false }))
+        .rejects.toMatchObject({ name: 'TestPrepIntegrityError' });
+      expect(Hub.listPacks().some((p) => p.id === entry.id)).toBe(false);
+    }
   });
 
   it.each(APPLIED_PACKS)('lazy-loads $id, renders prompt and 4-option choiceRationales in live React Practice UI with 0 axe violations', async (spec) => {

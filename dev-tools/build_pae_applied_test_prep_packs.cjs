@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * Deterministic compiler for the two public PAE Applied Test Prep Hub packs:
+ * Deterministic compiler for the three public PAE Applied Test Prep Hub packs:
  *   1. test_prep/pae-casas-applied-documents-pilot.json (106 items)
  *      - 40 CASAS STEPS & GOALS Practice (casas_steps_goals_practice.json)
  *      - 36 CASAS Authentic Workplace & Life Documents (casas_authentic_docs.json)
@@ -12,6 +12,13 @@
  *      - 40 Timed Maine CNA & CDL-B Readiness (hiset_workforce_tools.json)
  *      - 18 Maine BMV Road Signs (workforce_specials.json)
  *      - 18 Maine CNA Clinical Math (workforce_specials.json)
+ *   3. test_prep/pae-adult-ed-applied-labs-pilot.json (152 items)
+ *      - 25 LESLLA Survival Numeracy (preliterate_phonics.json)
+ *      - 30 Domain Quick Lessons Guided Checks (domain_mini_lessons.json)
+ *      - 25 Workplace Grammar Cloze (esol_pronunciation_grammar.json)
+ *      - 24 Leveled Read-Along Portland Stories (read_along_stories.json)
+ *      - 24 CASAS Listening STEPS Drills (casas_listening_steps.json)
+ *      - 24 HiSET Science & Social Studies Chart/Experiment Labs (hiset_science_social_lab.json)
  *
  * Strictly read-only on dev-tools/pae-study/*.json (never mutates PAE sources).
  * Emits schema-v2 Test Prep Hub packs + companion native QA JSON reports.
@@ -900,14 +907,459 @@ function compileMaineWorkforceEsolPack() {
   };
 }
 
+function formatLesllaVisualContext(item) {
+  const v = item.visual || {};
+  const label = cleanText(item.title || item.category || 'Everyday Numeracy');
+  if (v.type === 'money') {
+    const bits = [];
+    if (v.caption) bits.push(cleanText(v.caption));
+    if (v.priceTag) bits.push(`Price tag: ${cleanText(v.priceTag)}`);
+    return `[Everyday Money Card — ${label}] ${bits.join(' | ')}`;
+  }
+  if (v.type === 'clock') {
+    const hh = Number(v.hour);
+    const mm = Number(v.minute);
+    const mmStr = String(mm).padStart(2, '0');
+    const handDesc = mm === 0
+      ? `The short hour hand points to ${hh}, and the long minute hand points straight up to 12 (${v.period || ''}).`
+      : mm === 30
+        ? `The short hour hand is halfway between ${hh} and ${(hh % 12) + 1}, and the long minute hand points straight down to 6 (${v.period || ''}).`
+        : mm === 15
+          ? `The short hour hand is just past ${hh}, and the long minute hand points to 3 (15 minutes past the hour, ${v.period || ''}).`
+          : `Clock display shows ${hh}:${mmStr} ${v.period || ''}.`;
+    const badge = v.badge ? `${cleanText(v.badge)}: ` : '';
+    return `[Clock Card — ${label}] ${badge}${cleanText(handDesc)}`;
+  }
+  if (v.type === 'calendar') {
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const bits = [`${cleanText(v.month)} ${v.year}`];
+    if (Number.isInteger(v.startDay) && Number.isInteger(v.highlightDay)) {
+      const wd = weekdays[(v.startDay + v.highlightDay - 1) % 7];
+      bits.push(`Highlighted date: ${wd}, ${cleanText(v.month)} ${v.highlightDay}${v.highlightLabel ? ` (${cleanText(v.highlightLabel)})` : ''}`);
+    }
+    if (Number.isInteger(v.startDay) && Number.isInteger(v.secondaryDay)) {
+      const wd2 = weekdays[(v.startDay + v.secondaryDay - 1) % 7];
+      bits.push(`Second marked date: ${wd2}, ${cleanText(v.month)} ${v.secondaryDay}${v.secondaryLabel ? ` (${cleanText(v.secondaryLabel)})` : ''}`);
+    }
+    return `[Calendar Card — ${label}] ${bits.join(' | ')}`;
+  }
+  if (v.type === 'transit') {
+    const bits = [];
+    if (v.badge) bits.push(cleanText(v.badge));
+    if (v.route) bits.push(`Route: ${cleanText(v.route)}`);
+    if (v.destination) bits.push(`Destination: ${cleanText(v.destination)}`);
+    if (v.bay) bits.push(`Boarding: ${cleanText(v.bay)}`);
+    if (v.departure) bits.push(`Departure: ${cleanText(v.departure)}`);
+    if (v.arrival) bits.push(`Arrival: ${cleanText(v.arrival)}`);
+    if (v.fare) bits.push(`Fare: ${cleanText(v.fare)}`);
+    return `[METRO Transit Sign — ${label}] ${bits.join(' | ')}`;
+  }
+  if (v.type === 'dosage') {
+    const bits = [];
+    if (v.medicine) bits.push(`Medicine: ${cleanText(v.medicine)}`);
+    if (v.doseText) bits.push(`Label: ${cleanText(v.doseText)}`);
+    if (v.form === 'cup' && Number.isFinite(v.fillMl)) {
+      bits.push(`Clear medicine cup (max ${v.maxMl || 20} mL) filled to the ${v.fillMl} mL mark`);
+    }
+    return `[Medicine Label — ${label}] ${bits.join(' | ')}`;
+  }
+  return `[Everyday Numeracy — ${label}]`;
+}
+
+function formatHisetLabContext(lab) {
+  const cd = lab.chartData || {};
+  const subj = lab.subject === 'social' ? 'Social Studies' : 'Science';
+  const parts = [`[HiSET ${subj} Lab: ${cleanText(lab.title)}] ${cleanText(lab.context)}`];
+  if ((lab.chartType === 'bar' || lab.chartType === 'line') && Array.isArray(cd.labels) && Array.isArray(cd.series)) {
+    const chartKind = lab.chartType === 'bar' ? 'Bar Chart' : 'Line Chart';
+    const axisLabel = [cd.xLabel && `X: ${cleanText(cd.xLabel)}`, cd.yLabel && `Y: ${cleanText(cd.yLabel)}`].filter(Boolean).join(', ');
+    const seriesSummary = cd.series.map((s) => {
+      const pairs = cd.labels.map((lbl, i) => `${cleanText(lbl)}=${s.values[i]}`).join(', ');
+      return `${cleanText(s.name)}: ${pairs}`;
+    }).join(' | ');
+    parts.push(`${chartKind}${axisLabel ? ` (${axisLabel})` : ''}: ${seriesSummary}`);
+  } else if (lab.chartType === 'table' && Array.isArray(cd.headers) && Array.isArray(cd.rows)) {
+    const headerStr = cd.headers.map(cleanText).join(' | ');
+    const rowStr = cd.rows.map((r) => r.map(cleanText).join(' | ')).join('; ');
+    parts.push(`Data Table (${headerStr}): ${rowStr}`);
+  } else if (lab.chartType === 'experiment') {
+    const expBits = [
+      cd.hypothesis && `Hypothesis: ${cleanText(cd.hypothesis)}`,
+      cd.independentVar && `Independent variable: ${cleanText(cd.independentVar)}`,
+      cd.dependentVar && `Dependent variable: ${cleanText(cd.dependentVar)}`,
+      cd.controlGroup && `Control group: ${cleanText(cd.controlGroup)}`,
+      cd.experimentalGroup && `Experimental group: ${cleanText(cd.experimentalGroup)}`,
+      cd.results && `Results: ${cleanText(cd.results)}`,
+    ].filter(Boolean);
+    parts.push(`Experiment Summary — ${expBits.join(' | ')}`);
+  }
+  if (lab.caption) parts.push(`Caption: ${cleanText(lab.caption)}`);
+  return parts.join('\n');
+}
+
+function compileAdultEdAppliedLabsPack() {
+  const srcPrelit = readSourceJson('preliterate_phonics.json');
+  const srcLessons = readSourceJson('domain_mini_lessons.json');
+  const srcEsolLab = readSourceJson('esol_pronunciation_grammar.json');
+  const srcStories = readSourceJson('read_along_stories.json');
+  const srcListening = readSourceJson('casas_listening_steps.json');
+  const srcHisetLabs = readSourceJson('hiset_science_social_lab.json');
+
+  const refs = [
+    'https://www.casas.org/product-overviews/assessments/steps',
+    'https://hiset.org/test-takers-prepare/',
+    'https://www.maine.gov/doe/learning/adulted',
+  ];
+  const sourceDetails = [
+    {
+      url: refs[0],
+      title: 'CASAS STEPS Listening, Reading & Everyday Numeracy Competencies',
+      organization: 'CASAS (Comprehensive Adult Student Assessment Systems)',
+      summary: 'Public adult-education competencies for survival numeracy, workplace grammar, everyday listening calls, and leveled reading.',
+      credibility: 'Official adult education assessment framework referenced for independent practice alignment.',
+    },
+    {
+      url: refs[1],
+      title: 'HiSET Subject Preparation & Data Literacy Blueprints',
+      organization: 'PSI / HiSET Program',
+      summary: 'Public subject-area descriptions for reading, writing, math, scientific inquiry, and social studies data interpretation.',
+      credibility: 'Official high school equivalency program public preparation framework.',
+    },
+    {
+      url: refs[2],
+      title: 'Maine Adult Education Learning & Workforce Standards',
+      organization: 'Maine Department of Education',
+      summary: 'Public state adult education standards spanning ESOL, LESLLA literacy, high school equivalency, and career readiness.',
+      credibility: 'State public education agency documentation.',
+    },
+  ];
+
+  const items = [];
+  const lesllaIds = [];
+  const domainLessonIds = [];
+  const grammarIds = [];
+  const readAlongIds = [];
+  const casasListenIds = [];
+  const hisetLabIds = [];
+
+  // 1. 25 LESLLA Survival Numeracy items (preliterate_phonics.json -> survivalNumeracy)
+  const numeracy = srcPrelit.data.survivalNumeracy;
+  assert(Array.isArray(numeracy) && numeracy.length === 25, 'preliterate_phonics.json must have 25 survivalNumeracy items');
+  numeracy.forEach((raw, idx) => {
+    const id = `pae-lab-leslla-${slugId(raw.id || `num-${idx + 1}`)}`;
+    const ctx = formatLesllaVisualContext(raw);
+    const prompt = `${ctx}\n\nQuestion: ${cleanText(raw.prompt)}`;
+    const built = buildItem({
+      id,
+      domainId: 'leslla-survival-numeracy',
+      topicId: `LESLLA-NUM-${slugId(raw.category || 'core').toUpperCase()}`,
+      skillId: 'everyday-survival-numeracy',
+      difficulty: 'foundational',
+      learningObjectiveId: `pae-lab-lo-leslla-${slugId(raw.category || 'num')}`,
+      learningObjectiveLabel: `LESLLA Survival Numeracy (${cleanText(raw.category)}): ${cleanText(raw.title)}`,
+      prompt,
+      choices: raw.choices,
+      answerIndex: parseAnswerIndex(raw, id),
+      rationale: raw.rationale,
+      choiceRationales: raw.choiceRationales,
+      references: refs,
+      sourceDetails,
+    });
+    items.push(built);
+    lesllaIds.push(id);
+  });
+
+  // 2. 30 Domain Quick Lessons Guided Checks (domain_mini_lessons.json -> lessons)
+  const lessons = srcLessons.data.lessons;
+  assert(Array.isArray(lessons) && lessons.length === 30, 'domain_mini_lessons.json must have 30 lessons');
+  lessons.forEach((lesson, idx) => {
+    const gc = lesson.guidedCheck;
+    assert(gc && typeof gc === 'object', `${lesson.id} missing guidedCheck`);
+    const id = `pae-lab-${slugId(lesson.id || `lesson-${idx + 1}`)}`;
+    const keyRule = cleanText(lesson.keyRule);
+    const prompt = keyRule
+      ? `[Quick Lesson: ${cleanText(lesson.title)}] Key rule: ${keyRule}\n\nGuided Check: ${cleanText(gc.prompt)}`
+      : cleanText(gc.prompt);
+    const built = buildItem({
+      id,
+      domainId: 'domain-quick-lessons',
+      topicId: `LESSON-${slugId(lesson.domainId || lesson.id).toUpperCase()}`,
+      skillId: 'concept-rule-application',
+      difficulty: normalizeDifficulty('intermediate', idx, gc.prompt),
+      learningObjectiveId: `pae-lab-lo-${slugId(lesson.domainId || lesson.id)}`,
+      learningObjectiveLabel: `Domain Quick Lesson (${cleanText(lesson.domainId)}): ${cleanText(lesson.title)}`,
+      prompt,
+      choices: gc.choices,
+      answerIndex: parseAnswerIndex(gc, id),
+      rationale: gc.rationale,
+      choiceRationales: gc.choiceRationales,
+      references: refs,
+      sourceDetails,
+    });
+    items.push(built);
+    domainLessonIds.push(id);
+  });
+
+  // 3. 25 Workplace Grammar Cloze MCQs (esol_pronunciation_grammar.json -> grammarCloze)
+  const grammarCloze = srcEsolLab.data.grammarCloze;
+  assert(Array.isArray(grammarCloze) && grammarCloze.length === 25, 'esol_pronunciation_grammar.json must have 25 grammarCloze items');
+  grammarCloze.forEach((raw, idx) => {
+    const id = `pae-lab-esol-${slugId(raw.id || `gram-${idx + 1}`)}`;
+    const prompt = `[Workplace Grammar: ${cleanText(raw.title)}] ${cleanText(raw.prompt)}`;
+    const built = buildItem({
+      id,
+      domainId: 'workplace-grammar-cloze',
+      topicId: `GRAMMAR-${slugId(raw.category || 'core').toUpperCase()}`,
+      skillId: 'workplace-grammar-accuracy',
+      difficulty: normalizeDifficulty(idx < 10 ? 'foundational' : 'intermediate', idx, raw.prompt),
+      learningObjectiveId: `pae-lab-lo-gram-${slugId(raw.category || 'core')}`,
+      learningObjectiveLabel: `Workplace Grammar (${cleanText(raw.category)}): ${cleanText(raw.title)}`,
+      prompt,
+      choices: raw.choices,
+      answerIndex: parseAnswerIndex(raw, id),
+      rationale: raw.rationale,
+      choiceRationales: raw.choiceRationales,
+      references: refs,
+      sourceDetails,
+    });
+    items.push(built);
+    grammarIds.push(id);
+  });
+
+  // 4. 24 Leveled Read-Along Portland Stories MCQs (read_along_stories.json -> 12 stories × 2 questions)
+  const stories = srcStories.data.stories;
+  assert(Array.isArray(stories) && stories.length === 12, 'read_along_stories.json must have 12 stories');
+  stories.forEach((story, sIdx) => {
+    assert(Array.isArray(story.questions) && story.questions.length === 2, `${story.id} must have 2 questions`);
+    const passage = Array.isArray(story.sentences) ? story.sentences.map(cleanText).filter(Boolean).join(' ') : '';
+    const storyHeader = `[Portland Read-Along Story — ${cleanText(story.eflLabel || `EFL ${story.eflLevel}`)}: ${cleanText(story.title)}] ${passage}`;
+    story.questions.forEach((q, qIdx) => {
+      const id = `pae-lab-${slugId(q.id || `${story.id}-q${qIdx + 1}`)}`;
+      const prompt = `${storyHeader}\n\nQuestion: ${cleanText(q.prompt)}`;
+      const built = buildItem({
+        id,
+        domainId: 'read-along-portland-stories',
+        topicId: `STORY-EFL${story.eflLevel || 1}`,
+        skillId: 'leveled-reading-comprehension',
+        difficulty: normalizeDifficulty(story.eflLevel, sIdx * 2 + qIdx, q.prompt),
+        learningObjectiveId: `pae-lab-lo-${slugId(story.id)}`,
+        learningObjectiveLabel: `Read-Along Story (EFL ${story.eflLevel}): ${cleanText(story.title)}`,
+        prompt,
+        choices: q.choices,
+        answerIndex: parseAnswerIndex(q, id),
+        rationale: q.rationale,
+        choiceRationales: q.choiceRationales,
+        references: refs,
+        sourceDetails,
+      });
+      items.push(built);
+      readAlongIds.push(id);
+    });
+  });
+
+  // 5. 24 CASAS Listening STEPS Drills (casas_listening_steps.json -> items)
+  const listeningItems = srcListening.data.items;
+  assert(Array.isArray(listeningItems) && listeningItems.length === 24, 'casas_listening_steps.json must have 24 items');
+  listeningItems.forEach((raw, idx) => {
+    const id = `pae-lab-${slugId(raw.id || `casas-listen-${idx + 1}`)}`;
+    const prompt = `[CASAS Listening Transcript — EFL ${raw.eflLevel} · ${cleanText(raw.context)} (${cleanText(raw.speakerRole)})] "${cleanText(raw.transcript)}"\n\nQuestion: ${cleanText(raw.prompt)}`;
+    const built = buildItem({
+      id,
+      domainId: 'casas-listening-steps',
+      topicId: `CASAS-LISTEN-EFL${raw.eflLevel || 1}`,
+      skillId: 'listening-transcript-comprehension',
+      difficulty: normalizeDifficulty(raw.eflLevel, idx, raw.prompt),
+      learningObjectiveId: `pae-lab-lo-listen-efl${raw.eflLevel || 1}`,
+      learningObjectiveLabel: `CASAS Listening STEPS (EFL ${raw.eflLevel}): ${cleanText(raw.context)}`,
+      prompt,
+      choices: raw.choices,
+      answerIndex: parseAnswerIndex(raw, id),
+      rationale: raw.rationale,
+      choiceRationales: raw.choiceRationales,
+      references: refs,
+      sourceDetails,
+    });
+    items.push(built);
+    casasListenIds.push(id);
+  });
+
+  // 6. 24 HiSET Science & Social Studies Chart/Experiment Labs (hiset_science_social_lab.json -> 12 labs × 2 questions)
+  const hisetLabs = srcHisetLabs.data.labs;
+  assert(Array.isArray(hisetLabs) && hisetLabs.length === 12, 'hiset_science_social_lab.json must have 12 labs');
+  hisetLabs.forEach((lab, lIdx) => {
+    assert(Array.isArray(lab.questions) && lab.questions.length === 2, `${lab.id} must have 2 questions`);
+    const labCtx = formatHisetLabContext(lab);
+    lab.questions.forEach((q, qIdx) => {
+      const id = `pae-lab-${slugId(q.id || `${lab.id}-q${qIdx + 1}`)}`;
+      const prompt = `${labCtx}\n\nQuestion: ${cleanText(q.prompt)}`;
+      const subjTag = lab.subject === 'social' ? 'SOCIAL' : 'SCIENCE';
+      const built = buildItem({
+        id,
+        domainId: 'hiset-science-social-labs',
+        topicId: `HISET-LAB-${subjTag}-${slugId(lab.chartType || 'data').toUpperCase()}`,
+        skillId: 'data-and-experiment-literacy',
+        difficulty: normalizeDifficulty(qIdx === 0 ? 'intermediate' : 'advanced', lIdx * 2 + qIdx, q.prompt),
+        learningObjectiveId: `pae-lab-lo-${slugId(lab.id)}`,
+        learningObjectiveLabel: `HiSET ${lab.subject === 'social' ? 'Social Studies' : 'Science'} Lab (${cleanText(lab.chartType)}): ${cleanText(lab.title)}`,
+        prompt,
+        choices: q.choices,
+        answerIndex: parseAnswerIndex(q, id),
+        rationale: q.rationale,
+        choiceRationales: q.choiceRationales,
+        references: refs,
+        sourceDetails,
+      });
+      items.push(built);
+      hisetLabIds.push(id);
+    });
+  });
+
+  assert(items.length === 152, `Expected 152 items for pae-adult-ed-applied-labs-pilot, got ${items.length}`);
+
+  const domains = [
+    {
+      id: 'leslla-survival-numeracy',
+      label: 'LESLLA Survival Numeracy (Money, Clocks, Calendars, Transit & Dosage)',
+      weight: 0.16,
+      examWeightRange: '14%–18%',
+      itemCount: 25,
+    },
+    {
+      id: 'domain-quick-lessons',
+      label: 'Cross-Track Domain Quick Lessons & Guided Checks',
+      weight: 0.20,
+      examWeightRange: '18%–22%',
+      itemCount: 30,
+    },
+    {
+      id: 'workplace-grammar-cloze',
+      label: 'ESOL Workplace Grammar Cloze',
+      weight: 0.16,
+      examWeightRange: '14%–18%',
+      itemCount: 25,
+    },
+    {
+      id: 'read-along-portland-stories',
+      label: 'Leveled Read-Along Portland Stories (EFL 1–4)',
+      weight: 0.16,
+      examWeightRange: '14%–18%',
+      itemCount: 24,
+    },
+    {
+      id: 'casas-listening-steps',
+      label: 'CASAS Listening STEPS Transcripts & Voicemails (EFL 1–6)',
+      weight: 0.16,
+      examWeightRange: '14%–18%',
+      itemCount: 24,
+    },
+    {
+      id: 'hiset-science-social-labs',
+      label: 'HiSET Science & Social Studies Chart & Experiment Labs',
+      weight: 0.16,
+      examWeightRange: '14%–18%',
+      itemCount: 24,
+    },
+  ];
+
+  const sections = [
+    { id: 'leslla-survival-numeracy', label: 'LESLLA Survival Numeracy (25 items)', timeMinutes: 25, released: false, itemIds: lesllaIds },
+    { id: 'domain-quick-lessons', label: 'Domain Quick Lessons Guided Checks (30 items)', timeMinutes: 30, released: false, itemIds: domainLessonIds },
+    { id: 'workplace-grammar-cloze', label: 'ESOL Workplace Grammar Cloze (25 items)', timeMinutes: 25, released: false, itemIds: grammarIds },
+    { id: 'read-along-portland-stories', label: 'Leveled Read-Along Portland Stories (24 items)', timeMinutes: 25, released: false, itemIds: readAlongIds },
+    { id: 'casas-listening-steps', label: 'CASAS Listening STEPS Calls & Notices (24 items)', timeMinutes: 25, released: false, itemIds: casasListenIds },
+    { id: 'hiset-science-social-labs', label: 'HiSET Science & Social Studies Data Labs (24 items)', timeMinutes: 30, released: false, itemIds: hisetLabIds },
+  ];
+
+  const skills = [
+    { id: 'everyday-survival-numeracy', label: 'Everyday Money, Time, Calendar, Transit & Medicine Math' },
+    { id: 'concept-rule-application', label: 'Cross-Track Core Concept & Rule Application' },
+    { id: 'workplace-grammar-accuracy', label: 'Adult ESOL Workplace Grammar & Requests' },
+    { id: 'leveled-reading-comprehension', label: 'Leveled Everyday & Community Reading Comprehension' },
+    { id: 'listening-transcript-comprehension', label: 'Applied Community & Workplace Call Comprehension' },
+    { id: 'data-and-experiment-literacy', label: 'HiSET Graph, Table & Controlled Experiment Analysis' },
+  ];
+
+  const pack = {
+    schemaVersion: 1,
+    id: 'pae-adult-ed-applied-labs-pilot',
+    title: 'PAE Adult Ed Applied Labs: Numeracy, Quick Lessons, ESOL Stories, Listening & HiSET Data',
+    shortTitle: 'PAE Adult Ed Applied Labs',
+    description: '152 original text-accessible adult-education studio items spanning LESLLA survival numeracy (25), cross-track domain quick lesson checks (30), workplace grammar cloze (25), leveled Portland read-along stories (24), CASAS Listening STEPS transcripts (24), and HiSET Science and Social Studies data and experiment labs (24).',
+    disclaimer: 'This is an independent, unofficial study resource built for adult education practice and is not affiliated with, endorsed by, or sponsored by CASAS, PSI/HiSET, USCIS, or any official licensing or testing agency. Practice results never predict official assessment scores or NRS EFL gains.',
+    credentialOwner: 'Maine Adult Education / Cross-Track Applied Labs (Independent Unofficial Practice)',
+    portfolioCategories: ['workforce-vocational'],
+    version: '1.0.0-internal-preview',
+    status: 'preview',
+    visibility: 'public',
+    released: false,
+    releaseEligible: false,
+    officialItem: false,
+    calibrated: false,
+    batchSize: 10,
+    accent: 'teal',
+    itemSchemaVersion: 2,
+    responseTypes: ['single-choice'],
+    examModes: ['linear-timed-computer-based'],
+    simulationItemCount: 30,
+    simulationTimeMinutes: 40,
+    simulationLabel: 'Optional timed Adult Ed Applied Labs sampler',
+    simulationNote: 'Independent 30-question pacing sampler spanning everyday numeracy, quick lessons, grammar, stories, listening transcripts, and HiSET data labs.',
+    contentReview: '152 original text-accessible adult education multiple-choice items with embedded visual/transcript/chart summaries and item-specific four-option feedback. Independent subject-expert review remains pending.',
+    blueprintLabel: 'PAE Cross-Track Applied Studios (LESLLA, ESOL, CASAS Listening & HiSET Data Labs)',
+    blueprintEffective: 'Public adult-education competencies reviewed 2026-12-31.',
+    officialBlueprintUrl: refs[0],
+    officialExamUrl: refs[1],
+    nativeQaUrl: './test_prep/pae-adult-ed-applied-labs-pilot-qa.json',
+    domains,
+    sections,
+    blueprint: {
+      frameworkLabel: 'PAE Cross-Track Applied Studios (LESLLA, ESOL, CASAS Listening & HiSET Data Labs)',
+      officialFrameworkTopicIds: Array.from(new Set(items.flatMap((i) => i.topicIds))),
+      skills,
+    },
+    capabilities: {
+      responseTypes: ['single-choice'],
+      handsFreeContentCompatible: true,
+      offlineStudyReady: true,
+    },
+    accessibilityGate: {
+      textFirst: true,
+      essentialVisualItems: 0,
+      linearReadingOrder: true,
+    },
+    rightsPolicy: {
+      secureContentUsed: false,
+      copiedOfficialQuestions: false,
+      sourceProseOrFiguresReproduced: false,
+      diagramSpecificationsOriginal: true,
+      status: 'pending-independent-rights-review',
+    },
+    items,
+  };
+
+  return {
+    pack,
+    sourceManifest: [
+      { file: `dev-tools/pae-study/${srcPrelit.fileName}`, sha256: srcPrelit.sha256, items: 25 },
+      { file: `dev-tools/pae-study/${srcLessons.fileName}`, sha256: srcLessons.sha256, items: 30 },
+      { file: `dev-tools/pae-study/${srcEsolLab.fileName}`, sha256: srcEsolLab.sha256, items: 25 },
+      { file: `dev-tools/pae-study/${srcStories.fileName}`, sha256: srcStories.sha256, items: 24 },
+      { file: `dev-tools/pae-study/${srcListening.fileName}`, sha256: srcListening.sha256, items: 24 },
+      { file: `dev-tools/pae-study/${srcHisetLabs.fileName}`, sha256: srcHisetLabs.sha256, items: 24 },
+    ],
+  };
+}
+
 function buildAll() {
   const hubValidator = loadHubValidator();
   const compiled = [
     compileCasasAppliedDocumentsPack(),
     compileMaineWorkforceEsolPack(),
+    compileAdultEdAppliedLabsPack(),
   ];
 
   const outputs = [];
+  const totalItems = compiled.reduce((sum, entry) => sum + entry.pack.items.length, 0);
   for (const { pack, sourceManifest } of compiled) {
     const qa = auditAndBuildQaReport(pack, sourceManifest, hubValidator);
     if (qa.status !== 'pass') {
@@ -944,7 +1396,7 @@ function buildAll() {
       process.stderr.write(`[pae-applied-packs] STALE (${stale.length} file(s)):\n  ${stale.join('\n  ')}\n`);
       process.exit(1);
     }
-    process.stdout.write('[pae-applied-packs] up to date: both PAE applied Test Prep Hub packs and QA reports match PAE sources (232 items total).\n');
+    process.stdout.write(`[pae-applied-packs] up to date: all ${compiled.length} PAE applied Test Prep Hub packs and QA reports match PAE sources (${totalItems} items total).\n`);
     return;
   }
 
@@ -952,7 +1404,7 @@ function buildAll() {
     writeGeneratedFile(out.filePath, out.content);
   }
   const summary = compiled.map(({ pack }) => `${pack.id} (${pack.items.length} items)`).join(', ');
-  process.stdout.write(`[pae-applied-packs] Built ${summary} + companion QA reports (232 items total, Hub validatePack PASS).\n`);
+  process.stdout.write(`[pae-applied-packs] Built ${summary} + companion QA reports (${totalItems} items total, Hub validatePack PASS).\n`);
 }
 
 if (require.main === module) {
@@ -962,6 +1414,7 @@ if (require.main === module) {
 module.exports = {
   compileCasasAppliedDocumentsPack,
   compileMaineWorkforceEsolPack,
+  compileAdultEdAppliedLabsPack,
   auditAndBuildQaReport,
   buildAll,
 };

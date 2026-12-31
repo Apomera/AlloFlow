@@ -5379,6 +5379,1579 @@
     };
   }
 
+  // ==================== PHASE 15: CAREER RESUME WORKSHOP, 60-TERM VOCAB FLASHCARDS & USCIS 6/10 OFFICER MOCK ====================
+
+  function mountCareerResumeWorkshop(container, templatesInput, helpers) {
+    if (!container) throw new Error('mountCareerResumeWorkshop requires a container element.');
+    const doc = getDoc(container);
+    const data = templatesInput && typeof templatesInput === 'object' ? templatesInput : {};
+    const industries = Array.isArray(data.industries) ? data.industries.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let indIdx = 0;
+    let previewMode = 'resume'; // 'resume' | 'cover'
+    let fields = { name: '', city: 'Portland, ME', phone: '', email: '', targetRole: '', employer: '', customBullet: '' };
+    let selectedSkills = Object.create(null);
+    let selectedBullets = Object.create(null);
+    let promptNotes = Object.create(null);
+
+    function seedDefaultsForIndustry(ind) {
+      selectedSkills = Object.create(null);
+      selectedBullets = Object.create(null);
+      promptNotes = Object.create(null);
+      if (!ind) return;
+      (ind.coreSkills || []).slice(0, 4).forEach((s, i) => { selectedSkills[i] = true; });
+      (ind.actionBullets || []).slice(0, 3).forEach((b, i) => { selectedBullets[i] = true; });
+    }
+    seedDefaultsForIndustry(industries[0]);
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const indRow = mk(doc, 'div', null, 'pae-num-filters');
+    indRow.setAttribute('role', 'group');
+    indRow.setAttribute('aria-label', 'Select Maine job sector');
+
+    const body = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(indRow, body);
+    container.replaceChildren(shell);
+
+    function activeIndustry() {
+      return industries[indIdx] || null;
+    }
+
+    function buildDraftData() {
+      const ind = activeIndustry();
+      if (!ind) return null;
+      const displayName = fields.name.trim() || '[Your Name]';
+      const displayCity = fields.city.trim() || 'Portland, ME';
+      const displayPhone = fields.phone.trim() || '[Phone]';
+      const displayEmail = fields.email.trim() || '[Email]';
+      const displayRole = fields.targetRole.trim() || ind.label;
+      const displayEmployer = fields.employer.trim() || '[Hiring Team / Employer Name]';
+      const skills = (ind.coreSkills || []).filter((_, i) => selectedSkills[i]);
+      const bullets = (ind.actionBullets || []).filter((_, i) => selectedBullets[i]);
+      for (const idx of Object.keys(promptNotes)) {
+        const txt = String(promptNotes[idx] || '').trim();
+        if (txt) bullets.push(txt);
+      }
+      if (fields.customBullet.trim()) bullets.push(fields.customBullet.trim());
+      const cl = ind.coverLetter || {};
+      const fillTokens = s => String(s || '')
+        .replace(/\[Role\]/gi, displayRole)
+        .replace(/\[Employer\]/gi, displayEmployer)
+        .replace(/\[Your Name\]/gi, displayName);
+      return {
+        industry: ind.label,
+        displayName,
+        contactLine: [displayCity, displayPhone, displayEmail].join(' · '),
+        displayRole,
+        displayEmployer,
+        summary: fillTokens(ind.summaryTemplate || ''),
+        skills,
+        bullets,
+        coverOpening: fillTokens(cl.opening || ''),
+        coverBody: fillTokens(cl.body || ''),
+        coverClosing: fillTokens(cl.closing || ''),
+        disclaimer: data.disclaimer || 'Practice template only. Stays in browser memory and clears on Next Student.',
+      };
+    }
+
+    function buildPlainText() {
+      const d = buildDraftData();
+      if (!d) return '';
+      if (previewMode === 'cover') {
+        return [
+          d.displayName,
+          d.contactLine,
+          '',
+          'Dear ' + d.displayEmployer + ',',
+          '',
+          d.coverOpening,
+          '',
+          d.coverBody,
+          '',
+          d.bullets.length ? ('Key highlights:\n' + d.bullets.slice(0, 3).map(b => '- ' + b).join('\n') + '\n') : '',
+          d.coverClosing,
+          '',
+          'Sincerely,',
+          d.displayName,
+        ].filter(x => x !== null).join('\n');
+      }
+      return [
+        d.displayName,
+        d.contactLine,
+        '',
+        'PROFESSIONAL SUMMARY (' + d.displayRole + ')',
+        d.summary,
+        '',
+        'CORE SKILLS',
+        d.skills.join(' | '),
+        '',
+        'RELEVANT EXPERIENCE & ACCOMPLISHMENTS',
+        ...d.bullets.map(b => '- ' + b),
+      ].join('\n');
+    }
+
+    function renderIndustryButtons() {
+      indRow.replaceChildren();
+      industries.forEach((ind, idx) => {
+        const b = mkBtn(doc, ind.label, () => {
+          indIdx = idx;
+          seedDefaultsForIndustry(ind);
+          renderAll();
+        }, { ariaPressed: idx === indIdx });
+        b.dataset.resumeIndustry = ind.id;
+        indRow.append(b);
+      });
+    }
+
+    function updatePreviewBox(previewBox) {
+      const d = buildDraftData();
+      previewBox.replaceChildren();
+      if (!d) return;
+      if (previewMode === 'cover') {
+        previewBox.append(
+          mk(doc, 'h3', d.displayName),
+          mk(doc, 'p', d.contactLine, 'small'),
+          mk(doc, 'p', 'Dear ' + d.displayEmployer + ','),
+          mk(doc, 'p', d.coverOpening),
+          mk(doc, 'p', d.coverBody),
+          mk(doc, 'p', d.coverClosing),
+          mk(doc, 'p', 'Sincerely, ' + d.displayName)
+        );
+      } else {
+        previewBox.append(
+          mk(doc, 'h3', d.displayName),
+          mk(doc, 'p', d.contactLine, 'small'),
+          mk(doc, 'h4', 'Summary · ' + d.displayRole),
+          mk(doc, 'p', d.summary),
+          mk(doc, 'h4', 'Core Skills (' + d.skills.length + ')'),
+          mk(doc, 'p', d.skills.length ? d.skills.join(' · ') : 'Tap skills above to include them.'),
+          mk(doc, 'h4', 'Experience Highlights (' + d.bullets.length + ')')
+        );
+        const ul = mk(doc, 'ul');
+        for (const b of d.bullets) ul.append(mk(doc, 'li', b));
+        if (!d.bullets.length) ul.append(mk(doc, 'li', 'Tap action bullets above to include them.'));
+        previewBox.append(ul);
+      }
+    }
+
+    function renderBody() {
+      body.replaceChildren();
+      const ind = activeIndustry();
+      if (!ind) {
+        body.append(mk(doc, 'p', 'No career templates available.', 'small'));
+        return;
+      }
+
+      const notice = mk(doc, 'p', 'Privacy notice: Optional fields below stay in RAM only (zero browser storage) and wipe completely on Clear all / Next Student. Leave blank to print clean placeholders.', 'small');
+      body.append(notice);
+
+      const previewBox = mk(doc, 'div', null, 'pae-resume-preview');
+      previewBox.setAttribute('aria-live', 'polite');
+
+      // Optional RAM-only fields
+      const grid = mk(doc, 'div', null, 'pae-resume-grid');
+      const fieldSpecs = [
+        ['name', 'Name (optional — blank prints [Your Name])', '[Your Name]'],
+        ['city', 'City, State', 'Portland, ME'],
+        ['phone', 'Phone (optional)', '[Phone]'],
+        ['email', 'Email (optional)', '[Email]'],
+        ['targetRole', 'Target Job Title', ind.label],
+        ['employer', 'Employer Name (for Cover Letter)', 'Portland Area Employer'],
+      ];
+      for (const [key, labelText, ph] of fieldSpecs) {
+        const fid = nextUid('res-' + key);
+        const wrap = mk(doc, 'label', labelText, 'pae-resume-field');
+        wrap.setAttribute('for', fid);
+        const inp = mk(doc, 'input');
+        inp.type = 'text';
+        inp.id = fid;
+        inp.autocomplete = 'off';
+        inp.placeholder = ph;
+        inp.value = fields[key];
+        inp.dataset.resumeField = key;
+        inp.addEventListener('input', () => {
+          fields[key] = inp.value;
+          updatePreviewBox(previewBox);
+        });
+        wrap.append(inp);
+        grid.append(wrap);
+      }
+      body.append(grid);
+
+      // Core skills toggle pills
+      body.append(mk(doc, 'strong', '1. Tap Core Skills to Include:'));
+      const skillsWrap = mk(doc, 'div', null, 'pae-resume-chips');
+      (ind.coreSkills || []).forEach((sk, idx) => {
+        const btn = mkBtn(doc, (selectedSkills[idx] ? '✓ ' : '+ ') + sk, () => {
+          selectedSkills[idx] = !selectedSkills[idx];
+          btn.setAttribute('aria-pressed', String(Boolean(selectedSkills[idx])));
+          btn.textContent = (selectedSkills[idx] ? '✓ ' : '+ ') + sk;
+          updatePreviewBox(previewBox);
+        }, { className: 'pae-resume-chip', ariaPressed: Boolean(selectedSkills[idx]) });
+        btn.dataset.resumeSkill = String(idx);
+        skillsWrap.append(btn);
+      });
+      body.append(skillsWrap);
+
+      // Action bullets toggle pills
+      body.append(mk(doc, 'strong', '2. Tap Experience Action Bullets to Include:'));
+      const bulletsWrap = mk(doc, 'div', null, 'pae-resume-chips');
+      (ind.actionBullets || []).forEach((bl, idx) => {
+        const btn = mkBtn(doc, (selectedBullets[idx] ? '✓ ' : '+ ') + bl, () => {
+          selectedBullets[idx] = !selectedBullets[idx];
+          btn.setAttribute('aria-pressed', String(Boolean(selectedBullets[idx])));
+          btn.textContent = (selectedBullets[idx] ? '✓ ' : '+ ') + bl;
+          updatePreviewBox(previewBox);
+        }, { className: 'pae-resume-chip', ariaPressed: Boolean(selectedBullets[idx]) });
+        btn.dataset.resumeBullet = String(idx);
+        bulletsWrap.append(btn);
+      });
+      body.append(bulletsWrap);
+
+      // Transferable experience prompts (collapsible)
+      const transDet = mk(doc, 'details');
+      transDet.append(mk(doc, 'summary', '3. Optional Transferable Experience Prompts (from past jobs, caregiving, or volunteering)'));
+      const transGrid = mk(doc, 'div', null, 'pae-resume-grid');
+      (ind.transferablePrompts || []).forEach((promptText, idx) => {
+        const tid = nextUid('res-prompt-' + idx);
+        const lbl = mk(doc, 'label', promptText, 'pae-resume-field');
+        lbl.setAttribute('for', tid);
+        const inp = mk(doc, 'input');
+        inp.type = 'text';
+        inp.id = tid;
+        inp.autocomplete = 'off';
+        inp.placeholder = 'Optional bullet from your experience…';
+        inp.value = promptNotes[idx] || '';
+        inp.addEventListener('input', () => {
+          promptNotes[idx] = inp.value;
+          updatePreviewBox(previewBox);
+        });
+        lbl.append(inp);
+        transGrid.append(lbl);
+      });
+      transDet.append(transGrid);
+      body.append(transDet);
+
+      // Preview mode toggle + Print & Download .txt
+      const modeRow = mk(doc, 'div', null, 'actions');
+      const resModeBtn = mkBtn(doc, 'ATS Resume Preview', () => {
+        previewMode = 'resume';
+        resModeBtn.setAttribute('aria-pressed', 'true');
+        covModeBtn.setAttribute('aria-pressed', 'false');
+        updatePreviewBox(previewBox);
+      }, { className: 'pae-resume-mode-btn', ariaPressed: previewMode === 'resume' });
+      resModeBtn.dataset.resumeMode = 'resume';
+      const covModeBtn = mkBtn(doc, 'Cover Letter Preview', () => {
+        previewMode = 'cover';
+        resModeBtn.setAttribute('aria-pressed', 'false');
+        covModeBtn.setAttribute('aria-pressed', 'true');
+        updatePreviewBox(previewBox);
+      }, { className: 'pae-resume-mode-btn', ariaPressed: previewMode === 'cover' });
+      covModeBtn.dataset.resumeMode = 'cover';
+      const printBtn = mkBtn(doc, 'Print 1-Page Draft', () => {
+        if (typeof h.onPrint === 'function') h.onPrint(buildDraftData(), previewMode);
+      }, { className: 'primary pae-resume-print-btn' });
+      const dlBtn = mkBtn(doc, 'Download .txt Draft', () => {
+        if (typeof h.onDownloadTxt === 'function') h.onDownloadTxt(buildPlainText(), previewMode);
+      }, { className: 'pae-resume-dl-btn' });
+      modeRow.append(resModeBtn, covModeBtn, printBtn, dlBtn);
+      body.append(modeRow, previewBox);
+      updatePreviewBox(previewBox);
+    }
+
+    function renderAll() {
+      renderIndustryButtons();
+      renderBody();
+    }
+
+    function reset() {
+      indIdx = 0;
+      previewMode = 'resume';
+      fields = { name: '', city: 'Portland, ME', phone: '', email: '', targetRole: '', employer: '', customBullet: '' };
+      seedDefaultsForIndustry(industries[0]);
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      selectIndustry(id) {
+        const idx = industries.findIndex(x => x.id === id);
+        if (idx >= 0) { indIdx = idx; seedDefaultsForIndustry(industries[idx]); renderAll(); }
+      },
+      setPreviewMode(m) { previewMode = m === 'cover' ? 'cover' : 'resume'; renderBody(); },
+      getDraft: buildDraftData,
+      getPlainText: buildPlainText,
+      reset,
+      cleanup() {},
+      getState: () => ({
+        industryId: activeIndustry()?.id || '',
+        previewMode,
+        skillCount: Object.values(selectedSkills).filter(Boolean).length,
+        bulletCount: Object.values(selectedBullets).filter(Boolean).length,
+        hasContactInput: Boolean(fields.name.trim() || fields.phone.trim() || fields.email.trim()),
+      }),
+    };
+  }
+
+  function mountVocabFlashcardStudio(container, vocabInput, helpers) {
+    if (!container) throw new Error('mountVocabFlashcardStudio requires a container element.');
+    const doc = getDoc(container);
+    const allCards = Array.isArray(vocabInput)
+      ? vocabInput.filter(Boolean)
+      : (vocabInput && Array.isArray(vocabInput.cards) ? vocabInput.cards.filter(Boolean) : []);
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    const trackLabels = {
+      all: 'All',
+      hiset: 'HiSET',
+      casas: 'CASAS',
+      uscis: 'USCIS',
+      cna: 'CNA',
+      cdl: 'CDL-B',
+      diglit: 'DigLit',
+    };
+
+    let trackFilter = 'all';
+    let shuffled = false;
+    let cardIdx = 0;
+    let flipped = false;
+    let mastered = Object.create(null);
+    if (h.initialMastered && typeof h.initialMastered === 'object') {
+      for (const c of allCards) {
+        if (h.initialMastered[c.id] === true) mastered[c.id] = true;
+      }
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const filterRow = mk(doc, 'div', null, 'pae-num-filters');
+    filterRow.setAttribute('role', 'group');
+    filterRow.setAttribute('aria-label', 'Filter vocabulary flashcards by track');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', '');
+    const countEl = mk(doc, 'span', '', 'count');
+    headRow.append(posEl, countEl);
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(filterRow, headRow, stage);
+    container.replaceChildren(shell);
+
+    function visibleCards() {
+      const base = trackFilter === 'all' ? allCards : allCards.filter(c => c.track === trackFilter);
+      return shuffled ? deterministicShuffle(base, 'vocab-' + trackFilter) : base;
+    }
+
+    function clipUrl(card) {
+      const safe = String(card && card.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/' + safe + '.mp3') : '';
+    }
+
+    function getState() {
+      const masteredCopy = {};
+      for (const k of Object.keys(mastered)) {
+        if (mastered[k] === true) masteredCopy[k] = true;
+      }
+      return {
+        total: allCards.length,
+        masteredCount: Object.keys(masteredCopy).length,
+        vocabMastered: masteredCopy,
+        trackFilter,
+        shuffled,
+        cardIdx,
+        flipped,
+      };
+    }
+
+    function notifyChange() {
+      if (typeof h.onChange === 'function') h.onChange(getState());
+    }
+
+    function renderFilters() {
+      filterRow.replaceChildren();
+      for (const key of ['all', 'hiset', 'casas', 'uscis', 'cna', 'cdl', 'diglit']) {
+        const cnt = key === 'all' ? allCards.length : allCards.filter(c => c.track === key).length;
+        if (key !== 'all' && !cnt) continue;
+        const b = mkBtn(doc, (trackLabels[key] || key) + ' (' + cnt + ')', () => {
+          trackFilter = key;
+          cardIdx = 0;
+          flipped = false;
+          renderAll();
+        }, { ariaPressed: trackFilter === key });
+        b.dataset.vocabTrack = key;
+        filterRow.append(b);
+      }
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      const vis = visibleCards();
+      const st = getState();
+      countEl.textContent = st.masteredCount + ' of ' + st.total + ' mastered';
+      if (!vis.length) {
+        posEl.textContent = 'No flashcards available';
+        stage.append(mk(doc, 'p', 'No vocabulary flashcards available.', 'small'));
+        return;
+      }
+      if (cardIdx >= vis.length) cardIdx = 0;
+      const card = vis[cardIdx];
+      const isMastered = Boolean(mastered[card.id]);
+      posEl.textContent = 'Card ' + (cardIdx + 1) + ' of ' + vis.length + (isMastered ? ' · Mastered ✓' : '');
+
+      const cardBtn = mkBtn(doc, '', () => {
+        flipped = !flipped;
+        renderStage();
+      }, {
+        className: 'pae-vocab-card' + (flipped ? ' is-flipped' : ''),
+        ariaPressed: flipped,
+        ariaLabel: flipped ? ('Definition of ' + card.term + '. Tap to flip back to term.') : (card.term + '. Tap to flip for definition.'),
+      });
+      cardBtn.dataset.vocabCardId = card.id;
+      const pill = mk(doc, 'span', (trackLabels[card.track] || card.track) + (isMastered ? ' · Mastered ✓' : ''), 'pae-vocab-track-pill');
+      if (!flipped) {
+        cardBtn.append(
+          pill,
+          mk(doc, 'span', card.term, 'pae-vocab-term'),
+          mk(doc, 'span', 'Tap card (or press Enter / Space) to see plain definition & example', 'small')
+        );
+      } else {
+        cardBtn.append(
+          pill,
+          mk(doc, 'strong', card.term + ' — ' + card.plainDef),
+          mk(doc, 'p', 'Example: ' + card.example, 'small'),
+          card.tip ? mk(doc, 'p', 'Study tip: ' + card.tip, 'small') : mk(doc, 'span', '')
+        );
+      }
+
+      const audioRow = mk(doc, 'div', null, 'actions');
+      const url = clipUrl(card);
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(url, card.audioText || card.term, { slow: false, rate: 1, item: card });
+      }, { className: 'primary pae-vocab-listen-btn' });
+      listenBtn.dataset.audioUrl = url;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(url, card.audioText || card.term, { slow: true, rate: 0.75, item: card });
+      }, { className: 'pae-vocab-slow-btn' });
+      slowBtn.dataset.audioUrl = url;
+      const flipBtn = mkBtn(doc, flipped ? 'Show Term' : 'Flip Card', () => {
+        flipped = !flipped;
+        renderStage();
+      }, { className: 'pae-vocab-flip-btn' });
+      const shufBtn = mkBtn(doc, shuffled ? 'Shuffled ✓' : 'Shuffle', () => {
+        shuffled = !shuffled;
+        cardIdx = 0;
+        flipped = false;
+        renderStage();
+      }, { ariaPressed: shuffled, className: 'pae-vocab-shuffle-btn' });
+      audioRow.append(listenBtn, slowBtn, flipBtn, shufBtn);
+
+      const rateRow = mk(doc, 'div', null, 'actions');
+      const learningBtn = mkBtn(doc, 'Still learning', () => {
+        delete mastered[card.id];
+        flipped = false;
+        if (cardIdx < vis.length - 1) cardIdx += 1;
+        notifyChange();
+        renderStage();
+      }, { className: 'pae-vocab-learning-btn', ariaPressed: !isMastered });
+      const knowBtn = mkBtn(doc, isMastered ? 'I know this ✓' : 'I know this', () => {
+        mastered[card.id] = true;
+        flipped = false;
+        if (cardIdx < vis.length - 1) cardIdx += 1;
+        notifyChange();
+        renderStage();
+      }, { className: 'primary pae-vocab-know-btn', ariaPressed: isMastered });
+      rateRow.append(learningBtn, knowBtn);
+
+      const navRow = mk(doc, 'div', null, 'actions pae-num-nav');
+      navRow.append(
+        mkBtn(doc, '← Previous card', () => {
+          if (cardIdx > 0) { cardIdx -= 1; flipped = false; renderStage(); }
+        }, { disabled: cardIdx <= 0 }),
+        mkBtn(doc, 'Next card →', () => {
+          if (cardIdx < vis.length - 1) { cardIdx += 1; flipped = false; renderStage(); }
+        }, { disabled: cardIdx >= vis.length - 1 })
+      );
+
+      stage.append(cardBtn, audioRow, rateRow, navRow);
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderStage();
+    }
+
+    function reset() {
+      trackFilter = 'all';
+      shuffled = false;
+      cardIdx = 0;
+      flipped = false;
+      mastered = Object.create(null);
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      setTrack(tr) { trackFilter = trackLabels[tr] ? tr : 'all'; cardIdx = 0; flipped = false; renderAll(); },
+      flip() { flipped = !flipped; renderStage(); },
+      reset,
+      cleanup() { if (typeof h.stopItemAudio === 'function') h.stopItemAudio(); },
+      getState,
+    };
+  }
+
+  function mountUscisOfficerMock(container, civicsListInput, helpers) {
+    if (!container) throw new Error('mountUscisOfficerMock requires a container element.');
+    const doc = getDoc(container);
+    const allCivics = Array.isArray(civicsListInput) ? civicsListInput.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let only6520 = false;
+    let deck = [];
+    let qIdx = 0;
+    let correct = 0;
+    let missed = 0;
+    let revealed = false;
+    let status = 'idle'; // 'idle' | 'active' | 'passed' | 'retry'
+    let roundSeed = 1;
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const topControls = mk(doc, 'div', null, 'actions');
+    const stage = mk(doc, 'div', null, 'pae-officer-stage');
+    const vcHost = mk(doc, 'div');
+    shell.append(topControls, stage, vcHost);
+    container.replaceChildren(shell);
+
+    const voiceCompare = createVoiceCompareWidget(vcHost, { label: 'USCIS Oral Civics' });
+
+    function qAudioUrl(item) {
+      return './pae_bridge_audio/uscis-civics-' + String(item.id).padStart(3, '0') + '.mp3';
+    }
+    function ansAudioUrl(item) {
+      return './pae_bridge_audio/uscis-civics-ans-' + String(item.id).padStart(3, '0') + '.mp3';
+    }
+
+    function startNewRound() {
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      const pool = only6520 ? allCivics.filter(c => c.is6520) : allCivics;
+      deck = deterministicShuffle(pool, 'uscis-mock-' + (only6520 ? '6520-' : 'all-') + (++roundSeed)).slice(0, 10);
+      qIdx = 0;
+      correct = 0;
+      missed = 0;
+      revealed = false;
+      status = deck.length ? 'active' : 'idle';
+      voiceCompare.reset();
+      renderAll();
+    }
+
+    function gradeCurrent(isRight) {
+      if (status !== 'active') return;
+      if (isRight) correct += 1;
+      else missed += 1;
+      revealed = false;
+      if (correct >= 6) {
+        status = 'passed';
+      } else if (missed >= 5 || qIdx >= deck.length - 1) {
+        status = correct >= 6 ? 'passed' : 'retry';
+      } else {
+        qIdx += 1;
+      }
+      renderAll();
+      if (typeof h.onChange === 'function') h.onChange(getState());
+    }
+
+    function getState() {
+      return {
+        status,
+        only6520,
+        qIdx,
+        asked: correct + missed,
+        correct,
+        missed,
+        revealed,
+        currentItem: deck[qIdx] || null,
+      };
+    }
+
+    function renderControls() {
+      topControls.replaceChildren();
+      const startBtn = mkBtn(doc, status === 'idle' ? 'Start 10-Question Officer Mock' : 'Start New Mock Interview', () => startNewRound(), { className: 'primary pae-officer-start-btn' });
+      const toggle6520 = mkBtn(doc, only6520 ? '65/20 Mode: ON (20 Q)' : '65/20 Mode: OFF (100 Q)', () => {
+        only6520 = !only6520;
+        if (status !== 'idle') startNewRound();
+        else renderControls();
+      }, { ariaPressed: only6520, className: 'pae-officer-6520-btn' });
+      topControls.append(startBtn, toggle6520);
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      if (status === 'idle') {
+        vcHost.hidden = true;
+        stage.append(mk(doc, 'p', 'Simulate the real USCIS oral civics interview: the officer asks up to 10 questions. Reach 6 accurate answers to pass automatically (the interview stops at 6 correct or 5 misses).', 'small'));
+        return;
+      }
+      const scorebar = mk(doc, 'div', null, 'pae-officer-scorebar');
+      scorebar.append(
+        mk(doc, 'strong', 'Question ' + Math.min(qIdx + 1, deck.length) + ' of ' + deck.length + (only6520 ? ' · 65/20' : '')),
+        mk(doc, 'span', 'Accurate: ' + correct + '/6 needed · Practice: ' + missed + '/5 max', 'count')
+      );
+      stage.append(scorebar);
+
+      if (status === 'passed' || status === 'retry') {
+        vcHost.hidden = true;
+        const box = mk(doc, 'div', null, 'pae-officer-result' + (status === 'retry' ? ' is-retry' : ''));
+        box.setAttribute('role', 'status');
+        box.append(
+          mk(doc, 'strong', status === 'passed'
+            ? ('Passed Official 6/10 Practice Gate! (' + correct + ' accurate out of ' + (correct + missed) + ' asked)')
+            : ('Practice Round Complete (' + correct + ' accurate, ' + missed + ' need review)')),
+          mk(doc, 'p', status === 'passed'
+            ? 'In a real USCIS interview, the officer stops once you reach 6 correct answers. Great work!'
+            : 'In a real USCIS interview, 5 misses means you need 6/10 to pass. Review your missed questions and try another 10-question mock!')
+        );
+        stage.append(box);
+        return;
+      }
+
+      vcHost.hidden = false;
+      const item = deck[qIdx];
+      const qUrl = qAudioUrl(item);
+      const aUrl = ansAudioUrl(item);
+      stage.append(
+        mk(doc, 'p', 'Officer Question #' + item.id + (item.topic ? ' · ' + item.topic : ''), 'small'),
+        mk(doc, 'p', item.q, 'big-sentence')
+      );
+      const audioRow = mk(doc, 'div', null, 'actions');
+      const playQBtn = mkBtn(doc, 'Hear Officer Question (1.0×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(qUrl, item.q, { slow: false, rate: 1, item });
+      }, { className: 'primary pae-officer-play-q' });
+      playQBtn.dataset.audioUrl = qUrl;
+      const slowQBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(qUrl, item.q, { slow: true, rate: 0.75, item });
+      }, { className: 'pae-officer-slow-q' });
+      slowQBtn.dataset.audioUrl = qUrl;
+      const revealBtn = mkBtn(doc, revealed ? 'Replay Official Answer' : 'Reveal Official Answer', () => {
+        revealed = true;
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(aUrl, item.a, { slow: false, rate: 1, item });
+        renderStage();
+      }, { className: 'pae-officer-reveal-btn' });
+      revealBtn.dataset.audioUrl = aUrl;
+      audioRow.append(playQBtn, slowQBtn, revealBtn);
+      stage.append(audioRow);
+
+      if (revealed) {
+        const ansBox = mk(doc, 'div', null, 'pae-num-fb');
+        ansBox.setAttribute('role', 'status');
+        ansBox.append(mk(doc, 'strong', 'Acceptable USCIS Answer(s): '), doc.createTextNode(String(item.a || '')));
+        stage.append(ansBox);
+      }
+
+      const gradeRow = mk(doc, 'div', null, 'actions');
+      const okBtn = mkBtn(doc, 'I answered accurately ✓', () => gradeCurrent(true), { className: 'primary pae-officer-accurate-btn' });
+      const missBtn = mkBtn(doc, 'Need practice', () => gradeCurrent(false), { className: 'pae-officer-miss-btn' });
+      gradeRow.append(okBtn, missBtn);
+      stage.append(gradeRow);
+
+      voiceCompare.setPrompt({
+        label: 'Civics #' + item.id + ' Answer',
+        playModel: onDone => {
+          if (typeof h.playItemAudio === 'function') h.playItemAudio(aUrl, item.a, { slow: false, rate: 1, item, onEnd: onDone });
+          else if (typeof onDone === 'function') onDone();
+        },
+      });
+    }
+
+    function renderAll() {
+      renderControls();
+      renderStage();
+    }
+
+    function reset() {
+      only6520 = false;
+      deck = [];
+      qIdx = 0;
+      correct = 0;
+      missed = 0;
+      revealed = false;
+      status = 'idle';
+      voiceCompare.reset();
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      start: startNewRound,
+      grade: gradeCurrent,
+      reset,
+      cleanup() {
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        voiceCompare.cleanup();
+      },
+      getState,
+    };
+  }
+
+  // ==================== PHASE 16: CASAS LISTENING STEPS, HISET CHARTS/EXPERIMENTS, MODEL ESSAYS & MAINE BUDGET ====================
+
+  function mountCasasListeningSteps(container, dataInput, helpers) {
+    if (!container) throw new Error('mountCasasListeningSteps requires a container element.');
+    const doc = getDoc(container);
+    const items = Array.isArray(dataInput)
+      ? dataInput.filter(Boolean)
+      : (dataInput && Array.isArray(dataInput.items) ? dataInput.items.filter(Boolean) : []);
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let eflFilter = 'all';
+    let itemIdx = 0;
+    let transcriptOpen = false;
+    let marks = Object.create(null);
+    let pickedMap = Object.create(null);
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const filterRow = mk(doc, 'div', null, 'pae-num-filters');
+    filterRow.setAttribute('role', 'group');
+    filterRow.setAttribute('aria-label', 'Filter CASAS Listening STEPS drills by EFL level');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', '');
+    const countEl = mk(doc, 'span', '', 'count');
+    headRow.append(posEl, countEl);
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(filterRow, headRow, stage);
+    container.replaceChildren(shell);
+
+    function visibleItems() {
+      if (eflFilter === 'all') return items;
+      return items.filter(it => Number(it.eflLevel) === Number(eflFilter));
+    }
+
+    function clipUrl(it) {
+      const safe = String(it && it.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/' + safe + '.mp3') : '';
+    }
+
+    function getState() {
+      return {
+        total: items.length,
+        completed: Object.keys(marks).length,
+        correct: Object.values(marks).filter(Boolean).length,
+        eflFilter,
+        itemIdx,
+        transcriptOpen,
+      };
+    }
+
+    function renderFilters() {
+      filterRow.replaceChildren();
+      const opts = [
+        ['all', 'All (' + items.length + ')'],
+        ...[1, 2, 3, 4, 5, 6].map(lvl => [String(lvl), 'EFL ' + lvl + ' (' + items.filter(it => Number(it.eflLevel) === lvl).length + ')']),
+      ];
+      for (const [key, lbl] of opts) {
+        const b = mkBtn(doc, lbl, () => {
+          if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+          eflFilter = key === 'all' ? 'all' : Number(key);
+          itemIdx = 0;
+          transcriptOpen = false;
+          renderAll();
+        }, { ariaPressed: String(eflFilter) === key });
+        b.dataset.casasListenEfl = key;
+        filterRow.append(b);
+      }
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      const vis = visibleItems();
+      const st = getState();
+      countEl.textContent = st.completed + ' of ' + st.total + ' completed (' + st.correct + ' correct)';
+      if (!vis.length) {
+        posEl.textContent = 'No listening drills available';
+        stage.append(mk(doc, 'p', 'No CASAS Listening drills available.', 'small'));
+        return;
+      }
+      if (itemIdx >= vis.length) itemIdx = 0;
+      const it = vis[itemIdx];
+      posEl.textContent = 'Listening ' + (itemIdx + 1) + ' of ' + vis.length + ' · EFL ' + it.eflLevel + ' · ' + (it.context || 'Everyday Maine');
+
+      const meta = mk(doc, 'p', 'Speaker: ' + String(it.speakerRole || 'Community Speaker'), 'small');
+      const url = clipUrl(it);
+      const transId = nextUid('casas-listen-trans');
+      const transBox = mk(doc, 'blockquote', String(it.transcript || it.audioText || ''), 'pae-listen-transcript');
+      transBox.id = transId;
+      transBox.hidden = !transcriptOpen;
+
+      const audioRow = mk(doc, 'div', null, 'actions');
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(url, it.audioText || it.transcript, { slow: false, rate: 1, item: it });
+      }, { className: 'primary pae-casas-listen-play' });
+      listenBtn.dataset.audioUrl = url;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(url, it.audioText || it.transcript, { slow: true, rate: 0.75, item: it });
+      }, { className: 'pae-casas-listen-slow' });
+      slowBtn.dataset.audioUrl = url;
+      const toggleBtn = mkBtn(doc, transcriptOpen ? 'Hide transcript' : 'Show transcript', () => {
+        transcriptOpen = !transcriptOpen;
+        transBox.hidden = !transcriptOpen;
+        toggleBtn.textContent = transcriptOpen ? 'Hide transcript' : 'Show transcript';
+        toggleBtn.setAttribute('aria-expanded', String(transcriptOpen));
+      }, { className: 'pae-casas-listen-trans-btn' });
+      toggleBtn.setAttribute('aria-expanded', String(transcriptOpen));
+      toggleBtn.setAttribute('aria-controls', transId);
+      audioRow.append(listenBtn, slowBtn, toggleBtn);
+
+      const promptEl = mk(doc, 'p', String(it.prompt || ''), 'big-sentence');
+      const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+
+      function showFb(picked) {
+        if (picked === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+        const ok = picked === it.answerIndex;
+        fb.hidden = false;
+        fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+        fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+        const rawCr = Array.isArray(it.choiceRationales) ? it.choiceRationales[picked] : '';
+        const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+        if (cr) fb.append(doc.createTextNode(cr));
+        if (it.rationale) fb.append(mk(doc, 'span', String(it.rationale), 'pae-num-fb-why'));
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const already = pickedMap[it.id];
+      (it.choices || []).forEach((ch, cIdx) => {
+        const cls = ['pae-num-choice-btn'];
+        if (already === cIdx) cls.push(cIdx === it.answerIndex ? 'is-correct' : 'is-wrong');
+        const b = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(ch), () => {
+          pickedMap[it.id] = cIdx;
+          marks[it.id] = cIdx === it.answerIndex;
+          for (const btn of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+            const idx = Number(btn.dataset.choiceIdx);
+            btn.classList.toggle('is-correct', idx === cIdx && idx === it.answerIndex);
+            btn.classList.toggle('is-wrong', idx === cIdx && idx !== it.answerIndex);
+          }
+          showFb(cIdx);
+          const nextSt = getState();
+          countEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' completed (' + nextSt.correct + ' correct)';
+          if (typeof h.onChange === 'function') h.onChange(nextSt);
+        }, { className: cls.join(' ') });
+        b.dataset.choiceIdx = String(cIdx);
+        choicesWrap.append(b);
+      });
+      showFb(already);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => {
+          if (itemIdx > 0) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            itemIdx -= 1;
+            transcriptOpen = false;
+            renderStage();
+          }
+        }, { disabled: itemIdx <= 0 }),
+        mkBtn(doc, 'Next →', () => {
+          if (itemIdx < vis.length - 1) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            itemIdx += 1;
+            transcriptOpen = false;
+            renderStage();
+          }
+        }, { disabled: itemIdx >= vis.length - 1, className: itemIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(meta, audioRow, transBox, promptEl, choicesWrap, fb, nav);
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderStage();
+    }
+
+    function reset() {
+      eflFilter = 'all';
+      itemIdx = 0;
+      transcriptOpen = false;
+      marks = Object.create(null);
+      pickedMap = Object.create(null);
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      setEflFilter(lvl) { eflFilter = lvl === 'all' ? 'all' : Number(lvl); itemIdx = 0; transcriptOpen = false; renderAll(); },
+      reset,
+      cleanup() { if (typeof h.stopItemAudio === 'function') h.stopItemAudio(); },
+      getState,
+    };
+  }
+
+  function renderChartVisualNode(doc, lab) {
+    const cd = lab && lab.chartData ? lab.chartData : {};
+    const type = String(lab && lab.chartType || 'bar').toLowerCase();
+    const wrap = mk(doc, 'div', null, 'pae-chart-visual');
+    const palette = ['#005f59', '#1e40af', '#9a3412', '#6b21a8'];
+
+    if (type === 'table') {
+      const table = mk(doc, 'table', null, 'log-table pae-lab-table');
+      table.setAttribute('aria-label', String(lab.title || 'Data table'));
+      const headers = Array.isArray(cd.headers) ? cd.headers : [];
+      const rows = Array.isArray(cd.rows) ? cd.rows : [];
+      if (headers.length) {
+        const thead = doc.createElement('thead');
+        const tr = doc.createElement('tr');
+        for (const h of headers) {
+          const th = mk(doc, 'th', String(h));
+          th.scope = 'col';
+          tr.append(th);
+        }
+        thead.append(tr);
+        table.append(thead);
+      }
+      const tbody = doc.createElement('tbody');
+      for (const r of rows) {
+        const tr = doc.createElement('tr');
+        (Array.isArray(r) ? r : []).forEach((cell, cIdx) => {
+          const node = cIdx === 0 ? mk(doc, 'th', String(cell)) : mk(doc, 'td', String(cell));
+          if (cIdx === 0) node.scope = 'row';
+          tr.append(node);
+        });
+        tbody.append(tr);
+      }
+      table.append(tbody);
+      wrap.append(table);
+      return wrap;
+    }
+
+    if (type === 'experiment') {
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 420 120', role: 'img', 'aria-label': 'Experiment design diagram for ' + String(lab.title || '') });
+      svg.dataset.hisetChart = 'experiment';
+      svg.append(
+        svgEl(doc, 'rect', { x: 4, y: 4, width: 412, height: 112, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+        svgEl(doc, 'rect', { x: 16, y: 20, width: 118, height: 76, rx: 8, fill: '#e9f6f2', stroke: '#005f59', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 75, y: 44, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#005f59' }, 'INDEPENDENT VAR'),
+        svgEl(doc, 'text', { x: 75, y: 66, 'text-anchor': 'middle', 'font-size': 11, fill: '#162f39' }, String(cd.independentVar || 'Changed factor').slice(0, 22)),
+        svgEl(doc, 'line', { x1: 136, y1: 58, x2: 158, y2: 58, stroke: '#162f39', 'stroke-width': 2.5 }),
+        svgEl(doc, 'polygon', { points: '158,53 166,58 158,63', fill: '#162f39' }),
+        svgEl(doc, 'rect', { x: 168, y: 20, width: 110, height: 76, rx: 8, fill: '#eff6ff', stroke: '#1e40af', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 223, y: 44, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#1e40af' }, 'CONTROL vs TEST'),
+        svgEl(doc, 'text', { x: 223, y: 66, 'text-anchor': 'middle', 'font-size': 11, fill: '#162f39' }, 'Compare outcomes'),
+        svgEl(doc, 'line', { x1: 280, y1: 58, x2: 300, y2: 58, stroke: '#162f39', 'stroke-width': 2.5 }),
+        svgEl(doc, 'polygon', { points: '300,53 308,58 300,63', fill: '#162f39' }),
+        svgEl(doc, 'rect', { x: 310, y: 20, width: 96, height: 76, rx: 8, fill: '#fff7e6', stroke: '#9a3412', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 358, y: 44, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#9a3412' }, 'MEASURED VAR'),
+        svgEl(doc, 'text', { x: 358, y: 66, 'text-anchor': 'middle', 'font-size': 11, fill: '#162f39' }, String(cd.dependentVar || 'Result').slice(0, 18))
+      );
+      wrap.append(svg);
+
+      const grid = mk(doc, 'div', null, 'pae-exp-grid');
+      const formatResults = r => {
+        if (!r) return '';
+        if (typeof r === 'string') return r;
+        if (Array.isArray(r)) return r.map(x => typeof x === 'object' ? Object.values(x).join(': ') : String(x)).join(' · ');
+        if (typeof r === 'object') return Object.entries(r).map(([k, v]) => k + ': ' + v).join(' · ');
+        return String(r);
+      };
+      const fields = [
+        ['Hypothesis', cd.hypothesis],
+        ['Independent Variable', cd.independentVar],
+        ['Dependent Variable', cd.dependentVar],
+        ['Control Group', cd.controlGroup],
+        ['Experimental Group', cd.experimentalGroup],
+        ['Observed Results', formatResults(cd.results)],
+      ];
+      for (const [lbl, val] of fields) {
+        if (!val) continue;
+        const box = mk(doc, 'div', null, 'pae-exp-box');
+        box.append(mk(doc, 'strong', lbl), mk(doc, 'span', String(val)));
+        grid.append(box);
+      }
+      wrap.append(grid);
+      return wrap;
+    }
+
+    // Bar or Line SVG Chart
+    const labels = Array.isArray(cd.labels) ? cd.labels : [];
+    const series = Array.isArray(cd.series) && cd.series.length ? cd.series : [{ name: 'Value', values: [] }];
+    const allVals = series.flatMap(s => (Array.isArray(s.values) ? s.values : []).map(Number)).filter(Number.isFinite);
+    const rawMax = Math.max(1, ...allVals);
+    const maxVal = rawMax * 1.15;
+    const minVal = Math.min(0, ...allVals);
+    const span = Math.max(1, maxVal - minVal);
+    const W = 440; const H = 250;
+    const padL = 54; const padR = 20; const padT = 42; const padB = 56;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const yPos = v => padT + plotH - ((v - minVal) / span) * plotH;
+
+    const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': (type === 'line' ? 'Line chart: ' : 'Bar chart: ') + String(lab.title || '') });
+    svg.dataset.hisetChart = type;
+    svg.append(svgEl(doc, 'rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 10, fill: '#ffffff', stroke: '#cbdad9', 'stroke-width': 1.5 }));
+
+    function appendWrappedXLabel(x, yStart, rawLbl) {
+      const txt = String(rawLbl || '').trim();
+      if (txt.length <= 12 || !txt.includes(' ')) {
+        svg.append(svgEl(doc, 'text', { x: x.toFixed(1), y: yStart, 'text-anchor': 'middle', 'font-size': 10, fill: '#162f39' }, txt.slice(0, 16)));
+        return;
+      }
+      const words = txt.split(/\s+/);
+      let line1 = '';
+      let line2 = '';
+      for (const w of words) {
+        if (!line1 || (line1 + ' ' + w).length <= 11) line1 = line1 ? (line1 + ' ' + w) : w;
+        else line2 = line2 ? (line2 + ' ' + w) : w;
+      }
+      svg.append(svgEl(doc, 'text', { x: x.toFixed(1), y: yStart, 'text-anchor': 'middle', 'font-size': 9.8, fill: '#162f39' }, line1.slice(0, 16)));
+      if (line2) {
+        svg.append(svgEl(doc, 'text', { x: x.toFixed(1), y: yStart + 11.5, 'text-anchor': 'middle', 'font-size': 9.8, fill: '#162f39' }, line2.slice(0, 16)));
+      }
+    }
+
+    // Horizontal gridlines & Y ticks
+    for (let t = 0; t <= 4; t += 1) {
+      const val = minVal + (span * t) / 4;
+      const y = yPos(val);
+      svg.append(
+        svgEl(doc, 'line', { x1: padL, y1: y.toFixed(1), x2: W - padR, y2: y.toFixed(1), stroke: t === 0 ? '#162f39' : '#e2eceb', 'stroke-width': t === 0 ? 1.5 : 1 }),
+        svgEl(doc, 'text', { x: padL - 6, y: (y + 4).toFixed(1), 'text-anchor': 'end', 'font-size': 10.5, fill: '#415b63' }, String(Math.round(val * 10) / 10))
+      );
+    }
+    svg.append(svgEl(doc, 'line', { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: '#162f39', 'stroke-width': 1.5 }));
+    if (cd.yLabel) {
+      const yBase = String(cd.yLabel).trim();
+      const yUnit = String(cd.unit || '').trim();
+      const yTitle = (yUnit && !yBase.toLowerCase().includes(yUnit.toLowerCase())) ? (yBase + ' (' + yUnit + ')') : yBase;
+      svg.append(svgEl(doc, 'text', { x: 12, y: 20, 'font-size': 11, 'font-weight': 'bold', fill: '#162f39' }, yTitle));
+    }
+    if (cd.xLabel) {
+      svg.append(svgEl(doc, 'text', { x: padL + plotW / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 'bold', fill: '#415b63' }, String(cd.xLabel)));
+    }
+
+    const n = Math.max(1, labels.length);
+    if (type === 'line') {
+      const xStep = n > 1 ? plotW / (n - 1) : plotW;
+      labels.forEach((lbl, idx) => {
+        const x = n > 1 ? padL + idx * xStep : padL + plotW / 2;
+        appendWrappedXLabel(x, padT + plotH + 15, lbl);
+      });
+      series.forEach((s, sIdx) => {
+        const col = palette[sIdx % palette.length];
+        const pts = (s.values || []).map((val, idx) => {
+          const x = n > 1 ? padL + idx * xStep : padL + plotW / 2;
+          return { x, y: yPos(Number(val) || 0), val: Number(val) || 0 };
+        });
+        if (pts.length > 1) {
+          svg.append(svgEl(doc, 'polyline', {
+            points: pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '),
+            fill: 'none',
+            stroke: col,
+            'stroke-width': 3,
+          }));
+        }
+        for (const p of pts) {
+          svg.append(
+            svgEl(doc, 'circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 4.5, fill: col, stroke: '#ffffff', 'stroke-width': 1.5 }),
+            svgEl(doc, 'text', { x: p.x.toFixed(1), y: (p.y - 8).toFixed(1), 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 'bold', fill: col }, String(p.val))
+          );
+        }
+      });
+    } else {
+      const groupW = plotW / n;
+      const sCount = series.length;
+      const barW = Math.max(10, Math.min(36, (groupW - 14) / sCount));
+      const baseZero = yPos(0);
+      labels.forEach((lbl, idx) => {
+        const gx = padL + idx * groupW + (groupW - barW * sCount) / 2;
+        appendWrappedXLabel(padL + idx * groupW + groupW / 2, padT + plotH + 15, lbl);
+        series.forEach((s, sIdx) => {
+          const val = Number(s.values?.[idx]) || 0;
+          const col = palette[sIdx % palette.length];
+          const topY = yPos(Math.max(val, 0));
+          const botY = yPos(Math.min(val, 0));
+          const hPx = Math.max(2, botY - topY);
+          const bx = gx + sIdx * barW;
+          svg.append(
+            svgEl(doc, 'rect', { x: bx.toFixed(1), y: topY.toFixed(1), width: Math.max(4, barW - 2).toFixed(1), height: hPx.toFixed(1), rx: 3, fill: col }),
+            svgEl(doc, 'text', { x: (bx + (barW - 2) / 2).toFixed(1), y: (topY - 5).toFixed(1), 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 'bold', fill: '#162f39' }, String(val))
+          );
+        });
+      });
+      if (minVal < 0) {
+        svg.append(svgEl(doc, 'line', { x1: padL, y1: baseZero.toFixed(1), x2: W - padR, y2: baseZero.toFixed(1), stroke: '#162f39', 'stroke-width': 1.5 }));
+      }
+    }
+
+    // Legend when multiple series
+    if (series.length > 1) {
+      series.forEach((s, idx) => {
+        const lx = W - padR - (series.length - idx) * 108;
+        const col = palette[idx % palette.length];
+        svg.append(
+          svgEl(doc, 'rect', { x: Math.max(padL, lx), y: 10, width: 10, height: 10, rx: 2, fill: col }),
+          svgEl(doc, 'text', { x: Math.max(padL, lx) + 14, y: 19, 'font-size': 10.5, 'font-weight': 'bold', fill: '#162f39' }, String(s.name || 'Series ' + (idx + 1)).slice(0, 14))
+        );
+      });
+    }
+    wrap.append(svg);
+    return wrap;
+  }
+
+  function mountHisetChartLab(container, dataInput, helpers) {
+    if (!container) throw new Error('mountHisetChartLab requires a container element.');
+    const doc = getDoc(container);
+    const labs = Array.isArray(dataInput)
+      ? dataInput.filter(Boolean)
+      : (dataInput && Array.isArray(dataInput.labs) ? dataInput.labs.filter(Boolean) : []);
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let subjectFilter = 'all';
+    let labIdx = 0;
+    let qAnswers = Object.create(null);
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const filterRow = mk(doc, 'div', null, 'pae-num-filters');
+    filterRow.setAttribute('role', 'group');
+    filterRow.setAttribute('aria-label', 'Filter HiSET charts and experiments by subject');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', '');
+    const countEl = mk(doc, 'span', '', 'count');
+    headRow.append(posEl, countEl);
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(filterRow, headRow, stage);
+    container.replaceChildren(shell);
+
+    function visibleLabs() {
+      if (subjectFilter === 'all') return labs;
+      return labs.filter(l => l.subject === subjectFilter);
+    }
+
+    function clipUrl(lab) {
+      const safe = String(lab && lab.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/' + safe + '.mp3') : '';
+    }
+
+    function getState() {
+      let totalQ = 0;
+      let answeredQ = 0;
+      let correctQ = 0;
+      for (const l of labs) {
+        for (const q of (l.questions || [])) {
+          totalQ += 1;
+          if (qAnswers[q.id] !== undefined) {
+            answeredQ += 1;
+            if (qAnswers[q.id] === q.answerIndex) correctQ += 1;
+          }
+        }
+      }
+      return { totalLabs: labs.length, totalQ, answeredQ, correctQ, subjectFilter, labIdx };
+    }
+
+    function renderFilters() {
+      filterRow.replaceChildren();
+      const opts = [
+        ['all', 'All (' + labs.length + ')'],
+        ['science', 'Science (' + labs.filter(l => l.subject === 'science').length + ')'],
+        ['social', 'Social Studies (' + labs.filter(l => l.subject === 'social').length + ')'],
+      ];
+      for (const [key, lbl] of opts) {
+        const b = mkBtn(doc, lbl, () => {
+          if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+          subjectFilter = key;
+          labIdx = 0;
+          renderAll();
+        }, { ariaPressed: subjectFilter === key });
+        b.dataset.hisetLabSubject = key;
+        filterRow.append(b);
+      }
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      const vis = visibleLabs();
+      const st = getState();
+      countEl.textContent = st.answeredQ + ' of ' + st.totalQ + ' questions answered (' + st.correctQ + ' correct)';
+      if (!vis.length) {
+        posEl.textContent = 'No chart labs available';
+        return;
+      }
+      if (labIdx >= vis.length) labIdx = 0;
+      const lab = vis[labIdx];
+      posEl.textContent = 'Lab ' + (labIdx + 1) + ' of ' + vis.length + ' · ' + (lab.subject === 'science' ? 'Science' : 'Social Studies') + ' · ' + lab.title;
+
+      const ctxP = mk(doc, 'p', String(lab.context || ''), 'small');
+      const url = clipUrl(lab);
+      const audioRow = mk(doc, 'div', null, 'actions');
+      const listenBtn = mkBtn(doc, 'Listen to Chart Summary (1.0×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(url, lab.audioText || lab.caption, { slow: false, rate: 1, item: lab });
+      }, { className: 'primary pae-hiset-lab-listen' });
+      listenBtn.dataset.audioUrl = url;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(url, lab.audioText || lab.caption, { slow: true, rate: 0.75, item: lab });
+      }, { className: 'pae-hiset-lab-slow' });
+      slowBtn.dataset.audioUrl = url;
+      audioRow.append(listenBtn, slowBtn);
+
+      const visual = renderChartVisualNode(doc, lab);
+      const capP = mk(doc, 'p', String(lab.caption || ''), 'small');
+
+      const qList = mk(doc, 'div', null, 'read-along-q-list');
+      const letters = ['A', 'B', 'C', 'D'];
+      (lab.questions || []).forEach((q, qIdx) => {
+        const qCard = mk(doc, 'div', null, 'read-along-q-card');
+        qCard.dataset.hisetLabQid = q.id;
+        qCard.append(mk(doc, 'strong', 'Data Question ' + (qIdx + 1) + ': ' + q.prompt));
+        const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+        const fb = mk(doc, 'div', null, 'pae-num-fb');
+        fb.setAttribute('role', 'status');
+        fb.setAttribute('aria-live', 'polite');
+
+        function showFb(picked) {
+          if (picked === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+          const ok = picked === q.answerIndex;
+          fb.hidden = false;
+          fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+          const rawCr = Array.isArray(q.choiceRationales) ? q.choiceRationales[picked] : '';
+          const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+          if (cr) fb.append(doc.createTextNode(cr));
+          if (q.rationale) fb.append(mk(doc, 'span', String(q.rationale), 'pae-num-fb-why'));
+        }
+
+        const already = qAnswers[q.id];
+        (q.choices || []).forEach((ch, cIdx) => {
+          const cls = ['pae-num-choice-btn'];
+          if (already === cIdx) cls.push(cIdx === q.answerIndex ? 'is-correct' : 'is-wrong');
+          const b = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(ch), () => {
+            qAnswers[q.id] = cIdx;
+            for (const btn of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+              const idx = Number(btn.dataset.choiceIdx);
+              btn.classList.toggle('is-correct', idx === cIdx && idx === q.answerIndex);
+              btn.classList.toggle('is-wrong', idx === cIdx && idx !== q.answerIndex);
+            }
+            showFb(cIdx);
+            const nextSt = getState();
+            countEl.textContent = nextSt.answeredQ + ' of ' + nextSt.totalQ + ' questions answered (' + nextSt.correctQ + ' correct)';
+            if (typeof h.onChange === 'function') h.onChange(nextSt);
+          }, { className: cls.join(' ') });
+          b.dataset.choiceIdx = String(cIdx);
+          choicesWrap.append(b);
+        });
+        showFb(already);
+        qCard.append(choicesWrap, fb);
+        qList.append(qCard);
+      });
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous lab', () => {
+          if (labIdx > 0) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            labIdx -= 1;
+            renderStage();
+          }
+        }, { disabled: labIdx <= 0 }),
+        mkBtn(doc, 'Next lab →', () => {
+          if (labIdx < vis.length - 1) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            labIdx += 1;
+            renderStage();
+          }
+        }, { disabled: labIdx >= vis.length - 1, className: labIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(ctxP, audioRow, visual, capP, qList, nav);
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderStage();
+    }
+
+    function reset() {
+      subjectFilter = 'all';
+      labIdx = 0;
+      qAnswers = Object.create(null);
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      setSubject(s) { subjectFilter = (s === 'science' || s === 'social') ? s : 'all'; labIdx = 0; renderAll(); },
+      goTo(i) { labIdx = Math.max(0, Math.min(visibleLabs().length - 1, Number(i) || 0)); renderStage(); },
+      reset,
+      cleanup() { if (typeof h.stopItemAudio === 'function') h.stopItemAudio(); },
+      getState,
+    };
+  }
+
+  function mountHisetModelEssays(container, modelEssaysInput) {
+    if (!container) throw new Error('mountHisetModelEssays requires a container element.');
+    const doc = getDoc(container);
+    const essays = Array.isArray(modelEssaysInput) ? modelEssaysInput.filter(Boolean) : [];
+    let activeIdx = 0;
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const tabBar = mk(doc, 'div', null, 'pae-essay-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'Compare HiSET Score 2, 4, and 6 model essays');
+    const body = mk(doc, 'div', null, 'pae-essay-body');
+    body.setAttribute('role', 'tabpanel');
+    shell.append(tabBar, body);
+    container.replaceChildren(shell);
+
+    function renderAll() {
+      tabBar.replaceChildren();
+      body.replaceChildren();
+      if (!essays.length) {
+        body.append(mk(doc, 'p', 'No model essays available.', 'small'));
+        return;
+      }
+      if (activeIdx >= essays.length) activeIdx = 0;
+      essays.forEach((es, idx) => {
+        const bid = nextUid('essay-tab-' + es.score);
+        const b = mkBtn(doc, es.label || ('Score ' + es.score), () => { activeIdx = idx; renderAll(); }, { className: 'pae-essay-tab-btn' });
+        b.id = bid;
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(idx === activeIdx));
+        b.dataset.modelScore = String(es.score);
+        if (idx === activeIdx) body.setAttribute('aria-labelledby', bid);
+        tabBar.append(b);
+      });
+
+      const cur = essays[activeIdx];
+      const hdr = mk(doc, 'div', null, 'score-heading');
+      hdr.append(
+        mk(doc, 'strong', String(cur.label || ('Score ' + cur.score))),
+        mk(doc, 'span', String(cur.wordCount || 0) + ' words', 'count')
+      );
+      body.append(hdr, mk(doc, 'p', String(cur.summaryVerdict || ''), 'pae-vmath-readout'));
+
+      for (const para of (cur.paragraphs || [])) {
+        body.append(mk(doc, 'p', String(para)));
+      }
+
+      if (Array.isArray(cur.callouts) && cur.callouts.length) {
+        body.append(mk(doc, 'strong', 'Coach Annotations:'));
+        const callWrap = mk(doc, 'div', null, 'pae-essay-callouts');
+        for (const c of cur.callouts) {
+          const isGap = String(c.tag || '').toLowerCase() === 'gap';
+          const pill = mk(doc, 'div', null, 'pae-essay-callout' + (isGap ? ' is-gap' : ''));
+          pill.append(mk(doc, 'strong', String(c.tag || 'Note') + ': '), doc.createTextNode(String(c.note || '')));
+          callWrap.append(pill);
+        }
+        body.append(callWrap);
+      }
+
+      if (Array.isArray(cur.rubricBreakdown) && cur.rubricBreakdown.length) {
+        body.append(mk(doc, 'strong', '6-Point Rubric Breakdown:'));
+        const ul = mk(doc, 'ul', null, 'pae-essay-rubric-list');
+        for (const rb of cur.rubricBreakdown) {
+          const li = mk(doc, 'li', null, 'pae-essay-rubric-item' + (rb.met ? ' is-met' : ''));
+          li.append(mk(doc, 'strong', (rb.met ? '✓ ' : '○ ') + String(rb.criterion || '') + ': '), doc.createTextNode(String(rb.note || '')));
+          ul.append(li);
+        }
+        body.append(ul);
+      }
+    }
+
+    renderAll();
+    return {
+      selectScore(sc) {
+        const idx = essays.findIndex(e => Number(e.score) === Number(sc));
+        if (idx >= 0) { activeIdx = idx; renderAll(); }
+      },
+      reset() { activeIdx = 0; renderAll(); },
+      getState: () => ({ activeScore: essays[activeIdx]?.score || null, count: essays.length }),
+    };
+  }
+
+  function mountMaineBudgetLab(container) {
+    if (!container) throw new Error('mountMaineBudgetLab requires a container element.');
+    const doc = getDoc(container);
+    const DEFAULTS = {
+      wage: 18.5,
+      regHours: 40,
+      otHours: 4,
+      taxPct: 18,
+      rent: 1450,
+      utilities: 180,
+      food: 420,
+      transit: 120,
+      other: 250,
+    };
+    let vals = Object.assign({}, DEFAULTS);
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(stage);
+    container.replaceChildren(shell);
+
+    const inputs = Object.create(null);
+    const kpiHost = mk(doc, 'div', null, 'pae-budget-kpis');
+    const svgHost = mk(doc, 'div', null, 'pae-chart-visual');
+    const coachEl = mk(doc, 'p', '', 'pae-vmath-readout');
+    coachEl.setAttribute('role', 'status');
+    coachEl.setAttribute('aria-live', 'polite');
+
+    function calc() {
+      const wage = Math.max(0, Number(vals.wage) || 0);
+      const reg = Math.max(0, Math.min(80, Number(vals.regHours) || 0));
+      const ot = Math.max(0, Math.min(60, Number(vals.otHours) || 0));
+      const taxPct = Math.max(0, Math.min(50, Number(vals.taxPct) || 0));
+      const weeklyReg = wage * reg;
+      const weeklyOt = wage * 1.5 * ot;
+      const weeklyGross = weeklyReg + weeklyOt;
+      const monthlyGross = weeklyGross * 4.33;
+      const monthlyNet = monthlyGross * (1 - taxPct / 100);
+      const rent = Math.max(0, Number(vals.rent) || 0);
+      const utilities = Math.max(0, Number(vals.utilities) || 0);
+      const food = Math.max(0, Number(vals.food) || 0);
+      const transit = Math.max(0, Number(vals.transit) || 0);
+      const other = Math.max(0, Number(vals.other) || 0);
+      const totalExpenses = rent + utilities + food + transit + other;
+      const balance = monthlyNet - totalExpenses;
+      return {
+        weeklyReg: Math.round(weeklyReg * 100) / 100,
+        weeklyOt: Math.round(weeklyOt * 100) / 100,
+        weeklyGross: Math.round(weeklyGross * 100) / 100,
+        monthlyGross: Math.round(monthlyGross * 100) / 100,
+        monthlyNet: Math.round(monthlyNet * 100) / 100,
+        totalExpenses: Math.round(totalExpenses * 100) / 100,
+        balance: Math.round(balance * 100) / 100,
+        parts: [
+          { label: 'Rent', val: rent, color: '#005f59' },
+          { label: 'Utilities', val: utilities, color: '#1e40af' },
+          { label: 'Food', val: food, color: '#9a3412' },
+          { label: 'Transit', val: transit, color: '#6b21a8' },
+          { label: 'Childcare/Other', val: other, color: '#475569' },
+        ],
+      };
+    }
+
+    function fmtUsd(n) {
+      const sign = n < 0 ? '−' : '';
+      return sign + '$' + Math.abs(n).toFixed(2);
+    }
+
+    function updateOutputs() {
+      const c = calc();
+      kpiHost.replaceChildren();
+      const mkKpi = (lbl, valStr, cls) => {
+        const box = mk(doc, 'div', null, 'pae-budget-kpi' + (cls ? ' ' + cls : ''));
+        box.append(mk(doc, 'strong', lbl), mk(doc, 'span', valStr));
+        return box;
+      };
+      kpiHost.append(
+        mkKpi('Weekly Gross (incl. 1.5× OT)', fmtUsd(c.weeklyGross)),
+        mkKpi('Est. Monthly Gross (×4.33 wk)', fmtUsd(c.monthlyGross)),
+        mkKpi('Est. Monthly Take-Home Net', fmtUsd(c.monthlyNet)),
+        mkKpi('Monthly Expenses', fmtUsd(c.totalExpenses)),
+        mkKpi(c.balance >= 0 ? 'Monthly Surplus' : 'Monthly Shortfall', fmtUsd(c.balance), c.balance >= 0 ? 'is-surplus' : 'is-shortfall')
+      );
+
+      // Stacked SVG Allocation Bar
+      const totalBar = Math.max(1, c.monthlyNet, c.totalExpenses);
+      const segs = c.parts.slice();
+      if (c.balance > 0) segs.push({ label: 'Surplus', val: c.balance, color: '#226b46' });
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 420 58', role: 'img', 'aria-label': 'Monthly budget allocation bar: expenses ' + fmtUsd(c.totalExpenses) + ' of net ' + fmtUsd(c.monthlyNet) });
+      svg.dataset.budgetSvg = 'stacked';
+      svg.append(svgEl(doc, 'rect', { x: 4, y: 12, width: 412, height: 30, rx: 6, fill: '#e8eeed', stroke: '#cbdad9', 'stroke-width': 1 }));
+      let curX = 4;
+      for (const s of segs) {
+        if (s.val <= 0) continue;
+        const w = (412 * s.val) / totalBar;
+        svg.append(svgEl(doc, 'rect', { x: curX.toFixed(1), y: 12, width: Math.max(2, w).toFixed(1), height: 30, fill: s.color }));
+        curX += w;
+      }
+      const legend = mk(doc, 'div', null, 'pae-budget-legend');
+      for (const s of segs) {
+        const pct = Math.round((100 * s.val) / totalBar);
+        legend.append(mk(doc, 'span', s.label + ': ' + fmtUsd(s.val) + ' (' + pct + '%)'));
+      }
+      svgHost.replaceChildren(svg, legend);
+
+      coachEl.textContent = c.balance >= 0
+        ? ('Surplus of ' + fmtUsd(c.balance) + '/month after expenses (including ' + fmtUsd(c.weeklyOt) + '/wk overtime pay). Consider saving part of your surplus for emergencies.')
+        : ('Shortfall of ' + fmtUsd(Math.abs(c.balance)) + '/month. Try adjusting hours, hourly wage, or monthly expenses to test ways to balance your Maine budget.');
+    }
+
+    const payGrid = mk(doc, 'div', null, 'pae-resume-grid');
+    const paySpecs = [
+      ['wage', 'Hourly Wage ($)', 0.5, 0, 200],
+      ['regHours', 'Regular Hours / Week', 1, 0, 60],
+      ['otHours', 'Overtime Hours / Week (1.5×)', 1, 0, 40],
+      ['taxPct', 'Est. Taxes & Deductions (%)', 1, 0, 45],
+    ];
+    const expGrid = mk(doc, 'div', null, 'pae-resume-grid');
+    const expSpecs = [
+      ['rent', 'Monthly Rent / Housing ($)', 25, 0, 10000],
+      ['utilities', 'Utilities & Internet ($)', 10, 0, 2000],
+      ['food', 'Groceries & Food ($)', 10, 0, 3000],
+      ['transit', 'METRO Bus / Gas / Transit ($)', 10, 0, 2000],
+      ['other', 'Childcare / Health / Other ($)', 10, 0, 5000],
+    ];
+
+    function buildFields(gridEl, specs) {
+      for (const [key, labelText, step, min, max] of specs) {
+        const id = nextUid('budget-' + key);
+        const lbl = mk(doc, 'label', labelText, 'pae-resume-field');
+        lbl.setAttribute('for', id);
+        const inp = mk(doc, 'input');
+        inp.type = 'number';
+        inp.id = id;
+        inp.step = String(step);
+        inp.min = String(min);
+        inp.max = String(max);
+        inp.value = String(vals[key]);
+        inp.autocomplete = 'off';
+        inp.dataset.budgetField = key;
+        inp.addEventListener('input', () => {
+          vals[key] = Number(inp.value) || 0;
+          updateOutputs();
+        });
+        inputs[key] = inp;
+        lbl.append(inp);
+        gridEl.append(lbl);
+      }
+    }
+    buildFields(payGrid, paySpecs);
+    buildFields(expGrid, expSpecs);
+
+    function reset() {
+      vals = Object.assign({}, DEFAULTS);
+      for (const k of Object.keys(inputs)) inputs[k].value = String(vals[k]);
+      updateOutputs();
+    }
+
+    const acts = mk(doc, 'div', null, 'actions');
+    acts.append(mkBtn(doc, 'Reset to Sample Maine Budget', reset, { className: 'pae-budget-reset-btn' }));
+    const disc = mk(doc, 'p', 'Illustrative planning estimate only — not official tax, payroll, or financial advice. Numbers stay in RAM only and clear on Next Student.', 'small');
+
+    stage.append(
+      mk(doc, 'strong', '1. Weekly Paycheck & Overtime (1.5×)'),
+      payGrid,
+      mk(doc, 'strong', '2. Monthly Maine Living Expenses'),
+      expGrid,
+      kpiHost,
+      svgHost,
+      coachEl,
+      acts,
+      disc
+    );
+    updateOutputs();
+
+    return {
+      setField(k, v) {
+        if (Object.prototype.hasOwnProperty.call(vals, k)) {
+          vals[k] = Number(v) || 0;
+          if (inputs[k]) inputs[k].value = String(vals[k]);
+          updateOutputs();
+        }
+      },
+      reset,
+      cleanup() {},
+      getState: () => Object.assign({}, vals, { calc: calc() }),
+    };
+  }
+
   // ==================== UPGRADE #2 HELPER: STICKY MOBILE AUDIO BAR ====================
 
   function createMobileAudioBar(container, handlers) {
@@ -5494,6 +7067,13 @@
     encodeSlipQrPayload,
     decodeSlipQrPayload,
     mountVisualMathLab,
+    mountCareerResumeWorkshop,
+    mountVocabFlashcardStudio,
+    mountUscisOfficerMock,
+    mountCasasListeningSteps,
+    mountHisetChartLab,
+    mountHisetModelEssays,
+    mountMaineBudgetLab,
     createMobileAudioBar,
   };
 });

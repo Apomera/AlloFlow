@@ -16,9 +16,13 @@ const phraseSheets = require('./pae-study/bridge/phrase-sheets.cjs');
 const tutorCompanion = require('./pae-study/bridge/tutor-companion.cjs');
 const deskTents = require('./pae-study/bridge/desk-tents.cjs');
 const itPrivacyBrief = require('./pae-study/bridge/it-privacy-brief.cjs');
+const lobbyPoster = require('./pae-study/bridge/lobby-poster.cjs');
+const directorBrief = require('./pae-study/bridge/director-brief.cjs');
 const { verifyPrintEdition } = require('./build_pae_phrase_sheets.cjs');
 const { verifyPrintEdition: verifyTutorEdition } = require('./build_pae_tutor_companion.cjs');
 const { verifyPrintEdition: verifyItBriefEdition } = require('./build_pae_it_brief.cjs');
+const { verifyPrintEdition: verifyLobbyPosterEdition } = require('./build_pae_lobby_poster.cjs');
+const { verifyPrintEdition: verifyDirectorBriefEdition } = require('./build_pae_director_brief.cjs');
 const { readPilotPrint } = require('./build_pae_pilot_pdf.cjs');
 const pilotStart = require('./pae-study/bridge/pilot-start.cjs');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -30,8 +34,8 @@ const banks = ['pae_audio', 'pae_bridge_audio', 'pae_multilingual_audio', 'pae_p
 async function pack() {
   const args = process.argv.slice(2);
   for (const arg of args) {
-    if (!/^--(?:kit|phrases|languages|tutor|it-brief)=.+/.test(arg) && arg !== '--check' && arg !== '--check-extracted') {
-      throw Error('Usage: node dev-tools/package_pae_pilot.cjs [--kit=file] [--phrases=file] [--languages=file] [--tutor=file] [--it-brief=file] [--check | --check-extracted]');
+    if (!/^--(?:kit|phrases|languages|tutor|it-brief|poster|director-brief)=.+/.test(arg) && arg !== '--check' && arg !== '--check-extracted') {
+      throw Error('Usage: node dev-tools/package_pae_pilot.cjs [--kit=file] [--phrases=file] [--languages=file] [--tutor=file] [--it-brief=file] [--poster=file] [--director-brief=file] [--check | --check-extracted]');
     }
   }
   const zip = new JSZip();
@@ -94,7 +98,15 @@ async function pack() {
   const itBriefPdf = process.argv.find(value => value.startsWith('--it-brief='));
   add('staff/pae-it-privacy-brief.html', itBriefHtml);
   if (itBriefPdf) add('staff/PAE-IT-Privacy-Accessibility-Brief.pdf', verifyItBriefEdition(path.resolve(itBriefPdf.slice('--it-brief='.length)), itBriefHtml, 1));
-  add('Start here.html', pilotStart(read('docs/pae-waitlist-bridge-pilot.md'), supplied ? sheet : null, !!print, !!book, !!tutorPdf, !!itBriefPdf));
+  const lobbyPosterHtml = lobbyPoster(files['pae-study.html']);
+  const lobbyPosterPdf = process.argv.find(value => value.startsWith('--poster='));
+  add('staff/pae-lobby-poster.html', lobbyPosterHtml);
+  if (lobbyPosterPdf) add('staff/PAE-Lobby-Poster.pdf', verifyLobbyPosterEdition(path.resolve(lobbyPosterPdf.slice('--poster='.length)), lobbyPosterHtml, 1));
+  const directorBriefHtml = directorBrief();
+  const directorBriefPdf = process.argv.find(value => value.startsWith('--director-brief='));
+  add('staff/pae-director-brief.html', directorBriefHtml);
+  if (directorBriefPdf) add('staff/PAE-Director-Executive-Brief.pdf', verifyDirectorBriefEdition(path.resolve(directorBriefPdf.slice('--director-brief='.length)), directorBriefHtml, 1));
+  add('Start here.html', pilotStart(read('docs/pae-waitlist-bridge-pilot.md'), supplied ? sheet : null, !!print, !!book, !!tutorPdf, !!itBriefPdf, !!lobbyPosterPdf, !!directorBriefPdf));
   add('Start here.txt', [
     'AlloFlow | Waitlist Bridge',
     '',
@@ -119,7 +131,7 @@ async function pack() {
     'On Wi-Fi, download Guided learning (~8-9 MB). Tap Check download, then Test saved audio.',
     'With permission, turn off Wi-Fi and mobile data. Reopen the link in the same browser.',
     'Finish a lesson and check the saved progress. Restore the original connection settings.',
-    'Download a single selective track (~9-36 MB) or the Full study library (~80 MB) separately if you need its larger collection (936 audited MCQs across 18 banks, 4,104 site recordings, 30 Quick Lessons, 12 Leveled Read-Along Portland Stories, L1 Phonology & Cognate Bridge, 4 Visual Math Manipulatives, Projector Mode, ESOL Voice/Sentence/Grammar labs, LESLLA Survival Numeracy) offline.',
+    'Download a single selective track (~9-39 MB) or the Full study library (~87 MB) separately if you need its larger collection (984 audited MCQs across 20 banks, 4,216 site recordings, Quick-Find search, 30 Quick Lessons, 12 Leveled Read-Along Portland Stories, 60-Term Track Vocabulary Flashcards, 24 CASAS Listening STEPS drills, 12 HiSET Science & Social Chart/Experiment Labs, Score 2/4/6 Model Essays, Maine Career Resume Workshop & Paycheck/Budget Simulator, USCIS 6/10 Oral Officer Mock, L1 Phonology & Cognate Bridge, 4 Visual Math Manipulatives, Projector Mode, ESOL Voice/Sentence/Grammar labs, LESLLA Survival Numeracy) offline.',
     'The shared-device link is /pae-study.html?shared=1. Use guest visits on loaners.',
     'Use a dedicated browser profile. The loaner link hides unlocked profiles without locking them.',
     'End guest practice with Switch learner. Use Next Student separately in the library.',
@@ -135,6 +147,10 @@ async function pack() {
     'Open staff/pae-tutor-companion.html for six 1-on-1 volunteer tutor routine sheets covering every PAE track.',
     ...(tutorPdf ? ['For paper tutor binders, print staff/PAE-Tutor-Companion.pdf (6 Letter pages).'] : []),
     'Open staff/pae-desk-tents.html to print 2-up foldable QR table tents for six Learning Lab study stations.',
+    'Open staff/pae-lobby-poster.html to print a 1-page 16-language waiting-room lobby QR wall poster for 14 Locust St.',
+    ...(lobbyPosterPdf ? ['Print staff/PAE-Lobby-Poster.pdf (1 Letter page) for waiting-room display.'] : []),
+    'Open staff/pae-director-brief.html for the 1-page PAE Director Executive Brief & 3-Minute Demo Script.',
+    ...(directorBriefPdf ? ['Share staff/PAE-Director-Executive-Brief.pdf (1 Letter page) with PAE leadership and Maine Adult Ed directors.'] : []),
     'Open staff/pae-it-privacy-brief.html for the 1-page IT Security, Privacy & Accessibility Brief.',
     ...(itBriefPdf ? ['Share staff/PAE-IT-Privacy-Accessibility-Brief.pdf (1 Letter page) with PAE and district IT reviewers.'] : []),
     'In staff/pae-waitlist-bridge-totals.html, import Zero-PII Study Summary Slips via JSON or Scan/Paste PAE1| QR codes.',
@@ -162,6 +178,8 @@ async function pack() {
     [path.join(root, 'output', 'PAE-Tutor-Companion.html'), tutorHtml],
     [path.join(root, 'output', 'PAE-Desk-Tents.html'), deskTentsHtml],
     [path.join(root, 'output', 'PAE-IT-Privacy-Accessibility-Brief.html'), itBriefHtml],
+    [path.join(root, 'output', 'PAE-Lobby-Poster.html'), lobbyPosterHtml],
+    [path.join(root, 'output', 'PAE-Director-Executive-Brief.html'), directorBriefHtml],
     [out, bytes],
   ]);
   const extracted = args.includes('--check-extracted');
@@ -183,7 +201,7 @@ async function pack() {
         }
       }
     }
-    console.log('Verified the ZIP and six handouts' + (extracted ? ' plus ' + sums.size + ' extracted files' : '') + '.');
+    console.log('Verified the ZIP and eight handouts' + (extracted ? ' plus ' + sums.size + ' extracted files' : '') + '.');
     return;
   }
   fs.mkdirSync(path.dirname(out), { recursive: true });
