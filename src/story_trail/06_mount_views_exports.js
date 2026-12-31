@@ -55,6 +55,10 @@
           btn.setAttribute('aria-pressed', udl[pair[0]] ? 'true' : 'false');
           updateMoreLabel();
           applyUdlAttrs();
+          if (pair[0] === 'calm' || pair[0] === 'focusGuide') {
+            var traySync = stage.querySelector('.st-cottage-tray[data-st-cottage-tray="1"]');
+            if (traySync) traySync.open = !(cottage.homeFocused || udl.calm || udl.focusGuide);
+          }
           announce(pair[1] + (udl[pair[0]] ? ' on' : ' off'));
           if (pair[0] === 'switchScan') syncSwitchScan();
           if ((pair[0] === 'vowelTint' || pair[0] === 'cpaFade') && view === 'trail' && !solved && !inInterlude) renderTrail();
@@ -1296,6 +1300,8 @@
       if (greetBtn.querySelector('.st-mina-harbor, .st-village-scene')) header.classList.add('st-harbor-cover');
       header.appendChild(greetBtn);
       var bubble = htmlEl(doc, 'div', 'st-speech');
+      var homeCrest = buildCompanionPortraitFrameSvg(doc, cottage.companion);
+      if (homeCrest) bubble.appendChild(homeCrest);
       var chapter = getCottageChapter(cottage);
       var chPill = htmlEl(doc, 'span', 'st-pill st-chapter-pill', fieldNotes ? 'Field notebook · Day ' + cottage.day : chapter.title);
       chPill.setAttribute('data-st-chapter', String(chapter.num));
@@ -1621,6 +1627,8 @@
         trailCheerSlot.setAttribute('data-st-cheer-slot', 'trail-done');
         appendCheerHearHook(trailCheerSlot, trailCheerKey, 'Hear cheer');
         sumBox.appendChild(trailCheerSlot);
+        sumBox.insertBefore(buildStorybookFlourishSvg(doc, 'top'), sumBox.firstChild);
+        sumBox.appendChild(buildStorybookFlourishSvg(doc, 'bottom'));
         if (Array.isArray(lastSummary.graduatedWords) && lastSummary.graduatedWords.length) {
           var gradEl = htmlEl(doc, 'span', 'st-badge-chip st-first-try-badge', 'Graduated from tricky words: ' + lastSummary.graduatedWords.slice(0, 6).join(', '));
           gradEl.setAttribute('data-st-graduated-words', '1');
@@ -2006,7 +2014,27 @@
       syncMoodSuggest();
       rhythmGroup.appendChild(moodStrip);
       rhythmGroup.appendChild(moodSuggestEl);
-      bubble.appendChild(rhythmGroup);
+      var badgeTrayMs = getNextBadgeMilestones(cottage, 2);
+      var cottageTray = htmlEl(doc, 'details', 'st-cottage-tray');
+      cottageTray.setAttribute('data-st-cottage-tray', '1');
+      cottageTray.open = !(cottage.homeFocused || udl.calm || udl.focusGuide);
+      var traySummary = htmlEl(doc, 'summary', 'st-cottage-tray-summary', 'Check-In, Goal & Badges \u00b7 ' + badgeTrayMs.earnedCount + '/' + badgeTrayMs.totalCount + ' earned');
+      traySummary.setAttribute('data-st-cottage-tray-toggle', '1');
+      cottageTray.appendChild(traySummary);
+      cottageTray.appendChild(rhythmGroup);
+      var homeFocusBtn = htmlEl(doc, 'button', 'st-btn st-home-focus-btn', cottage.homeFocused ? 'Focused Home: On' : 'Focused Home');
+      homeFocusBtn.type = 'button';
+      homeFocusBtn.setAttribute('data-st-home-focus-toggle', '1');
+      homeFocusBtn.setAttribute('aria-pressed', cottage.homeFocused ? 'true' : 'false');
+      homeFocusBtn.addEventListener('click', function () {
+        cottage.homeFocused = !cottage.homeFocused;
+        saveProfile();
+        homeFocusBtn.setAttribute('aria-pressed', cottage.homeFocused ? 'true' : 'false');
+        homeFocusBtn.textContent = cottage.homeFocused ? 'Focused Home: On' : 'Focused Home';
+        cottageTray.open = !(cottage.homeFocused || udl.calm || udl.focusGuide);
+        announce(cottage.homeFocused ? 'Focused Home on. Check-In, Goal, and Badges tucked away.' : 'Focused Home off. Check-In, Goal, and Badges shown.');
+      });
+      actions.appendChild(homeFocusBtn);
       explore.appendChild(exploreDock);
       explore.appendChild(ctaRow);
       if (homeTricky && homeTricky.total > 0 && !showJournal) {
@@ -2085,7 +2113,8 @@
       toolsRow.appendChild(drawer);
       explore.appendChild(toolsRow);
       explore.appendChild(buildNextShelfCard());
-      explore.appendChild(buildBadgeProgressStrip());
+      cottageTray.appendChild(buildBadgeProgressStrip());
+      explore.appendChild(cottageTray);
       stage.appendChild(explore);
       var reviewHomeCard = buildReviewHomeCard();
       if (reviewHomeCard) stage.appendChild(reviewHomeCard);
@@ -3146,7 +3175,8 @@
         stage.appendChild(clkEl);
       }
 
-      var svgWrap = htmlEl(doc, 'div', 'st-svg-wrap');
+      var svgWrap = htmlEl(doc, 'div', 'st-svg-wrap st-hero-frame');
+      svgWrap.setAttribute('data-st-hero-frame', '1');
       var zoneHandlers = {
         selectedZoneId: selectedPlaqueZone,
         justPlacedZoneId: justPlacedZoneId,
@@ -4246,7 +4276,9 @@
       stage.textContent = '';
       stage.appendChild(buildTrailMapRibbon(doc, run.route, sceneIdx, { onOpenWorldMap: openWorldMapDialog }));
       showStop(scene, true);
-      var rewardBox = htmlEl(doc, 'div', 'st-reward-box'); rewardBox.setAttribute('data-st-post-decode', '1');
+      var rewardBox = htmlEl(doc, 'div', 'st-reward-box');
+      rewardBox.setAttribute('data-st-post-decode', '1');
+      rewardBox.setAttribute('data-st-celebrating', '1');
       rewardBox.appendChild(buildCompanionSvg(doc, cottage.companion, 'cheering'));
       var rewardText = htmlEl(doc, 'div', 'st-speech');
       var rewardHead = htmlEl(doc, 'div', 'st-reward-head');
@@ -4278,6 +4310,8 @@
       } else rewardHead.appendChild(htmlEl(doc, 'h2', 'st-title', fact ? fact.expr + ' = ' + fact.answer : trial.word));
       if (trial.pictureAfter && safeImageUri(trial.pictureAfter)) { var img = doc.createElement('img'); img.className = 'st-post-pic'; img.src = safeImageUri(trial.pictureAfter); img.alt = trial.word; rewardHead.appendChild(img); }
       else rewardHead.appendChild(buildCharmSvg(doc, trial.charm, 34));
+      var solveBurstEl = buildSolveBurstSvg(doc);
+      if (solveBurstEl) rewardHead.appendChild(solveBurstEl);
       if (trial.firmUp && satchel.length === 0) {
         var clrBadge = htmlEl(doc, 'span', 'st-badge st-firmup-badge', 'Satchel cleared!');
         clrBadge.setAttribute('data-st-firmup-cleared', '1');
@@ -4663,6 +4697,8 @@
       var stopHeading = htmlEl(doc, 'h2', 'st-title', title + ' (' + (trialIdx + 1) + ' of ' + activeQueue.length + ')');
       stopHeading.tabIndex = -1;
       stopHeading.setAttribute('data-st-stop-heading', '1');
+      var activeCrest = buildStopLandmarkCrestSvg(doc, scene.id);
+      if (activeCrest) stopHeading.insertBefore(activeCrest, stopHeading.firstChild);
       progress.appendChild(stopHeading);
       var harbor = run.visitor.id === 'mina', active = activeQueue[trialIdx];
       var activeBranch = getChosenBranch(run,chosenBranchId);
@@ -4986,6 +5022,8 @@
         var card = htmlEl(doc, 'div', 'st-interlude st-waypoint'); card.setAttribute('data-st-interlude', '1');
         var body = htmlEl(doc, 'div', 'st-speech');
         var stopTitle = htmlEl(doc, 'h2', 'st-title', scene.title);
+        var interCrest = buildStopLandmarkCrestSvg(doc, scene.id);
+        if (interCrest) stopTitle.insertBefore(interCrest, stopTitle.firstChild);
         body.appendChild(stopTitle);
         if (run.visitor) {
           var ivRow = htmlEl(doc, 'div', 'st-visitor-row');
@@ -5317,14 +5355,31 @@
         cpaBadge.setAttribute('data-st-cpa-stage', cpaSpec.stage);
         bubble.appendChild(cpaBadge);
       }
+      var adaptPlan = sceneIdx >= 1 ? computeAdaptiveScaffoldPlan(records) : { mode: 'balanced', autoShowVisual: false, autoShowClues: false, offerStretch: false, message: '' };
+      if (adaptPlan.mode === 'supportive') {
+        var adaptBanner = htmlEl(doc, 'p', 'st-adaptive-banner', adaptPlan.message);
+        adaptBanner.setAttribute('data-st-adaptive-mode', 'supportive');
+        adaptBanner.setAttribute('role', 'status');
+        bubble.appendChild(adaptBanner);
+      }
       if (run.subject === 'math') promptText.textContent = trial.prompt;
       else renderTintedText(doc, promptText, trial.prompt, !!udl.vowelTint);
       bubble.appendChild(promptText);
-      if (udl.cpaFade && run.subject === 'math' && sceneIdx === 0 && !trial.board && !trial.fraction && effScene !== 'train' && trial.activity !== 'math_missing') {
+      var autoShowCpa = (udl.cpaFade && sceneIdx === 0) || (adaptPlan.mode === 'supportive' && adaptPlan.autoShowVisual);
+      if (autoShowCpa && run.subject === 'math' && !trial.board && !trial.fraction && effScene !== 'train' && trial.activity !== 'math_missing') {
         var cpaVisWrap = htmlEl(doc, 'div', 'st-cpa-visual');
         cpaVisWrap.setAttribute('data-st-cpa-visual', '1');
         appendMathVisualWithHook(cpaVisWrap, trial.word, trial.activity === 'math_bridge' ? 'bridge' : 'retry', null, trial.missingSlot, { bridgeInfo: trial.bridgeInfo, onHopAnnounce: announce });
         if (cpaVisWrap.firstChild) bubble.appendChild(cpaVisWrap);
+      } else if (adaptPlan.mode === 'supportive' && adaptPlan.autoShowClues && run.subject === 'phonics' && trial.clueWord && String(trial.clueWord).toLowerCase() !== String(trial.word || '').toLowerCase()) {
+        var clueStr = cleanStr(trial.clueWord, 32);
+        var adaptClueWrap = htmlEl(doc, 'div', 'st-adaptive-clue');
+        adaptClueWrap.setAttribute('data-st-adaptive-clue', '1');
+        adaptClueWrap.appendChild(htmlEl(doc, 'p', 'st-copy', 'Sound helper: Tap the sounds in \u201c' + clueStr + '\u201d to listen closely.'));
+        if (/^[a-z'-]+$/i.test(clueStr) && soundTiles(clueStr).length > 0) {
+          adaptClueWrap.appendChild(buildSoundBoxesEl(doc, clueStr, 'solved', -1, playPhonemeTile, playPhonemeWave));
+        }
+        bubble.appendChild(adaptClueWrap);
       }
       appendBilingual(bubble, taskSlotForTrial(trial, run.subject, effScene));
       var hiddenWord = run.subject === 'vocab' && (effScene === 'train' || isStop3(effScene) || trial.activity === 'vocab_build' || trial.activity === 'vocab_context') && trial.activity !== 'vocab_apply';
@@ -5923,6 +5978,51 @@
         });
         stage.appendChild(grid);
       }
+      if (sceneIdx >= run.route.length - 1 && !inInterlude) {
+        var stretchPlan = computeAdaptiveScaffoldPlan(records);
+        if (stretchPlan.mode === 'stretch' && stretchPlan.offerStretch) {
+          var sBonus = htmlEl(doc, 'div', 'st-stretch-bonus-card');
+          sBonus.setAttribute('data-st-stretch-bonus', '1');
+          sBonus.appendChild(htmlEl(doc, 'p', 'st-copy', stretchPlan.message));
+          var tryBonusBtn = htmlEl(doc, 'button', 'st-btn st-stretch-bonus-btn', 'Try Bonus Stretch');
+          tryBonusBtn.type = 'button';
+          tryBonusBtn.setAttribute('data-st-try-stretch-bonus', '1');
+          var bonusBody = htmlEl(doc, 'div', 'st-stretch-bonus-body');
+          bonusBody.hidden = true;
+          tryBonusBtn.addEventListener('click', function () {
+            if (!bonusBody.firstChild) {
+              var bChal = buildBonusStretchChallenge(run.subject, run.words);
+              bonusBody.appendChild(htmlEl(doc, 'p', 'st-prompt', bChal.prompt));
+              var bChoices = htmlEl(doc, 'div', 'st-btn-row');
+              var bFb = htmlEl(doc, 'p', 'st-copy', '');
+              bFb.setAttribute('role', 'status');
+              bFb.setAttribute('aria-live', 'polite');
+              bChal.choices.forEach(function (ch) {
+                var cBtn = htmlEl(doc, 'button', 'st-btn', ch);
+                cBtn.type = 'button';
+                cBtn.setAttribute('data-st-stretch-choice', ch);
+                cBtn.addEventListener('click', function () {
+                  if (ch === bChal.target) {
+                    bFb.textContent = '\u2605 Nice bonus thinking! ' + bChal.target + ' fits!';
+                    maybeChime('complete');
+                  } else {
+                    bFb.textContent = 'Good try! Hint: ' + bChal.hint;
+                  }
+                  announce(bFb.textContent);
+                });
+                bChoices.appendChild(cBtn);
+              });
+              bonusBody.appendChild(bChoices);
+              bonusBody.appendChild(bFb);
+            }
+            bonusBody.hidden = !bonusBody.hidden;
+            tryBonusBtn.setAttribute('aria-expanded', String(!bonusBody.hidden));
+          });
+          sBonus.appendChild(tryBonusBtn);
+          sBonus.appendChild(bonusBody);
+          stage.appendChild(sBonus);
+        }
+      }
       var fb = htmlEl(doc, 'p', 'st-feedback', feedbackText); fb.setAttribute('role', 'status'); stage.appendChild(fb);
       stage.appendChild(htmlEl(doc, 'div', 'st-feedback-boxes'));
       var fbBi = htmlEl(doc, 'div', 'st-feedback-bi'); if (bilingualNote) appendBilingual(fbBi, bilingualNote); stage.appendChild(fbBi);
@@ -6404,6 +6504,7 @@
         bookReactions: mergedReactions,
         trailGoal: remote.trailGoal || local.trailGoal || '',
         moodCheckIn: remote.moodCheckIn || local.moodCheckIn || '',
+        homeFocused: !!(remote.homeFocused || local.homeFocused),
         dailyCozy: mergedCozy,
         branchHistory: mergedBranches,
         zines: mergedZines,
@@ -6676,7 +6777,7 @@
     hasRecording: function (word) { return soundTiles(word).length > 0; }, lessonMedia: lessonMedia, lessonRecordings: lessonRecordings,
     buildMinaHarborScene: buildMinaHarborScene,
     buildCharmSvg: buildCharmSvg, buildCompanionSvg: buildCompanionSvg, buildPipSvg: buildPipSvg, buildVisitorSvg: buildVisitorSvg, buildMathVisualSvg: buildMathVisualSvg, buildBridgeNumberLineSvg: buildBridgeNumberLineSvg,
-    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
+    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
     loadCottageState: loadCottageState, saveCottageState: saveCottageState, loadUdlPrefs: loadUdlPrefs, saveUdlPrefs: saveUdlPrefs, VALID_AUDIO_RATES: VALID_AUDIO_RATES, VALID_READ_FONTS: VALID_READ_FONTS, resolveAudioRate: resolveAudioRate, normalizeReadFont: normalizeReadFont, collectCottageWords: collectCottageWords,
     exportCottageBackup: exportCottageBackup, importCottageBackup: importCottageBackup, importPacketResultToCottage: importPacketResultToCottage,
     buildTakeHomeResult: buildTakeHomeResult, buildCottagePostcardHtml: buildCottagePostcardHtml, buildTrailWorksheetHtml: buildTrailWorksheetHtml, buildFamilyCardHtml: buildFamilyCardHtml, buildWeekStripHtml: buildWeekStripHtml, buildCertificateHtml: buildCertificateHtml, buildValleyPassportHtml: buildValleyPassportHtml, buildTeacherPrepHtml: buildTeacherPrepHtml, buildStandaloneStoryTrailHtml: buildStandaloneStoryTrailHtml,

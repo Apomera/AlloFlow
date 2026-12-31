@@ -17385,6 +17385,567 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   }
 }
 
+/* Wave 25: Companion Medallions, Stop Landmark Crests, Storybook Flourishes & Picture-Book Hero Matting */
+.st-companion-crest {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  padding: 0.2rem;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  border: 2px solid #c9a770;
+  background: #fff9eb;
+  color: #2b2118;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(43, 33, 24, 0.1);
+}
+.st-companion-crest[data-st-companion-crest="pip"] {
+  border-color: #c25e28;
+  background: #fff2e6;
+  color: #8c3b11;
+}
+.st-companion-crest[data-st-companion-crest="mina"] {
+  border-color: #0072b2;
+  background: #eaf4fc;
+  color: #0b4064;
+}
+.st-companion-crest[data-st-companion-crest="bram"] {
+  border-color: #b45309;
+  background: #fff6db;
+  color: #6b3407;
+}
+.st-companion-crest[data-st-companion-crest="cora"] {
+  border-color: #0e6f5c;
+  background: #eaf7f2;
+  color: #0b4f42;
+}
+.st-companion-crest[data-st-companion-crest="tessa"] {
+  border-color: #6d28d9;
+  background: #f3edff;
+  color: #411985;
+}
+.st-companion-crest[data-st-companion-crest="oren"] {
+  border-color: #0f766e;
+  background: #e8f6f5;
+  color: #0d4d48;
+}
+
+.st-stop-crest {
+  display: inline-block;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: 0 0 auto;
+  padding: 0.16rem;
+  margin-right: 0.35rem;
+  border-radius: 8px;
+  border: 1.5px solid #c9a770;
+  background: #fffbf2;
+  color: #0e6f5c;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+.st-stop-crest[data-st-stop-crest="brook"] {
+  border-color: #0072b2;
+  background: #eaf4fc;
+  color: #0b4c74;
+}
+.st-stop-crest[data-st-stop-crest="orchard"] {
+  border-color: #15803d;
+  background: #ebf8ef;
+  color: #14532d;
+}
+.st-stop-crest[data-st-stop-crest="lantern"] {
+  border-color: #b45309;
+  background: #fff5d6;
+  color: #78350f;
+}
+.st-stop-crest[data-st-stop-crest="cottage"] {
+  border-color: #0e6f5c;
+  background: #eef8f5;
+  color: #0b4f42;
+}
+
+.st-book-flourish {
+  display: block;
+  width: min(100%, 11.25rem);
+  height: 1.25rem;
+  margin: 0.4rem auto;
+  color: #b88b4a;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.st-book-flourish[data-st-book-flourish="top"] {
+  margin: 0.1rem auto 0.55rem;
+}
+.st-book-flourish[data-st-book-flourish="bottom"] {
+  margin: 0.55rem auto 0.1rem;
+}
+
+.st-hero-frame {
+  padding: 0.55rem;
+  border-radius: 20px;
+  border: 2px solid #dec392;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
+  box-shadow: inset 0 0 0 4px #fffdf8, inset 0 0 0 5.5px #e6d1a8, 0 6px 20px rgba(43, 33, 24, 0.08);
+}
+.st-hero-frame > svg {
+  border-radius: 13px;
+}
+.st-sound-wall,
+.st-journal-dialog,
+.st-stampbook-dialog,
+.st-study-deck,
+[data-st-study-deck="1"] {
+  border-top: 4px solid #0e6f5c;
+}
+:is(.st-sound-wall, .st-journal-dialog, .st-stampbook-dialog, .st-study-deck, [data-st-study-deck="1"]) > :is(h2, h3, .st-modal-head) {
+  padding-bottom: 0.45rem;
+  border-bottom: 1.5px solid #ead8b5;
+}
+
+.st-shell[data-st-dusk="1"] .st-companion-crest {
+  background: #20322b;
+  color: #eef6f1;
+  border-color: #6ea391;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.st-shell[data-st-dusk="1"] .st-companion-crest[data-st-companion-crest="pip"] {
+  border-color: #f59e6c;
+  background: #3d2415;
+  color: #ffdcc4;
+}
+.st-shell[data-st-dusk="1"] .st-companion-crest[data-st-companion-crest="mina"] {
+  border-color: #6bc4f5;
+  background: #143045;
+  color: #d8f0ff;
+}
+.st-shell[data-st-dusk="1"] .st-companion-crest[data-st-companion-crest="bram"] {
+  border-color: #fbbf24;
+  background: #3d2d11;
+  color: #fef0c0;
+}
+.st-shell[data-st-dusk="1"] .st-companion-crest[data-st-companion-crest="cora"] {
+  border-color: #6ec9ae;
+  background: #14352c;
+  color: #d6f7ec;
+}
+.st-shell[data-st-dusk="1"] .st-companion-crest[data-st-companion-crest="tessa"] {
+  border-color: #c4b5fd;
+  background: #2b1e48;
+  color: #ede5ff;
+}
+.st-shell[data-st-dusk="1"] .st-companion-crest[data-st-companion-crest="oren"] {
+  border-color: #5eead4;
+  background: #133432;
+  color: #d6faf4;
+}
+.st-shell[data-st-dusk="1"] .st-stop-crest {
+  background: #1e3029;
+  color: #8ee0c8;
+  border-color: #557a6c;
+}
+.st-shell[data-st-dusk="1"] .st-stop-crest[data-st-stop-crest="brook"] {
+  border-color: #6bc4f5;
+  background: #143045;
+  color: #d8f0ff;
+}
+.st-shell[data-st-dusk="1"] .st-stop-crest[data-st-stop-crest="orchard"] {
+  border-color: #6ee7b7;
+  background: #153624;
+  color: #dcfce7;
+}
+.st-shell[data-st-dusk="1"] .st-stop-crest[data-st-stop-crest="lantern"] {
+  border-color: #fbbf24;
+  background: #423010;
+  color: #fef0c0;
+}
+.st-shell[data-st-dusk="1"] .st-stop-crest[data-st-stop-crest="cottage"] {
+  border-color: #8ee0c8;
+  background: #16362e;
+  color: #d8f7ec;
+}
+.st-shell[data-st-dusk="1"] .st-book-flourish {
+  color: #8ee0c8;
+  opacity: 0.8;
+}
+.st-shell[data-st-dusk="1"] .st-hero-frame {
+  border-color: #4d786a;
+  background: linear-gradient(180deg, #1b2c26 0%, #13201b 100%);
+  box-shadow: inset 0 0 0 4px #1b2c26, inset 0 0 0 5.5px #38584d, 0 6px 20px rgba(0, 0, 0, 0.36);
+}
+.st-shell[data-st-dusk="1"] :is(.st-sound-wall, .st-journal-dialog, .st-stampbook-dialog, .st-study-deck, [data-st-study-deck="1"]) {
+  border-top-color: #6ec9ae;
+}
+.st-shell[data-st-dusk="1"] :is(.st-sound-wall, .st-journal-dialog, .st-stampbook-dialog, .st-study-deck, [data-st-study-deck="1"]) > :is(h2, h3, .st-modal-head) {
+  border-bottom-color: #3f5e52;
+}
+
+.st-shell[data-st-calm="1"] .st-companion-crest,
+.st-shell[data-st-calm="1"] .st-stop-crest,
+.st-shell[data-st-calm="1"] .st-hero-frame {
+  background: #f0efe9;
+  color: var(--st-ink);
+  border-color: #b7b3a8;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-book-flourish {
+  color: #7c786d;
+  opacity: 0.72;
+}
+.st-shell[data-st-reduced-motion="1"] .st-hero-frame {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-companion-crest,
+  .st-stop-crest,
+  .st-book-flourish,
+  .st-hero-frame {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Wave 26: Collapsible Cottage Tray, Adaptive Scaffolding, Badge Emblems, Solve Burst & 390px Mobile Safety */
+.st-cottage-tray {
+  margin: 0.65rem 0;
+  padding: 0.55rem 0.78rem;
+  border-radius: 16px;
+  border: 1.5px solid #dec392;
+  background: #fffcf5;
+  color: #2b2118;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-cottage-tray-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.94em;
+  color: #2b2118;
+  cursor: pointer;
+  list-style: none;
+}
+.st-cottage-tray-summary::-webkit-details-marker {
+  display: none;
+}
+.st-cottage-tray-summary::after {
+  content: "\25BE";
+  font-size: 1.05em;
+  flex: 0 0 auto;
+  transition: transform 140ms ease;
+}
+.st-cottage-tray:not([open]) > .st-cottage-tray-summary::after {
+  transform: rotate(-90deg);
+}
+.st-cottage-tray-summary:hover {
+  background: #f7eedc;
+}
+.st-cottage-tray-summary:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+.st-home-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.38em 0.86em;
+  border-radius: 999px;
+  border: 1.5px solid #c9a770;
+  background: #fffaf0;
+  color: #2b2118;
+  font-family: inherit;
+  font-size: 0.88em;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.st-home-focus-btn:hover {
+  background: #f7ead0;
+  border-color: #9e7332;
+}
+.st-home-focus-btn:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+.st-home-focus-btn[aria-pressed="true"] {
+  background: #0e6f5c;
+  color: #ffffff;
+  border-color: #094c3f;
+  box-shadow: 0 2px 0 #07382f;
+}
+
+.st-adaptive-banner,
+.st-adaptive-banner[data-st-adaptive-mode="supportive"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin: 0.45rem 0;
+  padding: 0.56rem 0.82rem;
+  border-radius: 14px;
+  border: 1.5px solid #8fc3b2;
+  border-left: 4px solid #0e6f5c;
+  background: #f2fbf8;
+  color: #16372e;
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.st-stretch-bonus-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  margin: 0.55rem 0;
+  padding: 0.78rem 0.94rem;
+  border-radius: 16px;
+  border: 1.5px solid #d4aa62;
+  border-left: 4px solid #b45309;
+  background: #fff9eb;
+  color: #2b2118;
+  font-size: 0.94em;
+  line-height: 1.45;
+}
+.st-stretch-bonus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.44em 0.94em;
+  border-radius: 999px;
+  border: 1.5px solid #094c3f;
+  background: #0e6f5c;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.91em;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #07382f;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.st-stretch-bonus-btn:hover {
+  background: #0a5849;
+  border-color: #07382f;
+}
+.st-stretch-bonus-btn:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+
+.st-badge-emblem {
+  display: inline-block;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex: 0 0 auto;
+  padding: 0.16rem;
+  border-radius: 999px;
+  border: 1.5px solid #c9a770;
+  background: #fff7df;
+  color: #0e6f5c;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+@keyframes st-solve-sparkle {
+  0% { transform: scale(0.75); opacity: 0.35; }
+  55% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.92; }
+}
+.st-solve-burst {
+  display: inline-block;
+  width: 2.2rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  color: #d97706;
+  fill: #fbbf24;
+  stroke: #b45309;
+  stroke-width: 1.1;
+  vertical-align: middle;
+  pointer-events: none;
+  animation: st-solve-sparkle 480ms ease-out 1;
+}
+[data-st-celebrating="1"] {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 4px 14px rgba(180, 83, 9, 0.14);
+  transition: box-shadow 180ms ease;
+}
+
+.st-book-flourish {
+  max-width: 100%;
+  height: auto;
+}
+.st-explore-dock,
+.st-action-groups,
+.st-action-group,
+.st-action-group-btns,
+.st-hero-frame,
+.st-cottage-tray {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 560px) {
+  .st-explore-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .st-explore-tile {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem 0.45rem;
+    overflow-wrap: anywhere;
+  }
+  .st-rhythm-group {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .st-action-group-btns > * {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .st-stamp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-sort-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.st-shell[data-st-dusk="1"] .st-cottage-tray {
+  background: #172621;
+  color: #eef6f1;
+  border-color: #557a6c;
+}
+.st-shell[data-st-dusk="1"] .st-cottage-tray-summary {
+  color: #eef6f1;
+}
+.st-shell[data-st-dusk="1"] .st-cottage-tray-summary:hover {
+  background: #20342d;
+}
+.st-shell[data-st-dusk="1"] .st-cottage-tray-summary:focus-visible,
+.st-shell[data-st-dusk="1"] .st-home-focus-btn:focus-visible,
+.st-shell[data-st-dusk="1"] .st-stretch-bonus-btn:focus-visible {
+  outline-color: #8ab4f8;
+}
+.st-shell[data-st-dusk="1"] .st-home-focus-btn {
+  background: #1f2e29;
+  color: #eef6f1;
+  border-color: #6ea391;
+}
+.st-shell[data-st-dusk="1"] .st-home-focus-btn:hover {
+  background: #2a3f38;
+  border-color: #9de5cf;
+}
+.st-shell[data-st-dusk="1"] .st-home-focus-btn[aria-pressed="true"] {
+  background: #1f7463;
+  color: #ffffff;
+  border-color: #8ee0c8;
+  box-shadow: 0 2px 0 #0d3a31;
+}
+.st-shell[data-st-dusk="1"] .st-adaptive-banner,
+.st-shell[data-st-dusk="1"] .st-adaptive-banner[data-st-adaptive-mode="supportive"] {
+  background: #152b25;
+  color: #e2faf2;
+  border-color: #4d786a;
+  border-left-color: #8ee0c8;
+}
+.st-shell[data-st-dusk="1"] .st-stretch-bonus-card {
+  background: #262013;
+  color: #fef3d1;
+  border-color: #7c6026;
+  border-left-color: #fbbf24;
+}
+.st-shell[data-st-dusk="1"] .st-stretch-bonus-btn {
+  background: #1f7463;
+  color: #ffffff;
+  border-color: #8ee0c8;
+  box-shadow: 0 2px 0 #0d3a31;
+}
+.st-shell[data-st-dusk="1"] .st-badge-emblem {
+  background: #1d322b;
+  color: #fbbf24;
+  border-color: #6ec9ae;
+}
+.st-shell[data-st-dusk="1"] .st-solve-burst {
+  color: #fde68a;
+  fill: #fde68a;
+  stroke: #fbbf24;
+}
+.st-shell[data-st-dusk="1"] [data-st-celebrating="1"] {
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.32), 0 4px 14px rgba(0, 0, 0, 0.32);
+}
+
+.st-shell[data-st-calm="1"] .st-cottage-tray,
+.st-shell[data-st-calm="1"] .st-home-focus-btn,
+.st-shell[data-st-calm="1"] .st-adaptive-banner,
+.st-shell[data-st-calm="1"] .st-stretch-bonus-card,
+.st-shell[data-st-calm="1"] .st-badge-emblem {
+  background: #f0efe9;
+  color: var(--st-ink);
+  border-color: #b7b3a8;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-home-focus-btn[aria-pressed="true"],
+.st-shell[data-st-calm="1"] .st-stretch-bonus-btn {
+  background: #2e6b5c;
+  color: #ffffff;
+  border-color: #224f44;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] :is(.st-cottage-tray-summary::after, .st-home-focus-btn, .st-stretch-bonus-btn, .st-solve-burst, [data-st-celebrating="1"]),
+.st-shell[data-st-reduced-motion="1"] :is(.st-cottage-tray-summary::after, .st-home-focus-btn, .st-stretch-bonus-btn, .st-solve-burst, [data-st-celebrating="1"]) {
+  animation: none !important;
+  transition: none !important;
+}
+.st-shell[data-st-calm="1"] [data-st-celebrating="1"] {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-cottage-tray-summary::after,
+  .st-home-focus-btn,
+  .st-stretch-bonus-btn,
+  .st-solve-burst,
+  [data-st-celebrating="1"] {
+    animation: none !important;
+    transition: none !important;
+  }
+  .st-solve-burst {
+    transform: none !important;
+  }
+}
+
 @media (forced-colors: active) {
   .st-field-dispatch,
   .st-aac-retell,
@@ -17501,8 +18062,33 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-fam-hear-btn,
   .st-explore-tile,
   .st-card-emblem,
-  .st-action-group {
+  .st-action-group,
+  .st-companion-crest,
+  .st-stop-crest,
+  .st-hero-frame,
+  .st-study-deck,
+  .st-cottage-tray,
+  .st-home-focus-btn,
+  .st-adaptive-banner,
+  .st-stretch-bonus-card,
+  .st-stretch-bonus-btn,
+  .st-badge-emblem {
     border-color: CanvasText;
+  }
+  .st-badge-emblem,
+  .st-solve-burst {
+    color: CanvasText;
+  }
+  .st-home-focus-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .st-companion-crest,
+  .st-stop-crest,
+  .st-book-flourish {
+    color: CanvasText;
+    opacity: 1;
   }
   .st-explore-tile .st-tile-icon,
   .st-card-emblem .st-tile-icon {
@@ -17717,7 +18303,9 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-shell .st-stampbook-open-btn,
   .st-shell .st-syl-type-chip[data-st-syl-audio-key],
   .st-shell .st-fam-hear-btn,
-  .st-shell .st-explore-tile {
+  .st-shell .st-explore-tile,
+  .st-shell .st-home-focus-btn,
+  .st-shell .st-stretch-bonus-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -17989,9 +18577,25 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
     color: #11241e !important;
   }
   body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor,
-  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation, .st-field-dispatch, .st-dispatch-mark, .st-aac-retell, .st-aac-chip, .st-focus-line, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-valley-echo, .st-cpa-badge, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-ww-search, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-story-glossary-strip, .st-story-glossary-chip, .st-ruler-counter, .st-goal-celebration, .st-seq-counter, .st-syl-clap-counter, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-badge-progress-strip, .st-badge-milestone-row, .st-swap-compare-note, .st-math-clue-legend, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-legend, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-syl-type-strip, .st-syl-type-chip, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-flip-card, .st-word-sort, .st-sort-card, .st-sort-feedback, .st-sent-build, .st-sent-prompt, .st-sent-feedback, .st-stampbook-dialog, .st-stamp-card, .st-card-emblem) {
+  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation, .st-field-dispatch, .st-dispatch-mark, .st-aac-retell, .st-aac-chip, .st-focus-line, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-valley-echo, .st-cpa-badge, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-ww-search, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-story-glossary-strip, .st-story-glossary-chip, .st-ruler-counter, .st-goal-celebration, .st-seq-counter, .st-syl-clap-counter, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-badge-progress-strip, .st-badge-milestone-row, .st-swap-compare-note, .st-math-clue-legend, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-legend, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-syl-type-strip, .st-syl-type-chip, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-flip-card, .st-word-sort, .st-sort-card, .st-sort-feedback, .st-sent-build, .st-sent-prompt, .st-sent-feedback, .st-stampbook-dialog, .st-stamp-card, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem) {
     background: #fff !important;
     color: #11241e !important;
+    border-color: #55665d !important;
+    box-shadow: none !important;
+  }
+  .st-companion-crest,
+  .st-stop-crest {
+    background: #fff !important;
+    color: #11241e !important;
+    border-color: #11241e !important;
+    box-shadow: none !important;
+  }
+  .st-book-flourish {
+    color: #55665d !important;
+    opacity: 1 !important;
+  }
+  .st-hero-frame {
+    background: #fff !important;
     border-color: #55665d !important;
     box-shadow: none !important;
   }
@@ -18139,14 +18743,20 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-stampbook-open-btn,
   .st-fam-hear-btn,
   .st-explore-dock,
-  .st-action-groups {
+  .st-action-groups,
+  .st-cottage-tray-summary,
+  .st-home-focus-btn,
+  .st-stretch-bonus-btn {
     display: none !important;
   }
   .st-weather-sunray,
   .st-weather-drop,
   .st-weather-flake,
-  .st-weather-star {
+  .st-weather-star,
+  .st-solve-burst,
+  [data-st-celebrating="1"] {
     animation: none !important;
+    transition: none !important;
   }
   .st-scan-ring {
     outline: none !important;
@@ -20775,11 +21385,36 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor {
   color: #ffff00;
   border-bottom-color: #fbbf24;
 }
-:root[data-udl-hc="1"] .st-shell :is(.st-field-dispatch, .st-aac-retell, .st-aac-chip, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-zine-words button, .st-valley-echo, .st-cpa-badge, .st-scan-bar, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-calm-breath, .st-breath-step, .st-ww-search, .st-album-tabs button, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-bookmark-btn, .st-story-glossary-strip, .st-story-glossary-chip, .st-glossary-hear-btn, .st-ruler-counter, .st-goal-strip, .st-goal-chip, .st-goal-celebration, .st-seq-counter, .st-review-home-card, .st-review-home-btn, .st-syl-clap-counter, .st-clap-all-btn, .st-strategy-hear-btn, .st-book-reaction-bar, .st-book-reaction-chip, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-slide-blend-btn, .st-badge-progress-strip, .st-badge-milestone-row, .st-badge-meter, .st-badge-hear-btn, .st-goal-hear-btn, .st-morph-hear-btn, .st-swap-compare-btn, .st-swap-compare-note, .st-voice-test-btn, .st-weather-strip, .st-weather-chip, .st-cognate-hear-btn, .st-math-clue-btn, .st-math-clue-legend, .st-sound-wall-open-btn, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-btn, .st-read-clue-legend, .st-sw-filter-chip, .st-sw-quiz-btn, .st-sw-quiz-bar, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-rc-tip-btn, .st-journal-open-btn, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-blurb-hear-btn, .st-stretch-btn, .st-stretch-card, .st-stretch-step, .st-syl-type-strip, .st-syl-type-chip, .st-udl-profile-bar, .st-udl-profile-chip, .st-guide-hear-btn, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-deck-open-btn, .st-flip-card, .st-cheer-hear-btn, .st-sort-open-btn, .st-word-sort, .st-sort-card, .st-sort-col-btn, .st-sort-feedback, .st-mood-strip, .st-mood-chip, .st-mood-suggest, .st-tool-hear-btn, .st-sent-open-btn, .st-sent-build, .st-sent-prompt, .st-sent-choice-btn, .st-sent-feedback, .st-stampbook-open-btn, .st-stampbook-dialog, .st-stamp-card, .st-fam-hear-btn, .st-explore-tile, .st-card-emblem) {
+:root[data-udl-hc="1"] .st-shell :is(.st-field-dispatch, .st-aac-retell, .st-aac-chip, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-zine-words button, .st-valley-echo, .st-cpa-badge, .st-scan-bar, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-calm-breath, .st-breath-step, .st-ww-search, .st-album-tabs button, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-bookmark-btn, .st-story-glossary-strip, .st-story-glossary-chip, .st-glossary-hear-btn, .st-ruler-counter, .st-goal-strip, .st-goal-chip, .st-goal-celebration, .st-seq-counter, .st-review-home-card, .st-review-home-btn, .st-syl-clap-counter, .st-clap-all-btn, .st-strategy-hear-btn, .st-book-reaction-bar, .st-book-reaction-chip, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-slide-blend-btn, .st-badge-progress-strip, .st-badge-milestone-row, .st-badge-meter, .st-badge-hear-btn, .st-goal-hear-btn, .st-morph-hear-btn, .st-swap-compare-btn, .st-swap-compare-note, .st-voice-test-btn, .st-weather-strip, .st-weather-chip, .st-cognate-hear-btn, .st-math-clue-btn, .st-math-clue-legend, .st-sound-wall-open-btn, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-btn, .st-read-clue-legend, .st-sw-filter-chip, .st-sw-quiz-btn, .st-sw-quiz-bar, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-rc-tip-btn, .st-journal-open-btn, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-blurb-hear-btn, .st-stretch-btn, .st-stretch-card, .st-stretch-step, .st-syl-type-strip, .st-syl-type-chip, .st-udl-profile-bar, .st-udl-profile-chip, .st-guide-hear-btn, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-deck-open-btn, .st-flip-card, .st-cheer-hear-btn, .st-sort-open-btn, .st-word-sort, .st-sort-card, .st-sort-col-btn, .st-sort-feedback, .st-mood-strip, .st-mood-chip, .st-mood-suggest, .st-tool-hear-btn, .st-sent-open-btn, .st-sent-build, .st-sent-prompt, .st-sent-choice-btn, .st-sent-feedback, .st-stampbook-open-btn, .st-stampbook-dialog, .st-stamp-card, .st-fam-hear-btn, .st-explore-tile, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-home-focus-btn, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem) {
   background: #000000;
   color: #ffffff;
   border: 2px solid #fbbf24;
   box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-cottage-tray-summary {
+  color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-home-focus-btn[aria-pressed="true"],
+:root[data-udl-hc="1"] .st-shell .st-stretch-bonus-btn {
+  background: #ffff00;
+  color: #000000;
+  border: 2px solid #ffff00;
+  box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-badge-emblem,
+:root[data-udl-hc="1"] .st-shell .st-solve-burst {
+  color: #ffff00;
+  border-color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-companion-crest,
+:root[data-udl-hc="1"] .st-shell .st-stop-crest {
+  background: #000000;
+  color: #ffff00;
+  border-color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-book-flourish {
+  color: #ffff00;
+  opacity: 1;
 }
 :root[data-udl-hc="1"] .st-shell .st-tile-icon {
   color: #ffff00;

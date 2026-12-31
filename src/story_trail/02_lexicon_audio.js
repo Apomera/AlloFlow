@@ -9133,6 +9133,397 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     svgNode.appendChild(layer);
     return layer;
   }
+  var COMPANION_CREST_SHAPES = {
+    pip: [
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '15.5' } },
+      { tag: 'path', attrs: { d: 'M11 16l2.5-6 3.5 3.5h2L22.5 10 25 16c0 4.5-3.2 8-7 8s-7-3.5-7-8z' } },
+      { tag: 'path', attrs: { d: 'M18 24v4M14 27h8' } }
+    ],
+    mina: [
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '15.5' } },
+      { tag: 'path', attrs: { d: 'M11 14c2-2 5-2 7 0 2-2 5-2 7 0' } },
+      { tag: 'circle', attrs: { cx: '14.5', cy: '16.5', r: '1.8' } },
+      { tag: 'circle', attrs: { cx: '21.5', cy: '16.5', r: '1.8' } },
+      { tag: 'path', attrs: { d: 'M10 24c2.5-2 5.5-2 8 0s5.5 2 8 0' } }
+    ],
+    bram: [
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '15.5' } },
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '7.5' } },
+      { tag: 'path', attrs: { d: 'M18 13.5V18l3.5 2M18 7.5v3M18 25.5v3M7.5 18h3M25.5 18h3' } }
+    ],
+    cora: [
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '15.5' } },
+      { tag: 'path', attrs: { d: 'M18 27V10' } },
+      { tag: 'path', attrs: { d: 'M18 21c-4 0-6-2.5-6-5.5 3.5 0 6 2 6 5.5zM18 16.5c4 0 6-2.5 6-5.5-3.5 0-6 2-6 5.5z' } }
+    ],
+    tessa: [
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '15.5' } },
+      { tag: 'path', attrs: { d: 'M18 9l2.4 6.2L27 18l-6.6 2.8L18 27l-2.4-6.2L9 18l6.6-2.8z' } },
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '1.4' } }
+    ],
+    oren: [
+      { tag: 'circle', attrs: { cx: '18', cy: '18', r: '15.5' } },
+      { tag: 'path', attrs: { d: 'M18 9v13M18 10l7 9h-7M11 23h14c-1 2.5-3.8 4-7 4s-6-1.5-7-4z' } }
+    ]
+  };
+  function buildCompanionPortraitFrameSvg(doc, companionId) {
+    if (!doc) return null;
+    var raw = cleanStr(companionId || '', 24).trim().toLowerCase();
+    var cId = (raw && !PROTO_BLOCK[raw] && Object.prototype.hasOwnProperty.call(COMPANION_CREST_SHAPES, raw)) ? raw : 'pip';
+    var svg = svgEl(doc, 'svg', {
+      class: 'st-companion-crest',
+      viewBox: '0 0 36 36',
+      width: '28',
+      height: '28',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-companion-crest': cId
+    });
+    COMPANION_CREST_SHAPES[cId].forEach(function (spec) {
+      svg.appendChild(svgEl(doc, spec.tag, Object.assign({
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.75',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }, spec.attrs)));
+    });
+    return svg;
+  }
+  var STOP_CREST_SHAPES = {
+    brook: [
+      { tag: 'ellipse', attrs: { cx: '9.5', cy: '13', rx: '4', ry: '2.5' } },
+      { tag: 'ellipse', attrs: { cx: '18.5', cy: '10.5', rx: '4', ry: '2.5' } },
+      { tag: 'path', attrs: { d: 'M4 19c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0 5-1.6 5-1.6M5 23c2.5-1.4 5-1.4 7.5 0s5 1.4 7.5 0' } }
+    ],
+    orchard: [
+      { tag: 'path', attrs: { d: 'M5 23c1-8 5-13 9-13s8 5 9 13' } },
+      { tag: 'circle', attrs: { cx: '14', cy: '17.5', r: '4.5' } },
+      { tag: 'path', attrs: { d: 'M14 13V9.5M14 10c2.6-2 5-1.8 5.5.2-2 .8-4 .8-5.5-.2z' } }
+    ],
+    lantern: [
+      { tag: 'path', attrs: { d: 'M10.5 5h7M12 5a2 2 0 0 1 4 0' } },
+      { tag: 'rect', attrs: { x: '8', y: '8', width: '12', height: '13', rx: '2.8' } },
+      { tag: 'path', attrs: { d: 'M14 11.5c1.5 1.6 2 2.7 2 3.7a2 2 0 1 1-4 0c0-1 .5-2.1 2-3.7zM9.5 23.5h9' } }
+    ],
+    cottage: [
+      { tag: 'path', attrs: { d: 'M4.5 13.5L14 5.5l9.5 8' } },
+      { tag: 'path', attrs: { d: 'M18.5 9V6h2.8v5.2' } },
+      { tag: 'path', attrs: { d: 'M7 12v11h14V12' } },
+      { tag: 'path', attrs: { d: 'M11.8 23v-5.5a2.2 2.2 0 0 1 4.4 0V23' } }
+    ]
+  };
+  function normalizeStopCrestKind(stopKind) {
+    var raw = cleanStr(stopKind || '', 32).trim().toLowerCase();
+    if (!raw || PROTO_BLOCK[raw]) return 'cottage';
+    if (raw === 'brook' || raw === 'bridge' || raw === 'train') return 'brook';
+    if (raw === 'orchard' || raw === 'garden' || raw === 'meadow' || raw === 'crates') return 'orchard';
+    if (raw === 'lantern' || raw === 'lighthouse') return 'lantern';
+    return 'cottage';
+  }
+  function buildStopLandmarkCrestSvg(doc, stopKind) {
+    if (!doc) return null;
+    var kind = normalizeStopCrestKind(stopKind);
+    var svg = svgEl(doc, 'svg', {
+      class: 'st-stop-crest',
+      viewBox: '0 0 28 28',
+      width: '22',
+      height: '22',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-stop-crest': kind
+    });
+    STOP_CREST_SHAPES[kind].forEach(function (spec) {
+      svg.appendChild(svgEl(doc, spec.tag, Object.assign({
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.8',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }, spec.attrs)));
+    });
+    return svg;
+  }
+  function computeAdaptiveScaffoldPlan(trialHistory) {
+    var list = Array.isArray(trialHistory) ? trialHistory : [];
+    var hints = 0, models = 0, retries = 0, completed = 0, indepFirst = 0;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (!r || typeof r !== 'object') continue;
+      completed += 1;
+      var h = typeof r.hints === 'number' ? Math.max(0, r.hints) : (r.hintUsed ? 1 : 0);
+      var m = typeof r.models === 'number' ? Math.max(0, r.models) : (r.modelUsed ? 1 : 0);
+      var rt = typeof r.retries === 'number'
+        ? Math.max(0, r.retries)
+        : (typeof r.attempts === 'number' && r.attempts > 1 ? (r.attempts - 1) : (r.firstTry === false ? 1 : 0));
+      hints += h;
+      models += m;
+      retries += rt;
+      var isIndep = typeof r.independent === 'boolean'
+        ? (r.independent && r.firstTry !== false && h === 0 && m === 0 && rt === 0)
+        : (r.firstTry !== false && h === 0 && m === 0 && rt === 0);
+      if (isIndep) indepFirst += 1;
+    }
+    if ((hints + models) >= 2 || retries >= 2) {
+      return {
+        mode: 'supportive',
+        autoShowVisual: true,
+        autoShowClues: true,
+        offerStretch: false,
+        message: 'Visual helpers are ready for you on this stop.'
+      };
+    }
+    if (completed >= 3 && indepFirst === completed && hints === 0 && models === 0 && retries === 0) {
+      return {
+        mode: 'stretch',
+        autoShowVisual: false,
+        autoShowClues: false,
+        offerStretch: true,
+        message: 'Smooth sailing! Try an optional bonus stretch challenge.'
+      };
+    }
+    return {
+      mode: 'balanced',
+      autoShowVisual: false,
+      autoShowClues: false,
+      offerStretch: false,
+      message: ''
+    };
+  }
+  function buildBonusStretchChallenge(subject, focusWords) {
+    var subj = cleanStr(subject || 'phonics', 16).trim().toLowerCase();
+    var list = Array.isArray(focusWords) ? focusWords : [];
+    if (subj === 'math') {
+      var parsed = null;
+      for (var mi = 0; mi < list.length; mi++) {
+        var candF = parseMathFact(list[mi]);
+        if (candF && isFinite(candF.a) && isFinite(candF.b) && isFinite(candF.answer)) {
+          if (candF.op === '*' && candF.a === 0) continue;
+          parsed = candF;
+          break;
+        }
+      }
+      if (!parsed) parsed = { op: '+', a: 8, b: 6, answer: 14 };
+      var mPrompt = '', mTarget = 0, mHint = '';
+      if (parsed.op === '+') {
+        mPrompt = 'Inverse stretch: Since ' + parsed.a + ' + ' + parsed.b + ' = ' + parsed.answer + ', what is ' + parsed.answer + ' - ' + parsed.a + '?';
+        mTarget = parsed.b;
+        mHint = 'Use the same fact family (' + parsed.a + ', ' + parsed.b + ', ' + parsed.answer + ') to undo addition.';
+      } else if (parsed.op === '-') {
+        mPrompt = 'Inverse stretch: Since ' + parsed.a + ' - ' + parsed.b + ' = ' + parsed.answer + ', what is ' + parsed.answer + ' + ' + parsed.b + '?';
+        mTarget = parsed.a;
+        mHint = 'Add the two smaller parts back together to check the whole.';
+      } else if (parsed.op === '*') {
+        mPrompt = 'Inverse stretch: Since ' + parsed.a + ' \u00d7 ' + parsed.b + ' = ' + parsed.answer + ', what is ' + parsed.answer + ' \u00f7 ' + parsed.a + '?';
+        mTarget = parsed.b;
+        mHint = 'Division undoes multiplication using the exact same three numbers.';
+      } else {
+        mPrompt = 'Inverse stretch: Since ' + parsed.a + ' \u00f7 ' + parsed.b + ' = ' + parsed.answer + ', what is ' + parsed.answer + ' \u00d7 ' + parsed.b + '?';
+        mTarget = parsed.a;
+        mHint = 'Multiply the groups back together to find the starting total.';
+      }
+      var mChoices = [String(mTarget), String(mTarget + 2), String(mTarget > 1 ? mTarget - 1 : mTarget + 4)];
+      return {
+        kind: 'math-stretch',
+        prompt: mPrompt,
+        target: String(mTarget),
+        choices: shuffle(mChoices, mulberry32(hashSeed('stretch-m|' + mPrompt))),
+        hint: mHint
+      };
+    }
+    if (subj === 'vocab') {
+      var pickWord = '';
+      for (var vi = 0; vi < list.length; vi++) {
+        var vw = cleanStr(list[vi] || '', 32).trim().toLowerCase();
+        if (vw && !PROTO_BLOCK[vw] && VOCAB_BY_WORD[vw]) { pickWord = vw; break; }
+      }
+      if (!pickWord) pickWord = 'preview';
+      var vWeb = getVocabWordWeb(pickWord);
+      if (vWeb && vWeb.synonyms && vWeb.synonyms.length) {
+        var synTarget = vWeb.synonyms[0];
+        var vDistractors = ['distant', 'ordinary', 'silent', 'empty'].filter(function (d) { return d !== synTarget && d !== pickWord; }).slice(0, 2);
+        return {
+          kind: 'vocab-stretch',
+          prompt: 'Word-web stretch: Which word is closest in meaning to \u201c' + pickWord + '\u201d?',
+          target: synTarget,
+          choices: shuffle([synTarget].concat(vDistractors), mulberry32(hashSeed('stretch-v|' + pickWord))),
+          hint: 'Think about the meaning of \u201c' + pickWord + '\u201d (' + (VOCAB_BY_WORD[pickWord] ? VOCAB_BY_WORD[pickWord].def : 'check its word parts') + ').'
+        };
+      }
+      var vDefTarget = VOCAB_BY_WORD[pickWord] ? VOCAB_BY_WORD[pickWord].def : 'to look at or see before the main part';
+      var otherDefs = Object.keys(VOCAB_BY_WORD).filter(function (k) { return k !== pickWord && VOCAB_BY_WORD[k] && VOCAB_BY_WORD[k].def; }).slice(0, 2).map(function (k) { return VOCAB_BY_WORD[k].def; });
+      return {
+        kind: 'vocab-stretch',
+        prompt: 'Meaning transfer stretch: Which clue best explains \u201c' + pickWord + '\u201d?',
+        target: vDefTarget,
+        choices: shuffle([vDefTarget].concat(otherDefs), mulberry32(hashSeed('stretch-vd|' + pickWord))),
+        hint: 'Break \u201c' + pickWord + '\u201d into parts or picture it in a sentence.'
+      };
+    }
+    var joinedPh = list.join(' ').toLowerCase();
+    var phSpec = /(?:sh|ch|th)/.test(joinedPh)
+      ? { target: 'starfish', syls: ['star', 'fish'], foils: ['sunset', 'backpack'] }
+      : (/(?:ai|ay|ee|ea|oa|oo)/.test(joinedPh)
+        ? { target: 'rainbow', syls: ['rain', 'bow'], foils: ['campfire', 'hilltop'] }
+        : (/[aeiou][bcdfghjklmnpqrstvwxyz]e\b/.test(joinedPh)
+          ? { target: 'cupcake', syls: ['cup', 'cake'], foils: ['cobweb', 'picnic'] }
+          : { target: 'lantern', syls: ['lan', 'tern'], foils: ['basket', 'garden'] }));
+    return {
+      kind: 'phonics-stretch',
+      prompt: '2-syllable pattern transfer: Blend \u201c' + phSpec.syls[0] + ' \u00b7 ' + phSpec.syls[1] + '\u201d to pick the matching word.',
+      target: phSpec.target,
+      choices: shuffle([phSpec.target].concat(phSpec.foils), mulberry32(hashSeed('stretch-p|' + phSpec.target))),
+      hint: 'Read the first syllable \u201c' + phSpec.syls[0] + '\u201d and slide smoothly into \u201c' + phSpec.syls[1] + '\u201d.'
+    };
+  }
+  var BADGE_EMBLEM_SHAPES = {
+    hearth: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'path', attrs: { d: 'M12 6.5c2.2 2.4 3.4 4.2 3.4 6.1a3.4 3.4 0 1 1-6.8 0c0-1.9 1.2-3.7 3.4-6.1z' } }
+    ],
+    porch: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'path', attrs: { d: 'M6.5 11.5L12 7l5.5 4.5M8 11v6h8v-6M10.5 17v-3a1.5 1.5 0 0 1 3 0v3' } }
+    ],
+    star: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'path', attrs: { d: 'M12 6.2l1.6 3.5 3.8.5-2.8 2.6.7 3.8L12 14.8 8.7 16.6l.7-3.8-2.8-2.6 3.8-.5z' } }
+    ],
+    book: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'path', attrs: { d: 'M6.5 8.5c2 0 3.8.7 5.5 2 1.7-1.3 3.5-2 5.5-2v8c-2 0-3.8.6-5.5 1.8-1.7-1.2-3.5-1.8-5.5-1.8zM12 10.5v7.8' } }
+    ],
+    heart: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'path', attrs: { d: 'M12 17.2s-4.8-3-4.8-6.2a2.7 2.7 0 0 1 4.8-1.7 2.7 2.7 0 0 1 4.8 1.7c0 3.2-4.8 6.2-4.8 6.2z' } }
+    ],
+    compass: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'path', attrs: { d: 'M15.4 8.6l-1.9 4.9-4.9 1.9 1.9-4.9z' } },
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '0.8' } }
+    ],
+    lantern: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'rect', attrs: { x: '8.5', y: '8', width: '7', height: '8.5', rx: '1.8' } },
+      { tag: 'path', attrs: { d: 'M10 8a2 2 0 0 1 4 0M12 10.5v3.5M9.5 17.5h5' } }
+    ],
+    scroll: [
+      { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+      { tag: 'rect', attrs: { x: '7.5', y: '7', width: '9', height: '10', rx: '1.5' } },
+      { tag: 'path', attrs: { d: 'M10 10h4M10 12.5h4M10 15h2.5' } }
+    ]
+  };
+  var BADGE_ID_TO_EMBLEM = {
+    'first-hearth': 'hearth',
+    'porch-builder': 'porch',
+    'star-gazer': 'star',
+    'story-keeper': 'book',
+    'village-friend': 'heart',
+    'best-neighbor': 'heart',
+    'subject-explorer': 'compass',
+    'listening-explorer': 'scroll',
+    'storybook-finisher': 'book',
+    'master-wordwright': 'hearth',
+    trailblazer: 'compass',
+    'valley-cartographer': 'compass',
+    'starlight-keeper': 'lantern',
+    'grand-explorer': 'compass',
+    'master-cartographer': 'compass',
+    'full-valley-circle': 'heart',
+    'smooth-reader': 'star',
+    'fluent-voyager': 'book',
+    'library-explorer': 'book',
+    'constellation-keeper': 'star',
+    'word-collector': 'scroll',
+    'crossover-friend': 'heart',
+    'four-season-explorer': 'porch',
+    'trail-chronicler': 'scroll',
+    'word-architect': 'hearth',
+    'lantern-festival-host': 'lantern'
+  };
+  function buildBadgeEmblemSvg(doc, badgeId) {
+    if (!doc) return null;
+    var raw = cleanStr(badgeId || '', 40).trim().toLowerCase();
+    var cleanId = (raw && !PROTO_BLOCK[raw]) ? raw : 'star-gazer';
+    var shapeKey = Object.prototype.hasOwnProperty.call(BADGE_ID_TO_EMBLEM, cleanId) ? BADGE_ID_TO_EMBLEM[cleanId] : 'star';
+    var svg = svgEl(doc, 'svg', {
+      class: 'st-badge-emblem',
+      viewBox: '0 0 24 24',
+      width: '20',
+      height: '20',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-badge-emblem': cleanId
+    });
+    BADGE_EMBLEM_SHAPES[shapeKey].forEach(function (spec) {
+      svg.appendChild(svgEl(doc, spec.tag, Object.assign({
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.7',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }, spec.attrs)));
+    });
+    return svg;
+  }
+  function buildSolveBurstSvg(doc) {
+    if (!doc) return null;
+    var svg = svgEl(doc, 'svg', {
+      class: 'st-solve-burst',
+      viewBox: '0 0 64 24',
+      width: '64',
+      height: '24',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-solve-burst': '1'
+    });
+    [
+      'M10 4 L11.5 8.5 L16 10 L11.5 11.5 L10 16 L8.5 11.5 L4 10 L8.5 8.5 Z',
+      'M26 2 L27.8 7.2 L33 9 L27.8 10.8 L26 16 L24.2 10.8 L19 9 L24.2 7.2 Z',
+      'M43 6 L44.4 10.2 L48.6 11.6 L44.4 13 L43 17.2 L41.6 13 L37.4 11.6 L41.6 10.2 Z',
+      'M56 3 L57.2 6.8 L61 8 L57.2 9.2 L56 13 L54.8 9.2 L51 8 L54.8 6.8 Z'
+    ].forEach(function (dStr) {
+      svg.appendChild(svgEl(doc, 'path', { d: dStr, fill: 'currentColor', class: 'st-solve-burst-star' }));
+    });
+    return svg;
+  }
+  function buildStorybookFlourishSvg(doc, position) {
+    if (!doc) return null;
+    var pos = position === 'bottom' ? 'bottom' : 'top';
+    var svg = svgEl(doc, 'svg', {
+      class: 'st-book-flourish',
+      viewBox: '0 0 180 20',
+      width: '180',
+      height: '20',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-st-book-flourish': pos
+    });
+    var base = {
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.4',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    };
+    if (pos === 'top') {
+      svg.appendChild(svgEl(doc, 'line', Object.assign({}, base, { x1: '14', y1: '10', x2: '66', y2: '10' })));
+      svg.appendChild(svgEl(doc, 'line', Object.assign({}, base, { x1: '114', y1: '10', x2: '166', y2: '10' })));
+      svg.appendChild(svgEl(doc, 'path', Object.assign({}, base, { d: 'M66 10 Q72 4 79 10 Q72 16 66 10 Z' })));
+      svg.appendChild(svgEl(doc, 'path', Object.assign({}, base, { d: 'M114 10 Q108 4 101 10 Q108 16 114 10 Z' })));
+      svg.appendChild(svgEl(doc, 'polygon', Object.assign({}, base, { points: '90,4 96,10 90,16 84,10' })));
+      svg.appendChild(svgEl(doc, 'circle', { cx: '90', cy: '10', r: '1.6', fill: 'currentColor' }));
+    } else {
+      svg.appendChild(svgEl(doc, 'line', Object.assign({}, base, { x1: '20', y1: '10', x2: '64', y2: '10' })));
+      svg.appendChild(svgEl(doc, 'line', Object.assign({}, base, { x1: '116', y1: '10', x2: '160', y2: '10' })));
+      svg.appendChild(svgEl(doc, 'path', Object.assign({}, base, { d: 'M74 6 L75.2 8.8 L78 10 L75.2 11.2 L74 14 L72.8 11.2 L70 10 L72.8 8.8 Z' })));
+      svg.appendChild(svgEl(doc, 'path', Object.assign({}, base, { d: 'M106 6 L107.2 8.8 L110 10 L107.2 11.2 L106 14 L104.8 11.2 L102 10 L104.8 8.8 Z' })));
+      svg.appendChild(svgEl(doc, 'rect', Object.assign({}, base, { x: '86', y: '6', width: '8', height: '9', rx: '2' })));
+      svg.appendChild(svgEl(doc, 'path', Object.assign({}, base, { d: 'M87.5 6 Q90 2.5 92.5 6' })));
+      svg.appendChild(svgEl(doc, 'circle', { cx: '90', cy: '10.5', r: '1.4', fill: 'currentColor' }));
+    }
+    return svg;
+  }
   var COGNATE_LANG_NAMES = { es: 'Spanish', fr: 'French', pt: 'Portuguese' };
   var COGNATE_AUDIO_LINES = {};
   Object.keys(VOCAB_COGNATES).forEach(function (wk) {
