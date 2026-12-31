@@ -149,6 +149,7 @@ describe('generated CSS is live and scoped', () => {
       ...[...slice.matchAll(/window\.AlloModules\.(\w+)/g)].map((m) => m[1]),
       ...[...slice.matchAll(/moduleKey="(\w+)/g)].map((m) => m[1]),
       ...[...slice.matchAll(/<([A-Z]\w+)[\s/>]/g)].map((m) => m[1]),
+      ...[...slice.matchAll(/\b(MemoryGame|CrosswordGame|MatchingGame|BingoGame|StudentBingoGame|WordScrambleGame|DefinitionDetectiveGame|FillTheGapGame)\b/g)].map((m) => m[1]),
     ]);
     const root = process.cwd();
     const files = readdirSync(root).filter((f) => /^[a-z].*(_module\.js|_source\.jsx)$/.test(f) && !f.startsWith('app_styles_'));

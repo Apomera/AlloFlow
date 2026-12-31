@@ -9596,7 +9596,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               document.body.appendChild(a);
               a.click();
               document.body.removeChild(a);
-              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
             } catch (_) {}
           }
         }, '📊 Export CSV'),
@@ -9683,7 +9683,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
     } catch (_) {}
   }
   function RocksCvdBar(props) {
