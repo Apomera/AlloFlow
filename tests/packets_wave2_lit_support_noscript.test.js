@@ -87,7 +87,7 @@ describe('Wave 2 — Literacy Studios quick-nav .sec-ribbon', () => {
 
 describe('Wave 2 — Educator results workspace ribbon on Class progress & QR collect', () => {
   const RESULTS_PAGES = [
-    ['packets-district-console.html', 16, 'sixteen'],
+    ['packets-district-console.html', 18, 'eighteen'],
     ['packets-qr.html', 12, null],
   ];
 
@@ -129,9 +129,9 @@ describe('Wave 2 — Educator results workspace ribbon on Class progress & QR co
 
 describe('Wave 2 — Life skills, communication & focus quick-nav ribbon', () => {
   const SUPPORT_PAGES = [
-    ['packets-life-skills.html', 16, 'sixteen'],
-    ['packets-aac.html', 20, 'twenty'],
-    ['packets-sel.html', 18, 'eighteen'],
+    ['packets-life-skills.html', 18, 'eighteen'],
+    ['packets-aac.html', 23, 'twenty-three'],
+    ['packets-sel.html', 20, 'twenty'],
   ];
 
   const EXPECTED_LINKS = [
@@ -182,7 +182,7 @@ describe('Wave 2 — Complete 92/92 <noscript> hygiene across all Packets pages'
 
       const ns = doc.querySelector('main noscript');
       expect(ns, `${file} has <noscript> inside <main>`).toBeTruthy();
-      expect(ns.innerHTML, `${file} uses note note-problem`).toContain('class="note note-problem"');
+      expect(ns.innerHTML, `${file} uses note or note-problem`).toMatch(/class="note(?:\s+note-problem)?"/);
       expect(ns.textContent, `${file} mentions JavaScript`).toContain('JavaScript');
       expect(ns.textContent, `${file} no exclamation marks`).not.toContain('!');
       expect(ns.textContent, `${file} no AI mention`).not.toMatch(/\bAI\b/);

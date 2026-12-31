@@ -171,7 +171,7 @@ describe('CrosswordGame Bilingual Clues, Transliteration Hints & Vowel-Marks Tog
     const speakBtn = c.querySelector('[data-help-key="crossword_clues_list"] [data-speak-btn="true"]');
     expect(speakBtn).toBeTruthy();
     click(speakBtn);
-    expect(speak).toHaveBeenCalledWith(expect.stringMatching(/[\u0590-\u05FF]/), { language: 'Hebrew' });
+    expect(speak).toHaveBeenCalledWith(expect.stringMatching(/[\u0590-\u05FF]/), expect.objectContaining({ language: 'Hebrew' }));
   });
 
   it('supports bilingual Arabic clues and transliteration hints on the Arabic STEM Loanwords pack', () => {

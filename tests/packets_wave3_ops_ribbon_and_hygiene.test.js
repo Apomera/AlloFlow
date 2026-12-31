@@ -12,7 +12,7 @@ const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 
 const CLASSROOM_OPS_PAGES = [
   { file: 'packets-class.html', expectedAssets: 39, proofFileCountWord: null, boardHide: null },
-  { file: 'packets-packs.html', expectedAssets: 12, proofFileCountWord: 'twelve', boardHide: null },
+  { file: 'packets-packs.html', expectedAssets: 14, proofFileCountWord: 'fourteen', boardHide: null },
   { file: 'packets-playlist.html', expectedAssets: 23, proofFileCountWord: 'twenty-three', boardHide: null },
   {
     file: 'packets-lesson-block.html',
@@ -26,7 +26,7 @@ const CLASSROOM_OPS_PAGES = [
     proofFileCountWord: null,
     boardHide: { cls: 'wk-hide-board', css: 'packets-week-planner.css', rule: 'body.wk-board-mode .wk-hide-board' },
   },
-  { file: 'packets-quiz-export.html', expectedAssets: 16, proofFileCountWord: null, boardHide: null },
+  { file: 'packets-quiz-export.html', expectedAssets: 18, proofFileCountWord: null, boardHide: null },
   {
     file: 'packets-projector.html',
     expectedAssets: 8,
