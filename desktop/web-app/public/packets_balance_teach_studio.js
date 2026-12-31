@@ -1154,6 +1154,7 @@
     $('bs-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('bs-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('bs-board-mode');
+      if ($('bs-board-toggle')) $('bs-board-toggle').setAttribute('aria-pressed', 'false');
       $('bs-live').hidden = true; $('bs-setup').hidden = false;
       scrollIntoViewRespectingMotion(win, $('bs-setup'), { block: 'start' });
       announce('Returned to equation setup.');

@@ -8,6 +8,9 @@
     active = null;
     if (prior) prior.cleanup();
   }
+  if (root && typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', stop);
+  }
 
   function readJson(file) {
     return Promise.resolve().then(function () {

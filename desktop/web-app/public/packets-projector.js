@@ -402,6 +402,9 @@
     if (timerId) { clearInterval(timerId); timerId = null; }
     syncTimerButtons();
   }
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', stopTimer);
+  }
 
   function resetTimer() {
     stopTimer();

@@ -495,6 +495,9 @@ const VANITY_REDIRECTS = [
   ['/stem-suite', 'packets-stem-suite.html'],
   ['/pilot', 'packets-pilot-kit.html'],
   ['/projector', 'packets-projector.html'],
+  ['/math', 'packets-math.html'],
+  ['/literacy', 'packets-literacy.html'],
+  ['/reading', 'packets-literacy.html'],
 ];
 
 function redirectsText(pages) {

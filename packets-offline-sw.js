@@ -61,6 +61,12 @@
   ]);
 
   var STEM_SUITE_ASSETS = STEM_HOST_BASE.concat([
+    'packets-literacy.html',
+    'packets-literacy.css',
+    'packets-literacy.js',
+    'packets-math.html',
+    'packets-math.css',
+    'packets-math.js',
     'packets-stem-suite.html',
     'packets-stem-suite.css',
     'packets-stem-suite.js',
@@ -116,6 +122,9 @@
   };
 
   var VANITY_TO_HTML = {
+    'literacy': 'packets-literacy.html',
+    'reading': 'packets-literacy.html',
+    'math': 'packets-math.html',
     'typing': 'packets-typing.html',
     'typing-vpat': 'packets-typing-vpat.html',
     'vpat': 'packets-vpat.html',

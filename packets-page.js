@@ -27,7 +27,7 @@
     };
     return {
       practice: subjects('Make practice', 'What should students practice?', '#reading', '#math-practice', ['Browse ready-made activities', 'packets-packs.html']),
-      progress: subjects('Give a quick check', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
+      progress: subjects('Give a quick check', 'What would you like to check?', '#reading-checks', '#math-checks', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
       teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
         ['Guided Reading Pathway (Steps 1–16 · choose a step, practice or download a packet)', 'packets-pathway.html'],
@@ -36,7 +36,8 @@
         ['Vocabulary', 'packets-vocab.html#practice-mode'],
         ['Listen and read along', 'packets-read-along.html'],
         ['Choose missing words in a passage', 'packets-maze.html#practice-mode'],
-        ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds']
+        ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds'],
+        ['Compare all literacy tools in the Literacy Hub', 'packets-literacy.html']
       ], shortcut: ['Reading and writing by grade (Grades 2–12)', '#reading-hs'] },
       'reading-hs': { parent: 'reading', title: 'Reading and writing by grade', choices: [
         ['Elementary word parts and morphology', 'packets-morphology.html#zone=elem'],
@@ -45,7 +46,8 @@
         ['Structured Writing Studio', 'packets-choice.html#mode=writing'],
         ['Elementary Reading Pathway (Grades 2–5)', 'packets-packs.html#path=path_25_reading'],
         ['Middle School Reading Pathway (Grades 6–8 · 3 tracks)', 'packets-packs.html#path=path_68_reading'],
-        ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
+        ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading'],
+        ['Open Literacy Hub & Tool Chooser', 'packets-literacy.html']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
         ['Guided Math Pathway (Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
@@ -54,16 +56,25 @@
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Explore STEM math quick checks', 'packets-stem-lab.html'],
-        ['Explore the STEM labs', 'packets-stem-suite.html']
+        ['Explore the STEM labs', 'packets-stem-suite.html'],
+        ['Compare all math tools in the Math Hub', 'packets-math.html']
       ], shortcut: ['Grades 6–12 math and life skills', '#math-practice-more'] },
       'math-practice-more': { parent: 'math-practice', title: 'Grades 6–12 math and life skills', choices: [
         ['Find a starting point with the Math Practice-Track Check', 'packets-math-placement.html'],
         ['Make secondary math practice', 'packets-math-secondary.html'],
-        ['Practice money, schedules and life skills', 'packets-life-skills.html']
+        ['Practice money, schedules and life skills', 'packets-life-skills.html'],
+        ['Open Math Hub & Tool Chooser', 'packets-math.html']
       ] },
+      'math-checks': { parent: 'progress', title: 'Which math check do you need?', choices: [
+        ['Timed Math Check (K–5 · Quantity, Missing Number & Fluency)', 'packets-check.html'],
+        ['Math Practice-Track Check (Grades 6–12 · 3 Strands)', 'packets-math-placement.html'],
+        ['Secondary Math Unit Checks (Grades 6–12 · Form A/B)', 'packets-math-secondary.html'],
+        ['Visual Math Manipulative Checks (K–8 · 6 models)', 'packets-manipulatives.html'],
+        ['1-Minute Quick Naming Math Check (0–9, Make 10, Squares, Dots)', 'packets-symbol-runner.html#check-mode']
+      ], shortcut: ['Compare all math tools in the Math Hub', 'packets-math.html'] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
         ['Teach a math fact step by step (on screen)', 'packets-math-teach.html'],
-        ['Teach a short visual math lesson (20 lessons)', 'packets-math-routines.html'],
+        ['Teach a short visual math lesson (23 lessons)', 'packets-math-routines.html'],
         ['Model with visual math manipulatives', 'packets-manipulatives.html'],
         ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
         ['Ratios, graphs, geometry, data and applied math', '#math-applied'],
@@ -94,20 +105,22 @@
         ['Reading word patterns', 'packets-cat.html'],
         ['Vocabulary', 'packets-vocab.html#check-mode'],
         ['Reading fluently or naming letters quickly', 'packets-literacy-cbm.html'],
-        ['Understanding a passage', 'packets-maze.html#check-mode']
+        ['Understanding a passage', 'packets-maze.html#check-mode'],
+        ['Compare all literacy tools in the Literacy Hub', 'packets-literacy.html']
       ], shortcut: ['Middle & High School reading checks, Grades 6–12 (Morphology, Comprehension, Grammar, Placement)', '#reading-checks-hs'] },
       'reading-checks-hs': { parent: 'reading-checks', title: 'Which Middle or High School reading check?', choices: [
         ['Multisyllabic words & morphology', 'packets-morphology.html'],
         ['Guided reading comprehension', 'packets-comprehension.html'],
         ['Grammar & academic syntax', 'packets-grammar.html'],
         ['3-Strand Reading Placement Check (Grades 6–12)', 'packets-packs.html#path=path_912_reading']
-      ] },
+      ], shortcut: ['Compare all literacy tools in the Literacy Hub', 'packets-literacy.html'] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
         ['Teach sounds step by step', 'packets-make.html#teach=1'],
         ['Teach vocabulary step by step (on screen)', 'packets-vocab-teach.html'],
         ['Present or print word cards', 'packets-present-export.html'],
         ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
-        ['Teach a sound after a mistake', 'packets-make.html#help=dynamic']
+        ['Teach a sound after a mistake', 'packets-make.html#help=dynamic'],
+        ['Compare all literacy tools in the Literacy Hub', 'packets-literacy.html']
       ], shortcut: ['More literacy studios (Chaining, Spelling, Morphology, Fluency, Sentences, Rotations)', '#reading-together-more'] },
       'reading-together-more': { parent: 'reading-together', title: 'More live literacy teaching studios', choices: [
         ['Teach word chaining & sound swaps (on screen)', 'packets-chain-teach.html'],
@@ -118,7 +131,7 @@
         ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Read a passage aloud', 'packets-read-along.html'],
         ['Make a choice board or writing activity', 'packets-choice.html']
-      ] },
+      ], shortcut: ['Open Literacy Hub & Tool Chooser', 'packets-literacy.html'] },
       'more-tools': { parent: 'teach', title: 'More classroom & teacher tools', choices: [
         ['AAC communication boards', 'packets-aac.html'],
         ['Focus & calm-down tools (SEL)', 'packets-sel.html'],
@@ -245,6 +258,7 @@
     {
       label: 'Reading & sounds',
       links: [
+        ['packets-literacy.html', 'Literacy Hub & Tool Chooser'],
         ['packets-pathway.html', 'Guided Reading Pathway'],
         ['packets-make.html', 'Phonics & Sounds'],
         ['packets-sound-check.html', 'Sound Skills Check'],
@@ -254,8 +268,6 @@
         ['packets-maze.html', 'Maze Reading'],
         ['packets-comprehension.html', 'Guided Comprehension'],
         ['packets-read-along.html', 'Read-Along'],
-        ['packets-chain-teach.html', 'Teach Word Chaining'],
-        ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
         ['packets-story-trail.html', "Wordwright's Cottage (Story Trail)"],
         ['packets-reading-plan.html', 'Reading plans'],
       ],
@@ -266,22 +278,41 @@
         ['packets-vocab.html', 'Vocabulary'],
         ['packets-morphology.html', 'Multisyllabic Words & Morphology'],
         ['packets-grammar.html', 'Grammar & Academic Syntax'],
-        ['packets-vocab-teach.html', 'Teach Vocabulary (On Screen)'],
-        ['packets-morphology-teach.html', 'Teach Multisyllabic Words & Morphology'],
-        ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
-        ['packets-sentence-teach.html', 'Teach Sentence Building'],
         ['packets-choice.html', 'Choice, Sort & Write'],
         ['packets-typing.html', 'Accessible Typing Practice'],
         ['packets-present-export.html', 'Present & print'],
       ],
     },
     {
+      label: 'Literacy teaching studios',
+      links: [
+        ['packets-chain-teach.html', 'Teach Word Chaining'],
+        ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
+        ['packets-morphology-teach.html', 'Teach Multisyllabic Words & Morphology'],
+        ['packets-vocab-teach.html', 'Teach Vocabulary (On Screen)'],
+        ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
+        ['packets-sentence-teach.html', 'Teach Sentence Building'],
+      ],
+    },
+    {
       label: 'Math & STEM',
       links: [
+        ['packets-math.html', 'Math Hub & Tool Chooser'],
         ['packets-math-pathway.html', 'Guided Math Pathway'],
         ['packets-math-practice.html', 'Math Fact Practice'],
-        ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
+        ['packets-check.html', 'Math Check'],
+        ['packets-manipulatives.html', 'Visual Math Manipulatives'],
         ['packets-math-routines.html', 'Visual Math Lessons'],
+        ['packets-math-studio.html', 'Math Intervention Studio'],
+        ['packets-math-placement.html', 'Math Practice-Track Check (Grades 6–12)'],
+        ['packets-math-secondary.html', 'Secondary Math Practice Maker (Grades 6–12)'],
+        ['packets-stem-lab.html', 'STEM Quick Checks'],
+      ],
+    },
+    {
+      label: 'Math teaching studios',
+      links: [
+        ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
         ['packets-place-value-teach.html', 'Teach Place Value & Regrouping'],
         ['packets-area-model-teach.html', 'Teach Multiplication Area Models'],
         ['packets-word-problem-teach.html', 'Teach Word-Problem Schemas'],
@@ -289,16 +320,10 @@
         ['packets-time-teach.html', 'Teach Clocks & Elapsed Time'],
         ['packets-balance-teach.html', 'Teach Balance-Scale Equations'],
         ['packets-number-line-teach.html', 'Teach Open Number Lines & Integers'],
-        ['packets-check.html', 'Math Check'],
-        ['packets-manipulatives.html', 'Visual Math Manipulatives'],
-        ['packets-math-studio.html', 'Math Intervention Studio'],
-        ['packets-math-placement.html', 'Math Practice-Track Check (Grades 6–12)'],
-        ['packets-math-secondary.html', 'Secondary Math Practice Maker (Grades 6–12)'],
         ['packets-ratio-teach.html', 'Teach Ratios & Double Number Lines'],
         ['packets-coord-teach.html', 'Teach Coordinate Plane & Linear Slope'],
         ['packets-geom-teach.html', 'Teach Geometry, Angles & Volume'],
         ['packets-data-teach.html', 'Teach Data, Statistics & Probability'],
-        ['packets-stem-lab.html', 'STEM Quick Checks'],
       ],
     },
     {
@@ -1042,9 +1067,9 @@
       var hrefs = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return String(a.getAttribute('href') || '').toLowerCase(); }).join(' ');
       var txt = (String(el.textContent || '') + ' ' + hrefs).toLowerCase();
       var t = { all: true };
-      if (/packets-(?:typing|pathway|make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
-      if (/packets-(?:typing|pathway|comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
-      if (/packets-(?:math-pathway|math|check|manipulatives|stem|ratio-teach|coord-teach|geom-teach|data-teach|graphcalc|algebra|stats|calculus|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
+      if (/packets-(?:literacy\.html|typing|pathway|make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze|math\.html|math-pathway|math-practice|check|manipulatives|math-routines|math-studio|math-teach|place-value-teach|area-model-teach|word-problem-teach|fraction-teach|time-teach|number-line-teach)/.test(hrefs)) t.k5 = true;
+      if (/packets-(?:literacy\.html|typing|pathway|comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach|math\.html|math-pathway|math-placement|math-secondary|balance-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
+      if (/packets-(?:math\.html|math-pathway|math|check|manipulatives|stem|ratio-teach|coord-teach|geom-teach|data-teach|graphcalc|algebra|stats|calculus|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
       if (el.closest('#more-stem') || /packets-(?:ratio|coord|data|geom)-teach/.test(hrefs)) t['612'] = true;
       if (/packets-(?:typing|life-skills|aac|sel|choice|read-along|present-export|pictures)/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
       if (/packets-(?:class|reading-plan|district-console|projector|desk-cards|pilot-kit|vpat|typing-vpat|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
@@ -1197,7 +1222,25 @@
       };
       var trailNames = {dino:'Dinosaurs',forest:'Rainforest'};
       var fileTerms = {
-        'packets-story-trail.html': 'storybooks stories adventure village read together reading phonics spelling vocabulary word meanings math facts creative activity science ' +
+        'packets-literacy.html': 'literacy hub reading hub chooser compare all literacy reading tools K-12 adult phonics decoding fluency orf nwf lnf ran sound skills word reading cat maze vocabulary comprehension morphology grammar syntax writing spelling read-along story trail',
+        'packets-literacy-cbm.html': 'reading fluency checks 1-minute cbm orf oral reading fluency nwf nonsense word fluency lnf letter naming ran rapid automatized naming',
+        'packets-math.html': 'math hub chooser compare all math tools K-12 AP fractions equations place value clocks area model slope geometry statistics calculus make 10 subitizing money',
+        'packets-math-pathway.html': 'guided math pathway steps 1 20 cra manipulatives spiral review high school rti sat psat algebra geometry statistics',
+        'packets-math-practice.html': 'math facts addition subtraction multiplication division cover copy compare rehearsal fact families untimed',
+        'packets-check.html': 'timed math check probe quantity discrimination missing number fluency computation dcpm parallel forms',
+        'packets-manipulatives.html': 'base ten blocks fraction bars number line balance scale clock elapsed time area model arrays visual manipulatives',
+        'packets-math-routines.html': 'visual math lessons 23 worked examples three day mixed review remainders fractions decimals percents systems quadratics',
+        'packets-math-studio.html': 'math intervention studio 18 explicit elementary lessons wwc teacher board delayed checks',
+        'packets-math-placement.html': 'grades 6 12 math placement 3 strand practice track bridge builder stretch rational algebra geometry data',
+        'packets-math-secondary.html': 'secondary math practice maker 33 units 7 performance tasks equations inequalities slope pythagorean auto solver tier 1',
+        'packets-symbol-runner.html': 'quick naming letters sounds digits numbers 0 9 teens tens make 10 doubles squares subitizing dots stroop',
+        'packets-life-skills.html': 'life skills transition money coins bills making change budgeting grocery transit bus train schedules calendar',
+        'packets-stem-lab.html': 'stem quick checks 12 ccss math exploration sheets geometry area perimeter angle data graph explorer circuit forces',
+        'packets-graphcalc.html': 'graphing calculator functions plot intersections sliders tables derivatives audio graph sonification math',
+        'packets-algebra.html': 'algebra equation lab balance scale symbolic solver factoring quadratics math',
+        'packets-stats.html': 'statistics data lab histograms box plots t-test anova correlation regression residuals ap stats math',
+        'packets-calculus.html': 'calculus derivatives riemann sums definite integrals tangent slopes ap calc math',
+        'packets-story-trail.html': 'storybooks stories adventure village read together reading phonics spelling vocabulary word meanings math facts fractions clocks make 10 creative activity science ' +
           placeNames.map(function (id) { return trailPlaces[id] + ' ' + trailBooks[id] + ' ' + trailArt[id].label + ' ' + trailArt[id].terms; }).join(' '),
         'packets-typing.html': 'accessible keyboard keyboarding touch type home row keys motor typing practice K–12',
         'packets-stem-suite.html': 'NGSS STEM labs science physics math biology chemistry',
@@ -1217,6 +1260,8 @@
         seenHref[key] = true;
         catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href + ' ' + (fileTerms[key] || '')).toLowerCase() });
       }
+      pushCatalog('packets-literacy.html', 'Literacy Hub & Tool Chooser', 'Reading & sounds');
+      pushCatalog('packets-math.html', 'Math Hub & Tool Chooser', 'Math & STEM');
       pushCatalog('packets-choice.html#mode=writing', 'Structured Writing Studio', 'Vocabulary & writing');
       pushCatalog('packets-typing.html', 'Typing Practice', 'Vocabulary & writing');
       pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
@@ -1393,7 +1438,7 @@
     var STORY_UDL_KEY = 'alloflow-story-trail-udl/1';
     var isPrimaryComfortPage = /^(?:packets-pathway\.html|packets-math-pathway\.html|packets-my-progress\.html|packets-open\.html)$/.test(currentFile) ||
       !!(document.getElementById('pw-stage-section') || document.getElementById('mpw-stage-section') || document.getElementById('device-pathways-launchpad') || document.getElementById('shelf-section'));
-    var isEntryComfortPage = /^(?:packets\.html|packets-packs\.html|packets-story-trail\.html|packets-symbol-runner\.html)$/.test(currentFile);
+    var isEntryComfortPage = /^(?:packets\.html|packets-literacy\.html|packets-math\.html|packets-packs\.html|packets-story-trail\.html|packets-symbol-runner\.html)$/.test(currentFile);
     var shouldMountBar = isPrimaryComfortPage || isEntryComfortPage;
 
     var UDL_RTL = { ar: 1, fa: 1, ps: 1, ur: 1 };
@@ -1715,6 +1760,12 @@
         if (currentFile === 'packets.html') {
           host = document.querySelector('#main .hero .wrap') || document.querySelector('#main .wrap');
           appendInsideHost = true;
+        } else if (currentFile === 'packets-literacy.html') {
+          host = document.querySelector('#main .lh-hero') || document.querySelector('#main .wrap');
+          appendInsideHost = true;
+        } else if (currentFile === 'packets-math.html') {
+          host = document.querySelector('#main .mh-hero') || document.querySelector('#main .wrap');
+          appendInsideHost = true;
         } else if (currentFile === 'packets-packs.html') {
           host = document.querySelector('.packs-pathway-strip') || document.querySelector('#main .wrap');
           appendInsideHost = !!(host && !host.classList.contains('packs-pathway-strip'));
@@ -1944,6 +1995,16 @@
       }
     } catch (_) {}
   })();
+
+  try {
+    var activeRibbonLink = document.querySelector('.sec-ribbon a[aria-current="page"]');
+    if (activeRibbonLink && activeRibbonLink.parentElement) {
+      var ribbonEl = activeRibbonLink.parentElement;
+      if (ribbonEl.scrollWidth > ribbonEl.clientWidth) {
+        ribbonEl.scrollLeft = Math.max(0, activeRibbonLink.offsetLeft - ribbonEl.offsetLeft - 16);
+      }
+    }
+  } catch (_) {}
 
   window.AlloPacketPage = {
     isOfflineOnly: function () { return isOfflineOnly; },

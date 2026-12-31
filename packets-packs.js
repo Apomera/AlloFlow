@@ -3190,6 +3190,37 @@
     });
   }
 
+  function resolveSubjectFromHash(rawVal) {
+    var clean = String(rawVal == null ? '' : rawVal).trim();
+    if (!clean || !catalog || !Array.isArray(catalog.SUBJECTS)) return '';
+    if (catalog.SUBJECTS.indexOf(clean) >= 0) return clean;
+    var low = clean.toLowerCase();
+    if (low === 'all') return 'All';
+    var aliases = {
+      reading: 'Literacy',
+      literacy: 'Literacy',
+      ela: 'Literacy',
+      math: 'Math',
+      mathematics: 'Math',
+      stem: 'STEM',
+      science: 'Science',
+      'social studies': 'Social Studies',
+      civics: 'Social Studies',
+      'life skills': 'Life Skills',
+      aac: 'AAC & Access',
+      sel: 'SEL & Focus',
+      playlist: 'Unit Playlist',
+      playlists: 'Unit Playlist',
+    };
+    if (Object.prototype.hasOwnProperty.call(aliases, low) && catalog.SUBJECTS.indexOf(aliases[low]) >= 0) {
+      return aliases[low];
+    }
+    for (var i = 0; i < catalog.SUBJECTS.length; i++) {
+      if (String(catalog.SUBJECTS[i]).toLowerCase() === low) return catalog.SUBJECTS[i];
+    }
+    return '';
+  }
+
   function applyHashFilters() {
     var raw = String((window.location && window.location.hash) || '').replace(/^#/, '').trim();
     if (!raw) return false;
@@ -3227,8 +3258,10 @@
       } else if (key === 'pack') {
         var found = catalog.packById ? catalog.packById(val) : catalog.PACKS.filter(function (p) { return p.id === val; })[0];
         if (found) { nextPack = found.id; applied = true; }
-      } else if (key === 'subject' && catalog.SUBJECTS.indexOf(val) >= 0) { nextSubject = val; applied = true; }
-      else if (key === 'grade' && catalog.GRADE_BANDS.indexOf(val) >= 0) { nextGrade = val; applied = true; }
+      } else if (key === 'subject') {
+        var resolvedSubj = resolveSubjectFromHash(val);
+        if (resolvedSubj) { nextSubject = resolvedSubj; applied = true; }
+      } else if (key === 'grade' && catalog.GRADE_BANDS.indexOf(val) >= 0) { nextGrade = val; applied = true; }
       else if (key === 'feature' || key === 'features') {
         val.split(',').forEach(function (item) {
           var clean = item.trim();

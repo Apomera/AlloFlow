@@ -488,9 +488,13 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .student-door-primary .btn { min-width: 0; }
 #practice-files .btn, .student-door .btn { font-size: .96rem; padding: .55rem .85rem; }
 .student-door .btn { padding-inline: .65rem; }
+.subject-hubs { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .35rem; padding-top: .65rem; border-top: 1px dashed var(--line); }
+.subject-hubs-label { flex: 0 0 10rem; font-size: .9rem; font-weight: 700; color: var(--muted); }
+.subject-hubs .btn-hub { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.subject-hubs .btn-hub:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 #practice-files .actions-note { margin-inline-start: 10.55rem; font-size: .88rem; }
 @media (max-width: 48rem) {
-  #practice-files h2, .student-door h2 { flex-basis: 100%; }
+  #practice-files h2, .student-door h2, .subject-hubs-label { flex-basis: 100%; }
   #practice-files .actions-note { margin-inline-start: 0; }
   #practice-files .btn, .student-door .btn { flex: 1 1 auto; }
 }
@@ -1311,6 +1315,31 @@ button.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"]) {
     forced-color-adjust: none;
   }
 }
+@media (max-width: 44rem) {
+  .sec-ribbon {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+    padding-inline-end: 2rem;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2rem), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2rem), transparent 100%);
+  }
+  .sec-ribbon-label,
+  .sec-ribbon a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 44rem) and (forced-colors: active) {
+  .sec-ribbon {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
 
 /* Editable teacher files are kept out of student printouts. */
 .teacher-draft {
@@ -1334,3 +1363,71 @@ button.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"]) {
 .teacher-draft fieldset { min-inline-size: 0; margin: .75rem 0; }
 .teacher-draft-options { max-height: 16rem; overflow: auto; }
 @media print { .teacher-draft { display: none !important; } }
+
+/* Math Intervention Studio comparison strip & grouped related tools */
+.math-role-compare {
+  margin: 1rem 0 1.4rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.math-role-compare > h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.05rem;
+}
+.math-role-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+.math-role-card {
+  padding: 0.8rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.65rem;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+.math-role-card.is-current {
+  border-color: var(--accent);
+  border-inline-start-width: 4px;
+  background: var(--accent-soft);
+}
+.math-role-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+.math-role-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.math-role-card a {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.math-studio-groups {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.math-studio-group {
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.math-studio-group-label {
+  margin: 0 0 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.math-studio-group .actions {
+  margin: 0;
+}

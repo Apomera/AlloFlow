@@ -1,0 +1,404 @@
+/* Styles for packets-literacy.html (Literacy Hub & Tool Chooser).
+   Uses packets.css semantic tokens so Light, Dark, Warm Paper, Sepia, Dim, and High Contrast themes work automatically. */
+
+.lh-hero {
+  padding: 0.75rem 0 1rem;
+}
+
+.lh-kicker {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+
+.lh-hero h1 {
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  margin-bottom: 0.45rem;
+}
+
+.lh-hero .lead {
+  max-width: 54rem;
+  font-size: 1.05rem;
+  margin-bottom: 0.35rem;
+}
+
+.lh-hero .scope {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Interactive filter bar */
+.lh-controls {
+  margin: 0.5rem 0 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lh-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lh-search-input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+
+.lh-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--note);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.lh-chip-groups {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lh-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lh-chip-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-inline-end: 0.2rem;
+}
+
+.lh-chip {
+  min-height: 2.4rem;
+  padding: 0.32rem 0.78rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lh-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lh-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.lh-status {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Comparison drawer */
+.lh-compare {
+  margin-bottom: 1.5rem;
+}
+
+.lh-table-wrap {
+  overflow-x: auto;
+}
+
+.lh-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.lh-compare-table th,
+.lh-compare-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.lh-compare-table thead th {
+  background: var(--note);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lh-compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Sections & cards */
+.lh-section {
+  margin: 0 0 2rem;
+}
+
+.lh-section-head {
+  margin-bottom: 0.85rem;
+}
+
+.lh-section-head h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.lh-section-desc {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.lh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
+  gap: 0.9rem;
+}
+
+.lh-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.05rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.lh-card h3 {
+  font-size: 1.08rem;
+  line-height: 1.28;
+}
+
+.lh-card h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lh-card h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.lh-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lh-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--line);
+  background: var(--note);
+  color: var(--ink);
+}
+
+.lh-badge-student {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lh-badge-teach {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn-text);
+}
+
+.lh-badge-practice {
+  background: var(--accent-soft);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.lh-badge-check {
+  background: var(--note);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.lh-badge-both {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lh-badge-secondary {
+  background: var(--note);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lh-badge-grade {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.lh-card-purpose {
+  font-size: 0.92rem;
+  line-height: 1.48;
+}
+
+.lh-card-when {
+  font-size: 0.86rem;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+.lh-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+/* 6 Live Studios compact sub-grid */
+.lh-studios-block {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.lh-studios-head h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.25rem;
+}
+
+.lh-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.lh-studio-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.lh-studio-link {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.lh-studio-card p {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Results strip & empty state */
+.lh-empty {
+  margin: 1rem 0 1.5rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lh-results-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.15rem;
+  background: var(--note);
+  border: 1px solid var(--line-strong);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.lh-results-strip h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.2rem;
+}
+
+.lh-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+@media (max-width: 40rem) {
+  .lh-kbd {
+    display: none;
+  }
+  .lh-grid,
+  .lh-studio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lh-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.lh-jump-label {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lh-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  font-weight: 600;
+}
+
+@media print {
+  .lh-controls,
+  .lh-results-strip,
+  .lh-card-actions {
+    display: none !important;
+  }
+}

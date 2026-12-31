@@ -908,7 +908,7 @@ describe('Visual math reviews across days', () => {
     }
     const studioHub = read('packets-math-studio.html');
     expect(studioHub).toContain('<noscript');
-    expect(studioHub).toContain('Visual Math Lessons (20)');
+    expect(studioHub).toContain('Visual Math Lessons (23)');
     for (const litHtml of [
       'packets-chain-teach.html', 'packets-fluency-teach.html',
       'packets-morphology-teach.html', 'packets-sentence-teach.html',
@@ -932,13 +932,13 @@ describe('Visual math reviews across days', () => {
     }
     const lb = require('../packets_lesson_block.js');
     expect(lb.STUDIO_CATALOG.visual_math).toEqual({
-      label: 'Visual Math Lessons (20)',
+      label: 'Visual Math Lessons (23)',
       href: 'packets-math-routines.html',
       supportsWords: false,
       supportsLearners: false
     });
     expect(lb.resolveStudioHref('visual_math', ['BlueFox'], ['half'])).toEqual({
-      label: 'Visual Math Lessons (20)',
+      label: 'Visual Math Lessons (23)',
       href: 'packets-math-routines.html'
     });
     const dirHtml = lb.buildStudioDirectoryHtml({});
@@ -949,7 +949,7 @@ describe('Visual math reviews across days', () => {
 
     const wp = require('../packets_week_planner.js');
     expect(wp.STUDIO_MAP.visual_math).toEqual({
-      label: 'Visual Math Lessons (20)',
+      label: 'Visual Math Lessons (23)',
       href: 'packets-math-routines.html',
       learners: false,
       words: false,
@@ -973,8 +973,8 @@ describe('Visual math reviews across days', () => {
     for (const st of ['math', 'place-value', 'area-model', 'word-problem', 'fraction', 'balance', 'time', 'number-line', 'chain', 'fluency', 'morphology', 'sentence', 'spelling', 'vocab']) {
       expect(read(`packets-${st}-teach.css`), st).toContain('html[data-theme="contrast"]');
     }
-    expect(read('packets-math-teach.css')).toContain('.mt-cross {\n  stroke: #ff8080;');
-    expect(read('packets-fraction-teach.css')).toContain('.fr-visual-wrap { background: #ffffff; color: #000000; }');
+    expect(read('packets-math-teach.css')).toContain(':is(.mt-cross, .mt-nl-arc-sub) {\n  stroke: #ff8080;');
+    expect(read('packets-fraction-teach.css')).toContain('.fr-visual-wrap { background: #ffffff; color: #000000; border-color: #ffff00; }');
     for (const prCss of [
       'packets-lesson-block.css', 'packets-week-planner.css',
       'packets-math-teach.css', 'packets-place-value-teach.css', 'packets-area-model-teach.css',
@@ -1055,7 +1055,8 @@ describe('Visual math reviews across days', () => {
     expect(Array.from(mbLite.matchAll(/await copyTextSafe\(([^)]+)\)/g), m => m[1]).sort()).toEqual([
       'state.generatedCode', 'state.generatedManifest', 'studentLinkInput.value', 'text', 'url',
     ]);
-    expect(tryJs).toContain("copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';");
+    expect(tryJs).toContain("copyTryBtn.textContent = ok ? 'Copied tally' : 'Copy unavailable';");
+    expect(tryJs).toContain('setCopyState(okFb2);');
     expect(tryJs).toContain("copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';");
     const audioRefJs = read('packets_di_audio_refresher.js');
     expect(audioRefJs).toContain("root.addEventListener('pagehide', stopAudio);");

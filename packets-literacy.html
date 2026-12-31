@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Literacy Hub &amp; Tool Chooser</title>
+<meta name="description" content="Find the right offline K–12 and adult reading, phonics, vocabulary, fluency, comprehension, and writing tool in seconds: Guided Reading Pathway (Steps 1–16), 3 screeners, 6 live teaching studios, 6–12 word study and syntax makers, and Story Trail. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-literacy.css">
+<script src="packets-page.js" defer></script>
+<script src="packets-literacy.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-literacy.html" aria-current="page">Literacy Hub &amp; Tool Chooser</a>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+          <a href="packets-reading-plan.html">Reading plans</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html">Accessible Typing Practice</a>
+          <a href="packets-present-export.html">Present &amp; print</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Literacy teaching studios</span>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Math &amp; STEM</span>
+          <a href="packets-math.html">Math Hub &amp; Tool Chooser</a>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">Math Practice-Track Check (Grades 6–12)</a>
+          <a href="packets-math-secondary.html">Secondary Math Practice Maker (Grades 6–12)</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Math teaching studios</span>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-ratio-teach.html">Teach Ratios &amp; Double Number Lines</a>
+          <a href="packets-coord-teach.html">Teach Coordinate Plane &amp; Linear Slope</a>
+          <a href="packets-geom-teach.html">Teach Geometry, Angles &amp; Volume</a>
+          <a href="packets-data-teach.html">Teach Data, Statistics &amp; Probability</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">STEM labs</span>
+          <a href="packets-stem-suite.html">STEM Labs (Grades 6–12)</a>
+          <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+          <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+          <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+          <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+          <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+          <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+          <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+          <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+          <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+          <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g8">
+          <span class="top-menu-label" id="top-menu-g8">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-projector.html">Classroom Projector</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-open.html">Open a practice file</a>
+          <a href="packets-compile.html">Bring In from AlloFlow</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g9">
+          <span class="top-menu-label" id="top-menu-g9">School resources</span>
+          <a href="packets-pilot-kit.html">School Pilot Kit</a>
+          <a href="packets-vpat.html">Accessibility reports &amp; IT brief</a>
+          <a href="packets-typing-vpat.html">Typing accessibility report</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g10">
+          <span class="top-menu-label" id="top-menu-g10">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My progress (reading, math and typing)</a>
+          <a href="packets-district-console.html">Class progress</a>
+          <a href="packets-district-setup.html">District Setup</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+  <details class="proof">
+    <summary class="wrap">
+      <span class="proof-line">This page runs without AI. No account. Nothing you choose leaves your device.</span>
+      <span class="proof-open proof-open-closed">See the details</span>
+      <span class="proof-open proof-open-opened">Hide the details</span>
+    </summary>
+    <div class="wrap proof-body">
+      <ul>
+        <li>This page loads six files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-literacy.css</code>), two small scripts (<code>packets-page.js</code>, <code>packets-literacy.js</code>), and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
+        <li>Filtering and searching happen locally in this browser tab. Nothing you type or select is sent anywhere.</li>
+        <li>There are no cookies and nothing to sign in to.</li>
+      </ul>
+      <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+        <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+      </p>
+    </div>
+  </details>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+      <span class="sec-ribbon-label">Reading workspace</span>
+      <a href="packets-literacy.html" aria-current="page">Literacy Hub</a>
+      <a href="packets-pathway.html">Guided Pathway</a>
+      <a href="packets-make.html">Phonics</a>
+      <a href="packets-vocab.html">Vocabulary</a>
+      <a href="packets-read-along.html">Read-Along</a>
+      <a href="packets-maze.html">Maze</a>
+      <a href="packets-sound-check.html">Screeners</a>
+      <a href="packets-morphology.html">6–12 Word Study</a>
+      <a href="packets-comprehension.html">Comprehension</a>
+      <a href="packets-grammar.html">Grammar &amp; Writing</a>
+    </nav>
+
+    <section class="lh-hero" aria-labelledby="lh-title">
+      <p class="lh-kicker">K–12 &amp; Adult Offline Literacy · No accounts</p>
+      <h1 id="lh-title">Literacy Hub &amp; Tool Chooser</h1>
+      <p class="lead">Every offline reading pathway, phonics and vocabulary maker, literacy screener, live teaching studio, and 6–12 word study, comprehension, and writing tool in one place—organized by what you need to do right now.</p>
+      <p class="scope">For classroom instruction, reading intervention, and checking progress. Not a standardized test.</p>
+      <noscript><p class="note">JavaScript is turned off. All literacy tools and the comparison guide below are ready to browse and open.</p></noscript>
+    </section>
+
+    <section class="lh-controls pw-no-print" role="search" aria-label="Filter literacy tools">
+      <div class="lh-search-row">
+        <label class="sr-only" for="lh-search">Search literacy tools, skills, or screeners</label>
+        <input type="search" id="lh-search" class="lh-search-input" placeholder="Search a skill or tool (e.g., phonics, fluency, ORF, maze, morphology, comprehension, writing, typing, adult)…" autocomplete="off">
+        <kbd class="lh-kbd" aria-hidden="true" title="Press / to search">/</kbd>
+        <button type="button" class="btn btn-small" id="lh-copy-link" hidden>Copy link</button>
+        <button type="button" class="btn btn-small" id="lh-clear" hidden>Clear filters</button>
+      </div>
+      <div class="lh-chip-groups">
+        <div class="lh-chip-row" role="group" aria-label="Filter by goal">
+          <span class="lh-chip-label">Goal:</span>
+          <button type="button" class="lh-chip" data-lh-role="all" aria-pressed="true">All Literacy Tools</button>
+          <button type="button" class="lh-chip" data-lh-role="student" aria-pressed="false">Student Self-Paced</button>
+          <button type="button" class="lh-chip" data-lh-role="teach" aria-pressed="false">Teach Live</button>
+          <button type="button" class="lh-chip" data-lh-role="maker" aria-pressed="false">Build File or Screener</button>
+          <button type="button" class="lh-chip" data-lh-role="secondary" aria-pressed="false">Grades 6–12 ELA</button>
+        </div>
+        <div class="lh-chip-row" role="group" aria-label="Filter by grade band">
+          <span class="lh-chip-label">Grades:</span>
+          <button type="button" class="lh-chip" data-lh-grade="all" aria-pressed="true">All Grades</button>
+          <button type="button" class="lh-chip" data-lh-grade="k2" aria-pressed="false">K–2</button>
+          <button type="button" class="lh-chip" data-lh-grade="35" aria-pressed="false">3–5</button>
+          <button type="button" class="lh-chip" data-lh-grade="68" aria-pressed="false">6–8</button>
+          <button type="button" class="lh-chip" data-lh-grade="912" aria-pressed="false">9–12 / Adult</button>
+        </div>
+      </div>
+      <p id="lh-status" class="lh-status" role="status" aria-live="polite"></p>
+      <nav class="lh-jump no-print" aria-label="Jump to a literacy section">
+        <span class="lh-jump-label">Jump to:</span>
+        <a href="#sec-student">1. Self-Paced</a>
+        <a href="#sec-teach">2. Teach Live</a>
+        <a href="#sec-maker">3. Build File or Screener</a>
+        <a href="#sec-secondary">4. Grades 6–12 ELA</a>
+        <a href="#compare">Comparison guide</a>
+      </nav>
+    </section>
+
+    <details class="door-fold lh-compare" id="compare" data-open-by-address>
+      <summary>
+        <h2>Not sure which literacy tool to pick? Quick comparison guide</h2>
+        <span class="door-fold-hint">How Guided Pathway, Phonics, Screeners, CBM, Maze, Read-Along, 6–12 ELA, and Live Studios differ</span>
+      </summary>
+      <div class="door-fold-body">
+        <div class="lh-table-wrap">
+          <table class="lh-compare-table">
+            <caption class="sr-only">Comparison of Packets literacy tools by classroom goal</caption>
+            <thead>
+              <tr>
+                <th scope="col">If your goal is…</th>
+                <th scope="col">Use this tool</th>
+                <th scope="col">Why this one (vs. similar tools)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Daily self-paced K–12 reading progression with automatic placement</td>
+                <td><a href="packets-pathway.html#zen=1">Guided Reading Pathway (Steps 1–16)</a></td>
+                <td>Runs a continuous 16-step progression (10 foundational + 6 secondary Reading Studio steps) with fading clues and teacher check-ins—unlike single-skill makers.</td>
+              </tr>
+              <tr>
+                <td>Build focused phonics practice or check how much scaffold helps</td>
+                <td><a href="packets-make.html#help=standard">Phonics &amp; Sounds</a> or <a href="packets-make.html#help=dynamic">Dynamic Check</a></td>
+                <td>Standard mode packages one offline phonological or phonics packet with pre-recorded audio; Dynamic Check runs a try, teach, try-again sequence to measure responsiveness to hints.</td>
+              </tr>
+              <tr>
+                <td>Screen K–2 phonological &amp; phonemic awareness in ~3 minutes</td>
+                <td><a href="packets-sound-check.html">Sound Skills Check</a></td>
+                <td>Adaptive branching check across 7 oral sound-skill steps (rhyming through phoneme manipulation) showing which step is quick, slow, or ready to teach next.</td>
+              </tr>
+              <tr>
+                <td>Find a K–5 student’s next decoding pattern without a timer</td>
+                <td><a href="packets-cat.html">Word Reading Check (CAT)</a></td>
+                <td>Untimed adaptive decoding screener (up to 18 words from 960 spoken words across 8 decoding steps)—pinpoints phonics gaps rather than reading speed.</td>
+              </tr>
+              <tr>
+                <td>Monitor oral reading rate, nonsense words, letter naming, or RAN</td>
+                <td><a href="packets-literacy-cbm.html">1-Min Literacy CBM</a></td>
+                <td>Timed 60-second examiner-scored ORF, NWF, and LNF checks (plus stopwatch RAN) with monochrome print forms and miscue tallies for week-to-week progress tracking.</td>
+              </tr>
+              <tr>
+                <td>Screen silent reading comprehension across a whole class in 3 minutes</td>
+                <td><a href="packets-maze.html#check-mode">Maze Reading</a></td>
+                <td>Turns any passage (or 150 built-in parallel forms across 5 readability bands) into a 3-minute 3-choice cloze check—no 1-on-1 listening required.</td>
+              </tr>
+              <tr>
+                <td>Provide sentence-synced audio read-aloud for any classroom passage</td>
+                <td><a href="packets-read-along.html">Read-Along</a></td>
+                <td>Packages a pasted passage into one offline file that highlights each sentence as it reads aloud, with optional comprehension check-in questions.</td>
+              </tr>
+              <tr>
+                <td>Teach grade-label-free Grades 6–12 word study, comprehension, or syntax</td>
+                <td><a href="packets-morphology.html">Morphology</a>, <a href="packets-comprehension.html">Comprehension</a>, or <a href="packets-grammar.html">Grammar</a></td>
+                <td>Built for older readers with zero elementary labels: Greek/Latin roots &amp; syllable division (30 sets), split-pane passages with writing frames (78 texts), and academic syntax (31 units).</td>
+              </tr>
+              <tr>
+                <td>Lead a crisp 5-minute whole-class or small-group live mini-lesson</td>
+                <td><a href="#sec-studios">6 Live Literacy Teaching Studios</a></td>
+                <td>Projector-ready I Do → We Do → You Do scripts (Chaining, Spelling, Morphology, Vocabulary, Fluency, Sentences) with 1–6 small-group code scoring and 1-minute firm-ups.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <div id="lh-empty" class="note lh-empty" hidden>
+      <p>No literacy tools match those filters. Clear the search or choose All Literacy Tools and All Grades.</p>
+      <p><button type="button" class="btn btn-small" id="lh-empty-clear">Reset all filters</button></p>
+    </div>
+
+    <!-- 1. STUDENT SELF-PACED -->
+    <section class="lh-section" id="sec-student" data-lh-section="student" aria-labelledby="sec-student-title">
+      <div class="lh-section-head">
+        <h2 id="sec-student-title">1. Self-Paced Student Practice</h2>
+        <p class="lh-section-desc">Students open directly in a browser (no setup file needed) and work independently with audio, visual supports, and instant coaching.</p>
+      </div>
+      <div class="lh-grid">
+        <article class="lh-card" data-lh-card data-role="student" data-grades="k2 35 68 912" data-keywords="guided reading pathway steps 1 16 phonics decoding fluency comprehension vocabulary morphology syntax adaptive placement spiral review rti secondary studio">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Student Self-Paced</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-pathway.html#zen=1">Guided Reading Pathway (Steps 1–16)</a></h3>
+          <p class="lh-card-purpose">Continuous adaptive reading progression across 10 foundational steps (sounds, phonics, fluency) and 6 Reading Studio steps (morphology, comprehension, syntax) with short mini-lessons.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> You want daily independent progression with informal placement, fading clues, and teacher check-ins.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-pathway.html#zen=1">Start Student View</a>
+            <a class="btn btn-small" href="packets-pathway.html">Teacher RTI View</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="student" data-grades="k2 35" data-keywords="wordwright cottage story trail game phonics vocabulary vocab words illustrated settings decodable sound boxes keepsake reading practice">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Student Self-Paced</span>
+            <span class="lh-badge lh-badge-grade">K–5</span>
+          </div>
+          <h3><a href="packets-story-trail.html">Wordwright&#39;s Cottage · Story Trail</a></h3>
+          <p class="lh-card-purpose">Low-stakes 3-stop story adventure across nine illustrated settings for practicing phonics patterns or vocabulary words with audio and cottage keepsakes.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Younger readers need motivating, zero-timer word practice with story choices and optional sound boxes.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-story-trail.html">Open Phonics Trail</a>
+            <a class="btn btn-small" href="packets-story-trail.html#subject=vocab">Vocabulary Trail</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="student maker" data-grades="k2 35" data-keywords="quick naming symbol runner letter sounds letters alphabet high frequency sight words fluency automaticity ran 1 minute check">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Fluency &amp; Reflexes</span>
+            <span class="lh-badge lh-badge-grade">K–5</span>
+          </div>
+          <h3><a href="packets-symbol-runner.html#mode=letter_sounds">Quick Naming · Literacy &amp; Letter Sounds</a></h3>
+          <p class="lh-card-purpose">Rapid-response card naming (Practice or 1-minute Check) for uppercase/lowercase letters, letter sounds, consonant digraphs, vowel teams, and high-frequency words.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Building automatic letter-sound or sight-word recall once accuracy is steady.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-symbol-runner.html#mode=letter_sounds">Letter Sounds Practice</a>
+            <a class="btn btn-small" href="packets-symbol-runner.html#check-mode">1-Min Check</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="student" data-grades="k2 35 68 912" data-keywords="accessible typing keyboarding practice wpm motor timing one hand international layout passages iep writing fluency">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Accessible Keyboarding</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-typing.html#zen=1">Accessible Typing Practice</a></h3>
+          <p class="lh-card-purpose">Disability-first, self-paced keyboarding with adaptive lessons, motor timing supports, one-hand and international layouts, offline curated passages, and IEP progress tracking.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Building fluent keyboarding for writing tasks with customizable motor, visual, and audio accommodations.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-typing.html#zen=1">Start Typing Practice</a>
+            <a class="btn btn-small" href="packets-typing.html">Teacher &amp; IEP Setup</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="student" data-grades="k2 35" data-keywords="allopedia k3 k-3 reading library encyclopedia illustrated articles read aloud six languages bilingual nonfiction fact sheets">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Reading Library</span>
+            <span class="lh-badge lh-badge-grade">K–3</span>
+          </div>
+          <h3><a href="allopedia-k3.html">AlloPedia K–3 Reading Library</a></h3>
+          <p class="lh-card-purpose">Explore 104 illustrated nonfiction articles in six languages with on-device read-aloud voices, picture browsing, side-by-side English comparison, and printable fact sheets.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Early readers or multilingual learners want background-building nonfiction they can listen to offline.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="allopedia-k3.html">Open AlloPedia K–3</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="student" data-grades="912" data-keywords="adult study adults learning lab esl ell esol english skills 16 languages audio pictures workforce functional literacy reading writing">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Adult &amp; Multilingual</span>
+            <span class="lh-badge lh-badge-grade">Adult / 9–12</span>
+          </div>
+          <h3><a href="pae-study.html">Adult Study · Learning Lab</a></h3>
+          <p class="lh-card-purpose">Guided English and adult literacy skills practice in 16 languages with audio narration, pictures, everyday life topics, and optional offline downloads.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Adult learners or newcomer students want dignified, self-paced English reading and vocabulary practice.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="pae-study.html">Open Adult Study</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="student maker" data-grades="k2 35 68 912" data-keywords="literacy starter packs ready made reading library phonics vocabulary fluency comprehension writing bilingual udl">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-student">Ready-Made</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-packs.html#subject=reading">Literacy Starter Pack Library</a></h3>
+          <p class="lh-card-purpose">Pre-built offline reading, phonics, vocabulary, fluency, comprehension, and unit playlist packets filtered to literacy with one-click UDL &amp; 22-language defaults.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> You want a polished, ready-to-download literacy packet right away without configuring items from scratch.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-packs.html#subject=reading">Browse Literacy Packs</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. TEACH LIVE ON SCREEN -->
+    <section class="lh-section" id="sec-teach" data-lh-section="teach" aria-labelledby="sec-teach-title">
+      <div class="lh-section-head">
+        <h2 id="sec-teach-title">2. Teach Live on Screen (Whole Class &amp; Small Group)</h2>
+        <p class="lh-section-desc">Teacher-led explicit literacy instruction for a projector or intervention table, with printable word cards, small-group scoring, and weekly pacing.</p>
+      </div>
+      <div class="lh-grid">
+        <article class="lh-card" data-lh-card data-role="teach maker" data-grades="k2 35" data-keywords="phonics live studio dynamic check try teach try again phonemic awareness word sounds sound boxes blending decoding projector">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Live Phonics &amp; Dynamic Check</span>
+            <span class="lh-badge lh-badge-grade">K–5</span>
+          </div>
+          <h3><a href="packets-make.html#teach=1">Phonics Live Studio &amp; Dynamic Check</a></h3>
+          <p class="lh-card-purpose">Project live phonics and phonemic awareness demonstrations straight from the Word Sounds maker, or run a Dynamic Check (try, teach, try again) to gauge scaffold response.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Modeling blending and sound-spelling patterns on screen or checking how much coaching a student needs.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-make.html#teach=1">Open Live Phonics Studio</a>
+            <a class="btn btn-small" href="packets-make.html#help=dynamic">Dynamic Check</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="teach" data-grades="k2 35 68 912" data-keywords="teacher reading plans small group weekly folder strands intervention review paper backup progress planning">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Small-Group Workspace</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-reading-plan.html">Teacher Reading Plans</a></h3>
+          <p class="lh-card-purpose">Choose separate reading goals for each strand in a small group, assemble a weekly folder (paper or offline), review new student work, and plan the next lesson.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Coordinating multi-strand reading intervention plans across a group without spreadsheets or cloud logins.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-reading-plan.html">Open Reading Plans</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="teach" data-grades="k2 35 68 912" data-keywords="present print word cards vocabulary phonics flashcards slides powerpoint pptx projector visual">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Slides &amp; Word Cards</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-present-export.html">Present &amp; Print Word Cards</a></h3>
+          <p class="lh-card-purpose">Present vocabulary and phonics word cards full-screen, swap or import card pictures, and export an offline HTML deck or PowerPoint (.pptx) slides.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Running whole-class word walls, vocabulary previews, or printable small-group flashcard decks.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-present-export.html">Open Word Cards</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="teach maker" data-grades="k2 35 68 912" data-keywords="find a picture pictures image images visual support vocabulary phonics word cards open license local">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Visual Supports</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-pictures.html">Find a Picture (Local Word Art)</a></h3>
+          <p class="lh-card-purpose">Attach your own picture file or an open-license illustration to any vocabulary or phonics word; chosen pictures stay saved locally in this browser for reuse.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Adding clear visual anchors to unit vocabulary or multilingual phonics packets.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-pictures.html">Open Picture Finder</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="teach" data-grades="k2 35 68 912" data-keywords="small group lesson block runner timed 10 20 minute intervention preset firm up radar triage literacy">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Session Pacing</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-lesson-block.html">Small-Group Lesson Block Runner</a></h3>
+          <p class="lh-card-purpose">Pace a 10–20 minute Tier 1/2 literacy intervention block with ready presets, a live countdown timer, Firm-Up Radar, and 1-click links into every live studio carrying group codes.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Combining a word-chaining warm-up, spelling dictation, and fluency reading into one timed small-group block.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-lesson-block.html">Open Lesson Block</a>
+            <a class="btn btn-small" href="packets-lesson-block.html#triage">3-Step Triage</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="teach" data-grades="k2 35 68 912" data-keywords="weekly rotation planner monday friday small groups schedule launch literacy studios">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Weekly Planning</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-week-planner.html">Weekly Small-Group Rotation Planner</a></h3>
+          <p class="lh-card-purpose">Plan Monday–Friday literacy intervention rotations for up to 6 small groups (code names only) and launch each day’s live teaching studio in one click.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Coordinating several reading intervention groups across a full school week.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-week-planner.html">Open Weekly Planner</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="lh-studios-block" id="sec-studios">
+        <div class="lh-studios-head">
+          <h3>6 Live 5-Minute Literacy Teaching Studios (On-Screen Direct Instruction)</h3>
+          <p class="hint">Each studio follows <strong>I Do → We Do → You Do</strong> on a projector or tablet with live visual scaffolds, 1–6 small-group code scoring, delayed return after 2 misses, a 1-minute firm-up, printable sheets, and Results CSV.</p>
+        </div>
+
+        <div class="lh-studio-grid">
+          <article class="lh-studio-card" data-lh-card data-role="teach" data-grades="k2 35" data-keywords="teach word chaining sound swaps minimal pairs phonics phoneme substitution grapheme letter tiles di">
+            <span class="lh-badge lh-badge-grade">K–3</span>
+            <a class="lh-studio-link" href="packets-chain-teach.html">Teach Word Chaining &amp; Sound Swaps</a>
+            <p>Swap one grapheme tile at a time (minimal pairs) to build phonemic awareness and rapid decoding.</p>
+          </article>
+          <article class="lh-studio-card" data-lh-card data-role="teach" data-grades="k2 35" data-keywords="teach spelling dictation sound box elkonin boxes orthographic mapping encoding phonics di">
+            <span class="lh-badge lh-badge-grade">K–4</span>
+            <a class="lh-studio-link" href="packets-spelling-teach.html">Teach Spelling &amp; Sound-Box Dictation</a>
+            <p>Say and tap Elkonin sound boxes (I Do / We Do), then write from memory with hidden spelling (You Do).</p>
+          </article>
+          <article class="lh-studio-card" data-lh-card data-role="teach secondary" data-grades="35 68 912" data-keywords="teach multisyllabic words morphology prefixes roots suffixes syllable scoops decoding word study di">
+            <span class="lh-badge lh-badge-grade">Grades 2–12</span>
+            <a class="lh-studio-link" href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+            <p>Peel color-coded prefixes, roots, and suffixes on screen with syllable scoops and morpheme meanings.</p>
+          </article>
+          <article class="lh-studio-card" data-lh-card data-role="teach" data-grades="k2 35 68 912" data-keywords="teach vocabulary vocab on screen turn and talk meaning check 3 second wait academic words di">
+            <span class="lh-badge lh-badge-grade">K–12</span>
+            <a class="lh-studio-link" href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+            <p>Say and See (I Do), Say Together &amp; Turn-and-Talk (We Do), and Meaning Check with 3-sec wait (You Do).</p>
+          </article>
+          <article class="lh-studio-card" data-lh-card data-role="teach" data-grades="k2 35 68" data-keywords="teach fluency echo reading choral partner reading prosody phrasing pacing wcpm orf di">
+            <span class="lh-badge lh-badge-grade">Grades 1–8</span>
+            <a class="lh-studio-link" href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+            <p>Pre-teach tricky words, run sentence-by-sentence Model &amp; Echo reading, then 60-sec choral/partner reads.</p>
+          </article>
+          <article class="lh-studio-card" data-lh-card data-role="teach secondary" data-grades="35 68 912" data-keywords="teach sentence building combining writing grammar syntax because but so expansion di">
+            <span class="lh-badge lh-badge-grade">Grades 2–12</span>
+            <a class="lh-studio-link" href="packets-sentence-teach.html">Teach Sentence Building &amp; Combining</a>
+            <p>Explicitly practice Because/But/So stems, Who/When/Where/Why expansion, and sentence combining live.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BUILD AN OFFLINE FILE OR SCREENER -->
+    <section class="lh-section" id="sec-maker" data-lh-section="maker" aria-labelledby="sec-maker-title">
+      <div class="lh-section-head">
+        <h2 id="sec-maker-title">3. Build an Offline Practice File or Literacy Screener</h2>
+        <p class="lh-section-desc">Assemble a single offline <code>.html</code> file (plus printable Word/paper backups) or run a short informal screener right in your browser.</p>
+      </div>
+      <div class="lh-grid">
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35" data-keywords="phonics sounds word sounds phonemic phonological awareness blending segmenting cvc digraphs vowel teams spelling sound boxes">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-both">Practice &amp; Check Maker</span>
+            <span class="lh-badge lh-badge-grade">K–5</span>
+          </div>
+          <h3><a href="packets-make.html#help=standard">Phonics &amp; Sounds Maker</a></h3>
+          <p class="lh-card-purpose">Build a focused offline phonological awareness, phonics decoding, or spelling packet in 3 steps with pre-recorded audio, sound boxes, bilingual tips, and printable cards.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Targeting a specific phonics pattern (CVC, blends, digraphs, vowel teams, r-controlled) for independent practice.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-make.html#help=standard">Make Phonics Packet</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35 68 912" data-keywords="vocabulary vocab words definitions meanings context clues frayer unit words practice check maker">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-both">Practice &amp; Check</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-vocab.html#practice-mode">Vocabulary Maker</a></h3>
+          <p class="lh-card-purpose">Type or pick unit vocabulary words to assemble an offline practice packet (hints, audio, picture supports, Frayer sheets) or a 1-try vocabulary check.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Pre-teaching or checking content-area vocabulary across ELA, science, or social studies units.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-vocab.html#practice-mode">Vocab Practice</a>
+            <a class="btn btn-small" href="packets-vocab.html#check-mode">Vocab Check</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35 68 912" data-keywords="read along read-along audio passage listening reading sentence highlight comprehension voice recording">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-practice">Audio Read-Along</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-read-along.html">Read-Along Passage Maker</a></h3>
+          <p class="lh-card-purpose">Paste any classroom passage and record it (computer voice or your own mic) into one offline student file with synchronized sentence highlighting and optional comprehension check-ins.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Students need accessible read-aloud support for grade-level text, fluency modeling, or listening comprehension.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-read-along.html">Make a Read-Along</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="35 68 912" data-keywords="maze reading check cbm silent comprehension cloze 3 minute parallel forms passages fluency">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-check">3-Min Comprehension Check</span>
+            <span class="lh-badge lh-badge-grade">Grades 2–12</span>
+          </div>
+          <h3><a href="packets-maze.html#check-mode">Maze Reading Check &amp; Practice</a></h3>
+          <p class="lh-card-purpose">Choose from 150 built-in passages (5 bands, Forms A–DD) or paste your own text to make a 3-minute silent reading Maze check or untimed cloze practice packet.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Screening silent reading comprehension across a whole class or tracking progress with parallel forms.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-maze.html#check-mode">Make a Maze Check</a>
+            <a class="btn btn-small" href="packets-maze.html">Practice Mode</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35 68 912" data-keywords="choice sort write writing studio tiered writing concept sort sequence order choice board graphic organizer paragraph">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-practice">Sorting &amp; Writing Maker</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-choice.html">Choice, Sort &amp; Write + Writing Studio</a></h3>
+          <p class="lh-card-purpose">Create offline Concept Sort, Sequence Order, Structured Tiered Writing Studio, or multi-path UDL Choice Board packets with sentence starters and exportable responses.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Building differentiated sorting, retelling, or scaffolded writing assignments in one offline file.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-choice.html">Open Choice &amp; Sort</a>
+            <a class="btn btn-small" href="packets-choice.html#mode=writing">Structured Writing Studio</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2" data-keywords="sound skills check screener phonological phonemic awareness rhyming blending segmenting deletion adaptive 3 minute">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-check">3-Min Adaptive Screener</span>
+            <span class="lh-badge lh-badge-grade">K–2</span>
+          </div>
+          <h3><a href="packets-sound-check.html">Sound Skills Check</a></h3>
+          <p class="lh-card-purpose">Informal adaptive screener across 7 phonological and phonemic awareness steps (Forms A/B/C) identifying solid skills, accurate-but-slow skills, and the exact next target.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Pinpointing early phonemic awareness needs before assigning phonics or word-chaining groups.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-sound-check.html">Open Sound Skills Check</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35 68" data-keywords="word reading check cat adaptive decoding screener phonics patterns 960 words spoken placement">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-check">Adaptive Decoding Screener</span>
+            <span class="lh-badge lh-badge-grade">K–5+</span>
+          </div>
+          <h3><a href="packets-cat.html">Word Reading Check (CAT)</a></h3>
+          <p class="lh-card-purpose">Informal adaptive word-reading screener (up to 18 words from 960 spoken words across 8 decoding steps) that locates which phonics pattern to teach next.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Grouping students by decoding mastery without administering a long phonics inventory.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-cat.html">Open Word Reading Check</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35 68" data-keywords="1 minute literacy fluency checks cbm orf oral reading fluency nwf nonsense word fluency lnf letter naming fluency ran rapid naming wcpm timed">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-check">1-Min Fluency CBM</span>
+            <span class="lh-badge lh-badge-grade">K–8</span>
+          </div>
+          <h3><a href="packets-literacy-cbm.html">1-Minute Literacy Fluency Checks (CBM)</a></h3>
+          <p class="lh-card-purpose">Print monochrome student and examiner sheets or score live on screen with a 60-second timer (stopwatch for RAN) across ORF, NWF, LNF, and RAN with miscue tallies.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Monitoring oral reading fluency (WCPM), nonsense-word decoding, or letter naming week to week.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-literacy-cbm.html">Open Fluency CBM</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker teach" data-grades="k2 35" data-keywords="how sound skills grow guide phonological phonemic awareness scope sequence phonics progression reference">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Teacher Guide</span>
+            <span class="lh-badge lh-badge-grade">K–3</span>
+          </div>
+          <h3><a href="packets-sound-skills-guide.html">How Sound Skills Grow (Guide)</a></h3>
+          <p class="lh-card-purpose">Plain-language reference explaining the 7 phonological and phonemic awareness steps, how much help to offer, and which phonics activities match each step.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Interpreting Sound Skills Check results or explaining phonemic progression to paraprofessionals and families.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-sound-skills-guide.html">Read the Guide</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker" data-grades="k2 35 68 912" data-keywords="computer voice recordings audio pronunciation custom words read aloud offline speech tts">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-practice">Local Audio Utility</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-voice.html">Computer Voice Recordings</a></h3>
+          <p class="lh-card-purpose">Record offline pronunciations for custom unit words that are not yet in the built-in voice bank using an on-device voice so student packets speak every word.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Adding proper nouns, science terms, or local vocabulary words with spoken audio to your packets.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-voice.html">Open Voice Recorder</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="maker teach" data-grades="k2 35 68 912" data-keywords="make for my class mailbox turn in results google apps script roster code names offline">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-teach">Class Turn-In Setup</span>
+            <span class="lh-badge lh-badge-grade">K–12</span>
+          </div>
+          <h3><a href="packets-class.html">Make for My Class</a></h3>
+          <p class="lh-card-purpose">Set up an optional class mailbox in your school’s own Google Apps Script so offline reading packets can turn in code-named results without student accounts.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Collecting finished literacy packets automatically into your school’s private Drive folder.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-class.html">Open Class Setup</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. GRADES 6-12 READING, WRITING & WORD STUDY -->
+    <section class="lh-section" id="sec-secondary" data-lh-section="secondary" aria-labelledby="sec-secondary-title">
+      <div class="lh-section-head">
+        <h2 id="sec-secondary-title">4. Grades 6–12 Reading, Writing &amp; Word Study</h2>
+        <p class="lh-section-desc">Grade-label-free adolescent and adult literacy makers built around multisyllabic decoding, split-pane comprehension, academic syntax, and structured writing.</p>
+      </div>
+      <div class="lh-grid">
+        <article class="lh-card" data-lh-card data-role="secondary maker" data-grades="35 68 912" data-keywords="multisyllabic words morphology prefixes suffixes greek latin roots syllable division types spelling shifts decoding word study">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-secondary">6–12 Word Study</span>
+            <span class="lh-badge lh-badge-grade">Grades 4–12</span>
+          </div>
+          <h3><a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a></h3>
+          <p class="lh-card-purpose">30 sets (360 words) covering the 6 syllable types, syllable division, academic prefixes and suffixes, spelling shifts, cognate bridges, and Greek/Latin roots—zero grade labels on student screens.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Older readers stall on long academic words in science, history, or literature.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-morphology.html">Open Morphology Maker</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="secondary maker" data-grades="35 68 912" data-keywords="guided reading comprehension passages informational literary paired texts arguments inference text evidence graphic organizers race oreo swbst cer">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-secondary">Split-Pane Reading</span>
+            <span class="lh-badge lh-badge-grade">Grades 2–12</span>
+          </div>
+          <h3><a href="packets-comprehension.html">Guided Reading Comprehension</a></h3>
+          <p class="lh-card-purpose">78 passages (Informational, Literary, Paired Arguments, Paired Texts) or your own text with split-pane reading, interactive graphic organizers, Look Back paragraph spotlights, and RACE/OREO/SWBST/CER frames.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Building text-evidence comprehension and structured written responses in one offline packet.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-comprehension.html">Open Comprehension Maker</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="secondary maker" data-grades="35 68 912" data-keywords="grammar academic syntax clauses punctuation editing revision sentence structure coherence writing mechanics">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-secondary">Syntax &amp; Editing</span>
+            <span class="lh-badge lh-badge-grade">Grades 3–12</span>
+          </div>
+          <h3><a href="packets-grammar.html">Grammar &amp; Academic Syntax</a></h3>
+          <p class="lh-card-purpose">31 units (465 items) spanning complete sentences, agreement, clause tagging, colons and dashes, live paragraph repair, and academic revision for Practice or Check mode.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Teaching sentence control, clause punctuation, and paragraph-level academic revision.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-grammar.html">Open Grammar Maker</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="secondary student maker" data-grades="68 912" data-keywords="6 12 reading pathways 3 strand placement middle school high school word study comprehension syntax weekly playlists bridge builder stretch">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-secondary">3-Strand Pathways</span>
+            <span class="lh-badge lh-badge-grade">Grades 6–12</span>
+          </div>
+          <h3><a href="packets-packs.html#path=path_912_reading">6–12 Reading Pathways &amp; 3-Strand Placement</a></h3>
+          <p class="lh-card-purpose">72 structured middle and high school weekly playlists across Word Study, Comprehension, and Syntax with 3-strand placement into Bridge, Builder, or Stretch tracks.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Placing Grades 6–12 students into a coherent semester-long reading intervention sequence.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-packs.html#path=path_912_reading">Open 6–12 Reading Pathways</a>
+          </div>
+        </article>
+
+        <article class="lh-card" data-lh-card data-role="secondary maker" data-grades="68 912" data-keywords="structured writing studio essay argument paragraph cer race frames drafting revision composition">
+          <div class="lh-card-badges">
+            <span class="lh-badge lh-badge-secondary">Writing Studio</span>
+            <span class="lh-badge lh-badge-grade">Grades 6–12 / Adult</span>
+          </div>
+          <h3><a href="packets-choice.html#mode=writing">Structured Writing Studio</a></h3>
+          <p class="lh-card-purpose">Launch directly into tiered offline writing packets with claim-evidence-reasoning scaffolds, sentence frames, checklists, and printable/exportable student drafts.</p>
+          <p class="lh-card-when"><strong>Best when:</strong> Scaffolding multi-sentence or paragraph arguments and informational essays without internet distractions.</p>
+          <div class="lh-card-actions">
+            <a class="btn btn-primary btn-small" href="packets-choice.html#mode=writing">Open Writing Studio</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="lh-results-strip pw-no-print" aria-labelledby="lh-results-title">
+      <div>
+        <h2 id="lh-results-title">After students finish: review progress &amp; switch subjects</h2>
+        <p class="hint">Every literacy packet, screener, and studio exports private results (CSV/JSON) or Sealed QR summaries—nothing is uploaded.</p>
+      </div>
+      <div class="lh-results-actions">
+        <a class="btn btn-primary btn-small" href="packets-my-progress.html">My Progress</a>
+        <a class="btn btn-small" href="packets-results.html">Add up results</a>
+        <a class="btn btn-small" href="packets-district-console.html">Class progress</a>
+        <a class="btn btn-small" href="packets-rti.html">RTI studies</a>
+        <a class="btn btn-small" href="packets-math.html">Math Hub</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets.html">All Packets</a> <a href="packets-about.html">About Packets</a> <a href="packets-research.html">What it is based on</a> <a href="packets-feedback.html#from-packets-literacy">Send feedback</a></p>
+  </div>
+</footer>
+</body>
+</html>

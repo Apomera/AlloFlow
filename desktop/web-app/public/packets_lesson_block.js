@@ -25,8 +25,12 @@
     number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsWords: false, supportsLearners: true },
     word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsWords: false, supportsLearners: true },
     fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsWords: false, supportsLearners: true },
+    ratio: { label: 'Ratios & Double Number Lines Studio', href: 'packets-ratio-teach.html', supportsWords: false, supportsLearners: true },
+    coord: { label: 'Coordinate Plane & Linear Slope Studio', href: 'packets-coord-teach.html', supportsWords: false, supportsLearners: true },
+    geom: { label: 'Geometry, Angles & Volume Studio', href: 'packets-geom-teach.html', supportsWords: false, supportsLearners: true },
+    data: { label: 'Data, Statistics & Probability Studio', href: 'packets-data-teach.html', supportsWords: false, supportsLearners: true },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsWords: false, supportsLearners: false },
-    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: false },
+    visual_math: { label: 'Visual Math Lessons (23)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: false },
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsWords: false, supportsLearners: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsWords: false, supportsLearners: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsWords: false, supportsLearners: false },
@@ -149,6 +153,17 @@
         { minutes: 5, title: 'Fact Fluency & Inverse Operations Warm-Up', studio: 'math', note: 'Review multiplication/division fact families.' },
         { minutes: 10, title: 'Balance-Scale One- & Two-Step Equations', studio: 'balance', note: 'Act on BOTH pans -> Isolate x -> Verify by substitution.' },
         { minutes: 5, title: 'Interactive Balance Scale Practice', studio: 'manipulatives', note: 'Students build and balance target equations hands-on.' }
+      ]
+    },
+    {
+      id: 'secondary_math_20',
+      label: '20-Min Secondary Math Block: Ratios, Slope, Geometry & Data (Grades 6–12)',
+      title: '20-Min Secondary Math Intervention Block',
+      steps: [
+        { minutes: 5, title: 'Ratios, Unit Rates & Double Number Lines', studio: 'ratio', note: 'Identify unit rate -> scale equal multiplicative hops -> justify on boards.' },
+        { minutes: 5, title: 'Coordinate Plane & Rise-Over-Run Slope', studio: 'coord', note: 'Plot points -> trace slope triangle & y = mx + b -> check intersection.' },
+        { minutes: 5, title: 'Geometry: Angles, Area, Volume & Pythagorean', studio: 'geom', note: 'Inspect attributes & units -> model layers or side squares -> compute.' },
+        { minutes: 5, title: 'Data, Statistics & Probability', studio: 'data', note: 'Sort first -> compare median vs. balance-point mean, IQR, or outlier shift.' }
       ]
     },
     {
@@ -557,7 +572,7 @@
       items.push({ primary: 'Focus words', secondary: words.join(', ') });
     }
     var hasMath = steps.some(function (s) {
-      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|manipulatives/.test(String(s && s.studio || ''));
+      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|ratio|coord|geom|data|manipulatives/.test(String(s && s.studio || ''));
     });
     var tip = hasMath
       ? 'Ask your child to explain one math strategy or draw a quick visual model (number line, area box, fraction strip, or balance scale) from today’s small group!'
@@ -778,7 +793,11 @@
       ['Math · 1–5', 'Analog Clocks & Elapsed Time', 'packets-time-teach.html', 'Hour-zone wedge, :05 ring & Mountains/Hills/Rocks jumps (V)'],
       ['Math · 1–6', 'Word-Problem Schemas', 'packets-word-problem-teach.html', 'Total, Compare, Change & Equal Groups SVG bar models'],
       ['Math · 3–6', 'Fraction Comparison & Equivalence', 'packets-fraction-teach.html', 'Equal-whole strips & aligned 0–1 number line'],
-      ['Math · 5–8', 'Balance-Scale Equations', 'packets-balance-teach.html', '1- & 2-step linear equations, inverse moves on both pans (V)']
+      ['Math · 5–9', 'Balance-Scale Equations', 'packets-balance-teach.html', '1- & 2-step linear equations, inverse moves on both pans (V)'],
+      ['Math · 6–8', 'Ratios & Double Number Lines', 'packets-ratio-teach.html', 'Double number lines, tape diagrams, unit rates & percents (V)'],
+      ['Math · 6–10', 'Coordinate Plane & Linear Slope', 'packets-coord-teach.html', '4-quadrant plotting, rise/run slope triangles, y = mx + b & systems (V)'],
+      ['Math · 6–10', 'Geometry, Angles & Volume', 'packets-geom-teach.html', 'Angle pairs, area vs. perimeter, 3D prism/cylinder layers & Pythagorean (V)'],
+      ['Math · 6–12', 'Data, Statistics & Probability', 'packets-data-teach.html', 'Dot plots, median vs. mean balance point, IQR box plots & outlier shifts (V)']
     ].map(function (r) {
       return '<tr><td class="band">' + escHtml(r[0]) + '</td><td><strong>' + escHtml(r[1]) + '</strong><br><code>' + escHtml(r[2]) + '</code></td><td>' + escHtml(r[3]) + '</td></tr>';
     }).join('\n');
@@ -786,7 +805,7 @@
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<title>AlloFlow Packets — K–8 On-Screen Teaching Studios Directory</title>\n' +
+      '<title>AlloFlow Packets — K–12 On-Screen Teaching Studios Directory</title>\n' +
       '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:16px auto;max-width:780px;line-height:1.38}' +
       'h1{font-size:1.3rem;margin:0 0 4px}.meta{font-size:.86rem;color:#333;margin:0 0 10px}' +
       '.keys{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#eef6f3;margin-bottom:12px;font-size:.88rem}' +
@@ -796,13 +815,13 @@
       '@media (forced-colors:active){body,.keys,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:8px;color:#000;background:#fff}.meta{color:#000}.keys,th{background:#fff;color:#000}.keys,th,td{border-color:#000}}</style>\n' +
       '</head>\n<body>\n<main>\n' +
-      '<h1>AlloFlow Packets — K–8 On-Screen Teaching Studios Directory</h1>\n' +
+      '<h1>AlloFlow Packets — K–12 On-Screen Teaching Studios Directory</h1>\n' +
       '<p class="meta">Zero AI · Zero student accounts · Offline strict CSP · Code names only · Generated ' + escHtml(todayIso(o.now)) + '</p>\n' +
       '<div class="keys"><strong>Universal Studio Keyboard Shortcuts:</strong> <code>Space</code> next step &nbsp;|&nbsp; <code>V</code> toggle visual scaffold &nbsp;|&nbsp; <code>R</code> reveal answer &nbsp;|&nbsp; <code>G</code> Got it · <code>N</code> Not yet &nbsp;|&nbsp; <code>Z</code> undo last mark &nbsp;|&nbsp; <code>B</code>/<code>Esc</code> Board mode</div>\n' +
       '<table aria-label="K-8 on-screen teaching studios directory"><thead><tr><th scope="col">Band</th><th scope="col">Studio &amp; Page</th><th scope="col">Explicit Visual Routine</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
-      '<p class="meta">All 14 studios connect to <code>packets-lesson-block.html</code> (14-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
-      '<p class="meta">Companion visual math hub: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) — worked steps, small-group checks, blank group records, and large-print extra practice.</p>\n' +
+      '<p class="meta">All 18 studios connect to <code>packets-lesson-block.html</code> (18-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
+      '<p class="meta">Companion visual math hub: <strong>Visual Math Lessons (23)</strong> (<code>packets-math-routines.html</code>) — worked steps, small-group checks, blank group records, and large-print extra practice.</p>\n' +
       '</main>\n</body>\n</html>\n';
   }
 
@@ -858,7 +877,11 @@
     { key: 'alloflow-balance-teach-firmup/1', studio: 'balance', label: 'Balance-Scale Equations Studio', mode: 'items' },
     { key: 'alloflow-numline-teach-firmup/1', studio: 'number_line', label: 'Open Number-Line & Integers Studio', mode: 'items' },
     { key: 'alloflow-wordprob-teach-firmup/1', studio: 'word_problem', label: 'Word-Problem Schema Studio', mode: 'items' },
-    { key: 'alloflow-fraction-teach-firmup/1', studio: 'fractions', label: 'Fraction Comparison Studio', mode: 'items' }
+    { key: 'alloflow-fraction-teach-firmup/1', studio: 'fractions', label: 'Fraction Comparison Studio', mode: 'items' },
+    { key: 'alloflow-ratio-teach-firmup/1', studio: 'ratio', label: 'Ratios & Double Number Lines Studio', mode: 'items' },
+    { key: 'alloflow-coord-teach-firmup/1', studio: 'coord', label: 'Coordinate Plane & Linear Slope Studio', mode: 'items' },
+    { key: 'alloflow-geom-teach-firmup/1', studio: 'geom', label: 'Geometry, Angles & Volume Studio', mode: 'items' },
+    { key: 'alloflow-data-teach-firmup/1', studio: 'data', label: 'Data, Statistics & Probability Studio', mode: 'items' }
   ];
 
   function exportAllFirmUpQueues(storage, opts) {
@@ -940,9 +963,11 @@
           var r = parsed.items[k];
           if (!r || r.active === false) return;
           if (r.word) samples.push(String(r.word));
+          else if (r.expr) samples.push(cleanStr(r.expr, 42));
           else if (r.labelA && r.labelB) samples.push(r.labelA + ' vs ' + r.labelB);
           else if (r.equation) samples.push(String(r.equation));
           else if (r.stem) samples.push(cleanStr(r.stem, 42));
+          else if (r.raw) samples.push(cleanStr(r.raw, 42));
         });
       }
       if (samples.length) {
@@ -1471,7 +1496,7 @@
       });
     }
 
-    // Read-only scan of opt-in local 1-minute firm-up queues across all 7 teaching studios
+    // Read-only scan of opt-in local 1-minute firm-up queues across all 18 teaching studios
     var currentRadarItems = [];
     function refreshRadar() {
       currentRadarItems = scanLocalFirmUpQueues(safeLocalStorage(win));
@@ -1715,9 +1740,9 @@
     $('lb-print-plan').addEventListener('click', function () { saveSubPlan(currentDraftPlan(), $('lb-setup-status')); });
     if ($('lb-print-directory')) {
       $('lb-print-directory').addEventListener('click', function () {
-        var name = 'Packets-K8-studio-directory-' + todayIso() + '.html';
+        var name = 'Packets-K12-studio-directory-' + todayIso() + '.html';
         downloadBlob(doc, win, name, buildStudioDirectoryHtml({}), 'text/html;charset=utf-8');
-        $('lb-setup-status').textContent = 'Downloaded ' + name + ' (1-page printable K–8 studio directory & keyboard cheat sheet).';
+        $('lb-setup-status').textContent = 'Downloaded ' + name + ' (1-page printable K–12 studio directory & keyboard cheat sheet).';
       });
     }
     function saveSubPlanDocx(plan, statusEl) {
@@ -1974,7 +1999,7 @@
     var id = 'lb-' + todayIso().replace(/-/g, '') + '-' + Math.floor(Date.now() % 1000000);
     var hasMath = steps.some(function (s) {
       var st = String((s && s.studio) || '');
-      return /^(math|place_value|area_model|time|balance|number_line|word_problem|fractions)$/.test(st);
+      return /^(math|place_value|area_model|time|balance|number_line|word_problem|fractions|ratio|coord|geom|data)$/.test(st);
     });
     var measure = hasMath ? 'math_facts' : 'orf_wcpm';
     var focusNote = steps.map(function (s) { return cleanStr((s && s.label) || '', 48); }).filter(Boolean).join(' · ') || title;

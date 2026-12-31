@@ -1,6 +1,6 @@
 // AlloFlow Packets: Weekly Small-Group Rotation Planner (2026-12-13).
 // Zero AI, zero accounts, zero external hosts (connect-src 'none').
-// Organizes Mon-Fri small groups (code names only) across all 14 teaching studios and Lesson Blocks,
+// Organizes Mon-Fri small groups (code names only) across all 18 teaching studios and Lesson Blocks,
 // flags waiting local 1-minute firm-up queues, and exports printable schedules, portable JSON, and CSV.
 (function (root) {
   'use strict';
@@ -24,6 +24,10 @@
     word_problem: { label: 'Word-Problem Schemas', href: 'packets-word-problem-teach.html', learners: true, words: false, firmKey: 'alloflow-wordprob-teach-firmup/1' },
     fractions: { label: 'Fraction Comparison', href: 'packets-fraction-teach.html', learners: true, words: false, firmKey: 'alloflow-fraction-teach-firmup/1' },
     balance: { label: 'Balance-Scale Equations', href: 'packets-balance-teach.html', learners: true, words: false, firmKey: 'alloflow-balance-teach-firmup/1' },
+    ratio: { label: 'Ratios & Double Number Lines', href: 'packets-ratio-teach.html', learners: true, words: false, firmKey: 'alloflow-ratio-teach-firmup/1' },
+    coord: { label: 'Coordinate Plane & Slope', href: 'packets-coord-teach.html', learners: true, words: false, firmKey: 'alloflow-coord-teach-firmup/1' },
+    geom: { label: 'Geometry, Angles & Volume', href: 'packets-geom-teach.html', learners: true, words: false, firmKey: 'alloflow-geom-teach-firmup/1' },
+    data: { label: 'Data, Statistics & Probability', href: 'packets-data-teach.html', learners: true, words: false, firmKey: 'alloflow-data-teach-firmup/1' },
     math_check: { label: '1-Min Math Check', href: 'packets-check.html', learners: true, words: false, firmKey: '' },
     orf: { label: 'Fluency Check (ORF)', href: 'packets-literacy-cbm.html', learners: true, words: false, firmKey: '' },
     phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', learners: false, words: false, firmKey: '' },
@@ -34,7 +38,7 @@
     vocab_practice: { label: 'Vocabulary Practice', href: 'packets-vocab.html#practice-mode', learners: false, words: false, firmKey: '' },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', learners: false, words: false, firmKey: '' },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', learners: false, words: false, firmKey: '' },
-    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', learners: false, words: false, firmKey: '' },
+    visual_math: { label: 'Visual Math Lessons (23)', href: 'packets-math-routines.html', learners: false, words: false, firmKey: '' },
     story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', learners: false, words: true, firmKey: '' }
   };
 
@@ -57,6 +61,16 @@
         'Group 1 · Place Value & Jumps | 10:30–10:50 | BlueFox, RedPanda |  | place_value | number_line | place_value | time | math_check',
         'Group 2 · Multiplication & Schemas | 10:55–11:15 | GreenOwl, GoldBear |  | area_model | word_problem | area_model | block:math_schema_20 | math_check',
         'Group 3 · Fractions & Equivalence | 11:20–11:40 | SilverHawk, MintFox |  | fractions | number_line | fractions | word_problem | block:fractions_mastery_20'
+      ]
+    },
+    {
+      id: 'g612_secondary_math_week',
+      label: 'Grades 6–12 Math & Algebra Mon–Fri Rotation',
+      title: 'Grades 6–12 Math & Algebra Rotation',
+      rows: [
+        'Group 1 · Ratios & Proportional | 8:30–8:50 | BlueFox, RedPanda |  | ratio | number_line | ratio | coord | block:secondary_math_20',
+        'Group 2 · Linear Equations & Slope | 9:00–9:20 | GreenOwl, GoldBear |  | balance | coord | balance | coord | block:algebra_balance_20',
+        'Group 3 · Geometry & Data Analysis | 10:15–10:35 | SilverHawk, TealWolf |  | geom | data | geom | data | block:secondary_math_20'
       ]
     },
     {
@@ -149,6 +163,7 @@
     fractions_mastery_20: 'fractions',
     number_line_20: 'number_line',
     algebra_balance_20: 'balance',
+    secondary_math_20: 'ratio',
     rapid_firmup_10: 'spelling'
   };
 
@@ -285,7 +300,7 @@
         items.push({ primary: 'Focus words', secondary: g.words.join(', ') });
       }
       var hasMath = (g.days || []).some(function (tok) {
-        return /math|place_value|number_line|area_model|time|word_problem|fractions|balance/.test(String(tok || ''));
+        return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|ratio|coord|geom|data/.test(String(tok || ''));
       });
       return {
         title: cleanStr(g.label, 90) + ' (' + cleanStr(p.title || 'Weekly Rotation', 60) + ')',
@@ -559,7 +574,7 @@
     var key = cleanStr(token, 64).toLowerCase();
     if (!key || key === '-' || key === 'none' || key === 'off') return { cue: 'rest', badge: 'OFF' };
     if (key.indexOf('block:') === 0) return { cue: 'block', badge: 'BLK' };
-    if (/^(?:math|place_value|number_line|area_model|time|word_problem|fractions|balance|math_check|manipulatives|visual_math)$/.test(key)) {
+    if (/^(?:math|place_value|number_line|area_model|time|word_problem|fractions|balance|ratio|coord|geom|data|math_check|manipulatives|visual_math)$/.test(key)) {
       return { cue: 'math', badge: 'MATH' };
     }
     return { cue: 'literacy', badge: 'LIT' };
@@ -1065,6 +1080,7 @@
       ['block:math_schema_20', 'Lesson Block: 20m Math & Schemas'],
       ['block:fractions_mastery_20', 'Lesson Block: 20m Fractions'],
       ['block:algebra_balance_20', 'Lesson Block: 20m Algebra Balance'],
+      ['block:secondary_math_20', 'Lesson Block: 20m Grades 6–12 Math'],
       ['block:rapid_firmup_10', 'Lesson Block: 10m Rapid Firm-Up']
     ]);
     for (var diOpt = 0; diOpt < 5; diOpt++) {

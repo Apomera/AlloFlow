@@ -178,7 +178,7 @@ describe('Sprint 42: Unit Playlist exit_ticket quiz stages & Weekly Rotation Wor
 
     // Mount packets-week-planner.html in JSDOM and click #wk-export-docx
     const html = read('packets-week-planner.html');
-    expect(html).toContain('all 14 Literacy and Visual Math studios');
+    expect(html).toContain('all 18 Literacy and Visual Math studios');
     const dom = new JSDOM(html, { url: 'https://packets.school.test/packets-week-planner.html', runScripts: 'outside-only' });
     openWindows.push(dom.window);
     const downloads = [];
@@ -214,7 +214,7 @@ describe('Sprint 42: Unit Playlist exit_ticket quiz stages & Weekly Rotation Wor
     const subHtml = LessonBlock.buildSubPlanHtml({ title: 'Block', learners: ['BlueFox'], steps: [{ minutes: 5, title: 'Warmup', studio: 'math' }] }, { now: new Date('2026-12-13T12:00:00Z') });
     const recHtml = LessonBlock.buildBlockReceiptHtml({ title: 'Block', learners: ['BlueFox'], finishedAt: new Date('2026-12-13T12:00:00Z').getTime(), steps: [{ minutes: 5, title: 'Warmup', studio: 'math', elapsedSec: 120, completed: true }] });
     const dirHtml = LessonBlock.buildStudioDirectoryHtml({ now: new Date('2026-12-13T12:00:00Z') });
-    expect(dirHtml).toContain('14-studio Firm-Up Radar');
+    expect(dirHtml).toContain('18-studio Firm-Up Radar');
     for (const docHtml of [schedHtml, subHtml, recHtml, dirHtml]) {
       expect(docHtml).toContain('scope="col"');
       expect(docHtml).toContain(':root{color-scheme:light}');

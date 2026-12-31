@@ -117,13 +117,15 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
     expect(proof.hasAttribute('open')).toBe(false);
     expect(doc.getElementById('file-count')?.textContent.trim()).toBe(COUNT_WORDS[expectedCount]);
 
-    // Canonical 8-group static top-menu (no headings inside nav)
+    // Canonical 10-group static top-menu (no headings inside nav)
     const groups = [...doc.querySelectorAll('details.top-menu > nav > .top-menu-group')];
-    expect(groups).toHaveLength(8);
+    expect(groups).toHaveLength(10);
     expect(groups.map((g) => g.querySelector('.top-menu-label')?.textContent.trim())).toEqual([
       'Reading & sounds',
       'Vocabulary & writing',
+      'Literacy teaching studios',
       'Math & STEM',
+      'Math teaching studios',
       'STEM labs',
       'Life skills, communication & focus',
       'Packs & playlists',

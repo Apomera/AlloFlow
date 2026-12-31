@@ -78,7 +78,7 @@ describe('the page as a file', () => {
       for (const id of (node.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)) expect(doc.getElementById(id), id).toBeTruthy();
     }
     expect(doc.querySelector('main')).toBeTruthy();
-    expect(doc.querySelectorAll('header, footer, nav')).toHaveLength(4);
+    expect(doc.querySelectorAll('header, footer, nav')).toHaveLength(5);
   });
 
   it('speaks plainly: American spelling, "student" and "check" in its own words, and AI only to say there is none', () => {

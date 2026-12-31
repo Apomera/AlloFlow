@@ -1089,6 +1089,8 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     await wait(p, 150);
   }, true);
   for (const [name, url, selector] of [
+    ['math hub', '/packets-math.html', '#mh-title'],
+    ['literacy hub', '/packets-literacy.html', '#lh-title'],
     ['comprehension', '/packets-comprehension.html', '#main h1'],
     ['grammar', '/packets-grammar.html', '#main h1'],
     ['morphology', '/packets-morphology.html', '#main h1'],

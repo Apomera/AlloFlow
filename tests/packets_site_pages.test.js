@@ -304,7 +304,7 @@ describe('the pages as files', () => {
     expect([...home.querySelectorAll('details')].map(fold => fold.closest('.guide-links')
       ? fold.querySelector('summary').textContent : fold.id || fold.className)).toEqual([
       'proof', 'More student activities', 'More classroom tools', 'School and district tools',
-      'more-words', 'more-math', 'more-stem', 'more-life', 'more-packs', 'more-school', 'more-voice', 'check', 'today',
+      'more-words', 'more-literacy-teach', 'more-math', 'more-math-teach', 'more-stem', 'more-life', 'more-packs', 'more-school', 'more-voice', 'check', 'today',
     ]);
   });
 
@@ -374,7 +374,7 @@ describe('the pages as files', () => {
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
       'packets-make.html#help=dynamic',
       // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
-      'packets-math-routines.html', 'packets-math-studio.html', 'packets-research.html', 'packets-story-trail.html',
+      'packets-math-routines.html', 'packets-math-studio.html', 'packets-literacy.html', 'packets-math.html', 'packets-research.html', 'packets-story-trail.html',
       'packets-story-trail.html#subject=math', 'packets-story-trail.html#subject=vocab',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
       'packets-pathway.html', 'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
@@ -431,9 +431,9 @@ describe('the pages as files', () => {
     expect(more.previousElementSibling).toBe(moreTitle.nextElementSibling);
     const folds = [...more.children];
     expect(folds.map((fold) => fold.tagName + '#' + fold.id + '.' + fold.className + (fold.hasAttribute('open') ? ' open' : '')))
-      .toEqual(['DETAILS#more-words.door-fold', 'DETAILS#more-math.door-fold', 'DETAILS#more-stem.door-fold', 'DETAILS#more-life.door-fold', 'DETAILS#more-packs.door-fold', 'DETAILS#more-school.door-fold', 'DETAILS#more-voice.door-fold door-voice']);
+      .toEqual(['DETAILS#more-words.door-fold', 'DETAILS#more-literacy-teach.door-fold', 'DETAILS#more-math.door-fold', 'DETAILS#more-math-teach.door-fold', 'DETAILS#more-stem.door-fold', 'DETAILS#more-life.door-fold', 'DETAILS#more-packs.door-fold', 'DETAILS#more-school.door-fold', 'DETAILS#more-voice.door-fold door-voice']);
     expect(folds.map((fold) => fold.querySelector(':scope > summary > h3').textContent))
-      .toEqual(['Vocabulary & writing', 'Math & STEM', 'STEM labs', 'Life skills, communication & focus', 'Packs & playlists', 'School resources', 'With optional computer voice (AI, runs on this device)']);
+      .toEqual(['Vocabulary & writing', 'Literacy teaching studios', 'Math & STEM', 'Math teaching studios', 'STEM labs', 'Life skills, communication & focus', 'Packs & playlists', 'School resources', 'With optional computer voice (AI, runs on this device)']);
     // A closed fold says what it holds, in a line under its title.
     for (const fold of folds) expect(fold.querySelector(':scope > summary > .door-fold-hint').textContent.length, fold.id).toBeGreaterThan(10);
     const voiceDoor = more.querySelector('.door-voice');
@@ -447,14 +447,9 @@ describe('the pages as files', () => {
     // 2026-12-10 / 2026-12-13 (Wave 56): subject directory links, including the live DI teach studios & lesson planners.
     expect(folds.map((fold) => pairs(fold, 'a'))).toEqual([
       [
-        ['Teach Vocabulary (On Screen)', 'packets-vocab-teach.html'],
-        ['Teach Word Chaining', 'packets-chain-teach.html'],
-        ['Teach Spelling & Sound-Box Dictation', 'packets-spelling-teach.html'],
-        ['Teach Multisyllabic Words & Morphology', 'packets-morphology-teach.html'],
+        ['Literacy Hub & Tool Chooser', 'packets-literacy.html'],
         ['Multisyllabic Words & Morphology', 'packets-morphology.html'],
-        ['Teach Fluency & Echo Reading', 'packets-fluency-teach.html'],
         ['Guided Reading Comprehension', 'packets-comprehension.html'],
-        ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
         ['Grammar & Academic Syntax', 'packets-grammar.html'],
         ['Choice, Sort & Write', 'packets-choice.html'],
         ['Structured Writing Studio', 'packets-choice.html#mode=writing'],
@@ -463,8 +458,24 @@ describe('the pages as files', () => {
         ['Find a picture', 'packets-pictures.html'],
       ],
       [
-        ['Teach Math Facts (On Screen)', 'packets-math-teach.html'],
+        ['Teach Word Chaining', 'packets-chain-teach.html'],
+        ['Teach Spelling & Sound-Box Dictation', 'packets-spelling-teach.html'],
+        ['Teach Multisyllabic Words & Morphology', 'packets-morphology-teach.html'],
+        ['Teach Vocabulary (On Screen)', 'packets-vocab-teach.html'],
+        ['Teach Fluency & Echo Reading', 'packets-fluency-teach.html'],
+        ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
+      ],
+      [
+        ['Math Hub & Tool Chooser', 'packets-math.html'],
         ['Visual Math Lessons', 'packets-math-routines.html'],
+        ['Visual Math Manipulatives', 'packets-manipulatives.html'],
+        ['Math Intervention Studio', 'packets-math-studio.html'],
+        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
+        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
+        ['STEM quick checks', 'packets-stem-lab.html'],
+      ],
+      [
+        ['Teach Math Facts (On Screen)', 'packets-math-teach.html'],
         ['Teach Place Value & Regrouping', 'packets-place-value-teach.html'],
         ['Teach Multiplication Area Models', 'packets-area-model-teach.html'],
         ['Teach Word-Problem Schemas', 'packets-word-problem-teach.html'],
@@ -472,15 +483,10 @@ describe('the pages as files', () => {
         ['Teach Clocks & Elapsed Time', 'packets-time-teach.html'],
         ['Teach Balance-Scale Equations', 'packets-balance-teach.html'],
         ['Teach Open Number Lines & Integers', 'packets-number-line-teach.html'],
-        ['Visual Math Manipulatives', 'packets-manipulatives.html'],
-        ['Math Intervention Studio', 'packets-math-studio.html'],
-        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
-        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
         ['Teach Ratios & Double Number Lines', 'packets-ratio-teach.html'],
         ['Teach Coordinate Plane & Linear Slope', 'packets-coord-teach.html'],
         ['Teach Geometry, Angles & Volume', 'packets-geom-teach.html'],
         ['Teach Data, Statistics & Probability', 'packets-data-teach.html'],
-        ['STEM quick checks', 'packets-stem-lab.html'],
       ],
       [
         ['STEM Labs (Grades 6–12)', 'packets-stem-suite.html'],
@@ -526,7 +532,7 @@ describe('the pages as files', () => {
     expect([...doc.querySelectorAll('main > *')].map((node) => node.tagName + '#' + node.id + (node.hasAttribute('open') ? ' open' : ''))).toEqual(['SECTION#', 'SECTION#', 'SECTION#what', 'DETAILS#check', 'DETAILS#today']);
     expect(['check', 'today'].map((id) => doc.querySelector('details#' + id + '[data-open-by-address]:not([open]) > summary > h2').textContent)).toEqual(['Check it yourself', 'What exists today']);
     // 2026-12-10: and each of the seven subject folds opens when the address names it, as those two do.
-    expect([...doc.querySelectorAll('[data-open-by-address]')].map((fold) => fold.id)).toEqual(['more-words', 'more-math', 'more-stem', 'more-life', 'more-packs', 'more-school', 'more-voice', 'check', 'today']);
+    expect([...doc.querySelectorAll('[data-open-by-address]')].map((fold) => fold.id)).toEqual(['more-words', 'more-literacy-teach', 'more-math', 'more-math-teach', 'more-stem', 'more-life', 'more-packs', 'more-school', 'more-voice', 'check', 'today']);
     expect(doc.querySelectorAll('.card, .cards, .voice-card, .door-notes, .door-subject')).toHaveLength(0);
     expect(doc.querySelectorAll('main button, main input')).toHaveLength(0);
     // Wide enough and tall enough to press: a button is 3rem tall (.btn), a fold's summary row 3.25rem, a link in a list 2.75rem.
@@ -2430,9 +2436,11 @@ describe('the two small scripts', { timeout: 25000 }, () => {
       search.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       expect(visibleLinks).toContain('packets-open.html');
       expect(visibleLinks).toContain('packets-results.html');
+      expect(visibleLinks).toContain('packets-literacy.html');
+      expect(visibleLinks).toContain('packets-math.html');
       expect(visibleLinks).not.toContain('packets-district-setup.html');
       const goals = ['practice', 'progress', 'teach'];
-      const subjects = ['reading', 'reading-hs', 'reading-checks', 'reading-together', 'math-practice', 'math-practice-more', 'math-together', 'math-together-more', 'math-applied'];
+      const subjects = ['reading', 'reading-hs', 'reading-checks', 'reading-checks-hs', 'reading-together', 'reading-together-more', 'math-practice', 'math-practice-more', 'math-checks', 'math-together', 'math-together-more', 'math-applied'];
       for (const branch of [...goals, ...subjects]) {
         visit('#' + branch);
         expect(d.activeElement).toBe(q('#guide-question'));
@@ -2472,14 +2480,24 @@ describe('the two small scripts', { timeout: 25000 }, () => {
       expect(q('.guide-back').hash).toBe('#progress');
       expect(choices()).toContain('packets-vocab.html?via=reading-checks#check-mode');
       expect(choices()).toContain('packets-maze.html?via=reading-checks#check-mode');
+      expect(choices()).toContain('packets-literacy.html?via=reading-checks');
+      visit('#reading-checks-hs');
+      expect(q('.guide-back').hash).toBe('#reading-checks');
+      expect(q('.guide-shortcut').pathname).toBe('/packets-literacy.html');
       visit('#progress');
-      expect(choices()).toContain('packets-check.html?via=progress');
+      expect(choices()).toContain('#math-checks');
       expect(q('.guide-shortcut').hash).toBe('#check-mode');
+      visit('#math-checks');
+      expect(q('.guide-back').hash).toBe('#progress');
+      expect(choices()).toContain('packets-check.html?via=math-checks');
+      expect(choices()).toContain('packets-math-placement.html?via=math-checks');
+      expect(q('.guide-shortcut').pathname).toBe('/packets-math.html');
       visit('#reading');
       expect(choices()).toContain('packets-vocab.html?via=reading#practice-mode');
       expect(choices()).toContain('packets-maze.html?via=reading#practice-mode');
       expect(choices()).toContain('packets-make.html?via=reading#help=standard');
       expect(choices()).toContain('packets-symbol-runner.html?via=reading#mode=letter_sounds');
+      expect(choices()).toContain('packets-literacy.html?via=reading');
       visit('#results');
       expect(q('#results').hidden).toBe(false);
       expect(q('#results a[href="packets-district-console.html"]')).toBeTruthy();
@@ -2511,7 +2529,7 @@ describe('the two small scripts', { timeout: 25000 }, () => {
     };
     const open = (dom) => [...dom.window.document.querySelectorAll('details[open]')].map((fold) => fold.id);
     // 2026-12-10: #more is a title now (the address still lands on it, and nothing needs opening); each subject fold has its own name.
-    for (const [hash, want] of [['', []], ['#check', ['check']], ['#today', ['today']], ['#more', []], ['#more-words', ['more-words']], ['#more-packs', ['more-packs']], ['#more-voice', ['more-voice']], ['#what', []], ['#proof', []], ['#no-such-id', []]]) {
+    for (const [hash, want] of [['', []], ['#check', ['check']], ['#today', ['today']], ['#more', []], ['#more-words', ['more-words']], ['#more-literacy-teach', ['more-literacy-teach']], ['#more-packs', ['more-packs']], ['#more-voice', ['more-voice']], ['#what', []], ['#proof', []], ['#no-such-id', []]]) {
       const dom = opens(hash);
       expect(open(dom), hash).toEqual(want);
       dom.window.close();

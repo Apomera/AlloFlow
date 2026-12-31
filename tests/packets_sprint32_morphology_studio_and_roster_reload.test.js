@@ -138,7 +138,7 @@ describe('Sprint 32: Morphology & Multisyllabic Studio (14th Studio) & District 
     expect(pageJs.match(/packets-morphology-teach\.html/g)?.length).toBeGreaterThanOrEqual(2);
 
     const lbDom = new JSDOM(read('packets-lesson-block.html'), { url: 'https://packets.example.test/packets-lesson-block.html' });
-    expect(lbDom.window.document.querySelectorAll('#lb-studio-hub a[data-lb-studio]').length).toBe(14);
+    expect(lbDom.window.document.querySelectorAll('#lb-studio-hub a[data-lb-studio]').length).toBe(18);
     expect(LessonBlock.STUDIO_CATALOG.morphology.href).toBe('packets-morphology-teach.html');
     const fakeStore = new Map([
       ['alloflow-morph-teach-firmup/1', JSON.stringify({ items: { unpredictable: { word: 'unpredictable', active: true } } })]

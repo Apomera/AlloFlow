@@ -819,7 +819,7 @@ describe('the page as files', () => {
     for (const node of doc.querySelectorAll('*')) for (const attribute of node.attributes) expect(/^on|^style$/i.test(attribute.name), node.tagName + ' ' + attribute.name).toBe(false);
     // 2026-11-14 (T1/makers2): #after-save prints the plain site text apomera.github.io/AlloFlow/packets-open.html (no scheme/fetch).
     for (const file of [PAGE, SCRIPT, 'packet_math_practice_builder.js']) expect(read(file).match(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi) || [], file).toEqual([]);
-    for (const node of doc.querySelectorAll('[href], [src]')) expect(node.getAttribute('href') || node.getAttribute('src')).toMatch(/^(?:#[\w-]+|\.\/|[\w.-]+(?:\/[\w.-]+)*(?:#[\w-]+)?)$/);
+    for (const node of doc.querySelectorAll('[href], [src]')) expect(node.getAttribute('href') || node.getAttribute('src')).toMatch(/^(?:#[\w=-]+|\.\/|[\w.-]+(?:\/[\w.-]+)*(?:#[\w=-]+)?)$/);
     for (const file of [SCRIPT, 'packet_math_practice_builder.js']) {
       expect(read(file), file).not.toMatch(/fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|indexedDB|sessionStorage|Date\.now|new Date|Math\.random/);
     }
@@ -1184,7 +1184,7 @@ describe('the front door', () => {
     // 2026-12-01 (Decision 1 + Phase 2 hub simplification): Math Fact Practice and Math Check sit together in one goal item inside .goal-picker.
     const mathItem = [...doc.querySelectorAll('.goal-picker .goal-item')].find((li) => li.querySelector('a[href="' + PAGE + '"]'));
     expect(mathItem).toBeTruthy();
-    expect([...mathItem.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([PAGE, 'packets-math-pathway.html', 'packets-check.html', 'packets-story-trail.html#subject=math']);
+    expect([...mathItem.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([PAGE, 'packets-math-pathway.html', 'packets-check.html', 'packets-story-trail.html#subject=math', 'packets-math.html']);
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
     expect(existsSync(PAGE)).toBe(true);
     // Listed with the other builders on the front door and in the guide for school IT.
