@@ -5174,8 +5174,62 @@
       });
     }
 
+    var teacherSetupRoot = document.getElementById('st-teacher-setup');
+    if (teacherSetupRoot && !teacherSetupRoot.querySelector('[data-st-grade-quickstart="1"]')) {
+      var qsBar = document.createElement('div');
+      qsBar.className = 'st-qs-bar';
+      qsBar.setAttribute('data-st-grade-quickstart', '1');
+      qsBar.setAttribute('role', 'group');
+      qsBar.setAttribute('aria-label', '10-second grade-band quick-start presets');
+      var qsLabel = document.createElement('span');
+      qsLabel.className = 'st-qs-label';
+      qsLabel.textContent = '10-Second Grade-Band Quick-Start:';
+      qsBar.appendChild(qsLabel);
+      var GRADE_BANDS = [
+        { id: 'k1-phonics', label: 'K–1 Phonics', preset: 'cvc', udl: { readAloud: true, slowAudio: true, vowelTint: true, audioRate: 0.8 } },
+        { id: 'g23-fluency', label: '2–3 Fluency & Roots', preset: 'morphology', udl: { readAloud: true, slowAudio: false, audioRate: 1 } },
+        { id: 'g12-math', label: '1–2 Add & Sub', preset: 'make10', udl: { readAloud: true, cpaFade: false } },
+        { id: 'g34-math', label: '3–4 Mult, Div & Fractions', preset: 'timesTables', udl: { readAloud: true, cpaFade: true } },
+      ];
+      var qsBtns = [];
+      GRADE_BANDS.forEach(function (band) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-small st-qs-btn';
+        b.setAttribute('data-st-qs-band', band.id);
+        b.setAttribute('aria-pressed', 'false');
+        b.textContent = band.label;
+        b.addEventListener('click', function () {
+          applyPresetKey(band.preset);
+          if (trail && typeof trail.setUdlPrefs === 'function' && band.udl) {
+            trail.setUdlPrefs(band.udl);
+          }
+          qsBtns.forEach(function (other) {
+            other.setAttribute('aria-pressed', other === b ? 'true' : 'false');
+          });
+          setStatus('Loaded ' + band.label + ' quick-start preset with recommended UDL defaults.');
+        });
+        qsBtns.push(b);
+        qsBar.appendChild(b);
+      });
+      var firstStep = teacherSetupRoot.querySelector('.st-setup-step');
+      if (firstStep && firstStep.parentNode) {
+        firstStep.parentNode.insertBefore(qsBar, firstStep);
+      } else {
+        teacherSetupRoot.appendChild(qsBar);
+      }
+    }
+
     var teacherActionsContainer = document.querySelector('.st-teacher-actions');
     if (teacherActionsContainer && !teacherActionsContainer.querySelector('[data-st-setup-print-groups="1"]')) {
+      var printablesDrawer = document.createElement('details');
+      printablesDrawer.className = 'st-printables-drawer';
+      printablesDrawer.setAttribute('data-st-printables-drawer', '1');
+      var printablesSummary = document.createElement('summary');
+      printablesSummary.className = 'st-printables-summary';
+      printablesSummary.textContent = 'Classroom Printables & Centers (10)';
+      printablesDrawer.appendChild(printablesSummary);
+
       var setupPrintGroups = document.createElement('div');
       setupPrintGroups.className = 'st-action-groups';
       setupPrintGroups.setAttribute('data-st-setup-print-groups', '1');
@@ -5204,7 +5258,8 @@
         setupPrintGroups.appendChild(makeSetupGroup('centers', 'Centers & Take-Home Practice', centerBtns));
       }
       if (setupPrintGroups.childNodes.length) {
-        teacherActionsContainer.appendChild(setupPrintGroups);
+        printablesDrawer.appendChild(setupPrintGroups);
+        teacherActionsContainer.appendChild(printablesDrawer);
       }
     }
 

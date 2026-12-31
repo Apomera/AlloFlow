@@ -5000,7 +5000,32 @@
     if (instrGrp.btns.childNodes.length) actions.appendChild(instrGrp.el);
     if (keepsakeGrp.btns.childNodes.length) actions.appendChild(keepsakeGrp.el);
 
-    add(host, heading, filterBar, intro);
+    add(host, heading, filterBar);
+    if (typeof reader.buildRecommendedNextSteps === 'function') {
+      var nextSteps = reader.buildRecommendedNextSteps(storySessions);
+      if (Array.isArray(nextSteps) && nextSteps.length) {
+        var nsCard = el('section', 'st-next-steps-card no-print');
+        nsCard.setAttribute('data-st-next-steps-card', '1');
+        nsCard.appendChild(el('h3', 'st-next-steps-title', 'Recommended Next Steps Today'));
+        nextSteps.forEach(function (step) {
+          var row = el('div', 'st-next-step-row');
+          row.setAttribute('data-st-next-step', step.id);
+          var copy = el('div', 'st-next-step-copy');
+          copy.appendChild(el('strong', '', step.title));
+          copy.appendChild(el('span', 'hint', ' — ' + step.detail));
+          var goBtn = button('btn btn-small', step.actionLabel || 'Open');
+          goBtn.setAttribute('data-st-next-step-btn', step.id);
+          goBtn.addEventListener('click', function () {
+            var target = (host && host.querySelector(step.targetSelector)) || doc.querySelector(step.targetSelector);
+            if (target && typeof target.click === 'function') target.click();
+          });
+          add(row, copy, goBtn);
+          nsCard.appendChild(row);
+        });
+        host.appendChild(nsCard);
+      }
+    }
+    host.appendChild(intro);
     if (typeof reader.buildSkillGrowthComparison === 'function') {
       var growth = reader.buildSkillGrowthComparison(storySessions);
       if (growth && growth.multiSessionLearners > 0) {

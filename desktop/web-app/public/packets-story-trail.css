@@ -17946,6 +17946,497 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   }
 }
 
+/* Wave 27: Ease-of-Use, Visual Calmness, Top-Bar Separation, Welcome Strip, Helper Bar & Teacher 10-Second Workflows */
+.st-more-rooms-tray {
+  margin: 0.55rem 0 0;
+  padding: 0.45rem 0.68rem;
+  border-radius: 14px;
+  border: 1.5px solid #e2cfa8;
+  background: #fffdf7;
+  color: #2b2118;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-more-rooms-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.3rem 0.48rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.91em;
+  color: #4a3b29;
+  cursor: pointer;
+  list-style: none;
+}
+.st-more-rooms-summary::-webkit-details-marker {
+  display: none;
+}
+.st-more-rooms-summary:hover {
+  background: #f7eedc;
+}
+.st-more-rooms-summary:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+.st-shell[data-st-home-focused="1"] .st-valley-map-card,
+.st-shell[data-st-home-focused="1"] .st-more-rooms-tray:not([open]) {
+  display: none;
+}
+
+.st-bar-divider {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.35rem;
+  margin: 0 0.22rem;
+  background: #d6c39c;
+  flex: 0 0 auto;
+  align-self: center;
+}
+[data-st-bar-group="status"] {
+  opacity: 0.94;
+}
+[data-st-bar-group="controls"] {
+  box-shadow: 0 1.5px 0 rgba(43, 33, 24, 0.14);
+}
+
+.st-welcome-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.78rem;
+  margin: 0.55rem 0;
+  padding: 0.62rem 0.88rem;
+  border-radius: 14px;
+  border: 1.5px solid #8fc3b2;
+  border-left: 4px solid #0e6f5c;
+  background: #f2fbf8;
+  color: #16372e;
+  font-size: 0.91em;
+  font-weight: 600;
+  line-height: 1.4;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-welcome-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.st-welcome-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.36em 0.9em;
+  border-radius: 999px;
+  border: 1.5px solid #094c3f;
+  background: #0e6f5c;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88em;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.st-welcome-dismiss:hover {
+  background: #0a5849;
+  border-color: #07382f;
+}
+.st-welcome-dismiss:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+
+.st-q-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  padding: 0.2em 0.68em;
+  border-radius: 999px;
+  border: 1.5px solid #c9a770;
+  background: #fff9eb;
+  color: #4a3519;
+  font-size: 0.83em;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+.st-stop-helper-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.72rem 0 0;
+  padding: 0.55rem 0.72rem;
+  border-radius: 14px;
+  border: 1.5px solid #e6d5b2;
+  background: #fffdf8;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  margin-left: 0.35em;
+  padding: 0 0.3em;
+  border-radius: 5px;
+  border: 1px solid #bca67c;
+  background: #f8f2e4;
+  color: #3b2d1c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76em;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 1px 0 #bca67c;
+  vertical-align: middle;
+}
+
+.st-next-steps-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.65rem 0 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  border: 2px solid #8fc3b2;
+  border-left: 5px solid #0e6f5c;
+  background: #f3fbf8;
+  color: #16372e;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-next-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.75rem;
+  padding: 0.5rem 0.68rem;
+  border-radius: 12px;
+  border: 1px solid #cde5dc;
+  background: #ffffff;
+  color: #1e332b;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-next-step-row button {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.st-qs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.55rem 0 0.8rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: 14px;
+  border: 1.5px solid #dec392;
+  background: #fffbf2;
+  color: #2b2118;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-qs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.42em 0.88em;
+  border-radius: 999px;
+  border: 1.5px solid #167a66;
+  background: #eef8f5;
+  color: #0b4f42;
+  font-family: inherit;
+  font-size: 0.89em;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.st-qs-btn:hover {
+  background: #dff2ec;
+  border-color: #0e6f5c;
+}
+.st-qs-btn:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+.st-qs-btn[aria-pressed="true"] {
+  background: #0e6f5c;
+  color: #ffffff;
+  border-color: #094c3f;
+}
+.st-printables-drawer {
+  margin: 0.6rem 0;
+  padding: 0.55rem 0.78rem;
+  border-radius: 14px;
+  border: 1.5px solid #dec392;
+  background: #fffcf5;
+  color: #2b2118;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.st-printables-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.32rem 0.48rem;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.93em;
+  color: #2b2118;
+  cursor: pointer;
+  list-style: none;
+}
+.st-printables-summary::-webkit-details-marker {
+  display: none;
+}
+.st-printables-summary:hover {
+  background: #f7eedc;
+}
+.st-printables-summary:focus-visible {
+  outline: 3px solid #0e6f5c;
+  outline-offset: 2px;
+}
+
+.st-shell[data-st-dusk="1"] .st-more-rooms-tray,
+.st-shell[data-st-dusk="1"] .st-stop-helper-bar {
+  background: #172621;
+  color: #eef6f1;
+  border-color: #557a6c;
+}
+.st-shell[data-st-dusk="1"] .st-more-rooms-summary {
+  color: #e2f0e9;
+}
+.st-shell[data-st-dusk="1"] .st-more-rooms-summary:hover {
+  background: #20342d;
+}
+.st-shell[data-st-dusk="1"] .st-bar-divider {
+  background: #4e7062;
+}
+.st-shell[data-st-dusk="1"] .st-welcome-strip {
+  background: #152b25;
+  color: #e2faf2;
+  border-color: #4d786a;
+  border-left-color: #8ee0c8;
+}
+.st-shell[data-st-dusk="1"] .st-welcome-dismiss {
+  background: #1f7463;
+  color: #ffffff;
+  border-color: #8ee0c8;
+}
+.st-shell[data-st-dusk="1"] .st-q-pill {
+  background: #23362f;
+  color: #fde6b4;
+  border-color: #6ea391;
+}
+.st-shell[data-st-dusk="1"] .st-kbd-hint {
+  background: #243831;
+  color: #eef6f1;
+  border-color: #6ea391;
+  box-shadow: 0 1px 0 #101d18;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-next-steps-card,
+.st-shell[data-st-dusk="1"] .st-next-steps-card {
+  background: #152b25;
+  color: #e2faf2;
+  border-color: #4d786a;
+  border-left-color: #8ee0c8;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-next-step-row,
+.st-shell[data-st-dusk="1"] .st-next-step-row {
+  background: #1d332c;
+  color: #eef6f1;
+  border-color: #4d786a;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-qs-bar,
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-printables-drawer,
+.st-shell[data-st-dusk="1"] .st-qs-bar,
+.st-shell[data-st-dusk="1"] .st-printables-drawer {
+  background: #172621;
+  color: #eef6f1;
+  border-color: #557a6c;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-printables-summary,
+.st-shell[data-st-dusk="1"] .st-printables-summary {
+  color: #eef6f1;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-qs-btn,
+.st-shell[data-st-dusk="1"] .st-qs-btn {
+  background: #1c332c;
+  color: #d8f7ec;
+  border-color: #6ec9ae;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .st-qs-btn[aria-pressed="true"],
+.st-shell[data-st-dusk="1"] .st-qs-btn[aria-pressed="true"] {
+  background: #1f7463;
+  color: #ffffff;
+  border-color: #8ee0c8;
+}
+.st-shell[data-st-dusk="1"] :is(.st-more-rooms-summary, .st-welcome-dismiss, .st-qs-btn, .st-printables-summary):focus-visible {
+  outline-color: #8ab4f8;
+}
+
+.st-shell[data-st-calm="1"] :is(.st-more-rooms-tray, .st-welcome-strip, .st-q-pill, .st-stop-helper-bar, .st-kbd-hint, .st-next-steps-card, .st-next-step-row, .st-qs-bar, .st-qs-btn, .st-printables-drawer) {
+  background: #f0efe9;
+  color: var(--st-ink);
+  border-color: #b7b3a8;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-welcome-dismiss,
+.st-shell[data-st-calm="1"] .st-qs-btn[aria-pressed="true"] {
+  background: #2e6b5c;
+  color: #ffffff;
+  border-color: #224f44;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] :is(.st-welcome-dismiss, .st-qs-btn),
+.st-shell[data-st-reduced-motion="1"] :is(.st-welcome-dismiss, .st-qs-btn) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-welcome-dismiss,
+  .st-qs-btn {
+    transition: none !important;
+  }
+}
+
+/* Wave 28: Mobile Horizontal Bar Divider, Consolidated Cottage Tray Checklist & Subtle Reading Comfort Info */
+@media (max-width: 600px) {
+  .st-bar-divider {
+    flex-basis: 100%;
+    width: 100%;
+    height: 1px;
+    margin: 0.25rem 0;
+    background: #d6c39c;
+    border: 0;
+  }
+  .st-shell[data-st-dusk="1"] .st-bar-divider {
+    background: #4e7062;
+  }
+  .st-shell[data-st-calm="1"] .st-bar-divider {
+    background: #c8c4b9;
+  }
+}
+
+.st-cottage-tray .st-daily-goals,
+.st-cottage-tray .st-cozy-goals {
+  margin: 0.65rem 0 0;
+  padding: 0.72rem 0.84rem;
+  border-radius: 14px;
+  border: 1.5px solid #e6d5b2;
+  border-top: 2px solid #dec392;
+  background: #ffffff;
+  color: #2b2118;
+  box-shadow: none;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.st-cottage-tray .st-badge-progress-strip + .st-daily-goals,
+.st-cottage-tray .st-badge-progress-strip + .st-cozy-goals,
+.st-cottage-tray .st-rhythm-group + .st-daily-goals,
+.st-cottage-tray .st-rhythm-group + .st-cozy-goals {
+  margin-top: 0.72rem;
+}
+.st-shell[data-st-dusk="1"] .st-cottage-tray .st-daily-goals,
+.st-shell[data-st-dusk="1"] .st-cottage-tray .st-cozy-goals {
+  background: #1b2c26;
+  color: #eef6f1;
+  border-color: #4d7264;
+  border-top-color: #668f80;
+  box-shadow: none;
+}
+.st-shell[data-st-calm="1"] .st-cottage-tray .st-daily-goals,
+.st-shell[data-st-calm="1"] .st-cottage-tray .st-cozy-goals {
+  background: #f0efe9;
+  color: var(--st-ink);
+  border-color: #b7b3a8;
+  box-shadow: none;
+}
+
+body.st-page .udl-comfort-bar {
+  margin: 0.35rem 0 0.65rem;
+  border: 1px solid #dfd2b6;
+  border-radius: 12px;
+  background: #fbf8f1;
+  box-shadow: none;
+  color: #4a3f31;
+}
+body.st-page .udl-comfort-bar > summary {
+  min-height: 44px;
+  padding: 0.32rem 0.72rem;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: #4a3f31;
+  box-shadow: none;
+}
+body.st-page .udl-comfort-bar .udl-comfort-cue {
+  font-size: 0.84em;
+  font-weight: 500;
+  opacity: 0.84;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .udl-comfort-bar {
+  background: #14221d;
+  border-color: #3f5e52;
+  color: #cfe3da;
+}
+body.st-page:has(.st-shell[data-st-dusk="1"]) .udl-comfort-bar > summary {
+  color: #cfe3da;
+}
+body.st-page:has(.st-shell[data-st-calm="1"]) .udl-comfort-bar {
+  background: #f0efe9;
+  border-color: #c2beb3;
+  color: #3b3933;
+}
+.st-comfort-info,
+.st-reading-comfort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0.22em 0.64em;
+  border-radius: 999px;
+  border: 1px solid #d9cbb0;
+  background: transparent;
+  color: #564a3a;
+  font-size: 0.84em;
+  font-weight: 600;
+  box-shadow: none;
+}
+.st-shell[data-st-dusk="1"] .st-comfort-info,
+.st-shell[data-st-dusk="1"] .st-reading-comfort-pill {
+  border-color: #496b5e;
+  color: #c5ded3;
+}
+
 @media (forced-colors: active) {
   .st-field-dispatch,
   .st-aac-retell,
@@ -18072,8 +18563,31 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-adaptive-banner,
   .st-stretch-bonus-card,
   .st-stretch-bonus-btn,
-  .st-badge-emblem {
+  .st-badge-emblem,
+  .st-more-rooms-tray,
+  .st-welcome-strip,
+  .st-welcome-dismiss,
+  .st-q-pill,
+  .st-stop-helper-bar,
+  .st-kbd-hint,
+  .st-next-steps-card,
+  .st-next-step-row,
+  .st-qs-bar,
+  .st-qs-btn,
+  .st-printables-drawer,
+  .st-cottage-tray .st-daily-goals,
+  .st-cottage-tray .st-cozy-goals,
+  .st-comfort-info,
+  .st-reading-comfort-pill {
     border-color: CanvasText;
+  }
+  .st-bar-divider {
+    background: CanvasText;
+  }
+  .st-qs-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
   .st-badge-emblem,
   .st-solve-burst {
@@ -18305,7 +18819,9 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-shell .st-fam-hear-btn,
   .st-shell .st-explore-tile,
   .st-shell .st-home-focus-btn,
-  .st-shell .st-stretch-bonus-btn {
+  .st-shell .st-stretch-bonus-btn,
+  .st-shell .st-welcome-dismiss,
+  .st-qs-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -18316,6 +18832,9 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
     line-height: 1.25;
     white-space: normal;
     text-align: center;
+  }
+  .st-kbd-hint {
+    display: none !important;
   }
   .st-shell .st-hud-toggles,
   .st-shell .st-hud-more-panel,
@@ -18577,7 +19096,7 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
     color: #11241e !important;
   }
   body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor,
-  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation, .st-field-dispatch, .st-dispatch-mark, .st-aac-retell, .st-aac-chip, .st-focus-line, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-valley-echo, .st-cpa-badge, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-ww-search, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-story-glossary-strip, .st-story-glossary-chip, .st-ruler-counter, .st-goal-celebration, .st-seq-counter, .st-syl-clap-counter, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-badge-progress-strip, .st-badge-milestone-row, .st-swap-compare-note, .st-math-clue-legend, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-legend, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-syl-type-strip, .st-syl-type-chip, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-flip-card, .st-word-sort, .st-sort-card, .st-sort-feedback, .st-sent-build, .st-sent-prompt, .st-sent-feedback, .st-stampbook-dialog, .st-stamp-card, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem) {
+  .st-shell[data-st-dusk="1"] :is(.st-cottage-header, .st-dialog, .st-choice, .st-btn, .st-pill, .st-room-tab, .st-reward-box, .st-plaque, .st-journal, .st-album, .st-model, .st-feedback, .st-vocab-scaffold, .st-math-visual, .st-trail-map, .st-chapter-bar, .st-unlock-banner, .st-companion-quip, .st-visitor-tip, .st-clock-note, .st-crate-card, .st-masked-word, .st-bilingual-line, .st-bilingual-greet, .st-companion-greet-btn, .st-mastered-box, .st-tricky-box, .st-home-tricky-strip, .st-mastered-chip, .st-tricky-chip, .st-badge-chip, .st-badge-btn, .st-friend-btn, .st-word-chip, .st-mini-pill, .st-interlude-box, .st-listen-progress, .st-cover-done, .st-door-count, .st-story-done-chip, .st-world-card, .st-world-summary, .st-world-detail, .st-world-detail-visits, .st-world-island-card, .st-world-island-count, .st-world-mini-island, .st-world-landmark-btn, .st-plank-builder, .st-plank-slots, .st-plank-slot, .st-meadow-anchor, .st-beacon-card, .st-world-subj-stamp, .st-world-draft-chip, .st-world-new-badge, .st-pathway-ledger, .st-pathway-ledger-col, .st-pathway-ledger-item, .st-next-adventure, .st-companion-biome-note, .st-echo-word-line, .st-echo-slash-tip, .st-map-reading-card, .st-map-smooth-pill, .st-map-band-badge, .st-map-all-read-badge, .st-book-stepper, .st-book-step-btn, .st-shortcuts-card, .st-kbd, .st-word-helper-meaning, .st-udl-seg-row, .st-tried-tag, .st-clue-mark, .st-stargazer-detail, .st-stargazer-chip, .st-daily-goals, .st-daily-complete-pill, .st-daily-goal-btn, .st-map-wing-pill, .st-math-helper-pad, .st-math-jump-chip, .st-ww-filter-btn, .st-flashcard, .st-fc-mastered, .st-fc-tricky, .st-ww-session-pill, .st-ww-gotit-btn, .st-ww-again-btn, .st-listen-search, .st-listen-unread-btn, .st-listen-empty, .st-ww-mode-btn, .st-ww-quiz-clue, .st-ww-quiz-opt, .st-ww-quiz-feedback, .st-listen-surprise-btn, .st-ww-match-card, .st-ww-match-footer, .st-ww-build-slots, .st-ww-build-slot, .st-ww-tile-btn, .st-wordwall-prints, .st-field-observation, .st-field-dispatch, .st-dispatch-mark, .st-aac-retell, .st-aac-chip, .st-focus-line, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-valley-echo, .st-cpa-badge, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-ww-search, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-story-glossary-strip, .st-story-glossary-chip, .st-ruler-counter, .st-goal-celebration, .st-seq-counter, .st-syl-clap-counter, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-badge-progress-strip, .st-badge-milestone-row, .st-swap-compare-note, .st-math-clue-legend, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-legend, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-syl-type-strip, .st-syl-type-chip, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-flip-card, .st-word-sort, .st-sort-card, .st-sort-feedback, .st-sent-build, .st-sent-prompt, .st-sent-feedback, .st-stampbook-dialog, .st-stamp-card, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem, .st-q-pill, .st-stop-helper-bar, .st-next-steps-card, .st-next-step-row) {
     background: #fff !important;
     color: #11241e !important;
     border-color: #55665d !important;
@@ -18593,6 +19112,13 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-book-flourish {
     color: #55665d !important;
     opacity: 1 !important;
+  }
+  .st-cottage-tray .st-daily-goals,
+  .st-cottage-tray .st-cozy-goals {
+    background: #fff !important;
+    color: #11241e !important;
+    border-color: #55665d !important;
+    box-shadow: none !important;
   }
   .st-hero-frame {
     background: #fff !important;
@@ -18746,7 +19272,14 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-action-group-title,
   .st-action-groups,
   .st-cottage-tray-summary,
   .st-home-focus-btn,
-  .st-stretch-bonus-btn {
+  .st-stretch-bonus-btn,
+  .st-more-rooms-summary,
+  .st-bar-divider,
+  .st-welcome-strip,
+  .st-welcome-dismiss,
+  .st-kbd-hint,
+  .st-qs-bar,
+  .st-printables-drawer {
     display: none !important;
   }
   .st-weather-sunray,
@@ -21376,20 +21909,50 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) .st-adv-editor {
   color: #000000;
   border: 2px solid #ffff00;
 }
-:root[data-udl-hc="1"] :is(.st-setup-guide, .st-export-summary, .st-preflight-note, .st-accom-preview-bar, .st-action-group) {
+:root[data-udl-hc="1"] :is(.st-setup-guide, .st-export-summary, .st-preflight-note, .st-accom-preview-bar, .st-action-group, .st-next-steps-card, .st-next-step-row, .st-qs-bar, .st-qs-btn, .st-printables-drawer) {
   background: #000000;
   color: #ffff00;
+  border: 2px solid #ffff00;
+}
+:root[data-udl-hc="1"] .st-printables-summary {
+  color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-qs-btn[aria-pressed="true"] {
+  background: #ffff00;
+  color: #000000;
   border: 2px solid #ffff00;
 }
 :root[data-udl-hc="1"] .st-action-group-title {
   color: #ffff00;
   border-bottom-color: #fbbf24;
 }
-:root[data-udl-hc="1"] .st-shell :is(.st-field-dispatch, .st-aac-retell, .st-aac-chip, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-zine-words button, .st-valley-echo, .st-cpa-badge, .st-scan-bar, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-calm-breath, .st-breath-step, .st-ww-search, .st-album-tabs button, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-bookmark-btn, .st-story-glossary-strip, .st-story-glossary-chip, .st-glossary-hear-btn, .st-ruler-counter, .st-goal-strip, .st-goal-chip, .st-goal-celebration, .st-seq-counter, .st-review-home-card, .st-review-home-btn, .st-syl-clap-counter, .st-clap-all-btn, .st-strategy-hear-btn, .st-book-reaction-bar, .st-book-reaction-chip, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-slide-blend-btn, .st-badge-progress-strip, .st-badge-milestone-row, .st-badge-meter, .st-badge-hear-btn, .st-goal-hear-btn, .st-morph-hear-btn, .st-swap-compare-btn, .st-swap-compare-note, .st-voice-test-btn, .st-weather-strip, .st-weather-chip, .st-cognate-hear-btn, .st-math-clue-btn, .st-math-clue-legend, .st-sound-wall-open-btn, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-btn, .st-read-clue-legend, .st-sw-filter-chip, .st-sw-quiz-btn, .st-sw-quiz-bar, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-rc-tip-btn, .st-journal-open-btn, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-blurb-hear-btn, .st-stretch-btn, .st-stretch-card, .st-stretch-step, .st-syl-type-strip, .st-syl-type-chip, .st-udl-profile-bar, .st-udl-profile-chip, .st-guide-hear-btn, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-deck-open-btn, .st-flip-card, .st-cheer-hear-btn, .st-sort-open-btn, .st-word-sort, .st-sort-card, .st-sort-col-btn, .st-sort-feedback, .st-mood-strip, .st-mood-chip, .st-mood-suggest, .st-tool-hear-btn, .st-sent-open-btn, .st-sent-build, .st-sent-prompt, .st-sent-choice-btn, .st-sent-feedback, .st-stampbook-open-btn, .st-stampbook-dialog, .st-stamp-card, .st-fam-hear-btn, .st-explore-tile, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-home-focus-btn, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem) {
+:root[data-udl-hc="1"] .st-shell :is(.st-field-dispatch, .st-aac-retell, .st-aac-chip, .st-retell-zine, .st-zine-panel, .st-zine-stamp-btn, .st-zine-words button, .st-valley-echo, .st-cpa-badge, .st-scan-bar, .st-mouth-cue, .st-dispatch-sentence, .st-dispatch-word-btn, .st-dispatch-breakdown, .st-word-deep-panel, .st-word-cognate-chip, .st-calm-breath, .st-breath-step, .st-ww-search, .st-album-tabs button, .st-album-zine-card, .st-frac-counter, .st-next-story-card, .st-clock-counter, .st-bookmark-btn, .st-story-glossary-strip, .st-story-glossary-chip, .st-glossary-hear-btn, .st-ruler-counter, .st-goal-strip, .st-goal-chip, .st-goal-celebration, .st-seq-counter, .st-review-home-card, .st-review-home-btn, .st-syl-clap-counter, .st-clap-all-btn, .st-strategy-hear-btn, .st-book-reaction-bar, .st-book-reaction-chip, .st-shelf-reaction-badge, .st-morph-chip, .st-morph-meaning, .st-slide-blend-btn, .st-badge-progress-strip, .st-badge-milestone-row, .st-badge-meter, .st-badge-hear-btn, .st-goal-hear-btn, .st-morph-hear-btn, .st-swap-compare-btn, .st-swap-compare-note, .st-voice-test-btn, .st-weather-strip, .st-weather-chip, .st-cognate-hear-btn, .st-math-clue-btn, .st-math-clue-legend, .st-sound-wall-open-btn, .st-sound-wall, .st-sound-wall-group, .st-sound-wall-tile, .st-sound-wall-detail, .st-read-clue-btn, .st-read-clue-legend, .st-sw-filter-chip, .st-sw-quiz-btn, .st-sw-quiz-bar, .st-rhyme-strip, .st-rhyme-chip, .st-rc-tip-box, .st-rc-tip-btn, .st-journal-open-btn, .st-journal-dialog, .st-journal-stat, .st-word-web, .st-web-chip, .st-blurb-hear-btn, .st-stretch-btn, .st-stretch-card, .st-stretch-step, .st-syl-type-strip, .st-syl-type-chip, .st-udl-profile-bar, .st-udl-profile-chip, .st-guide-hear-btn, .st-fact-family, .st-fact-family-eq, .st-fact-family-note, .st-deck-open-btn, .st-flip-card, .st-cheer-hear-btn, .st-sort-open-btn, .st-word-sort, .st-sort-card, .st-sort-col-btn, .st-sort-feedback, .st-mood-strip, .st-mood-chip, .st-mood-suggest, .st-tool-hear-btn, .st-sent-open-btn, .st-sent-build, .st-sent-prompt, .st-sent-choice-btn, .st-sent-feedback, .st-stampbook-open-btn, .st-stampbook-dialog, .st-stamp-card, .st-fam-hear-btn, .st-explore-tile, .st-card-emblem, .st-companion-crest, .st-stop-crest, .st-hero-frame, .st-study-deck, .st-cottage-tray, .st-home-focus-btn, .st-adaptive-banner, .st-stretch-bonus-card, .st-badge-emblem, .st-more-rooms-tray, .st-welcome-strip, .st-q-pill, .st-stop-helper-bar, .st-kbd-hint) {
   background: #000000;
   color: #ffffff;
   border: 2px solid #fbbf24;
   box-shadow: none;
+}
+:root[data-udl-hc="1"] .st-shell .st-more-rooms-summary {
+  color: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-welcome-dismiss {
+  background: #ffff00;
+  color: #000000;
+  border: 2px solid #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-bar-divider {
+  background: #ffff00;
+}
+:root[data-udl-hc="1"] .st-shell .st-cottage-tray :is(.st-daily-goals, .st-cozy-goals),
+:root[data-udl-hc="1"] .st-shell :is(.st-comfort-info, .st-reading-comfort-pill),
+:root[data-udl-hc="1"] body.st-page .udl-comfort-bar {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #fbbf24;
+  box-shadow: none;
+}
+:root[data-udl-hc="1"] body.st-page .udl-comfort-bar > summary {
+  color: #ffff00;
 }
 :root[data-udl-hc="1"] .st-shell .st-cottage-tray-summary {
   color: #ffff00;

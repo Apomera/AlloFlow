@@ -9466,6 +9466,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     });
     return svg;
   }
+  function getPlainStopInstruction(subject, activityKind) {
+    var subj = cleanStr(subject || 'phonics', 20).trim().toLowerCase();
+    var act = cleanStr(activityKind || '', 32).trim().toLowerCase();
+    if (PROTO_BLOCK[subj]) subj = 'phonics';
+    if (PROTO_BLOCK[act]) act = '';
+    if (subj === 'math' || act.indexOf('math_') === 0 || act === 'clock' || act === 'fraction') {
+      if (act === 'math_clock' || act === 'clock' || act === 'bram') return 'Read the clock hands, then pick the matching time.';
+      if (act === 'math_fraction' || act === 'fraction') return 'Compare the equal parts, then pick the matching fraction.';
+      if (act === 'math_missing') return 'Find the missing number that completes the equation.';
+      if (act === 'math_family') return 'Pick the equation that belongs in the same fact family.';
+      if (act === 'math_bridge') return 'Bridge to ten in two smooth steps, then pick the total.';
+      return 'Work out the problem, then pick the matching stone.';
+    }
+    if (subj === 'vocab' || act.indexOf('vocab_') === 0) {
+      if (act === 'vocab_build') return 'Combine the word parts to build the matching word.';
+      if (act === 'vocab_apply' || act === 'vocab_context') return 'Read the clue carefully and pick the word that fits best.';
+      return 'Pick the word that fits best.';
+    }
+    if (act === 'sound_swap') return 'Listen to the word. Change one sound.';
+    if (act === 'missing_letter' || act === 'star_spell') return 'Listen to the word, then pick the missing spelling.';
+    if (act === 'pattern_match' || act === 'sound_sort') return 'Listen for the matching sound pattern, then pick the stone.';
+    if (act === 'plank_build' || act === 'orthography') return 'Build the word by matching each sound and spelling.';
+    return 'Listen to the word, then pick the matching stone.';
+  }
   function buildSolveBurstSvg(doc) {
     if (!doc) return null;
     var svg = svgEl(doc, 'svg', {

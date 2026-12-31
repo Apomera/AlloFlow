@@ -1,6 +1,7 @@
     function renderHud() {
       topBar.textContent = '';
       var meta = htmlEl(doc, 'div', 'st-hud-meta');
+      meta.setAttribute('data-st-bar-group', 'status');
       if (view === 'cottage') {
         var player = htmlEl(doc, 'button', 'st-toggle-btn st-player-switch', profile === null ? 'Guest · unsaved' : (profile ? currentConfig.learner : 'Explorer') + ' · New learner');
         player.type = 'button'; player.setAttribute('data-st-action', 'switch-player');
@@ -13,7 +14,11 @@
       meta.appendChild(weatherPill);
       meta.appendChild(htmlEl(doc, 'span', 'st-pill', 'Satchel: ' + satchel.length));
       topBar.appendChild(meta);
+      var barDiv = htmlEl(doc, 'span', 'st-bar-divider');
+      barDiv.setAttribute('aria-hidden', 'true');
+      topBar.appendChild(barDiv);
       var toggles = htmlEl(doc, 'div', 'st-hud-toggles');
+      toggles.setAttribute('data-st-bar-group', 'controls');
       wireRovingArrowKeys(toggles, '.st-toggle-btn');
       var primaryPairs = [['sound', 'Sound'], ['readAloud', 'Kokoro voice']];
       var morePairs = [['calm', 'Calm paper'], ['reducedMotion', 'Reduced motion'], ['largePrint', 'Large print'], ['textSpacing', 'Wide spacing'], ['duskMode', 'Warm dusk'], ['boardView', 'Board view'], ['focusGuide', 'Focus guide'], ['vowelTint', 'Vowel & syllable tint'], ['cpaFade', 'CPA math fade'], ['switchScan', 'Switch auto-scan']];
@@ -24,6 +29,8 @@
       var moreSummary = doc.createElement('summary');
       moreSummary.className = 'st-toggle-btn st-hud-more-btn';
       moreSummary.setAttribute('data-st-hud-more', '1');
+      moreSummary.title = 'Adjust voice speed, theme, text size, and reading comfort';
+      moreSummary.setAttribute('aria-description', 'Adjust voice speed, theme, text size, and reading comfort');
       var morePanel = htmlEl(doc, 'div', 'st-hud-more-panel');
       function updateMoreLabel() {
         var activeCount = morePairs.filter(function (p) { return !!udl[p[0]]; }).length
@@ -1705,9 +1712,16 @@
       var actions = htmlEl(doc, 'div', 'st-btn-row st-journey-actions');
       var explore = htmlEl(doc, 'details', 'st-explore');
       explore.setAttribute('data-st-explore', '1');
-      explore.open = wasExploring || showAlbum || showJournal || !!wasCustomizing;
+      explore.open = cottage.homeFocused ? (showAlbum || showJournal || !!wasCustomizing) : (wasExploring || showAlbum || showJournal || !!wasCustomizing);
       explore.appendChild(htmlEl(doc, 'summary', '', 'Explore · garden, workbench, books and map'));
       var ctaRow = htmlEl(doc, 'div', 'st-btn-row st-explore-actions');
+      var moreRoomsTray = htmlEl(doc, 'details', 'st-more-rooms-tray');
+      moreRoomsTray.setAttribute('data-st-more-rooms', '1');
+      var moreRoomsSummary = htmlEl(doc, 'summary', 'st-more-rooms-summary', 'More cottage rooms & keepsakes \u25be');
+      moreRoomsSummary.setAttribute('data-st-more-rooms-toggle', '1');
+      moreRoomsTray.appendChild(moreRoomsSummary);
+      var moreRoomsBtns = htmlEl(doc, 'div', 'st-btn-row st-more-rooms-btns');
+      moreRoomsTray.appendChild(moreRoomsBtns);
       function practiceDoor(parent, id, text, open) {
         var btn = htmlEl(doc, 'button', 'st-btn st-room-door', text);
         btn.type = 'button'; btn.setAttribute('data-st-action', id); btn.setAttribute('aria-haspopup', 'dialog');
@@ -1715,8 +1729,8 @@
         parent.appendChild(btn);
       }
       practiceDoor(ctaRow, 'review-garden', gardenButtonText(), openReviewGarden);
-      practiceDoor(ctaRow, 'workbench', run.phrases.length ? 'Build my phrases' : 'Workbench', openWorkbench);
-      practiceDoor(ctaRow, 'discovery-stars', 'Observatory', openStargazerDialog);
+      practiceDoor(moreRoomsBtns, 'workbench', run.phrases.length ? 'Build my phrases' : 'Workbench', openWorkbench);
+      practiceDoor(moreRoomsBtns, 'discovery-stars', 'Observatory', openStargazerDialog);
       if (!pendingItemId) {
         if (cottage.earned) {
           var earlier = htmlEl(doc, 'button', 'st-btn', 'Previous ending · ' + cottage.earned.title);
@@ -1741,7 +1755,7 @@
           if (fresh) practiceDoor(actions, 'ferry-lessons', 'Mina’s ferry', openFerryLessons);
         }
         if (gardenCount()) actions.appendChild(ctaRow.querySelector('[data-st-action="review-garden"]'));
-        if (run.phrases.length) actions.appendChild(ctaRow.querySelector('[data-st-action="workbench"]'));
+        if (run.phrases.length) actions.appendChild(moreRoomsBtns.querySelector('[data-st-action="workbench"]'));
         var otherPauses = pauses.filter(function (p) { return p !== here; });
         if (otherPauses.length && !options.offlineStudent) {
           var paused = htmlEl(doc, 'details', 'st-paused');
@@ -1814,7 +1828,7 @@
       var journalBtn = htmlEl(doc, 'button', 'st-btn', 'Trail Journal (' + cottage.log.length + ')');
       journalBtn.type = 'button'; journalBtn.setAttribute('data-st-action', 'toggle-journal'); journalBtn.setAttribute('aria-expanded', showJournal ? 'true' : 'false');
       if (showJournal) journalBtn.setAttribute('aria-controls', journalPanelId);
-      journalBtn.addEventListener('click', function () { showJournal = !showJournal; if (showJournal) showAlbum = false; else showPostcardPreview = false; render(); var jf = stage.querySelector('[data-st-action="toggle-journal"]'); if (jf && typeof jf.focus === 'function') jf.focus(); }); ctaRow.appendChild(journalBtn);
+      journalBtn.addEventListener('click', function () { showJournal = !showJournal; if (showJournal) showAlbum = false; else showPostcardPreview = false; render(); var jf = stage.querySelector('[data-st-action="toggle-journal"]'); if (jf && typeof jf.focus === 'function') jf.focus(); }); moreRoomsBtns.appendChild(journalBtn);
       var progressBtn = htmlEl(doc, 'button', 'st-btn st-progress-open-btn');
       progressBtn.type = 'button';
       progressBtn.setAttribute('data-st-action', 'open-progress');
@@ -1823,7 +1837,7 @@
       progressBtn.appendChild(buildPortfolioBadgeSvg(doc));
       progressBtn.appendChild(doc.createTextNode(' ' + PORTFOLIO_COPY.openBtnLabel));
       progressBtn.addEventListener('click', function () { openProgressPortfolioDialog(progressBtn); });
-      ctaRow.appendChild(progressBtn);
+      moreRoomsBtns.appendChild(progressBtn);
       var homeTricky = !pendingItemId ? collectActiveTrickyWords(cottage, run, !!options.offlineStudent) : null;
       if (homeTricky && homeTricky.total > 0) {
         var trickyShortcut = htmlEl(doc, 'button', 'st-btn', 'Tricky words (' + homeTricky.total + ')');
@@ -1843,7 +1857,7 @@
       var albumBtn = htmlEl(doc, 'button', 'st-btn', 'Craft Album (' + (cottage.unlockedIds || []).length + '/' + CRAFT_ITEMS.length + ')');
       albumBtn.type = 'button'; albumBtn.setAttribute('data-st-action', 'toggle-album'); albumBtn.setAttribute('aria-expanded', showAlbum ? 'true' : 'false');
       if (showAlbum) albumBtn.setAttribute('aria-controls', albumPanelId);
-      albumBtn.addEventListener('click', function () { showAlbum = !showAlbum; if (showAlbum) showJournal = false; render(); var af = stage.querySelector('[data-st-action="toggle-album"]'); if (af && typeof af.focus === 'function') af.focus(); }); ctaRow.appendChild(albumBtn);
+      albumBtn.addEventListener('click', function () { showAlbum = !showAlbum; if (showAlbum) showJournal = false; render(); var af = stage.querySelector('[data-st-action="toggle-album"]'); if (af && typeof af.focus === 'function') af.focus(); }); moreRoomsBtns.appendChild(albumBtn);
       var wwBtn = htmlEl(doc, 'button', 'st-btn', completedRun ? 'Word Wall \u00b7 review' : 'Word Wall');
       wwBtn.type = 'button'; wwBtn.setAttribute('data-st-action', 'open-word-wall'); wwBtn.setAttribute('aria-haspopup', 'dialog');
       if (completedRun) wwBtn.setAttribute('data-st-ww-post-trail', '1');
@@ -1873,19 +1887,19 @@
       var crossBtn = htmlEl(doc, 'button', 'st-btn', 'Neighbor Crossovers (' + crossDoneCount + '/' + CROSSOVER_QUESTS.length + ')');
       crossBtn.type = 'button'; crossBtn.setAttribute('data-st-action', 'open-crossovers'); crossBtn.setAttribute('aria-haspopup', 'dialog');
       crossBtn.addEventListener('click', function () { openCrossoverQuestRoom(crossBtn); });
-      ctaRow.appendChild(crossBtn);
+      moreRoomsBtns.appendChild(crossBtn);
       var pcStudioBtn = htmlEl(doc, 'button', 'st-btn', 'Postcard Creator (' + ((cottage.postcards || []).length) + '/12)');
       pcStudioBtn.type = 'button'; pcStudioBtn.setAttribute('data-st-action', 'open-postcard-studio'); pcStudioBtn.setAttribute('aria-haspopup', 'dialog');
       pcStudioBtn.addEventListener('click', function () { openPostcardCreatorModal(pcStudioBtn); });
-      ctaRow.appendChild(pcStudioBtn);
+      moreRoomsBtns.appendChild(pcStudioBtn);
       var morphBtn = htmlEl(doc, 'button', 'st-btn', 'Word-Part Bench (' + ((cottage.morphBuilt || []).length) + '/' + MORPH_BENCH_ITEMS.length + ')');
       morphBtn.type = 'button'; morphBtn.setAttribute('data-st-action', 'open-morph-bench'); morphBtn.setAttribute('aria-haspopup', 'dialog');
       morphBtn.addEventListener('click', function () { openMorphBenchModal(morphBtn); });
-      ctaRow.appendChild(morphBtn);
+      moreRoomsBtns.appendChild(morphBtn);
       var festBtn = htmlEl(doc, 'button', 'st-btn', cottage.festivalVisited ? 'Lantern Festival \u2728' : 'Lantern Festival');
       festBtn.type = 'button'; festBtn.setAttribute('data-st-action', 'open-lantern-festival'); festBtn.setAttribute('aria-haspopup', 'dialog');
       festBtn.addEventListener('click', function () { openLanternFestivalModal(festBtn); });
-      ctaRow.appendChild(festBtn);
+      moreRoomsBtns.appendChild(festBtn);
       if (lastResult && typeof options.onExportResult === 'function') {
         var expBtn = htmlEl(doc, 'button', 'st-btn', 'Save results (.json)'); expBtn.type = 'button';
         expBtn.addEventListener('click', function () { options.onExportResult(lastResult, completedRun); }); ctaRow.appendChild(expBtn);
@@ -1900,7 +1914,7 @@
       goalStrip.setAttribute('aria-label', 'Choose a cozy goal for today\u2019s walk');
       var goalLbl = htmlEl(doc, 'span', 'st-goal-strip-label');
       goalLbl.appendChild(buildCardEmblem('goal'));
-      goalLbl.appendChild(doc.createTextNode('Cozy walk goal (optional):'));
+      goalLbl.appendChild(doc.createTextNode('Today\u2019s walk focus (optional):'));
       goalStrip.appendChild(goalLbl);
       var goalChipBtns = [];
       var goalHearBtn = htmlEl(doc, 'button', 'st-audio-btn st-goal-hear-btn', 'Hear goal');
@@ -2029,14 +2043,20 @@
       homeFocusBtn.addEventListener('click', function () {
         cottage.homeFocused = !cottage.homeFocused;
         saveProfile();
+        rootEl.setAttribute('data-st-home-focused', cottage.homeFocused ? '1' : '0');
         homeFocusBtn.setAttribute('aria-pressed', cottage.homeFocused ? 'true' : 'false');
         homeFocusBtn.textContent = cottage.homeFocused ? 'Focused Home: On' : 'Focused Home';
         cottageTray.open = !(cottage.homeFocused || udl.calm || udl.focusGuide);
+        if (cottage.homeFocused) {
+          explore.open = false;
+          moreRoomsTray.open = false;
+        }
         announce(cottage.homeFocused ? 'Focused Home on. Check-In, Goal, and Badges tucked away.' : 'Focused Home off. Check-In, Goal, and Badges shown.');
       });
       actions.appendChild(homeFocusBtn);
       explore.appendChild(exploreDock);
       explore.appendChild(ctaRow);
+      explore.appendChild(moreRoomsTray);
       if (homeTricky && homeTricky.total > 0 && !showJournal) {
         var homeTrickyFlat = [];
         homeTricky.keys.forEach(function (sk) {
@@ -2060,6 +2080,36 @@
           }
           explore.appendChild(htStrip);
         }
+      }
+      if (!pendingItemId && !cottage.welcomeDismissed && (!Array.isArray(cottage.log) || cottage.log.length === 0)) {
+        var welcomeEl = htmlEl(doc, 'div', 'st-welcome-strip');
+        welcomeEl.setAttribute('data-st-welcome-strip', '1');
+        welcomeEl.setAttribute('role', 'region');
+        welcomeEl.setAttribute('aria-label', 'Quick start guide');
+        var stepsEl = htmlEl(doc, 'div', 'st-welcome-steps');
+        [
+          ['1', 'Tap Start today\u2019s trail'],
+          ['2', 'Tap Hear or Hint anytime'],
+          ['3', 'Earn a keepsake for your cottage']
+        ].forEach(function (stPair, si) {
+          if (si > 0) stepsEl.appendChild(htmlEl(doc, 'span', 'st-welcome-sep', '\u00b7'));
+          var stepSpan = htmlEl(doc, 'span', 'st-welcome-step');
+          stepSpan.appendChild(htmlEl(doc, 'span', 'st-welcome-num', stPair[0]));
+          stepSpan.appendChild(doc.createTextNode(' ' + stPair[1]));
+          stepsEl.appendChild(stepSpan);
+        });
+        welcomeEl.appendChild(stepsEl);
+        var dismissBtn = htmlEl(doc, 'button', 'st-btn st-welcome-dismiss', 'Got it');
+        dismissBtn.type = 'button';
+        dismissBtn.setAttribute('data-st-dismiss-welcome', '1');
+        dismissBtn.addEventListener('click', function () {
+          cottage.welcomeDismissed = true;
+          saveProfile();
+          if (welcomeEl.parentNode) welcomeEl.parentNode.removeChild(welcomeEl);
+          announce('Welcome guide dismissed.');
+        });
+        welcomeEl.appendChild(dismissBtn);
+        stage.appendChild(welcomeEl);
       }
       header.appendChild(bubble); stage.appendChild(header);
       var toolsRow = htmlEl(doc, 'div', 'st-home-tools');
@@ -2121,9 +2171,9 @@
       var cozyToday = computeDailyCozyGoals(cottage);
       var cozyCard = htmlEl(doc, 'section', 'st-daily-goals');
       cozyCard.setAttribute('data-st-daily-goals', '1');
-      cozyCard.setAttribute('aria-label', 'Today\u2019s cozy goals');
+      cozyCard.setAttribute('aria-label', 'Daily checklist');
       var cozyHead = htmlEl(doc, 'div', 'st-daily-goals-head');
-      cozyHead.appendChild(htmlEl(doc, 'strong', 'st-daily-goals-title', 'Today\u2019s cozy goals (' + cozyToday.doneCount + '/3)'));
+      cozyHead.appendChild(htmlEl(doc, 'strong', 'st-daily-goals-title', 'Daily checklist (' + cozyToday.doneCount + '/3)'));
       if (cozyToday.complete) {
         var cozyDonePill = htmlEl(doc, 'span', 'st-pill st-daily-complete-pill', '\u2605 Cozy day complete!');
         cozyDonePill.setAttribute('data-st-daily-complete', '1');
@@ -2153,7 +2203,7 @@
         cozyRow.appendChild(gBtn);
       });
       cozyCard.appendChild(cozyRow);
-      explore.appendChild(cozyCard);
+      cottageTray.appendChild(cozyCard);
       var islandTotalsNow = getIslandTotals();
       var nextAdvObj = computeNextAdventureSuggestion(cottage, run, !!options.offlineStudent || fixedPath(), {
         collectTricky: collectActiveTrickyWords,
@@ -4700,6 +4750,9 @@
       var activeCrest = buildStopLandmarkCrestSvg(doc, scene.id);
       if (activeCrest) stopHeading.insertBefore(activeCrest, stopHeading.firstChild);
       progress.appendChild(stopHeading);
+      var qPill = htmlEl(doc, 'span', 'st-q-pill', 'Question ' + (trialIdx + 1) + ' of ' + activeQueue.length);
+      qPill.setAttribute('data-st-q-pill', '1');
+      progress.appendChild(qPill);
       var harbor = run.visitor.id === 'mina', active = activeQueue[trialIdx];
       var activeBranch = getChosenBranch(run,chosenBranchId);
       var beat = harbor ? harborBeat(solved) : villageLine(run.plan,sceneIdx,trialIdx + (solved ? 1 : 0),
@@ -5649,6 +5702,9 @@
         appendBilingualAction(clueBtn, 'listen');
         clueBtn.addEventListener('click', playSwapClue);
         bubble.appendChild(clueBtn);
+        var clueKbd = htmlEl(doc, 'kbd', 'st-kbd-hint', 'R');
+        clueKbd.setAttribute('aria-hidden', 'true');
+        bubble.appendChild(clueKbd);
         if (isSwap) {
           var trailSwapSlotIdx = (typeof trial.swapIdx === 'number' && trial.swapIdx >= 0) ? trial.swapIdx : 0;
           var trailSwapDesc = 'Sound slot ' + (trailSwapSlotIdx + 1) + ' changes: /' + trial.swapFrom + '/ \u2192 /' + trial.swapTo + '/';
@@ -6026,10 +6082,16 @@
       var fb = htmlEl(doc, 'p', 'st-feedback', feedbackText); fb.setAttribute('role', 'status'); stage.appendChild(fb);
       stage.appendChild(htmlEl(doc, 'div', 'st-feedback-boxes'));
       var fbBi = htmlEl(doc, 'div', 'st-feedback-bi'); if (bilingualNote) appendBilingual(fbBi, bilingualNote); stage.appendChild(fbBi);
-      var backRow = htmlEl(doc, 'div', 'st-btn-row st-back-row');
+      var backRow = htmlEl(doc, 'div', 'st-btn-row st-back-row st-stop-helper-bar');
+      backRow.setAttribute('data-st-stop-helper-bar', '1');
       var hintBtn = htmlEl(doc, 'button', 'st-btn', trialHintUsed ? 'Hint shown' : 'Need a hint?');
       hintBtn.type = 'button'; hintBtn.title = 'Shortcut: I, ?, or Shift+H'; hintBtn.setAttribute('aria-keyshortcuts', 'i ? Shift+H'); hintBtn.setAttribute('data-st-action', 'show-hint');
       hintBtn.disabled = !!trialHintUsed;
+      if (!trialHintUsed) {
+        var hintKbd = htmlEl(doc, 'kbd', 'st-kbd-hint', 'H');
+        hintKbd.setAttribute('aria-hidden', 'true');
+        hintBtn.appendChild(hintKbd);
+      }
       hintBtn.addEventListener('click', function () {
         stopKokoroVoice(win);
         trialHintUsed = true;
@@ -6505,6 +6567,7 @@
         trailGoal: remote.trailGoal || local.trailGoal || '',
         moodCheckIn: remote.moodCheckIn || local.moodCheckIn || '',
         homeFocused: !!(remote.homeFocused || local.homeFocused),
+        welcomeDismissed: !!(remote.welcomeDismissed || local.welcomeDismissed),
         dailyCozy: mergedCozy,
         branchHistory: mergedBranches,
         zines: mergedZines,
@@ -6777,7 +6840,7 @@
     hasRecording: function (word) { return soundTiles(word).length > 0; }, lessonMedia: lessonMedia, lessonRecordings: lessonRecordings,
     buildMinaHarborScene: buildMinaHarborScene,
     buildCharmSvg: buildCharmSvg, buildCompanionSvg: buildCompanionSvg, buildPipSvg: buildPipSvg, buildVisitorSvg: buildVisitorSvg, buildMathVisualSvg: buildMathVisualSvg, buildBridgeNumberLineSvg: buildBridgeNumberLineSvg,
-    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
+    buildCottageSvg: buildCottageSvg, buildPorchSvg: buildPorchSvg, buildObservatorySvg: buildObservatorySvg, buildStargazerSkySvg: buildStargazerSkySvg, STORY_TRAIL_ICON_NAMES: STORY_TRAIL_ICON_NAMES, buildStoryTrailIconSvg: buildStoryTrailIconSvg, appendWeatherAtmosphereLayer: appendWeatherAtmosphereLayer, buildCompanionPortraitFrameSvg: buildCompanionPortraitFrameSvg, buildStopLandmarkCrestSvg: buildStopLandmarkCrestSvg, buildStorybookFlourishSvg: buildStorybookFlourishSvg, computeAdaptiveScaffoldPlan: computeAdaptiveScaffoldPlan, buildBonusStretchChallenge: buildBonusStretchChallenge, buildBadgeEmblemSvg: buildBadgeEmblemSvg, getPlainStopInstruction: getPlainStopInstruction, buildSolveBurstSvg: buildSolveBurstSvg, STARGAZER_CONSTELLATIONS: STARGAZER_CONSTELLATIONS, buildPrintableScrapbookHtml: buildPrintableScrapbookHtml, buildSceneBackdropSvg: buildSceneBackdropSvg, buildWorldProgressMapSvg: buildWorldProgressMapSvg,
     loadCottageState: loadCottageState, saveCottageState: saveCottageState, loadUdlPrefs: loadUdlPrefs, saveUdlPrefs: saveUdlPrefs, VALID_AUDIO_RATES: VALID_AUDIO_RATES, VALID_READ_FONTS: VALID_READ_FONTS, resolveAudioRate: resolveAudioRate, normalizeReadFont: normalizeReadFont, collectCottageWords: collectCottageWords,
     exportCottageBackup: exportCottageBackup, importCottageBackup: importCottageBackup, importPacketResultToCottage: importPacketResultToCottage,
     buildTakeHomeResult: buildTakeHomeResult, buildCottagePostcardHtml: buildCottagePostcardHtml, buildTrailWorksheetHtml: buildTrailWorksheetHtml, buildFamilyCardHtml: buildFamilyCardHtml, buildWeekStripHtml: buildWeekStripHtml, buildCertificateHtml: buildCertificateHtml, buildValleyPassportHtml: buildValleyPassportHtml, buildTeacherPrepHtml: buildTeacherPrepHtml, buildStandaloneStoryTrailHtml: buildStandaloneStoryTrailHtml,

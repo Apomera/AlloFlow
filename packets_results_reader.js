@@ -4894,6 +4894,60 @@
       + '<p class="foot">Offline 1-page family home-practice choice board &middot; Zero student PII.</p>\n'
       + '</main>\n</body>\n</html>';
   }
+  function buildRecommendedNextSteps(sessions) {
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var valid = list.filter(function (s) {
+      return s && typeof s === 'object' && !!storySubject(s) && Array.isArray(s.items);
+    });
+    if (!valid.length) return [];
+
+    var draft = buildStoryTrailReteachDraft(valid, { maxItems: 4 });
+    var topWords = draft && Array.isArray(draft.words) ? draft.words.slice(0, 3) : [];
+    var groups = buildStoryTrailSkillGroups(valid);
+    var foundGroup = groups && Array.isArray(groups.groups)
+      ? groups.groups.find(function (g) { return g && g.id === 'foundations'; })
+      : null;
+
+    var steps = [];
+    if (topWords.length) {
+      var grpNote = foundGroup
+        ? (' with Foundations group (' + foundGroup.learnerCount + (foundGroup.learnerCount === 1 ? ' learner' : ' learners') + ')')
+        : '';
+      steps.push({
+        id: 'reteach',
+        title: '1. Reteach top focus items (' + topWords.join(', ') + ')' + grpNote,
+        detail: 'Print a 10-minute I Do → We Do → You Do explicit mini-lesson tailored to missed items.',
+        actionLabel: 'Print Reteach Mini-Lesson',
+        targetSelector: '[data-st-print-reteach-lesson="1"]',
+      });
+    } else {
+      steps.push({
+        id: 'rotation',
+        title: '1. Run a quick small-group fluency rotation',
+        detail: 'All loaded items were solved independently — print a 1-page small-group rotation sheet.',
+        actionLabel: 'Print Group Rotation Sheet',
+        targetSelector: '[data-st-print-rotation="1"]',
+      });
+    }
+
+    steps.push({
+      id: 'caregiver',
+      title: '2. Share Caregiver Home-Link Notes',
+      detail: 'Send home a 1-page zero-PII family update with 5-minute screen-free practice ideas.',
+      actionLabel: 'Print Caregiver Note',
+      targetSelector: '[data-st-print-caregiver="1"]',
+    });
+
+    steps.push({
+      id: 'exec_brief',
+      title: '3. Download 1-Page MTSS Executive Brief',
+      detail: 'Capture cohort KPIs, tier distribution, growth delta, and UDL supports for your PLC binder.',
+      actionLabel: 'Print Executive Brief',
+      targetSelector: '[data-st-print-exec-brief="1"]',
+    });
+
+    return steps;
+  }
   // Preserve prior responses, but keep known legacy scoring problems out
   // of automatic next steps. Sessions and saved teacher bundles use this path.
   function readingReview(s) {
@@ -16681,7 +16735,7 @@
     groupLiteracyScaffoldReport: groupLiteracyScaffoldReport, groupLiteracyScaffoldCsv: groupLiteracyScaffoldCsv,
     comprehensionDiReport: comprehensionDiReport, comprehensionDiCsv: comprehensionDiCsv,
     groupComprehensionDiReport: groupComprehensionDiReport, groupComprehensionDiCsv: groupComprehensionDiCsv,
-    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport, buildStoryTrailReteachDraft: buildStoryTrailReteachDraft, buildStoryTrailSkillGroups: buildStoryTrailSkillGroups, buildStoryTrailMasteryMatrix: buildStoryTrailMasteryMatrix, exportStoryTrailMatrixCsv: exportStoryTrailMatrixCsv, buildStoryTrailTrendSummary: buildStoryTrailTrendSummary, buildPrintableStoryTrailReportHtml: buildPrintableStoryTrailReportHtml, buildPrintableRotationPlanHtml: buildPrintableRotationPlanHtml, buildPrintableCertificateHtml: buildPrintableCertificateHtml, buildProgressNoteDrafts: buildProgressNoteDrafts, buildPrintableCaregiverNoteHtml: buildPrintableCaregiverNoteHtml, buildPrintableUdlSupportsLogHtml: buildPrintableUdlSupportsLogHtml, buildPrintableClassOverviewHtml: buildPrintableClassOverviewHtml, buildPrintableConferenceSheetHtml: buildPrintableConferenceSheetHtml, filterStoryTrailSessions: filterStoryTrailSessions, buildStoryTrailSummaryCsv: buildStoryTrailSummaryCsv, buildSkillGrowthComparison: buildSkillGrowthComparison, buildReteachMiniLessonHtml: buildReteachMiniLessonHtml, buildExecutiveBriefHtml: buildExecutiveBriefHtml, buildPrintableProgressTrackerHtml: buildPrintableProgressTrackerHtml, buildCohortTrendSheetHtml: buildCohortTrendSheetHtml, buildHomePracticeMenuHtml: buildHomePracticeMenuHtml,
+    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport, buildStoryTrailReteachDraft: buildStoryTrailReteachDraft, buildStoryTrailSkillGroups: buildStoryTrailSkillGroups, buildStoryTrailMasteryMatrix: buildStoryTrailMasteryMatrix, exportStoryTrailMatrixCsv: exportStoryTrailMatrixCsv, buildStoryTrailTrendSummary: buildStoryTrailTrendSummary, buildPrintableStoryTrailReportHtml: buildPrintableStoryTrailReportHtml, buildPrintableRotationPlanHtml: buildPrintableRotationPlanHtml, buildPrintableCertificateHtml: buildPrintableCertificateHtml, buildProgressNoteDrafts: buildProgressNoteDrafts, buildPrintableCaregiverNoteHtml: buildPrintableCaregiverNoteHtml, buildPrintableUdlSupportsLogHtml: buildPrintableUdlSupportsLogHtml, buildPrintableClassOverviewHtml: buildPrintableClassOverviewHtml, buildPrintableConferenceSheetHtml: buildPrintableConferenceSheetHtml, filterStoryTrailSessions: filterStoryTrailSessions, buildStoryTrailSummaryCsv: buildStoryTrailSummaryCsv, buildSkillGrowthComparison: buildSkillGrowthComparison, buildReteachMiniLessonHtml: buildReteachMiniLessonHtml, buildExecutiveBriefHtml: buildExecutiveBriefHtml, buildPrintableProgressTrackerHtml: buildPrintableProgressTrackerHtml, buildCohortTrendSheetHtml: buildCohortTrendSheetHtml, buildHomePracticeMenuHtml: buildHomePracticeMenuHtml, buildRecommendedNextSteps: buildRecommendedNextSteps,
     readingNotices: readingNotices,
     secondaryLiteracyReport: secondaryLiteracyReport, secondaryLiteracyNoteText: secondaryLiteracyNoteText, secondaryLiteracyProfileHtml: secondaryLiteracyProfileHtml,
     groupSecondaryLiteracyReport: groupSecondaryLiteracyReport, groupSecondaryLiteracyCsv: groupSecondaryLiteracyCsv, groupSecondaryLiteracyBriefText: groupSecondaryLiteracyBriefText, groupSecondaryLiteracyPrintHtml: groupSecondaryLiteracyPrintHtml,

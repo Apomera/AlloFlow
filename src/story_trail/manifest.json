@@ -1,9 +1,9 @@
 {
   "version": 1,
   "bundleFile": "packets_story_trail.js",
-  "bundleBytes": 4583977,
-  "bundleLines": 60126,
-  "bundleSha256": "fd1d5c1f5878e2b62a07b9173e70029e12fc6cd27310cedecfde9211c093f18e",
+  "bundleBytes": 4602774,
+  "bundleLines": 60216,
+  "bundleSha256": "81e7c7386be6f09ec2bdf9f77efced7d5004863ba5f2186db01c409976f9d048",
   "modules": [
     {
       "file": "01_header_constants.js",
@@ -20,17 +20,17 @@
       "title": "Kokoro pack scripts & generated sound/spelling/division/verb/lexicon index",
       "startAnchor": "  var KOKORO_BANK_SCRIPT = 'packets_story_trail_kokoro_bank.js';",
       "startLine": 11113,
-      "endLine": 20795,
-      "lines": 9683,
-      "bytes": 472521,
-      "sha256": "1c9ca81bb2ebb37b5ba676bbd32513152623ce7ce59ba5c1bd8e25fa60c4969a"
+      "endLine": 20819,
+      "lines": 9707,
+      "bytes": 474369,
+      "sha256": "df30b6e8992b20539976b00046b5cb9bc4fdc5689add0a3cdf6e3eb1805307e0"
     },
     {
       "file": "03_story_builders.js",
       "title": "Phonics/vocab/math trial builders, strategy models & createStoryRun",
       "startAnchor": "  // Each tile retains its position. The same spelling may make different",
-      "startLine": 20796,
-      "endLine": 27249,
+      "startLine": 20820,
+      "endLine": 27273,
       "lines": 6454,
       "bytes": 420231,
       "sha256": "68c033303345a4792b8dbf79862c3ee8b344363f3d52e82dbd981219d53dcf20"
@@ -39,31 +39,31 @@
       "file": "04_svg_printables.js",
       "title": "Voyage/scene/cottage SVGs, printable zines/keepsakes & cottage persistence",
       "startAnchor": "  function paintOrenVoyage(v) {",
-      "startLine": 27250,
-      "endLine": 42497,
-      "lines": 15248,
-      "bytes": 1318549,
-      "sha256": "a0f3e3e669dab6e80a40dbdffe45115de8af6ae9ce34773c88e95995ff55c1d7"
+      "startLine": 27274,
+      "endLine": 42523,
+      "lines": 15250,
+      "bytes": 1318758,
+      "sha256": "0b2aadd39cc415c8f8eb45d94998015214c607dda439aa991f686bc535d082aa"
     },
     {
       "file": "05_standalone_mount_core.js",
       "title": "Standalone offline HTML builder, embedded CSS & mountStoryTrail core/rooms",
       "startAnchor": "  function buildStandaloneStoryTrailHtml(config) {",
-      "startLine": 42498,
-      "endLine": 53335,
-      "lines": 10838,
-      "bytes": 1170683,
-      "sha256": "bada255585667ea6e96f6a7928bc1a2e0a03ca32aab361a567c2bb103e9750da"
+      "startLine": 42524,
+      "endLine": 53362,
+      "lines": 10839,
+      "bytes": 1183766,
+      "sha256": "d05820b3aa9911d60b8a6a35f7f8cd5a57d81ceab71107a34d3273abd7f06e1e"
     },
     {
       "file": "06_mount_views_exports.js",
       "title": "mountStoryTrail HUD, Cottage/Trail views, keyboard controller & UMD exports",
       "startAnchor": "    function renderHud() {",
-      "startLine": 53336,
-      "endLine": 60126,
-      "lines": 6791,
-      "bytes": 432329,
-      "sha256": "3dd097f3544ef9c4d9c37a98ae24f6a9a3eb442cb3947103fa6c9cbf93cae680"
+      "startLine": 53363,
+      "endLine": 60216,
+      "lines": 6854,
+      "bytes": 435986,
+      "sha256": "34a99e1ae4243fe560f3d52a284530132fecfd963f9eb9388b8698868ad09434"
     }
   ]
 }

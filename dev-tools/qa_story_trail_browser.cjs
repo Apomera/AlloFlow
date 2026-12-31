@@ -6,7 +6,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const ROOT = path.resolve(__dirname, '..');
-const DEFAULT_SCREENSHOT_DIR = 'C:\\Users\\cabba\\.gemini\\antigravity\\brain\\57b14328-1447-4995-91f4-034a837c9ded\\scratch\\qa_wave26';
+const DEFAULT_SCREENSHOT_DIR = 'C:\\Users\\cabba\\.gemini\\antigravity\\brain\\57b14328-1447-4995-91f4-034a837c9ded\\scratch\\qa_wave28';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -292,23 +292,48 @@ async function runBrowserQa(opts = {}) {
         });
         pushCheck(`story-trail/${vp.id}/${theme}:cottage-tray-state`, trayBox.visible && (theme === 'calm' ? !trayIsOpen : trayIsOpen), { visible: trayBox.visible, trayIsOpen, expectedOpen: theme !== 'calm' });
 
-        // Capture requested Cottage screenshots
-        if (vp.id === 'desktop-1280' && theme === 'light') {
-          const out = path.join(screenshotDir, 'cottage_desktop_light.png');
-          await page.screenshot({ path: out, fullPage: true });
-          screenshots.push(out);
-        } else if (vp.id === 'desktop-1280' && theme === 'dusk') {
-          const out = path.join(screenshotDir, 'cottage_desktop_dusk.png');
-          await page.screenshot({ path: out, fullPage: true });
-          screenshots.push(out);
-        } else if (vp.id === 'mobile-390' && theme === 'light') {
+        // Capture mobile 390 Cottage Home screenshot (verify horizontal hairline divider & consolidated tray)
+        if (vp.id === 'mobile-390' && theme === 'light') {
+          const dividerBox = await isVisibleBox(page, '.st-bar-divider');
+          const dividerHorizontal = !!(dividerBox.visible && dividerBox.box && dividerBox.box.height <= 4 && dividerBox.box.width >= 100);
+          pushCheck('story-trail/mobile-390/light:horizontal-bar-divider', dividerHorizontal, { box: dividerBox.box });
           const out = path.join(screenshotDir, 'cottage_mobile_390.png');
           await page.screenshot({ path: out, fullPage: true });
           screenshots.push(out);
         }
 
-        // Deep interactive modal + Focused Home + Active Trail + Teacher Setup sweep on desktop light & mobile light
+        // Deep interactive modal + Focused Home + Welcome Strip + More Rooms + Active Trail + Teacher Setup sweep on desktop light & mobile light
         if (theme === 'light' && (vp.id === 'desktop-1280' || vp.id === 'mobile-390')) {
+          // Wave 28: Verify Daily Checklist is consolidated inside [data-st-cottage-tray="1"]
+          const dailyInsideTray = await page.evaluate(() => {
+            const tray = document.querySelector('[data-st-cottage-tray="1"]');
+            if (!tray) return false;
+            return !!(tray.querySelector('[data-st-daily-goals="1"], .st-daily-goals, .st-cozy-goals'));
+          });
+          pushCheck(`story-trail/${vp.id}:daily-checklist-inside-tray`, dailyInsideTray, { dailyInsideTray });
+
+          // Wave 27: Verify More Cottage Rooms tray starts collapsed by default inside Explore
+          const moreRoomsCollapsed = await page.evaluate(() => {
+            const el = document.querySelector('[data-st-more-rooms="1"]');
+            return !!(el && !el.open);
+          });
+          pushCheck(`story-trail/${vp.id}:more-rooms-collapsed-default`, moreRoomsCollapsed, { moreRoomsCollapsed });
+
+          // Wave 27: Verify 3-step Welcome Strip is visible on first visit and dismissible cleanly
+          const welcomeVis = await isVisibleBox(page, '[data-st-welcome-strip="1"]');
+          let welcomeDismissed = false;
+          if (welcomeVis.visible) {
+            const dismissBtn = page.locator('[data-st-dismiss-welcome="1"]').first();
+            if ((await dismissBtn.count()) > 0) {
+              await dismissBtn.click();
+              await page.waitForTimeout(80);
+              welcomeDismissed = (await page.locator('[data-st-welcome-strip="1"]').count()) === 0;
+            }
+          }
+          pushCheck(`story-trail/${vp.id}:welcome-strip-dismissible`, welcomeVis.visible && welcomeDismissed, {
+            initiallyVisible: welcomeVis.visible, welcomeDismissed,
+          });
+
           // Toggle Focused Home pill and confirm tray collapses cleanly
           const focusToggle = page.locator('[data-st-home-focus-toggle="1"]').first();
           if ((await focusToggle.count()) > 0) {
@@ -319,14 +344,25 @@ async function runBrowserQa(opts = {}) {
               return !!(el && !el.open);
             });
             pushCheck(`story-trail/${vp.id}:focused-home-collapse`, collapsedAfterToggle, { collapsedAfterToggle });
-            // Restore expanded
+            // Restore expanded (and re-open Explore drawer if Focused Home collapsed it!)
             await focusToggle.click();
-            await page.waitForTimeout(60);
+            await page.waitForTimeout(80);
+            const expSum2 = page.locator('[data-st-explore="1"] > summary').first();
+            if ((await expSum2.count()) > 0) {
+              const expOpen2 = await page.evaluate(() => {
+                const el = document.querySelector('[data-st-explore="1"]');
+                return !!(el && el.open);
+              });
+              if (!expOpen2) {
+                await expSum2.click();
+                await page.waitForTimeout(80);
+              }
+            }
           } else {
             pushCheck(`story-trail/${vp.id}:focused-home-collapse`, false, { reason: 'missing [data-st-home-focus-toggle="1"]' });
           }
 
-          // Sound Wall Modal (52 tiles + filter bar + zero SVG inline styles + screenshot on desktop)
+          // Sound Wall Modal (52 tiles + filter bar + zero SVG inline styles)
           await page.locator('[data-st-open-sound-wall="1"]').first().click();
           await page.waitForSelector('[data-st-sound-wall="1"]', { timeout: 10000 });
           await page.waitForTimeout(80);
@@ -336,11 +372,6 @@ async function runBrowserQa(opts = {}) {
           pushCheck(`story-trail/${vp.id}:modal-sound-wall`, swTiles === 52 && swFilters >= 6 && swMetrics.overflowPx <= 1 && swMetrics.svgInlineStyleCount === 0, {
             swTiles, swFilters, overflowPx: swMetrics.overflowPx, svgInlineStyleCount: swMetrics.svgInlineStyleCount,
           });
-          if (vp.id === 'desktop-1280') {
-            const out = path.join(screenshotDir, 'sound_wall_desktop.png');
-            await page.screenshot({ path: out, fullPage: false });
-            screenshots.push(out);
-          }
           await page.keyboard.press('Escape');
           await page.waitForTimeout(60);
 
@@ -381,10 +412,31 @@ async function runBrowserQa(opts = {}) {
           await page.keyboard.press('Escape');
           await page.waitForTimeout(60);
 
-          // Teacher Setup Grouped Printable Toolbars
+          // Teacher Setup Grade-Band Quick-Start & Collapsible Printables Drawer (Wave 27) + Grouped Printable Toolbars
           await page.evaluate(() => {
             const det = document.getElementById('st-teacher-setup');
             if (det) det.open = true;
+          });
+          await page.waitForTimeout(80);
+          const qsBarVis = await isVisibleBox(page, '[data-st-grade-quickstart="1"]');
+          const qsBandCount = await page.locator('[data-st-grade-quickstart="1"] [data-st-qs-band]').count();
+          const drawerStartsClosed = await page.evaluate(() => {
+            const dr = document.querySelector('[data-st-printables-drawer="1"]');
+            return !!(dr && !dr.open);
+          });
+          pushCheck(`story-trail/${vp.id}:teacher-setup-quickstart-and-drawer`, qsBarVis.visible && qsBandCount === 4 && drawerStartsClosed, {
+            qsVisible: qsBarVis.visible, qsBandCount, drawerStartsClosed,
+          });
+          if (vp.id === 'desktop-1280') {
+            await page.locator('#st-teacher-setup').scrollIntoViewIfNeeded();
+            await page.waitForTimeout(60);
+            const outSetup = path.join(screenshotDir, 'teacher_setup_expanded.png');
+            await page.locator('#st-teacher-setup').screenshot({ path: outSetup });
+            screenshots.push(outSetup);
+          }
+          await page.evaluate(() => {
+            const dr = document.querySelector('[data-st-printables-drawer="1"]');
+            if (dr) dr.open = true;
           });
           await page.waitForTimeout(80);
           const setupGroupsVis = await isVisibleBox(page, '[data-st-setup-print-groups="1"]');
@@ -398,15 +450,50 @@ async function runBrowserQa(opts = {}) {
             if (det) det.open = false;
           });
 
-          // Active Trail Stop (with Stop Landmark Crest)
+          // Active Phonics Trail Stop (Question Pill, Stop Landmark Crest, Unified Helper Footer Bar)
           await page.locator('[data-st-action="start-trail"]').first().click();
           await page.waitForSelector('[data-st-stop-crest]', { timeout: 10000 });
-          await page.waitForTimeout(100);
+          await page.waitForTimeout(120);
           const stopCrestVis = await isVisibleBox(page, '[data-st-stop-crest]');
+          const qPillVis = await isVisibleBox(page, '[data-st-q-pill="1"]');
+          const helperBarVis = await isVisibleBox(page, '[data-st-stop-helper-bar="1"]');
           const trailMetrics = await inspectPageMetrics(page);
-          pushCheck(`story-trail/${vp.id}:active-trail-stop-crest`, stopCrestVis.visible && trailMetrics.overflowPx <= 1 && trailMetrics.svgInlineStyleCount === 0, {
-            visible: stopCrestVis.visible, overflowPx: trailMetrics.overflowPx, svgInlineStyleCount: trailMetrics.svgInlineStyleCount,
+          pushCheck(`story-trail/${vp.id}:active-phonics-stop`, stopCrestVis.visible && qPillVis.visible && helperBarVis.visible && trailMetrics.overflowPx <= 1 && trailMetrics.svgInlineStyleCount === 0, {
+            stopCrest: stopCrestVis.visible, qPill: qPillVis.visible, helperBar: helperBarVis.visible,
+            overflowPx: trailMetrics.overflowPx, svgInlineStyleCount: trailMetrics.svgInlineStyleCount,
           });
+          if (vp.id === 'desktop-1280') {
+            const outPhonics = path.join(screenshotDir, 'active_phonics_stop.png');
+            await page.locator('.st-shell').screenshot({ path: outPhonics });
+            screenshots.push(outPhonics);
+
+            // Switch to 1–2 Add & Sub via Grade-Band Quick-Start and verify Active Math Stop
+            await page.evaluate(() => {
+              const det = document.getElementById('st-teacher-setup');
+              if (det) det.open = true;
+            });
+            await page.waitForTimeout(60);
+            await page.locator('[data-st-qs-band="g12-math"]').first().click();
+            await page.waitForTimeout(100);
+            await page.evaluate(() => {
+              const det = document.getElementById('st-teacher-setup');
+              if (det) det.open = false;
+            });
+            await page.waitForTimeout(80);
+            await page.locator('[data-st-action="start-trail"]').first().click();
+            await page.waitForSelector('[data-st-stop-crest]', { timeout: 10000 });
+            await page.waitForTimeout(120);
+            const mathCrestVis = await isVisibleBox(page, '[data-st-stop-crest]');
+            const mathQPillVis = await isVisibleBox(page, '[data-st-q-pill="1"]');
+            const mathMetrics = await inspectPageMetrics(page);
+            pushCheck('story-trail/desktop-1280:active-math-stop', mathCrestVis.visible && mathQPillVis.visible && mathMetrics.overflowPx <= 1 && mathMetrics.svgInlineStyleCount === 0, {
+              stopCrest: mathCrestVis.visible, qPill: mathQPillVis.visible,
+              overflowPx: mathMetrics.overflowPx, svgInlineStyleCount: mathMetrics.svgInlineStyleCount,
+            });
+            const outMath = path.join(screenshotDir, 'active_math_stop.png');
+            await page.locator('.st-shell').screenshot({ path: outMath });
+            screenshots.push(outMath);
+          }
         }
 
         await context.close();
@@ -446,6 +533,8 @@ async function runBrowserQa(opts = {}) {
 
       const rMetrics = await inspectPageMetrics(page);
       const filterVis = await isVisibleBox(page, '[data-st-results-filter="1"]');
+      const nextStepsVis = await isVisibleBox(page, '[data-st-next-steps-card="1"]');
+      const nextStepCount = await page.locator('[data-st-next-steps-card="1"] [data-st-next-step]').count();
       const toolbarVis = await isVisibleBox(page, '[data-st-results-toolbar-groups="1"]');
       const groupCount = await page.locator('[data-st-results-toolbar-groups="1"] [data-st-action-group]').count();
       const btnCount = await page.locator('[data-st-results-toolbar-groups="1"] button').count();
@@ -453,9 +542,19 @@ async function runBrowserQa(opts = {}) {
       pushCheck(`results/${vp.id}:no-errors`, pageErrors.length === 0 && failedRequests.length === 0, { pageErrors, failedRequests });
       pushCheck(`results/${vp.id}:no-overflow`, rMetrics.overflowPx <= 1, { scrollW: rMetrics.scrollW, innerW: rMetrics.innerW, overflowPx: rMetrics.overflowPx });
       pushCheck(`results/${vp.id}:zero-svg-inline-style`, rMetrics.svgInlineStyleCount === 0, { svgInlineStyleCount: rMetrics.svgInlineStyleCount });
+      pushCheck(`results/${vp.id}:next-steps-card`, nextStepsVis.visible && nextStepCount === 3, {
+        visible: nextStepsVis.visible, nextStepCount,
+      });
       pushCheck(`results/${vp.id}:filter-bar-and-grouped-toolbar`, filterVis.visible && toolbarVis.visible && groupCount === 3 && btnCount === 14, {
         filterVisible: filterVis.visible, toolbarVisible: toolbarVis.visible, groupCount, btnCount,
       });
+      if (vp.id === 'desktop-1280') {
+        const outResults = path.join(screenshotDir, 'results_reader_loaded.png');
+        await page.locator('[data-st-mastery-matrix="1"]').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(60);
+        await page.locator('[data-st-mastery-matrix="1"]').screenshot({ path: outResults });
+        screenshots.push(outResults);
+      }
 
       await context.close();
     }
