@@ -26,6 +26,7 @@
     domainLessons = null,
     esolLab = null,
     readAlongStories = null,
+    l1Bridge = null,
     extraBridgeAudio = {},
   } = paeBankData;
   const v4Addons = (typeof window !== 'undefined' && window.PaeStudyV4Addons) ? window.PaeStudyV4Addons : null;
@@ -440,6 +441,8 @@
   let pronLabCtrl = null;
   let sentGramCtrl = null;
   let readAlongCtrl = null;
+  let qlVisualMathCtrl = null;
+  let projectorMode = false;
   const storiesDone = Object.create(null);
   if (readAlongStories && Array.isArray(readAlongStories.stories) && initial.storiesDone && typeof initial.storiesDone === 'object') {
     for (const st of readAlongStories.stories) {
@@ -605,6 +608,7 @@
     renderOfflineStorageReadout();
     refreshDomainMasteryAndSpacedUi();
     renderPersonalStudyPlan();
+    renderL1PhonologyAndCognates();
     updateActiveTimerPill();
     renderWaitlistSummarySlip();
     if ($('ql-start-practice')) {
@@ -1312,11 +1316,173 @@
         $('ql-check-choices').append(btn);
       });
     }
+    if ($('ql-visual-math-mount')) {
+      const mathToolDefaults = {
+        'hiset-math': 'balance',
+        'casas-goals-math': 'doubleline',
+        'acc-qas': 'balance',
+        'acc-aaf': 'slope',
+        'acc-arith': 'bars',
+        'acc-arithmetic': 'bars',
+        'cna-med-term': 'doubleline',
+      };
+      const defaultTool = mathToolDefaults[domainId];
+      if (defaultTool && v4Addons && typeof v4Addons.mountVisualMathLab === 'function') {
+        $('ql-visual-math-mount').hidden = false;
+        $('ql-visual-math-mount').replaceChildren();
+        const heading = el('h2', t('visualMathTab', 'Visual Math') + ' · Interactive Manipulative');
+        const host = el('div');
+        $('ql-visual-math-mount').append(heading, host);
+        qlVisualMathCtrl = v4Addons.mountVisualMathLab(host, { initialTool: defaultTool });
+      } else {
+        $('ql-visual-math-mount').hidden = true;
+        $('ql-visual-math-mount').replaceChildren();
+        qlVisualMathCtrl = null;
+      }
+    }
     if ($('ql-start-practice')) {
       $('ql-start-practice').textContent = t('startPracticeArrow', 'Start 5 practice questions →');
       $('ql-start-practice').onclick = () => practice({ domain: domainId, credential: activeQuickLessonIsCred });
     }
     view('quick-lesson-view', 'ql-title');
+  }
+
+  // ==================== PHASE 13: L1 PHONOLOGY/COGNATES, PROJECTOR MODE & HASH DEEP-LINKS ====================
+  function renderL1PhonologyAndCognates() {
+    const pronBox = $('pron-l1-bridge');
+    const cogDrawer = $('ra-cognate-bridge');
+    const cogSum = $('ra-cognate-summary');
+    const cogBody = $('ra-cognate-body');
+    const showL1 = Boolean(l1Bridge && uiLang && uiLang !== 'en');
+
+    if (pronBox) {
+      const ph = showL1 ? l1Bridge.phonologyByLang?.[uiLang] : null;
+      if (!ph) {
+        pronBox.hidden = true;
+        pronBox.replaceChildren();
+      } else {
+        pronBox.hidden = false;
+        pronBox.replaceChildren();
+        const title = el('h3', 'Tips for ' + ph.languageName + ' speakers');
+        title.id = 'pron-l1-title';
+        const sumP = el('p', ph.summary || '', 'small');
+        const focusRow = el('div', undefined, 'l1-focus-row');
+        const pairList = Array.isArray(esolLab?.minimalPairs) ? esolLab.minimalPairs : [];
+        for (const pairId of (ph.focusPairs || [])) {
+          const pairObj = pairList.find(p => p.id === pairId);
+          const lbl = pairObj ? ('Jump to ' + pairObj.wordA + ' / ' + pairObj.wordB + ' (' + pairObj.contrast + ')') : ('Jump to ' + pairId);
+          const b = button(lbl, () => {
+            if (pronLabCtrl && typeof pronLabCtrl.selectPairById === 'function') {
+              pronLabCtrl.selectPairById(pairId);
+              $('pron-lab-mount')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+            }
+          });
+          b.className = 'l1-focus-btn';
+          b.dataset.focusPair = pairId;
+          focusRow.append(b);
+        }
+        const ul = el('ul', undefined, 'l1-tips-list');
+        for (const tip of (ph.tips || [])) {
+          const li = el('li');
+          li.append(el('strong', tip.contrast + ': '), document.createTextNode(tip.tip + (tip.example ? ' (' + tip.example + ')' : '')));
+          ul.append(li);
+        }
+        pronBox.append(title, sumP, focusRow, ul);
+      }
+    }
+
+    if (cogDrawer && cogSum && cogBody) {
+      const cog = showL1 ? l1Bridge.cognatesByLang?.[uiLang] : null;
+      const ph = showL1 ? l1Bridge.phonologyByLang?.[uiLang] : null;
+      if (!cog || !Array.isArray(cog.entries) || !cog.entries.length) {
+        cogDrawer.hidden = true;
+        cogDrawer.open = false;
+        cogBody.replaceChildren();
+      } else {
+        cogDrawer.hidden = false;
+        const langName = ph?.languageName || i18n?.languages?.[uiLang]?.label || uiLang;
+        const typeTag = cog.bridgeType === 'cognates' ? 'Cognates' : 'Loanwords & Patterns';
+        cogSum.textContent = 'Language Bridge & Cognates (' + langName + ' · ' + typeTag + ')';
+        cogBody.replaceChildren();
+        if (cog.note) cogBody.append(el('p', cog.note, 'small'));
+        const grid = el('div', undefined, 'l1-cognate-grid');
+        const rtl = isRtlLang(uiLang);
+        for (const entry of cog.entries) {
+          const card = el('div', undefined, 'l1-cognate-item');
+          const pairRow = el('div', undefined, 'l1-cognate-pair');
+          const enSpan = ltrEl('span', entry.english);
+          const homeSpan = el('span', entry.homeForm);
+          homeSpan.setAttribute('lang', uiLang);
+          homeSpan.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+          pairRow.append(enSpan, homeSpan);
+          card.append(pairRow, el('span', entry.meaningTip, 'small'));
+          grid.append(card);
+        }
+        cogBody.append(grid);
+      }
+    }
+  }
+
+  function setProjectorMode(enabled, opts = {}) {
+    projectorMode = Boolean(enabled);
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('projector-mode', projectorMode);
+    }
+    if ($('pae-projector-btn')) $('pae-projector-btn').setAttribute('aria-pressed', String(projectorMode));
+    if ($('pae-projector-exit-btn')) $('pae-projector-exit-btn').hidden = !projectorMode;
+    if (!opts.silent) {
+      notify(projectorMode ? 'Projector mode on. Press Escape or Exit Projector to return.' : 'Projector mode off.');
+    }
+  }
+
+  function applyDeepLinkFromHash() {
+    const rawHash = String(location.hash || '').replace(/^#/, '');
+    if (!rawHash || !/(?:^|&)(?:tab|sub|lesson|projector)=/i.test(rawHash)) return;
+    const params = new URLSearchParams(rawHash);
+    const tabParam = (params.get('tab') || '').trim().toLowerCase();
+    const subParam = (params.get('sub') || '').trim().toLowerCase();
+    const lessonParam = (params.get('lesson') || '').trim();
+    const projParam = (params.get('projector') || '').trim();
+
+    if (projParam === '1' || projParam === 'true') setProjectorMode(true, { silent: true });
+    else if (projParam === '0' || projParam === 'false') setProjectorMode(false, { silent: true });
+
+    const tabLookup = {
+      dashboard: 'tab-dashboard',
+      hiset: 'tab-hiset',
+      casas: 'tab-casas',
+      uscis: 'tab-uscis',
+      esol: 'tab-esol',
+      diglit: 'tab-diglit',
+      career: 'tab-career',
+      hours: 'tab-hours',
+      diagnostic: 'tab-diagnostic',
+    };
+    if (tabParam && tabLookup[tabParam]) {
+      setStudioTab(tabLookup[tabParam], { scrollTop: true });
+    }
+    if (lessonParam && domainLessonById[lessonParam]) {
+      const isCred = credentials.some(tr => Array.isArray(tr.domains) && tr.domains.some(d => d.id === lessonParam));
+      openQuickLesson(lessonParam, isCred);
+      return;
+    }
+    if (subParam === 'read-along') {
+      setStudioTab('tab-esol', { scrollTop: false });
+      $('read-along-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('read-along-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'pronunciation') {
+      setStudioTab('tab-esol', { scrollTop: false });
+      $('pronunciation-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('pron-lab-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'numeracy') {
+      setStudioTab('tab-esol', { scrollTop: false });
+      if ($('prelit-tab-numeracy')) $('prelit-tab-numeracy').click();
+      $('prelit-lab')?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
+      $('prelit-title')?.focus?.({ preventScroll: true });
+    } else if (subParam === 'cna' || subParam === 'cdl') {
+      setStudioTab('tab-career', { scrollTop: true });
+      setCareerV4ExamTab(subParam);
+    }
   }
 
   function renderPersonalStudyPlan() {
@@ -3785,6 +3951,15 @@
     const d = collectWaitlistSlipData();
     const slipJson = buildWaitlistSlipJson(d);
     if ($('waitlist-slip-code')) $('waitlist-slip-code').textContent = slipJson.verificationCode;
+    if ($('waitlist-slip-qr-wrap') && v4Addons && typeof v4Addons.encodeSlipQrPayload === 'function') {
+      try {
+        const qrPayload = v4Addons.encodeSlipQrPayload(slipJson);
+        $('waitlist-slip-qr-wrap').dataset.qrPayload = qrPayload;
+        const qrSvg = renderQrSvg(qrPayload, 'Offline QR code for Waitlist Study Summary Slip ' + slipJson.verificationCode);
+        const cap = el('span', t('slipQrCaption', 'Scan with Staff Cohort Rollup (zero personal info)'), 'small');
+        $('waitlist-slip-qr-wrap').replaceChildren(qrSvg, cap);
+      } catch (_) {}
+    }
     preview.replaceChildren();
     const kpis = el('div', undefined, 'slip-kpis');
     const mkKpi = (label, val) => {
@@ -3845,10 +4020,20 @@
     const d = collectWaitlistSlipData();
     const slipJson = buildWaitlistSlipJson(d);
     const wrap = el('div', undefined, 'slip-print-sheet');
-    wrap.append(
+    const hdrRow = el('div', undefined, 'slip-print-qr-row');
+    const hdrText = el('div');
+    hdrText.append(
       el('h1', t('waitlistSlipTitle', 'Waitlist Study Summary Slip')),
       el('p', 'AlloFlow · Portland Adult Education · ' + d.date + ' · Verification code: ' + slipJson.verificationCode),
     );
+    hdrRow.append(hdrText);
+    if (v4Addons && typeof v4Addons.encodeSlipQrPayload === 'function') {
+      try {
+        const qrPayload = v4Addons.encodeSlipQrPayload(slipJson);
+        hdrRow.append(renderQrSvg(qrPayload, 'Offline QR code for Waitlist Study Summary Slip ' + slipJson.verificationCode));
+      } catch (_) {}
+    }
+    wrap.append(hdrRow);
     const nameLine = el('div', undefined, 'slip-paper-name-line');
     nameLine.append(
       el('span', t('waitlistSlipPaperName', 'Name (optional — write on paper only)') + ': __________________________________'),
@@ -4100,6 +4285,10 @@
     renderRoadSigns();
     renderClinicalMath();
     for (const det of document.querySelectorAll('details.pae-more-tools')) det.open = false;
+    setProjectorMode(false, { silent: true });
+    if (qlVisualMathCtrl && typeof qlVisualMathCtrl.reset === 'function') {
+      try { qlVisualMathCtrl.reset(); } catch (_) {}
+    }
     setPaeViewMode('learner', { silent: true });
     home();
     setStudioTab('tab-dashboard', { scrollTop: true });
@@ -4140,6 +4329,15 @@
   $('save').onclick = $('save-bottom').onclick = save;
   if ($('pae-next-student-btn')) {
     $('pae-next-student-btn').onclick = () => clearAllSession({ nextStudent: true });
+  }
+  if ($('pae-projector-btn')) {
+    $('pae-projector-btn').onclick = () => setProjectorMode(!projectorMode);
+  }
+  if ($('pae-projector-exit-btn')) {
+    $('pae-projector-exit-btn').onclick = () => {
+      setProjectorMode(false);
+      $('pae-projector-btn')?.focus?.();
+    };
   }
   $('clear').onclick = () => {
     revealAncestorDetails($('clear'));
@@ -4213,6 +4411,10 @@
       if (sim && typeof sim.stopPlayback === 'function') {
         try { sim.stopPlayback(); } catch (_) {}
       }
+    }
+    if (projectorMode) {
+      setProjectorMode(false);
+      $('pae-projector-btn')?.focus?.();
     }
   });
   $('record').onclick = record;
@@ -9275,8 +9477,10 @@
   applyUiLang(uiLang, { isBoot: true });
   initReadingComfort();
   applyPlaylistFromHash();
+  applyDeepLinkFromHash();
   window.addEventListener('hashchange', () => {
     applyLangFromLocationChange();
     applyPlaylistFromHash();
+    applyDeepLinkFromHash();
   });
 })();

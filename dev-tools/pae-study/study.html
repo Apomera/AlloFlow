@@ -20,6 +20,7 @@
       <strong>AlloFlow</strong> <span data-i18n="brandSub">Portland Adult Education · Learning Lab</span>
     </div>
     <a id="pae-return-guided" class="coach-jump-pill" href="./pae-study.html" data-i18n="returnGuided">Guided learning</a>
+    <button type="button" id="pae-projector-btn" class="projector-toggle-btn" aria-pressed="false" data-i18n="projectorModeBtn">Projector mode</button>
     <details id="pae-settings">
       <summary id="pae-settings-label" data-i18n="toolsComfort">Tools &amp; reading comfort</summary>
       <div id="udl-comfort-bar" lang="en" dir="ltr">
@@ -45,6 +46,7 @@
     </div>
     </details>
   </header>
+  <button type="button" id="pae-projector-exit-btn" class="projector-exit-btn" hidden data-i18n="exitProjectorBtn">Exit Projector</button>
   <main id="main" tabindex="-1">
     <noscript>Open this file in a web browser with JavaScript enabled. It works without an internet connection.</noscript>
     <section id="pae-guided-lang-banner" class="guided-lang-banner" hidden aria-labelledby="pae-guided-lang-title">
@@ -484,6 +486,7 @@
               <span id="pron-audio-note" class="small" role="status"></span>
             </div>
           </div>
+          <div id="pron-l1-bridge" class="l1-bridge-card" hidden></div>
           <div id="pron-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
 
@@ -515,6 +518,10 @@
             </div>
           </div>
           <p class="small" data-i18n="readAlongSubtitle">12 everyday Maine stories across EFL 1–4 with studio audio, sentence-by-sentence follow mode, tap-to-define vocabulary, and comprehension checks.</p>
+          <details id="ra-cognate-bridge" class="l1-cognate-drawer" hidden>
+            <summary id="ra-cognate-summary" data-i18n="languageBridgeTitle">Language Bridge &amp; Cognates</summary>
+            <div id="ra-cognate-body" class="l1-cognate-body"></div>
+          </details>
           <div id="read-along-lab-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
 
@@ -1533,7 +1540,10 @@
             </div>
           </div>
           <p class="small" data-i18n="waitlistSlipDesc">Bring this optional 1-page summary to intake or tutoring. No personal details are stored — write your name on paper only.</p>
-          <p class="small slip-code-bar" id="waitlist-slip-code-bar"><strong data-i18n="verificationCodeLabel">Verification code</strong>: <code id="waitlist-slip-code" dir="ltr">PAE-0000-0000</code></p>
+          <div class="slip-verify-row">
+            <p class="small slip-code-bar" id="waitlist-slip-code-bar"><strong data-i18n="verificationCodeLabel">Verification code</strong>: <code id="waitlist-slip-code" dir="ltr">PAE-0000-0000</code></p>
+            <div id="waitlist-slip-qr-wrap" class="slip-qr-wrap" lang="en" dir="ltr"></div>
+          </div>
           <div id="waitlist-slip-preview" class="waitlist-slip-preview" aria-live="polite"></div>
           <p class="small waitlist-slip-disclaimer" data-i18n="waitlistSlipDisclaimer">Independent self-study practice summary only. Does not replace official placement, attendance, or exam scores.</p>
         </section>
@@ -1827,6 +1837,7 @@
           <ol id="ql-worked-steps" class="tutor-steps"></ol>
           <p id="ql-worked-takeaway" class="highlight"></p>
         </div>
+        <div id="ql-visual-math-mount" class="subpanel ql-visual-math-box" hidden></div>
         <div class="subpanel ql-check-box">
           <h2>Quick guided check</h2>
           <p id="ql-check-prompt" class="big-sentence"></p>

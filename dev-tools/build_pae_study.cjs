@@ -848,6 +848,52 @@ function validateReadAlongStories(rs) {
   return rs;
 }
 
+function validateL1Bridge(lb, esolLab) {
+  const nonEnLangs = ['pt', 'fr', 'ar', 'so', 'sw', 'es', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
+  if (!lb || typeof lb.title !== 'string' || !lb.title.trim() ||
+      !lb.phonologyByLang || typeof lb.phonologyByLang !== 'object' ||
+      !lb.cognatesByLang || typeof lb.cognatesByLang !== 'object') {
+    throw Error('Invalid root structure in l1_phonology_cognates.json.');
+  }
+  const serialized = JSON.stringify(lb);
+  if (/https?:\/\/|<\/script|\beval\s*\(|\bFunction\s*\(|\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b|SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(serialized)) {
+    throw Error('l1_phonology_cognates.json violated security/privacy/offline invariant.');
+  }
+  const validPairIds = new Set((esolLab?.minimalPairs || []).map(p => p.id));
+  for (const code of nonEnLangs) {
+    const phon = lb.phonologyByLang[code];
+    if (!phon || typeof phon.languageName !== 'string' || !phon.languageName.trim() ||
+        typeof phon.summary !== 'string' || !phon.summary.trim() ||
+        !Array.isArray(phon.focusPairs) || phon.focusPairs.length !== 3 ||
+        new Set(phon.focusPairs).size !== 3 ||
+        phon.focusPairs.some(pid => !validPairIds.has(pid)) ||
+        !Array.isArray(phon.tips) || phon.tips.length !== 3 ||
+        phon.tips.some(t => !t || typeof t.contrast !== 'string' || !t.contrast.trim() ||
+          typeof t.tip !== 'string' || !t.tip.trim() ||
+          typeof t.example !== 'string' || !t.example.trim())) {
+      throw Error('Invalid L1 phonology entry for ' + code);
+    }
+    const cog = lb.cognatesByLang[code];
+    if (!cog || !['cognates', 'loanwords_and_patterns'].includes(cog.bridgeType) ||
+        typeof cog.note !== 'string' || !cog.note.trim() ||
+        !Array.isArray(cog.entries) || cog.entries.length < 8 || cog.entries.length > 10) {
+      throw Error('Invalid L1 cognate bridge entry for ' + code);
+    }
+    const seenEng = new Set();
+    for (const e of cog.entries) {
+      if (!e || typeof e.english !== 'string' || !e.english.trim() ||
+          typeof e.homeForm !== 'string' || !e.homeForm.trim() ||
+          typeof e.meaningTip !== 'string' || !e.meaningTip.trim()) {
+        throw Error('Invalid L1 cognate row for ' + code);
+      }
+      const key = e.english.trim().toLowerCase();
+      if (seenEng.has(key)) throw Error('Duplicate L1 cognate word ' + e.english + ' for ' + code);
+      seenEng.add(key);
+    }
+  }
+  return lb;
+}
+
 // Keep the reader and reflow controls inside the one-file, hash-pinned page.
 // Only the browser preference fallback is omitted. The page provides a
 // session-only quiet toggle and listens for the host's UDL events.
@@ -896,6 +942,7 @@ function buildPaeStudy() {
   const domainLessons = validateDomainLessons(JSON.parse(source('domain_mini_lessons.json')), [...bank, ...credentials]);
   const esolLab = validateEsolLab(JSON.parse(source('esol_pronunciation_grammar.json')));
   const readAlongStories = validateReadAlongStories(JSON.parse(source('read_along_stories.json')));
+  const l1Bridge = validateL1Bridge(JSON.parse(source('l1_phonology_cognates.json')), esolLab);
   // Use the bundled Kazuhiko Arase encoder (MIT), excluding its HTML/image
   // renderers. The study library draws its own accessible SVG from the matrix.
   const qr = fs.readFileSync(path.join(root, 'qrcode.js'), 'utf8').replace(/\r\n/g, '\n')
@@ -942,7 +989,7 @@ function buildPaeStudy() {
     esolRoleplays, phrasebook, diglitSandboxes, workforceSpecials,
     prelitPhonics, diagnosticTvm,
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
-    domainLessons, esolLab, readAlongStories,
+    domainLessons, esolLab, readAlongStories, l1Bridge,
   };
   content.extraBridgeAudio = buildExtraLibraryAudioMap(content);
   const data = JSON.stringify(content).replace(/</g, '\\u003c');

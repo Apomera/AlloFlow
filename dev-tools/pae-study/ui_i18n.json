@@ -222,7 +222,13 @@
         "readAlongSubtitle": "12 everyday Maine stories across EFL 1–4 with studio audio, sentence-by-sentence follow mode, tap-to-define vocabulary, and comprehension checks.",
         "readAlongFollowMode": "Sentence-by-sentence follow",
         "readAlongHearWord": "Hear word",
-        "readAlongVocabTitle": "Tap a highlighted word for its plain-English meaning"
+        "readAlongVocabTitle": "Tap a highlighted word for its plain-English meaning",
+        "projectorModeBtn": "Projector mode",
+        "exitProjectorBtn": "Exit Projector",
+        "visualMathTab": "Visual Math",
+        "slipQrCaption": "Scan with Staff Cohort Rollup (zero personal info)",
+        "l1TipsPrefix": "Tips for",
+        "languageBridgeTitle": "Language Bridge & Cognates"
       }
     },
     "fr": {
@@ -427,7 +433,13 @@
         "readAlongSubtitle": "12 histoires du quotidien dans le Maine (niveaux EFL 1–4) avec audio de studio, suivi phrase par phrase, vocabulaire interactif et questions.",
         "readAlongFollowMode": "Suivi phrase par phrase",
         "readAlongHearWord": "Écouter le mot",
-        "readAlongVocabTitle": "Touchez un mot surligné pour sa définition simple"
+        "readAlongVocabTitle": "Touchez un mot surligné pour sa définition simple",
+        "projectorModeBtn": "Mode projecteur",
+        "exitProjectorBtn": "Quitter le mode projecteur",
+        "visualMathTab": "Maths visuelles",
+        "slipQrCaption": "Scanner avec le bilan de cohorte (aucune donnée personnelle)",
+        "l1TipsPrefix": "Conseils pour",
+        "languageBridgeTitle": "Passerelle linguistique et mots apparentés"
       }
     },
     "pt": {
@@ -632,7 +644,13 @@
         "readAlongSubtitle": "12 histórias do dia a dia no Maine (níveis EFL 1–4) com áudio de estúdio, leitura frase por frase, vocabulário interativo e perguntas.",
         "readAlongFollowMode": "Seguir frase por frase",
         "readAlongHearWord": "Ouvir palavra",
-        "readAlongVocabTitle": "Toque em uma palavra destacada para ver o significado"
+        "readAlongVocabTitle": "Toque em uma palavra destacada para ver o significado",
+        "projectorModeBtn": "Modo projetor",
+        "exitProjectorBtn": "Sair do modo projetor",
+        "visualMathTab": "Matemática visual",
+        "slipQrCaption": "Escanear no resumo da turma (sem dados pessoais)",
+        "l1TipsPrefix": "Dicas para",
+        "languageBridgeTitle": "Ponte linguística e cognatos"
       }
     },
     "es": {
@@ -837,7 +855,13 @@
         "readAlongSubtitle": "12 historias cotidianas de Maine (niveles EFL 1–4) con audio de estudio, lectura oración por oración, vocabulario interactivo y preguntas.",
         "readAlongFollowMode": "Seguir oración por oración",
         "readAlongHearWord": "Escuchar palabra",
-        "readAlongVocabTitle": "Toca una palabra resaltada para ver su significado"
+        "readAlongVocabTitle": "Toca una palabra resaltada para ver su significado",
+        "projectorModeBtn": "Modo proyector",
+        "exitProjectorBtn": "Salir del modo proyector",
+        "visualMathTab": "Matemática visual",
+        "slipQrCaption": "Escanear con el resumen del grupo (sin datos personales)",
+        "l1TipsPrefix": "Consejos para",
+        "languageBridgeTitle": "Puente lingüístico y cognados"
       }
     },
     "ar": {
@@ -1042,7 +1066,13 @@
         "readAlongSubtitle": "12 قصة يومية من ولاية مين (المستويات EFL 1–4) مع صوت استوديو، ومتابعة جملة بجملة، ومفردات تفاعلية، وأسئلة فهم.",
         "readAlongFollowMode": "المتابعة جملة بجملة",
         "readAlongHearWord": "استمع للكلمة",
-        "readAlongVocabTitle": "انقر على كلمة مظللة لمعرفة معناها البسيط"
+        "readAlongVocabTitle": "انقر على كلمة مظللة لمعرفة معناها البسيط",
+        "projectorModeBtn": "وضع العرض",
+        "exitProjectorBtn": "إنهاء وضع العرض",
+        "visualMathTab": "الرياضيات البصرية",
+        "slipQrCaption": "امسح الرمز في ملخص المجموعة (دون بيانات شخصية)",
+        "l1TipsPrefix": "نصائح لمتحدثي",
+        "languageBridgeTitle": "جسر اللغة والكلمات المشتركة"
       }
     },
     "so": {
@@ -1247,7 +1277,13 @@
         "readAlongSubtitle": "12 sheeko nolol-maalmeed oo Maine ah (heerarka EFL 1–4) oo leh cod istuudiyo, raacitaan jumlad-jumlad ah, eray-bixin taabasho, iyo su'aalo faham.",
         "readAlongFollowMode": "Raac jumlad-jumlad",
         "readAlongHearWord": "Dhageyso erayga",
-        "readAlongVocabTitle": "Taabo erayga calaamadsan si aad u aragto macnahiisa"
+        "readAlongVocabTitle": "Taabo erayga calaamadsan si aad u aragto macnahiisa",
+        "projectorModeBtn": "Habka borojektarka",
+        "exitProjectorBtn": "Ka bax borojektarka",
+        "visualMathTab": "Xisaabta muuqaalka",
+        "slipQrCaption": "Ku iskaan koobiga kooxda (xog shakhsi ma leh)",
+        "l1TipsPrefix": "Talooyin loogu talagalay",
+        "languageBridgeTitle": "Buundada luqadda iyo erayada"
       }
     },
     "sw": {
@@ -1452,7 +1488,13 @@
         "readAlongSubtitle": "Hadithi 12 za maisha ya kila siku za Maine (viwango vya EFL 1–4) zenye sauti ya studio, ufuatiliaji wa sentensi kwa sentensi, msamiati wa kugusa, na maswali.",
         "readAlongFollowMode": "Fuata sentensi kwa sentensi",
         "readAlongHearWord": "Sikia neno",
-        "readAlongVocabTitle": "Gusa neno lililoangaziwa kwa maana yake rahisi"
+        "readAlongVocabTitle": "Gusa neno lililoangaziwa kwa maana yake rahisi",
+        "projectorModeBtn": "Hali ya projekta",
+        "exitProjectorBtn": "Ondoka kwenye projekta",
+        "visualMathTab": "Hisabati ya kuona",
+        "slipQrCaption": "Changanua na muhtasari wa kundi (hakuna taarifa binafsi)",
+        "l1TipsPrefix": "Vidokezo kwa",
+        "languageBridgeTitle": "Daraja la lugha na maneno yanayofanana"
       }
     },
     "ht": {
@@ -1657,7 +1699,13 @@
         "readAlongSubtitle": "12 istwa chak jou nan Maine (nivo EFL 1–4) ak odyo estidyo, swivi fraz pa fraz, vokabilè pou peze, ak kesyon konpreyansyon.",
         "readAlongFollowMode": "Swiv fraz pa fraz",
         "readAlongHearWord": "Koute mo a",
-        "readAlongVocabTitle": "Peze yon mo ki make pou wè siyifikasyon senp li"
+        "readAlongVocabTitle": "Peze yon mo ki make pou wè siyifikasyon senp li",
+        "projectorModeBtn": "Mòd pwojektè",
+        "exitProjectorBtn": "Soti nan pwojektè",
+        "visualMathTab": "Matematik vizyèl",
+        "slipQrCaption": "Eskane ak rezime gwoup la (pa gen enfòmasyon pèsonèl)",
+        "l1TipsPrefix": "Konsèy pou",
+        "languageBridgeTitle": "Pon lang ak mo ki sanble"
       }
     },
     "vi": {
@@ -1862,7 +1910,13 @@
         "readAlongSubtitle": "12 câu chuyện đời sống hằng ngày ở Maine (cấp độ EFL 1–4) có âm thanh phòng thu, chế độ theo dõi từng câu, từ vựng chạm để xem nghĩa và câu hỏi đọc hiểu.",
         "readAlongFollowMode": "Theo dõi từng câu",
         "readAlongHearWord": "Nghe từ",
-        "readAlongVocabTitle": "Chạm vào từ được đánh dấu để xem nghĩa đơn giản"
+        "readAlongVocabTitle": "Chạm vào từ được đánh dấu để xem nghĩa đơn giản",
+        "projectorModeBtn": "Chế độ máy chiếu",
+        "exitProjectorBtn": "Thoát máy chiếu",
+        "visualMathTab": "Toán trực quan",
+        "slipQrCaption": "Quét bằng bảng tổng hợp lớp (không có thông tin cá nhân)",
+        "l1TipsPrefix": "Mẹo cho người nói",
+        "languageBridgeTitle": "Cầu nối ngôn ngữ & từ đồng nguồn"
       }
     },
     "zh": {
@@ -2067,7 +2121,13 @@
         "readAlongSubtitle": "12 篇缅因州日常生活故事（EFL 1–4 级），配有录音室音频、逐句跟读模式、点词查释义与理解测验。",
         "readAlongFollowMode": "逐句跟读",
         "readAlongHearWord": "听单词",
-        "readAlongVocabTitle": "点击高亮单词查看简明英语释义"
+        "readAlongVocabTitle": "点击高亮单词查看简明英语释义",
+        "projectorModeBtn": "投影模式",
+        "exitProjectorBtn": "退出投影模式",
+        "visualMathTab": "可视化数学",
+        "slipQrCaption": "使用教职工汇总工具扫描（不含个人信息）",
+        "l1TipsPrefix": "发音提示：",
+        "languageBridgeTitle": "语言桥梁与借词规律"
       }
     },
     "ln": {
@@ -2272,7 +2332,13 @@
         "readAlongSubtitle": "Masolo 12 ya bomoi ya mokolo na mokolo na Maine (EFL 1–4) na mongongo ya studio, kolanda fraze na fraze, maloba ya kofina mpe mituna.",
         "readAlongFollowMode": "Kolanda fraze na fraze",
         "readAlongHearWord": "Yoka liloba",
-        "readAlongVocabTitle": "Fina liloba oyo etyami elembo mpo na ndimbola na yango"
+        "readAlongVocabTitle": "Fina liloba oyo etyami elembo mpo na ndimbola na yango",
+        "projectorModeBtn": "Lolenge ya projecteur",
+        "exitProjectorBtn": "Bima na projecteur",
+        "visualMathTab": "Matematiki ya komona",
+        "slipQrCaption": "Scanner na mokuse ya etuluku (makambo ya moto ezali te)",
+        "l1TipsPrefix": "Toli mpo na",
+        "languageBridgeTitle": "Ntalo ya lokota mpe maloba"
       }
     },
     "rw": {
@@ -2477,7 +2543,13 @@
         "readAlongSubtitle": "Inkuru 12 z'ubuzima bwa buri munsi muri Maine (EFL 1–4) zifite amajwi ya studio, gukurikira interuro ku yindi, amagambo asobanurwa ukanda, n'ibibazo.",
         "readAlongFollowMode": "Kurikira interuro ku yindi",
         "readAlongHearWord": "Umva ijambo",
-        "readAlongVocabTitle": "Kanda ku ijambo ryerekanwe ngo ubone igisobanuro cyaryo"
+        "readAlongVocabTitle": "Kanda ku ijambo ryerekanwe ngo ubone igisobanuro cyaryo",
+        "projectorModeBtn": "Uburyo bwa porojegiteri",
+        "exitProjectorBtn": "Sohoka muri porojegiteri",
+        "visualMathTab": "Imibare igaragara",
+        "slipQrCaption": "Sikana mu ncamake y’itsinda (nta makuru bwite)",
+        "l1TipsPrefix": "Inama ku",
+        "languageBridgeTitle": "Ikiraro cy’ururimi n’amagambo"
       }
     },
     "km": {
@@ -2682,7 +2754,13 @@
         "readAlongSubtitle": "រឿងប្រចាំថ្ងៃនៅរដ្ឋ Maine ចំនួន ១២ (កម្រិត EFL 1–4) ដែលមានសំឡេងស្ទូឌីយោ ការតាមដានតាមប្រយោគ ពាក្យចុចមើលអត្ថន័យ និងសំណួរស្ទង់ការយល់ដឹង។",
         "readAlongFollowMode": "តាមដានតាមប្រយោគ",
         "readAlongHearWord": "ស្តាប់ពាក្យ",
-        "readAlongVocabTitle": "ចុចលើពាក្យដែលគូសចំណាំ ដើម្បីមើលអត្ថន័យងាយៗ"
+        "readAlongVocabTitle": "ចុចលើពាក្យដែលគូសចំណាំ ដើម្បីមើលអត្ថន័យងាយៗ",
+        "projectorModeBtn": "របៀបបញ្ចាំងស្លាយ",
+        "exitProjectorBtn": "ចាកចេញពីរបៀបបញ្ចាំង",
+        "visualMathTab": "គណិតវិទ្យាជារូបភាព",
+        "slipQrCaption": "ស្កេនជាមួយតារាងសង្ខេបក្រុម (គ្មានព័ត៌មានផ្ទាល់ខ្លួន)",
+        "l1TipsPrefix": "គន្លឹះសម្រាប់អ្នកនិយាយ",
+        "languageBridgeTitle": "ស្ពានភាសា និងពាក្យស្រដៀង"
       }
     },
     "rn": {
@@ -2887,7 +2965,13 @@
         "readAlongSubtitle": "Inkuru 12 z'ubuzima bwa misi yose muri Maine (EFL 1–4) zifise amajwi ya studio, gukurikira interuro ku yindi, amajambo asobanurwa ukanda, n'ibibazo.",
         "readAlongFollowMode": "Kurikira interuro ku yindi",
         "readAlongHearWord": "Umviriza ijambo",
-        "readAlongVocabTitle": "Fyonda ku jambo ryerekanwe urabe insobanuro yaryo"
+        "readAlongVocabTitle": "Fyonda ku jambo ryerekanwe urabe insobanuro yaryo",
+        "projectorModeBtn": "Uburyo bwa porojegiteri",
+        "exitProjectorBtn": "Vamwo muri porojegiteri",
+        "visualMathTab": "Ibiharuro biboneka",
+        "slipQrCaption": "Sikana mu ncamake y’umugwi (nta makuru bwite)",
+        "l1TipsPrefix": "Impanuro ku",
+        "languageBridgeTitle": "Ikiraro c’ururimi n’amajambo"
       }
     },
     "ps": {
@@ -3092,7 +3176,13 @@
         "readAlongSubtitle": "د مین ایالت د ورځني ژوند ۱۲ کیسې (EFL 1–4 کچې) د سټوډیو غږ، جمله په جمله تعقیب، د لغت کلیک تعریف او د پوهېدو پوښتنو سره.",
         "readAlongFollowMode": "جمله په جمله تعقیب",
         "readAlongHearWord": "لغت واورئ",
-        "readAlongVocabTitle": "د ساده مانا لپاره پر نښه شوي لغت کلیک وکړئ"
+        "readAlongVocabTitle": "د ساده مانا لپاره پر نښه شوي لغت کلیک وکړئ",
+        "projectorModeBtn": "د پروجیکټر حالت",
+        "exitProjectorBtn": "له پروجیکټر څخه ووځئ",
+        "visualMathTab": "انځوریز ریاضي",
+        "slipQrCaption": "د ډلې لنډیز سره یې سکن کړئ (شخصي معلومات نشته)",
+        "l1TipsPrefix": "لارښوونې د",
+        "languageBridgeTitle": "د ژبې پل او ګډ لغتونه"
       }
     },
     "fa": {
@@ -3297,7 +3387,13 @@
         "readAlongSubtitle": "۱۲ داستان روزمره از ایالت مین (سطوح EFL 1–4) همراه با صدای استودیویی، دنبال‌کردن جمله به جمله، معنی واژه‌ها با لمس، و پرسش‌های درک مطلب.",
         "readAlongFollowMode": "دنبال‌کردن جمله به جمله",
         "readAlongHearWord": "شنیدن واژه",
-        "readAlongVocabTitle": "برای دیدن معنی ساده، روی واژهٔ برجسته بزنید"
+        "readAlongVocabTitle": "برای دیدن معنی ساده، روی واژهٔ برجسته بزنید",
+        "projectorModeBtn": "حالت پروژکتور",
+        "exitProjectorBtn": "خروج از حالت پروژکتور",
+        "visualMathTab": "ریاضی دیداری",
+        "slipQrCaption": "اسکن با خلاصه گروهی کارکنان (بدون اطلاعات شخصی)",
+        "l1TipsPrefix": "نکته‌هایی برای فارسی‌زبانان",
+        "languageBridgeTitle": "پل زبانی و واژه‌های آشنا"
       }
     }
   }

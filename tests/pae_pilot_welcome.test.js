@@ -10,6 +10,8 @@ const make = require('../dev-tools/pae-study/bridge/welcome-cards.cjs');
 const makeDeviceCheck = require('../dev-tools/pae-study/bridge/device-check.cjs');
 const makePhraseSheets = require('../dev-tools/pae-study/bridge/phrase-sheets.cjs');
 const makeTutorCompanion = require('../dev-tools/pae-study/bridge/tutor-companion.cjs');
+const makeDeskTents = require('../dev-tools/pae-study/bridge/desk-tents.cjs');
+const makeItBrief = require('../dev-tools/pae-study/bridge/it-privacy-brief.cjs');
 const decode = require('../vendor/jsqr-1.4.0.js');
 const guide = readFileSync(resolve(import.meta.dirname, '../pae-study.html'), 'utf8');
 const { languages, ui } = JSON.parse(guide.match(/id="lesson-data">(.+?)<\/script>/)[1]);
@@ -54,7 +56,7 @@ describe('Waitlist Bridge take-home invitations', () => {
     const build = require('../dev-tools/pae-study/bridge/pilot-start.cjs');
     const protocol = readFileSync(resolve(import.meta.dirname, '../docs/pae-waitlist-bridge-pilot.md'), 'utf8');
     for (const kit of [null, 'PAE-Waitlist-Bridge-Pilot-Kit.pdf']) {
-      const startHtml = build(protocol, kit, !!kit, !!kit, !!kit);
+      const startHtml = build(protocol, kit, !!kit, !!kit, !!kit, !!kit);
       expect(startHtml).toContain("connect-src 'none'");
       expect(startHtml).toContain("form-action 'none'");
       const styleBody = startHtml.match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -71,8 +73,12 @@ describe('Waitlist Bridge take-home invitations', () => {
         'staff/pae-language-review.html',
         'staff/pae-welcome-cards.html', 'staff/pae-listening-cards.html',
         'staff/pae-waitlist-bridge-observation.html', 'staff/pae-waitlist-bridge-totals.html',
-        'staff/pae-everyday-phrases.html', 'staff/pae-tutor-companion.html', 'staff/pae-device-check.html',
-        ...(kit ? ['staff/' + kit, 'staff/PAE-Everyday-Phrases.pdf', 'staff/PAE-Language-Guide.pdf', 'staff/PAE-Tutor-Companion.pdf'] : [])
+        'staff/pae-everyday-phrases.html', 'staff/pae-tutor-companion.html',
+        'staff/pae-desk-tents.html', 'staff/pae-it-privacy-brief.html', 'staff/pae-device-check.html',
+        ...(kit ? [
+          'staff/' + kit, 'staff/PAE-Everyday-Phrases.pdf', 'staff/PAE-Language-Guide.pdf',
+          'staff/PAE-Tutor-Companion.pdf', 'staff/PAE-IT-Privacy-Accessibility-Brief.pdf'
+        ] : [])
       ].sort());
       expect(local.filter(href => href.includes('?'))).toEqual(['site/pae-study.html?shared=1']);
       expect(doc.querySelector('nav.preview a[href*="shared"]')).toBeNull();
@@ -82,9 +88,12 @@ describe('Waitlist Bridge take-home invitations', () => {
       expect(doc.querySelector('nav.links a[href="staff/pae-device-check.html"]').textContent).toContain('Multi-Device Pilot Readiness Matrix');
       expect(doc.querySelector('nav.links a[href="staff/pae-listening-cards.html"]').textContent).toContain('0.75× Slow');
       expect(doc.querySelector('nav.links a[href="staff/pae-waitlist-bridge-totals.html"]').textContent).toContain('working totals (.json)');
+      expect(doc.querySelector('nav.links a[href="staff/pae-waitlist-bridge-totals.html"]').textContent).toContain('QR code (PAE1|)');
       expect(doc.querySelector('nav.links a[href*="shared"]').textContent).toContain('turns off automatic return');
       expect(doc.querySelector('nav.links a[href="staff/pae-everyday-phrases.html"]').textContent).toContain('six printable packs');
       expect(doc.querySelector('nav.links a[href="staff/pae-tutor-companion.html"]').textContent).toContain('1-on-1 Tutor Companion');
+      expect(doc.querySelector('nav.links a[href="staff/pae-desk-tents.html"]').textContent).toContain('QR table tents');
+      expect(doc.querySelector('nav.links a[href="staff/pae-it-privacy-brief.html"]').textContent).toContain('WCAG 2.1 AA');
       expect(startHtml).toContain('4,104');
       expect(startHtml).toContain('2,619 bridge + 237 core + 720 multilingual + 528 pre-literate');
       expect(startHtml).toContain('1,524 library-only studio recordings');
@@ -94,6 +103,10 @@ describe('Waitlist Bridge take-home invitations', () => {
       expect(startHtml).toContain('~9–36 MB');
       expect(startHtml).toContain('~80 MB');
       expect(startHtml).toContain('12 Leveled Read-Along Portland Stories (EFL 1–4)');
+      expect(startHtml).toContain('Language Bridge &amp; Cognates');
+      expect(startHtml).toContain('4 interactive Visual Math Manipulatives');
+      expect(startHtml).toContain('Projector Mode');
+      expect(startHtml).toContain('PAE1|');
       expect(startHtml).toContain('LESLLA Survival Numeracy');
       expect(startHtml).toContain('Pronunciation &amp; Voice Lab');
       expect(startHtml).toContain('Sentence Builder &amp; Grammar');
@@ -1079,6 +1092,93 @@ describe('Waitlist Bridge pilot totals zero-PII JSON save and reopen', () => {
     expect(byId('slip-list').querySelectorAll('li')).toHaveLength(1);
     expect(byId('slip-notice').textContent).toBe('0 new valid slips added (1 existing slip kept).');
 
+    // Compact PAE1| Slip QR decode, SHA-256 verification, duplicate check, PII rejection & camera fallback
+    const toCompactQr = (slip, dropStories = false) => {
+      const drills = [
+        slip.esolDrills.lessons || 0,
+        slip.esolDrills.minimalPairs || 0,
+        slip.esolDrills.sentenceBuilder || 0,
+        slip.esolDrills.grammarCloze || 0,
+        slip.esolDrills.lesllaNumeracy || 0,
+        ...(dropStories ? [] : [slip.esolDrills.readAlongStories || 0])
+      ];
+      return 'PAE1|' + JSON.stringify({
+        d: slip.date,
+        m: [slip.activeMinutes, slip.loggedMinutes, slip.totalMinutes, slip.sessions],
+        a: ['hiset', 'casas', 'uscis', 'esol', 'diglit', 'career', 'hours'].map(k => slip.activeMinutesByTrack[k] || 0),
+        t: ['hiset', 'casas', 'uscis', 'cna', 'cdl', 'acc'].map(k => {
+          const r = slip.tracks[k];
+          return [r.tried, r.correct, r.mastered, r.due];
+        }),
+        l: slip.lessonsCompleted,
+        e: drills,
+        g: slip.diglitCompleted,
+        x: [slip.diagnostic.formA, slip.diagnostic.formB],
+        c: slip.verificationCode
+      });
+    };
+    const pasteQr = text => {
+      byId('slip-qr-input').value = text;
+      byId('import-slip-qr').click();
+    };
+
+    // Valid 6-key Phase 13 compact QR adds slipB alongside existing slipA
+    pasteQr(toCompactQr(slipB));
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(2);
+    expect(byId('slip-notice').textContent).toContain('Verified and added 1 study summary slip from pasted QR');
+    expect(byId('slip-notice').textContent).toContain(slipB.verificationCode);
+    expect(byId('slip-kpis').textContent).toContain('21 ESOL · 3 DigLit');
+    expect(byId('slip-qr-input').value).toBe('');
+
+    // Duplicate QR skipped cleanly while keeping 2 existing slips
+    pasteQr(toCompactQr(slipB));
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(2);
+    expect(byId('slip-notice').textContent).toContain('Skipped 1 duplicate slip.');
+    expect(byId('slip-notice').textContent).toContain('0 new valid slips added (2 existing slips kept).');
+
+    // 5-element e-array fallback expands readAlongStories: 0 and verifies cleanly
+    const slipFiveKey = signSlip({
+      ...slipA,
+      date: '2026-12-29',
+      esolDrills: { lessons: 1, minimalPairs: 1, sentenceBuilder: 0, grammarCloze: 0, lesllaNumeracy: 1, readAlongStories: 0 }
+    });
+    delete slipFiveKey.verificationCode;
+    const signedFive = signSlip(slipFiveKey);
+    pasteQr(toCompactQr(signedFive, true));
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(3);
+    expect(byId('slip-notice').textContent).toContain(signedFive.verificationCode);
+
+    // Tampered compact QR rejected cleanly
+    const tamperedQr = toCompactQr(slipB).replace(slipB.date, '2099-01-01');
+    pasteQr(tamperedQr);
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(3);
+    expect(byId('slip-notice').classList.contains('warning')).toBe(true);
+    expect(byId('slip-notice').textContent).toContain('Verification code mismatch');
+    expect(byId('slip-notice').textContent).toContain('0 new valid slips added (3 existing slips kept).');
+
+    // PII key inside compact QR rejected with privacy alert BEFORE expansion
+    const piiCompactObj = JSON.parse(toCompactQr(slipB).slice(5));
+    piiCompactObj.email = 'blocked@example.org';
+    pasteQr('PAE1|' + JSON.stringify(piiCompactObj));
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(3);
+    expect(byId('slip-privacy').textContent).toContain('Privacy block');
+    expect(byId('slip-privacy').textContent).toContain('email');
+    expect(byId('slip-notice').textContent).toBe('0 new valid slips added (3 existing slips kept).');
+
+    // Extra unexpected compact key rejected cleanly
+    const extraKeyObj = JSON.parse(toCompactQr(slipB).slice(5));
+    extraKeyObj.z = 1;
+    pasteQr('PAE1|' + JSON.stringify(extraKeyObj));
+    expect(byId('slip-list').querySelectorAll('li')).toHaveLength(3);
+    expect(byId('slip-notice').textContent).toContain('Unexpected QR field: z');
+
+    // Camera QR button falls back gracefully when BarcodeDetector is unavailable and stays hidden via CSS
+    expect(totalsHtml).toContain('.slip-qr-camera[hidden]{display:none}');
+    byId('scan-slip-qr').click();
+    expect(byId('slip-qr-camera').hidden).toBe(true);
+    expect(byId('slip-notice').classList.contains('warning')).toBe(true);
+    expect(byId('slip-notice').textContent).toContain('Paste a scanned PAE1| QR code below');
+
     byId('clear-slips').click();
     expect(byId('slip-output').hidden).toBe(true);
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
@@ -1191,5 +1291,120 @@ describe('1-on-1 Volunteer Tutor Companion sheets', () => {
     expect(doc.getElementById('sheet-leslla').textContent).toContain('LESLLA Survival Numeracy');
     expect(doc.getElementById('sheet-esol').textContent).toContain('Read-Along Portland Story');
     expect(doc.getElementById('sheet-hiset').textContent).toMatch(/~80\s*MB/);
+  });
+});
+
+describe('Learning Lab QR table tents', () => {
+  it('enforces strict SHA-256 CSP, validates HTTPS URLs, and generates independently decodable station deep-link QRs', () => {
+    const tentsHtml = makeDeskTents();
+    expect(tentsHtml).toContain("connect-src 'none'");
+    expect(tentsHtml).toContain("form-action 'none'");
+    expect(/\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|innerHTML/i.test(tentsHtml)).toBe(false);
+    for (const [, body] of tentsHtml.matchAll(/<(?:style|script)>([\s\S]*?)<\/(?:style|script)>/g)) {
+      expect(tentsHtml).toContain("'sha256-" + createHash('sha256').update(body).digest('base64') + "'");
+    }
+
+    const { window } = new JSDOM(tentsHtml, {
+      url: 'https://staff.example.org/pae-desk-tents.html',
+      runScripts: 'dangerously',
+      beforeParse(w) { w.print = vi.fn(); }
+    });
+    open.push(window);
+    const doc = window.document;
+    const get = s => doc.querySelector(s);
+    const all = s => [...doc.querySelectorAll(s)];
+    const setAddr = val => {
+      const inp = get('#address');
+      inp.value = val;
+      inp.dispatchEvent(new window.Event('input', { bubbles: true }));
+    };
+
+    expect(get('a')).toBeNull();
+    expect(get('#print').disabled).toBe(true);
+    expect(all('.tent')).toHaveLength(6);
+    expect(all('.tent-qr svg')).toHaveLength(0);
+
+    // Rejects non-HTTPS, localhost, LAN IP, query/hash, and wrong filenames
+    for (const bad of [
+      'http://school.example.org/pae-library.html',
+      'https://localhost/pae-library.html',
+      'https://192.168.1.5/pae-library.html',
+      'https://school.example.org/pae-library.html?x=1',
+      'https://school.example.org/pae-library.html#tab=esol',
+      'https://school.example.org/index.html'
+    ]) {
+      setAddr(bad);
+      expect(get('#print').disabled, bad).toBe(true);
+      expect(all('.tent-qr svg'), bad).toHaveLength(0);
+    }
+
+    // Valid pae-library.html generates 6 decodable QR SVGs matching @lib-core deep-link hashes
+    const libUrl = 'https://school.example.org/learning/pae-library.html';
+    setAddr(libUrl);
+    expect(get('#print').disabled).toBe(false);
+    expect(doc.body.classList.contains('ready')).toBe(true);
+    const expectedHashes = [
+      '#tab=esol&sub=read-along',
+      '#tab=esol&sub=numeracy',
+      '#tab=hiset&lesson=hiset-math',
+      '#tab=uscis',
+      '#tab=career&sub=cna',
+      '#tab=diglit'
+    ];
+    const svgs = all('.tent-qr svg');
+    expect(svgs).toHaveLength(6);
+    expect(svgs.map(readQr)).toEqual(expectedHashes.map(h => libUrl + h));
+
+    // Pasting pae-study.html normalizes cleanly to pae-library.html
+    setAddr('https://school.example.org/learning/pae-study.html');
+    expect(get('#status').textContent).toContain('pae-library.html');
+    expect(readQr(all('.tent-qr svg')[0])).toBe(libUrl + '#tab=esol&sub=read-along');
+
+    // Projector Mode toggle appends &projector=1 to every station QR
+    get('#include-projector').checked = true;
+    get('#include-projector').dispatchEvent(new window.Event('change', { bubbles: true }));
+    expect(all('.tent-qr svg').map(readQr)).toEqual(expectedHashes.map(h => libUrl + h + '&projector=1'));
+
+    // Station filtering & clear/select-all controls
+    get('#clear-all').click();
+    expect(get('#print').disabled).toBe(true);
+    expect(all('.tent')).toHaveLength(0);
+    get('#select-all').click();
+    expect(get('#print').disabled).toBe(false);
+    expect(all('.tent')).toHaveLength(6);
+    get('#print').click();
+    expect(window.print).toHaveBeenCalledOnce();
+    expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+  }, 30000);
+});
+
+describe('1-Page IT Security, Privacy & Accessibility Brief', () => {
+  it('stays script-free and form-free with strict SHA-256 CSP and documents zero-PII, CSP, WCAG 2.1 AA, and verification commands', () => {
+    const briefHtml = makeItBrief();
+    const { window } = new JSDOM(briefHtml);
+    open.push(window);
+    const doc = window.document;
+
+    expect(doc.querySelector('script,iframe,[src],form,input,button,a')).toBeNull();
+    expect(briefHtml).toContain("default-src 'none'");
+    expect(briefHtml).toContain("form-action 'none'");
+    const styleText = doc.querySelector('style').textContent;
+    expect(briefHtml).toContain("'sha256-" + createHash('sha256').update(styleText).digest('base64') + "'");
+    expect(styleText).toContain('@media print');
+    expect(styleText).toContain('height:10.16in');
+
+    const sheets = [...doc.querySelectorAll('section.sheet')];
+    expect(sheets).toHaveLength(1);
+    const txt = sheets[0].textContent;
+    expect(txt).toContain('Zero PII');
+    expect(txt).toContain('Zero localStorage');
+    expect(txt).toContain("connect-src 'none'");
+    expect(txt).toContain('Permissions-Policy: microphone=()');
+    expect(txt).toContain('WCAG 2.1 AA');
+    expect(txt).toContain('4,104');
+    expect(txt).toContain('936');
+    expect(txt).toContain('verify_pae_host_bundle.cjs');
+    expect(txt).toContain('package_pae_pilot.cjs --check-extracted');
+    expect(txt).toContain('audit_pae_mcq_quality.cjs');
   });
 });

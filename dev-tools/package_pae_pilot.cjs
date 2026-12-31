@@ -14,8 +14,11 @@ const listeningCards = require('./pae-study/bridge/listening-cards.cjs');
 const welcomeCards = require('./pae-study/bridge/welcome-cards.cjs');
 const phraseSheets = require('./pae-study/bridge/phrase-sheets.cjs');
 const tutorCompanion = require('./pae-study/bridge/tutor-companion.cjs');
+const deskTents = require('./pae-study/bridge/desk-tents.cjs');
+const itPrivacyBrief = require('./pae-study/bridge/it-privacy-brief.cjs');
 const { verifyPrintEdition } = require('./build_pae_phrase_sheets.cjs');
 const { verifyPrintEdition: verifyTutorEdition } = require('./build_pae_tutor_companion.cjs');
+const { verifyPrintEdition: verifyItBriefEdition } = require('./build_pae_it_brief.cjs');
 const { readPilotPrint } = require('./build_pae_pilot_pdf.cjs');
 const pilotStart = require('./pae-study/bridge/pilot-start.cjs');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
@@ -27,8 +30,8 @@ const banks = ['pae_audio', 'pae_bridge_audio', 'pae_multilingual_audio', 'pae_p
 async function pack() {
   const args = process.argv.slice(2);
   for (const arg of args) {
-    if (!/^--(?:kit|phrases|languages|tutor)=.+/.test(arg) && arg !== '--check' && arg !== '--check-extracted') {
-      throw Error('Usage: node dev-tools/package_pae_pilot.cjs [--kit=file] [--phrases=file] [--languages=file] [--tutor=file] [--check | --check-extracted]');
+    if (!/^--(?:kit|phrases|languages|tutor|it-brief)=.+/.test(arg) && arg !== '--check' && arg !== '--check-extracted') {
+      throw Error('Usage: node dev-tools/package_pae_pilot.cjs [--kit=file] [--phrases=file] [--languages=file] [--tutor=file] [--it-brief=file] [--check | --check-extracted]');
     }
   }
   const zip = new JSZip();
@@ -85,7 +88,13 @@ async function pack() {
   const tutorPdf = process.argv.find(value => value.startsWith('--tutor='));
   add('staff/pae-tutor-companion.html', tutorHtml);
   if (tutorPdf) add('staff/PAE-Tutor-Companion.pdf', verifyTutorEdition(path.resolve(tutorPdf.slice('--tutor='.length)), tutorHtml, 6));
-  add('Start here.html', pilotStart(read('docs/pae-waitlist-bridge-pilot.md'), supplied ? sheet : null, !!print, !!book, !!tutorPdf));
+  const deskTentsHtml = deskTents();
+  add('staff/pae-desk-tents.html', deskTentsHtml);
+  const itBriefHtml = itPrivacyBrief();
+  const itBriefPdf = process.argv.find(value => value.startsWith('--it-brief='));
+  add('staff/pae-it-privacy-brief.html', itBriefHtml);
+  if (itBriefPdf) add('staff/PAE-IT-Privacy-Accessibility-Brief.pdf', verifyItBriefEdition(path.resolve(itBriefPdf.slice('--it-brief='.length)), itBriefHtml, 1));
+  add('Start here.html', pilotStart(read('docs/pae-waitlist-bridge-pilot.md'), supplied ? sheet : null, !!print, !!book, !!tutorPdf, !!itBriefPdf));
   add('Start here.txt', [
     'AlloFlow | Waitlist Bridge',
     '',
@@ -110,7 +119,7 @@ async function pack() {
     'On Wi-Fi, download Guided learning (~8-9 MB). Tap Check download, then Test saved audio.',
     'With permission, turn off Wi-Fi and mobile data. Reopen the link in the same browser.',
     'Finish a lesson and check the saved progress. Restore the original connection settings.',
-    'Download a single selective track (~9-36 MB) or the Full study library (~80 MB) separately if you need its larger collection (936 audited MCQs across 18 banks, 4,104 site recordings, 30 Quick Lessons, 12 Leveled Read-Along Portland Stories, ESOL Voice/Sentence/Grammar labs, LESLLA Survival Numeracy) offline.',
+    'Download a single selective track (~9-36 MB) or the Full study library (~80 MB) separately if you need its larger collection (936 audited MCQs across 18 banks, 4,104 site recordings, 30 Quick Lessons, 12 Leveled Read-Along Portland Stories, L1 Phonology & Cognate Bridge, 4 Visual Math Manipulatives, Projector Mode, ESOL Voice/Sentence/Grammar labs, LESLLA Survival Numeracy) offline.',
     'The shared-device link is /pae-study.html?shared=1. Use guest visits on loaners.',
     'Use a dedicated browser profile. The loaner link hides unlocked profiles without locking them.',
     'End guest practice with Switch learner. Use Next Student separately in the library.',
@@ -125,6 +134,10 @@ async function pack() {
     ...(print ? ['For paper copies, print the matching page of staff/PAE-Everyday-Phrases.pdf.'] : []),
     'Open staff/pae-tutor-companion.html for six 1-on-1 volunteer tutor routine sheets covering every PAE track.',
     ...(tutorPdf ? ['For paper tutor binders, print staff/PAE-Tutor-Companion.pdf (6 Letter pages).'] : []),
+    'Open staff/pae-desk-tents.html to print 2-up foldable QR table tents for six Learning Lab study stations.',
+    'Open staff/pae-it-privacy-brief.html for the 1-page IT Security, Privacy & Accessibility Brief.',
+    ...(itBriefPdf ? ['Share staff/PAE-IT-Privacy-Accessibility-Brief.pdf (1 Letter page) with PAE and district IT reviewers.'] : []),
+    'In staff/pae-waitlist-bridge-totals.html, import Zero-PII Study Summary Slips via JSON or Scan/Paste PAE1| QR codes.',
     'In the guided lesson, save useful phrases and open My phrases to show or print them.',
     'Select “Try this device’s voice” to check local speech separately from English recordings.',
     'In Spoken answer choices, check that the recordings match the bus numbers and times.',
@@ -147,6 +160,8 @@ async function pack() {
     [path.join(root, 'output', 'PAE-Welcome-Cards.html'), welcome],
     [path.join(root, 'output', 'PAE-Everyday-Phrases.html'), phrases],
     [path.join(root, 'output', 'PAE-Tutor-Companion.html'), tutorHtml],
+    [path.join(root, 'output', 'PAE-Desk-Tents.html'), deskTentsHtml],
+    [path.join(root, 'output', 'PAE-IT-Privacy-Accessibility-Brief.html'), itBriefHtml],
     [out, bytes],
   ]);
   const extracted = args.includes('--check-extracted');
@@ -168,7 +183,7 @@ async function pack() {
         }
       }
     }
-    console.log('Verified the ZIP and four handouts' + (extracted ? ' plus ' + sums.size + ' extracted files' : '') + '.');
+    console.log('Verified the ZIP and six handouts' + (extracted ? ' plus ' + sums.size + ' extracted files' : '') + '.');
     return;
   }
   fs.mkdirSync(path.dirname(out), { recursive: true });

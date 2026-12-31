@@ -3593,6 +3593,7 @@
       { key: 'calc', label: 'Calculator' },
       { key: 'formulas', label: 'Formula Sheet' },
       { key: 'scratch', label: 'Scratchpad' },
+      { key: 'visual', label: 'Visual Math' },
     ];
     const tabBtns = Object.create(null);
     const panels = Object.create(null);
@@ -3734,7 +3735,10 @@
     const spClear = mkBtn(doc, 'Clear notes', () => { spArea.value = ''; spArea.focus(); }, { className: 'pae-scratchpad-clear' });
     panels.scratch.append(spLbl, spArea, spClear);
 
-    body.append(tabBar, panels.calc, panels.formulas, panels.scratch);
+    // Panel 4: Interactive Pure-DOM SVG Visual Math Manipulatives
+    const visualMathCtrl = mountVisualMathLab(panels.visual, { initialTool: 'bars' });
+
+    body.append(tabBar, panels.calc, panels.formulas, panels.scratch, panels.visual);
     drawer.append(body);
     container.replaceChildren(drawer);
 
@@ -3743,6 +3747,7 @@
       readoutVal.textContent = '0';
       errEl.textContent = '';
       spArea.value = '';
+      if (visualMathCtrl && typeof visualMathCtrl.reset === 'function') visualMathCtrl.reset();
       drawer.open = false;
       setTab('calc');
     }
@@ -3755,6 +3760,7 @@
       evaluate: evalCalc,
       getScratchpad: () => spArea.value,
       setScratchpad(v) { spArea.value = String(v == null ? '' : v); },
+      getVisualMath: () => visualMathCtrl,
       reset,
       clear: reset,
       getState: () => ({ open: drawer.open, activeTab, expression: calcInput.value, result: readoutVal.textContent, scratchpad: spArea.value }),
@@ -4105,6 +4111,13 @@
     renderPair();
     return {
       goTo(idx) { currentIdx = Math.max(0, Math.min(pairs.length - 1, Number(idx) || 0)); renderPair(); },
+      selectPairById(pairId) {
+        const idx = pairs.findIndex(p => p && p.id === pairId);
+        if (idx >= 0) {
+          currentIdx = idx;
+          renderPair();
+        }
+      },
       reset,
       cleanup() {
         if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
@@ -4930,6 +4943,442 @@
     };
   }
 
+  // ==================== PHASE 13: COMPACT SLIP QR (PAE1) & 4 PURE-DOM SVG MATH MANIPULATIVES ====================
+
+  const SLIP_QR_ACTIVITY_ORDER = ['hiset', 'casas', 'uscis', 'esol', 'diglit', 'career', 'hours'];
+  const SLIP_QR_TRACK_ORDER = ['hiset', 'casas', 'uscis', 'cna', 'cdl', 'acc'];
+  const SLIP_QR_DRILL_ORDER = ['lessons', 'minimalPairs', 'sentenceBuilder', 'grammarCloze', 'lesllaNumeracy', 'readAlongStories'];
+  const SLIP_QR_ALLOWED_KEYS = new Set(['d', 'm', 'a', 't', 'l', 'e', 'g', 'x', 'c']);
+  const SLIP_QR_PII_RE = /^(?:name|fullName|firstName|lastName|learnerName|studentName|email|phone|telephone|mobile|dob|birthDate|dateOfBirth|studentId|learnerId|learnerCode|ssn|address|street|notes?)$/i;
+
+  function toNonNegInt(v) {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  }
+
+  function encodeSlipQrPayload(slip) {
+    if (!slip || typeof slip !== 'object') throw new Error('Invalid slip object');
+    const act = slip.activeMinutesByTrack || {};
+    const tr = slip.tracks || {};
+    const ed = slip.esolDrills || {};
+    const dg = slip.diagnostic || {};
+    const compact = {
+      d: String(slip.date || ''),
+      m: [
+        toNonNegInt(slip.activeMinutes),
+        toNonNegInt(slip.loggedMinutes),
+        toNonNegInt(slip.totalMinutes),
+        toNonNegInt(slip.sessions),
+      ],
+      a: SLIP_QR_ACTIVITY_ORDER.map(k => toNonNegInt(act[k])),
+      t: SLIP_QR_TRACK_ORDER.map(k => {
+        const row = tr[k] || {};
+        return [toNonNegInt(row.tried), toNonNegInt(row.correct), toNonNegInt(row.mastered), toNonNegInt(row.due)];
+      }),
+      l: toNonNegInt(slip.lessonsCompleted),
+      e: SLIP_QR_DRILL_ORDER.map(k => toNonNegInt(ed[k])),
+      g: toNonNegInt(slip.diglitCompleted),
+      x: [
+        dg.formA === null || dg.formA === undefined ? null : toNonNegInt(dg.formA),
+        dg.formB === null || dg.formB === undefined ? null : toNonNegInt(dg.formB),
+      ],
+      c: String(slip.verificationCode || computeSlipVerificationCode(slip)),
+    };
+    return 'PAE1|' + JSON.stringify(compact);
+  }
+
+  function decodeSlipQrPayload(rawText) {
+    const raw = String(rawText == null ? '' : rawText).trim();
+    if (!raw.startsWith('PAE1|')) throw new Error('Slip QR must start with PAE1|');
+    const parsed = JSON.parse(raw.slice(5));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid PAE1 payload');
+    for (const k of Object.keys(parsed)) {
+      if (SLIP_QR_PII_RE.test(k)) throw new Error('Personal information field rejected (' + k + ')');
+      if (!SLIP_QR_ALLOWED_KEYS.has(k)) throw new Error('Unexpected PAE1 field: ' + k);
+    }
+    if (typeof parsed.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(parsed.d)) throw new Error('Invalid date');
+    if (!Array.isArray(parsed.m) || parsed.m.length !== 4) throw new Error('Invalid minutes tuple');
+    if (!Array.isArray(parsed.a) || parsed.a.length !== SLIP_QR_ACTIVITY_ORDER.length) throw new Error('Invalid activity tuple');
+    if (!Array.isArray(parsed.t) || parsed.t.length !== SLIP_QR_TRACK_ORDER.length) throw new Error('Invalid tracks tuple');
+    if (!Array.isArray(parsed.e) || (parsed.e.length !== 5 && parsed.e.length !== 6)) throw new Error('Invalid drills tuple');
+    if (!Array.isArray(parsed.x) || parsed.x.length !== 2) throw new Error('Invalid diagnostic tuple');
+    if (typeof parsed.c !== 'string' || !/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/.test(parsed.c)) throw new Error('Invalid verification code');
+
+    const activeMinutesByTrack = {};
+    SLIP_QR_ACTIVITY_ORDER.forEach((k, i) => { activeMinutesByTrack[k] = toNonNegInt(parsed.a[i]); });
+    const tracks = {};
+    SLIP_QR_TRACK_ORDER.forEach((k, i) => {
+      const row = parsed.t[i];
+      if (!Array.isArray(row) || row.length !== 4) throw new Error('Invalid track tuple: ' + k);
+      tracks[k] = {
+        tried: toNonNegInt(row[0]),
+        correct: toNonNegInt(row[1]),
+        mastered: toNonNegInt(row[2]),
+        due: toNonNegInt(row[3]),
+      };
+    });
+    const esolDrills = {};
+    SLIP_QR_DRILL_ORDER.forEach((k, i) => {
+      if (i < parsed.e.length) esolDrills[k] = toNonNegInt(parsed.e[i]);
+    });
+    const expanded = {
+      type: 'pae-waitlist-summary-slip-v1',
+      date: parsed.d,
+      activeMinutes: toNonNegInt(parsed.m[0]),
+      loggedMinutes: toNonNegInt(parsed.m[1]),
+      totalMinutes: toNonNegInt(parsed.m[2]),
+      sessions: toNonNegInt(parsed.m[3]),
+      activeMinutesByTrack,
+      tracks,
+      lessonsCompleted: toNonNegInt(parsed.l),
+      esolDrills,
+      diglitCompleted: toNonNegInt(parsed.g),
+      diagnostic: {
+        formA: parsed.x[0] === null ? null : toNonNegInt(parsed.x[0]),
+        formB: parsed.x[1] === null ? null : toNonNegInt(parsed.x[1]),
+      },
+      verificationCode: parsed.c,
+    };
+    const expected = computeSlipVerificationCode(expanded);
+    if (expected !== parsed.c) throw new Error('Verification code mismatch');
+    return expanded;
+  }
+
+  function mountVisualMathLab(container, opts) {
+    if (!container) throw new Error('mountVisualMathLab requires a container element.');
+    const doc = getDoc(container);
+    const cfg = opts && typeof opts === 'object' ? opts : {};
+    const validTools = ['bars', 'balance', 'doubleline', 'slope'];
+    let activeTool = validTools.includes(cfg.initialTool) ? cfg.initialTool : 'bars';
+
+    // Tool 1: Fraction & Percent Bars state
+    let numA = 3; let denA = 4;
+    let numB = 2; let denB = 5;
+
+    // Tool 2: Algebra Balance Scale (ax + b = c) state
+    const balancePresets = [
+      { a: 2, b: 4, c: 12 },
+      { a: 3, b: 6, c: 21 },
+      { a: 4, b: 5, c: 25 },
+      { a: 5, b: 10, c: 35 },
+    ];
+    let balIdx = 0;
+    let balStep = 0; // 0: ax + b = c, 1: ax = c - b, 2: x = (c - b)/a
+
+    // Tool 3: Double Number Line state
+    const dnlPresets = [
+      { id: 'tax', title: 'Maine 5.5% Sales Tax', topUnit: '$ purchase', bottomUnit: '$ tax (5.5%)', baseTop: 20, baseBottom: 1.1 },
+      { id: 'wage', title: 'Hourly Wage ($18/hr)', topUnit: 'hours', bottomUnit: '$ earned', baseTop: 1, baseBottom: 18 },
+      { id: 'discount', title: '25% Store Discount', topUnit: '$ price', bottomUnit: '$ saved (25%)', baseTop: 40, baseBottom: 10 },
+    ];
+    let dnlIdx = 0;
+    let dnlMult = 2;
+
+    // Tool 4: Coordinate Plane & Slope (y = mx + b) state
+    let slopeM = 2;
+    let slopeB = 1;
+
+    const shell = mk(doc, 'div', null, 'pae-vmath-shell');
+    const tabBar = mk(doc, 'div', null, 'pae-vmath-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'Interactive visual math tools');
+    const toolDefs = [
+      { key: 'bars', label: 'Fraction & % Bars' },
+      { key: 'balance', label: 'Balance Scale' },
+      { key: 'doubleline', label: 'Double Number Line' },
+      { key: 'slope', label: 'Coordinate Plane' },
+    ];
+    const tabBtns = Object.create(null);
+    const panel = mk(doc, 'div', null, 'pae-vmath-panel');
+    panel.setAttribute('role', 'tabpanel');
+
+    for (const td of toolDefs) {
+      const btnId = nextUid('vm-tab-' + td.key);
+      const b = mkBtn(doc, td.label, () => setTool(td.key), { className: 'pae-vmath-tab-btn' });
+      b.id = btnId;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(td.key === activeTool));
+      b.dataset.vmathTab = td.key;
+      tabBtns[td.key] = b;
+      tabBar.append(b);
+    }
+
+    shell.append(tabBar, panel);
+    container.replaceChildren(shell);
+
+    function setTool(key) {
+      activeTool = validTools.includes(key) ? key : 'bars';
+      for (const td of toolDefs) {
+        tabBtns[td.key].setAttribute('aria-selected', String(td.key === activeTool));
+      }
+      panel.setAttribute('aria-labelledby', tabBtns[activeTool].id);
+      renderTool();
+    }
+
+    function renderBars() {
+      panel.replaceChildren();
+      const decA = numA / denA;
+      const decB = numB / denB;
+      const pctA = Math.round(decA * 1000) / 10;
+      const pctB = Math.round(decB * 1000) / 10;
+      const cmp = Math.abs(decA - decB) < 1e-9 ? '=' : (decA > decB ? '>' : '<');
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 360 156', role: 'img', 'aria-label': 'Fraction bars comparing ' + numA + '/' + denA + ' and ' + numB + '/' + denB });
+      svg.dataset.vmathSvg = 'bars';
+      svg.append(svgEl(doc, 'rect', { x: 2, y: 2, width: 356, height: 152, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }));
+
+      function drawBar(y, num, den, fillHex, labelStr) {
+        const bx = 20; const bw = 320; const bh = 36;
+        svg.append(svgEl(doc, 'text', { x: bx, y: y - 7, 'font-size': 13, 'font-weight': 'bold', fill: '#162f39' }, labelStr));
+        const segW = bw / den;
+        for (let i = 0; i < den; i += 1) {
+          svg.append(svgEl(doc, 'rect', {
+            x: (bx + i * segW).toFixed(2),
+            y,
+            width: segW.toFixed(2),
+            height: bh,
+            fill: i < num ? fillHex : '#ffffff',
+            stroke: '#162f39',
+            'stroke-width': 1.5,
+          }));
+        }
+      }
+      drawBar(28, numA, denA, '#005f59', 'Bar A: ' + numA + '/' + denA + ' = ' + decA.toFixed(2) + ' (' + pctA + '%)');
+      drawBar(98, numB, denB, '#1e40af', 'Bar B: ' + numB + '/' + denB + ' = ' + decB.toFixed(2) + ' (' + pctB + '%)');
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const readout = mk(doc, 'p', numA + '/' + denA + ' (' + pctA + '%)  ' + cmp + '  ' + numB + '/' + denB + ' (' + pctB + '%)', 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const ctrlA = mk(doc, 'div', null, 'pae-vmath-controls');
+      ctrlA.append(
+        mk(doc, 'strong', 'Bar A:'),
+        mkBtn(doc, 'Num −', () => { numA = Math.max(0, numA - 1); renderBars(); }, { ariaLabel: 'Decrease Bar A numerator' }),
+        mkBtn(doc, 'Num +', () => { numA = Math.min(denA, numA + 1); renderBars(); }, { ariaLabel: 'Increase Bar A numerator' }),
+        mkBtn(doc, 'Den −', () => { denA = Math.max(1, denA - 1); numA = Math.min(numA, denA); renderBars(); }, { ariaLabel: 'Decrease Bar A denominator' }),
+        mkBtn(doc, 'Den +', () => { denA = Math.min(12, denA + 1); renderBars(); }, { ariaLabel: 'Increase Bar A denominator' })
+      );
+      const ctrlB = mk(doc, 'div', null, 'pae-vmath-controls');
+      ctrlB.append(
+        mk(doc, 'strong', 'Bar B:'),
+        mkBtn(doc, 'Num −', () => { numB = Math.max(0, numB - 1); renderBars(); }, { ariaLabel: 'Decrease Bar B numerator' }),
+        mkBtn(doc, 'Num +', () => { numB = Math.min(denB, numB + 1); renderBars(); }, { ariaLabel: 'Increase Bar B numerator' }),
+        mkBtn(doc, 'Den −', () => { denB = Math.max(1, denB - 1); numB = Math.min(numB, denB); renderBars(); }, { ariaLabel: 'Decrease Bar B denominator' }),
+        mkBtn(doc, 'Den +', () => { denB = Math.min(12, denB + 1); renderBars(); }, { ariaLabel: 'Increase Bar B denominator' })
+      );
+      panel.append(wrap, readout, ctrlA, ctrlB);
+    }
+
+    function renderBalance() {
+      panel.replaceChildren();
+      const p = balancePresets[balIdx];
+      const rem = p.c - p.b;
+      const sol = rem / p.a;
+      const leftXCount = balStep === 2 ? 1 : p.a;
+      const leftUnits = balStep === 0 ? p.b : 0;
+      const rightUnits = balStep === 0 ? p.c : (balStep === 1 ? rem : sol);
+      const eqStr = balStep === 0
+        ? (p.a + 'x + ' + p.b + ' = ' + p.c)
+        : (balStep === 1 ? (p.a + 'x = ' + rem) : ('x = ' + sol));
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 360 170', role: 'img', 'aria-label': 'Algebra balance scale showing ' + eqStr });
+      svg.dataset.vmathSvg = 'balance';
+      svg.append(
+        svgEl(doc, 'rect', { x: 2, y: 2, width: 356, height: 166, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+        svgEl(doc, 'polygon', { points: '164,154 196,154 180,122', fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 42, y: 116, width: 276, height: 8, rx: 4, fill: '#005f59' }),
+        svgEl(doc, 'rect', { x: 34, y: 104, width: 126, height: 12, rx: 4, fill: '#335962' }),
+        svgEl(doc, 'rect', { x: 200, y: 104, width: 126, height: 12, rx: 4, fill: '#335962' }),
+        svgEl(doc, 'text', { x: 180, y: 24, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#162f39' }, eqStr)
+      );
+
+      // Left pan: x-blocks (teal) + constant badge (amber)
+      for (let i = 0; i < leftXCount; i += 1) {
+        const bx = 42 + i * 24;
+        svg.append(
+          svgEl(doc, 'rect', { x: bx, y: 74, width: 20, height: 26, rx: 4, fill: '#005f59', stroke: '#0b3c39', 'stroke-width': 1.5 }),
+          svgEl(doc, 'text', { x: bx + 10, y: 92, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#ffffff' }, 'x')
+        );
+      }
+      if (leftUnits > 0) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 42, y: 42, width: 64, height: 24, rx: 5, fill: '#fff1cc', stroke: '#8a5300', 'stroke-width': 1.5 }),
+          svgEl(doc, 'text', { x: 74, y: 59, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#5c3200' }, '+' + leftUnits)
+        );
+      }
+      // Right pan: value block
+      svg.append(
+        svgEl(doc, 'rect', { x: 222, y: 66, width: 82, height: 34, rx: 6, fill: '#fff1cc', stroke: '#8a5300', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 263, y: 88, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#5c3200' }, String(rightUnits))
+      );
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const stepExplain = balStep === 0
+        ? ('Balanced: ' + eqStr + '. First subtract ' + p.b + ' from both pans.')
+        : (balStep === 1 ? ('Both pans subtracted ' + p.b + ': ' + eqStr + '. Now divide both pans by ' + p.a + '.') : ('Solved! Each x equals ' + sol + ' (' + p.a + ' × ' + sol + ' + ' + p.b + ' = ' + p.c + ').'));
+      const readout = mk(doc, 'p', stepExplain, 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const presRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      balancePresets.forEach((pr, idx) => {
+        const b = mkBtn(doc, pr.a + 'x + ' + pr.b + ' = ' + pr.c, () => { balIdx = idx; balStep = 0; renderBalance(); }, { ariaPressed: idx === balIdx });
+        presRow.append(b);
+      });
+      const stepRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      const subBtn = mkBtn(doc, 'Subtract ' + p.b + ' (− ' + p.b + ')', () => { if (balStep < 1) { balStep = 1; renderBalance(); } }, { className: balStep === 0 ? 'primary' : '', disabled: balStep >= 1 });
+      subBtn.dataset.balanceAction = 'sub';
+      const divBtn = mkBtn(doc, 'Divide by ' + p.a + ' (÷ ' + p.a + ')', () => { if (balStep === 1) { balStep = 2; renderBalance(); } }, { className: balStep === 1 ? 'primary' : '', disabled: balStep !== 1 });
+      divBtn.dataset.balanceAction = 'div';
+      const rstBtn = mkBtn(doc, 'Reset equation', () => { balStep = 0; renderBalance(); });
+      stepRow.append(subBtn, divBtn, rstBtn);
+      panel.append(presRow, wrap, readout, stepRow);
+    }
+
+    function renderDoubleLine() {
+      panel.replaceChildren();
+      const pr = dnlPresets[dnlIdx];
+      const topVal = Math.round(pr.baseTop * dnlMult * 100) / 100;
+      const botVal = Math.round(pr.baseBottom * dnlMult * 100) / 100;
+      const maxMult = 5;
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 360 156', role: 'img', 'aria-label': 'Double number line for ' + pr.title });
+      svg.dataset.vmathSvg = 'doubleline';
+      svg.append(
+        svgEl(doc, 'rect', { x: 2, y: 2, width: 356, height: 152, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 18, y: 24, 'font-size': 13, 'font-weight': 'bold', fill: '#005f59' }, 'Top (' + pr.topUnit + ')'),
+        svgEl(doc, 'text', { x: 18, y: 142, 'font-size': 13, 'font-weight': 'bold', fill: '#1e40af' }, 'Bottom (' + pr.bottomUnit + ')'),
+        svgEl(doc, 'line', { x1: 28, y1: 56, x2: 332, y2: 56, stroke: '#005f59', 'stroke-width': 3 }),
+        svgEl(doc, 'line', { x1: 28, y1: 108, x2: 332, y2: 108, stroke: '#1e40af', 'stroke-width': 3 })
+      );
+      for (let m = 0; m <= maxMult; m += 1) {
+        const x = 28 + (304 * m) / maxMult;
+        const isSel = Math.abs(m - dnlMult) < 0.01;
+        svg.append(
+          svgEl(doc, 'line', { x1: x.toFixed(1), y1: 50, x2: x.toFixed(1), y2: 114, stroke: isSel ? '#8d2432' : '#9bb7b5', 'stroke-width': isSel ? 2.5 : 1, 'stroke-dasharray': isSel ? '' : '3,3' }),
+          svgEl(doc, 'circle', { cx: x.toFixed(1), cy: 56, r: isSel ? 5.5 : 3.5, fill: isSel ? '#8d2432' : '#005f59' }),
+          svgEl(doc, 'circle', { cx: x.toFixed(1), cy: 108, r: isSel ? 5.5 : 3.5, fill: isSel ? '#8d2432' : '#1e40af' }),
+          svgEl(doc, 'text', { x: x.toFixed(1), y: 44, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': isSel ? 'bold' : 'normal', fill: '#162f39' }, String(Math.round(pr.baseTop * m * 100) / 100)),
+          svgEl(doc, 'text', { x: x.toFixed(1), y: 127, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': isSel ? 'bold' : 'normal', fill: '#1e40af' }, String(Math.round(pr.baseBottom * m * 100) / 100))
+        );
+      }
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const readout = mk(doc, 'p', pr.title + ' · ×' + dnlMult + ': ' + topVal + ' ' + pr.topUnit + ' → ' + botVal + ' ' + pr.bottomUnit, 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const presRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      dnlPresets.forEach((item, idx) => {
+        presRow.append(mkBtn(doc, item.title, () => { dnlIdx = idx; dnlMult = 2; renderDoubleLine(); }, { ariaPressed: idx === dnlIdx }));
+      });
+      const multRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      multRow.append(mk(doc, 'strong', 'Scale:'));
+      for (const m of [1, 2, 3, 4, 5]) {
+        const b = mkBtn(doc, m + '×', () => { dnlMult = m; renderDoubleLine(); }, { ariaPressed: dnlMult === m });
+        b.dataset.dnlMult = String(m);
+        multRow.append(b);
+      }
+      panel.append(presRow, wrap, readout, multRow);
+    }
+
+    function renderSlope() {
+      panel.replaceChildren();
+      const bSign = slopeB >= 0 ? (' + ' + slopeB) : (' − ' + Math.abs(slopeB));
+      const eq = 'y = ' + slopeM + 'x' + (slopeB === 0 ? '' : bSign);
+      const size = 240;
+      const cx = 120; const cy = 120; const step = 18;
+      const px = x => cx + x * step;
+      const py = y => cy - y * step;
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 240 240', role: 'img', 'aria-label': 'Coordinate plane graphing ' + eq });
+      svg.dataset.vmathSvg = 'slope';
+      svg.append(svgEl(doc, 'rect', { x: 2, y: 2, width: size - 4, height: size - 4, rx: 10, fill: '#ffffff', stroke: '#cbdad9', 'stroke-width': 1.5 }));
+
+      for (let g = -5; g <= 5; g += 1) {
+        const gx = px(g); const gy = py(g);
+        svg.append(
+          svgEl(doc, 'line', { x1: gx, y1: py(5), x2: gx, y2: py(-5), stroke: g === 0 ? '#162f39' : '#e2eceb', 'stroke-width': g === 0 ? 2 : 1 }),
+          svgEl(doc, 'line', { x1: px(-5), y1: gy, x2: px(5), y2: gy, stroke: g === 0 ? '#162f39' : '#e2eceb', 'stroke-width': g === 0 ? 2 : 1 })
+        );
+      }
+      // Line segment clipped cleanly inside -5..5 box
+      const x1 = -5; const y1 = slopeM * x1 + slopeB;
+      const x2 = 5; const y2 = slopeM * x2 + slopeB;
+      const clampY = y => Math.max(-5.4, Math.min(5.4, y));
+      const p1x = slopeM !== 0 ? Math.max(-5, Math.min(5, (clampY(y1) - slopeB) / slopeM)) : x1;
+      const p2x = slopeM !== 0 ? Math.max(-5, Math.min(5, (clampY(y2) - slopeB) / slopeM)) : x2;
+      const p1y = slopeM * p1x + slopeB;
+      const p2y = slopeM * p2x + slopeB;
+      svg.append(svgEl(doc, 'line', { x1: px(p1x).toFixed(1), y1: py(p1y).toFixed(1), x2: px(p2x).toFixed(1), y2: py(p2y).toFixed(1), stroke: '#005f59', 'stroke-width': 3 }));
+
+      // Rise / Run triangle from (0, b) to (1, b + m) when inside bounds
+      const yNext = slopeB + slopeM;
+      if (Math.abs(yNext) <= 5.5) {
+        svg.append(
+          svgEl(doc, 'line', { x1: px(0), y1: py(slopeB), x2: px(1), y2: py(slopeB), stroke: '#8d2432', 'stroke-width': 2, 'stroke-dasharray': '4,3' }),
+          svgEl(doc, 'line', { x1: px(1), y1: py(slopeB), x2: px(1), y2: py(yNext), stroke: '#8d2432', 'stroke-width': 2, 'stroke-dasharray': '4,3' }),
+          svgEl(doc, 'circle', { cx: px(1), cy: py(yNext), r: 4.5, fill: '#1e40af' })
+        );
+      }
+      svg.append(
+        svgEl(doc, 'circle', { cx: px(0), cy: py(slopeB), r: 5, fill: '#8d2432' }),
+        svgEl(doc, 'text', { x: 224, y: cy - 6, 'font-size': 12, 'font-weight': 'bold', fill: '#162f39' }, 'x'),
+        svgEl(doc, 'text', { x: cx + 6, y: 20, 'font-size': 12, 'font-weight': 'bold', fill: '#162f39' }, 'y')
+      );
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const readout = mk(doc, 'p', eq + ' · Slope m = ' + slopeM + ' (rise ' + slopeM + ', run 1) · y-intercept (0, ' + slopeB + ')', 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const ctrls = mk(doc, 'div', null, 'pae-vmath-controls');
+      ctrls.append(
+        mk(doc, 'strong', 'Slope m:'),
+        mkBtn(doc, 'm −', () => { slopeM = Math.max(-5, slopeM - 1); renderSlope(); }, { ariaLabel: 'Decrease slope m' }),
+        mkBtn(doc, 'm +', () => { slopeM = Math.min(5, slopeM + 1); renderSlope(); }, { ariaLabel: 'Increase slope m' }),
+        mk(doc, 'strong', 'Intercept b:'),
+        mkBtn(doc, 'b −', () => { slopeB = Math.max(-5, slopeB - 1); renderSlope(); }, { ariaLabel: 'Decrease y-intercept b' }),
+        mkBtn(doc, 'b +', () => { slopeB = Math.min(5, slopeB + 1); renderSlope(); }, { ariaLabel: 'Increase y-intercept b' }),
+        mkBtn(doc, 'Reset', () => { slopeM = 2; slopeB = 1; renderSlope(); })
+      );
+      panel.append(wrap, readout, ctrls);
+    }
+
+    function renderTool() {
+      if (activeTool === 'balance') renderBalance();
+      else if (activeTool === 'doubleline') renderDoubleLine();
+      else if (activeTool === 'slope') renderSlope();
+      else renderBars();
+    }
+
+    function reset() {
+      numA = 3; denA = 4; numB = 2; denB = 5;
+      balIdx = 0; balStep = 0;
+      dnlIdx = 0; dnlMult = 2;
+      slopeM = 2; slopeB = 1;
+      setTool(validTools.includes(cfg.initialTool) ? cfg.initialTool : 'bars');
+    }
+
+    setTool(activeTool);
+    return {
+      setTool,
+      reset,
+      getState: () => ({
+        activeTool,
+        bars: { numA, denA, numB, denB },
+        balance: { preset: balancePresets[balIdx], step: balStep },
+        doubleline: { preset: dnlPresets[dnlIdx].id, mult: dnlMult },
+        slope: { m: slopeM, b: slopeB },
+      }),
+    };
+  }
+
   // ==================== UPGRADE #2 HELPER: STICKY MOBILE AUDIO BAR ====================
 
   function createMobileAudioBar(container, handlers) {
@@ -5042,6 +5491,9 @@
     mountSentenceAndGrammarStudio,
     stripLeadingCorrectPrefix,
     mountReadAlongStudio,
+    encodeSlipQrPayload,
+    decodeSlipQrPayload,
+    mountVisualMathLab,
     createMobileAudioBar,
   };
 });

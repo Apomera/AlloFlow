@@ -1558,6 +1558,69 @@ describe('Adult education offline study file', () => {
     expect($('read-along-lab-mount').textContent).toContain('0 of 12 stories completed');
     expect($('waitlist-slip-preview').textContent).toContain('Stories 0/12');
   });
+
+  it('supports Phase 13 Slip QR (PAE1), L1 Phonology/Cognates (ar/es), SVG Visual Math in Math Quick Lessons & Exam Toolkit, Projector Mode, and URL hash deep-links', () => {
+    // 1. Deep-link boot to Read-Along + Projector Mode
+    const deep1 = openFile({ url: 'https://alloflow.example/pae-library.html#tab=esol&sub=read-along&projector=1' });
+    expect(deep1.$('tab-esol').hidden).toBe(false);
+    expect(deep1.win.document.body.classList.contains('projector-mode')).toBe(true);
+    expect(deep1.$('pae-projector-exit-btn').hidden).toBe(false);
+    // Escape exits Projector Mode cleanly
+    deep1.win.document.dispatchEvent(new deep1.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(deep1.win.document.body.classList.contains('projector-mode')).toBe(false);
+    expect(deep1.$('pae-projector-exit-btn').hidden).toBe(true);
+
+    // 2. L1 Phonology tips (ar Arabic RTL) & Language Bridge Cognates (es Spanish)
+    deep1.$('ui-lang').value = 'ar';
+    deep1.$('ui-lang').dispatchEvent(new deep1.win.Event('change', { bubbles: true }));
+    expect(deep1.win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect(deep1.$('pron-l1-bridge').hidden).toBe(false);
+    expect(deep1.$('pron-l1-bridge').textContent).toContain('Tips for Arabic speakers');
+    const firstFocusBtn = deep1.$('pron-l1-bridge').querySelector('[data-focus-pair]');
+    expect(firstFocusBtn).not.toBeNull();
+    firstFocusBtn.click();
+    expect(deep1.$('ra-cognate-bridge').hidden).toBe(false);
+
+    deep1.$('ui-lang').value = 'es';
+    deep1.$('ui-lang').dispatchEvent(new deep1.win.Event('change', { bubbles: true }));
+    expect(deep1.$('ra-cognate-summary').textContent).toContain('Spanish');
+    expect(deep1.$('ra-cognate-body').querySelectorAll('.l1-cognate-item').length).toBeGreaterThanOrEqual(8);
+
+    deep1.$('ui-lang').value = 'en';
+    deep1.$('ui-lang').dispatchEvent(new deep1.win.Event('change', { bubbles: true }));
+    expect(deep1.$('pron-l1-bridge').hidden).toBe(true);
+    expect(deep1.$('ra-cognate-bridge').hidden).toBe(true);
+
+    // 3. Deep-link boot directly into hiset-math Quick Lesson -> SVG Visual Math Manipulatives mounted + Exam Toolkit 4th tab
+    const deep2 = openFile({
+      url: 'https://alloflow.example/pae-library.html#tab=hiset&lesson=hiset-math',
+      beforeParse(w) { w.print = vi.fn(); },
+    });
+    expect(deep2.$('quick-lesson-view').hidden).toBe(false);
+    expect(deep2.$('ql-visual-math-mount').hidden).toBe(false);
+    expect(deep2.$('ql-visual-math-mount').querySelector('svg[data-vmath-svg="balance"]')).not.toBeNull();
+    deep2.$('ql-visual-math-mount').querySelector('[data-balance-action="sub"]').click();
+    deep2.$('ql-visual-math-mount').querySelector('[data-balance-action="div"]').click();
+    expect(deep2.$('ql-visual-math-mount').textContent).toContain('Each x equals 4');
+
+    // Launch practice -> Exam Toolkit has 4th Visual Math tab
+    deep2.click('ql-start-practice');
+    expect(deep2.$('lesson-toolkit-mount').querySelector('[data-toolkit-tab="visual"]')).not.toBeNull();
+    deep2.$('lesson-toolkit-mount').querySelector('[data-toolkit-tab="visual"]').click();
+    expect(deep2.$('lesson-toolkit-mount').querySelector('svg[data-vmath-svg="bars"]')).not.toBeNull();
+    deep2.click('home');
+
+    // 4. Slip inline SVG QR (screen + print) encodes compact PAE1|... payload matching SHA-256 verification code
+    deep2.click('studio-tab-hours');
+    const qrWrap = deep2.$('waitlist-slip-qr-wrap');
+    expect(qrWrap.querySelector('svg')).not.toBeNull();
+    const qrPayload = qrWrap.dataset.qrPayload;
+    expect(qrPayload.startsWith('PAE1|')).toBe(true);
+    const decoded = deep2.win.PaeStudyV4Addons.decodeSlipQrPayload(qrPayload);
+    expect(decoded.verificationCode).toBe(deep2.$('waitlist-slip-code').textContent);
+    deep2.click('waitlist-slip-print-btn');
+    expect(deep2.$('printed').querySelector('.slip-print-qr-row svg')).not.toBeNull();
+  });
 });
 
 describe('Test Prep Hub study download', () => {

@@ -1786,6 +1786,234 @@ details.pae-more-tools > .files:first-of-type { margin-top: .5rem }
   overflow-wrap: anywhere;
   text-align: start;
 }
+/* Phase 13: Slip QR, L1 Phonology & Cognates, SVG Visual Math Manipulatives & Projector Mode */
+.slip-verify-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  margin: .5rem 0;
+}
+.slip-qr-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .5rem .75rem;
+  border-radius: .7rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  max-width: 100%;
+}
+.slip-qr-wrap svg {
+  width: 6.5rem;
+  height: 6.5rem;
+  flex: none;
+  display: block;
+}
+.slip-print-qr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: .45rem 0;
+}
+.slip-print-qr-row svg {
+  width: 5.5rem;
+  height: 5.5rem;
+  flex: none;
+  display: block;
+}
+.l1-bridge-card {
+  margin: .75rem 0;
+  padding: .9rem 1rem;
+  border-radius: .8rem;
+  border: 1.5px solid var(--teal);
+  background: #eef8f5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+}
+.l1-bridge-card h3 { margin: 0; font-size: 1.05rem; color: var(--ink) }
+.l1-focus-row { display: flex; flex-wrap: wrap; gap: .45rem }
+.l1-focus-btn {
+  min-height: 2.75rem;
+  padding: .4rem .8rem;
+  border-radius: .6rem;
+  border: 1.5px solid var(--teal);
+  background: #fff;
+  color: var(--teal);
+  font-weight: 700;
+}
+.l1-tips-list {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: .35rem;
+}
+.l1-cognate-drawer {
+  margin: .65rem 0;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: #f7fbfa;
+  padding: .65rem .9rem;
+}
+.l1-cognate-drawer > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--teal);
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.l1-cognate-body {
+  margin-top: .65rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .6rem;
+}
+.l1-cognate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: .5rem;
+}
+.l1-cognate-item {
+  padding: .55rem .7rem;
+  border-radius: .6rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: grid;
+  gap: .2rem;
+}
+.l1-cognate-pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pae-vmath-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  gap: .75rem;
+}
+.pae-vmath-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.pae-vmath-tab-btn {
+  min-height: 2.75rem;
+  padding: .45rem .8rem;
+  border-radius: .6rem;
+  border: 1.5px solid var(--line);
+  background: #f7fbfa;
+  color: var(--ink);
+  font-weight: 650;
+}
+.pae-vmath-tab-btn[aria-selected=true] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+.pae-vmath-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  gap: .7rem;
+  padding: .85rem;
+  border-radius: .75rem;
+  border: 1px solid var(--line);
+  background: #fbfdfd;
+}
+.pae-vmath-svg-wrap {
+  display: grid;
+  place-items: center;
+  padding: .6rem;
+  border-radius: .7rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  max-width: 100%;
+  overflow: hidden;
+}
+.pae-vmath-svg-wrap svg {
+  width: min(100%, 30rem);
+  height: auto;
+  display: block;
+}
+.pae-vmath-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .65rem;
+}
+.pae-vmath-controls button { min-height: 2.75rem; min-width: 2.75rem }
+.pae-vmath-readout {
+  margin: 0;
+  padding: .55rem .75rem;
+  border-radius: .6rem;
+  background: #e9f6f2;
+  border-inline-start: 4px solid var(--teal);
+  color: var(--ink);
+  font-weight: 700;
+}
+.projector-toggle-btn {
+  min-height: 2.75rem;
+  padding: .4rem .8rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--teal);
+  background: #fff;
+  color: var(--teal);
+  font-weight: 700;
+}
+.projector-toggle-btn[aria-pressed=true] {
+  background: var(--teal);
+  color: #fff;
+}
+.projector-exit-btn {
+  position: fixed;
+  top: .75rem;
+  inset-inline-end: .75rem;
+  z-index: 950;
+  min-height: 2.75rem;
+  padding: .55rem 1.05rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 750;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+}
+body.projector-mode header.mast,
+body.projector-mode .studio-tabs,
+body.projector-mode .welcome-strip,
+body.projector-mode #pae-offline-home-card,
+body.projector-mode .studio-footer-actions {
+  display: none;
+}
+body.projector-mode main {
+  max-width: 72rem;
+  font-size: 1.38rem;
+  line-height: 1.55;
+  padding-top: 3.5rem;
+}
+body.projector-mode h1 { font-size: 2.35rem }
+body.projector-mode h2 { font-size: 1.85rem }
+body.projector-mode h3 { font-size: 1.45rem }
+body.projector-mode button,
+body.projector-mode select,
+body.projector-mode input {
+  font-size: 1.2rem;
+  min-height: 3.2rem;
+}
+@media print {
+  .projector-exit-btn, .projector-toggle-btn { display: none }
+}
 @media (max-width: 25rem) {
   .row .row-actions { grid-area: auto; justify-content: flex-start }
 }

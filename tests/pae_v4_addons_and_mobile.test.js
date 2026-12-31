@@ -1475,3 +1475,82 @@ describe('Phase 12 — Leveled Read-Along Portland Stories Studio & Duplicate Co
     expect(ctrl.getState()).toMatchObject({ total: 12, completed: 0, answeredQuestions: 0, activeSentenceIdx: 0 });
   }, 15000);
 });
+
+describe('Phase 13 — Compact Slip QR (PAE1) & 4 Pure-DOM Inline-SVG Visual Math Manipulatives', () => {
+  it('encodes and decodes PAE1 compact Slip QR losslessly with SHA-256 verification and rejects tampering or PII keys', () => {
+    const body = {
+      type: 'pae-waitlist-summary-slip-v1',
+      date: '2026-12-31',
+      activeMinutes: 14,
+      loggedMinutes: 20,
+      totalMinutes: 34,
+      sessions: 2,
+      activeMinutesByTrack: { hiset: 6, casas: 0, uscis: 0, esol: 8, diglit: 0, career: 0, hours: 0 },
+      tracks: {
+        hiset: { tried: 5, correct: 4, mastered: 4, due: 1 },
+        casas: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        uscis: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cna: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cdl: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        acc: { tried: 0, correct: 0, mastered: 0, due: 0 },
+      },
+      lessonsCompleted: 2,
+      esolDrills: { lessons: 1, minimalPairs: 3, sentenceBuilder: 2, grammarCloze: 4, lesllaNumeracy: 1, readAlongStories: 2 },
+      diglitCompleted: 1,
+      diagnostic: { formA: 11, formB: null },
+    };
+    const fullSlip = Object.assign({}, body, { verificationCode: Addons.computeSlipVerificationCode(body) });
+    const qr = Addons.encodeSlipQrPayload(fullSlip);
+    expect(qr.startsWith('PAE1|')).toBe(true);
+    expect(qr.length).toBeLessThan(230);
+    expect(Addons.decodeSlipQrPayload(qr)).toEqual(fullSlip);
+
+    // Tampered digit breaks SHA-256 verification
+    const tampered = qr.replace('"l":2', '"l":9');
+    expect(() => Addons.decodeSlipQrPayload(tampered)).toThrow(/mismatch/i);
+
+    // PII key rejected immediately
+    const withPii = qr.slice(0, -1) + ',"email":"student@example.org"}';
+    expect(() => Addons.decodeSlipQrPayload(withPii)).toThrow(/Personal information/i);
+  });
+
+  it('mounts all 4 interactive pure-DOM SVG Visual Math Manipulatives standalone and inside Exam Toolkit Visual Math tab with 0 axe violations', async () => {
+    const { win, doc, mount } = createTestHost();
+    const vm = Addons.mountVisualMathLab(mount, { initialTool: 'bars' });
+    expect(mount.querySelector('svg[data-vmath-svg="bars"]')).not.toBeNull();
+    expect(mount.textContent).toContain('3/4 (75%)');
+
+    // Switch to Algebra Balance Scale and step through 2x + 4 = 12 -> x = 4
+    mount.querySelector('[data-vmath-tab="balance"]').click();
+    expect(mount.querySelector('svg[data-vmath-svg="balance"]')).not.toBeNull();
+    expect(mount.textContent).toContain('2x + 4 = 12');
+    mount.querySelector('[data-balance-action="sub"]').click();
+    expect(mount.textContent).toContain('2x = 8');
+    mount.querySelector('[data-balance-action="div"]').click();
+    expect(mount.textContent).toContain('Each x equals 4');
+
+    // Switch to Double Number Line (Maine 5.5% tax) & scale 4x
+    mount.querySelector('[data-vmath-tab="doubleline"]').click();
+    expect(mount.querySelector('svg[data-vmath-svg="doubleline"]')).not.toBeNull();
+    mount.querySelector('[data-dnl-mult="4"]').click();
+    expect(mount.textContent).toContain('80 $ purchase');
+
+    // Switch to Coordinate Plane & Slope (y = 2x + 1)
+    mount.querySelector('[data-vmath-tab="slope"]').click();
+    expect(mount.querySelector('svg[data-vmath-svg="slope"]')).not.toBeNull();
+    expect(mount.textContent).toContain('y = 2x + 1');
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Also verify 4th Visual Math tab inside Exam Toolkit
+    const tkHost = doc.createElement('div');
+    mount.append(tkHost);
+    const tk = Addons.mountExamToolkit(tkHost, hisetTools.hisetFormulaSheet);
+    tk.open();
+    tk.setTab('visual');
+    expect(tkHost.querySelector('svg[data-vmath-svg="bars"]')).not.toBeNull();
+    await expectZeroAxeViolations(win, doc.documentElement);
+    tk.reset();
+    expect(tk.getState().activeTab).toBe('calc');
+  }, 15000);
+});
