@@ -1743,8 +1743,8 @@
           teachKind: mFlagged ? 'needs_teacher' : text(h.teachKind, 16),
         });
       }
-      var rSkill = text(h.skillCode || h.skill || '', 60);
-      var rTarget = rSkill ? ('step_' + hStep + ':' + rSkill) : ('step_' + hStep);
+      var rSkill = text(h.skillCode || h.skill || h.strand || '', 60);
+      var rTarget = text(h.target, 80) || (rSkill ? ('step_' + hStep + ':' + rSkill) : ('step_' + hStep));
       var rAlert = text(h.teachKind, 20).toLowerCase() === 'needs_teacher' || text(h.activity, 40).toLowerCase() === 'pathway_needs_teacher';
       var rMode = text(h.helpMode || h.phase, 24).toLowerCase() || 'standard';
       var rTries = Math.max(1, whole(h.attempts != null ? h.attempts : h.stepsSeen, 99) || 1);
@@ -16630,6 +16630,22 @@
         var stKey = classifyReadingStrand(it);
         rec.strands[stKey].attempted += 1;
         if (it.correct) rec.strands[stKey].right += 1;
+      });
+      var sessAlerts = Array.isArray(s.needsTeacherAlerts) ? s.needsTeacherAlerts : [];
+      sessAlerts.forEach(function (al) {
+        if (!al || typeof al !== 'object' || al.resolved) return;
+        var ntStep = Math.max(1, Math.min(16, Math.round(Number(al.step) || rec.currentStep)));
+        var rawCode = String(al.skillCode || al.target || al.strand || al.word || 'skill').replace(/^step_\d+:/i, '');
+        var dedup = ntStep + ':' + rawCode.toLowerCase();
+        if (!rec.needsMap[dedup]) {
+          rec.needsMap[dedup] = true;
+          rec.needsInstruction.push({
+            step: ntStep,
+            skillCode: rawCode,
+            word: text(al.word || al.skillName || ('Step ' + ntStep), 60),
+            label: 'Step ' + ntStep + ' · ' + rawCode.replace(/_/g, ' ')
+          });
+        }
       });
     });
 
