@@ -194,32 +194,16 @@
     return url.toString();
   }
 
-  function normalizePathwayStep(raw, isMath) {
-    if (raw === undefined || raw === null || raw === '') return 'place';
-    var str = String(raw).trim().toLowerCase();
-    if (!str || str === 'place' || str === 'placement' || str === 'auto') return 'place';
-    var num = Number(str);
-    if (!Number.isFinite(num) || num < 1) return 'place';
-    return String(Math.max(1, Math.min(isMath ? 17 : 16, Math.round(num))));
-  }
-
-  var KIOSK_CODE_RE = null;
-  try {
-    KIOSK_CODE_RE = new RegExp('^[\\p{L}\\p{M}\\p{N} ._-]{1,40}$', 'u');
-  } catch (_) {
-    KIOSK_CODE_RE = /^[\w .-]{1,40}$/;
-  }
-
-  function encodeKioskRosterParam(codes, isMath, defaultStep) {
+  function buildClassKioskTurnInUrl(baseHref, opts, codes) {
+    var full = new URL(buildStudentTurnInUrl(baseHref || 'packets-pathway.html', opts));
+    var math = /packets-math-pathway\.html$/i.test(full.pathname);
     var roster = Array.isArray(codes) ? codes : [];
-    if (!roster.length) return '';
+    if (!roster.length) return full.href;
     if (roster.length > 40) throw new Error('Use up to 40 different codes for a shared station.');
     var used = Object.create(null);
-    return roster.map(function (entry) {
-      var isObj = !!(entry && typeof entry === 'object');
-      var rawCode = String((isObj ? entry.code : entry) || '');
-      var code = (rawCode.normalize ? rawCode.normalize('NFC') : rawCode).trim();
-      if (!KIOSK_CODE_RE.test(code) || used[code.toLowerCase()]) {
+    var rosterVal = roster.map(function (entry) {
+      var code = String((entry && typeof entry === 'object' ? entry.code : entry) || '').trim();
+      if (!/^[\w .-]{1,40}$/.test(code) || used[code.toLowerCase()]) {
         throw new Error('Use different station codes of up to 40 letters, numbers, spaces, periods, underscores or dashes.');
       }
       used[code.toLowerCase()] = true;
@@ -227,43 +211,6 @@
       var level = target === 'place' ? 'place' : Math.max(1, Math.min(math ? 20 : 16, Math.round(Number(target) || 1)));
       return encodeURIComponent(code) + ':' + level;
     }).join(',');
-  }
-
-  function buildOfflineClassKioskUrl(baseHref, codes, opts) {
-    var url = new URL(baseHref || 'packets-pathway.html', (root && root.location && root.location.href) || 'https://packets.local/');
-    var math = /packets-math-pathway\.html$/i.test(url.pathname);
-    url.search = '';
-    var rosterVal = encodeKioskRosterParam(codes, math, opts && opts.step);
-    url.hash = rosterVal ? ('zen=1&' + (math ? 'kiosk' : 'roster') + '=' + rosterVal) : 'zen=1';
-    return url.href;
-  }
-
-  function buildOfflinePerStudentLinks(baseHref, codes, opts) {
-    var url = new URL(baseHref || 'packets-pathway.html', (root && root.location && root.location.href) || 'https://packets.local/');
-    var math = /packets-math-pathway\.html$/i.test(url.pathname);
-    url.search = '';
-    url.hash = '';
-    var prefix = url.href;
-    var list = Array.isArray(codes) ? codes : [];
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      var item = list[i];
-      var isObj = !!(item && typeof item === 'object');
-      var code = String((isObj ? item.code : item) || '').trim().slice(0, 40);
-      if (!code) continue;
-      var rawStep = (isObj && item.step !== undefined) ? item.step : (opts && opts.step);
-      var stepVal = normalizePathwayStep(rawStep, math);
-      var suffix = stepVal === 'place' ? '&step=place&placement=1&zen=1' : ('&step=' + stepVal + '&zen=1');
-      out.push({ code: code, url: prefix + '#student=' + encodeURIComponent(code) + suffix });
-    }
-    return out;
-  }
-
-  function buildClassKioskTurnInUrl(baseHref, opts, codes) {
-    var full = new URL(buildStudentTurnInUrl(baseHref || 'packets-pathway.html', opts));
-    var math = /packets-math-pathway\.html$/i.test(full.pathname);
-    var rosterVal = encodeKioskRosterParam(codes, math, opts && opts.step);
-    if (!rosterVal) return full.href;
     full.hash = 'zen=1&' + (math ? 'kiosk' : 'roster') + '=' + rosterVal + '&' + full.hash.slice(1);
     return full.href;
   }
@@ -275,8 +222,7 @@
     var turnInParam = hashIdx >= 0 ? baseUrl.slice(hashIdx + 1) : '';
     var pageName = String(baseHref || 'packets-open.html').toLowerCase();
     var isStoryTrail = pageName.indexOf('packets-story-trail') >= 0;
-    var isMathPathway = pageName.indexOf('packets-math-pathway') >= 0;
-    var isPathway = pageName.indexOf('packets-pathway') >= 0 || isMathPathway;
+    var isPathway = pageName.indexOf('packets-pathway') >= 0 || pageName.indexOf('packets-math-pathway') >= 0;
     var list = Array.isArray(codes) ? codes : [];
     var out = [];
     for (var i = 0; i < list.length; i++) {
@@ -640,17 +586,6 @@
     return files;
   }
 
-  var activeTeacherSession = null;
-
-  function getActiveTeacherSession() {
-    if (!activeTeacherSession) return null;
-    return {
-      endpoint: activeTeacherSession.endpoint,
-      code: activeTeacherSession.code,
-      roomKey: activeTeacherSession.roomKey
-    };
-  }
-
   // ---------------------------------------------------------------------------
   // Teacher UI controller for packets-class.html (#lite-turnin-panel)
   // ---------------------------------------------------------------------------
@@ -673,7 +608,6 @@
     var checkBtn = $('lite-check-now');
     var copyLinkBtn = $('lite-copy-link');
     var openReceivedBtn = $('lite-open-received');
-    var openConsoleBtn = $('lite-open-console');
     var downloadAllBtn = $('lite-download-all');
     var activeBox = $('lite-active-box');
     var receivedBox = $('lite-received-box');
@@ -760,7 +694,6 @@
           + (pending ? 'Download the ZIP or save to a folder before closing or reloading this tab.' : '');
       }
       if (openReceivedBtn) openReceivedBtn.disabled = state.collected.length === 0;
-      if (openConsoleBtn) openConsoleBtn.disabled = state.collected.length === 0;
       if (downloadAllBtn) downloadAllBtn.disabled = state.collected.length === 0;
       if (!listEl) return;
       while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
@@ -783,18 +716,16 @@
       return new Blob(writer.finish(), { type: 'application/zip' });
     }
 
-    async function handoffToResults(files, targetPage, targetLabel) {
+    async function handoffToResults(files) {
       if (!files || !files.length) {
         say('No collected results to open yet.');
         return;
       }
-      var dest = targetPage || 'packets-results.html';
-      var label = targetLabel || 'Add up results';
       try {
-        await openInTarget('Packets-live-results.zip', collectedZip(files), dest);
-        say('Sent ' + files.length + ' result file(s) to ' + label + ' in another tab.');
+        await openResultsTab('Packets-live-results.zip', collectedZip(files));
+        say('Sent ' + files.length + ' result file(s) to Add up results in another tab.');
       } catch (_) {
-        if (downloadCollectedBundle(files)) say('Could not open another tab. ZIP download started. Open it in ' + label + '.');
+        if (downloadCollectedBundle(files)) say('Could not open another tab. ZIP download started. Open it in Add up results.');
       }
     }
 
@@ -858,22 +789,10 @@
         'Some files could not be written. Reconnect the folder or download the ZIP.' : 'The selected files are saved in a folder.');
     });
 
-    function notifySessionChange() {
-      activeTeacherSession = state.session
-        ? { endpoint: state.session.endpoint, code: state.session.code, roomKey: state.session.roomKey }
-        : null;
-      try {
-        if (d && typeof d.dispatchEvent === 'function' && root && typeof root.Event === 'function') {
-          d.dispatchEvent(new root.Event('alloflow-lite-session-change'));
-        }
-      } catch (_) {}
-    }
-
     function finishRoom(message) {
       stopPolling();
       state.session = null;
       state.adminToken = '';
-      notifySessionChange();
       if (startBtn) startBtn.disabled = false;
       if (activeBox) activeBox.hidden = true;
       if (studentLinkInput) studentLinkInput.value = '';
@@ -1239,7 +1158,6 @@
           state.roomCode = opened.code;
           state.unavailable = 0;
           state.adminToken = tok;
-          notifySessionChange();
           var keptRoom = remember(ep, tok);
           state.since = 0;
           state.seenIds = Object.create(null);
@@ -1299,31 +1217,21 @@
       });
     }
 
-    function rosterEntriesForTarget(targetPage) {
-      var isMath = /packets-math-pathway\.html$/i.test(String(targetPage || ''));
-      var isPathway = /packets-(?:math-)?pathway\.html$/i.test(String(targetPage || ''));
-      if (isPathway && root && typeof root.AlloPacketClassPathwayRoster === 'function') {
-        var rich = root.AlloPacketClassPathwayRoster(isMath ? 'math' : 'reading');
-        if (Array.isArray(rich) && rich.length) return rich;
-      }
-      return (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
-    }
-
     if (copyKioskLinkBtn) {
       copyKioskLinkBtn.addEventListener('click', async function () {
         if (!state.session) return;
-        var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-pathway.html';
-        var entries = rosterEntriesForTarget(targetPage);
-        if (!entries.length) {
+        var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
+        if (!activeCodes.length) {
           say('Open or enter a class roster first to copy a Chromebook Kiosk link.');
           return;
         }
+        var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-pathway.html';
         var url;
-        try { url = buildClassKioskTurnInUrl(targetPage, state.session, entries); }
+        try { url = buildClassKioskTurnInUrl(targetPage, state.session, activeCodes); }
         catch (err) { say(err.message); return; }
         var ok = await copyTextSafe(url);
         say(ok
-          ? ('Copied shared Chromebook Kiosk link (' + entries.length + ' animal tiles + Room ' + state.session.code + ' turn-in).')
+          ? ('Copied shared Chromebook Kiosk link (' + activeCodes.length + ' animal tiles + Room ' + state.session.code + ' turn-in).')
           : 'Could not copy Kiosk link automatically.');
       });
     }
@@ -1331,13 +1239,13 @@
     if (copyClassLinksBtn) {
       copyClassLinksBtn.addEventListener('click', async function () {
         if (!state.session) return;
-        var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-open.html';
-        var entries = rosterEntriesForTarget(targetPage);
-        if (!entries.length) {
+        var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
+        if (!activeCodes.length) {
           say('Open or enter a class roster first to copy per-student links.');
           return;
         }
-        var rows = buildPerStudentTurnInLinks(targetPage, state.session, entries);
+        var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-open.html';
+        var rows = buildPerStudentTurnInLinks(targetPage, state.session, activeCodes);
         var text = rows.map(function (r) { return r.code + ': ' + r.url; }).join('\n');
         var ok = await copyTextSafe(text);
         say(ok
@@ -1359,8 +1267,7 @@
     }
 
     if (checkBtn) checkBtn.addEventListener('click', pollOnce);
-    if (openReceivedBtn) openReceivedBtn.addEventListener('click', function () { handoffToResults(state.collected, 'packets-results.html', 'Add up results'); });
-    if (openConsoleBtn) openConsoleBtn.addEventListener('click', function () { handoffToResults(state.collected, 'packets-district-console.html', 'Classroom Console'); });
+    if (openReceivedBtn) openReceivedBtn.addEventListener('click', function () { handoffToResults(state.collected); });
     if (downloadAllBtn) downloadAllBtn.addEventListener('click', function () { downloadCollectedBundle(state.collected); });
 
     if (stopBtn) {
@@ -1677,57 +1584,25 @@
       type: (isCsv ? 'text/csv' : 'application/json') + ';charset=utf-8', content: content
     };
     // Add up results applies a 2 MiB limit per file, including inside a ZIP.
-    if (new BlobCtor([content]).size <= 2 * 1024 * 1024) return file;
+    if (new Blob([content]).size <= 2 * 1024 * 1024) return file;
     if (!root.AlloPacketZip) throw new Error('This group needs ZIP support. Save the returns individually.');
     var zip = root.AlloPacketZip.create();
     files.forEach(function (text, i) {
-      if (new BlobCtor([text]).size > 2 * 1024 * 1024) throw new Error('One return is too large. Try the other format.');
+      if (new Blob([text]).size > 2 * 1024 * 1024) throw new Error('One return is too large. Try the other format.');
       zip.add(domain + '-results-' + (i + 1) + '.' + format, text);
     });
-    return { name: domain + '-kiosk-station.zip', type: 'application/zip', content: new BlobCtor(zip.finish(), { type: 'application/zip' }) };
-  }
-
-  function isPracticedProfile(p) {
-    if (!p || typeof p !== 'object') return false;
-    if (Array.isArray(p.attemptHistory) && p.attemptHistory.length > 0) return true;
-    if (Number(p.activeSeconds || 0) > 0) return true;
-    if (Array.isArray(p.completedItemIds) && p.completedItemIds.length > 0) return true;
-    if (Array.isArray(p.oralChecks) && p.oralChecks.length > 0) return true;
-    if (Array.isArray(p.teacherChecks) && p.teacherChecks.length > 0) return true;
-    if (Array.isArray(p.needsTeacherQueue) && p.needsTeacherQueue.length > 0) return true;
-    if (p.capstones && typeof p.capstones === 'object' && Object.keys(p.capstones).length > 0) return true;
-    if (p.placementCompleted || p.placement) return true;
-    return false;
-  }
-
-  function extractRestoredProfile(engine, rawText) {
-    if (!engine || typeof engine.importBackpack !== 'function' || typeof rawText !== 'string' || !rawText.trim()) return null;
-    try {
-      var res = engine.importBackpack(rawText);
-      if (res && res.ok === true && res.profile && res.profile.learnerCode) return res.profile;
-      if (res && typeof res === 'object' && res.learnerCode && res.milestones) return res;
-    } catch (_) {}
-    return null;
+    return { name: domain + '-kiosk-station.zip', type: 'application/zip', content: new Blob(zip.finish(), { type: 'application/zip' }) };
   }
 
   function mountStationExports(host, opts) {
-    if (!host || !opts || !opts.profiles || typeof opts.profiles !== 'object') return;
     var profiles = Object.keys(opts.profiles).map(function (k) { return opts.profiles[k]; }).filter(Boolean);
-    var canImport = !!(opts.engine && typeof opts.engine.importBackpack === 'function');
-    var canExportBackpack = !!(opts.engine && typeof opts.engine.exportBackpack === 'function');
-    if (!profiles.length && !canImport) return;
+    if (!profiles.length) return;
     var d = host.ownerDocument;
-    var fold = d.createElement('details');
-    fold.className = 'pw-kiosk-teacher-fold';
-    var summary = d.createElement('summary');
-    summary.textContent = 'Teacher: collect results & manage station';
-    fold.appendChild(summary);
     var actions = d.createElement('div');
     actions.className = 'pw-alert-actions';
     var status = d.createElement('p');
     status.className = 'hint';
     status.setAttribute('role', 'status');
-    if (opts.initialStatus) status.textContent = String(opts.initialStatus);
     var busy = false;
     function button(label, handler) {
       var b = d.createElement('button');
@@ -1738,27 +1613,19 @@
       actions.appendChild(b);
       return b;
     }
-    function currentProfiles() {
-      return Object.keys(opts.profiles).map(function (k) { return opts.profiles[k]; }).filter(Boolean);
-    }
     function returns() {
-      return currentProfiles().map(function (p) {
-        var delivery = opts.deliveries && opts.deliveries.get(p);
+      return profiles.map(function (p) {
+        var delivery = opts.deliveries.get(p);
         var pending = delivery && delivery.pending;
-        var result = pending && p.resultWindow && !p.resultWindow.closed && p.resultWindow.id === pending.sessionId
+        var result = pending && !p.resultWindow.closed && p.resultWindow.id === pending.sessionId
           ? pending : opts.engine.buildTakeHomeResult(p);
         return { owner: p, result: result };
-      }).filter(function (e) {
-        var session = e && e.result;
-        return !!(session && ((Array.isArray(session.items) && session.items.length > 0) || session.placement));
-      });
+      }).filter(function (e) { return e.result.items.length; });
     }
-    async function send(format, openTarget) {
+    async function send(format, open) {
       if (busy) return;
       busy = true;
       var routed = false;
-      var destPage = openTarget === true ? 'packets-results.html' : (typeof openTarget === 'string' ? openTarget : '');
-      var destLabel = destPage === 'packets-district-console.html' ? 'Classroom Console' : 'Add up results';
       try {
         var group = returns();
         if (format === 'csv' && (!root.AlloWordSoundsTakeHome || !root.AlloWordSoundsTakeHome.resultsCsv) && typeof opts.ensureCsvLoader === 'function') {
@@ -1766,9 +1633,9 @@
           if (host.hidden || !host.contains(actions)) return;
         }
         var file = stationFile(opts.domain, group, format);
-        if (destPage) {
+        if (open) {
           try {
-            await openInTarget(file.name, file.content, destPage);
+            await openResultsTab(file.name, file.content);
             routed = true;
           } catch (_) {
             // Only fall back to a group download while the same roster is still on screen.
@@ -1781,8 +1648,8 @@
         }
         group.forEach(function (e) { opts.engine.markReturned(e.owner, e.result); });
         opts.save();
-        status.textContent = routed ? ('Sent the group to ' + destLabel + ' in a new tab.') :
-          ('Download started for ' + file.name + '. Open it in ' + destLabel + '.');
+        status.textContent = routed ? 'Sent the group to Add up results in a new tab.' :
+          'Download started for ' + file.name + '. Open it in Add up results.';
         if (group.some(function (e) { return e.result.returnSequence < e.owner.returnSequence; })) {
           status.textContent += ' Export again for newer answers.';
         }
@@ -1792,265 +1659,57 @@
         busy = false;
       }
     }
-    function downloadStationBackpacks() {
-      if (busy || !canExportBackpack) return;
-      var list = currentProfiles();
-      var practiced = list.filter(isPracticedProfile);
-      var targets = practiced.length ? practiced : list;
-      if (!targets.length) {
-        status.textContent = 'No student backpacks to save yet.';
-        return;
-      }
-      var today = new Date().toISOString().slice(0, 10);
-      var domain = String(opts.domain || 'pathway');
-      try {
-        var zipApi = root && root.AlloPacketZip;
-        if (zipApi && typeof zipApi.create === 'function') {
-          var zip = zipApi.create();
-          targets.forEach(function (p, idx) {
-            var stem = sanitizeFilenameSegment(p.learnerCode || ('student-' + (idx + 1)));
-            zip.add(stem + '-' + domain + '-backpack.json', String(opts.engine.exportBackpack(p) || ''));
-          });
-          var BlobCtor = (root && root.Blob) || Blob;
-          var blob = new BlobCtor(zip.finish(), { type: 'application/zip' });
-          var zname = domain + '-station-backpacks-' + today + '.zip';
-          if (opts.download(zname, blob, 'application/zip')) {
-            status.textContent = 'Saved ' + targets.length + ' student ' + (targets.length === 1 ? 'backpack' : 'backpacks') + ' (' + zname + '). Restore this file tomorrow to continue right where everyone left off.';
-          } else {
-            status.textContent = 'The backpack download did not start. Keep this tab open and try again.';
-          }
-          return;
-        }
-        var bundleObj = {
-          kind: 'alloflow-kiosk-station-backpacks',
-          version: 1,
-          domain: domain,
-          exportedAt: new Date().toISOString(),
-          backpacks: targets.map(function (p) { return safeJsonParse(opts.engine.exportBackpack(p)); }).filter(Boolean)
-        };
-        var jname = domain + '-station-backpacks-' + today + '.json';
-        if (opts.download(jname, JSON.stringify(bundleObj, null, 2), 'application/json;charset=utf-8')) {
-          status.textContent = 'Saved ' + targets.length + ' student ' + (targets.length === 1 ? 'backpack' : 'backpacks') + ' (' + jname + '). Restore this file tomorrow to continue.';
-        } else {
-          status.textContent = 'The backpack download did not start. Keep this tab open and try again.';
-        }
-      } catch (err) {
-        status.textContent = (err && err.message) || 'Could not package station backpacks.';
-      }
-    }
     var count = returns().length;
     if (count) {
-      button('Open ' + count + (count === 1 ? ' return' : ' returns') + ' in Add up results', function () { send('json', 'packets-results.html'); })
+      button('Open ' + count + (count === 1 ? ' return' : ' returns') + ' in Add up results', function () { send('json', true); })
         .setAttribute('data-kiosk-open-results', '1');
-      button('Open in Classroom Console', function () { send('json', 'packets-district-console.html'); })
-        .setAttribute('data-kiosk-open-console', '1');
       ['json', 'csv'].forEach(function (ext) {
         button('Download group ' + ext.toUpperCase(), function () { send(ext, false); }).setAttribute('data-kiosk-export-all', ext);
       });
     }
-    if (profiles.length && canExportBackpack) {
-      var bpLabel = (root && root.AlloPacketZip && typeof root.AlloPacketZip.create === 'function')
-        ? 'Download Station Backpacks (.zip)'
-        : 'Download Station Backpacks (.json)';
-      button(bpLabel, downloadStationBackpacks).setAttribute('data-kiosk-export-backpacks', '1');
-    }
-    if (canImport) {
-      var restoreInput = d.createElement('input');
-      restoreInput.type = 'file';
-      restoreInput.accept = '.zip,.json,application/zip,application/json';
-      restoreInput.multiple = true;
-      restoreInput.hidden = true;
-      restoreInput.setAttribute('aria-label', 'Restore Station Backpacks (.zip or .json)');
-      restoreInput.setAttribute('data-kiosk-restore-input', '1');
-      var restoreBtn = button('Restore Station Backpacks (.zip / .json)', function () {
-        if (!busy) restoreInput.click();
-      });
-      restoreBtn.setAttribute('data-kiosk-restore-backpacks', '1');
-      restoreInput.addEventListener('change', async function () {
-        var fileList = restoreInput.files ? Array.prototype.slice.call(restoreInput.files, 0, 40) : [];
-        restoreInput.value = '';
-        if (!fileList.length || busy) return;
-        busy = true;
-        var restoredCodes = [];
-        var seenRestored = Object.create(null);
-        var skippedCorrupt = 0;
-        function ingestText(rawText) {
-          var parsed = safeJsonParse(rawText);
-          if (parsed && parsed.kind === 'alloflow-kiosk-station-backpacks' && Array.isArray(parsed.backpacks)) {
-            parsed.backpacks.slice(0, 40).forEach(function (entry) {
-              if (entry && typeof entry === 'object') ingestText(JSON.stringify(entry));
-            });
-            return;
-          }
-          var prof = extractRestoredProfile(opts.engine, rawText);
-          if (!prof || !prof.learnerCode) return;
-          var key = String(prof.learnerCode).trim().toLowerCase();
-          if (!key) return;
-          opts.profiles[key] = prof;
-          if (!seenRestored[key]) {
-            seenRestored[key] = true;
-            restoredCodes.push(prof.learnerCode);
-          }
-        }
-        try {
-          for (var fi = 0; fi < fileList.length; fi++) {
-            var file = fileList[fi];
-            if (!file || (typeof file.size === 'number' && file.size > 16 * 1024 * 1024)) continue;
-            var isZip = /\.zip$/i.test(String(file.name || '')) || /^application\/(?:x-zip-compressed|zip)$/i.test(String(file.type || ''));
-            if (isZip) {
-              var buf = typeof file.arrayBuffer === 'function' ? await file.arrayBuffer() : null;
-              if (!buf) continue;
-              var bytes = new Uint8Array(buf);
-              var entries = [];
-              if (root && root.AlloPacketZip && typeof root.AlloPacketZip.readZip === 'function') {
-                entries = root.AlloPacketZip.readZip(bytes) || [];
-              }
-              if (entries.length) {
-                entries.slice(0, 60).forEach(function (ent) {
-                  if (!ent || !/\.json$/i.test(String(ent.name || '')) || !ent.bytes) return;
-                  if (ent.crcOk === false) {
-                    skippedCorrupt += 1;
-                    return;
-                  }
-                  ingestText(utf8Decode(ent.bytes));
-                });
-              } else if (root && root.AlloPacketResults && typeof root.AlloPacketResults.unpackZip === 'function') {
-                var unpacked = await root.AlloPacketResults.unpackZip(bytes, { maxFiles: 60 });
-                if (unpacked && Array.isArray(unpacked.entries)) {
-                  unpacked.entries.forEach(function (ent) {
-                    if (ent && /\.json$/i.test(String(ent.name || '')) && typeof ent.text === 'string') {
-                      ingestText(ent.text);
-                    }
-                  });
-                }
-              }
-            } else {
-              if (typeof file.size === 'number' && file.size > 2 * 1024 * 1024) continue;
-              var txt = typeof file.text === 'function' ? await file.text() : '';
-              if (txt) ingestText(txt);
-            }
-          }
-          if (restoredCodes.length) {
-            if (typeof opts.save === 'function') opts.save();
-            var rosterKeys = Object.create(null);
-            var hasRosterList = false;
-            if (Array.isArray(opts.roster) && opts.roster.length) {
-              hasRosterList = true;
-              opts.roster.forEach(function (entry) {
-                var rc = String((entry && typeof entry === 'object' ? entry.code : entry) || '').trim().toLowerCase();
-                if (rc) rosterKeys[rc] = true;
-              });
-            } else {
-              var existingTiles = host.querySelectorAll('[data-kiosk-code]');
-              if (existingTiles && existingTiles.length) {
-                hasRosterList = true;
-                Array.prototype.forEach.call(existingTiles, function (tile) {
-                  var rc = String(tile.getAttribute('data-kiosk-code') || '').trim().toLowerCase();
-                  if (rc) rosterKeys[rc] = true;
-                });
-              }
-            }
-            var unmatchedCodes = hasRosterList
-              ? restoredCodes.filter(function (c) { return !rosterKeys[String(c || '').trim().toLowerCase()]; })
-              : [];
-            // Refresh step badges on any visible Kiosk animal cards in host.
-            Array.prototype.forEach.call(host.querySelectorAll('[data-kiosk-code]'), function (tile) {
-              var codeAttr = String(tile.getAttribute('data-kiosk-code') || '').trim().toLowerCase();
-              var p = codeAttr && opts.profiles[codeAttr];
-              if (!p) return;
-              var stepBadge = tile.querySelector('.pw-kiosk-sub, .pw-kiosk-step');
-              if (stepBadge && Number.isFinite(Number(p.currentStep))) {
-                stepBadge.textContent = 'Step ' + p.currentStep + ' · Restored';
-              }
-            });
-            var preview = restoredCodes.slice(0, 6).join(', ') + (restoredCodes.length > 6 ? ', …' : '');
-            var summaryText = 'Restored ' + restoredCodes.length + ' student ' + (restoredCodes.length === 1 ? 'backpack' : 'backpacks') + ' (' + preview + '). Students can tap their card to pick up where they left off.';
-            if (unmatchedCodes.length) {
-              var uPreview = unmatchedCodes.slice(0, 4).join(', ') + (unmatchedCodes.length > 4 ? ', …' : '');
-              summaryText += ' Warning: ' + unmatchedCodes.length + (unmatchedCodes.length === 1 ? ' restored backpack is' : ' restored backpacks are') + ' not on this station roster (' + uPreview + ').';
-            }
-            if (skippedCorrupt > 0) {
-              summaryText += ' Warning: skipped ' + skippedCorrupt + ' corrupted ZIP ' + (skippedCorrupt === 1 ? 'entry' : 'entries') + ' (CRC check failed).';
-            }
-            status.textContent = summaryText;
-            if (typeof opts.onRestore === 'function') {
-              try { opts.onRestore(restoredCodes.slice(), summaryText); } catch (_) {}
-            }
-          } else if (skippedCorrupt > 0) {
-            status.textContent = 'Skipped ' + skippedCorrupt + ' corrupted ZIP ' + (skippedCorrupt === 1 ? 'entry' : 'entries') + ' (CRC check failed). No valid ' + String(opts.domain || 'pathway') + ' student backpacks were found in that file.';
-          } else {
-            status.textContent = 'No matching ' + String(opts.domain || 'pathway') + ' student backpacks were found in that file.';
-          }
-        } catch (err) {
-          status.textContent = (err && err.message) || 'Could not restore station backpacks from that file.';
-        } finally {
-          busy = false;
-        }
-      });
-      fold.appendChild(restoreInput);
-    }
-    if (profiles.length) {
-      var reset = button('Reset station', function () {
-        if (busy) return;
-        if (currentProfiles().some(function (p) { var b = opts.deliveries && opts.deliveries.get(p); return b && b.sending; })) {
-          status.textContent = 'Wait for the current turn-in to finish before resetting.';
-          return;
-        }
-        if (confirm.hidden) {
-          confirm.hidden = false;
-          cancel.hidden = false;
-          reset.hidden = true;
-          var unreturnedCount = currentProfiles().filter(function (p) {
-            if (!p) return false;
-            var seq = Number(p.returnSequence || 0);
-            if (seq > 0) {
-              var win = p.resultWindow;
-              return !(win && win.closed && Number(win.through || 0) >= seq);
-            }
-            return isPracticedProfile(p) && !(p.resultWindow && p.resultWindow.closed);
-          }).length;
-          status.textContent = unreturnedCount > 0
-            ? (unreturnedCount + ' ' + (unreturnedCount === 1 ? 'student has' : 'students have') + ' unreturned work in this tab. Reset removes this group’s progress from the tab. Save any work you want to keep first.')
-            : 'No students have unreturned work in this tab. Reset removes this group’s progress from the tab. Save any work you want to keep first.';
-          cancel.focus();
-        }
-      });
-      reset.setAttribute('data-kiosk-clear-session', '1');
-      var confirm = button('Clear this group', function () { if (!busy) opts.clear(); });
-      var cancel = button('Keep working', function () {
-        confirm.hidden = cancel.hidden = true;
-        reset.hidden = false;
-        status.textContent = '';
-        reset.focus();
-      });
+    var reset = button('Reset station', function () {
+      if (busy) return;
+      if (profiles.some(function (p) { var b = opts.deliveries.get(p); return b && b.sending; })) {
+        status.textContent = 'Wait for the current turn-in to finish before resetting.';
+        return;
+      }
+      if (confirm.hidden) {
+        confirm.hidden = false;
+        cancel.hidden = false;
+        reset.hidden = true;
+        status.textContent = 'Reset removes this group’s progress from the tab. Save any work you want to keep first.';
+        cancel.focus();
+      }
+    });
+    reset.setAttribute('data-kiosk-clear-session', '1');
+    var confirm = button('Clear this group', function () { if (!busy) opts.clear(); });
+    var cancel = button('Keep working', function () {
       confirm.hidden = cancel.hidden = true;
-    }
-    fold.appendChild(actions);
-    fold.appendChild(status);
-    host.appendChild(fold);
+      reset.hidden = false;
+      status.textContent = '';
+      reset.focus();
+    });
+    confirm.hidden = cancel.hidden = true;
+    host.appendChild(actions);
+    host.appendChild(status);
   }
 
   // Reserve the new tab during the button click. The original station or room
   // remains open even if the browser blocks popups or IndexedDB is unavailable.
-  async function openInTarget(name, contents, targetPage) {
+  async function openResultsTab(name, contents) {
     var handoff = root && root.AlloPacketHandoff;
     if (!handoff || !handoff.put) throw new Error('Results handoff is unavailable.');
-    var dest = /^packets-[a-z0-9-]+\.html$/i.test(String(targetPage || '')) ? String(targetPage) : 'packets-results.html';
     var tab = root.open('about:blank', '_blank');
     if (!tab) throw new Error('The new tab could not open.');
     try {
       tab.opener = null;
       var bytes = typeof contents === 'string' ? utf8Encode(contents).buffer : await contents.arrayBuffer();
       await handoff.put({ name: name, bytes: bytes });
-      tab.location.replace(new URL(dest + (handoff.RESULTS_HASH || '#import-results'), root.location.href).href);
+      tab.location.replace(new URL('packets-results.html' + (handoff.RESULTS_HASH || '#import-results'), root.location.href).href);
     } catch (err) {
       try { tab.close(); } catch (_) {}
       throw err;
     }
-  }
-
-  async function openResultsTab(name, contents) {
-    return openInTarget(name, contents, 'packets-results.html');
   }
 
   // The caller keeps one delivery per learner and connection. A lost receipt
@@ -2094,15 +1753,10 @@
     buildStudentTurnInUrl: buildStudentTurnInUrl,
     buildPerStudentTurnInLinks: buildPerStudentTurnInLinks,
     buildClassKioskTurnInUrl: buildClassKioskTurnInUrl,
-    buildOfflineClassKioskUrl: buildOfflineClassKioskUrl,
-    buildOfflinePerStudentLinks: buildOfflinePerStudentLinks,
-    normalizePathwayStep: normalizePathwayStep,
-    getActiveTeacherSession: getActiveTeacherSession,
     parseStudentTurnInHash: parseStudentTurnInHash,
     parseFullMailboxHash: parseFullMailboxHash,
     sendFullClassMailbox: sendFullClassMailbox,
     sendPathwayReturn: sendPathwayReturn,
-    openInTarget: openInTarget,
     openResultsTab: openResultsTab,
     mountStationExports: mountStationExports,
     openSession: openSession,

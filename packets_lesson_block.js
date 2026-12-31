@@ -38,11 +38,7 @@
     sound_check: { label: 'Sound Skills Check', href: 'packets-sound-check.html', supportsWords: false, supportsLearners: false },
     cat: { label: 'Word Reading Check', href: 'packets-cat.html', supportsWords: false, supportsLearners: false },
     maze: { label: 'Maze Reading', href: 'packets-maze.html', supportsWords: false, supportsLearners: false },
-    comprehension: { label: 'Guided Comprehension Maker', href: 'packets-comprehension.html', supportsWords: false, supportsLearners: false },
-    writing_studio: { label: 'K–12 Structured Writing Studio', href: 'packets-choice.html#mode=writing', supportsWords: false, supportsLearners: false },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', supportsWords: false, supportsLearners: false },
-    reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', rosterKiosk: true, supportsWords: false, supportsLearners: false },
-    math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', rosterKiosk: true, supportsWords: false, supportsLearners: false },
     story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', supportsWords: true, supportsLearners: false }
   };
 
@@ -77,36 +73,6 @@
         { minutes: 7, title: 'Peel Prefixes, Roots & Suffixes', studio: 'morphology', note: 'Color-coded morpheme tiles -> blend syllable scoops -> read & explain meaning.' },
         { minutes: 6, title: 'Explicit Academic Vocabulary', studio: 'vocab', note: 'Reinforce target word meanings with partner talk & quick meaning checks.' },
         { minutes: 7, title: 'Informational Fluency & Sentence Combining', studio: 'fluency', note: 'Read multisyllabic words smoothly in connected text.' }
-      ]
-    },
-    {
-      id: 'sor_orthographic_20',
-      label: '20-Min Orthographic Mapping & Decodable Transfer (Grades K–2)',
-      title: '20-Min Orthographic Mapping & Decodable Block',
-      steps: [
-        { minutes: 5, title: '1-Sound-Swap Word Chaining', studio: 'chain', note: 'Swap 1 phoneme at a time (e.g., cat -> chat -> chip -> ship) and read aloud.' },
-        { minutes: 6, title: 'Elkonin Sound-Box Dictation', studio: 'spelling', note: 'Tap phonemes first, encode one sound per box, then export offline Sound-Box packet.' },
-        { minutes: 9, title: 'Decodable Mini-Book & Echo Fluency', studio: 'fluency', note: 'Read target pattern in connected sentences with phrase scoops and warm-read transfer.' }
-      ]
-    },
-    {
-      id: 'elem_bridge_20',
-      label: '20-Min Elementary Reading Bridge (Grades 2–5)',
-      title: '20-Min Elementary Reading Bridge Block',
-      steps: [
-        { minutes: 6, title: 'Elementary Morphology Foundations', studio: 'morphology', note: 'Unlock prefixes, suffixes, and base words before reading connected text.' },
-        { minutes: 6, title: 'Phrase-Cued Fluency & Prosody', studio: 'fluency', note: 'Cold read -> phrase-cued echo -> warm read with 4-point prosody self-check.' },
-        { minutes: 8, title: 'Guided Comprehension & RACE/OREO Writing', studio: 'comprehension', note: 'Use Graphic Organizer and Look Back evidence, then build a structured written response.' }
-      ]
-    },
-    {
-      id: 'multilingual_literacy_20',
-      label: '20-Min Multilingual Academic Literacy Block (Grades 3–12)',
-      title: '20-Min Multilingual Academic Literacy Block',
-      steps: [
-        { minutes: 6, title: 'Explicit Academic Vocabulary & Cognates', studio: 'vocab', note: 'Highlight cross-language cognates, examples/non-examples, and partner talk.' },
-        { minutes: 7, title: 'Sentence Combining & Syntax Practice', studio: 'sentence', note: 'Rehearse complex sentence frames orally before combining into crisp academic sentences.' },
-        { minutes: 7, title: 'Structured Writing Studio (Mentor -> Planner -> Draft)', studio: 'writing_studio', note: 'Deconstruct mentor model, click-to-insert transitions, and run the Ear Test.' }
       ]
     },
     {
@@ -216,13 +182,7 @@
     return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 220);
   }
 
-  function _studioHelpers() {
-    return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) || null;
-  }
-
   function escHtml(v) {
-    var sh = _studioHelpers();
-    if (sh && typeof sh.escHtml === 'function') return sh.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -239,8 +199,6 @@
   }
 
   function safeParseJson(raw) {
-    var sh = _studioHelpers();
-    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback: null });
     try {
       return JSON.parse(String(raw || ''), function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
@@ -328,61 +286,6 @@
     return out;
   }
 
-  function splitProblemText(raw) {
-    var lines = String(raw || '').split(/\r?\n+/);
-    var out = [];
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].trim();
-      if (!line) continue;
-      if (line.indexOf(';') >= 0) {
-        var parts = line.split(';').map(function (s) { return s.trim(); }).filter(Boolean);
-        var isSystem = parts.length >= 2 && parts.every(function (p) { return p.indexOf('=') >= 0; });
-        if (isSystem) {
-          out.push(line);
-        } else {
-          for (var j = 0; j < parts.length; j++) out.push(parts[j]);
-        }
-      } else {
-        out.push(line);
-      }
-    }
-    return out;
-  }
-
-  function isMathToken(raw) {
-    var s = String(raw || '').trim();
-    if (!/\d/.test(s)) return false;
-    return /[+\-\u2212\u00D7\u00F7*/=<>:xX%(),.^]|\b(?:comp|supp|tri|rect|prism|cyl|pyth|vs|iqr|mean|median|mode|range|slope|plot|area|volume|perimeter|ratio|rate|prob)\b/i.test(s)
-      || /^-?\d+(?:\.\d+)?$/.test(s);
-  }
-
-  function parseFocusProblems(raw) {
-    var list = Array.isArray(raw) ? raw : splitProblemText(raw);
-    var seen = Object.create(null);
-    var out = [];
-    for (var i = 0; i < list.length && out.length < 20; i++) {
-      var p = cleanStr(list[i], 80);
-      if (!p) continue;
-      var k = p.toLowerCase();
-      if (seen[k]) continue;
-      seen[k] = true;
-      out.push(p);
-    }
-    return out;
-  }
-
-  function extractMathProblems(words, explicitProblems) {
-    if (Array.isArray(explicitProblems) && explicitProblems.length) {
-      return parseFocusProblems(explicitProblems);
-    }
-    if (typeof explicitProblems === 'string' && explicitProblems.trim()) {
-      return parseFocusProblems(explicitProblems);
-    }
-    if (!Array.isArray(words) || !words.length) return [];
-    var matched = words.filter(isMathToken);
-    return parseFocusProblems(matched);
-  }
-
   function parseIncomingBlockHash(hashStr) {
     var h = String(hashStr || '').replace(/^#/, '');
     if (!h) return null;
@@ -393,8 +296,7 @@
       var k = part.slice(0, eq).trim().toLowerCase();
       var rawVal = part.slice(eq + 1);
       var val = '';
-      var keepPlus = k === 'problems' || k === 'words';
-      try { val = decodeURIComponent(keepPlus ? rawVal : rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
+      try { val = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
       if (k === 'preset') {
         out.preset = cleanStr(val, 64).replace(/[^a-z0-9_-]/gi, '');
       } else if (k === 'title') {
@@ -409,16 +311,13 @@
       } else if (k === 'words') {
         var cleanedWords = parseFocusWords(val);
         if (cleanedWords.length) out.words = cleanedWords.join(', ');
-      } else if (k === 'problems') {
-        var cleanedProblems = parseFocusProblems(val);
-        if (cleanedProblems.length) out.problems = cleanedProblems.join('\n');
       }
     });
-    if (!out.preset && !out.title && !(out.steps && out.steps.length) && !out.learners && !out.words && !out.problems) return null;
+    if (!out.preset && !out.title && !(out.steps && out.steps.length) && !out.learners && !out.words) return null;
     return out;
   }
 
-  function resolveStudioHref(studioKey, learners, words, problems) {
+  function resolveStudioHref(studioKey, learners, words) {
     var key = String(studioKey || '').trim().toLowerCase();
     var entry = Object.prototype.hasOwnProperty.call(STUDIO_CATALOG, key) ? STUDIO_CATALOG[key] : null;
     if (!entry) {
@@ -431,21 +330,11 @@
     var base = entry.href;
     var hashParts = [];
     var hasHash = base.indexOf('#') >= 0;
-    if (entry.rosterKiosk && Array.isArray(learners) && learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup')) {
-      hashParts.push('roster=' + encodeURIComponent(learners.join(',')));
-      hashParts.push('zen=1');
-    }
     if (entry.supportsLearners && Array.isArray(learners) && learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup')) {
       hashParts.push('learners=' + encodeURIComponent(learners.join(',')));
     }
     if (entry.supportsWords && Array.isArray(words) && words.length) {
       hashParts.push('words=' + encodeURIComponent(words.join(',')));
-    }
-    if (entry.supportsProblems) {
-      var probList = extractMathProblems(words, problems);
-      if (probList.length) {
-        hashParts.push('problems=' + encodeURIComponent(probList.slice(0, 12).join('\n')));
-      }
     }
     // 2026-12-14: the maker takes focus words as rehearse= (its hand-off name), so Teach sounds opens on them.
     if (entry.wordsParam && Array.isArray(words) && words.length) {
@@ -496,7 +385,6 @@
       title: cleanStr(o.title || 'Small-Group Lesson Block', 120),
       learners: parseLearnerCodes(o.learners),
       words: parseFocusWords(o.words),
-      problems: parseFocusProblems(o.problems),
       steps: Array.isArray(o.steps) ? o.steps.slice(0, MAX_STEPS).map(function (s) {
         return {
           minutes: Math.max(1, Math.min(60, Math.round(Number(s.minutes) || 5))),
@@ -519,7 +407,6 @@
         title: parsed.title,
         learners: Array.isArray(parsed.learners) ? parsed.learners.join(', ') : '',
         words: Array.isArray(parsed.words) ? parsed.words.join(', ') : '',
-        problems: Array.isArray(parsed.problems) ? parsed.problems : (typeof parsed.problems === 'string' ? parsed.problems : []),
         steps: parsed.steps
       })
     };
@@ -579,7 +466,7 @@
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, p.learners, p.words, p.problems);
+      var link = resolveStudioHref(s.studio, p.learners, p.words);
       return '<tr><td class="num">' + (idx + 1) + '</td><td class="min">' + s.minutes + ' min</td>' +
         '<td><strong>' + escHtml(s.title) + '</strong><br><span class="sub">Studio: ' + escHtml(link.label) + '</span></td>' +
         '<td>' + escHtml(s.note || '') + '</td><td class="chk">&#9744;</td></tr>';
@@ -611,13 +498,12 @@
     var title = cleanStr(sum.title || 'Small-Group Intervention Block', 120);
     var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
     var words = Array.isArray(sum.words) ? sum.words : [];
-    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var completed = steps.filter(function (s) { return !!s.completed; }).length;
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
     var actualSec = Number(sum.totalElapsedSec) || 0;
     var rows = steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words, problems);
+      var link = resolveStudioHref(s.studio, learners, words);
       return '<tr><td class="num">' + (idx + 1) + '</td>' +
         '<td><strong>' + escHtml(s.title) + '</strong><br><span class="sub">' + escHtml(link.label) + (s.note ? (' — ' + escHtml(s.note)) : '') + '</span></td>' +
         '<td class="min">' + (Number(s.minutes) || 0) + 'm</td>' +
@@ -653,7 +539,6 @@
     var title = cleanStr(sum.title || 'Small-Group Intervention Block', 120);
     var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
     var words = Array.isArray(sum.words) ? sum.words : [];
-    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var completed = steps.filter(function (s) { return !!s.completed; }).length;
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
@@ -665,9 +550,8 @@
       'Steps completed: ' + completed + ' / ' + steps.length + ' | Planned: ' + plannedMin + ' min | Recorded timer: ' + formatMmSs(actualSec)
     ];
     if (words.length) lines.push('Focus words: ' + words.join(', '));
-    if (problems.length) lines.push('Focus problems: ' + problems.join(', '));
     steps.forEach(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words, problems);
+      var link = resolveStudioHref(s.studio, learners, words);
       lines.push((s.completed ? '[x] ' : '[ ] ') + (idx + 1) + '. ' + cleanStr(s.title, 90) + ' (' + link.label + ', ' + formatMmSs(Number(s.elapsedSec) || 0) + ')');
     });
     return lines.join('\n');
@@ -678,11 +562,10 @@
     var o = opts || {};
     var title = cleanStr(sum.title || 'Small-Group Practice', 110);
     var words = Array.isArray(sum.words) ? sum.words : [];
-    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var items = [];
     steps.slice(0, 6).forEach(function (s) {
-      var link = resolveStudioHref(s.studio, sum.learners, words, problems);
+      var link = resolveStudioHref(s.studio, sum.learners, words);
       items.push({ primary: cleanStr(s.title, 100), secondary: link.label });
     });
     if (words.length) {
@@ -716,7 +599,7 @@
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, p.learners, p.words, p.problems);
+      var link = resolveStudioHref(s.studio, p.learners, p.words);
       return [String(idx + 1), s.minutes + ' min', s.title + ' (' + link.label + ')', s.note || '—', '☐'];
     });
     return docxLib.buildGeneralHandoutDocx({
@@ -748,13 +631,12 @@
     var title = cleanStr(sum.title || 'Small-Group Intervention Block', 120);
     var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
     var words = Array.isArray(sum.words) ? sum.words : [];
-    var problems = Array.isArray(sum.problems) ? sum.problems : [];
     var steps = Array.isArray(sum.steps) ? sum.steps : [];
     var completed = steps.filter(function (s) { return !!s.completed; }).length;
     var plannedMin = steps.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
     var actualSec = Number(sum.totalElapsedSec) || 0;
     var rows = steps.map(function (s, idx) {
-      var link = resolveStudioHref(s.studio, learners, words, problems);
+      var link = resolveStudioHref(s.studio, learners, words);
       return [
         String(idx + 1),
         s.title + ' — ' + link.label + (s.note ? (' (' + s.note + ')') : ''),
@@ -1056,8 +938,13 @@
   function scanLocalFirmUpQueues(storage) {
     if (!storage || typeof storage.getItem !== 'function') return [];
     var out = [];
-    var collectBucket = function (src, parsed, samples) {
+    FIRMUP_SOURCES.forEach(function (src) {
+      var raw = null;
+      try { raw = storage.getItem(src.key); } catch (_) { raw = null; }
+      if (!raw) return;
+      var parsed = safeParseJson(raw);
       if (!parsed || typeof parsed !== 'object') return;
+      var samples = [];
       if (src.mode === 'facts' && parsed.facts && typeof parsed.facts === 'object') {
         Object.keys(parsed.facts).forEach(function (k) {
           var r = parsed.facts[k];
@@ -1078,34 +965,17 @@
           if (r.word) samples.push(String(r.word));
           else if (r.expr) samples.push(cleanStr(r.expr, 42));
           else if (r.labelA && r.labelB) samples.push(r.labelA + ' vs ' + r.labelB);
-          else if (r.equation || r.story) samples.push(cleanStr(r.equation || r.story, 42));
-          else if (r.task || r.prompt) samples.push(cleanStr(r.task || r.prompt, 42));
+          else if (r.equation) samples.push(String(r.equation));
           else if (r.stem) samples.push(cleanStr(r.stem, 42));
           else if (r.raw) samples.push(cleanStr(r.raw, 42));
         });
       }
-    };
-    FIRMUP_SOURCES.forEach(function (src) {
-      var raw = null;
-      try { raw = storage.getItem(src.key); } catch (_) { raw = null; }
-      if (!raw) return;
-      var parsed = safeParseJson(raw);
-      if (!parsed || typeof parsed !== 'object') return;
-      var samples = [];
-      collectBucket(src, parsed, samples);
-      if (parsed.groups && typeof parsed.groups === 'object' && !Array.isArray(parsed.groups)) {
-        Object.keys(parsed.groups).forEach(function (gk) {
-          collectBucket(src, parsed.groups[gk], samples);
-        });
-      }
-      var deduped = [];
-      samples.forEach(function (s) { if (s && deduped.indexOf(s) < 0) deduped.push(s); });
-      if (deduped.length) {
+      if (samples.length) {
         out.push({
           studio: src.studio,
           label: src.label,
-          count: deduped.length,
-          preview: deduped.slice(0, 4)
+          count: samples.length,
+          preview: samples.slice(0, 4)
         });
       }
     });
@@ -1149,11 +1019,7 @@
   }
 
   function downloadBlob(doc, win, fileName, text, mime) {
-    var sh = _studioHelpers();
     var blobParts = Array.isArray(text) ? text : [text];
-    if (sh && typeof sh.downloadBlob === 'function' && win && typeof win.Blob === 'function') {
-      return sh.downloadBlob(doc, win, fileName, new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' }), mime || 'text/plain;charset=utf-8');
-    }
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
       ? win.URL.createObjectURL(new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' })) : '';
     if (!url) return false;
@@ -1162,7 +1028,8 @@
     a.download = fileName;
     a.hidden = true;
     doc.body.appendChild(a);
-    try { a.click(); } finally { a.remove(); }
+    a.click();
+    a.remove();
     setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
     return true;
   }
@@ -1173,8 +1040,6 @@
   }
 
   function safeLocalStorage(win) {
-    var sh = _studioHelpers();
-    if (sh && typeof sh.safeLocalStorage === 'function') return sh.safeLocalStorage(win);
     try { return win && win.localStorage ? win.localStorage : null; } catch (_) { return null; }
   }
 
@@ -1207,10 +1072,6 @@
   }
 
   function copyTextOffline(doc, win, text, onOk, onFail) {
-    var sh = _studioHelpers();
-    if (sh && typeof sh.copyTextSafe === 'function') {
-      return sh.copyTextSafe(text, doc, win, { onOk: onOk, onFail: onFail });
-    }
     var payload = String(text == null ? '' : text);
     var fallback = function () {
       if (copyTextViaTextarea(doc, payload)) {
@@ -1247,22 +1108,11 @@
     customOpt.textContent = 'Custom lesson block (edit below)';
     presetSel.appendChild(customOpt);
 
-    var activeProblems = [];
-    function getCurrentProblems() {
-      if ($('lb-problems')) return parseFocusProblems($('lb-problems').value);
-      return activeProblems.slice();
-    }
-    function setCurrentProblems(raw) {
-      activeProblems = parseFocusProblems(raw);
-      if ($('lb-problems')) $('lb-problems').value = activeProblems.join('\n');
-    }
-
     function currentDraftPlan() {
       return buildPlanObject({
         title: $('lb-title').value,
         learners: $('lb-learners').value,
         words: $('lb-words').value,
-        problems: getCurrentProblems(),
         steps: parseStepLines($('lb-steps').value)
       });
     }
@@ -1468,10 +1318,9 @@
     function syncHubLinks() {
       var learners = parseLearnerCodes($('lb-learners') ? $('lb-learners').value : '');
       var words = parseFocusWords($('lb-words') ? $('lb-words').value : '');
-      var problems = getCurrentProblems();
       Array.prototype.forEach.call(doc.querySelectorAll('a[data-lb-studio]'), function (a) {
         var key = a.getAttribute('data-lb-studio');
-        var resolved = resolveStudioHref(key, learners, words, problems);
+        var resolved = resolveStudioHref(key, learners, words);
         if (resolved && resolved.href) a.setAttribute('href', resolved.href);
       });
       syncQuizLink();
@@ -1481,10 +1330,6 @@
       if (typeof syncLbRosterChips === 'function') syncLbRosterChips();
     });
     if ($('lb-words')) $('lb-words').addEventListener('input', syncHubLinks);
-    if ($('lb-problems')) $('lb-problems').addEventListener('input', function () {
-      activeProblems = parseFocusProblems($('lb-problems').value);
-      syncHubLinks();
-    });
 
     var lbRosterCodes = [];
     function syncLbRosterChips() {
@@ -1586,7 +1431,6 @@
       }
       if (incoming.learners && $('lb-learners')) $('lb-learners').value = incoming.learners;
       if (incoming.words && $('lb-words')) $('lb-words').value = incoming.words;
-      if (incoming.problems) setCurrentProblems(incoming.problems);
       syncHubLinks();
       if ($('lb-setup-status')) {
         $('lb-setup-status').textContent = (triageInit && triageInit.isTriage)
@@ -1766,7 +1610,7 @@
       var pct = Math.min(100, Math.round((doneCount / Math.max(1, state.steps.length)) * 100));
       $('lb-progress').value = pct;
 
-      var link = resolveStudioHref(cur.studio, state.learners, state.words, state.problems);
+      var link = resolveStudioHref(cur.studio, state.learners, state.words);
       $('lb-open-studio').setAttribute('href', link.href);
       $('lb-open-studio').textContent = 'Open ' + link.label + ' (new tab)';
       $('lb-prev-step').disabled = state.activeIdx <= 0;
@@ -1786,7 +1630,7 @@
         main.appendChild(titleEl);
         var meta = doc.createElement('div');
         meta.className = 'lb-step-meta';
-        var stLink = resolveStudioHref(st.studio, state.learners, state.words, state.problems);
+        var stLink = resolveStudioHref(st.studio, state.learners, state.words);
         meta.textContent = stLink.label + (st.note ? (' · ' + st.note) : '');
         main.appendChild(meta);
         li.appendChild(main);
@@ -1816,7 +1660,6 @@
         title: state.title,
         learners: state.learners.slice(),
         words: state.words.slice(),
-        problems: Array.isArray(state.problems) ? state.problems.slice() : [],
         startedAt: state.startedAt,
         finishedAt: Date.now(),
         totalElapsedSec: totalElapsed,
@@ -1871,7 +1714,6 @@
         title: plan.title,
         learners: plan.learners,
         words: plan.words,
-        problems: Array.isArray(plan.problems) ? plan.problems.slice() : [],
         startedAt: Date.now(),
         activeIdx: 0,
         running: false,
@@ -1901,35 +1743,6 @@
         var name = 'Packets-K12-studio-directory-' + todayIso() + '.html';
         downloadBlob(doc, win, name, buildStudioDirectoryHtml({}), 'text/html;charset=utf-8');
         $('lb-setup-status').textContent = 'Downloaded ' + name + ' (1-page printable K–12 studio directory & keyboard cheat sheet).';
-      });
-    }
-    if ($('lb-di-pocket-card')) {
-      $('lb-di-pocket-card').addEventListener('click', function () {
-        var btn = $('lb-di-pocket-card');
-        btn.disabled = true;
-        var ensureDc = function () {
-          if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildDiErrorCorrectionCardHtml === 'function') {
-            return Promise.resolve(win.AlloPacketLiteracyDeskCards);
-          }
-          return new Promise(function (resolve, reject) {
-            var s = doc.createElement('script');
-            s.src = 'packets_literacy_desk_cards.js';
-            s.async = true;
-            s.onload = function () {
-              if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildDiErrorCorrectionCardHtml === 'function') resolve(win.AlloPacketLiteracyDeskCards);
-              else reject(new Error('DI Table Card builder did not load.'));
-            };
-            s.onerror = function () { reject(new Error('Could not load packets_literacy_desk_cards.js')); };
-            (doc.head || doc.body || doc.documentElement).appendChild(s);
-          });
-        };
-        ensureDc().then(function (dcApi) {
-          var res = dcApi.buildDiErrorCorrectionCardHtml({});
-          downloadBlob(doc, win, res.fileName, res.html, 'text/html;charset=utf-8');
-          if ($('lb-setup-status')) $('lb-setup-status').textContent = 'Downloaded ' + res.fileName + ' (2-up printable DI Error-Correction Table Card for teachers & paraeducators).';
-        }).catch(function (err) {
-          if ($('lb-setup-status')) $('lb-setup-status').textContent = 'Could not build DI Table Card: ' + String((err && err.message) || err);
-        }).finally(function () { btn.disabled = false; });
       });
     }
     function saveSubPlanDocx(plan, statusEl) {
@@ -2038,7 +1851,6 @@
         $('lb-title').value = res.plan.title;
         $('lb-learners').value = res.plan.learners.join(', ');
         $('lb-words').value = res.plan.words.join(', ');
-        setCurrentProblems(res.plan.problems || []);
         $('lb-steps').value = formatStepLines(res.plan.steps);
         updateStepsHint();
         syncHubLinks();
@@ -2239,7 +2051,6 @@
     parseLearnerCodes: parseLearnerCodes,
     extractCodeNamesFromRoster: extractCodeNamesFromRoster,
     parseFocusWords: parseFocusWords,
-    parseFocusProblems: parseFocusProblems,
     parseIncomingBlockHash: parseIncomingBlockHash,
     resolveStudioHref: resolveStudioHref,
     findUnknownStudioKeys: findUnknownStudioKeys,

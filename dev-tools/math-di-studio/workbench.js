@@ -173,7 +173,7 @@ function toggleBuildMode(){
  workspace.buildMode=!workspace.buildMode;
  workspace.buildMsg='';
  const host=el('math-objects')?.closest('.work');
- if(host)host.outerHTML=workbench(workspace.id,workspace.item,{completion:workspace.fade});
+ if(host){const tmp=document.createElement('div');setSafeDom(tmp,workbench(workspace.id,workspace.item,{completion:workspace.fade}));if(tmp.firstElementChild)host.replaceWith(tmp.firstElementChild);}
 }
 if(typeof registerActions==='function'){
  registerActions({

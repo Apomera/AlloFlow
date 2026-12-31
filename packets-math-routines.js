@@ -1726,63 +1726,6 @@
     return { num: numD / gD, den: scale / gD, isFraction: false, isMixed: false, rawDen: 1 };
   }
 
-  function gcdInt(a, b) {
-    var x = Math.abs(a), y = Math.abs(b);
-    while (y) { var t = x % y; x = y; y = t; }
-    return x || 1;
-  }
-
-  // Parse integers, US thousands separators ("1,000"), European decimal commas ("0,72"),
-  // negative numbers ("-4"), mixed numbers ("1 1/2"), and simple fractions ("3/4") into
-  // exact reduced rationals { num, den, isFraction, isMixed, rawDen } or null if incomplete/invalid.
-  function parseMathValue(raw) {
-    if (raw == null) return null;
-    var s = String(raw).trim()
-      .replace(/[\u2212\u2013\u2014]/g, '-')
-      .replace(/\s+/g, ' ')
-      .replace(/^-\s+/, '-')
-      .replace(/\s*\/\s*/g, '/');
-    if (!s || /%/.test(s)) return null;
-    var mixed = /^(-?\d{1,6})\s+(\d{1,6})\/(\d{1,6})$/.exec(s);
-    if (mixed) {
-      var dM = Number(mixed[3]);
-      if (!dM) return null;
-      var signM = mixed[1].charAt(0) === '-' ? -1 : 1;
-      var wM = Math.abs(Number(mixed[1]));
-      var nM = Number(mixed[2]);
-      var numM = signM * (wM * dM + nM);
-      var gM = gcdInt(numM, dM);
-      return { num: numM / gM, den: dM / gM, isFraction: true, isMixed: true, rawDen: dM };
-    }
-    var frac = /^(-?\d{1,6})\/(\d{1,6})$/.exec(s);
-    if (frac) {
-      var dF = Number(frac[2]);
-      if (!dF) return null;
-      var nF = Number(frac[1]);
-      var gF = gcdInt(nF, dF);
-      return { num: nF / gF, den: dF / gF, isFraction: true, isMixed: false, rawDen: dF };
-    }
-    var normalized = s;
-    if (/^-?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(normalized)) {
-      normalized = normalized.replace(/,/g, '');
-    } else if (/^-?\d*,\d+$/.test(normalized)) {
-      normalized = normalized.replace(',', '.');
-    } else if (normalized.indexOf(',') >= 0) {
-      return null;
-    }
-    var dec = /^(-?)(?:(\d+)(?:\.(\d+))?|\.(\d+))$/.exec(normalized);
-    if (!dec) return null;
-    var signD = dec[1] === '-' ? -1 : 1;
-    var intPart = dec[2] || '0';
-    var fracPart = dec[3] != null ? dec[3] : (dec[4] != null ? dec[4] : '');
-    if (intPart.length + fracPart.length > 14) return null;
-    var scale = Math.pow(10, fracPart.length);
-    var numD = signD * Number(intPart + fracPart);
-    if (!isFinite(numD) || !isFinite(scale)) return null;
-    var gD = gcdInt(numD, scale);
-    return { num: numD / gD, den: scale / gD, isFraction: false, isMixed: false, rawDen: 1 };
-  }
-
   // An incomplete entry is a formatting prompt, not a scored attempt.
   function checkEntry(item, input) {
     var value = String(input == null ? '' : input).trim();

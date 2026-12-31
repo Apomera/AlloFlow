@@ -88,35 +88,6 @@
     }
   ];
 
-  var EXTENDED_PRESETS = [
-    {
-      id: 'thousands_regroup',
-      label: 'Grades 3–4: Four-Digit Place Value & Thousands',
-      title: 'Four-Digit Place Value & Thousands',
-      lines: [
-        '1248 + 1375',
-        '2460 + 1785',
-        '2004 - 537',
-        '3142 - 1268',
-        '4050 - 1375'
-      ]
-    },
-    {
-      id: 'decimals_regroup',
-      label: 'Grade 5: Decimal Place Value (1, 0.1, 0.01)',
-      title: 'Decimal Place Value (Ones, Tenths, Hundredths)',
-      lines: [
-        '2.47 + 1.38',
-        '3.65 + 1.58',
-        '4.23 - 1.56',
-        '3.04 - 1.27',
-        '5.12 - 2.48'
-      ]
-    }
-  ];
-
-  function allPresets() { return PRESETS.concat(EXTENDED_PRESETS); }
-
   function cleanStr(v, max) { return CORE.cleanStr(v, max || 220); }
 
   function escHtml(v) { return CORE.escHtml(v); }
@@ -132,35 +103,18 @@
   function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function splitDigits(n) {
-    var v = Math.max(0, Math.min(9999, Math.round(Number(n) || 0)));
-    var th = Math.floor(v / 1000);
-    var h = Math.floor((v % 1000) / 100);
+    var v = Math.max(0, Math.min(999, Math.round(Number(n) || 0)));
+    var h = Math.floor(v / 100);
     var t = Math.floor((v % 100) / 10);
     var o = v % 10;
-    return { th: th, h: h, t: t, o: o };
+    return { h: h, t: t, o: o };
   }
 
-  function formatDecVal(intHundredths) {
-    var v = Math.max(0, Math.round(Number(intHundredths) || 0));
-    var whole = Math.floor(v / 100);
-    var frac = String(v % 100).padStart(2, '0');
-    return whole + '.' + frac;
-  }
-
-  function expandedForm(n, isDecimal) {
-    if (isDecimal) {
-      var ci = Math.max(0, Math.min(999, Math.round(Number(n) * 100)));
-      var dd = splitDigits(ci);
-      var dp = [String(dd.h)];
-      dp.push('0.' + dd.t);
-      dp.push('0.0' + dd.o);
-      return dp.join(' + ');
-    }
+  function expandedForm(n) {
     var d = splitDigits(n);
     var parts = [];
-    if (d.th) parts.push(String(d.th * 1000));
-    if (d.h || d.th) parts.push(String(d.h * 100));
-    if (d.t || d.h || d.th) parts.push(String(d.t * 10));
+    if (d.h) parts.push(String(d.h * 100));
+    if (d.t || d.h) parts.push(String(d.t * 10));
     parts.push(String(d.o));
     return parts.join(' + ');
   }
@@ -170,120 +124,66 @@
   }
 
   function analyzePlaceValueProblem(aIn, opIn, bIn) {
-    var rawA = Number(aIn);
-    var rawB = Number(bIn);
+    var a = Math.round(Number(aIn));
+    var b = Math.round(Number(bIn));
     var op = (opIn === '-' || opIn === '−' || opIn === 'sub') ? 'sub' : 'add';
-    if (!Number.isFinite(rawA) || !Number.isFinite(rawB) || rawA <= 0 || rawB <= 0) return null;
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b < 1 || a > 999 || b > 999) return null;
+    if (op === 'add' && a + b > 999) return null;
+    if (op === 'sub' && a < b) return null;
 
-    var isDecimal = String(aIn).indexOf('.') >= 0 || String(bIn).indexOf('.') >= 0 || !Number.isInteger(rawA) || !Number.isInteger(rawB);
-    var a, b, answer, aInt, bInt, ansInt, aDisp, bDisp, ansDisp;
-    if (isDecimal) {
-      aInt = Math.round(rawA * 100);
-      bInt = Math.round(rawB * 100);
-      if (aInt < 1 || bInt < 1 || aInt > 999 || bInt > 999) return null;
-      if (op === 'add' && aInt + bInt > 999) return null;
-      if (op === 'sub' && aInt < bInt) return null;
-      ansInt = op === 'add' ? (aInt + bInt) : (aInt - bInt);
-      a = aInt / 100;
-      b = bInt / 100;
-      answer = Number((ansInt / 100).toFixed(2));
-      aDisp = formatDecVal(aInt);
-      bDisp = formatDecVal(bInt);
-      ansDisp = formatDecVal(ansInt);
-    } else {
-      a = Math.round(rawA);
-      b = Math.round(rawB);
-      if (a < 1 || b < 1 || a > 9999 || b > 9999) return null;
-      if (op === 'add' && a < 1000 && b < 1000 && a + b > 999) return null;
-      if (op === 'add' && a + b > 9999) return null;
-      if (op === 'sub' && a < b) return null;
-      aInt = a;
-      bInt = b;
-      ansInt = op === 'add' ? (a + b) : (a - b);
-      answer = ansInt;
-      aDisp = String(a);
-      bDisp = String(b);
-      ansDisp = String(answer);
-    }
-
+    var answer = op === 'add' ? (a + b) : (a - b);
     var opSym = op === 'add' ? '+' : '−';
-    var ad = splitDigits(aInt);
-    var bd = splitDigits(bInt);
-    var rd = splitDigits(ansInt);
-    var hasThousands = !isDecimal && (aInt >= 1000 || bInt >= 1000 || ansInt >= 1000);
-    var hasHundreds = isDecimal || hasThousands || aInt >= 100 || bInt >= 100 || ansInt >= 100;
-    var id = (isDecimal ? aDisp : String(a)) + (op === 'add' ? '+' : '-') + (isDecimal ? bDisp : String(b));
-    var expr = aDisp + ' ' + opSym + ' ' + bDisp;
-    var equation = expr + ' = ' + ansDisp;
-
-    var uO = isDecimal ? ['hundredth', 'hundredths'] : ['one', 'ones'];
-    var uT = isDecimal ? ['tenth', 'tenths'] : ['ten', 'tens'];
-    var uH = isDecimal ? ['one (flat)', 'ones (flats)'] : ['hundred', 'hundreds'];
-    var uTh = ['thousand', 'thousands'];
+    var ad = splitDigits(a);
+    var bd = splitDigits(b);
+    var rd = splitDigits(answer);
+    var hasHundreds = a >= 100 || b >= 100 || answer >= 100;
+    var id = a + (op === 'add' ? '+' : '-') + b;
+    var expr = a + ' ' + opSym + ' ' + b;
+    var equation = expr + ' = ' + answer;
 
     var regroupTag = 'No regrouping';
     var needsOnesRegroup = false;
     var needsTensRegroup = false;
-    var needsHundredsRegroup = false;
     var acrossZero = false;
-    var tradeStage1 = null;
-    var acrossZeroSummary = '';
     var cue = '';
     var tradeStep = '';
     var proof = '';
-    var work = hasThousands ? { th: ad.th, h: ad.h, t: ad.t, o: ad.o } : { h: ad.h, t: ad.t, o: ad.o };
+    var work = { h: ad.h, t: ad.t, o: ad.o };
 
     if (op === 'add') {
       var onesSum = ad.o + bd.o;
       var carryT = onesSum >= 10 ? 1 : 0;
       var tensSum = ad.t + bd.t + carryT;
       var carryH = tensSum >= 10 ? 1 : 0;
-      var hundSum = ad.h + bd.h + carryH;
-      var carryTh = (!isDecimal && hundSum >= 10) ? 1 : 0;
       needsOnesRegroup = carryT === 1;
       needsTensRegroup = carryH === 1;
-      needsHundredsRegroup = carryTh === 1;
 
-      if (isDecimal) {
-        if (needsOnesRegroup && needsTensRegroup) regroupTag = 'Regroup hundredths & tenths';
-        else if (needsOnesRegroup) regroupTag = 'Trade 10 hundredths → 1 tenth';
-        else if (needsTensRegroup) regroupTag = 'Trade 10 tenths → 1 one';
-        else regroupTag = 'Add decimals by place value (no trade)';
-      } else if (needsHundredsRegroup) {
-        regroupTag = 'Regroup into thousands';
-      } else if (needsOnesRegroup && needsTensRegroup) regroupTag = 'Regroup ones & tens';
+      if (needsOnesRegroup && needsTensRegroup) regroupTag = 'Regroup ones & tens';
       else if (needsOnesRegroup) regroupTag = 'Trade 10 ones → 1 ten';
       else if (needsTensRegroup) regroupTag = 'Trade 10 tens → 1 hundred';
       else regroupTag = 'Add by place value (no trade)';
 
-      cue = 'Start in the ' + uO[1] + ' place: ' + ad.o + ' + ' + bd.o + ' = ' + onesSum + '. ' +
-        (needsOnesRegroup ? ('That is 10 or more, so we will trade 10 ' + uO[1] + ' for 1 ' + uT[0] + ' rod!') : ('Under 10 ' + uO[1] + ' — no ' + uO[1] + ' trade needed.'));
+      cue = 'Start in the ones place: ' + ad.o + ' + ' + bd.o + ' = ' + onesSum + '. ' +
+        (needsOnesRegroup ? 'That is 10 or more, so we will trade 10 ones for 1 ten rod!' : 'Under 10 ones — no ones trade needed.');
 
       var pieces = [];
       if (needsOnesRegroup) {
-        pieces.push(ad.o + ' + ' + bd.o + ' = ' + onesSum + ' ' + uO[1] + ' → trade 10 ' + uO[1] + ' for 1 ' + uT[0] + ' rod (leaving ' + plural(rd.o, uO[0], uO[1]) + ').');
+        pieces.push(ad.o + ' + ' + bd.o + ' = ' + onesSum + ' ones → trade 10 ones for 1 ten rod (leaving ' + plural(rd.o, 'one', 'ones') + ').');
       } else {
-        pieces.push((isDecimal ? 'Hundredths: ' : 'Ones: ') + ad.o + ' + ' + bd.o + ' = ' + plural(rd.o, uO[0], uO[1]) + '.');
+        pieces.push('Ones: ' + ad.o + ' + ' + bd.o + ' = ' + plural(rd.o, 'one', 'ones') + '.');
       }
       if (needsTensRegroup) {
-        pieces.push((isDecimal ? 'Tenths: ' : 'Tens: ') + ad.t + ' + ' + bd.t + (carryT ? ' + 1 traded' : '') + ' = ' + tensSum + ' ' + uT[1] + ' → trade 10 ' + uT[1] + ' for 1 ' + uH[0] + ' (leaving ' + plural(rd.t, uT[0], uT[1]) + ').');
+        pieces.push('Tens: ' + ad.t + ' + ' + bd.t + (carryT ? ' + 1 traded' : '') + ' = ' + tensSum + ' tens → trade 10 tens for 1 hundred flat (leaving ' + plural(rd.t, 'ten', 'tens') + ').');
       } else {
-        pieces.push((isDecimal ? 'Tenths: ' : 'Tens: ') + ad.t + ' + ' + bd.t + (carryT ? ' + 1 traded' : '') + ' = ' + plural(rd.t, uT[0], uT[1]) + '.');
+        pieces.push('Tens: ' + ad.t + ' + ' + bd.t + (carryT ? ' + 1 traded' : '') + ' = ' + plural(rd.t, 'ten', 'tens') + '.');
       }
       if (hasHundreds) {
-        if (needsHundredsRegroup) {
-          pieces.push('Hundreds: ' + ad.h + ' + ' + bd.h + (carryH ? ' + 1 traded' : '') + ' = ' + hundSum + ' hundreds → trade 10 hundreds for 1 thousand cube (leaving ' + plural(rd.h, 'hundred', 'hundreds') + ').');
-        } else {
-          pieces.push((isDecimal ? 'Ones (flats): ' : 'Hundreds: ') + ad.h + ' + ' + bd.h + (carryH ? ' + 1 traded' : '') + ' = ' + plural(rd.h, uH[0], uH[1]) + '.');
-        }
-      }
-      if (hasThousands) {
-        pieces.push('Thousands: ' + ad.th + ' + ' + bd.th + (carryTh ? ' + 1 traded' : '') + ' = ' + plural(rd.th, uTh[0], uTh[1]) + '.');
+        pieces.push('Hundreds: ' + ad.h + ' + ' + bd.h + (carryH ? ' + 1 traded' : '') + ' = ' + plural(rd.h, 'hundred', 'hundreds') + '.');
       }
       tradeStep = pieces.join(' ');
-      proof = tradeStep + ' Total: ' + ansDisp + '.';
+      proof = tradeStep + ' Total: ' + answer + '.';
     } else {
-      var wTh = ad.th, wH = ad.h, wT = ad.t, wO = ad.o;
+      var wH = ad.h, wT = ad.t, wO = ad.o;
       if (wO < bd.o) {
         if (wT > 0) {
           wT -= 1;
@@ -292,19 +192,6 @@
         } else if (wH > 0) {
           wH -= 1;
           wT += 10;
-          tradeStage1 = { th: wTh, h: wH, t: wT, o: wO };
-          needsTensRegroup = true;
-          wT -= 1;
-          wO += 10;
-          needsOnesRegroup = true;
-          acrossZero = true;
-        } else if (wTh > 0) {
-          wTh -= 1;
-          wH += 10;
-          needsHundredsRegroup = true;
-          wH -= 1;
-          wT += 10;
-          tradeStage1 = { th: wTh, h: wH, t: wT, o: wO };
           needsTensRegroup = true;
           wT -= 1;
           wO += 10;
@@ -312,84 +199,49 @@
           acrossZero = true;
         }
       }
-      if (wT < bd.t) {
-        if (wH > 0) {
-          wH -= 1;
-          wT += 10;
-          needsTensRegroup = true;
-        } else if (wTh > 0) {
-          wTh -= 1;
-          wH += 10;
-          if (!tradeStage1) tradeStage1 = { th: wTh, h: wH, t: wT, o: wO };
-          needsHundredsRegroup = true;
-          wH -= 1;
-          wT += 10;
-          needsTensRegroup = true;
-          acrossZero = true;
-        }
+      if (wT < bd.t && wH > 0) {
+        wH -= 1;
+        wT += 10;
+        needsTensRegroup = true;
       }
-      if (wH < bd.h && wTh > 0) {
-        wTh -= 1;
-        wH += 10;
-        needsHundredsRegroup = true;
-      }
-      work = hasThousands ? { th: wTh, h: wH, t: wT, o: wO } : { h: wH, t: wT, o: wO };
-
-      if (acrossZero && tradeStage1) {
-        var fmtState = function (st) {
-          var p = [];
-          if (hasThousands) p.push(st.th + 'Th');
-          p.push(st.h + (isDecimal ? 'O' : 'H'));
-          p.push(st.t + (isDecimal ? 't' : 'T'));
-          p.push(st.o + (isDecimal ? 'h' : 'O'));
-          return p.join(' ');
-        };
-        acrossZeroSummary = fmtState(ad) + ' → ' + fmtState(tradeStage1) + ' → ' + fmtState(work);
-      }
+      work = { h: wH, t: wT, o: wO };
 
       if (acrossZero) regroupTag = 'Regroup across zero';
-      else if (needsHundredsRegroup) regroupTag = 'Regroup thousands & hundreds';
-      else if (needsOnesRegroup && needsTensRegroup) regroupTag = isDecimal ? 'Regroup tenths & ones' : 'Regroup tens & hundreds';
-      else if (needsOnesRegroup) regroupTag = isDecimal ? 'Trade 1 tenth → 10 hundredths' : 'Trade 1 ten → 10 ones';
-      else if (needsTensRegroup) regroupTag = isDecimal ? 'Trade 1 one → 10 tenths' : 'Trade 1 hundred → 10 tens';
-      else regroupTag = isDecimal ? 'Subtract decimals (no trade)' : 'Subtract by place value (no trade)';
+      else if (needsOnesRegroup && needsTensRegroup) regroupTag = 'Regroup tens & hundreds';
+      else if (needsOnesRegroup) regroupTag = 'Trade 1 ten → 10 ones';
+      else if (needsTensRegroup) regroupTag = 'Trade 1 hundred → 10 tens';
+      else regroupTag = 'Subtract by place value (no trade)';
 
-      cue = 'Look at the ' + uO[1] + ' place: can we take ' + bd.o + ' away from ' + ad.o + '? ' +
+      cue = 'Look at the ones place: can we take ' + bd.o + ' away from ' + ad.o + '? ' +
         (needsOnesRegroup
           ? (acrossZero
-            ? ('No, and there are 0 ' + uT[1] + '! Make a 2-step trade: ' + acrossZeroSummary + '.')
-            : ('No — trade 1 ' + uT[0] + ' rod for 10 ' + uO[1] + ' first!'))
+            ? 'No, and there are 0 tens! First trade 1 hundred for 10 tens, then trade 1 ten for 10 ones.'
+            : 'No — trade 1 ten rod for 10 ones first!')
           : (needsTensRegroup
-            ? ('Yes for ' + uO[1] + ' (' + ad.o + ' − ' + bd.o + '), then check ' + uT[1] + ': we need to trade 1 ' + uH[0] + ' for 10 ' + uT[1] + '.')
+            ? 'Yes for ones (' + ad.o + ' − ' + bd.o + '), then check tens: we need to trade 1 hundred for 10 tens.'
             : 'Yes — enough blocks in every place, so no trade is needed.'));
 
       var sPieces = [];
       if (acrossZero) {
-        sPieces.push('2-step across-zero trade (' + acrossZeroSummary + '): trade 1 ' + uH[0] + ' → 10 ' + uT[1] + ', then trade 1 ' + uT[0] + ' → 10 ' + uO[1] + '.');
-      } else if (needsOnesRegroup || needsTensRegroup || needsHundredsRegroup) {
+        sPieces.push('0 tens to borrow from: trade 1 hundred → 10 tens, then trade 1 ten → 10 ones (now ' + plural(wH, 'hundred', 'hundreds') + ', ' + plural(wT, 'ten', 'tens') + ', ' + plural(wO, 'one', 'ones') + ').');
+      } else if (needsOnesRegroup || needsTensRegroup) {
         var rParts = [];
-        if (hasThousands) rParts.push(plural(wTh, uTh[0], uTh[1]));
-        if (hasHundreds) rParts.push(plural(wH, uH[0], uH[1]));
-        rParts.push(plural(wT, uT[0], uT[1]));
-        rParts.push(plural(wO, uO[0], uO[1]));
-        sPieces.push('Regroup ' + aDisp + ' as ' + rParts.join(', ') + '.');
+        if (hasHundreds) rParts.push(plural(wH, 'hundred', 'hundreds'));
+        rParts.push(plural(wT, 'ten', 'tens'));
+        rParts.push(plural(wO, 'one', 'ones'));
+        sPieces.push('Regroup ' + a + ' as ' + rParts.join(', ') + '.');
       }
-      sPieces.push((isDecimal ? 'Hundredths: ' : 'Ones: ') + wO + ' − ' + bd.o + ' = ' + rd.o + '.');
-      sPieces.push((isDecimal ? 'Tenths: ' : 'Tens: ') + wT + ' − ' + bd.t + ' = ' + rd.t + '.');
-      if (hasHundreds) sPieces.push((isDecimal ? 'Ones (flats): ' : 'Hundreds: ') + wH + ' − ' + bd.h + ' = ' + rd.h + '.');
-      if (hasThousands) sPieces.push('Thousands: ' + wTh + ' − ' + bd.th + ' = ' + rd.th + '.');
+      sPieces.push('Ones: ' + wO + ' − ' + bd.o + ' = ' + rd.o + '.');
+      sPieces.push('Tens: ' + wT + ' − ' + bd.t + ' = ' + rd.t + '.');
+      if (hasHundreds) sPieces.push('Hundreds: ' + wH + ' − ' + bd.h + ' = ' + rd.h + '.');
       tradeStep = sPieces.join(' ');
-      proof = tradeStep + ' Difference: ' + ansDisp + '.';
+      proof = tradeStep + ' Difference: ' + answer + '.';
     }
 
     return {
       id: id,
       a: a,
       b: b,
-      aDisp: aDisp,
-      bDisp: bDisp,
-      ansDisp: ansDisp,
-      isDecimal: isDecimal,
       op: op,
       opSym: opSym,
       answer: answer,
@@ -399,15 +251,11 @@
       bd: bd,
       rd: rd,
       work: work,
-      tradeStage1: tradeStage1,
-      acrossZeroSummary: acrossZeroSummary,
-      hasThousands: hasThousands,
       hasHundreds: hasHundreds,
-      expandedA: expandedForm(a, isDecimal),
-      expandedB: expandedForm(b, isDecimal),
+      expandedA: expandedForm(a),
+      expandedB: expandedForm(b),
       needsOnesRegroup: needsOnesRegroup,
       needsTensRegroup: needsTensRegroup,
-      needsHundredsRegroup: needsHundredsRegroup,
       acrossZero: acrossZero,
       regroupTag: regroupTag,
       cue: cue,
@@ -421,37 +269,14 @@
     var out = [];
     var seen = Object.create(null);
     for (var i = 0; i < lines.length && out.length < MAX_PROBLEMS; i++) {
-      var m = lines[i].match(/^(\d{1,4}(?:\.\d{1,2})?)\s*([+\-−])\s*(\d{1,4}(?:\.\d{1,2})?)(?:\s*=.*)?$/);
+      var m = lines[i].match(/^(\d{1,3})\s*([+\-−])\s*(\d{1,3})(?:\s*=.*)?$/);
       if (!m) continue;
-      var prob = analyzePlaceValueProblem(m[1], m[2], m[3]);
+      var prob = analyzePlaceValueProblem(Number(m[1]), m[2], Number(m[3]));
       if (!prob || seen[prob.id]) continue;
       seen[prob.id] = true;
       out.push(prob);
     }
     return out;
-  }
-
-  function buildPlaceValueTransfer(list) {
-    var arr = Array.isArray(list) ? list : [];
-    if (!arr.length) return null;
-    var used = Object.create(null);
-    arr.forEach(function (p) { if (p && p.id) used[p.id] = true; });
-    var base = arr[arr.length - 1];
-    var shifts = [
-      [1, 1], [-1, 1], [1, -1], [2, 1], [-2, 1], [10, 1], [-10, 1]
-    ];
-    for (var i = 0; i < shifts.length; i++) {
-      var da = base.isDecimal ? (shifts[i][0] / 100) : shifts[i][0];
-      var db = base.isDecimal ? (shifts[i][1] / 100) : shifts[i][1];
-      var na = base.isDecimal ? Number((base.a + da).toFixed(2)) : (base.a + da);
-      var nb = base.isDecimal ? Number((base.b + db).toFixed(2)) : (base.b + db);
-      var cand = analyzePlaceValueProblem(base.isDecimal ? na.toFixed(2) : na, base.op === 'sub' ? '-' : '+', base.isDecimal ? nb.toFixed(2) : nb);
-      if (!cand || used[cand.id]) continue;
-      if (cand.needsOnesRegroup === base.needsOnesRegroup && cand.acrossZero === base.acrossZero && cand.hasThousands === base.hasThousands) {
-        return cand;
-      }
-    }
-    return null;
   }
 
   function svgEl(doc, tag, attrs, text) {
@@ -461,29 +286,6 @@
     });
     if (text != null) el.textContent = String(text);
     return el;
-  }
-
-  function drawThousands(doc, parent, x0, y0, count, opts) {
-    var o = opts || {};
-    var cross = Math.max(0, Number(o.crossCount) || 0);
-    var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
-    var perRow = 4;
-    for (var i = 0; i < count; i++) {
-      var col = i % perRow;
-      var row = Math.floor(i / perRow);
-      var x = x0 + col * 32;
-      var y = y0 + row * 34;
-      var isHi = highlightLast > 0 && i >= (count - highlightLast);
-      var frontFill = isHi ? '#10b981' : '#7c3aed';
-      var topFill = isHi ? '#6ee7b7' : '#a78bfa';
-      var sideFill = isHi ? '#047857' : '#5b21b6';
-      parent.appendChild(svgEl(doc, 'polygon', { points: x + ',' + (y + 6) + ' ' + (x + 6) + ',' + y + ' ' + (x + 26) + ',' + y + ' ' + (x + 20) + ',' + (y + 6), fill: topFill, stroke: '#4c1d95', 'stroke-width': 1 }));
-      parent.appendChild(svgEl(doc, 'polygon', { points: (x + 20) + ',' + (y + 6) + ' ' + (x + 26) + ',' + y + ' ' + (x + 26) + ',' + (y + 20) + ' ' + (x + 20) + ',' + (y + 26), fill: sideFill, stroke: '#4c1d95', 'stroke-width': 1 }));
-      parent.appendChild(svgEl(doc, 'rect', { x: x, y: y + 6, width: 20, height: 20, fill: frontFill, stroke: '#4c1d95', 'stroke-width': 1.1 }));
-      if (cross > 0 && i >= (count - cross)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 28, x2: x + 28, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.5 }));
-      }
-    }
   }
 
   function drawHundreds(doc, parent, x0, y0, count, opts) {
@@ -576,44 +378,27 @@
 
   function buildPlaceValueChartSvg(doc, prob, stage, opts) {
     var o = opts || {};
-    var isStage1 = stage === 'trade1' && prob.acrossZero && prob.tradeStage1;
-    var showTrade = stage === 'trade' || isStage1;
+    var showTrade = stage === 'trade';
     var revealAnswer = !!o.revealAnswer;
     var cvd = isCvdActive(doc, o);
-    var W = prob.hasThousands ? 700 : 640;
+    var W = 640;
     var H = prob.hasHundreds ? 268 : 254;
-    var cols;
-    if (prob.hasThousands) {
-      cols = [
-        { key: 'th', title: 'Thousands (1,000)', x: 10, w: 164, color: cvd ? OKABE_ITO.purple : '#6d28d9', dash: '3 2' },
-        { key: 'h', title: 'Hundreds (100)', x: 182, w: 164, color: cvd ? OKABE_ITO.blue : '#0f766e', dash: '' },
-        { key: 't', title: 'Tens (10)', x: 354, w: 164, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
-        { key: 'o', title: 'Ones (1)', x: 526, w: 164, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
-      ];
-    } else if (prob.isDecimal) {
-      cols = [
-        { key: 'h', title: 'Ones (1 · flat)', x: 14, w: 196, color: cvd ? OKABE_ITO.blue : '#0f766e', dash: '' },
-        { key: 't', title: 'Tenths (0.1 · rod)', x: 222, w: 196, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
-        { key: 'o', title: 'Hundredths (0.01 · cube)', x: 430, w: 196, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
-      ];
-    } else if (prob.hasHundreds) {
-      cols = [
-        { key: 'h', title: 'Hundreds (100)', x: 14, w: 196, color: cvd ? OKABE_ITO.blue : '#0f766e', dash: '' },
-        { key: 't', title: 'Tens (10)', x: 222, w: 196, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
-        { key: 'o', title: 'Ones (1)', x: 430, w: 196, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
-      ];
-    } else {
-      cols = [
-        { key: 't', title: 'Tens (10)', x: 20, w: 292, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
-        { key: 'o', title: 'Ones (1)', x: 328, w: 292, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
-      ];
-    }
+    var cols = prob.hasHundreds
+      ? [
+          { key: 'h', title: 'Hundreds (100)', x: 14, w: 196, color: cvd ? OKABE_ITO.blue : '#0f766e', dash: '' },
+          { key: 't', title: 'Tens (10)', x: 222, w: 196, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
+          { key: 'o', title: 'Ones (1)', x: 430, w: 196, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
+        ]
+      : [
+          { key: 't', title: 'Tens (10)', x: 20, w: 292, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
+          { key: 'o', title: 'Ones (1)', x: 328, w: 292, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
+        ];
 
     var svgAttrs = {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'pv-visual-svg',
       role: 'img',
-      'aria-label': 'Base-10 place-value chart for ' + prob.expr + (isStage1 ? ' showing Step 1 across-zero trade' : (showTrade ? ' showing 10-for-1 regrouping trade' : ' showing starting place-value blocks'))
+      'aria-label': 'Base-10 place-value chart for ' + prob.expr + (showTrade ? ' showing 10-for-1 regrouping trade' : ' showing starting place-value blocks')
     };
     if (cvd) svgAttrs['data-cvd-palette'] = 'okabe-ito';
     var svg = svgEl(doc, 'svg', svgAttrs);
@@ -626,127 +411,85 @@
       if (cvd && c.dash) frameAttrs['stroke-dasharray'] = c.dash;
       svg.appendChild(svgEl(doc, 'rect', frameAttrs));
       svg.appendChild(svgEl(doc, 'rect', { x: c.x, y: 12, width: c.w, height: 28, rx: 8, fill: cvd ? '#E6F4FA' : '#eef6f3', stroke: cvd ? c.color : '#cbd5e1', 'stroke-width': cvd ? 1.4 : 1 }));
-      svg.appendChild(svgEl(doc, 'text', { x: c.x + c.w / 2, y: 31, 'text-anchor': 'middle', 'font-size': prob.hasThousands ? 11.5 : 13, 'font-weight': 700, fill: c.color }, c.title));
+      svg.appendChild(svgEl(doc, 'text', { x: c.x + c.w / 2, y: 31, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: c.color }, c.title));
     });
-    if (prob.isDecimal) {
-      svg.appendChild(svgEl(doc, 'circle', { cx: 216, cy: 26, r: 4.5, fill: '#0f172a' }));
-    }
 
     function colByKey(k) {
       for (var i = 0; i < cols.length; i++) if (cols[i].key === k) return cols[i];
       return null;
     }
 
-    var cTh = colByKey('th');
     var cH = colByKey('h');
     var cT = colByKey('t');
     var cO = colByKey('o');
-    var uO = prob.isDecimal ? ['hundredth', 'hundredths'] : ['one', 'ones'];
-    var uT = prob.isDecimal ? ['tenth', 'tenths'] : ['ten', 'tens'];
-    var uH = prob.isDecimal ? ['one', 'ones'] : ['hundred', 'hundreds'];
 
     if (prob.op === 'add') {
       if (!showTrade) {
+        // Row A (top) + Row B (bottom)
         cols.forEach(function (c) {
           svg.appendChild(svgEl(doc, 'line', { x1: c.x + 8, y1: 118, x2: c.x + c.w - 8, y2: 118, stroke: '#cbd5e1', 'stroke-dasharray': '4 3', 'stroke-width': 1 }));
         });
-        if (cTh) {
-          svg.appendChild(svgEl(doc, 'text', { x: cTh.x + 8, y: 54, 'font-size': 10.5, 'font-weight': 700, fill: '#475569' }, prob.ad.th + ' thousands'));
-          drawThousands(doc, svg, cTh.x + 10, 60, prob.ad.th);
-          svg.appendChild(svgEl(doc, 'text', { x: cTh.x + 8, y: 133, 'font-size': 10.5, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.th + ' thousands'));
-          drawThousands(doc, svg, cTh.x + 10, 139, prob.bd.th);
-        }
         if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.h + ' ' + uH[1]));
-          drawHundreds(doc, svg, cH.x + 10, 60, prob.ad.h, { cvdPalette: cvd });
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.h + ' ' + uH[1]));
-          drawHundreds(doc, svg, cH.x + 10, 139, prob.bd.h, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.h + ' hundreds'));
+          drawHundreds(doc, svg, cH.x + 12, 60, prob.ad.h, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.h + ' hundreds'));
+          drawHundreds(doc, svg, cH.x + 12, 139, prob.bd.h, { cvdPalette: cvd });
         }
         if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.t + ' ' + uT[1]));
-          drawTens(doc, svg, cT.x + 10, 60, prob.ad.t, { cvdPalette: cvd });
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.t + ' ' + uT[1]));
-          drawTens(doc, svg, cT.x + 10, 139, prob.bd.t, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.t + ' tens'));
+          drawTens(doc, svg, cT.x + 12, 60, prob.ad.t, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.t + ' tens'));
+          drawTens(doc, svg, cT.x + 12, 139, prob.bd.t, { cvdPalette: cvd });
         }
         if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.o + ' ' + uO[1]));
-          drawOnes(doc, svg, cO.x + 10, 62, prob.ad.o, { cvdPalette: cvd });
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.o + ' ' + uO[1]));
-          drawOnes(doc, svg, cO.x + 10, 141, prob.bd.o, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.o + ' ones'));
+          drawOnes(doc, svg, cO.x + 12, 62, prob.ad.o, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.o + ' ones'));
+          drawOnes(doc, svg, cO.x + 12, 141, prob.bd.o, { cvdPalette: cvd });
         }
       } else {
-        // After 10-for-1 trade: highlight newly traded rods/flats/cubes in emerald; arrows point LEFT (←)
-        if (cTh) {
-          svg.appendChild(svgEl(doc, 'text', { x: cTh.x + 8, y: 56, 'font-size': 11, 'font-weight': 700, fill: cTh.color }, plural(prob.rd.th, 'thousand', 'thousands') + (prob.needsHundredsRegroup ? ' (+1 traded)' : '')));
-          drawThousands(doc, svg, cTh.x + 10, 68, prob.rd.th, { highlightLast: prob.needsHundredsRegroup ? 1 : 0, cvdPalette: cvd });
-        }
+        // After 10-for-1 trade: highlight newly traded ten rod / hundred flat
         if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 8, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cH.color }, plural(prob.rd.h, uH[0], uH[1]) + (prob.needsTensRegroup ? ' (+1 traded)' : '') + (prob.needsHundredsRegroup ? ' (← 10 traded)' : '')));
-          drawHundreds(doc, svg, cH.x + 10, 68, prob.rd.h, { highlightLast: prob.needsTensRegroup ? 1 : 0, cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cH.color }, plural(prob.rd.h, 'hundred', 'hundreds') + (prob.needsTensRegroup ? ' (+1 traded)' : '')));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.rd.h, { highlightLast: prob.needsTensRegroup ? 1 : 0, cvdPalette: cvd });
         }
         if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 8, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cT.color }, plural(prob.rd.t, uT[0], uT[1]) + (prob.needsOnesRegroup ? ' (+1 traded)' : '') + (prob.needsTensRegroup ? ' (← 10 traded)' : '')));
-          drawTens(doc, svg, cT.x + 10, 68, prob.rd.t, { highlightLast: prob.needsOnesRegroup ? 1 : 0, cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cT.color }, plural(prob.rd.t, 'ten', 'tens') + (prob.needsOnesRegroup ? ' (+1 traded)' : '')));
+          drawTens(doc, svg, cT.x + 12, 68, prob.rd.t, { highlightLast: prob.needsOnesRegroup ? 1 : 0, cvdPalette: cvd });
         }
         if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 8, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cO.color }, plural(prob.rd.o, uO[0], uO[1]) + (prob.needsOnesRegroup ? ' (← 10 traded)' : '')));
-          drawOnes(doc, svg, cO.x + 10, 70, prob.rd.o, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cO.color }, plural(prob.rd.o, 'one', 'ones') + (prob.needsOnesRegroup ? ' (10 traded →)' : '')));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.rd.o, { cvdPalette: cvd });
         }
       }
     } else {
       // Subtraction
       if (!showTrade) {
-        if (cTh) {
-          svg.appendChild(svgEl(doc, 'text', { x: cTh.x + 8, y: 56, 'font-size': 11, 'font-weight': 700, fill: '#6d28d9' }, 'Start: ' + prob.ad.th + ' (− ' + prob.bd.th + ')'));
-          drawThousands(doc, svg, cTh.x + 10, 68, prob.ad.th);
-        }
         if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cH.color }, 'Start: ' + prob.ad.h + '  (take away ' + prob.bd.h + ')'));
-          drawHundreds(doc, svg, cH.x + 10, 68, prob.ad.h, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cH.color }, 'Start: ' + prob.ad.h + '  (take away ' + prob.bd.h + ')'));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.ad.h, { cvdPalette: cvd });
         }
         if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cT.color }, 'Start: ' + prob.ad.t + '  (take away ' + prob.bd.t + ')'));
-          drawTens(doc, svg, cT.x + 10, 68, prob.ad.t, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cT.color }, 'Start: ' + prob.ad.t + '  (take away ' + prob.bd.t + ')'));
+          drawTens(doc, svg, cT.x + 12, 68, prob.ad.t, { cvdPalette: cvd });
         }
         if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cO.color }, 'Start: ' + prob.ad.o + '  (take away ' + prob.bd.o + ')'));
-          drawOnes(doc, svg, cO.x + 10, 70, prob.ad.o, { cvdPalette: cvd });
-        }
-      } else if (isStage1) {
-        var st1 = prob.tradeStage1;
-        if (cTh) {
-          svg.appendChild(svgEl(doc, 'text', { x: cTh.x + 8, y: 56, 'font-size': 11, 'font-weight': 700, fill: cTh.color }, 'Step 1: ' + st1.th + ' left'));
-          drawThousands(doc, svg, cTh.x + 10, 68, st1.th, { cvdPalette: cvd });
-        }
-        if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cH.color }, 'Step 1: ' + st1.h + ' (1 traded →)'));
-          drawHundreds(doc, svg, cH.x + 10, 68, st1.h, { highlightLast: prob.needsHundredsRegroup ? 9 : 0, cvdPalette: cvd });
-        }
-        if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cT.color }, 'Step 1: ' + st1.t + ' (+10 traded!)'));
-          drawTens(doc, svg, cT.x + 10, 68, st1.t, { highlightLast: 10, cvdPalette: cvd });
-        }
-        if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cO.color }, 'Still ' + st1.o + ' (next: trade 1T → 10O)'));
-          drawOnes(doc, svg, cO.x + 10, 70, st1.o, { cvdPalette: cvd });
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cO.color }, 'Start: ' + prob.ad.o + '  (take away ' + prob.bd.o + ')'));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.ad.o, { cvdPalette: cvd });
         }
       } else {
         // Regrouped starting blocks with subtracted blocks crossed out
-        if (cTh) {
-          svg.appendChild(svgEl(doc, 'text', { x: cTh.x + 8, y: 56, 'font-size': 11, 'font-weight': 700, fill: '#6d28d9' }, prob.work.th + ' − ' + prob.bd.th + (revealAnswer ? (' = ' + prob.rd.th + ' left') : '')));
-          drawThousands(doc, svg, cTh.x + 10, 68, prob.work.th, { crossCount: prob.bd.th });
-        }
         if (cH) {
           svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cH.color }, prob.work.h + ' − ' + prob.bd.h + (revealAnswer ? (' = ' + prob.rd.h + ' left') : '')));
-          drawHundreds(doc, svg, cH.x + 10, 68, prob.work.h, { crossCount: prob.bd.h, highlightLast: prob.needsHundredsRegroup ? 10 : 0, cvdPalette: cvd });
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.work.h, { crossCount: prob.bd.h, cvdPalette: cvd });
         }
         if (cT) {
           svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cT.color }, prob.work.t + ' − ' + prob.bd.t + (revealAnswer ? (' = ' + prob.rd.t + ' left') : '')));
-          drawTens(doc, svg, cT.x + 10, 68, prob.work.t, { crossCount: prob.bd.t, highlightLast: prob.needsTensRegroup ? 10 : 0, cvdPalette: cvd });
+          drawTens(doc, svg, cT.x + 12, 68, prob.work.t, { crossCount: prob.bd.t, highlightLast: prob.needsTensRegroup ? 10 : 0, cvdPalette: cvd });
         }
         if (cO) {
           svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cO.color }, prob.work.o + ' − ' + prob.bd.o + (revealAnswer ? (' = ' + prob.rd.o + ' left') : '')));
-          drawOnes(doc, svg, cO.x + 10, 70, prob.work.o, { crossCount: prob.bd.o, highlightLast: prob.needsOnesRegroup ? 10 : 0, cvdPalette: cvd });
+          drawOnes(doc, svg, cO.x + 12, 70, prob.work.o, { crossCount: prob.bd.o, highlightLast: prob.needsOnesRegroup ? 10 : 0, cvdPalette: cvd });
         }
       }
     }
@@ -755,14 +498,12 @@
     var bannerText = '';
     if (!showTrade) {
       bannerText = prob.op === 'add'
-        ? ('Starting blocks for ' + prob.expr + '  |  Press "Show 10-for-1 trade (V)" to regroup')
-        : ('Starting blocks for ' + prob.aDisp + '  |  Press "Show 10-for-1 trade (V)" to regroup and subtract ' + prob.bDisp);
-    } else if (isStage1) {
-      bannerText = 'Across-zero Step 1 of 2: ' + prob.acrossZeroSummary + ' — next trade 1 ten → 10 ones.';
+        ? ('Starting blocks for ' + prob.expr + '  |  Press "Show 10-for-1 trade" to regroup any column >= 10')
+        : ('Starting blocks for ' + prob.a + '  |  Press "Show 10-for-1 trade" to regroup and cross out ' + prob.b);
     } else if (revealAnswer) {
       bannerText = 'After regrouping: ' + prob.equation + '  (' + prob.regroupTag + ')';
     } else {
-      bannerText = (prob.acrossZeroSummary ? (prob.regroupTag + ': ' + prob.acrossZeroSummary + '  |  ') : (prob.regroupTag + ' shown! ')) + 'Count remaining blocks in each column.';
+      bannerText = prob.regroupTag + ' shown! Count the remaining blocks in each column to find the answer.';
     }
 
     var bFill = cvd ? (showTrade ? '#D6F5EB' : '#FFF4D6') : (showTrade ? '#d1fae5' : '#fef3c7');
@@ -770,122 +511,16 @@
     var bText = cvd ? (showTrade ? '#004D38' : '#5C3800') : (showTrade ? '#065f46' : '#78350f');
     var bannerAttrs = {
       x: 14, y: H - 40, width: W - 28, height: 28, rx: 7,
-      fill: isStage1 ? (cvd ? '#E6F4FA' : '#e0f2fe') : bFill,
-      stroke: isStage1 ? (cvd ? OKABE_ITO.blue : '#0284c7') : bStroke,
-      'stroke-width': cvd ? 1.8 : 1.2
+      fill: bFill, stroke: bStroke, 'stroke-width': cvd ? 1.8 : 1.2
     };
     if (cvd && !showTrade) bannerAttrs['stroke-dasharray'] = '5 2';
     svg.appendChild(svgEl(doc, 'rect', bannerAttrs));
     svg.appendChild(svgEl(doc, 'text', {
-      x: W / 2, y: H - 22, 'text-anchor': 'middle', 'font-size': 11.8, 'font-weight': 700,
-      fill: isStage1 ? (cvd ? '#004C7A' : '#0c4a6e') : bText
+      x: W / 2, y: H - 22, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 700,
+      fill: bText
     }, bannerText));
 
     return svg;
-  }
-
-  function buildVerticalAlgorithmEl(doc, prob, stage, revealAnswer) {
-    var box = doc.createElement('div');
-    box.className = 'pv-algo-box';
-    box.setAttribute('data-pv-algorithm', '1');
-    var hdr = doc.createElement('p');
-    hdr.className = 'pv-algo-title';
-    hdr.textContent = 'Standard Algorithm';
-    box.appendChild(hdr);
-
-    var isStage1 = stage === 'trade1' && prob.acrossZero && prob.tradeStage1;
-    var showTrade = stage === 'trade' || isStage1;
-    var colDefs = prob.hasThousands
-      ? [{ k: 'th', lbl: 'Th' }, { k: 'h', lbl: 'H' }, { k: 't', lbl: 'T' }, { k: 'o', lbl: 'O' }]
-      : (prob.isDecimal
-        ? [{ k: 'h', lbl: '1' }, { k: 'dot', lbl: '' }, { k: 't', lbl: '.1' }, { k: 'o', lbl: '.01' }]
-        : (prob.hasHundreds
-          ? [{ k: 'h', lbl: 'H' }, { k: 't', lbl: 'T' }, { k: 'o', lbl: 'O' }]
-          : [{ k: 't', lbl: 'T' }, { k: 'o', lbl: 'O' }]));
-
-    var tbl = doc.createElement('table');
-    tbl.className = 'pv-algo-table';
-    tbl.setAttribute('aria-label', 'Vertical standard algorithm for ' + prob.expr);
-    var tbody = doc.createElement('tbody');
-
-    // Place header row
-    var trH = doc.createElement('tr');
-    trH.className = 'pv-algo-places';
-    var tdOpH = doc.createElement('th'); tdOpH.textContent = ''; trH.appendChild(tdOpH);
-    colDefs.forEach(function (c) {
-      var th = doc.createElement('th');
-      th.textContent = c.lbl;
-      trH.appendChild(th);
-    });
-    tbody.appendChild(trH);
-
-    // Regroup / carry row
-    var trC = doc.createElement('tr');
-    trC.className = 'pv-algo-carry';
-    var tdOpC = doc.createElement('td'); trC.appendChild(tdOpC);
-    var curWork = isStage1 ? prob.tradeStage1 : prob.work;
-    colDefs.forEach(function (c) {
-      var td = doc.createElement('td');
-      if (showTrade && c.k !== 'dot') {
-        if (prob.op === 'add') {
-          if (c.k === 't' && prob.needsOnesRegroup) td.textContent = '+1';
-          else if (c.k === 'h' && prob.needsTensRegroup) td.textContent = '+1';
-          else if (c.k === 'th' && prob.needsHundredsRegroup) td.textContent = '+1';
-        } else if (curWork[c.k] !== prob.ad[c.k]) {
-          td.textContent = String(curWork[c.k]);
-        }
-      }
-      trC.appendChild(td);
-    });
-    tbody.appendChild(trC);
-
-    // Top operand row
-    var trA = doc.createElement('tr');
-    trA.className = 'pv-algo-num';
-    trA.appendChild(doc.createElement('td'));
-    colDefs.forEach(function (c) {
-      var td = doc.createElement('td');
-      if (c.k === 'dot') td.textContent = '.';
-      else {
-        var v = prob.ad[c.k];
-        var changed = showTrade && prob.op === 'sub' && curWork[c.k] !== v;
-        if (changed) td.className = 'pv-algo-crossed';
-        td.textContent = String(v);
-      }
-      trA.appendChild(td);
-    });
-    tbody.appendChild(trA);
-
-    // Bottom operand row
-    var trB = doc.createElement('tr');
-    trB.className = 'pv-algo-num pv-algo-bar';
-    var tdSym = doc.createElement('td');
-    tdSym.className = 'pv-algo-op';
-    tdSym.textContent = prob.opSym;
-    trB.appendChild(tdSym);
-    colDefs.forEach(function (c) {
-      var td = doc.createElement('td');
-      if (c.k === 'dot') td.textContent = '.';
-      else td.textContent = String(prob.bd[c.k]);
-      trB.appendChild(td);
-    });
-    tbody.appendChild(trB);
-
-    // Answer row
-    var trAns = doc.createElement('tr');
-    trAns.className = 'pv-algo-ans';
-    trAns.appendChild(doc.createElement('td'));
-    colDefs.forEach(function (c) {
-      var td = doc.createElement('td');
-      if (c.k === 'dot') td.textContent = '.';
-      else td.textContent = revealAnswer ? String(prob.rd[c.k]) : '?';
-      trAns.appendChild(td);
-    });
-    tbody.appendChild(trAns);
-
-    tbl.appendChild(tbody);
-    box.appendChild(tbl);
-    return box;
   }
 
   function buildPlaceValueFormLines(problems) {
@@ -1016,21 +651,8 @@
   }
 
   function createPlaceValueSession(problems, opts) {
-    var o = opts || {};
-    var list = Array.isArray(problems) ? problems.slice() : [];
-    var transferId = o.transferId || '';
-    if (o.includeTransfer && !o.startAtCheck && list.length) {
-      var tr = buildPlaceValueTransfer(list);
-      if (tr) {
-        list.push(tr);
-        transferId = tr.id;
-      }
-    }
-    return mathDI.createModelSession(list, o, {
+    return mathDI.createModelSession(problems, opts, {
       model: 'expand', guided: 'model', control: 'trade',
-      twoStateCheck: true,
-      startAtCheck: !!o.startAtCheck,
-      transferId: transferId,
       parseLearners: parseLearnerCodes, gap: RECHECK_GAP
     });
   }
@@ -1072,7 +694,7 @@
           started, finished, duration,
           idx + 1, 'manip_base_ten-' + String(idx + 1).padStart(2, '0'), 'manip_base_ten', 'Place Value & Regrouping Studio', '1',
           p.expr, p.regroupTag,
-          finalRight ? String(p.ansDisp || p.answer) : 'not_yet',
+          String(p.answer),
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
@@ -1235,15 +857,6 @@
       opt.textContent = p.label;
       presetSel.appendChild(opt);
     });
-    var extGroup = doc.createElement('optgroup');
-    extGroup.label = 'Extended Modes (Thousands & Decimals)';
-    EXTENDED_PRESETS.forEach(function (p) {
-      var opt = doc.createElement('option');
-      opt.value = p.id;
-      opt.textContent = p.label;
-      extGroup.appendChild(opt);
-    });
-    presetSel.appendChild(extGroup);
     var customOpt = doc.createElement('option');
     customOpt.value = '__custom__';
     customOpt.textContent = 'Custom place-value problems (edit below)';
@@ -1261,11 +874,38 @@
       });
     }
 
-    var firmUpCtrl = null;
-    var azStep1Active = false;
+    // Consume #learners= fragment cleanly and scrub immediately
+    try {
+      var hash = String((win.location && win.location.hash) || '');
+      var m = hash.match(/(?:^|[#&])learners=([^&]+)/i);
+      if (m && m[1]) {
+        var decoded = decodeURIComponent(m[1]).replace(/[+]/g, ' ');
+        var codes = parseLearnerCodes(decoded);
+        if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup')) {
+          $('pv-learner').value = codes.join(', ');
+        }
+        if (win.history && typeof win.history.replaceState === 'function') {
+          win.history.replaceState(null, '', win.location.pathname + win.location.search);
+        }
+      }
+    } catch (_) {}
+
+    function loadLocalFirmUp() {
+      try {
+        var raw = win.localStorage && win.localStorage.getItem(LOCAL_KEY);
+        if (raw) {
+          firmUpStore = normalizeFirmUpStore(safeParseJson(raw));
+          if ($('pv-remember-firmup')) $('pv-remember-firmup').checked = true;
+        }
+      } catch (_) {}
+      renderFirmUpBanner();
+    }
 
     function persistFirmUpIfOptedIn() {
-      if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
+      if (!$('pv-remember-firmup') || !$('pv-remember-firmup').checked) return;
+      try {
+        if (win.localStorage) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
+      } catch (_) {}
     }
 
     function renderFirmUpBanner() {
@@ -1281,14 +921,14 @@
 
     function updateProblemsHint() {
       var list = parsePlaceValueLines($('pv-problems').value);
-      var regroupCount = list.filter(function (p) { return p.needsOnesRegroup || p.needsTensRegroup || p.needsHundredsRegroup; }).length;
+      var regroupCount = list.filter(function (p) { return p.needsOnesRegroup || p.needsTensRegroup; }).length;
       $('pv-problems-hint').textContent = list.length
         ? (list.length + (list.length === 1 ? ' problem ready' : ' problems ready') + ' (' + regroupCount + ' requiring 10-for-1 regrouping).')
-        : 'Enter at least one problem like 27 + 15, 304 - 127, 1248 + 1375, or 2.47 + 1.38.';
+        : 'Enter at least one problem like 27 + 15 or 42 - 17 (sums up to 999).';
     }
 
     function applyPreset(id) {
-      var found = allPresets().find(function (p) { return p.id === id; });
+      var found = PRESETS.find(function (p) { return p.id === id; });
       if (!found) return;
       activeTitle = found.title;
       $('pv-problems').value = found.lines.join('\n');
@@ -1332,6 +972,12 @@
       $('pv-gen-build').addEventListener('click', function () { pvGenSeed = 20261218; runPvGen(false); });
       $('pv-gen-next').addEventListener('click', function () { runPvGen(true); });
     }
+    if ($('pv-move-days')) {
+      $('pv-move-days').addEventListener('change', function () {
+        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('pv-move-days').value) || 2));
+        persistFirmUpIfOptedIn();
+      });
+    }
 
     $('pv-load-firmup').addEventListener('click', function () { $('pv-firmup-file').click(); });
     $('pv-firmup-file').addEventListener('change', function () {
@@ -1349,52 +995,14 @@
           $('pv-setup-status').textContent = 'That file is not a Place Value Studio firm-up (.json) file.';
           return;
         }
-        firmUpCtrl.mergeImported(parsed);
+        firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+        renderFirmUpBanner();
         $('pv-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up problem(s)).';
       }, function () { $('pv-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
 
     applyPreset(PRESETS[0].id);
-    CORE.applySharedStudioHash(doc, win, {
-      learnerInput: $('pv-learner'),
-      presetSelect: presetSel,
-      problemsInput: $('pv-problems'),
-      problemJoin: '\n',
-      langSelect: langSel,
-      quickCheckbox: $('pv-quick-check'),
-      statusEl: $('pv-setup-status'),
-      setupHost: $('pv-setup'),
-      doneHost: $('pv-done'),
-      validateProblems: function (txt) {
-        var list = parsePlaceValueLines(txt);
-        return { ok: list.length > 0, count: list.length };
-      },
-      onApplied: function (parsed) {
-        if (parsed && parsed.problemsApplied) activeTitle = 'Carried Place-Value Problems';
-        updateProblemsHint();
-      }
-    });
-    firmUpCtrl = CORE.wireFirmUpControls({
-      doc: doc,
-      win: win,
-      storageKey: LOCAL_KEY,
-      kind: FIRMUP_KIND,
-      bucket: 'items',
-      rememberCheckbox: $('pv-remember-firmup'),
-      moveDaysSelect: $('pv-move-days'),
-      bannerEl: $('pv-firmup-banner'),
-      clearBtnId: 'pv-clear-firmup',
-      learnerInput: $('pv-learner'),
-      statusEl: $('pv-setup-status'),
-      normalizeStore: normalizeFirmUpStore,
-      mergeStores: mergeFirmUpStores,
-      activeEntries: activeFirmUpEntries,
-      onStoreChange: function (st) {
-        firmUpStore = st;
-        renderFirmUpBanner();
-      }
-    });
-    CORE.applyOfflineOnlyStudioGuards(doc);
+    loadLocalFirmUp();
 
     function stopWaitTimer() {
       if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
@@ -1458,12 +1066,8 @@
           : (ph === 'fix' ? (s.try_again || s.missed || s.intro || 'Try again together.')
             : (s.intro_check || s.check || s.intro || 'Write your answer and explain your trade.')));
       bar.textContent = (pack.nativeName ? pack.nativeName + ': ' : '') + line;
-      if ($('pv-bilingual-gloss')) CORE.renderStudioBilingualGlossary(doc, $('pv-bilingual-gloss'), 'pv', code, win.AlloPacketStationBilingual);
     }
 
-    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
-    var shellRecovery = null;
-    var visualShield = null;
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1471,24 +1075,16 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
-      if (shellRecovery) shellRecovery.save({ prefix: 'pv', title: activeTitle, preset: $('pv-preset') ? $('pv-preset').value : '', itemsText: $('pv-problems') ? $('pv-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
-      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'check', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
       var independent = ph === 'check' && !rev && !session.hintShown();
       var showTrade = session.tradeShown();
       var isMulti = session.learners().length > 1;
-      var stage = !showTrade ? 'setup' : (azStep1Active && prob.acrossZero && !rev && ph !== 'fix' ? 'trade1' : 'trade');
 
       $('pv-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('pv-tag').textContent = independent && !item.isRecheck && !item.isFirmUp && !item.isTransfer ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isTransfer ? 'Near transfer' : (item.isFirmUp ? '1-min firm-up' : prob.regroupTag));
-      var activeLang = langSel ? String(langSel.value || 'en') : 'en';
-      if (CORE && typeof CORE.mountStudioMath === 'function') {
-        CORE.mountStudioMath(doc, $('pv-expr-text'), prob.expr, { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
-      } else {
-        $('pv-expr-text').textContent = prob.expr;
-      }
+      $('pv-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.regroupTag);
+      $('pv-expr-text').textContent = prob.expr;
 
       var ansBox = $('pv-ans-box');
-      ansBox.textContent = rev ? String(prob.ansDisp || prob.answer) : '?';
+      ansBox.textContent = rev ? String(prob.answer) : '?';
       ansBox.classList.toggle('pv-ans-revealed', rev);
 
       $('pv-expanded-box').hidden = independent;
@@ -1536,20 +1132,7 @@
 
       var tradeBtn = $('pv-toggle-trade');
       tradeBtn.hidden = !(ph === 'model' || ph === 'check');
-      if (ph === 'check' && !rev && !session.hintShown()) {
-        tradeBtn.textContent = 'Show starting blocks (V)';
-      } else {
-        tradeBtn.textContent = showTrade ? 'Show starting blocks (V)' : 'Show 10-for-1 trade (V)';
-      }
-      var hideBtn = $('pv-hide-visual');
-      if (hideBtn) {
-        hideBtn.hidden = !(ph === 'check' && !rev && session.hintShown());
-      }
-      var azBtn = $('pv-az-step');
-      if (azBtn) {
-        azBtn.hidden = !(prob.acrossZero && showTrade && !rev && (ph === 'model' || ph === 'check'));
-        azBtn.textContent = azStep1Active ? 'Across-zero Step 2: 1T → 10O' : 'Across-zero Step 1: 1H → 10T';
-      }
+      tradeBtn.textContent = showTrade ? 'Show starting blocks (V)' : 'Show 10-for-1 trade (V)';
 
       if (ph === 'expand') {
         stopWaitTimer(); renderGroupChips(false);
@@ -1589,11 +1172,7 @@
         $('pv-step-label').textContent = 'Correction · Fix a regrouping error right away';
         $('pv-prompt').textContent = 'Walk through each place-value column starting with ones.';
         $('pv-fix-trade').textContent = prob.tradeStep;
-        if (CORE && typeof CORE.mountStudioMath === 'function') {
-          CORE.mountStudioMath(doc, $('pv-fix-equation'), prob.equation, { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
-        } else {
-          $('pv-fix-equation').textContent = prob.equation;
-        }
+        $('pv-fix-equation').textContent = prob.equation;
         $('pv-next-phase').hidden = true; $('pv-reveal').hidden = true;
         $('pv-got-it').hidden = true; $('pv-not-yet').hidden = true;
         $('pv-save-group-turn').hidden = true;
@@ -1603,7 +1182,6 @@
 
     function finishSession() {
       stopWaitTimer();
-      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('pv-board-mode');
       if ($('pv-board-toggle')) $('pv-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
@@ -1644,7 +1222,6 @@
       if ($('pv-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('pv-group-breakdown'), lastSummary, {
           studioPage: 'packets-place-value-teach.html',
-          forwardProblems: true,
           labelOf: function (e) { return e ? (e.expr || e.raw || '') : ''; },
           offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Place-Value Exit Ticket', buildPlaceValueFormLines(entries)); }
         });
@@ -1656,20 +1233,12 @@
       var list = parsePlaceValueLines($('pv-problems').value);
       var useFirmUp = $('pv-include-firmup') && $('pv-include-firmup').checked ? activeFirmUpEntries(firmUpStore) : [];
       if (!list.length && !useFirmUp.length) {
-        $('pv-setup-status').textContent = 'Enter at least one problem (e.g., 27 + 15, 304 - 127, or 2.47 + 1.38) first.';
+        $('pv-setup-status').textContent = 'Enter at least one problem (e.g., 27 + 15 or 42 - 17) first.';
         return;
       }
-      var sel = allPresets().find(function (p) { return p.id === presetSel.value; });
+      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Place Value & Regrouping';
-      azStep1Active = false;
-      session = createPlaceValueSession(list, {
-        firmUpEntries: useFirmUp,
-        firmUpStore: firmUpStore,
-        day: todayIso(),
-        startAtCheck: !!($('pv-quick-check') && $('pv-quick-check').checked),
-        includeTransfer: !!($('pv-include-transfer') && $('pv-include-transfer').checked),
-        learners: parseLearnerCodes($('pv-learner').value)
-      });
+      session = createPlaceValueSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('pv-learner').value) });
       resetGroupMarks();
       $('pv-setup-status').textContent = '';
       $('pv-setup').hidden = true;
@@ -1678,98 +1247,6 @@
       renderLive();
       scrollIntoViewRespectingMotion(win, $('pv-live'), { block: 'start' });
       announce('Started live place-value lesson: ' + activeTitle + '.');
-    });
-
-    function downloadVisualPractice(list, statusEl) {
-      var vp = (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
-      if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
-        if (statusEl) statusEl.textContent = 'Visual practice builder is not loaded.';
-        return;
-      }
-      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
-      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var vpItems = entries.map(function (p, i) {
-        var diagHints = [];
-        if (p.op === 'add' && p.needsOnesRegroup && !p.isDecimal) {
-          diagHints.push({ match: String(p.answer - 10), code: 'diag_regroup_trade', feedback: 'Remember to trade 10 ones for 1 ten rod!' });
-        } else if (p.op === 'sub' && p.needsOnesRegroup && !p.isDecimal) {
-          var bug = (p.ad.th - p.bd.th) * 1000 + (p.ad.h - p.bd.h) * 100 + (p.ad.t - p.bd.t) * 10 + Math.abs(p.ad.o - p.bd.o);
-          if (bug >= 0 && bug !== p.answer) diagHints.push({ match: String(bug), code: 'diag_smaller_from_larger', feedback: 'Trade 1 ten for 10 ones instead of subtracting the smaller digit from the larger.' });
-        }
-        return {
-          id: 'pv-vp-' + String(i + 1).padStart(2, '0'),
-          prompt: p.expr + ' = ?',
-          word: p.expr,
-          target: String(p.ansDisp || p.answer),
-          acceptedAnswers: [String(p.answer), String(p.ansDisp || p.answer)],
-          answerKind: 'number',
-          svgPrompt: vp.svgToStaticMarkup(buildPlaceValueChartSvg(doc, p, 'setup', { revealAnswer: false })),
-          svgHint: vp.svgToStaticMarkup(buildPlaceValueChartSvg(doc, p, 'trade', { revealAnswer: false })),
-          hintText: p.cue,
-          solutionText: p.equation + ' (' + p.regroupTag + ')',
-          tag: p.regroupTag,
-          diagHints: diagHints
-        };
-      });
-      var res = vp.downloadPracticeHtml(doc, win, {
-        prefix: 'pv',
-        studioTitle: 'Place Value & Regrouping',
-        title: activeTitle + ' — Visual Practice',
-        learners: parseLearnerCodes($('pv-learner').value),
-        homeLang: langSel ? String(langSel.value || '') : '',
-        stationBilingual: win.AlloPacketStationBilingual,
-        items: vpItems
-      });
-      if (statusEl) statusEl.textContent = res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive SVG practice).') : 'Download unavailable in this browser.';
-    }
-    if ($('pv-visual-practice')) $('pv-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('pv-setup-status')); });
-    if ($('pv-done-visual-practice')) $('pv-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
-
-    function downloadExitCheck(list, statusEl) {
-      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
-      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
-        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this page.';
-        return;
-      }
-      return CORE.downloadStudioQuickCheck({
-        doc: doc,
-        win: win,
-        prefix: 'pv',
-        studioTitle: 'Place Value & Regrouping',
-        title: activeTitle + ' — Exit Check',
-        learners: parseLearnerCodes($('pv-learner') ? $('pv-learner').value : ''),
-        homeLang: langSel ? String(langSel.value || '') : '',
-        stationBilingual: win.AlloPacketStationBilingual,
-        items: entries.map(function (p, i) {
-          return {
-            id: 'pv-chk-' + String(i + 1).padStart(2, '0'),
-            prompt: p.expr + ' = ?',
-            word: p.expr,
-            target: String(p.ansDisp || p.answer),
-            acceptedAnswers: [String(p.answer), String(p.ansDisp || p.answer)],
-            answerKind: 'number',
-            svgEl: buildPlaceValueChartSvg(doc, p, 'setup', { revealAnswer: false }),
-            tag: p.regroupTag
-          };
-        }),
-        statusEl: statusEl
-      });
-    }
-    if ($('pv-exit-check')) $('pv-exit-check').addEventListener('click', function () { downloadExitCheck(null, $('pv-setup-status')); });
-    if ($('pv-done-exit-check')) $('pv-done-exit-check').addEventListener('click', function () {
-      var ordered = [];
-      var seen = Object.create(null);
-      var addProb = function (p) {
-        if (!p) return;
-        var k = p.id || p.expr;
-        if (seen[k]) return;
-        seen[k] = true;
-        ordered.push(p);
-      };
-      if (lastSummary && Array.isArray(lastSummary.needFirmUp)) lastSummary.needFirmUp.forEach(function (o) { addProb(o && o.entry); });
-      if (lastSummary && Array.isArray(lastSummary.taughtEntries)) lastSummary.taughtEntries.forEach(addProb);
-      downloadExitCheck(ordered.length ? ordered : null, $('pv-done-status'));
     });
 
     function downloadSheet(list, statusEl) {
@@ -1783,42 +1260,6 @@
     }
     $('pv-print-sheet').addEventListener('click', function () { downloadSheet(null, $('pv-setup-status')); });
     $('pv-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
-    function downloadDocx(list, statusEl) {
-      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
-      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var first = entries[0];
-      CORE.downloadStudioVisualDocx({
-        doc: doc,
-        win: win,
-        studioKey: 'pv',
-        studioLabel: 'Place Value & Regrouping',
-        title: activeTitle + ' — Base-10 Worksheet',
-        learners: parseLearnerCodes($('pv-learner') ? $('pv-learner').value : ''),
-        homeLang: langSel ? String(langSel.value || '') : '',
-        stationBilingual: win.AlloPacketStationBilingual,
-        workspaceType: 'columns',
-        directions: 'Model each problem in place-value columns, mark any 10-for-1 trade, and solve.',
-        strategyCue: first.cue,
-        workedExamples: [{
-          label: 'Worked Place-Value Trade',
-          prompt: first.equation,
-          steps: [first.tradeStep],
-          svgEl: buildPlaceValueChartSvg(doc, first, 'trade', { revealAnswer: true })
-        }],
-        items: entries.map(function (p) {
-          return {
-            prompt: p.expr + ' = ?',
-            expression: p.expr,
-            answer: String(p.ansDisp || p.answer),
-            note: p.tradeStep,
-            svgEl: buildPlaceValueChartSvg(doc, p, 'setup', { revealAnswer: false })
-          };
-        }),
-        statusEl: statusEl
-      });
-    }
-    if ($('pv-docx')) $('pv-docx').addEventListener('click', function () { downloadDocx(null, $('pv-setup-status')); });
-    if ($('pv-done-docx')) $('pv-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
     if ($('pv-done-family-note')) {
       $('pv-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;
@@ -1828,7 +1269,6 @@
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
           title: activeTitle,
           studioLabel: 'Place Value & Regrouping',
-          studioKey: 'pv',
           items: entries.map(function (p) { return { primary: p.equation, secondary: p.regroupTag }; }),
           homeTip: 'Ask your child to teach YOU how they decided whether to trade 10 ones for 1 ten (or 1 ten for 10 ones)!',
           homeLang: langSel ? String(langSel.value || '') : '',
@@ -1871,30 +1311,12 @@
 
     $('pv-toggle-trade').addEventListener('click', function () {
       if (!session) return;
-      var cur = session.current();
-      var wasTrade = session.tradeShown();
       var shown = session.toggleTrade();
-      azStep1Active = !!(cur && cur.entry && cur.entry.acrossZero && !wasTrade && session.tradeShown());
       renderLive();
       announce(shown ? 'Showing 10-for-1 regrouping trade.' : 'Showing starting Base-10 blocks.');
     });
-    if ($('pv-hide-visual')) {
-      $('pv-hide-visual').addEventListener('click', function () {
-        if (!session) return;
-        azStep1Active = false;
-        session.hideScaffold();
-        renderLive();
-      });
-    }
-    if ($('pv-az-step')) {
-      $('pv-az-step').addEventListener('click', function () {
-        azStep1Active = !azStep1Active;
-        renderLive();
-      });
-    }
     $('pv-next-phase').addEventListener('click', function () {
       if (!session) return;
-      azStep1Active = false;
       var nextPh = session.advancePhase();
       resetGroupMarks();
       renderLive();
@@ -1902,7 +1324,6 @@
     });
     $('pv-reveal').addEventListener('click', function () {
       if (!session) return;
-      azStep1Active = false;
       session.reveal();
       var cur = session.current();
       renderLive();
@@ -1910,7 +1331,6 @@
     });
     $('pv-got-it').addEventListener('click', function () {
       if (!session) return;
-      azStep1Active = false;
       session.mark(true);
       resetGroupMarks();
       renderLive();
@@ -1918,7 +1338,6 @@
     });
     $('pv-not-yet').addEventListener('click', function () {
       if (!session) return;
-      azStep1Active = false;
       session.mark(false);
       resetGroupMarks();
       renderLive();
@@ -1926,7 +1345,6 @@
     });
     $('pv-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      azStep1Active = false;
       session.markGroup(pendingGroupMarks);
       resetGroupMarks();
       renderLive();
@@ -1934,7 +1352,6 @@
     });
     $('pv-fix-continue').addEventListener('click', function () {
       if (!session) return;
-      azStep1Active = false;
       session.advancePhase();
       resetGroupMarks();
       renderLive();
@@ -1993,21 +1410,69 @@
       });
     }
 
-    CORE.wireStudioShortcuts(doc, {
-      prefix: 'pv',
-      checkPhase: 'check',
-      advancePhases: ['expand', 'model', 'fix'],
-      getSession: function () { return session; },
-      getPendingMarks: function () { return pendingGroupMarks; },
-      renderLive: renderLive,
-      onAfterUndo: function () { resetGroupMarks(); renderLive(); announce('Undid last mark.'); },
-      onAdvance: function () { azStep1Active = false; session.advancePhase(); resetGroupMarks(); renderLive(); },
-      onReveal: function () { azStep1Active = false; session.reveal(); renderLive(); },
-      onMarked: function () { azStep1Active = false; resetGroupMarks(); renderLive(); },
-      onKey: function (k, ph, ev) {
-        if (k === 'v' && ph === 'check' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
-        if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); $('pv-toggle-trade').click(); return true; }
-        return false;
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.pv-board-tools, .pv-controls, #pv-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      var k = String(ev.key || '').toLowerCase();
+
+      if (k === 'escape' && doc.body.classList.contains('pv-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'pv-board-toggle' }); return; }
+      if (k === 'escape') {
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if ($('pv-live').hidden || !session) return;
+      var ph = session.phase();
+      if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('pv-text-size')) { ev.preventDefault(); $('pv-text-size').click(); return; }
+      if (k === 'b') { ev.preventDefault(); $('pv-board-toggle').click(); return; }
+      if (k === 'c' && $('pv-cvd-toggle')) { ev.preventDefault(); $('pv-cvd-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); } return; }
+      if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); $('pv-toggle-trade').click(); return; }
+      if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
+        if (ph === 'expand' || ph === 'model') { ev.preventDefault(); $('pv-next-phase').click(); }
+        else if (ph === 'fix') { ev.preventDefault(); $('pv-fix-continue').click(); }
+      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
+        ev.preventDefault(); $('pv-reveal').click();
+      } else if (k === 'g' && ph === 'check') {
+        ev.preventDefault(); $('pv-got-it').click();
+      } else if (k === 'n' && ph === 'check') {
+        ev.preventDefault(); $('pv-not-yet').click();
       }
     });
 
@@ -2046,20 +1511,6 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('pv-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
-    if (SHELL) {
-      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/pv', {
-        doc: doc,
-        hostEl: $('pv-setup'),
-        restore: function (snap) {
-          if (snap.preset && $('pv-preset')) $('pv-preset').value = snap.preset;
-          if (snap.itemsText && $('pv-problems')) $('pv-problems').value = snap.itemsText;
-          if ($('pv-start')) $('pv-start').click();
-        }
-      });
-      shellRecovery.mountPrompt($('pv-setup'), doc);
-      SHELL.wireCopyRecapButton(doc, 'pv-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'pv-done-status');
-      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'pv', visualElId: 'pv-visual', isCheckPhase: function () { return !!(session && session.phase() === 'check'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
-    }
   }
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("place_value_regroup_20", learners); }
@@ -2067,15 +1518,12 @@
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
-    EXTENDED_PRESETS: EXTENDED_PRESETS,
     parseLearnerCodes: parseLearnerCodes,
     splitDigits: splitDigits,
     expandedForm: expandedForm,
     analyzePlaceValueProblem: analyzePlaceValueProblem,
     parsePlaceValueLines: parsePlaceValueLines,
-    buildPlaceValueTransfer: buildPlaceValueTransfer,
     buildPlaceValueChartSvg: buildPlaceValueChartSvg,
-    buildVerticalAlgorithmEl: buildVerticalAlgorithmEl,
     buildPlaceValueFormLines: buildPlaceValueFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

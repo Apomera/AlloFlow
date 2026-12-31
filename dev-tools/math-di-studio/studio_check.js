@@ -127,22 +127,22 @@ function draw(){
  StudioAudio.stop();
  StudioBilingual.mount();
  el('live').textContent='';
- el('top').innerHTML='<small>Math '+(data.form==='review'?'delayed review':'independent check')+' · Series '+data.formSet+'</small><h1>'+data.title+'</h1>';
+ setSafeDom(el('top'),'<small>Math '+(data.form==='review'?'delayed review':'independent check')+' · Series '+data.formSet+'</small><h1>'+data.title+'</h1>');
  if(idx<0){
-  el('view').innerHTML='<section><h2 tabindex="-1">Ready to begin</h2>'+
+  setSafeDom(el('view'),'<section><h2 tabindex="-1">Ready to begin</h2>'+
    '<p>This short check has '+data.items.length+' problems. Take your time. You may skip a problem and return to it before finishing.</p>'+
    '<label for="sc-code">Your student code or first name</label>'+
    '<input id="sc-code" type="text" maxlength="40" autocomplete="off" value="'+escAttr(code)+'" placeholder="For example, Maya or A12">'+
-   '<div class="gap">'+button('Start check','sc-start',true)+'</div></section>';
+   '<div class="gap">'+button('Start check','sc-start',true)+'</div></section>');
   focusTitle();return;
  }
  if(done){
   const answered=responses.filter(r=>!r.skipped&&r.value.trim()!=='').length;
-  el('view').innerHTML='<section><h2 tabindex="-1">Check complete</h2>'+
+  setSafeDom(el('view'),'<section><h2 tabindex="-1">Check complete</h2>'+
    '<p>You answered '+answered+' of '+data.items.length+' problems.</p>'+
    '<ol id="sc-summary" class="pair-summary"></ol>'+
    '<div class="row gap">'+button('Save answers file (.json)','sc-save',true)+button('Review or change answers','sc-edit')+'</div>'+
-   '<p id="sc-saved" class="note" role="status"'+(savedMsg?'':' hidden')+'>'+escAttr(savedMsg)+'</p></section>';
+   '<p id="sc-saved" class="note" role="status"'+(savedMsg?'':' hidden')+'>'+escAttr(savedMsg)+'</p></section>');
   const list=el('sc-summary');
   if(list){
    data.items.forEach((q,i)=>{
@@ -159,14 +159,14 @@ function draw(){
  }
  const cur=responses[idx],q=data.items[idx],isCmp=data.kind==='compareHalf';
  const spoken=spokenMath(q,isCmp);
- el('view').innerHTML='<div class="grid pair-grid"><article class="pair-problem"><small>Item '+(idx+1)+' of '+data.items.length+'</small>'+
+ setSafeDom(el('view'),'<div class="grid pair-grid"><article class="pair-problem"><small>Item '+(idx+1)+' of '+data.items.length+'</small>'+
   '<h2 id="sc-q" class="pair-text" tabindex="-1"></h2></article><aside>'+
   '<div class="studio-audio-bar"><button type="button" class="studio-listen" data-act="sc-listen" data-idle="Listen" aria-pressed="false">Listen</button></div>'+
   '<label for="sc-input">'+(isCmp?'Enter <, =, or >':'Enter your answer')+'</label>'+
   row('<input id="sc-input" type="text" autocomplete="off" maxlength="16" value="'+escAttr(cur.value)+'" style="width:160px">',
    button(idx+1<data.items.length?'Next':'Finish','sc-next',true))+
   padForKind()+
-  '<div class="row gap">'+(idx>0?button('Back','sc-back'):'')+button('Skip this item','sc-skip')+'</div></aside></div>';
+  '<div class="row gap">'+(idx>0?button('Back','sc-back'):'')+button('Skip this item','sc-skip')+'</div></aside></div>');
  const qNode=el('sc-q');
  if(qNode){
   qNode.replaceChildren(buildMathNode(q,isCmp));

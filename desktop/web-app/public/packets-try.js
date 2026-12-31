@@ -19,48 +19,6 @@
   var lastSave = 0;
   var lastPrint = 0;
   var busyTimer = null;
-  function copyTextOffline(text, onOk, onFail) {
-    var fallback = function () {
-      var prevFocus = doc.activeElement;
-      var ta = null;
-      var ok = false;
-      try {
-        if (doc.body && typeof doc.execCommand === 'function') {
-          ta = doc.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.className = 'sr-only';
-          doc.body.appendChild(ta);
-          if (typeof ta.focus === 'function') ta.focus();
-          ta.select();
-          ok = !!doc.execCommand('copy');
-        }
-      } catch (_) {
-        ok = false;
-      } finally {
-        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
-        try {
-          if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') {
-            prevFocus.focus({ preventScroll: true });
-          }
-        } catch (_) {
-          try { prevFocus.focus(); } catch (__) {}
-        }
-      }
-      if (ok) onOk();
-      else onFail();
-    };
-    try {
-      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        var cp = window.navigator.clipboard.writeText(text);
-        if (cp && typeof cp.then === 'function') {
-          cp.then(onOk, fallback);
-          return;
-        }
-      }
-    } catch (_) {}
-    fallback();
-  }
   var tryClockHandle = null;
   var trySignalTimers = [];
   var cvdOn = false;
@@ -229,51 +187,14 @@
   var diIndex = 0;
   var diOpen = false;
   var diMarks = Object.create(null);
-  var tryTimerDefaultSec = 300;
   var tryTimerSec = 300;
   var tryTimerRunning = false;
-  var tryTimerRingOn = true;
   var tryTimerHandle = 0;
-  function playTryTimerRing() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (typeof AC !== 'function') return false;
-    try {
-      var ctx = window.__alloTryRingCtx || new AC();
-      window.__alloTryRingCtx = ctx;
-      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-        ctx.resume().catch(function () {});
-      }
-      var now = ctx.currentTime || 0;
-      [[523.25, 0, 0.55], [659.25, 0.16, 0.58], [783.99, 0.32, 0.72]].forEach(function (note) {
-        var osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(note[0], now + note[1]);
-        gain.gain.setValueAtTime(0.0001, now + note[1]);
-        gain.gain.exponentialRampToValueAtTime(0.07, now + note[1] + 0.045);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + note[1] + note[2]);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + note[1]);
-        osc.stop(now + note[1] + note[2] + 0.04);
-      });
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
   function formatTryTimer(sec) {
     var s = Math.max(0, Math.floor(Number(sec) || 0));
     var m = Math.floor(s / 60);
     var rem = s % 60;
     return m + ':' + (rem < 10 ? '0' : '') + rem;
-  }
-  function formatTryTimerBtnLabel(sec) {
-    var s = Math.max(5, Math.min(3600, Math.floor(Number(sec) || 300)));
-    var m = Math.floor(s / 60);
-    var rem = s % 60;
-    if (m > 0 && rem === 0) return m + 'm timer';
-    if (m === 0) return rem + 's timer';
-    return m + 'm ' + rem + 's timer';
   }
   function stopTryTimer() {
     if (tryTimerHandle) { try { clearInterval(tryTimerHandle); } catch (_) {} tryTimerHandle = 0; }
@@ -283,33 +204,11 @@
     if (!diDrawer) return;
     var r = diDrawer.querySelector('[data-try-di-timer-readout="1"]');
     var b = diDrawer.querySelector('[data-try-di-timer-toggle="1"]');
-    var rb = diDrawer.querySelector('[data-try-di-timer-ring="1"]');
     if (r) r.textContent = tryTimerSec === 0 ? '0:00 (time)' : formatTryTimer(tryTimerSec);
     if (b) {
-      b.textContent = tryTimerRunning ? 'Pause' : formatTryTimerBtnLabel(tryTimerDefaultSec);
+      b.textContent = tryTimerRunning ? 'Pause' : '5m timer';
       b.setAttribute('aria-pressed', String(tryTimerRunning));
     }
-    if (rb) {
-      rb.textContent = tryTimerRingOn ? 'Ring: On' : 'Ring: Off';
-      rb.setAttribute('aria-pressed', String(tryTimerRingOn));
-    }
-  }
-  function applyTryTimerDuration(minVal, secVal) {
-    var rawM = Math.floor(Number(minVal));
-    var rawS = Math.floor(Number(secVal));
-    var m = Number.isFinite(rawM) ? Math.max(0, Math.min(60, rawM)) : 0;
-    var s = Number.isFinite(rawS) ? Math.max(0, Math.min(59, rawS)) : 0;
-    var nextSec = Math.max(5, Math.min(3600, m * 60 + s));
-    stopTryTimer();
-    tryTimerDefaultSec = nextSec;
-    tryTimerSec = nextSec;
-    if (diDrawer) {
-      var minInp = diDrawer.querySelector('[data-try-di-timer-min="1"]');
-      var secInp = diDrawer.querySelector('[data-try-di-timer-sec="1"]');
-      if (minInp) minInp.value = String(Math.floor(nextSec / 60));
-      if (secInp) secInp.value = String(nextSec % 60);
-    }
-    updateTryTimerDisplay();
   }
   function toggleTryTimer() {
     if (tryTimerRunning) {
@@ -317,7 +216,7 @@
       updateTryTimerDisplay();
       return;
     }
-    if (tryTimerSec <= 0) tryTimerSec = tryTimerDefaultSec;
+    if (tryTimerSec <= 0) tryTimerSec = 300;
     tryTimerRunning = true;
     updateTryTimerDisplay();
     tryTimerHandle = setInterval(function () {
@@ -325,15 +224,7 @@
       if (tryTimerSec > 0) {
         tryTimerSec -= 1;
         updateTryTimerDisplay();
-        if (tryTimerSec === 0) {
-          stopTryTimer();
-          updateTryTimerDisplay();
-          if (tryTimerRingOn) {
-            var tp = diDrawer && diDrawer.querySelector('[data-try-di-timer="1"]');
-            if (tp) tp.setAttribute('data-try-timer-ring-played', '1');
-            playTryTimerRing();
-          }
-        }
+        if (tryTimerSec === 0) { stopTryTimer(); updateTryTimerDisplay(); }
       } else {
         stopTryTimer();
         updateTryTimerDisplay();
@@ -625,7 +516,7 @@
     head.appendChild(tally);
 
     var timerPill = doc.createElement('span');
-    timerPill.className = 'try-di-tally try-di-timer';
+    timerPill.className = 'try-di-tally';
     timerPill.setAttribute('data-try-di-timer', '1');
     var timerOut = doc.createElement('span');
     timerOut.className = 'try-di-summary';
@@ -636,72 +527,10 @@
     timerBtn.className = 'btn btn-small';
     timerBtn.setAttribute('data-try-di-timer-toggle', '1');
     timerBtn.setAttribute('aria-pressed', String(tryTimerRunning));
-    timerBtn.textContent = tryTimerRunning ? 'Pause' : formatTryTimerBtnLabel(tryTimerDefaultSec);
+    timerBtn.textContent = tryTimerRunning ? 'Pause' : '5m timer';
     timerBtn.addEventListener('click', toggleTryTimer);
-    var timerMinInp = doc.createElement('input');
-    timerMinInp.type = 'number';
-    timerMinInp.min = '0';
-    timerMinInp.max = '60';
-    timerMinInp.step = '1';
-    timerMinInp.className = 'try-timer-inp';
-    timerMinInp.value = String(Math.floor(tryTimerDefaultSec / 60));
-    timerMinInp.setAttribute('data-try-di-timer-min', '1');
-    timerMinInp.setAttribute('aria-label', 'Timer minutes');
-    var timerSecInp = doc.createElement('input');
-    timerSecInp.type = 'number';
-    timerSecInp.min = '0';
-    timerSecInp.max = '59';
-    timerSecInp.step = '1';
-    timerSecInp.className = 'try-timer-inp';
-    timerSecInp.value = String(tryTimerDefaultSec % 60);
-    timerSecInp.setAttribute('data-try-di-timer-sec', '1');
-    timerSecInp.setAttribute('aria-label', 'Timer seconds');
-    var onDiTimerKey = function (ev) {
-      if (ev.key === 'Enter' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-        ev.preventDefault();
-        applyTryTimerDuration(timerMinInp.value, timerSecInp.value);
-      }
-    };
-    timerMinInp.addEventListener('keydown', onDiTimerKey);
-    timerSecInp.addEventListener('keydown', onDiTimerKey);
-    var timerSetBtn = doc.createElement('button');
-    timerSetBtn.type = 'button';
-    timerSetBtn.className = 'btn btn-small';
-    timerSetBtn.setAttribute('data-try-di-timer-set', '1');
-    timerSetBtn.textContent = 'Set';
-    timerSetBtn.addEventListener('click', function () {
-      applyTryTimerDuration(timerMinInp.value, timerSecInp.value);
-    });
-    var timerRingBtn = doc.createElement('button');
-    timerRingBtn.type = 'button';
-    timerRingBtn.className = 'btn btn-small';
-    timerRingBtn.setAttribute('data-try-di-timer-ring', '1');
-    timerRingBtn.setAttribute('aria-pressed', String(tryTimerRingOn));
-    timerRingBtn.textContent = tryTimerRingOn ? 'Ring: On' : 'Ring: Off';
-    timerRingBtn.addEventListener('click', function () {
-      tryTimerRingOn = !tryTimerRingOn;
-      updateTryTimerDisplay();
-    });
-    var timerTestBtn = doc.createElement('button');
-    timerTestBtn.type = 'button';
-    timerTestBtn.className = 'btn btn-small';
-    timerTestBtn.setAttribute('data-try-di-timer-ring-test', '1');
-    timerTestBtn.setAttribute('aria-label', 'Test timer ring');
-    timerTestBtn.textContent = 'Test';
-    timerTestBtn.addEventListener('click', function () {
-      playTryTimerRing();
-    });
-    var timerColon = doc.createElement('span');
-    timerColon.setAttribute('aria-hidden', 'true');
-    timerColon.textContent = ':';
     timerPill.appendChild(timerOut);
     timerPill.appendChild(timerBtn);
-    timerPill.appendChild(timerMinInp);
-    timerPill.appendChild(timerColon);
-    timerPill.appendChild(timerSecInp);
-    timerPill.appendChild(timerSetBtn);
-    timerPill.appendChild(timerRingBtn);
-    timerPill.appendChild(timerTestBtn);
     head.appendChild(timerPill);
 
     var okCount = 0;
@@ -733,11 +562,26 @@
           });
         var summaryText = diDeck.title + ' \u2014 Got it: ' + okCount + ', Ask again: ' + missCount
           + (missedNums.length ? (' (' + missedNums.join(', ') + ')') : '') + '.';
-        copyTextOffline(summaryText, function () {
-          copyBtn.textContent = 'Tally copied';
-        }, function () {
-          copyBtn.textContent = 'Copy unavailable';
-        });
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(summaryText).then(function () {
+            copyBtn.textContent = 'Tally copied';
+          }, function () {
+            copyBtn.textContent = 'Copy unavailable';
+          });
+        } else {
+          var okFb1 = false;
+          try {
+            var ta1 = doc.createElement('textarea');
+            ta1.value = summaryText;
+            ta1.setAttribute('readonly', '');
+            ta1.className = 'sr-only';
+            doc.body.appendChild(ta1);
+            ta1.select();
+            okFb1 = doc.execCommand('copy');
+            ta1.remove();
+          } catch (_) {}
+          copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';
+        }
       });
       head.appendChild(copyBtn);
     }
@@ -1153,12 +997,42 @@
           + (missedList.length ? (' (' + missedList.join(', ') + ')') : '') + '.';
         var setCopyState = function (ok) {
           copyTryBtn.textContent = ok ? 'Copied tally' : 'Copy unavailable';
-          if (tallyStatus) tallyStatus.textContent = ok ? 'Copied live tally to clipboard.' : 'Clipboard copy is unavailable in this browser.';
+          tallyStatus.textContent = ok ? 'Copied live tally to clipboard.' : 'Clipboard copy is unavailable in this browser.';
           if (typeof window.setTimeout === 'function') {
             window.setTimeout(function () { if (copyTryBtn.isConnected) copyTryBtn.textContent = 'Copy tally'; }, 2500);
           }
         };
-        copyTextOffline(txt, function () { setCopyState(true); }, function () { setCopyState(false); });
+        var runCopyFallback = function () {
+          var okFb2 = false;
+          try {
+            if (doc.body && typeof doc.execCommand === 'function') {
+              var prevEl = doc.activeElement;
+              var ta2 = doc.createElement('textarea');
+              ta2.value = txt;
+              ta2.setAttribute('readonly', '');
+              ta2.className = 'sr-only';
+              doc.body.appendChild(ta2);
+              try {
+                if (typeof ta2.focus === 'function') ta2.focus();
+                ta2.select();
+                okFb2 = !!doc.execCommand('copy');
+              } finally {
+                ta2.remove();
+                if (prevEl && typeof prevEl.focus === 'function') { try { prevEl.focus(); } catch (_) {} }
+              }
+            }
+          } catch (_) { okFb2 = false; }
+          setCopyState(okFb2);
+        };
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          try {
+            window.navigator.clipboard.writeText(txt).then(function () {
+              setCopyState(true);
+            }, runCopyFallback);
+            return;
+          } catch (_) {}
+        }
+        runCopyFallback();
       });
       mBar.appendChild(doc.createTextNode(' '));
       mBar.appendChild(copyTryBtn);
@@ -1193,26 +1067,15 @@
           a.href = u;
           var slug = String(titleStr).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'teach-together';
           a.download = slug + '-tally-' + day + '.csv';
-          var okClick = false;
-          try {
-            doc.body.appendChild(a);
-            a.click();
-            okClick = true;
-          } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            if (typeof window.setTimeout === 'function') {
-              window.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okClick ? 15000 : 0);
-            } else {
-              try { UrlApi.revokeObjectURL(u); } catch (_) {}
-            }
+          doc.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (typeof window.setTimeout === 'function') {
+            window.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 15000);
+            window.setTimeout(function () { if (csvTryBtn.isConnected) csvTryBtn.textContent = 'Download tally (.csv)'; }, 2500);
           }
-          if (okClick) {
-            csvTryBtn.textContent = 'Downloaded CSV';
-            if (tallyStatus) tallyStatus.textContent = 'Downloaded tally CSV.';
-            if (typeof window.setTimeout === 'function') {
-              window.setTimeout(function () { if (csvTryBtn.isConnected) csvTryBtn.textContent = 'Download tally (.csv)'; }, 2500);
-            }
-          }
+          csvTryBtn.textContent = 'Downloaded CSV';
+          tallyStatus.textContent = 'Downloaded tally CSV.';
         }
       });
       mBar.appendChild(doc.createTextNode(' '));
@@ -1391,13 +1254,10 @@
     a.href = url;
     a.download = name;
     a.hidden = true;
-    try {
-      doc.body.appendChild(a);
-      a.click();
-    } finally {
-      if (a.parentNode) a.parentNode.removeChild(a);
-      setTimeout(function () { revokeDlUrl(url); }, 60000);
-    }
+    doc.body.appendChild(a);
+    a.click();
+    if (a.parentNode) a.parentNode.removeChild(a);
+    setTimeout(function () { revokeDlUrl(url); }, 60000);
   }
   function sanitizePrintHtml(rawHtml, opts) {
     if (typeof rawHtml !== 'string' || !rawHtml.trim() || rawHtml.length > MAX_PRINT_HTML) return '';
@@ -1840,7 +1700,6 @@
       doc.body.classList.toggle('try-dim-stage', presenting && tryDimStage);
       tryDimBtn.setAttribute('aria-pressed', String(tryDimStage));
       tryDimBtn.textContent = tryDimStage ? 'Spotlight frame: On' : 'Spotlight frame';
-      if (typeof syncTryToolsSummary === 'function') syncTryToolsSummary();
     });
     presentBtn.parentNode.insertBefore(tryDimBtn, presentBtn);
 
@@ -1940,11 +1799,26 @@
     return false;
   }
   var tryThinkChimeOn = true;
-  var tryThinkRingOn = true;
   function playTryThinkChime() {
     if (!tryThinkChimeOn || isSrQuiet()) return;
     if (tryThinkPill) tryThinkPill.setAttribute('data-try-chime-played', '1');
-    playTryTimerRing();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (typeof AC !== 'function') return;
+    try {
+      var ctx = new AC();
+      var now = ctx.currentTime;
+      [[523.25, 0], [659.25, 0.14]].forEach(function (pair) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pair[0], now + pair[1]);
+        gain.gain.setValueAtTime(0.0001, now + pair[1]);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + pair[1] + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + pair[1] + 0.36);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + pair[1]); osc.stop(now + pair[1] + 0.38);
+      });
+      setTimeout(function () { try { ctx.close(); } catch (_) {} }, 900);
+    } catch (_) {}
   }
   function startTryThink(secs) {
     stopTryThink();
@@ -2215,7 +2089,6 @@
       var anyActive = !!(presenting && (tryDrawActive || tryDrawStrokes.length > 0 || hasAnySlideInk || tryPointerOn || trySpotOn || tryShadeOn || tryGuideOn || tryDiPhaseOn || tryThinkOpen));
       tryDockResetBtn.hidden = !anyActive;
     }
-    if (typeof syncTryToolsSummary === 'function') syncTryToolsSummary();
   }
   function resetTryOverlays() {
     setTryDrawActive(false);
@@ -2736,68 +2609,6 @@
     tryBlankBtn.addEventListener('click', function () { setTryBlank(!tryBlankOn); });
     presentBtn.parentNode.insertBefore(tryBlankBtn, presentBtn);
   }
-  // 2026-12-24: Group secondary stage overlays into a clean "Stage tools ▾" popover so the Present top bar fits on ONE row.
-  var tryToolsWrap = null;
-  var tryToolsBtn = null;
-  var tryToolsMenu = null;
-  var tryToolsOpen = false;
-  function syncTryToolsSummary() {
-    if (!tryToolsBtn) return;
-    var activeCount = (tryDimStage ? 1 : 0) + (tryShadeOn ? 1 : 0) + (trySpotOn ? 1 : 0) + (tryGuideOn ? 1 : 0) + (tryDiPhaseOn ? 1 : 0) + (tryThinkOpen ? 1 : 0);
-    tryToolsBtn.textContent = (activeCount > 0 ? ('Stage tools (' + activeCount + ') \u25be') : 'Stage tools \u25be');
-    tryToolsBtn.setAttribute('data-try-tools-active', activeCount > 0 ? '1' : '0');
-  }
-  function setTryToolsOpen(open) {
-    tryToolsOpen = !!(presenting && open);
-    if (tryToolsMenu) tryToolsMenu.hidden = !tryToolsOpen;
-    if (tryToolsBtn) tryToolsBtn.setAttribute('aria-expanded', String(tryToolsOpen));
-  }
-  if (presentBtn && presentBtn.parentNode) {
-    tryToolsWrap = doc.createElement('div');
-    tryToolsWrap.className = 'try-tools-wrap';
-    tryToolsWrap.setAttribute('data-try-tools-wrap', '1');
-    tryToolsWrap.hidden = true;
-    tryToolsBtn = doc.createElement('button');
-    tryToolsBtn.type = 'button';
-    tryToolsBtn.id = 'try-tools-toggle';
-    tryToolsBtn.className = 'btn btn-small try-visual-btn try-tools-btn';
-    tryToolsBtn.setAttribute('data-try-tools-toggle', '1');
-    tryToolsBtn.setAttribute('aria-expanded', 'false');
-    tryToolsBtn.setAttribute('aria-controls', 'try-tools-menu');
-    tryToolsBtn.title = 'Spotlight, Shade, Reading guide, DI phase, Think timer & Transitions';
-    tryToolsBtn.textContent = 'Stage tools \u25be';
-    tryToolsBtn.addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      setTryToolsOpen(!tryToolsOpen);
-    });
-    tryToolsMenu = doc.createElement('div');
-    tryToolsMenu.id = 'try-tools-menu';
-    tryToolsMenu.className = 'try-tools-menu';
-    tryToolsMenu.setAttribute('data-try-tools-menu', '1');
-    tryToolsMenu.setAttribute('role', 'region');
-    tryToolsMenu.setAttribute('aria-label', 'Stage presentation tools');
-    tryToolsMenu.hidden = true;
-    var mkGrpLbl = function (txt) {
-      var sp = doc.createElement('span');
-      sp.className = 'try-tools-group-lbl';
-      sp.textContent = txt;
-      return sp;
-    };
-    tryToolsMenu.appendChild(mkGrpLbl('Focus & Stage'));
-    [tryDimBtn, trySpotBtn, tryShadeBtn, tryGuideBtn].forEach(function (el) {
-      if (el) tryToolsMenu.appendChild(el);
-    });
-    tryToolsMenu.appendChild(mkGrpLbl('Pacing & Motion'));
-    [tryDiPhaseBtn, tryThinkBtn, tryMotionBtn, tryTransSelect].forEach(function (el) {
-      if (el) tryToolsMenu.appendChild(el);
-    });
-    tryToolsWrap.appendChild(tryToolsBtn);
-    tryToolsWrap.appendChild(tryToolsMenu);
-    presentBtn.parentNode.insertBefore(tryToolsWrap, tryBlankBtn || presentBtn);
-    doc.addEventListener('click', function (ev) {
-      if (tryToolsOpen && tryToolsWrap && !tryToolsWrap.contains(ev.target)) setTryToolsOpen(false);
-    });
-  }
   var mainHostEl = doc.getElementById('try-main');
   if (mainHostEl && !doc.getElementById('try-blank-curtain')) {
     tryBlankCurtain = doc.createElement('div');
@@ -2971,90 +2782,18 @@
     tAdd10.addEventListener('click', function () { extendTryThink(10); });
     tryThinkPill.appendChild(tAdd10);
     tryThinkPill.appendChild(tryThinkPauseBtn);
-    var thinkMinInp = doc.createElement('input');
-    thinkMinInp.type = 'number';
-    thinkMinInp.min = '0';
-    thinkMinInp.max = '60';
-    thinkMinInp.step = '1';
-    thinkMinInp.className = 'try-timer-inp';
-    thinkMinInp.value = '0';
-    thinkMinInp.setAttribute('data-try-think-custom-min', '1');
-    thinkMinInp.setAttribute('aria-label', 'Think timer minutes');
-    var thinkColon = doc.createElement('span');
-    thinkColon.setAttribute('aria-hidden', 'true');
-    thinkColon.textContent = ':';
-    var thinkSecInp = doc.createElement('input');
-    thinkSecInp.type = 'number';
-    thinkSecInp.min = '0';
-    thinkSecInp.max = '59';
-    thinkSecInp.step = '1';
-    thinkSecInp.className = 'try-timer-inp';
-    thinkSecInp.value = '30';
-    thinkSecInp.setAttribute('data-try-think-custom-sec', '1');
-    thinkSecInp.setAttribute('aria-label', 'Think timer seconds');
-    var applyThinkCustom = function () {
-      var rawM = Math.floor(Number(thinkMinInp.value));
-      var rawS = Math.floor(Number(thinkSecInp.value));
-      var m = Number.isFinite(rawM) ? Math.max(0, Math.min(60, rawM)) : 0;
-      var s = Number.isFinite(rawS) ? Math.max(0, Math.min(59, rawS)) : 0;
-      var nextSec = Math.max(5, Math.min(3600, m * 60 + s));
-      thinkMinInp.value = String(Math.floor(nextSec / 60));
-      thinkSecInp.value = String(nextSec % 60);
-      startTryThink(nextSec);
-    };
-    var onThinkCustomKey = function (ev) {
-      if (ev.key === 'Enter' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-        ev.preventDefault();
-        applyThinkCustom();
-      }
-    };
-    thinkMinInp.addEventListener('keydown', onThinkCustomKey);
-    thinkSecInp.addEventListener('keydown', onThinkCustomKey);
-    var thinkSetBtn = doc.createElement('button');
-    thinkSetBtn.type = 'button';
-    thinkSetBtn.className = 'btn btn-small';
-    thinkSetBtn.setAttribute('data-try-think-custom-set', '1');
-    thinkSetBtn.textContent = 'Set';
-    thinkSetBtn.addEventListener('click', applyThinkCustom);
-    tryThinkPill.appendChild(thinkMinInp);
-    tryThinkPill.appendChild(thinkColon);
-    tryThinkPill.appendChild(thinkSecInp);
-    tryThinkPill.appendChild(thinkSetBtn);
-    var tRing = doc.createElement('button');
-    tRing.type = 'button';
-    tRing.className = 'btn btn-small';
-    tRing.setAttribute('data-try-think-ring', '1');
-    tRing.setAttribute('aria-pressed', 'true');
-    tRing.title = 'Play gentle ring when timer finishes';
-    tRing.textContent = 'Ring: On';
     var tChime = doc.createElement('button');
     tChime.type = 'button';
     tChime.className = 'btn btn-small';
     tChime.setAttribute('data-try-think-chime', '1');
     tChime.setAttribute('aria-pressed', 'true');
-    tChime.hidden = true;
+    tChime.title = 'Play soft chime when timer finishes';
     tChime.textContent = 'Chime: On';
-    var toggleThinkSound = function () {
-      tryThinkRingOn = !tryThinkRingOn;
-      tryThinkChimeOn = tryThinkRingOn;
-      tRing.setAttribute('aria-pressed', String(tryThinkRingOn));
-      tRing.textContent = tryThinkRingOn ? 'Ring: On' : 'Ring: Off';
+    tChime.addEventListener('click', function () {
+      tryThinkChimeOn = !tryThinkChimeOn;
       tChime.setAttribute('aria-pressed', String(tryThinkChimeOn));
       tChime.textContent = tryThinkChimeOn ? 'Chime: On' : 'Chime: Off';
-    };
-    tRing.addEventListener('click', toggleThinkSound);
-    tChime.addEventListener('click', toggleThinkSound);
-    var tRingTest = doc.createElement('button');
-    tRingTest.type = 'button';
-    tRingTest.className = 'btn btn-small';
-    tRingTest.setAttribute('data-try-think-ring-test', '1');
-    tRingTest.setAttribute('aria-label', 'Test timer ring');
-    tRingTest.textContent = 'Test';
-    tRingTest.addEventListener('click', function () {
-      playTryTimerRing();
     });
-    tryThinkPill.appendChild(tRing);
-    tryThinkPill.appendChild(tRingTest);
     tryThinkPill.appendChild(tChime);
     var tClose = doc.createElement('button');
     tClose.type = 'button';
@@ -3809,10 +3548,9 @@
     if (tryDiPhaseBtn) tryDiPhaseBtn.hidden = !presenting;
     if (tryThinkBtn) tryThinkBtn.hidden = !presenting;
     if (tryZoomBtn) tryZoomBtn.hidden = !presenting;
-    if (tryToolsWrap) tryToolsWrap.hidden = !presenting;
     if (tryBlankBtn) tryBlankBtn.hidden = !presenting;
-    if (!presenting) { setTryToolsOpen(false); stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); syncTryToolsSummary(); }
-    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); syncTryToolsSummary(); }
+    if (!presenting) { stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); }
+    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); }
     setPreviewStateCue(presenting ? 'presenting' : 'ready');
     announce(presenting ? 'Presentation mode turned on.' : 'Presentation mode turned off.');
     tryDrawActiveRef = function () { return !!tryDrawActive; };
@@ -3955,12 +3693,6 @@
         return;
       }
       if (event.key !== 'Escape') return;
-      if (tryToolsOpen) {
-        event.preventDefault();
-        setTryToolsOpen(false);
-        if (tryToolsBtn) tryToolsBtn.focus();
-        return;
-      }
       if (tryDrawActive) {
         event.preventDefault();
         setTryDrawActive(false);

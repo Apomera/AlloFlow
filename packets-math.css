@@ -403,6 +403,44 @@
   }
 }
 
+body[data-udl-warm="1"] .mh-card,
+body[data-udl-warm="1"] .mh-controls,
+body[data-udl-warm="1"] .mh-studios-block {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+body[data-udl-hc="1"] .mh-card,
+body[data-udl-hc="1"] .mh-controls,
+body[data-udl-hc="1"] .mh-studios-block,
+body[data-udl-hc="1"] .mh-chip {
+  border-width: 2px;
+}
+
+@media (forced-colors: active) {
+  .mh-controls,
+  .mh-card,
+  .mh-studio-card,
+  .mh-studios-block,
+  .mh-results-strip,
+  .mh-badge,
+  .mh-chip {
+    border: 1px solid CanvasText;
+  }
+  .mh-chip[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .mh-chip:focus-visible,
+  .mh-search-input:focus-visible,
+  .mh-card a:focus-visible,
+  .mh-jump a:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 @media print {
   .mh-controls,
   .mh-results-strip,

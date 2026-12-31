@@ -78,33 +78,6 @@
     return null;
   }
 
-  function getBilingual() {
-    if (root && root.AlloPacketStationBilingual) return root.AlloPacketStationBilingual;
-    if (typeof require === 'function') {
-      try { return require('./packets_station_bilingual.js'); } catch (_) {}
-    }
-    return null;
-  }
-
-  function resolveHomeLanguageInfo(opts) {
-    var lang = String((opts && opts.homeLanguage) || 'en').toLowerCase().trim().slice(0, 12) || 'en';
-    var customIntro = opts && typeof opts.homeIntro === 'string' ? opts.homeIntro.trim() : '';
-    var customDir = opts && (opts.homeDir === 'rtl' || opts.homeDir === 'ltr') ? opts.homeDir : '';
-    if (lang === 'en' && !customIntro) {
-      return { homeLanguage: 'en', homeIntro: '', homeDir: 'ltr', homeLangName: '', homeHeading: '' };
-    }
-    var bi = getBilingual();
-    var pack = bi && typeof bi.getLanguagePack === 'function' ? bi.getLanguagePack(lang) : null;
-    if (!pack && bi && bi.LANGUAGES && Object.prototype.hasOwnProperty.call(bi.LANGUAGES, lang)) {
-      pack = bi.LANGUAGES[lang];
-    }
-    var intro = customIntro || (pack && ((pack.strings && pack.strings.intro) || pack.startLine)) || '';
-    var dir = customDir || (pack && (pack.dir === 'rtl' || pack.rtl ? 'rtl' : 'ltr')) || (/^(ar|fa|ps|ur|he)(?:[-_]|$)/.test(lang) ? 'rtl' : 'ltr');
-    var name = (pack && (pack.nativeName || pack.name)) || '';
-    var heading = (pack && pack.strings && pack.strings.directions_heading) || (name ? 'Directions (' + name + ')' : '');
-    return { homeLanguage: lang, homeIntro: intro, homeDir: dir, homeLangName: name, homeHeading: heading };
-  }
-
   function bookWord(token) {
     return String(token || '').replace(/[^a-zA-Z'-]/g, '').toLowerCase();
   }
@@ -139,7 +112,8 @@
         var range = 1 + 4 * Math.floor((step - 1) / 4);
         var group = opts.bookAudio && opts.bookAudio[range];
         var takes = group && group.books && group.books[step];
-        books[step] = { title: book.title, focus: book.patternFocus, pages: book.pages.map(function (page, index) {
+        books[step] = { title: book.title, focus: book.patternFocus,
+          guide: library.getReadingGuide ? library.getReadingGuide(step) : null, pages: book.pages.map(function (page, index) {
           var item = { text: page.text, scene: page.scene, focusWords: page.focusWords || [] };
           illustrations[page.scene] = library.BOOK_SCENES[page.scene];
           var tokens = page.text.split(/\s+/).filter(Boolean);
@@ -159,18 +133,55 @@
       }
       pictures[step] = expanded ? expanded.PICTURE_SOUND_ITEMS.filter(function (it) { return it.step === step; }) : [];
       pictures[step].forEach(function (it) {
-        [it.prompt, it.microLesson && it.microLesson.ruleBody, it.microLesson && it.microLesson.checkPrompt].forEach(function (line) { pictureClip('lines', line); });
-        if (it.guidedHint && opts.pictureAudio && opts.pictureAudio.lines && opts.pictureAudio.lines[it.guidedHint]) {
-          pictureClip('lines', it.guidedHint);
-        }
-        pictureClip('sounds', it.phonemeKey);
-        it.pictureChoices.concat(it.guidedPictureChoices, it.microLesson.checkChoices).forEach(function (word) {
+        var cues = it.listening;
+        [it.prompt, it.microLesson.checkPrompt].forEach(function (line) { pictureClip('lines', line); });
+        [cues.model, cues.example, cues.check, cues.transfer].concat(Object.keys(cues.compare).map(function (word) {
+          return cues.compare[word];
+        })).forEach(function (parts) {
+          parts.forEach(function (part) { pictureClip(part[0], part[1]); });
+        });
+        it.pictureChoices.concat(it.guidedPictureChoices, it.microLesson.checkChoices, [it.anchorWord, it.microLesson.checkStimulus]).forEach(function (word) {
           illustrations[word] = expanded.PICTURE_SPECS[word];
           pictureClip('words', word);
         });
       });
     });
     return { books: books, bookWords: words, illustrations: illustrations, pictures: pictures, pictureAudio: pictureAudio };
+  }
+
+  // Shared by the teacher kit, the planner and Guided Reading. A step
+  // number is the only input that can determine the name of an audio file.
+  function stepMedia(step) {
+    if (!Number.isInteger(step) || step < 1 || step > 16) throw Error('Choose a Guided Reading step.');
+    function two(n) { return String(n).padStart(2, '0'); }
+    var folder = 'packets_pathway_book_audio/', group = 1 + 4 * Math.floor((step - 1) / 4);
+    var lesson = 'lesson_' + two(step);
+    return {
+      group: group, lesson: lesson,
+      practiceFile: folder + lesson + '.js',
+      checkFile: folder + 'checks_' + two(step) + '.js',
+      bookFile: folder + 'steps_' + two(group) + '_' + two(group + 3) + '.js',
+      pictureFile: step <= 2 ? 'packets_pathway_picture_audio.js' : ''
+    };
+  }
+
+  function practiceTracks(items, warmup, options) {
+    var clips = Object.create(null);
+    if (!options.practiceAudio && !options.requirePracticeAudio) return clips;
+    function include(it, step) {
+      if (!it || it.pictureChoices) return;
+      var bank = options.practiceAudio && options.practiceAudio[step];
+      narration.clips(it, true).forEach(function (part) {
+        var id = narration.id(part);
+        if (clips[id]) return;
+        var src = bank && bank[id];
+        if (typeof src === 'string' && /^data:audio\/mpeg;base64,[a-zA-Z0-9+/]+=*$/.test(src)) clips[id] = src;
+        else if (options.requirePracticeAudio) throw Error('Question audio is incomplete for Step ' + step + '.');
+      });
+    }
+    items.forEach(function (it) { include(it, it.step); });
+    Object.keys(warmup).forEach(function (s) { warmup[s].forEach(function (it) { include(it, s); }); });
+    return clips;
   }
 
   function buildPayload(options) {
@@ -189,6 +200,9 @@
     var storyForms = {};
     var checkAudio = {};
     var reading = collectReadingActivities(steps, opts);
+    var rules = {};
+    var schoolMode = opts.schoolMode !== false;
+    steps.forEach(function (s) { rules[s] = bank.stepRule(s); });
     steps.forEach(function (s) {
       var anchors = s <= bank.MILESTONES.length ? bank.getItemsForStep(s) :
         pu.POWERUP_ITEMS.filter(function (it) { return it.step === s; });
@@ -204,6 +218,8 @@
         (deep.FLUENCY_ITEMS || []).filter(function (it) { return it.step === s; }).slice(0, 4).forEach(function (it) { items.push(it); });
         (deep.VOCAB_ITEMS || []).filter(function (it) { return it.step === s; }).slice(0, 4).forEach(function (it) { items.push(it); });
       }
+      items = items.concat(bank.getSchoolItems(s));
+      if (schoolMode) items = items.concat(bank.schoolAlternates(s, items));
       if (gen && typeof gen.getCapstonesForStep === 'function') {
         var forms = gen.getCapstonesForStep(s).filter(function (cap) { return cap.step === s; });
         if (!forms.length) return;
@@ -230,6 +246,11 @@
         if (complete) checkAudio[s] = clips;
       }
     });
+    if (schoolMode) steps.forEach(function (s) {
+      if (!storyForms[s] || !rules[s].strands.every(function (key) {
+        return items.filter(function (it) { return it.step === s && it.strand === key; }).length >= rules[s].perStrand;
+      })) throw new Error('The reading or Story Check materials for Step ' + s + ' are missing. Reload the full page to make a school packet.');
+    });
     var prepared = items.map(bank.preparePracticeItem);
     var artBank = root && root.AlloReadingPathwayExpandedModes;
     if (!artBank && typeof require === 'function') {
@@ -246,22 +267,18 @@
     var warmup = steps.reduce(function (map, step) { map[step] = bank.getWarmUpCards(step); return map; }, {});
     return {
       format: 'alloflow-pathway-window/1',
+      contentVersion: bank.VERSION, schoolMode: schoolMode, rules: rules,
       learnerCode: cleanCode(opts.learnerCode),
       startStep: Math.max(steps[0], Math.min(steps[steps.length - 1], Math.round(Number(opts.currentStep) || steps[0]))),
       windowSteps: steps,
       skin: opts.skin === 'cards' ? 'cards' : 'cottage',
       zenMode: Boolean(opts.zenMode),
       untimedMode: Boolean(opts.untimedMode),
-      slowPace: Boolean(opts.slowPace),
-      wideSpacing: Boolean(opts.wideSpacing),
-      homeLanguage: homeLangInfo.homeLanguage,
-      homeIntro: homeLangInfo.homeIntro,
-      homeDir: homeLangInfo.homeDir,
-      homeLangName: homeLangInfo.homeLangName,
-      homeHeading: homeLangInfo.homeHeading,
       milestones: milestones,
       strands: bank.STRANDS,
-      items: items.map(bank.preparePracticeItem),
+      items: prepared,
+      warmUpCards: warmup,
+      practiceAudio: practiceTracks(prepared, warmup, opts),
       capstones: capstones,
       storyForms: storyForms,
       checkAudio: checkAudio,
@@ -841,7 +858,7 @@
     pause.hidden = stop.hidden = true;
     var notice = add(wrap, 'div', 'hint pw-meta');
     notice.setAttribute('role', 'status');
-    var question = add(wrap, 'h3', 'pw-story-question', q.prompt);
+    var question = add(wrap, 'h3', 'pw-story-question', narration.printed(q.prompt));
     question.tabIndex = -1;
     var passage = add(wrap, 'div', 'pw-capstone-passage');
     var passageParts = [], answerParts = [];
@@ -955,6 +972,7 @@
       function failed() {
         if (id === ticket) cancel('Audio is unavailable. Read along or ask someone to read with you.');
       }
+      if (current === question && narration.soundKeys(q.prompt).length) { failed(); return; }
       if (!options.speak(current.textContent, function () { advance(id, true); }, failed)) failed();
     }
     function startAudio(clip) {
@@ -980,14 +998,14 @@
       current.classList.add('is-speaking');
       pause.hidden = false;
       status();
-      // The displayed line is the key, so older wording can never play.
-      var clips = queue.bank[current.textContent];
+      // Keep the authored question as the key even when a sound is heard instead of printed.
+      var clips = queue.bank[current === question ? q.prompt : current.textContent];
       queue.clips = Array.isArray(clips) ? clips : [];
       var src = queue.clips[queue.part];
       if (typeof src === 'string' && /^data:audio\/mpeg;base64,/.test(src)) {
         try {
           audio = new doc.defaultView.Audio(src);
-          audio.playbackRate = (typeof options.rate === 'function' ? options.rate() : options.rate) || 1;
+          audio.playbackRate = options.rate || 1;
           startAudio(audio);
           return;
         } catch (_) { audio = null; }
@@ -1276,7 +1294,7 @@
     doc.getElementById('pw-listen').prepend(speaker());
     var status = doc.getElementById('pw-audio-status');
     var pauseButton, playing, timer, current, serial = 0;
-    var pageAt = (controls && controls.pageAt) || {};
+    var pageAt = controls.pageAt || {};
     var listen = null;
     var prefs = { auto: true, words: false }, listening, lastRound;
     function add(to, tag, cls, text) {
@@ -1361,7 +1379,6 @@
         if (!part.src) { fallback(); return; }
         try {
           var audio = playing = new doc.defaultView.Audio(part.src);
-          if (typeof controls.rate === 'function') audio.playbackRate = controls.rate();
           audio.onended = function () { if (audio === playing) next(); };
           function failed() { if (audio === playing) fallback(); }
           audio.onerror = failed;
@@ -1428,20 +1445,19 @@
       pauseButton = button(bar, 'Pause', pause);
       pauseButton.id = 'pw-book-pause';
       pauseButton.hidden = true;
-      var prevBtn = button(bar, 'Previous page', function () {
+      button(bar, 'Previous page', function () {
         pageAt[step] = Math.max(0, index - 1);
         controls.render();
-      });
-      prevBtn.id = 'pw-book-prev';
-      prevBtn.disabled = index === 0;
+      }).disabled = index === 0;
       var last = index + 1 === book.pages.length;
       button(bar, last ? 'Finish book' : 'Next page', function () {
         pageAt[step] = last ? 0 : index + 1;
-        if (last) controls.closeBook(true, step);
+        if (last) controls.closeBook();
         else controls.render();
       }).id = 'pw-book-next';
       add(box, 'p', 'pw-hint', 'Tap a word to hear it. Look for the underlined words.');
       add(box, 'p', 'pw-meta', book.focus);
+      readingGuide(box, book.guide, index);
       heading.focus();
     }
     function showPractice(host, it, phase, heard) {
@@ -1503,7 +1519,9 @@
       var labels = lesson ? check.checkChoices : guided ? it.guidedPictureChoices : it.pictureChoices;
       var box = add(host, 'section', 'pw-pictures');
       var prompt = add(box, 'h2', '', lesson ? check.checkPrompt : it.prompt);
-      var hint = (guided || lesson) && add(box, 'p', 'pw-cue', it.guidedHint);
+      var cues = it.listening, anchor = lesson ? check.checkStimulus : it.anchorWord;
+      var hint = lesson ? add(box, 'p', 'pw-cue', it.guidedHint) :
+        guided ? add(box, 'p', 'pw-cue', cues.focus) : null;
       var bar = add(box, 'div', 'pw-bar');
       var models = add(box, 'div', 'pw-picture-model');
       var references = {};
@@ -1586,6 +1604,8 @@
       auto: function () { if (prefs.auto && listen) listen(true); },
       listen: function () { if (!listen) return false; listen(listening && listening.resumeAuto()); return true; },
       page: showPage,
+      practice: showPractice,
+      choices: choices,
       pictures: showPictures
     };
   }
@@ -1761,57 +1781,55 @@
       var now = stamp();
       if (now !== initial && !files.verified(now)) { event.preventDefault(); event.returnValue = ''; }
     });
-    return parent;
+    doc.addEventListener('click', function () { if (live && files) files.changed(); });
+    var raw = $('pw-place').textContent;
+    $('pw-place').textContent = 'null';
+    try {
+      var saved = parse(raw);
+      raw = '';
+      if (saved && saved.protection) {
+        main.hidden = true;
+        hold.hidden = false;
+        if (files) files.readCopy(saved, kind, prompt, opening, begin, function () { return !ended && !live; });
+        else bad();
+      } else begin(saved);
+    } catch (_) { bad(); }
+    sync = false;
+    return live;
   }
 
-  function diagnoseOfflineContrast(item, picked) {
-    if (!item) return '';
-    var p = String(picked == null ? '' : picked).trim();
-    var exp = (Array.isArray(item.choices) && Number.isInteger(item.answer) && typeof item.choices[item.answer] === 'string')
-      ? String(item.choices[item.answer]).trim()
-      : '';
-    var pLow = p.toLowerCase();
-    var eLow = exp.toLowerCase();
-    var sk = String(item.skillCode || '').toLowerCase();
-    var stepNum = Number(item.step) || 1;
-    if (!pLow || pLow === eLow) return item.visualCue ? ('Look closely at the clue: ' + item.visualCue) : '';
-    if (/(sh|ch|th|wh|ck)/.test(eLow) && /(sh|ch|th|wh|ck)/.test(pLow) && eLow !== pLow) {
-      return 'Compare the two-letter digraph in your choice ("' + p + '") with the target sound — two letters work together to spell one sound.';
+  function readingLoader() {
+    if (root && root.AlloWordSoundsTakeHome) return root.AlloWordSoundsTakeHome;
+    if (typeof require === 'function') {
+      try {
+        require('./word_sounds_take_home_loader.js');
+        return root.AlloWordSoundsTakeHome;
+      } catch (_) {}
     }
-    if ((eLow.slice(-1) === 'e' && pLow + 'e' === eLow) || (pLow.slice(-1) === 'e' && eLow + 'e' === pLow)) {
-      return 'Watch for final silent e — adding or dropping final e flips the vowel between short and long.';
-    }
-    if (eLow.length === 3 && pLow.length === 3 && eLow.charAt(0) === pLow.charAt(0) && eLow.charAt(2) === pLow.charAt(2) && eLow.charAt(1) !== pLow.charAt(1)) {
-      return 'Listen closely to the middle vowel sound — "' + p + '" uses a different short vowel than the target word.';
-    }
-    if (stepNum === 5 || /blend/.test(sk)) {
-      return 'Check every consonant sound in the blend so no letter sound gets skipped or swapped.';
-    }
-    if (/(ai|ay|ee|ea|oa|ow|ar|or|er|ir|ur|oi|oy|ou)/.test(eLow) || /vteam|vowel|r_ctrl|diphthong/.test(sk)) {
-      return 'Look closely at the vowel team or bossy-r chunk inside the word rather than reading only the first vowel.';
-    }
-    if (stepNum >= 9 || /syllable|morph|prefix|suffix|root|clause|syntax|grammar/.test(sk)) {
-      return 'Break the word or sentence into its meaningful parts (prefix, base, suffix, or clause) and test how each part fits.';
-    }
-    if (item.visualCue) {
-      return 'Notice the pattern clue (' + item.visualCue + ') and compare it against "' + p + '".';
-    }
-    return 'Compare "' + p + '" carefully with the clue below and try the two narrowed choices.';
+    return null;
   }
 
-  function buildRuntimeScript() {
+  function buildRuntimeScript(header, loader) {
     return [
-      '(function(){',
+      '(function pathwaySession(){',
       '"use strict";',
-      appendHighlightedPattern.toString(),
-      diagnoseOfflineContrast.toString(),
+      'var header = ' + safeJsonForScript(header) + ';',
+      safeJsonForScript.toString(),
+      offlineDocument.toString(),
+      keepPlace.toString(),
+      resumePlace.toString(),
+      guidedPause.toString(),
+      'var makePause=' + (loader && loader._studentPause ? loader._studentPause.toString() : 'null') + ';',
+      readingNarration.toString(),
+      soundModelPanel.toString(),
+      soundTargets.toString(),
+      'var narration = readingNarration();',
       storyPanel.toString(),
       bookWord.toString(),
       readingGuide.toString(),
       listeningView.toString(),
       illustratedReading.toString(),
       'var DATA = JSON.parse(document.getElementById("pw-data").textContent);',
-      'var TAB_KEY = "alloflow-pathway-window/1:" + DATA.learnerCode + ":" + DATA.windowSteps.join("-");',
       'var state = {',
       '  learner: DATA.learnerCode,',
       '  step: DATA.startStep,',
@@ -1819,17 +1837,10 @@
       '  zenMode: !!DATA.zenMode,',
       '  srQuiet: false,',
       '  celebration: null,',
-      '  certStep: null,',
-      '  certOpener: null,',
-      '  lessonStep: 0,',
-      '  lessonExIdx: 0,',
       '  warmUp: null,',
       '  story: null,',
-      '  book: false,',
-      '  bookPages: {},',
-      '  booksFinished: [],',
-      '  storiesPassed: [],',
-      '  independent: [],',
+      '  book: false, pageAt: {},',
+      '  independent: [], storyPassed: {}, listened: {}, sequence: 0,',
       '  completedSteps: [],',
       '  doneIds: [],',
       '  pending: {},',
@@ -1838,153 +1849,66 @@
       '  cycles: {},',
       '  alerts: [],',
       '  history: [],',
-      '  sessionId: newId(), saved: false, savePart: 1, returnStep: null, activeMs: 0, lastActive: Date.now(),',
+      '  sessionId: newId(), saved: false, activeMs: 0, lastActive: Date.now(),',
       '  activeItem: null,',
       '  branch: null,',
       '  feedback: "",',
-      '  startedAt: new Date().toISOString().slice(0, 19)',
+      '  startedAt: localStamp(Date.now())',
       '};',
       'function newId(){ return "pw-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2); }',
       'function $(id){ return document.getElementById(id); }',
-      'function pctBucket(pct){ var p=Math.max(0,Math.min(100,Math.round(Number(pct)||0))); var b=Math.round(p/5)*5; if(p>0 && b===0) b=5; return Math.max(0,Math.min(100,b)); }',
-      'function fmtDur(ms){ var s=Math.max(0,Math.round((Number(ms)||0)/1000)); var m=Math.floor(s/60), r=s%60; return m>0 ? (m+"m "+r+"s") : (r+"s"); }',
-      'function audioRate(){ return state.slowPace ? 0.85 : 1; }',
-      'function speechRate(){ return state.slowPace ? 0.85 : 0.92; }',
-      'function getTabStore(){ try { return window.sessionStorage; } catch(_) { return null; } }',
-      'function itemById(id){ for(var i=0;i<DATA.items.length;i++){ if(DATA.items[i].id===id) return DATA.items[i]; } return null; }',
-      'function saveTabState(){',
-      '  try {',
-      '    var store = getTabStore(); if(!store) return;',
-      '    var pend = {};',
-      '    Object.keys(state.pending).forEach(function(k){',
-      '      var p = state.pending[k];',
-      '      if(p && p.item && p.branch) pend[k] = { itemId: p.item.id, branch: p.branch };',
-      '    });',
-      '    var sp = {};',
-      '    Object.keys(storyProgress).forEach(function(k){',
-      '      var pr = storyProgress[k];',
-      '      if(!pr) return;',
-      '      sp[k] = {',
-      '        round: pr.round || 0,',
-      '        days: pr.days || {},',
-      '        current: pr.current ? { form: pr.current.cap.form, index: pr.current.index, right: pr.current.right, listenRequested: !!pr.current.listenRequested, practice: !!pr.current.practice } : null',
-      '      };',
-      '    });',
-      '    store.setItem(TAB_KEY, JSON.stringify({',
-      '      v: 1, step: state.step, skin: state.skin, zenMode: !!state.zenMode, slowPace: !!state.slowPace,',
-      '      wideSpacing: !!state.wideSpacing, bigText: !!state.bigText, highContrast: !!state.highContrast,',
-      '      book: !!state.book, bookPages: state.bookPages, booksFinished: state.booksFinished, storiesPassed: state.storiesPassed,',
-      '      storyStep: state.story && state.story.cap ? state.story.cap.step : null,',
-      '      independent: state.independent, completedSteps: state.completedSteps, doneIds: state.doneIds,',
-      '      pending: pend, turns: state.turns, review: state.review, cycles: state.cycles, alerts: state.alerts,',
-      '      history: state.history, sessionId: state.sessionId, saved: !!state.saved, savePart: state.savePart || 1,',
-      '      returnStep: state.returnStep, activeMs: state.activeMs, startedAt: state.startedAt, storyProgress: sp',
-      '    }));',
-      '  } catch(_) {}',
-      '}',
-      'function restoreTabState(){',
-      '  try {',
-      '    var store = getTabStore(); if(!store) return false;',
-      '    var raw = store.getItem(TAB_KEY); if(!raw) return false;',
-      '    var snap = JSON.parse(raw, function(k, v){ return (k==="__proto__"||k==="constructor"||k==="prototype") ? undefined : v; });',
-      '    if(!snap || snap.v !== 1) return false;',
-      '    if(DATA.windowSteps.indexOf(Number(snap.step)) >= 0) state.step = Number(snap.step);',
-      '    if(snap.skin === "cards" || snap.skin === "cottage") state.skin = snap.skin;',
-      '    if(typeof snap.zenMode === "boolean") state.zenMode = snap.zenMode;',
-      '    if(typeof snap.slowPace === "boolean") state.slowPace = snap.slowPace;',
-      '    if(typeof snap.wideSpacing === "boolean") state.wideSpacing = snap.wideSpacing;',
-      '    if(typeof snap.bigText === "boolean") state.bigText = snap.bigText;',
-      '    if(typeof snap.highContrast === "boolean") state.highContrast = snap.highContrast;',
-      '    if(Array.isArray(snap.independent)) state.independent = snap.independent.filter(function(id){ return typeof id === "string"; });',
-      '    if(Array.isArray(snap.completedSteps)) state.completedSteps = snap.completedSteps.filter(function(s){ return DATA.windowSteps.indexOf(Number(s)) >= 0; }).map(Number);',
-      '    if(Array.isArray(snap.booksFinished)) state.booksFinished = snap.booksFinished.filter(function(s){ return DATA.windowSteps.indexOf(Number(s)) >= 0; }).map(Number);',
-      '    if(Array.isArray(snap.storiesPassed)) state.storiesPassed = snap.storiesPassed.filter(function(s){ return DATA.windowSteps.indexOf(Number(s)) >= 0; }).map(Number);',
-      '    if(Array.isArray(snap.doneIds)) state.doneIds = snap.doneIds.filter(function(id){ return typeof id === "string"; });',
-      '    if(snap.turns && typeof snap.turns === "object") state.turns = snap.turns;',
-      '    if(snap.review && typeof snap.review === "object") state.review = snap.review;',
-      '    if(snap.cycles && typeof snap.cycles === "object") state.cycles = snap.cycles;',
-      '    if(Array.isArray(snap.alerts)) state.alerts = snap.alerts.filter(function(a){ return a && typeof a.id === "string"; });',
-      '    if(Array.isArray(snap.history)) state.history = snap.history.filter(function(h){ return h && typeof h === "object"; });',
-      '    if(typeof snap.sessionId === "string" && snap.sessionId) state.sessionId = snap.sessionId;',
-      '    if(typeof snap.saved === "boolean") state.saved = snap.saved;',
-      '    if(Number.isInteger(snap.savePart) && snap.savePart >= 1) state.savePart = snap.savePart;',
-      '    if(DATA.windowSteps.indexOf(Number(snap.returnStep)) >= 0) state.returnStep = Number(snap.returnStep);',
-      '    if(Number.isFinite(Number(snap.activeMs)) && Number(snap.activeMs) >= 0) state.activeMs = Number(snap.activeMs);',
-      '    if(typeof snap.startedAt === "string" && snap.startedAt) state.startedAt = snap.startedAt;',
-      '    if(snap.bookPages && typeof snap.bookPages === "object"){',
-      '      Object.keys(snap.bookPages).forEach(function(k){',
-      '        var bk = DATA.books[k], pg = Number(snap.bookPages[k]);',
-      '        if(bk && Number.isInteger(pg) && pg >= 0 && pg < bk.pages.length) state.bookPages[k] = pg;',
-      '      });',
-      '    }',
-      '    if(snap.pending && typeof snap.pending === "object"){',
-      '      Object.keys(snap.pending).forEach(function(k){',
-      '        var entry = snap.pending[k], real = entry && itemById(entry.itemId), br = entry && entry.branch;',
-      '        if(real && br && (br.phase==="standard" || br.phase==="guided" || br.phase==="micro_lesson")){',
-      '          state.pending[Number(k)] = { item: real, branch: {',
-      '            phase: br.phase, helpLevel: Number(br.helpLevel)||0, stepsSeen: Number(br.stepsSeen)||1,',
-      '            responses: Array.isArray(br.responses) ? br.responses.slice(0,3) : [],',
-      '            phases: Array.isArray(br.phases) ? br.phases.slice(0,3) : [],',
-      '            targetedClue: typeof br.targetedClue === "string" ? br.targetedClue.slice(0,260) : "",',
-      '            practice: !!br.practice, listenRequested: !!br.listenRequested',
-      '          } };',
-      '        }',
-      '      });',
-      '    }',
-      '    if(snap.storyProgress && typeof snap.storyProgress === "object"){',
-      '      Object.keys(snap.storyProgress).forEach(function(k){',
-      '        var pr = snap.storyProgress[k], forms = DATA.storyForms[k];',
-      '        if(!pr || !Array.isArray(forms) || !forms.length) return;',
-      '        var rebuilt = { round: Number(pr.round)||0, days: (pr.days && typeof pr.days === "object") ? pr.days : {}, current: null };',
-      '        if(pr.current && pr.current.form){',
-      '          var cap = forms.find(function(c){ return c.form === pr.current.form; });',
-      '          var idx = Number(pr.current.index);',
-      '          if(cap && Number.isInteger(idx) && idx >= 0 && idx < cap.questions.length){',
-      '            rebuilt.current = { cap: cap, index: idx, right: Number(pr.current.right)||0, listenRequested: !!pr.current.listenRequested, practice: !!pr.current.practice };',
-      '          }',
-      '        }',
-      '        storyProgress[k] = rebuilt;',
-      '      });',
-      '    }',
-      '    if(snap.book && DATA.books[state.step]) state.book = true;',
-      '    else if(snap.storyStep != null && storyProgress[snap.storyStep] && storyProgress[snap.storyStep].current){ state.story = storyProgress[snap.storyStep].current; }',
-      '    document.body.classList.toggle("is-big", !!state.bigText);',
-      '    document.body.classList.toggle("is-hc", !!state.highContrast);',
-      '    document.body.classList.toggle("is-wide", !!state.wideSpacing);',
-      '    if($("pw-big")) $("pw-big").setAttribute("aria-pressed", state.bigText ? "true" : "false");',
-      '    if($("pw-hc")) $("pw-hc").setAttribute("aria-pressed", state.highContrast ? "true" : "false");',
-      '    if($("pw-wide")) $("pw-wide").setAttribute("aria-pressed", state.wideSpacing ? "true" : "false");',
-      '    if($("pw-slow")) $("pw-slow").setAttribute("aria-pressed", state.slowPace ? "true" : "false");',
-      '    if(state.saved && state.history.length) $("pw-save-status").textContent = "Previous download saved. New answers will go in a separate return.";',
-      '    return !!(state.doneIds.length || state.history.length || Object.keys(state.pending).length);',
-      '  } catch(_) { return false; }',
+      'function localStamp(ms){',
+      '  var day=new Date(ms); return new Date(ms-day.getTimezoneOffset()*60000).toISOString().slice(0,19);',
       '}',
       'function rememberAnswer(entry){',
-      '  if(state.saved){ state.sessionId=newId(); state.saved=false; state.savePart=(state.savePart||1)+1; state.history=[]; state.activeMs=0; state.startedAt=new Date(state.lastActive).toISOString().slice(0,19); }',
+      '  if(state.saved){ state.sessionId=newId(); state.saved=false; state.history=[]; state.activeMs=0; state.startedAt=localStamp(state.lastActive); }',
       '  var now=Date.now(); state.activeMs+=Math.min(60000,Math.max(0,now-state.lastActive)); state.lastActive=now;',
+      '  entry.timestamp=localStamp(now); entry.sequence=++state.sequence;',
+      '  entry.rule=DATA.schoolMode?DATA.rules[state.step].version:"practice-2";',
+      '  entry.newItem=!entry.practice;',
+      '  if(entry.supports && entry.supports.listen_requested) state.listened[state.step]=true;',
       '  state.returnStep=state.step; state.history.push(entry); $("pw-save-status").textContent="";',
       '}',
       'document.addEventListener("visibilitychange",function(){ state.lastActive=Date.now(); });',
-      'window.addEventListener("beforeunload",function(e){ if(state.history.length > 0 && !state.saved){ e.preventDefault(); e.returnValue=""; } });',
       'function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text != null) n.textContent = String(text); return n; }',
       'function clear(node){ while(node && node.firstChild) node.removeChild(node.firstChild); }',
       'function stepItems(s){ return DATA.items.filter(function(it){ return it.step === s; }); }',
       'function milestoneInfo(s){ for(var i=0;i<DATA.milestones.length;i++){ if(DATA.milestones[i].step===s) return DATA.milestones[i]; } return DATA.milestones[0]; }',
       'function isFlagged(it){ var key="step"+it.step+":"+it.skillCode; return state.alerts.some(function(a){ return a.id===key; }); }',
+      'function coverage(step){',
+      '  var rule=DATA.rules[step], counts={}, total=0;',
+      '  rule.strands.forEach(function(st){counts[st]=0;});',
+      '  stepItems(step).forEach(function(it){',
+      '    if(state.independent.indexOf(it.id)<0) return;',
+      '    if(rule.strands.indexOf(it.strand)>=0) counts[it.strand]++;',
+      '    if(!DATA.schoolMode || (counts[it.strand] && counts[it.strand]<=rule.perStrand)) total++;',
+      '  });',
+      '  var story=!!state.storyPassed[step], pending=state.alerts.some(function(a){return a.step===step;});',
+      '  return {step:step, rule:DATA.schoolMode?rule.version:"practice-2", counts:counts, count:total,',
+      '    story:story, listened:!!state.listened[step], pendingLesson:pending,',
+      '    complete:total>=rule.target && (!DATA.schoolMode || story) && !pending};',
+      '}',
       'function pickNext(excludeId, avoidStrand){',
       '  var list = stepItems(state.step);',
       '  var open = list.filter(function(it){ return it.id!==excludeId && state.doneIds.indexOf(it.id)<0 && !isFlagged(it); });',
-      '  var reviews = list.filter(function(it){ return state.review[it.id] != null && !isFlagged(it); });',
+      '  var reviews = list.filter(function(it){ return state.review[it.id] && !isFlagged(it); });',
       '  reviews.sort(function(a,b){ return state.review[a.id]-state.review[b.id]; });',
       '  if(reviews.length && state.review[reviews[0].id] <= (state.turns[state.step] || 0)) return reviews[0];',
       '  if(avoidStrand){ var sib = open.filter(function(it){ return it.strand!==avoidStrand; }); if(sib.length) return sib[0]; }',
+      '  if(DATA.schoolMode){',
+      '    var rule=DATA.rules[state.step], progress=coverage(state.step);',
+      '    for(var count=0;count<rule.perStrand;count++){',
+      '      var next=open.find(function(it){return progress.counts[it.strand]===count;});',
+      '      if(next) return next;',
+      '    }',
+      '    return reviews[0] || null;',
+      '  }',
       '  return open[0] || reviews[0] || null;',
       '}',
       'function startItem(it){',
       '  var pending=state.pending[state.step];',
       '  state.activeItem = pending ? pending.item : it;',
-      '  state.branch = pending ? pending.branch : it ? { phase:"standard", helpLevel:0, stepsSeen:1, responses:[], phases:[], targetedClue:"", practice:state.doneIds.indexOf(it.id)>=0 } : null;',
-      '  state.lessonStep = 0; state.lessonExIdx = 0;',
+      '  state.branch = pending ? pending.branch : it ? { phase:"standard", helpLevel:0, stepsSeen:1, responses:[], phases:[], practice:state.doneIds.indexOf(it.id)>=0 } : null;',
       '  if(state.activeItem) state.pending[state.step]={item:state.activeItem,branch:state.branch};',
       '  render();',
       '}',
@@ -2011,8 +1935,7 @@
       '      finishItem(it, true, "standard", 0, 1, "", "Nice work — right on the first try.");',
       '    } else {',
       '      br.phase = "guided"; br.helpLevel = 1; br.stepsSeen = 2;',
-      '      br.targetedClue = diagnoseOfflineContrast(it, options[idx]);',
-      '      state.feedback = "Let us narrow it down to two choices with a quick visual clue.";',
+      '      state.feedback = it.pictureChoices ? "Listen again. Try one of these two pictures." : "Use the clue and try again.";',
       '      render();',
       '    }',
       '    return;',
@@ -2022,8 +1945,7 @@
       '      finishItem(it, true, "guided", 1, 2, "", "Good catch using the clue.");',
       '    } else {',
       '      br.phase = "micro_lesson"; br.helpLevel = 2; br.stepsSeen = 3;',
-      '      state.lessonStep = 0; state.lessonExIdx = 0;',
-      '      state.feedback = "Quick 30-second pattern mini-lesson — then try one fresh example.";',
+      '      state.feedback = "Try the same idea with a new example.";',
       '      render();',
       '    }',
       '    return;',
@@ -2034,53 +1956,13 @@
       '    } else {',
       '      var cyc = (state.cycles[key] || 0) + 1; state.cycles[key] = cyc;',
       '      if(cyc >= DATA.maxMicroLessonCycles){',
-      '        var ml = it.microLesson || {};',
-      '        if(!isFlagged(it)) state.alerts.push({',
-      '          id: key, step: it.step, skillCode: it.skillCode, skillName: it.skillName || it.skillCode,',
-      '          word: it.targetWord || it.id, prompt: it.prompt || "", stimulus: it.stimulus || "",',
-      '          firstResponse: br.responses.length ? br.responses[0] : "",',
-      '          checkPrompt: ml.checkPrompt || "",',
-      '          checkResponse: br.responses.length ? br.responses[br.responses.length - 1] : "",',
-      '          ruleTitle: ml.ruleTitle || "", ruleBody: ml.ruleBody || it.guidedHint || ""',
-      '        });',
+      '        if(!isFlagged(it)) state.alerts.push({ id:key, step:it.step, skillCode:it.skillCode, skillName:it.skillName, word:it.targetWord || it.id });',
       '        finishItem(it, false, "micro_lesson", 2, 3, "needs_teacher", "Good effort — your teacher has a quick 5-minute tip for this pattern. Let us switch to a skill you are ready for now.", true);',
       '      } else {',
       '        finishItem(it, false, "micro_lesson", 2, 3, "", "No worries — we will take a quick breather and try this pattern once more later.", false);',
       '      }',
       '    }',
       '  }',
-      '}',
-      'function checkStepCompletion(step){',
-      '  var doneOnStep = stepItems(step).filter(function(x){ return state.independent.indexOf(x.id)>=0; }).length;',
-      '  if(doneOnStep >= goal(step) && state.completedSteps.indexOf(step)<0 && !state.alerts.some(function(a){return a.step===step;})){',
-      '    state.completedSteps.push(step);',
-      '    var prevMs = milestoneInfo(step);',
-      '    var idx = DATA.windowSteps.indexOf(step);',
-      '    if(idx >= 0 && idx + 1 < DATA.windowSteps.length){',
-      '      if(state.step === step) state.step = DATA.windowSteps[idx + 1];',
-      '      state.celebration = { step: prevMs.step, title: "Lantern lit for Step " + prevMs.step, body: "You answered "+doneOnStep+" different questions on your own. Step "+DATA.windowSteps[idx + 1]+" is ready." };',
-      '    } else if(!state.celebration){',
-      '      state.celebration = { step: step, title: "Step "+step+" complete", body: "You reached the last step in this packet. Save your results." };',
-      '    }',
-      '  }',
-      '}',
-      'function unlockAlert(alertId){',
-      '  var target = null;',
-      '  state.alerts = state.alerts.filter(function(a){ if(a.id === alertId){ target = a; return false; } return true; });',
-      '  if(!target) return;',
-      '  state.cycles[alertId] = 0;',
-      '  DATA.items.forEach(function(x){',
-      '    if(("step"+x.step+":"+x.skillCode) === alertId && state.independent.indexOf(x.id) < 0){',
-      '      if(state.doneIds.indexOf(x.id) >= 0) state.review[x.id] = state.turns[x.step] || 0;',
-      '    }',
-      '  });',
-      '  state.feedback = "Unlocked " + (target.skillName || target.skillCode) + " for another try.";',
-      '  checkStepCompletion(target.step);',
-      '  if(!state.activeItem){',
-      '    var next = pickNext("", "");',
-      '    if(next){ startItem(next); focusQuestion(); return; }',
-      '  }',
-      '  render();',
       '}',
       'function finishItem(it, ok, mode, lvl, seen, teachKind, msg, pivot){',
       '  var review=state.branch.practice;',
@@ -2094,20 +1976,32 @@
       '  if(ok) state.cycles["step"+it.step+":"+it.skillCode]=0;',
       '  rememberAnswer({itemId:it.id, activity:teachKind==="needs_teacher"?"pathway_needs_teacher":"pathway_step", word:it.targetWord||it.id, target:"step_"+it.step+":"+it.skillCode,',
       '    responses:state.branch.responses.slice(), responsePhases:state.branch.phases.slice(),',
-      '    practice:review, scored:!review,',
+      '    practice:review, scored:!review, prompt:it.prompt, stimulus:it.stimulus,',
       '    supports:Object.assign({},state.branch.phases[0]==="guided"?{clue_requested:1}:{},state.branch.listenRequested?{listen_requested:1}:{}),',
       '    done:true, correct:!!ok, firstTry:first, attempts:state.branch.responses.length, helpMode:mode, helpLevel:lvl, stepsSeen:["standard","guided","micro_lesson"].slice(0,seen),',
       '    missedSound:ok?"":("step_"+it.step+":"+it.skillCode), teachKind:teachKind, taughtFrom:it.strand});',
       '  state.feedback = review && ok ? "Practice complete. Your first answer stays in your results." : msg;',
-      '  checkStepCompletion(state.step);',
+      '  maybeAdvance();',
       '  startItem(pickNext(it.id, pivot ? it.strand : ""));',
       '}',
-      'function goal(step){ return Math.min(stepItems(step).length, step>10?5:8); }',
+      'function goal(step){ return DATA.rules[step].target; }',
+      'function maybeAdvance(){',
+      '  var step=state.step, progress=coverage(step);',
+      '  if(!progress.complete || state.completedSteps.indexOf(step)>=0) return false;',
+      '  state.completedSteps.push(step);',
+      '  var idx=DATA.windowSteps.indexOf(step);',
+      '  var last=idx<0 || idx+1>=DATA.windowSteps.length;',
+      '  if(!last) state.step=DATA.windowSteps[idx+1];',
+      '  state.celebration={title:"Step "+step+(DATA.schoolMode?" check complete":" practice complete"),',
+      '    body:(DATA.schoolMode?"You covered all four strands and completed a Story Check. ":"You completed eight different practice items. ")+',
+      '      (last?"You reached the last step in this packet. Save your results.":"Step "+state.step+" is ready.")};',
+      '  return true;',
+      '}',
       'function startWarmUp(){',
       '  $("pw-tools").open=false;',
       '  state.story=null; state.book=false; state.celebration=null;',
       '  if(DATA.untimedMode){ state.feedback = "Automaticity Warm-Up is skipped while Untimed fluency is active."; render(); return; }',
-      '  var pool = stepItems(state.step).filter(function(x){ return !x.pictureChoices && x.guidedPreview !== true && !x.passage && Array.isArray(x.choices) && x.choices.length >= 2; }).slice(0, 10);',
+      '  var pool = DATA.warmUpCards[state.step] || [];',
       '  if(!pool.length){ state.feedback = "No warm-up cards available on this step."; render(); return; }',
       '  state.warmUp = { cards: pool, idx: 0, right: 0, automatic: 0, shownAt: Date.now(), done: false };',
       '  state.feedback = "Calm pattern warm-up ready. No ticking clock — take a smooth steady pace.";',
@@ -2118,8 +2012,9 @@
       '  var card = wu.cards[wu.idx]; if(!card) return;',
       '  var ms = Math.max(100, Date.now() - wu.shownAt);',
       '  var ok = choiceIdx === card.answer;',
-      '  if(ok){ wu.right += 1; if(ms <= 2600) wu.automatic += 1; }',
-      '  rememberAnswer({itemId:card.id, activity:"pathway_warmup", word:card.targetWord||card.id, target:"step_"+card.step+":"+card.skillCode, responses:[card.choices[choiceIdx]], correct:ok, attempts:1, firstTry:false, done:true, practice:true, scored:false});',
+      '  if(ok){ wu.right += 1; if(!wu.interrupted && ms <= 2500) wu.automatic += 1; }',
+      '  wu.interrupted=false;',
+      '  rememberAnswer({itemId:card.id, activity:"pathway_warmup", word:card.choices[card.answer], prompt:card.prompt, stimulus:card.stimulus, target:"step_"+card.step+":"+card.skillCode, responses:[card.choices[choiceIdx]], correct:ok, attempts:1, firstTry:false, done:true, practice:true, scored:false});',
       '  wu.idx += 1;',
       '  if(wu.idx >= wu.cards.length){ wu.done = true; } else { wu.shownAt = Date.now(); }',
       '  render();',
@@ -2138,30 +2033,30 @@
       '}',
       'function csvCell(v){ var s=String(v==null?"":v); if(/^[=+@\\t\\r]|^-(?!\\d+(?:\\.\\d+)?$)/.test(s)) s="\'"+s; return /[",\\r\\n]/.test(s) ? \'"\'+s.replace(/"/g,\'""\')+\'"\' : s; }',
       'function buildResultObj(){',
-      '  var now = new Date().toISOString().slice(0, 19);',
+      '  var now = localStamp(Date.now());',
       '  var graded=state.history.filter(function(a){return !a.practice;});',
       '  var step=state.returnStep || state.step;',
       '  return {kind:"alloflow-take-home-result", schemaVersion:3, player:"alloflow-reading-pathway-window/1", sessionId:state.sessionId,',
-      '    packet:{id:"guided-pathway-window-step-"+step, version:"v1", engine:"alloflow-packet/1", mode:"practice", measure:"guided_pathway", pathwayStep:step},',
-      '    lessonId:"guided-pathway-window", revision:"v1", lessonTitle:"Guided Reading Pathway Offline Window · Step "+step,',
+      '    packet:{id:"guided-pathway-window-step-"+step, version:"v2", engine:"alloflow-packet/1", mode:"practice", measure:"guided_pathway", pathwayStep:step},',
+      '    pathwayEvidence:{route:"offline",contentVersion:DATA.contentVersion,rule:DATA.schoolMode?DATA.rules[step].version:"practice-2",coverage:DATA.schoolMode?DATA.windowSteps.map(coverage):[]},',
+      '    lessonId:"guided-pathway-window", revision:"v2", lessonTitle:"Guided Reading Pathway Offline Window · Step "+step,',
       '    activityTitles:{pathway_step:"Guided Reading Pathway",pathway_needs_teacher:"Needs 5-Min Teacher Lesson"},',
       '    score:{measure:"guided_pathway",unit:"milestone_1_to_16",value:step,total:graded.length,right:graded.filter(function(a){return a.correct;}).length},',
       '    learner:state.learner,learnerName:state.learner, startedLocal:state.startedAt, finishedLocal:now, durationMs:state.activeMs, activeMs:state.activeMs, items:state.history.slice()};',
       '}',
-      'function resultFileName(ext){',
-      '  var stem = String(state.learner || "Reader1").replace(/[^\\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "Reader1";',
-      '  return "pathway-results-" + stem + (state.savePart > 1 ? ("-part" + state.savePart) : "") + "." + ext;',
-      '}',
-      'function downloadFile(name, text, mime){',
+      'function downloadFile(name, text, mime, pause){',
       '  var url = "", a = null;',
       '  try {',
       '    var blob = new Blob([text], { type: mime });',
       '    url = URL.createObjectURL(blob);',
       '    a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a);',
       '    try { a.click(); } finally { a.remove(); }',
-      '    state.saved=true; state.lastActive=Date.now();',
-      '    $("pw-save-status").textContent="Download started for "+name+". New answers will go in a separate return.";',
-      '    saveTabState();',
+      '    if(pause){',
+      '      $("pw-tools").open=false;',
+      '      $("pw-save-status").textContent="Check your downloads for Continue. Open the newest copy next time. Keep it private. Use Save work for your teacher.";',
+      '    }else{',
+      '      state.saved=true; state.lastActive=Date.now(); $("pw-save-status").textContent="Download started. New answers will go in a separate return.";',
+      '    }',
       '    var rev = url; url = "";',
       '    setTimeout(function(){ try { URL.revokeObjectURL(rev); } catch (_) {} }, 2000);',
       '  } catch (_) {',
@@ -2170,83 +2065,46 @@
       '    $("pw-save-status").textContent="Download did not start. Please try saving again.";',
       '  }',
       '}',
-      'function exportJson(){ var r = buildResultObj(); downloadFile(resultFileName("json"), JSON.stringify(r, null, 2), "application/json"); }',
+      'function exportJson(){ var r = buildResultObj(); downloadFile("pathway-results-"+state.learner+".json", JSON.stringify(r, null, 2), "application/json"); }',
       'function exportCsv(){',
       '  var r = buildResultObj();',
-      '  var head = ["format","session_id","learner","packet_id","packet_version","started_local","finished_local","duration_s","item_id","activity","word","target","scored","correct","first_try","tries","help_mode","help_level","steps_seen","missed_sound","teach_kind","taught_from","responses","supports"];',
+      '  var head = ["format","session_id","learner","packet_id","packet_version","started_local","finished_local","duration_s","item_id","activity","word","target","scored","correct","first_try","tries","help_mode","help_level","steps_seen","missed_sound","teach_kind","taught_from","responses","supports","route","content_version","scoring_rule","attempted_at","new_item","story_form","story_passed","attempt_number","review_key","item_prompt","item_stimulus","step_coverage"];',
       '  var rows = [head.join(",")];',
-      '  r.items.forEach(function(it){ rows.push(["alloflow-packet-result/1",r.sessionId,r.learner,r.packet.id,r.packet.version,r.startedLocal,r.finishedLocal,Math.round(r.durationMs/1000),',
+      '  r.items.forEach(function(it,i){ rows.push(["alloflow-packet-result/1",r.sessionId,r.learner,r.packet.id,r.packet.version,r.startedLocal,r.finishedLocal,Math.round(r.durationMs/1000),',
       '    it.itemId,it.activity,it.word,it.target,it.practice?0:1,it.correct?1:0,it.firstTry?1:0,it.attempts,it.helpMode,it.helpLevel,(it.stepsSeen||[]).join(">"),it.missedSound,it.teachKind,it.taughtFrom,',
-      '    (it.responses||[]).join(" | "),Object.keys(it.supports||{}).map(function(k){return k+":"+it.supports[k];}).join(";")].map(csvCell).join(",")); });',
-      '  downloadFile(resultFileName("csv"), rows.join("\\n")+"\\n", "text/csv");',
+      '    (it.responses||[]).join(" | "),Object.keys(it.supports||{}).map(function(k){return k+":"+it.supports[k];}).join(";"),"offline",DATA.contentVersion,it.rule,it.timestamp,it.newItem?1:0,it.storyForm||"",it.storyPassed?1:0,it.sequence,"",it.prompt,it.stimulus,i===0?JSON.stringify(r.pathwayEvidence.coverage):""].map(csvCell).join(",")); });',
+      '  rows.push(["#summary",r.sessionId,"title="+r.lessonTitle,"active_s="+Math.round(r.activeMs/1000)].map(csvCell).join(","));',
+      '  downloadFile("pathway-results-"+state.learner+".csv", rows.join("\\n")+"\\n", "text/csv");',
       '}',
-      'var storyReader=null, voiceTicket=0, storyProgress={}, cachedVoices=[], voiceWaitCleanup=null;',
-      'function refreshVoices(){',
-      '  try {',
-      '    var synth = window.speechSynthesis;',
-      '    if(synth && typeof synth.getVoices === "function"){',
-      '      var list = synth.getVoices();',
-      '      if(Array.isArray(list) && list.length) cachedVoices = list;',
-      '    }',
-      '  } catch(_) {}',
-      '  return cachedVoices;',
+      'var storyReader=null, voiceTicket=0, storyProgress={};',
+      'var reader;',
+      'function continueWork(place){',
+      '  if(place){ state=resumePlace(place,DATA); storyProgress=place.storyProgress; }',
+      '  reader=illustratedReading(DATA,{document:document,pageAt:state.pageAt,stop:stopPlayback,speak:readLocal,render:render,closeBook:closeBook});',
       '}',
-      'function findLocalVoice(){',
-      '  return refreshVoices().find(function(v){ return v && v.localService===true && /^en([-_]|$)/i.test(v.lang); }) || null;',
-      '}',
-      'try {',
-      '  if(window.speechSynthesis){',
-      '    refreshVoices();',
-      '    if(typeof window.speechSynthesis.addEventListener === "function") window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);',
-      '    else if("onvoiceschanged" in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoices;',
+      'function snapshot(save){',
+      '  if(save){',
+      '    stopPlayback();',
+      '    var now=Date.now();',
+      '    if(!state.saved) state.activeMs+=Math.min(60000,Math.max(0,now-state.lastActive));',
+      '    state.lastActive=now;',
       '  }',
-      '} catch(_) {}',
-      'var reader=illustratedReading(DATA,{document:document,stop:stopPlayback,speak:readLocal,render:render,closeBook:closeBook,rate:audioRate,pageAt:state.bookPages});',
-      'function closeBook(finished, doneStep){',
-      '  if(finished && doneStep != null && state.booksFinished.indexOf(doneStep) < 0) state.booksFinished.push(doneStep);',
-      '  state.book=false; render(); $("pw-book").focus();',
+      '  return keepPlace(state,storyProgress);',
       '}',
-      'function closeCertSheet(restoreFocus){',
-      '  var sheet=$("pw-cert-sheet"); if(sheet){ clear(sheet); sheet.hidden=true; }',
-      '  document.body.classList.toggle("is-cert-print", false);',
-      '  state.certStep=null;',
-      '  var op=state.certOpener; state.certOpener=null;',
-      '  if(restoreFocus && op && typeof op.focus==="function"){ try{ op.focus(); }catch(_){} }',
+      'function continueFile(place){',
+      '  var program="("+pathwaySession.toString()+")();";',
+      '  var lesson=Object.assign({},DATA,{learnerCode:place.protection?"":state.learner});',
+      '  return offlineDocument(header,lesson,program,place);',
       '}',
-      'function openCertSheet(stepNum, openerEl){',
-      '  var sheet=$("pw-cert-sheet"); if(!sheet) return;',
-      '  var ms=milestoneInfo(stepNum);',
-      '  state.certStep=ms.step; state.certOpener=openerEl || document.activeElement;',
-      '  clear(sheet); sheet.hidden=false;',
-      '  document.body.classList.toggle("is-cert-print", true);',
-      '  var frame=el("div","pw-cert-frame"); frame.setAttribute("data-cert-preview", String(ms.step));',
-      '  frame.appendChild(el("h2","","Reading Milestone Certificate"));',
-      '  frame.appendChild(el("h3","",state.learner));',
-      '  frame.appendChild(el("p","","Celebrates steady effort and growth through Step "+ms.step+": "+ms.name+"."));',
-      '  frame.appendChild(el("p","pw-meta","Issued "+new Date().toISOString().slice(0,10)+" · "+DATA.disclaimer));',
-      '  sheet.appendChild(frame);',
-      '  var bar=el("div","pw-bar pw-no-print");',
-      '  var prBtn=el("button","pw-primary","Print Certificate"); prBtn.type="button";',
-      '  prBtn.addEventListener("click",function(){ window.print(); });',
-      '  var clBtn=el("button","","Close certificate"); clBtn.type="button";',
-      '  clBtn.addEventListener("click",function(){ closeCertSheet(true); });',
-      '  bar.appendChild(prBtn); bar.appendChild(clBtn); sheet.appendChild(bar);',
-      '  sheet.focus();',
+      'function pauseWork(){',
+      '  try{',
+      '    var copy=continueFile(snapshot(true));',
+      '    downloadFile("Continue-"+state.learner+"-step-"+state.step+".html",copy,"text/html;charset=utf-8",true);',
+      '  }catch(_){ $("pw-save-status").textContent="Could not make a copy. Keep this page open and try again."; }',
       '}',
-      'function buildSessionRecap(){',
-      '  var doneN=state.history.length;',
-      '  var firstN=state.history.filter(function(h){ return h && h.firstTry===true; }).length;',
-      '  var grid=el("div","pw-session-recap-grid"); grid.setAttribute("aria-label","Session summary");',
-      '  [[String(doneN),"Practiced"],[String(firstN),"First-try"],[fmtDur(state.activeMs),"Active time"]].forEach(function(pair){',
-      '    var card=el("div","pw-session-recap-stat");',
-      '    card.appendChild(el("strong","",pair[0])); card.appendChild(el("span","",pair[1]));',
-      '    grid.appendChild(card);',
-      '  });',
-      '  return grid;',
-      '}',
+      'function closeBook(){ state.book=false; render(); $("pw-book").focus(); }',
       'function stopVoice(){',
       '  voiceTicket++;',
-      '  if(voiceWaitCleanup){ var fn=voiceWaitCleanup; voiceWaitCleanup=null; fn(); }',
       '  try { if(window.speechSynthesis) window.speechSynthesis.cancel(); } catch(_) {}',
       '}',
       'function stopPlayback(){',
@@ -2266,39 +2124,15 @@
       '    voiceTicket++;',
       '    if(failed) failed();',
       '  }',
-      '  function speakWith(voice){',
-      '    if(ticket!==voiceTicket) return false;',
+      '  try {',
+      '    var voice=synth && synth.getVoices && synth.getVoices().find(function(v){return v.localService===true && /^en([-_]|$)/i.test(v.lang);});',
+      '    if(!voice || typeof window.SpeechSynthesisUtterance!=="function") return false;',
       '    var u=new window.SpeechSynthesisUtterance(text);',
-      '    u.lang=voice.lang; u.voice=voice; u.rate=speechRate();',
+      '    u.lang=voice.lang; u.voice=voice; u.rate=0.92;',
       '    u.onend=function(){if(ticket===voiceTicket && done) done();};',
       '    u.onerror=unavailable;',
       '    synth.speak(u);',
       '    return true;',
-      '  }',
-      '  try {',
-      '    if(!synth || typeof synth.getVoices !== "function" || typeof window.SpeechSynthesisUtterance!=="function") return false;',
-      '    var voice = findLocalVoice();',
-      '    if(voice) return speakWith(voice);',
-      '    var raw = synth.getVoices();',
-      '    if(Array.isArray(raw) && raw.length === 0 && typeof synth.addEventListener === "function"){',
-      '      var timer = null;',
-      '      function cleanup(){',
-      '        if(timer != null){ clearTimeout(timer); timer = null; }',
-      '        try { synth.removeEventListener("voiceschanged", onReady); } catch(_) {}',
-      '        if(voiceWaitCleanup === cleanup) voiceWaitCleanup = null;',
-      '      }',
-      '      function onReady(){',
-      '        cleanup();',
-      '        if(ticket !== voiceTicket) return;',
-      '        var v = findLocalVoice();',
-      '        if(!v || !speakWith(v)) unavailable();',
-      '      }',
-      '      voiceWaitCleanup = cleanup;',
-      '      synth.addEventListener("voiceschanged", onReady);',
-      '      timer = setTimeout(onReady, 450);',
-      '      return true;',
-      '    }',
-      '    return false;',
       '  } catch(_) { return false; }',
       '}',
       'function storySession(step){',
@@ -2308,35 +2142,46 @@
       '  if(progress.current) return progress.current;',
       '  var cap=list[progress.round%list.length];',
       '  var day=new Date().toDateString();',
-      '  return progress.current={cap:cap,index:0,right:0,listenRequested:false,practice:progress.days[cap.form]===day};',
+      '  return progress.current={cap:cap,index:0,right:0,listenRequested:false,practice:DATA.schoolMode?!!progress.days[cap.form]:progress.days[cap.form]===day};',
       '}',
       'function renderStory(stage,story){',
       '  var cap=story.cap, q=cap.questions[story.index], evidence=q.kind==="evidence_click";',
       '  stage.appendChild(el("h2","",cap.title));',
       '  stage.appendChild(el("p","pw-meta",(story.practice?"Story practice · no new score":"Story Check")+" · Question "+(story.index+1)+" of "+cap.questions.length));',
+      '  var access=DATA.schoolMode && cap.step>2 ? el("p","pw-meta",story.readAloud?"Listening practice. Use a new text for an independent check.":"You can hear the question and choices. Listening to the passage makes this a practice reading. Use a new text for an independent check.") : null;',
+      '  if(access){access.setAttribute("role","status");stage.appendChild(access);}',
       '  storyReader=storyPanel(stage,cap,story.index,{',
-      '    before:stopPlayback, stopSpeech:stopVoice, speak:readLocal, rate:audioRate,',
+      '    before:stopPlayback, stopSpeech:stopVoice, speak:readLocal,',
       '    load:function(){return DATA.checkAudio[cap.step];},',
-      '    listen:function(){story.listenRequested=true;},',
+      '    listen:function(kind){',
+      '      story.listenRequested=true;',
+      '      if(kind==="story" && access){story.readAloud=true;story.practice=true;access.textContent="Listening practice. Use a new text for an independent check."; }',
+      '    },',
       '    answer:function(n){',
       '      if(story!==state.story || q!==cap.questions[story.index]) return;',
       '      var ok=n===(evidence?q.evidenceIndex:q.answer);',
       '      var text=(evidence?cap.sentences:q.choices)[n];',
       '      var supports=story.listenRequested?{listen_requested:1}:{};',
-      '      if(story.practice) supports.story_review=1;',
+      '      if(story.readAloud) supports.passage_audio=1;else if(story.practice) supports.story_review=1;',
       '      rememberAnswer({itemId:"story_"+cap.step+"_"+cap.form+"_"+story.index, activity:"pathway_step", word:q.prompt, target:"step_"+cap.step+":"+(evidence?"text_evidence":"story_check"),',
-      '        responses:[text],responsePhases:["standard"],supports:supports,practice:story.practice,scored:!story.practice,',
+      '        storyForm:cap.form,responses:[text],responsePhases:["standard"],supports:supports,practice:story.practice,scored:!story.practice,',
       '        attempts:1,correct:ok,firstTry:ok&&!story.practice,done:true,helpMode:"standard",helpLevel:0,stepsSeen:["standard"],taughtFrom:"comprehension"});',
       '      story.listenRequested=false;',
       '      if(ok) story.right++;',
       '      if(++story.index===cap.questions.length){',
       '        var progress=storyProgress[cap.step];',
       '        progress.days[cap.form]=new Date().toDateString();',
+      '        if(!story.practice && story.right/cap.questions.length>=0.8){',
+      '          state.storyPassed[cap.step]=true;',
+      '          state.history[state.history.length-1].storyPassed=true;',
+      '        }',
       '        progress.round++;',
       '        progress.current=null;',
-      '        if(!story.practice && cap.questions.length > 0 && (story.right / cap.questions.length) >= 0.8 && state.storiesPassed.indexOf(cap.step) < 0){ state.storiesPassed.push(cap.step); }',
       '        state.story=null;',
-      '        state.feedback=(story.practice?"Story practice · ":"Story Check · ")+story.right+" of "+cap.questions.length+" right. "+(story.practice?"Your earlier score stays the same.":(story.right===cap.questions.length?"You found the details.":"Look for the sentence that supports your answer."));',
+      '        state.feedback=(story.practice?"Story practice · ":"Story Check · ")+story.right+" of "+cap.questions.length+" right. "+(story.readAloud?"Listening practice saved. Choose a new text for an independent check.":story.practice?"Your earlier score stays the same.":(story.right===cap.questions.length?"You found the details.":"Look for the sentence that supports your answer."));',
+      '        if(maybeAdvance()){',
+      '          startItem(pickNext("","")); focusQuestion(); return;',
+      '        }',
       '      }else state.feedback=ok?"Check the next question.":"Look back at the story for the next question.";',
       '      render();',
       '      if(storyReader) storyReader.heading.focus();',
@@ -2347,7 +2192,6 @@
       'function render(){',
       '  stopPlayback(); storyReader=null; reader.reset();',
       '  applyZen();',
-      '  saveTabState();',
       '  $("pw-book").hidden=!DATA.books[state.step];',
       '  $("pw-book").textContent=state.book?"Close book":"Mini-book";',
       '  $("pw-csv").disabled=$("pw-json").disabled=!state.history.length;',
@@ -2355,9 +2199,9 @@
       '  $("pw-story").textContent=state.story?"Back to practice":"Story Check";',
       '  var map = $("pw-map"); clear(map);',
       '  DATA.milestones.forEach(function(m){',
-      '    var done = stepItems(m.step).filter(function(x){ return state.independent.indexOf(x.id)>=0; }).length;',
+      '    var done = coverage(m.step).count;',
       '    var tot = goal(m.step);',
-      '    var b = el("button", "pw-step" + (m.step===state.step ? " is-active" : ""), "Step "+m.step+" · "+(state.skin==="cottage" && m.cottageLandmark ? m.cottageLandmark : m.name)+" ("+Math.min(done,tot)+"/"+tot+")");',
+      '    var b = el("button", "pw-step" + (m.step===state.step ? " is-active" : ""), "Step "+m.step+" · "+(state.skin==="cottage" && m.cottageLandmark ? m.cottageLandmark : m.name)+" ("+Math.min(done,tot)+"/"+tot+(DATA.schoolMode?(state.storyPassed[m.step]?" + Story done":" + Story due"):" practice")+")");',
       '    b.type = "button";',
       '    if(m.step===state.step) b.setAttribute("aria-current","step");',
       '    b.addEventListener("click", function(){',
@@ -2367,92 +2211,36 @@
       '    map.appendChild(b);',
       '  });',
       '  var stage = $("pw-stage"); clear(stage);',
-      '  var fbEl = $("pw-feedback");',
-      '  if(fbEl){',
-      '    var fbMsg = state.celebration ? "" : (state.feedback || "");',
-      '    fbEl.textContent = fbMsg;',
-      '    fbEl.hidden = !fbMsg;',
-      '  }',
       '  var alertBox = $("pw-alerts"); clear(alertBox);',
       '  if(state.alerts.length){',
       '    alertBox.appendChild(el("h3", "", "Teacher check-in queue (" + state.alerts.length + ")"));',
-      '    state.alerts.forEach(function(a){',
-      '      var card = el("div", "pw-alert-item");',
-      '      card.setAttribute("data-pw-alert", a.id);',
-      '      card.appendChild(el("p", "pw-alert-title", "Step " + a.step + " — " + a.skillName + (a.word ? " (" + a.word + ")" : "")));',
-      '      if(a.prompt) card.appendChild(el("p", "pw-meta", "Prompt: " + a.prompt + (a.stimulus ? " · " + a.stimulus : "")));',
-      '      var picked = [];',
-      '      if(a.firstResponse) picked.push("First choice: " + a.firstResponse);',
-      '      if(a.checkResponse && a.checkResponse !== a.firstResponse) picked.push("Check choice: " + a.checkResponse);',
-      '      else if(!a.firstResponse && a.checkResponse) picked.push("Choice: " + a.checkResponse);',
-      '      if(picked.length) card.appendChild(el("p", "pw-meta", picked.join(" · ")));',
-      '      if(a.ruleTitle || a.ruleBody) card.appendChild(el("p", "pw-hint", "Rule tip" + (a.ruleTitle ? " (" + a.ruleTitle + ")" : "") + ": " + (a.ruleBody || a.ruleTitle)));',
-      '      var unlockBtn = el("button", "pw-btn pw-alert-unlock", "Teacher: unlock skill");',
-      '      unlockBtn.type = "button";',
-      '      unlockBtn.setAttribute("data-pw-unlock", a.id);',
-      '      unlockBtn.addEventListener("click", function(){ unlockAlert(a.id); });',
-      '      card.appendChild(unlockBtn);',
-      '      alertBox.appendChild(card);',
-      '    });',
+      '    state.alerts.forEach(function(a){ alertBox.appendChild(el("p", "", "Step " + a.step + " — " + a.skillName + " (" + a.word + ")")); });',
       '  }',
       '  if(state.celebration){',
       '    var cel = el("div", "pw-celebration"); cel.setAttribute("data-pw-celebration", "1");',
       '    cel.appendChild(el("h2", "", state.celebration.title));',
       '    cel.appendChild(el("p", "", state.celebration.body));',
-      '    cel.appendChild(buildSessionRecap());',
-      '    var cBar = el("div", "pw-bar");',
       '    var cont = el("button", "pw-step is-active", "Continue"); cont.type = "button";',
       '    cont.addEventListener("click", function(){ state.celebration=null; state.feedback=""; render(); focusQuestion(); });',
-      '    cBar.appendChild(cont);',
-      '    if(state.celebration.step){',
-      '      var certBtn = el("button", "", "Preview & Print Certificate"); certBtn.type = "button";',
-      '      certBtn.setAttribute("data-cert-step", String(state.celebration.step));',
-      '      certBtn.addEventListener("click", function(){ openCertSheet(state.celebration.step, certBtn); });',
-      '      cBar.appendChild(certBtn);',
-      '    }',
-      '    cel.appendChild(cBar); stage.appendChild(cel); return;',
+      '    cel.appendChild(cont); stage.appendChild(cel); return;',
       '  }',
       '  var ms = milestoneInfo(state.step);',
-      '  var complete=stepItems(ms.step).filter(function(x){return state.independent.indexOf(x.id)>=0;}).length;',
-      '  var meterLabel = "", meterPct = 0;',
-      '  if(state.book && DATA.books[state.step]){',
-      '    var bLen = DATA.books[state.step].pages.length || 4, bCur = Math.min(bLen, (state.bookPages[state.step]||0)+1);',
-      '    meterLabel = "Mini-Book · Page " + bCur + " of " + bLen; meterPct = Math.round((bCur/bLen)*100);',
-      '  } else if(state.story && state.story.cap){',
-      '    var sLen = state.story.cap.questions.length || 2, sCur = Math.min(sLen, state.story.index+1);',
-      '    meterLabel = "Story Check · Question " + sCur + " of " + sLen; meterPct = Math.round((sCur/sLen)*100);',
-      '  } else if(state.warmUp){',
-      '    var wLen = state.warmUp.cards.length || 1, wCur = state.warmUp.done ? wLen : Math.min(wLen, state.warmUp.idx+1);',
-      '    meterLabel = "Warm-Up · Card " + wCur + " of " + wLen; meterPct = Math.round((wCur/wLen)*100);',
-      '  } else {',
-      '    var gTot = Math.max(1, goal(ms.step)), gCur = Math.min(complete, gTot);',
-      '    meterLabel = "Step " + ms.step + " · " + gCur + " of " + gTot; meterPct = Math.round((gCur/gTot)*100);',
-      '  }',
-      '  var meter = el("div", "pw-stage-meter");',
-      '  var mLbl = el("span", "pw-stage-meter-label", meterLabel); mLbl.id = "pw-stage-meter-label";',
-      '  var mTrack = el("div", "pw-bar-track"); mTrack.setAttribute("role", "progressbar"); mTrack.setAttribute("aria-valuemin", "0"); mTrack.setAttribute("aria-valuemax", "100"); mTrack.setAttribute("aria-valuenow", String(meterPct)); mTrack.setAttribute("aria-labelledby", "pw-stage-meter-label");',
-      '  mTrack.appendChild(el("div", "pw-bar-fill pw-pct-" + pctBucket(meterPct)));',
-      '  meter.appendChild(mLbl); meter.appendChild(mTrack); stage.appendChild(meter);',
-      '  if(state.completedSteps.length || state.booksFinished.length || state.storiesPassed.length){',
-      '    var bBar = el("div", "pw-badges-bar"); bBar.setAttribute("aria-label", "Earned badges");',
-      '    state.completedSteps.forEach(function(st){',
-      '      var bBtn = el("button", "pw-badge-pill is-cert", "Step "+st+" Badge ✓ · Certificate"); bBtn.type = "button"; bBtn.setAttribute("data-cert-step", String(st));',
-      '      bBtn.addEventListener("click", function(){ openCertSheet(st, bBtn); }); bBar.appendChild(bBtn);',
-      '    });',
-      '    if(state.storiesPassed.length) bBar.appendChild(el("span", "pw-badge-pill", "Stories passed: " + state.storiesPassed.length));',
-      '    if(state.booksFinished.length) bBar.appendChild(el("span", "pw-badge-pill", "Mini-Books finished: " + state.booksFinished.length));',
-      '    stage.appendChild(bBar);',
-      '  }',
-      '  stage.appendChild(el("p","pw-meta", "Step "+ms.step+" · "+complete+(complete<goal(ms.step)?" of "+goal(ms.step):"")+" on your own"));',
-      '  if(DATA.homeIntro){',
-      '    var biBox = el("div", "pw-bilingual");',
-      '    biBox.setAttribute("data-pw-bilingual", "1");',
-      '    biBox.setAttribute("dir", DATA.homeDir === "rtl" ? "rtl" : "ltr");',
-      '    if(DATA.homeLanguage && DATA.homeLanguage !== "en") biBox.setAttribute("lang", DATA.homeLanguage);',
-      '    if(DATA.homeHeading || DATA.homeLangName) biBox.appendChild(el("p", "pw-bilingual-head", DATA.homeHeading || ("Directions (" + DATA.homeLangName + ")")));',
-      '    biBox.appendChild(el("p", "", DATA.homeIntro));',
-      '    stage.appendChild(biBox);',
-      '  }',
+      '  var progress=coverage(ms.step), complete=progress.count;',
+      '  var progressLabel="Step "+ms.step+" · "+complete+(complete<goal(ms.step)?" of "+goal(ms.step):"")+" on your own";',
+      '  if(DATA.schoolMode && !state.story && !state.book && !state.warmUp){',
+      '    var needed=DATA.rules[ms.step].strands.filter(function(s){return progress.counts[s]<DATA.rules[ms.step].perStrand;});',
+      '    var labels=DATA.strands.filter(function(s){return needed.indexOf(s.id)>=0;}).map(function(s){return s.label;});',
+      '    var note=labels.length?"Answer two new questions on your own in each area. Keep practicing "+labels.join(", ")+".":"All four areas covered.";',
+      '    if(progress.pendingLesson) note+=" Review your teacher check-in before moving on.";',
+      '    if(!progress.story) note+=" Choose Story Check for a new text.";',
+      '    else note+=" Story Check complete.";',
+      '    var tracker=el("details","pw-goal");',
+      '    tracker.appendChild(el("summary","pw-meta",progressLabel));',
+      '    tracker.appendChild(el("p","pw-meta",note));',
+      '    if(progress.pendingLesson || (labels.length===0 && !progress.story)) tracker.open=true;',
+      '    stage.appendChild(tracker);',
+      '  }else stage.appendChild(el("p","pw-meta",progressLabel));',
+      '  if(state.feedback) stage.appendChild(el("p", "pw-status", state.feedback));',
       '  if(state.book){ reader.page(stage,state.step); return; }',
       '  if(state.story){ renderStory(stage,state.story); return; }',
       '  if(state.warmUp){',
@@ -2460,15 +2248,16 @@
       '    var wbox = el("section", "pw-lesson"); wbox.setAttribute("data-pw-warmup", wu.done ? "done" : "active");',
       '    if(wu.done){',
       '      wbox.appendChild(el("h2", "", "Warm-Up Complete"));',
-      '      wbox.appendChild(el("p", "", wu.right + " of " + wu.cards.length + " accurate · " + wu.automatic + " automatic · " + Math.max(0, wu.right - wu.automatic) + " building speed."));',
+      '      wbox.appendChild(el("p", "", wu.right + " of " + wu.cards.length + " accurate · " + wu.automatic + " correct within 2.5 seconds · " + Math.max(0, wu.right - wu.automatic) + " correct with more time or a pause. This measures time to choose. Check oral reading separately."));',
       '      var doneBtn = el("button", "pw-step is-active", "Back to Guided Practice"); doneBtn.type = "button";',
       '      doneBtn.addEventListener("click", function(){ state.warmUp = null; render(); });',
       '      wbox.appendChild(doneBtn);',
       '    } else {',
       '      var wc = wu.cards[wu.idx];',
-      '      wbox.appendChild(el("p", "pw-meta", "Calm Warm-Up · Card " + (wu.idx + 1) + " of " + wu.cards.length + " (no timer)"));',
-      '      wbox.appendChild(el("h2", "", wc.prompt));',
-      '      if(!wc.guidedPreview && wc.stimulus) wbox.appendChild(el("div", "pw-stim", wc.stimulus));',
+      '      wbox.appendChild(el("p", "pw-meta", "Calm Warm-Up · Card " + (wu.idx + 1) + " of " + wu.cards.length + " (no time limit)"));',
+      '      wbox.appendChild(el("h2", "", narration.printed(wc.prompt)));',
+      '      wbox.appendChild(el("div", "pw-stim", narration.display(wc.stimulus)));',
+      '      reader.practice(wbox,wc,"warmup",function(){});',
       '      var wrow = el("div", "pw-choices");',
       '      wc.choices.forEach(function(c, i){ var wb = el("button", "pw-choice", c); wb.type="button"; wb.setAttribute("data-wu-choice", String(i)); wb.addEventListener("click", function(){ answerWarmUp(i); }); wrow.appendChild(wb); });',
       '      wbox.appendChild(wrow);',
@@ -2479,86 +2268,50 @@
       '  }',
       '  var it = state.activeItem, br = state.branch;',
       '  if(!it || !br){',
-      '    stage.appendChild(el("h2","","You have tried all the available questions on this step."));',
-      '    stage.appendChild(buildSessionRecap());',
-      '    if(state.completedSteps.indexOf(state.step) >= 0){',
-      '      var doneCert = el("button", "pw-primary", "Preview & Print Certificate"); doneCert.type = "button"; doneCert.setAttribute("data-cert-step", String(state.step));',
-      '      doneCert.addEventListener("click", function(){ openCertSheet(state.step, doneCert); });',
-      '      stage.appendChild(doneCert);',
+      '    if(DATA.schoolMode){',
+      '      var ready=progress.count>=goal(ms.step);',
+      '      var allStories=DATA.storyForms[ms.step].every(function(cap){var p=storyProgress[ms.step];return p && p.days[cap.form];});',
+      '      var canRead=ready && !progress.story && !allStories;',
+      '      stage.appendChild(el("h2","",progress.complete?"Step check complete":canRead?"Ready for your Story Check":"Time for a teacher check-in"));',
+      '      if(canRead){',
+      '        var openStory=el("button","pw-primary","Start Story Check");',
+      '        openStory.type="button"; openStory.onclick=function(){ $("pw-story").click(); }; stage.appendChild(openStory);',
+      '      }else if(!progress.complete){',
+      '        stage.appendChild(el("p","","Save your results. Ask a teacher for a new example or a lesson. Repeating a question is practice."));',
+      '      }',
+      '      return;',
       '    }',
+      '    stage.appendChild(el("h2","","You have tried all the available questions on this step."));',
       '    stage.appendChild(el("p","","Save your results. You can read a mini-book, try a Story Check or choose another step in Reading tools.")); return;',
       '  }',
       '  if(br.practice) stage.appendChild(el("p","pw-hint","Try again for practice. Your score stays the same.")).setAttribute("data-pw-retry","1");',
       '  var shown=br.phase;',
+      '  function heard(){ br.listenRequested=true; }',
+      '  function answer(i){ handleChoice(i,br,shown); }',
       '  if(it.pictureChoices){',
-      '    reader.pictures(stage,it,shown,function(n){ handleChoice(n,br,shown); },function(){ br.listenRequested=true; });',
+      '    reader.pictures(stage,it,shown,function(n){ handleChoice(n,br,shown); },function(){ br.listenRequested=true; },br.phases[0]==="standard"?br.responses[0]:"");',
       '  } else if(br.phase === "micro_lesson"){',
       '    var ml = it.microLesson;',
-      '    var examples = Array.isArray(ml.workedExamples) ? ml.workedExamples : [];',
-      '    var curStep = Math.max(0, Math.min(2, Number(state.lessonStep)||0)); state.lessonStep = curStep;',
-      '    var curEx = Math.max(0, Math.min(Math.max(0, examples.length - 1), Number(state.lessonExIdx)||0)); state.lessonExIdx = curEx;',
       '    var box = el("section", "pw-lesson");',
-      '    box.appendChild(el("h2", "", "30-Second Mini-Lesson: " + ml.ruleTitle));',
-      '    var stepBar = el("div", "pw-lesson-steps"); stepBar.setAttribute("role", "group"); stepBar.setAttribute("aria-label", "Mini-lesson steps");',
-      '    [[0,"1. Rule"],[1, examples.length ? ("2. Examples ("+(curEx+1)+"/"+examples.length+")") : "2. Examples"],[2,"3. Quick Check"]].forEach(function(sd){',
-      '      var sb = el("button", "pw-lesson-step-pill" + (curStep===sd[0] ? " is-active" : ""), sd[1]); sb.type = "button";',
-      '      sb.setAttribute("data-lesson-step", String(sd[0])); sb.setAttribute("aria-pressed", curStep===sd[0] ? "true" : "false");',
-      '      sb.addEventListener("click", function(){ state.lessonStep = sd[0]; render(); var focusPill = document.querySelector("[data-lesson-step=\\""+sd[0]+"\\"]"); if(focusPill) focusPill.focus(); });',
-      '      stepBar.appendChild(sb);',
-      '    });',
-      '    box.appendChild(stepBar);',
-      '    var ruleSec = el("div", "pw-lesson-section" + (curStep===0 ? " is-active-lesson-step" : "")); ruleSec.setAttribute("data-lesson-panel", "0");',
-      '    var ruleP = el("p", ""); appendHighlightedPattern(ruleP, ml.ruleBody); ruleSec.appendChild(ruleP);',
-      '    if(curStep===0 && examples.length){',
-      '      var toEx = el("button", "", "Next: See examples"); toEx.type = "button";',
-      '      toEx.addEventListener("click", function(){ state.lessonStep = 1; render(); var focusPill = document.querySelector("[data-lesson-step=\\"1\\"]"); if(focusPill) focusPill.focus(); });',
-      '      ruleSec.appendChild(toEx);',
-      '    }',
-      '    box.appendChild(ruleSec);',
-      '    var exSec = el("div", "pw-lesson-section" + (curStep===1 ? " is-active-lesson-step" : "")); exSec.setAttribute("data-lesson-panel", "1");',
-      '    examples.forEach(function(ex, exIdx){',
-      '      var exRow = el("div", "pw-ex-row" + (exIdx===curEx ? " is-current-ex" : ""));',
-      '      var exP = el("p", "pw-ex"); appendHighlightedPattern(exP, ex.word + " -> " + ex.breakdown + " (" + ex.cue + ")"); exRow.appendChild(exP);',
-      '      var hearEx = el("button", "", "Hear example"); hearEx.type = "button";',
-      '      hearEx.addEventListener("click", function(){ state.lessonStep = 1; state.lessonExIdx = exIdx; speakOfflineText(ex.word + ". " + ex.breakdown + ". " + ex.cue); });',
-      '      exRow.appendChild(hearEx); exSec.appendChild(exRow);',
-      '    });',
-      '    if(examples.length > 1){',
-      '      var exNav = el("div", "pw-bar");',
-      '      var exPrev = el("button", "", "Previous example"); exPrev.type = "button"; exPrev.id = "pw-lesson-ex-prev"; exPrev.disabled = curEx <= 0;',
-      '      exPrev.addEventListener("click", function(){ state.lessonStep = 1; state.lessonExIdx = Math.max(0, curEx - 1); render(); var f = $(state.lessonExIdx > 0 ? "pw-lesson-ex-prev" : "pw-lesson-ex-next") || document.querySelector("[data-lesson-step=\\"1\\"]"); if(f) f.focus(); });',
-      '      var exNext = el("button", "", "Next example"); exNext.type = "button"; exNext.id = "pw-lesson-ex-next"; exNext.disabled = curEx >= examples.length - 1;',
-      '      exNext.addEventListener("click", function(){ state.lessonStep = 1; state.lessonExIdx = Math.min(examples.length - 1, curEx + 1); render(); var f = $(state.lessonExIdx < examples.length - 1 ? "pw-lesson-ex-next" : "pw-lesson-ex-prev") || document.querySelector("[data-lesson-step=\\"1\\"]"); if(f) f.focus(); });',
-      '      exNav.appendChild(exPrev); exNav.appendChild(exNext); exSec.appendChild(exNav);',
-      '    }',
-      '    if(curStep===1){',
-      '      var toChk = el("button", "pw-primary", "Next: Try Quick Check"); toChk.type = "button"; toChk.id = "pw-lesson-to-check";',
-      '      toChk.addEventListener("click", function(){ state.lessonStep = 2; render(); var fc = document.querySelector("[data-pw-choice=\\"0\\"]") || document.querySelector("[data-lesson-step=\\"2\\"]"); if(fc) fc.focus(); });',
-      '      exSec.appendChild(toChk);',
-      '    }',
-      '    box.appendChild(exSec);',
-      '    var chkSec = el("div", "pw-lesson-section" + (curStep===2 ? " is-active-lesson-step" : "")); chkSec.setAttribute("data-lesson-panel", "2");',
-      '    chkSec.appendChild(el("h3", "", "Try one more: " + ml.checkPrompt));',
-      '    var mlStim = el("div", "pw-stim"); appendHighlightedPattern(mlStim, ml.checkStimulus); chkSec.appendChild(mlStim);',
-      '    var row = el("div", "pw-choices");',
-      '    ml.checkChoices.forEach(function(c, i){ var btn = el("button", "pw-choice", c); btn.type="button"; btn.setAttribute("data-pw-choice", String(i)); btn.setAttribute("aria-keyshortcuts", String(i+1)); btn.addEventListener("click", function(){ if(btn.isConnected) handleChoice(i,br,shown); }); row.appendChild(btn); });',
-      '    chkSec.appendChild(row); box.appendChild(chkSec); stage.appendChild(box);',
+      '    box.appendChild(el("h2", "", "30-Second Mini-Lesson: " + narration.display(ml.ruleTitle)));',
+      '    box.appendChild(el("p", "", narration.display(ml.ruleBody)));',
+      '    ml.workedExamples.forEach(function(ex){ box.appendChild(el("p", "pw-ex", narration.display(ex.word + " -> " + ex.breakdown + " (" + ex.cue + ")"))); });',
+      '    box.appendChild(el("h3", "", "Try one more: " + narration.printed(ml.checkPrompt)));',
+      '    var cue=narration.shown(it,shown,!!Object.keys(DATA.practiceAudio).length);',
+      '    if(cue) box.appendChild(el("div", "pw-stim", cue));',
+      '    reader.practice(box,it,shown,heard);',
+      '    reader.choices(box,it,shown,answer,heard);',
+      '    stage.appendChild(box);',
       '  } else {',
-      '    stage.appendChild(el("h2", "", it.prompt));',
-      '    if(!it.guidedPreview || br.phase === "guided") stage.appendChild(el("div", "pw-stim", it.stimulus));',
-      '    if(br.phase === "guided"){',
-      '      var cueP = el("p", "pw-cue"); cueP.appendChild(document.createTextNode("Visual clue: ")); appendHighlightedPattern(cueP, it.visualCue); stage.appendChild(cueP);',
-      '      var hintP = el("p", "pw-hint"); hintP.appendChild(document.createTextNode("Tip: ")); appendHighlightedPattern(hintP, it.guidedHint); stage.appendChild(hintP);',
-      '      if(br.targetedClue){',
-      '        var tcBox = el("div", "pw-targeted-clue"); tcBox.setAttribute("data-pw-targeted-clue", "1");',
-      '        tcBox.appendChild(el("strong", "", "Closer look: ")); appendHighlightedPattern(tcBox, br.targetedClue);',
-      '        stage.appendChild(tcBox);',
-      '      }',
+      '    stage.appendChild(el("h2", "", narration.printed(it.prompt)));',
+      '    var stimulus=narration.shown(it,shown,!!Object.keys(DATA.practiceAudio).length);',
+      '    if(stimulus && !(br.phase==="guided" && narration.model(it))) stage.appendChild(el("div", "pw-stim", stimulus));',
+      '    if(br.phase === "guided" && !narration.model(it)){',
+      '      stage.appendChild(el("p", "pw-cue", "Visual clue: " + narration.display(it.visualCue)));',
+      '      stage.appendChild(el("p", "pw-hint", "Tip: " + narration.display(it.guidedHint)));',
       '    }',
-      '    var list = br.phase === "guided" ? it.guidedChoices : it.choices;',
-      '    var row2 = el("div", "pw-choices");',
-      '    list.forEach(function(c, i){ var btn = el("button", "pw-choice", c); btn.type="button"; btn.setAttribute("data-pw-choice", String(i)); btn.setAttribute("aria-keyshortcuts", String(i+1)); btn.addEventListener("click", function(){ if(btn.isConnected) handleChoice(i,br,shown); }); row2.appendChild(btn); });',
-      '    stage.appendChild(row2);',
+      '    reader.practice(stage,it,shown,heard);',
+      '    reader.choices(stage,it,shown,answer,heard);',
       '  }',
       '  if(br.phase==="standard"){',
       '      reader.beginListening(stage,it,br,heard);',
@@ -2573,51 +2326,23 @@
       '      }); stage.appendChild(help);',
       '  }',
       '}',
-      'function cleanOfflineSpeech(raw){',
-      '  return String(raw||"")',
-      '    .replace(/\\[([^\\]]+)\\]/g,"$1")',
-      '    .replace(/\\s*·\\s*/g,", ")',
-      '    .replace(/\\s*->\\s*/g," becomes ")',
-      '    .replace(/\\s*<->\\s*/g," opposite of ")',
-      '    .replace(/(^|[^a-zA-Z0-9])\\/([a-zA-Z]{1,4})\\/(?![a-zA-Z0-9])/g,"$1sound $2")',
-      '    .replace(/([a-zA-Z][a-zA-Z0-9\'-]*)\\s*\\/\\s*(?=[a-zA-Z])/g,"$1 or ")',
-      '    .replace(/___+/g,"blank")',
-      '    .replace(/\\s+/g," ")',
-      '    .trim();',
-      '}',
-      'function speakOfflineText(raw){',
+      'function speakNow(){',
+      '  if(storyReader){storyReader.listen();return;}',
+      '  if(reader.listen()) return;',
       '  stopPlayback();',
-      '  var txt=cleanOfflineSpeech(raw);',
-      '  if(!txt) return false;',
+      '  var txt=state.celebration ? state.celebration.title+". "+state.celebration.body : "";',
+      '  if(!txt) return;',
       '  function unavailable(){',
       '    $("pw-stop").hidden=true;',
       '    $("pw-audio-status").textContent="This question needs an installed English voice. Read along or ask someone to read with you.";',
       '  }',
       '  $("pw-stop").hidden=false;',
-      '  if(!readLocal(txt,function(){$("pw-stop").hidden=true;},unavailable)){ unavailable(); return false; }',
-      '  return true;',
-      '}',
-      'function speakNow(){',
-      '  if(storyReader){storyReader.listen();return;}',
-      '  if(reader.listen()) return;',
-      '  var it=state.activeItem, br=state.branch, txt="";',
-      '  if(state.celebration) txt=state.celebration.title+". "+state.celebration.body;',
-      '  else if(state.warmUp && !state.warmUp.done){',
-      '    var card=state.warmUp.cards[state.warmUp.idx];',
-      '    txt=card.prompt+". "+(card.guidedPreview?"":card.stimulus);',
-      '  } else if(it && br) {',
-      '    br.listenRequested=true;',
-      '    var ml=it.microLesson;',
-      '    txt=br.phase==="micro_lesson" ? ("Mini-lesson: "+ml.ruleTitle+". "+ml.ruleBody+". "+ml.checkPrompt+". "+(ml.checkAudioWord||ml.checkStimulus))',
-      '      : (it.prompt+". "+(it.guidedPreview && br.phase==="standard"?"":it.stimulus)+(br.phase==="guided"?(". Tip: "+it.guidedHint):""));',
-      '  }',
-      '  speakOfflineText(txt);',
+      '  if(!readLocal(txt,function(){$("pw-stop").hidden=true;},unavailable)) unavailable();',
       '}',
       '$("pw-stop").addEventListener("click",stopPlayback);',
-      'window.addEventListener("pagehide",stopPlayback);',
+      'document.addEventListener("visibilitychange",function(){ if(document.hidden && reader && $("pw-work")) stopPlayback(); });',
       '$("pw-listen").addEventListener("click", speakNow);',
-      '$("pw-zen").addEventListener("click", function(){ state.zenMode = !state.zenMode; applyZen(); saveTabState(); });',
-      '$("pw-slow").addEventListener("click", function(){ state.slowPace = !state.slowPace; this.setAttribute("aria-pressed", state.slowPace ? "true" : "false"); saveTabState(); });',
+      '$("pw-zen").addEventListener("click", function(){ state.zenMode = !state.zenMode; applyZen(); });',
       '$("pw-warmup").addEventListener("click", startWarmUp);',
       '$("pw-book").addEventListener("click",function(){',
       '  if(state.book) { closeBook(); return; }',
@@ -2636,16 +2361,17 @@
       '$("pw-csv").addEventListener("click", exportCsv);',
       '$("pw-json").addEventListener("click", exportJson);',
       'document.addEventListener("keydown", function(e){',
+      '  if(!$("pw-work") || $("pw-work").hidden || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;',
       '  if(e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;',
       '  if(e.key === "Escape" && state.celebration){ state.celebration = null; render(); }',
       '  else if(e.key === "Escape"){ stopPlayback(); }',
       '  else if(e.key === "r" || e.key === "R" || e.key === "h" || e.key === "H"){ speakNow(); }',
       '  else if(/^[1-4]$/.test(e.key) && state.warmUp && !state.warmUp.done){ var wb = document.querySelector("[data-wu-choice=\\""+(Number(e.key)-1)+"\\"]"); if(wb) wb.click(); }',
-      '  else if(/^[1-4]$/.test(e.key) && !state.celebration && !state.warmUp && !state.book){ var pb = document.querySelector("[data-pw-choice=\\""+(Number(e.key)-1)+"\\"]"); if(pb) pb.click(); }',
+      '  else if(/^[1-4]$/.test(e.key) && !state.celebration && !state.warmUp){ var pb = document.querySelector("[data-pw-choice=\\""+(Number(e.key)-1)+"\\"]"); if(pb) pb.click(); }',
       '});',
-      'if(restoreTabState() && !state.feedback) state.feedback = "Resumed your progress in this tab.";',
-      'document.body.classList.toggle("is-wide", !!state.wideSpacing);',
-      'if($("pw-wide")) $("pw-wide").setAttribute("aria-pressed", state.wideSpacing ? "true" : "false");',
+      'if(!guidedPause({makePause:makePause, data:DATA, legacy:pauseWork, place:snapshot, serialize:continueFile, resume:continueWork,',
+      '  learner:function(){return state.learner;}, step:function(){return state.step;}, stop:function(){if(reader) stopPlayback();},',
+      '  start:function(){startItem(pickNext("",""));focusQuestion();}})) return;',
       'startItem(pickNext("", ""));',
       '})();',
     ].join('\n');
@@ -2689,21 +2415,10 @@
       '.pw-cue{background:#fef3c7;border-left:4px solid #b45309;padding:.6rem .85rem;border-radius:8px;font-weight:700}',
       '.pw-hint{color:#334155}',
       '.pw-lesson{background:#eef7f5;border:2px solid #0f766e;border-radius:12px;padding:1rem}',
-      '.pw-pattern-hl{background:#fef08a;color:#1e293b;padding:.05em .28em;border-radius:4px;font-weight:800}',
-      'body.is-hc .pw-pattern-hl{background:#ff0;color:#000}',
       '.pw-ex{font-weight:600;margin:.35rem 0}',
       '.pw-status{padding:.6rem .85rem;border-radius:8px;background:#f1f5f9;font-weight:600}',
       '.pw-meta{font-size:.9rem;color:#475569;margin-top:0}',
       '.pw-note{font-size:.85rem;color:#475569;margin-top:1.5rem}',
-      '.pw-bilingual{background:#eef7f5;border-left:4px solid #0f766e;border-radius:10px;padding:.65rem .9rem;margin:.5rem 0 .85rem}',
-      '.pw-bilingual[dir="rtl"]{border-left:none;border-right:4px solid #0f766e;text-align:right}',
-      '.pw-bilingual-head{font-weight:700;margin:0 0 .2rem;font-size:.92em}',
-      '.pw-bilingual p{margin:0}',
-      'body.is-hc .pw-bilingual{background:#111;color:#fff;border-color:#ff0}',
-      '.pw-alert-item{border-top:1px solid #d6d3cd;padding:.75rem 0}',
-      '.pw-alert-item:first-of-type{border-top:none;padding-top:0}',
-      '.pw-alert-title{font-weight:700;margin:0 0 .25rem}',
-      '.pw-alert-unlock{margin-top:.45rem}',
       '.pw-celebration{background:#fefce8;border:2px solid #ca8a04;border-radius:14px;padding:1rem;margin-bottom:1rem}',
       'body.is-zen .pw-teacher-only,body.is-zen #pw-map,body.is-zen #pw-alerts{display:none}',
       '.pw-wrap{font-variant-numeric:tabular-nums}.pw-top{gap:.45rem;margin-bottom:.35rem}.pw-top h1{font-size:1.24em;line-height:1.2;margin:0}.pw-top p{margin:.2rem 0 0}',
@@ -2711,39 +2426,37 @@
       '.pw-top details[open]{width:100%}#pw-map{margin-top:.6rem}.pw-wrap p:empty,#pw-alerts:empty{display:none}',
       '#pw-playback{display:contents}#pw-stop,#pw-listen{min-width:5.5em}#pw-stop:not([hidden])+#pw-listen{display:none}.pw-top>.pw-bar{width:100%;align-items:baseline}',
       '.pw-replay{display:flex;align-items:center;justify-content:center;gap:.45rem}.pw-replay svg{width:1.2em;height:1.2em}.pw-top button{max-width:100%}',
+      '.pw-word-model{display:grid;gap:.65rem;max-width:34rem;margin:.4rem auto .85rem;}',
+      '.pw-word-model .pw-context{font-size:1.15em;line-height:1.6;overflow-wrap:anywhere;}',
+      '.pw-word-model .pw-marked-word{white-space:nowrap;}',
+      '.pw-word-model .pw-marked-word u{text-decoration:underline;text-decoration-thickness:.15em;text-underline-offset:.18em;}',
+      '.pw-word-model .pw-word-note{margin:0;line-height:1.45;}',
+      '.pw-model-top{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;}',
+      '.pw-model-top p{margin:0;line-height:1.35;flex:1 1 9.5em;}',
+      '.pw-sound-parts{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap;}',
+      '.pw-word-model button, .pw-word-model .pw-part{box-sizing:border-box;font:inherit;border-radius:.65rem;min-height:44px;border:1px solid currentColor;background:var(--surface, #fff);color:inherit;}',
+      '.pw-word-model button{cursor:pointer;}',
+      '.pw-word-model .pw-part{min-width:44px;padding:.35rem .22rem;display:grid;gap:.125rem;place-content:center;text-align:center;flex:1 0 auto;max-width:6em;}',
+      '.pw-word-model .pw-part strong{font-size:1.45em;line-height:1.12;}',
+      '.pw-word-model .pw-part.is-focus{box-shadow:inset 0 -5px var(--accent, #0f625c);}',
+      '.pw-word-model span.pw-part{border-style:dashed;}',
+      '.pw-word-model .pw-anchor{display:grid;gap:.2rem;padding:.35rem .55rem;justify-items:center;}',
+      '.pw-word-model .pw-anchor svg{width:4rem;height:4rem;forced-color-adjust:none;}',
+      '.pw-word-model .pw-blend{justify-self:center;padding:.45rem .85rem;font-weight:600;}',
+      '.pw-word-model button:focus-visible{outline:3px solid var(--accent, #0f625c);outline-offset:2px;}',
+      '.pw-word-model button:hover{text-decoration:underline;}',
+      '.pw-word-model button.is-speaking{background:#ffebae;color:#241502;outline:3px solid #ac640c;outline-offset:1px;}',
+      '.pw-word-model button:focus-visible.is-speaking{outline-style:double;outline-width:5px;}',
+      'body.is-hc .pw-word-model{--surface:#000;--accent:#ff0;color:#fff}',
+      '.pw-goal summary{min-height:32px;cursor:pointer;padding:.25rem 0;text-decoration:underline;text-underline-offset:.2em}.pw-goal summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}',
       '.pw-card h2{font-size:1.28em;line-height:1.3;margin:.35rem 0 .65rem}.pw-meta{margin-bottom:.45rem}.pw-primary{background:#0f625c;color:white;border-color:#0f625c}',
       '.pw-reader>svg{width:min(100%,21rem);max-height:23vh;display:block;margin:.4rem auto}.pw-reader>.pw-bar{margin-top:1rem}.pw-reader .pw-hint{font-size:.9em;margin-bottom:.2rem}',
       '.pw-book-words{display:flex;flex-wrap:wrap;justify-content:center;gap:.23rem}.pw-book-word{max-width:100%;font-size:1.26em;padding:.25em .32em;background:#f7fafc;border:1px solid #cbd5e1;font-weight:500}',
+      '.pw-reading-guide{max-width:43rem;margin:.9rem auto;text-align:left;line-height:1.5;overflow-wrap:anywhere}.pw-reading-guide details{border-top:1px solid currentColor;padding-block:.12rem}.pw-reading-guide details details{margin-inline-start:.6em}.pw-reading-guide summary{cursor:pointer;font-weight:700;padding:.7em .15em}.pw-reading-guide summary:focus-visible{outline:3px solid currentColor;outline-offset:1px}.pw-reading-guide .pw-pattern-copy{font-size:1.3em;line-height:1.75;letter-spacing:.025em}',
       '.pw-key-word{color:#3e3b91;text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.22em;font-weight:700}',
+      '.pw-picture-model{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin:.65rem 0}.pw-model-word{display:flex;align-items:center;justify-content:center;min-width:0;gap:.42rem;flex:1 1 7rem;max-width:16rem;padding:.35rem}.pw-model-word svg{width:clamp(2.1rem,10vw,3.6rem);height:auto}.pw-model-word span{display:grid;text-align:start;gap:.1em}.pw-picture-model .is-speaking svg{forced-color-adjust:none}',
       '.pw-picture-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:.85rem 0}.pw-picture-pair{display:grid;gap:.28rem}.pw-picture{text-align:center;min-width:0;padding:.35rem}',
       '.pw-picture svg{display:block;margin:auto;width:min(100%,8rem);max-height:16vh}.pw-replay{font-size:.95em;padding:.3rem}.pw-pictures .pw-bar button{min-width:0}',
-      '.pw-stage-meter{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-bottom:.65rem;padding:.45rem .65rem;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc}',
-      '.pw-stage-meter-label{font-size:.86rem;font-weight:700;color:#1e293b}',
-      '.pw-bar-track{flex:1 1 8rem;height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}',
-      '.pw-bar-fill{height:100%;background:#0f766e;border-radius:99px;width:0%}',
-      '.pw-pct-0{width:0%}.pw-pct-5{width:5%}.pw-pct-10{width:10%}.pw-pct-15{width:15%}.pw-pct-20{width:20%}.pw-pct-25{width:25%}.pw-pct-30{width:30%}.pw-pct-35{width:35%}.pw-pct-40{width:40%}.pw-pct-45{width:45%}.pw-pct-50{width:50%}.pw-pct-55{width:55%}.pw-pct-60{width:60%}.pw-pct-65{width:65%}.pw-pct-70{width:70%}.pw-pct-75{width:75%}.pw-pct-80{width:80%}.pw-pct-85{width:85%}.pw-pct-90{width:90%}.pw-pct-95{width:95%}.pw-pct-100{width:100%}',
-      '.pw-targeted-clue{margin:.55rem 0;padding:.55rem .8rem;border-radius:8px;border-left:4px solid #0f766e;background:#f0fdfa;color:#1e293b;font-size:.96rem}',
-      '.pw-lesson-steps{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 .7rem}',
-      '.pw-lesson-step-pill{min-height:44px;padding:.35rem .75rem;border-radius:99px;border:1.5px solid #94a3b8;background:#fff;font-size:.88rem}',
-      '.pw-lesson-step-pill.is-active{background:#0f766e;border-color:#0f766e;color:#fff}',
-      '.pw-lesson-section{padding:.6rem .75rem;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.55);margin-bottom:.55rem}',
-      '.pw-lesson-section.is-active-lesson-step{border-color:#0f766e;background:#fff}',
-      '.pw-ex-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem;padding:.4rem .55rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;margin:.35rem 0}',
-      '.pw-ex-row.is-current-ex{border-color:#0f766e;background:#f0fdfa}',
-      '.pw-badges-bar{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}',
-      '.pw-badge-pill{display:inline-flex;align-items:center;padding:.25rem .65rem;border-radius:99px;border:1px solid #15803d;background:#dcfce7;color:#166534;font-size:.82rem;font-weight:700}',
-      '.pw-badge-pill.is-cert{min-height:44px;cursor:pointer}',
-      '.pw-session-recap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:.5rem;margin:.6rem 0}',
-      '.pw-session-recap-stat{padding:.55rem .7rem;border-radius:10px;border:1px solid #cbd5e1;background:#fff}',
-      '.pw-session-recap-stat strong{display:block;font-size:1.25rem;color:#0f766e}',
-      '.pw-session-recap-stat span{display:block;font-size:.82rem;color:#475569}',
-      '.pw-cert-frame{border:4px double #0f766e;border-radius:14px;padding:1.25rem;text-align:center;background:#fffdf8;margin-bottom:.75rem}',
-      '.pw-kbd-hint{margin:.75rem 0 0;font-size:.84rem}',
-      'body.is-wide .pw-card :is(h2,h3,p,li,.pw-stim,.pw-choice,.pw-cue,.pw-hint,.pw-targeted-clue,.pw-capstone-passage,.pw-evidence-sentence,.pw-book-word,.pw-status){line-height:1.6;letter-spacing:.12em;word-spacing:.16em;overflow-wrap:anywhere}',
-      'body.is-wide .pw-card :is(p,.pw-stim,.pw-cue,.pw-targeted-clue){margin-bottom:1.3em}',
-      'body.is-wide svg,body.is-wide svg *{letter-spacing:normal;word-spacing:normal}',
-      'body.is-hc .pw-stage-meter,body.is-hc .pw-targeted-clue,body.is-hc .pw-lesson-section,body.is-hc .pw-ex-row,body.is-hc .pw-badge-pill,body.is-hc .pw-session-recap-stat,body.is-hc .pw-cert-frame{background:#000;color:#fff;border-color:#ff0}',
-      'body.is-hc .pw-bar-track{background:#1a1a1a;border:1px solid #ff0}body.is-hc .pw-bar-fill{background:#ff0}body.is-hc .pw-session-recap-stat strong{color:#ff0}body.is-hc .pw-lesson-step-pill.is-active{background:#ff0;color:#000;border-color:#ff0}',
       'body.is-hc button,body.is-hc summary{background:black;color:white;border-color:#ff0}body.is-hc button:focus-visible,body.is-hc summary:focus-visible{outline:3px solid #fff;outline-offset:2px}',
       'body.is-hc .pw-step.is-active,body .pw-card .is-speaking,body.is-hc .pw-card .is-speaking{background:#ffebae;color:#241502;outline:3px solid #ac640c;outline-offset:1px}',
       'body.is-hc .pw-card .is-speaking{outline-color:white}body.is-hc .pw-step.is-active:focus-visible{outline:5px double #fff;outline-offset:2px}body.is-hc .pw-skip:focus-visible{background:#000;color:#ff0;outline:3px solid #fff;outline-offset:2px}button{touch-action:manipulation}button:focus-visible.is-speaking{outline-style:double;outline-width:5px}',
@@ -2754,7 +2467,7 @@
       '@media (forced-colors:active){body,.pw-card,.pw-stim,.pw-cue,.pw-lesson,.pw-status,.pw-celebration,.pw-book-word{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}button,summary{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}.pw-step.is-active,.pw-primary,.pw-listening-tools button[aria-pressed=true],.is-speaking{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}button:focus-visible,summary:focus-visible,.pw-skip:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}',
     ].join('');
 
-    return [
+    var header = [
       '<!doctype html>',
       '<html lang="en">',
       '<head>',
@@ -2768,9 +2481,10 @@
       '<a class="pw-skip" href="#pw-stage">Skip to reading activity</a>',
       '<template id="pw-vector"><svg aria-hidden="true" focusable="false"></svg></template>',
       '<template id="pw-speaker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></template>',
-      '<main class="pw-wrap">',
+      '<section class="pw-wrap" id="pw-opening" hidden><h1>Continue your reading</h1><div id="pw-unlock"></div><p id="pw-opening-status" role="status" tabindex="-1"></p><button type="button" id="pw-opening-close">Close this turn</button></section>',
+      '<main class="pw-wrap" id="pw-work">',
       '<header class="pw-top">',
-      '<div><h1>' + escapeHtml(title) + '</h1><p class="pw-meta">' + escapeHtml(payload.learnerCode) + ' · Offline practice</p></div>',
+      '<div><h1>' + escapeHtml(title) + '</h1><p class="pw-meta"><span id="pw-learner"></span> · Offline practice</p></div>',
       '<div class="pw-bar">',
       '<span id="pw-playback"><button type="button" id="pw-stop" aria-label="Stop reading" hidden>Stop</button>',
       '<button type="button" id="pw-listen" class="pw-replay">Listen</button></span>',
@@ -2779,38 +2493,45 @@
       '<button type="button" id="pw-json" class="pw-primary" aria-label="Save work as a JSON results file" disabled>Save work</button>',
       '<details id="pw-tools"><summary>Reading tools</summary><div class="pw-bar">',
       '<button type="button" id="pw-zen" aria-pressed="' + (payload.zenMode ? 'true' : 'false') + '">' + (payload.zenMode ? 'Teacher tools' : 'Focus mode') + '</button>',
-      '<button type="button" id="pw-slow" aria-pressed="' + (payload.slowPace ? 'true' : 'false') + '">Calm pace (0.85x)</button>',
       '<button type="button" id="pw-warmup">Warm-Up</button>',
+      '<button type="button" id="pw-end">Clear this turn</button>',
       '<button type="button" id="pw-big" aria-pressed="false">Larger text</button>',
       '<button type="button" id="pw-hc" aria-pressed="false">High contrast</button>',
       '<button type="button" id="pw-sr-quiet" aria-pressed="false">Screen reader mode (quiet audio)</button>',
       '<button type="button" id="pw-csv" class="pw-teacher-only" disabled>Save results (.csv)</button>',
       '</div>',
+      '<div id="pw-end-choice" role="group" aria-label="Clear this turn" hidden><p>Unsaved answers will be lost. Verify your file first. Downloads stay on the device.</p><button type="button" id="pw-keep">Keep working</button> <button type="button" id="pw-end-confirm">Clear and end this turn</button></div>',
+      '<details id="pw-save-later"><summary>Save and Continue Later</summary>',
+      '<p id="pw-private" class="pw-meta">Open your newest Continue file to pick up here. Anyone with an unprotected copy can read your answers. Save only in your private folder. If Downloads is shared, use a password or ask your teacher for help. Earlier copies stay as they were.</p>',
+      '<div id="pw-protection"></div><button type="button" id="pw-pause" aria-describedby="pw-private">Pause and save a copy</button>',
+      '<p id="pw-private-status" role="status" tabindex="-1"></p></details>',
       '<nav id="pw-map" class="pw-bar" aria-label="Included milestones"></nav></details></div>',
       '</header>',
       '<p id="pw-save-status" role="status"></p>',
       '<p id="pw-audio-status" role="status"></p>',
       '<section id="pw-stage" class="pw-card" aria-live="polite" tabindex="-1"></section>',
       '<section id="pw-alerts" class="pw-card" aria-live="polite"></section>',
-      '<p class="pw-kbd-hint pw-meta">Shortcuts: <strong>1–4</strong> choose · <strong>R</strong> listen · <strong>H</strong> clue · <strong>Esc</strong> close</p>',
       '<p class="pw-note">' + escapeHtml(payload.disclaimer) + '</p>',
       '</main>',
-      '<script type="application/json" id="pw-data">' + safeJsonForScript(payload) + '</script>',
-      '<script>' + buildRuntimeScript() + '</script>',
-      '</body>',
-      '</html>',
     ].join('\n');
+    var loader = readingLoader();
+    var program = buildRuntimeScript(header, loader);
+    var pin = loader && loader.sha256 && loader.sha256(program);
+    if (pin) payload.programHash = pin.base64;
+    return offlineDocument(header, payload, program, null);
   }
 
   var api = {
     VERSION: VERSION,
     computeWindowSteps: computeWindowSteps,
+    stepMedia: stepMedia,
     buildPayload: buildPayload,
     narration: narration,
     listeningView: listeningView,
     soundModelPanel: soundModelPanel,
     soundTargets: soundTargets,
     storyPanel: storyPanel,
+    readingGuide: readingGuide,
     buildOfflineWindowHtml: buildOfflineWindowHtml,
   };
 

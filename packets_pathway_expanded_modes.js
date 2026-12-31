@@ -1206,8 +1206,7 @@
   }
   var PICTURE_SPECS = pictureCards();
 
-  // ==================== 2. TACTILE MODE #6: ZERO-READING AUDIO-PICTURE MATCH (16 ITEMS, STEPS 1-2) ====================
-  // Tuple: [id, step, phonemeKey, targetWord, prompt, distractors[3], hint]
+  // ==================== 2. TACTILE MODE #6: ZERO-READING AUDIO-PICTURE MATCH (48 ITEMS, STEPS 1-2) ====================
   // id, step, sound, picture, foils, anchor, tip, new anchor, new picture, new foil.
   // Spoken anchors keep letter names out of sound-matching questions.
   var PICTURE_MATCH_ROWS = [
@@ -1219,6 +1218,22 @@
     ['pic_s1_fish', 1, 'f', 'fish', ['bed', 'rug', 'cat'], 'feet', 'Feet and fish start with the same sound. Let air pass between your top teeth and bottom lip.', 'fork', 'fan', 'dog'],
     ['pic_s1_bus', 1, 'b', 'bus', ['pan', 'log', 'hat'], 'bell', 'Bell and bus begin alike. Start with your lips together and let your voice pop out.', 'ball', 'bed', 'cat'],
     ['pic_s1_pig', 1, 'p', 'pig', ['dog', 'sun', 'net'], 'pen', 'Pen and pig start with the same sound. Let a little puff of air out.', 'pie', 'pan', 'log'],
+    ['pic_s1_ring', 1, 'r', 'ring', ['web', 'cake', 'mug'], 'rope', 'Rope and ring begin alike. Round your lips a little and keep your voice on.', 'road', 'rain', 'vest'],
+    ['pic_s1_leaf', 1, 'l', 'leaf', ['flag', 'net', 'bell'], 'leg', 'Leg and leaf start alike. Put the tip of your tongue just behind your top teeth.', 'lion', 'lamp', 'jet'],
+    ['pic_s1_nose', 1, 'n', 'nose', ['goat', 'duck', 'tree'], 'night', 'Night and nose start alike. Touch your tongue behind your top teeth. Feel the hum in your nose.', 'nap', 'nest', 'pan'],
+    ['pic_s1_tent', 1, 't', 'tent', ['boat', 'sock', 'leaf'], 'top', 'Top and tent start alike. Make a quick tap just behind your top teeth. Keep your voice off.', 'toy', 'tub', 'ball'],
+    ['pic_s1_goat', 1, 'g', 'goat', ['van', 'box', 'fish'], 'gate', 'Gate and goat start alike. Use the back of your tongue and turn your voice on.', 'gum', 'gift', 'pen'],
+    ['pic_s1_web', 1, 'w', 'web', ['ring', 'lamp', 'house'], 'wig', 'Wig and web start alike. Round your lips, then open them as you start the word.', 'water', 'watch', 'ball'],
+    ['pic_s1_van', 1, 'v', 'van', ['fan', 'jet', 'moon'], 'vine', 'Vine and van begin alike. Let your top teeth touch your bottom lip and feel your voice buzz.', 'vet', 'vest', 'fish'],
+    ['pic_s1_ship', 1, 'sh', 'ship', ['sun', 'boat', 'gift'], 'shoe', 'Shoe and ship begin alike. Round your lips for the quiet sound you make to ask for silence.', 'shop', 'shell', 'sock'],
+    ['pic_s1_chick', 1, 'ch', 'chick', ['ship', 'duck', 'log'], 'chair', 'Chair and chick start with the same quick burst of air. Listen to the start of each word.', 'chin', 'cheese', 'shell'],
+    ['pic_s1_jet', 1, 'j', 'jet', ['goat', 'nest', 'hat'], 'jam', 'Jam and jet start alike. Use your voice for the short sound at the start of both words.', 'jump', 'jar', 'tent'],
+    ['pic_s1_sock', 1, 's', 'sock', ['shell', 'bed', 'kite'], 'sand', 'Sand and sock both begin with a hiss. Let air pass through a small gap between your teeth.', 'seed', 'sun', 'van'],
+    ['pic_s1_ball', 1, 'b', 'ball', ['pan', 'ring', 'fox'], 'bird', 'Bird and ball start alike. Press your lips together and turn your voice on as they open.', 'book', 'boat', 'pen'],
+    ['pic_s1_fan', 1, 'f', 'fan', ['van', 'moon', 'gift'], 'fork', 'Fork and fan both start with air moving past your teeth and lip. Keep your voice off.', 'five', 'fish', 'vest'],
+    ['pic_s1_cake', 1, 'k', 'cake', ['goat', 'bed', 'lamp'], 'cap', 'Cap and cake both start with a quick sound at the back of your mouth. Keep your voice off.', 'cup', 'kite', 'gift'],
+    ['pic_s1_moon', 1, 'm', 'moon', ['nose', 'bell', 'apple'], 'mud', 'Mud and moon start with a hum. Press your lips together gently.', 'mouse', 'map', 'nest'],
+    ['pic_s1_pan', 1, 'p', 'pan', ['ball', 'sock', 'duck'], 'pin', 'Pin and pan begin with a quiet puff. Hold a hand by your lips to feel it.', 'pot', 'pig', 'bed'],
     ['pic_s2_rhyme_cat', 2, 'a', 'hat', ['dog', 'bus', 'cup'], 'cat', 'Cat and hat rhyme. Say them slowly. Listen for the same ending.', 'dig', 'pig', 'bed'],
     ['pic_s2_rhyme_bug', 2, 'u', 'rug', ['fan', 'bed', 'fish'], 'bug', 'Bug and rug rhyme. Listen to the part after the first sound.', 'bun', 'sun', 'cup'],
     ['pic_s2_rhyme_pan', 2, 'a', 'fan', ['pig', 'log', 'net'], 'pan', 'Pan and fan rhyme. The first sound changes, but the ending stays the same.', 'red', 'bed', 'dog'],
@@ -1227,7 +1242,63 @@
     ['pic_s2_mid_i', 2, 'i', 'fish', ['sun', 'hat', 'log'], 'lip', 'Say lip and fish. Listen for the short vowel sound in the middle.', 'sit', 'pig', 'pan'],
     ['pic_s2_mid_o', 2, 'o', 'log', ['cup', 'bed', 'map'], 'top', 'Say top and log slowly. Listen to the vowel in the middle of each word.', 'pot', 'sock', 'net'],
     ['pic_s2_mid_u', 2, 'u', 'cup', ['pan', 'net', 'pig'], 'mud', 'Say mud and cup. The vowel sound in the middle stays the same.', 'gum', 'bus', 'map'],
+    ['pic_s2_rhyme_goat', 2, 'oa', 'goat', ['duck', 'rain', 'kite'], 'coat', 'Coat and goat rhyme. Listen for the same ending after the first sound.', 'float', 'boat', 'log'],
+    ['pic_s2_rhyme_bell', 2, 'e', 'bell', ['bus', 'mug', 'pig'], 'well', 'Well and bell rhyme. Keep the ending and change the first sound.', 'tell', 'shell', 'ship'],
+    ['pic_s2_rhyme_tree', 2, 'ee', 'tree', ['flag', 'bed', 'bus'], 'bee', 'Bee and tree have the same ending. That makes these words rhyme.', 'light', 'kite', 'leaf'],
+    ['pic_s2_rhyme_cake', 2, 'ay', 'cake', ['lamp', 'dog', 'tree'], 'lake', 'Lake and cake rhyme. Say both slowly and listen after the first sound.', 'tail', 'snail', 'egg'],
+    ['pic_s2_rhyme_fox', 2, 'o', 'fox', ['fish', 'fan', 'frog'], 'box', 'Box and fox rhyme. Listen for the whole ending, all the way to the last sound.', 'lock', 'clock', 'cup'],
+    ['pic_s2_rhyme_jet', 2, 'e', 'jet', ['jar', 'flag', 'ring'], 'wet', 'Wet and jet rhyme. They sound the same after the first sound.', 'get', 'net', 'nose'],
+    ['pic_s2_rhyme_mug', 2, 'u', 'mug', ['moon', 'ring', 'fox'], 'hug', 'Hug and mug rhyme. Hold the ending of each word in your mind.', 'bell', 'shell', 'box'],
+    ['pic_s2_rhyme_rain', 2, 'ay', 'rain', ['rug', 'leaf', 'goat'], 'train', 'Train and rain rhyme. Listen to how both words end.', 'king', 'ring', 'lamp'],
+    ['pic_s2_mid_a2', 2, 'a', 'van', ['bed', 'pig', 'log'], 'tap', 'Say tap and van. Listen after the first sound. Their middle vowel is the same.', 'sad', 'pan', 'cup'],
+    ['pic_s2_mid_e2', 2, 'e', 'pen', ['log', 'map', 'cup'], 'red', 'Red and pen share a middle vowel. Say each word slowly and listen between the ends.', 'web', 'jet', 'pan'],
+    ['pic_s2_mid_i2', 2, 'i', 'pig', ['cup', 'bed', 'hat'], 'sit', 'Sit and pig share a middle vowel. Listen between the first and last sounds.', 'big', 'fish', 'box'],
+    ['pic_s2_mid_o2', 2, 'o', 'sock', ['jet', 'pig', 'rug'], 'pot', 'Say pot and sock. The vowel between the other sounds stays the same.', 'hop', 'fox', 'bed'],
+    ['pic_s2_mid_u2', 2, 'u', 'tub', ['fan', 'jet', 'sock'], 'run', 'Run and tub have the same vowel. Listen for the sound in the middle.', 'sun', 'mug', 'fish'],
+    ['pic_s2_mid_a3', 2, 'a', 'hat', ['cup', 'net', 'pig'], 'jam', 'Say jam and hat. Listen to the vowel between the first and last sounds.', 'tap', 'map', 'bed'],
+    ['pic_s2_mid_e3', 2, 'e', 'web', ['cup', 'cat', 'sock'], 'hen', 'Hen and web have the same vowel. Listen for the sound in the middle.', 'pet', 'bed', 'hat'],
+    ['pic_s2_mid_u3', 2, 'u', 'bug', ['fox', 'cat', 'pen'], 'gum', 'Gum and bug have the same sound in the middle. The first and last sounds change.', 'mud', 'duck', 'log'],
   ];
+
+  // Compact playback plans travel with the question to single-file downloads.
+  // Only a sound-bank recording may represent an isolated sound. A rhyme is
+  // modeled with two spoken words, never with a vowel clip alone.
+  function pictureListening(row, task) {
+    var rhyme = task === 'rhyme';
+    var sound = rhyme ? '' : row[2];
+    var focus = rhyme ? 'Listen to the endings.' :
+      task === 'first' ? 'Listen to the first sound.' : 'Listen to the middle sound.';
+    var anchor = row[5], word = row[3], fresh = row[7];
+    var compare = {};
+    function key(w) {
+      // The middle-sound pool contains short CVC vowels. Initial ch and sh
+      // each use a single recording, and the c in cat, cake and cup says k.
+      return task === 'middle' ? w.charAt(1) :
+        /^(sh|ch)/.test(w) ? w.slice(0, 2) : w.charAt(0) === 'c' ? 'k' : w.charAt(0);
+    }
+    function line(text) { return ['lines', text]; }
+    function label(text) { return ['words', text]; }
+    function clip(code) { return ['sounds', code]; }
+    var model = [line(focus), label(anchor)];
+    if (!rhyme) model.push(clip(sound));
+    else model.push(label(word));
+    row[4].forEach(function (other) {
+      compare[other] = rhyme
+        ? [line(focus), label(other), label(anchor), line('These endings are different.')]
+        : [line(focus), label(other), clip(key(other)), line('Now listen for this sound.'), label(anchor), clip(sound)];
+    });
+    var check = [line(row[6])];
+    if (!rhyme) check.push(clip(sound));
+    check.push(line('Now you try.'));
+    return {
+      focus: focus,
+      compare: compare,
+      model: model,
+      example: rhyme ? [label(anchor), label(word)] : [clip(sound)],
+      transfer: rhyme ? [label(fresh)] : [label(fresh), clip(sound)],
+      check: check
+    };
+  }
 
   function buildPictureSoundMatchItems() {
     // Give each position a turn in every four-picture set. Keep the two
@@ -1247,6 +1318,8 @@
       var lead = rhyme ? 'Which picture rhymes with ' : (r[1] === 1 ?
         'Which picture starts with the same sound as ' : 'Which picture has the same middle sound as ');
       var check = shuffle([r[8], r[9]], r[0] + ':check');
+      var task = rhyme ? 'rhyme' : (r[1] === 1 ? 'first' : 'middle');
+      var listening = pictureListening(r, task);
       return {
         id: r[0],
         source: 'expanded_picture_mode',
@@ -1254,11 +1327,11 @@
         audioFirst: true,
         phonemeKey: rhyme ? '' : r[2],
         anchorWord: r[5],
-        soundTask: rhyme ? 'rhyme' : (r[1] === 1 ? 'first' : 'middle'),
+        soundTask: task,
+        listening: listening,
         step: r[1],
         strand: r[1] === 1 ? 'phonological' : 'phonics',
         skillCode: 'pic_match_' + r[2] + '_' + r[3],
-        skillGroup: 'pic_match_s' + r[1] + '_' + (rhyme ? 'rhyme' : (r[1] === 1 ? 'first' : 'middle')),
         skillName: name + ' (' + r[3] + ')',
         targetWord: r[3],
         prompt: lead + r[5] + '?',
@@ -1269,8 +1342,8 @@
         answer: answer,
         guidedChoices: gCards,
         guidedAnswer: gCards.indexOf(r[3]),
-        visualCue: 'Anchor word: ' + r[5] + ' — match the ' + (rhyme ? 'ending rhyme.' : (r[1] === 1 ? 'very first sound.' : 'middle vowel sound.')),
-        guidedHint: 'Say ' + r[5] + ' slowly and listen for the ' + (rhyme ? 'same ending sound in each picture.' : (r[1] === 1 ? 'very first sound in each picture.' : 'same middle vowel sound in each picture.')),
+        visualCue: listening.focus,
+        guidedHint: r[6],
         microLesson: {
           ruleTitle: name,
           ruleBody: r[6],
@@ -1286,25 +1359,25 @@
 
 
   // ==================== 3. TACTILE MODE #7: FLUENCY PHRASE-SCOOP PROSODY (16 ITEMS, STEPS 3-10) ====================
-  // Tuple: [id, step, words[], correctBreakAfterIndices[], promptCue, workedModelNote, acceptableBreaks[][], strategyHint]
+  // Tuple: [id, step, words[], correctBreakAfterIndices[], promptCue, hint]
   // Break index k means insert a phrase pause AFTER words[k] (0-indexed).
   var PHRASE_SCOOP_ROWS = [
-    ['scoop_s3_1', 3, ['The', 'red', 'fox', 'sat', 'on', 'a', 'mat.'], [2, 3], 'Tap between words to scoop this sentence into smooth reading phrases (Who / Action / Where).', 'Group "The red fox" | "sat" | "on a mat."', [[2, 3], [2], [3]], 'Keep the naming words together, then pause naturally before or after the action word.'],
-    ['scoop_s3_2', 3, ['My', 'big', 'pup', 'ran', 'in', 'the', 'sun.'], [2, 3], 'Scoop this sentence into natural reading phrases.', 'Read "My big pup" | "ran" | "in the sun."', [[2, 3], [2], [3]], 'Keep "My big pup" in one smooth scoop, then group the action and where phrase.'],
-    ['scoop_s4_1', 4, ['The', 'thin', 'ship', 'sailed', 'past', 'the', 'dock.'], [2, 3], 'Scoop this digraph sentence into smooth phrases.', 'Pause gently after "The thin ship" and "sailed".', [[2, 3], [2], [3]], 'Keep the describing words attached to their noun before pausing at the verb or place phrase.'],
-    ['scoop_s4_2', 4, ['Beth', 'and', 'Chad', 'ate', 'fresh', 'fish', 'chips.'], [2, 3], 'Scoop Who / Action / What into smooth chunks.', 'Read "Beth and Chad" | "ate" | "fresh fish chips."', [[2, 3], [2]], 'Keep both names joined together, then pause naturally before the action or food phrase.'],
-    ['scoop_s5_1', 5, ['A', 'swift', 'frog', 'jumped', 'onto', 'the', 'plant.'], [2, 3], 'Scoop this blend sentence so it sounds like smooth speech.', 'Group "A swift frog" | "jumped" | "onto the plant."', [[2, 3], [2], [3]], 'Read the animal phrase smoothly in one breath, then pause around the verb and landing spot.'],
-    ['scoop_s5_2', 5, ['Grant', 'packed', 'crisp', 'snacks', 'for', 'the', 'trip.'], [0, 3], 'Scoop into smooth phrases: Who / Did What / Why.', 'Read "Grant" | "packed crisp snacks" | "for the trip."', [[0, 3], [3], [0]], 'Keep the action and what was packed together, and pause naturally before the "for..." phrase.'],
-    ['scoop_s6_1', 6, ['June', 'rode', 'her', 'bike', 'beside', 'the', 'lake.'], [0, 3], 'Scoop Who / Action+What / Where for fluent reading.', 'Group "June" | "rode her bike" | "beside the lake."', [[0, 3], [3], [0]], 'Avoid splitting "her" from "bike" — pause naturally before the location phrase.'],
-    ['scoop_s6_2', 6, ['A', 'bright', 'kite', 'rose', 'above', 'the', 'pines.'], [2, 3], 'Mark the natural breath pauses in this sentence.', 'Read "A bright kite" | "rose" | "above the pines."', [[2, 3], [2], [3]], 'Keep the subject words together and keep the "above..." place phrase intact.'],
-    ['scoop_s7_1', 7, ['The', 'wooden', 'boat', 'steered', 'along', 'the', 'coast.'], [2, 3], 'Scoop Subject / Verb / Prepositional Phrase smoothly.', 'Group "The wooden boat" | "steered" | "along the coast."', [[2, 3], [2], [3]], 'Keep the describing word with its noun and keep the "along..." phrase together.'],
-    ['scoop_s7_2', 7, ['Warm', 'spring', 'rain', 'soaked', 'the', 'garden', 'soil.'], [2, 3], 'Tap where a fluent reader pauses naturally.', 'Read "Warm spring rain" | "soaked" | "the garden soil."', [[2, 3], [2]], 'Read the three-word weather subject in one breath before pausing at the action.'],
-    ['scoop_s8_1', 8, ['The', 'gentle', 'osprey', 'glided', 'over', 'the', 'bridge.'], [2, 3], 'Scoop this sentence into expressive meaning chunks.', 'Group "The gentle osprey" | "glided" | "over the bridge."', [[2, 3], [2], [3]], 'Keep the bird subject intact and keep the "over..." phrase unbroken.'],
-    ['scoop_s8_2', 8, ['Our', 'science', 'club', 'sketched', 'shells', 'at', 'dawn.'], [2, 4], 'Mark the natural phrasing breaks (Who / What / When).', 'Read "Our science club" | "sketched shells" | "at dawn."', [[2, 4], [2], [4]], 'Keep the group name together, keep verb + object together, and keep the time phrase together.'],
-    ['scoop_s9_1', 9, ['Local', 'volunteers', 'planted', 'native', 'maple', 'trees', 'yesterday.'], [1, 5], 'Scoop this multisyllabic sentence for calm academic prosody.', 'Group "Local volunteers" | "planted native maple trees" | "yesterday."', [[1, 5], [1], [5]], 'Pause cleanly after the subject and/or before the final time word without splitting the noun phrase.'],
-    ['scoop_s9_2', 9, ['The', 'rain', 'garden', 'captures', 'storm', 'water', 'efficiently.'], [2, 5], 'Scoop Subject / Predicate / How cleanly.', 'Read "The rain garden" | "captures storm water" | "efficiently."', [[2, 5], [2], [5]], 'Keep the three-word subject together and pause naturally before the closing adverb or verb.'],
-    ['scoop_s10_1', 10, ['Coastal', 'researchers', 'analyzed', 'daily', 'tide', 'records', 'carefully.'], [1, 5], 'Mark the natural phrasing pauses in this academic sentence.', 'Group "Coastal researchers" | "analyzed daily tide records" | "carefully."', [[1, 5], [1], [5]], 'Keep the subject pair intact and avoid breaking inside the four-word predicate phrase.'],
-    ['scoop_s10_2', 10, ['Portable', 'harbor', 'sensors', 'provide', 'reliable', 'water', 'data.'], [2, 3], 'Scoop Subject / Action / Object smoothly.', 'Read "Portable harbor sensors" | "provide" | "reliable water data."', [[2, 3], [2]], 'Keep all three words of the subject together and keep all three words of the object together.'],
+    ['scoop_s3_1', 3, ['The', 'red', 'fox', 'sat', 'on', 'a', 'mat.'], [2, 3], 'Tap between words to scoop this sentence into 3 smooth reading phrases (Who / Action / Where).', 'Group "The red fox" | "sat" | "on a mat."'],
+    ['scoop_s3_2', 3, ['My', 'big', 'pup', 'ran', 'in', 'the', 'sun.'], [2, 3], 'Scoop this sentence into 3 natural phrases.', 'Read "My big pup" | "ran" | "in the sun."'],
+    ['scoop_s4_1', 4, ['The', 'thin', 'ship', 'sailed', 'past', 'the', 'dock.'], [2, 3], 'Scoop this digraph sentence into 3 smooth phrases.', 'Pause gently after "The thin ship" and "sailed".'],
+    ['scoop_s4_2', 4, ['Beth', 'and', 'Chad', 'ate', 'fresh', 'fish', 'chips.'], [2, 3], 'Scoop Who / Action / What into smooth chunks.', 'Read "Beth and Chad" | "ate" | "fresh fish chips."'],
+    ['scoop_s5_1', 5, ['A', 'swift', 'frog', 'jumped', 'onto', 'the', 'plant.'], [2, 3], 'Scoop this blend sentence so it sounds like smooth speech.', 'Group "A swift frog" | "jumped" | "onto the plant."'],
+    ['scoop_s5_2', 5, ['Grant', 'packed', 'crisp', 'snacks', 'for', 'the', 'trip.'], [0, 3], 'Scoop into smooth phrases: Who / Did What / Why.', 'Read "Grant" | "packed crisp snacks" | "for the trip."'],
+    ['scoop_s6_1', 6, ['June', 'rode', 'her', 'bike', 'beside', 'the', 'lake.'], [0, 3], 'Scoop Who / Action+What / Where for fluent reading.', 'Group "June" | "rode her bike" | "beside the lake."'],
+    ['scoop_s6_2', 6, ['A', 'bright', 'kite', 'rose', 'above', 'the', 'pines.'], [2, 3], 'Mark the two natural breath pauses in this sentence.', 'Read "A bright kite" | "rose" | "above the pines."'],
+    ['scoop_s7_1', 7, ['The', 'wooden', 'boat', 'steered', 'along', 'the', 'coast.'], [2, 3], 'Scoop Subject / Verb / Prepositional Phrase smoothly.', 'Group "The wooden boat" | "steered" | "along the coast."'],
+    ['scoop_s7_2', 7, ['Warm', 'spring', 'rain', 'soaked', 'the', 'garden', 'soil.'], [2, 3], 'Tap where a fluent reader pauses naturally.', 'Read "Warm spring rain" | "soaked" | "the garden soil."'],
+    ['scoop_s8_1', 8, ['The', 'gentle', 'osprey', 'glided', 'over', 'the', 'bridge.'], [2, 3], 'Scoop this sentence into three expressive chunks.', 'Group "The gentle osprey" | "glided" | "over the bridge."'],
+    ['scoop_s8_2', 8, ['Our', 'science', 'club', 'sketched', 'shells', 'at', 'dawn.'], [2, 4], 'Mark the natural phrasing breaks (Who / What / When).', 'Read "Our science club" | "sketched shells" | "at dawn."'],
+    ['scoop_s9_1', 9, ['Local', 'volunteers', 'planted', 'native', 'maple', 'trees', 'yesterday.'], [1, 5], 'Scoop this multisyllabic sentence for calm academic prosody.', 'Group "Local volunteers" | "planted native maple trees" | "yesterday."'],
+    ['scoop_s9_2', 9, ['The', 'rain', 'garden', 'captures', 'storm', 'water', 'efficiently.'], [2, 5], 'Scoop Subject / Predicate / How cleanly.', 'Read "The rain garden" | "captures storm water" | "efficiently."'],
+    ['scoop_s10_1', 10, ['Coastal', 'researchers', 'analyzed', 'daily', 'tide', 'records', 'carefully.'], [1, 5], 'Mark the 2 phrasing pauses in this academic sentence.', 'Group "Coastal researchers" | "analyzed daily tide records" | "carefully."'],
+    ['scoop_s10_2', 10, ['Portable', 'harbor', 'sensors', 'provide', 'reliable', 'water', 'data.'], [2, 3], 'Scoop Subject / Action / Object smoothly.', 'Read "Portable harbor sensors" | "provide" | "reliable water data."'],
   ];
 
   function formatScooped(words, breaks) {
@@ -1325,10 +1398,6 @@
     return PHRASE_SCOOP_ROWS.map(function (r) {
       var scooped = formatScooped(r[2], r[3]);
       var choppy = r[2].slice(0, 1).join(' ') + ' / ' + r[2].slice(1).join(' ');
-      var sortedExpected = r[3].slice().sort(function (a, b) { return a - b; });
-      var accepted = Array.isArray(r[6])
-        ? r[6].map(function (br) { return br.slice().sort(function (a, b) { return a - b; }); })
-        : [sortedExpected];
       return {
         id: r[0],
         source: 'expanded_phrase_fluency',
@@ -1336,20 +1405,18 @@
         step: r[1],
         strand: 'fluency',
         skillCode: 'prosody_scoop_s' + r[1],
-        skillGroup: 'prosody_scoop_s' + r[1],
         skillName: 'Phrased Reading & Prosody',
         targetWord: r[2][0],
         prompt: r[4],
         stimulus: r[2].join(' '),
         phraseWords: r[2],
-        expectedBreaks: sortedExpected,
-        acceptableBreaks: accepted,
+        expectedBreaks: r[3].slice().sort(function (a, b) { return a - b; }),
         choices: [scooped, choppy],
         answer: 0,
         guidedChoices: [scooped, choppy],
         guidedAnswer: 0,
-        visualCue: 'Group Who + Action + Where/When into smooth breath chunks (2 or 3 natural phrases).',
-        guidedHint: r[7] || 'Keep naming words together and pause only between full meaning chunks.',
+        visualCue: scooped,
+        guidedHint: r[5],
         microLesson: {
           ruleTitle: 'Scoop Meaning Chunks Together',
           ruleBody: 'Fluent readers do not read word-by-word like a robot. Group Who/What, Action, and Where/When into smooth scoops.',
@@ -1373,7 +1440,7 @@
         'The dog wagged his tail and took a calm nap.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'Where did the tiny red bug land?', choices: ['On a flat log', 'In a blue cup', 'On a soft bed'], answer: 0 },
+        { kind: 'mc', prompt: 'Where did the tiny red bug land?', choices: ['On a flat log', 'By a tall tree', 'On a bed'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that tells what the dog did at the end.', evidenceIndex: 2 },
       ],
     },
@@ -1421,7 +1488,7 @@
         'The warm glow helped her sketch three animal tracks in her pad.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'What did Tessa do with the lamp light?', choices: ['Sketched three animal tracks', 'Cooked hot soup', 'Fixed a flat tire'], answer: 0 },
+        { kind: 'mc', prompt: 'What did Tessa do with the lamp light?', choices: ['Drew animal tracks', 'Cooked soup for the group', 'Fixed a flat tire'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that describes the evening weather.', evidenceIndex: 0 },
       ],
     },
@@ -1433,7 +1500,7 @@
         'When the glue dried, Kate hung her lake painting beside the wide window.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'Why did Kate use a metal clamp?', choices: ['To keep each corner square while the glue dried', 'To cut thicker boards', 'To paint the window frame'], answer: 0 },
+        { kind: 'mc', prompt: 'Why did Kate use a metal clamp?', choices: ['To hold the corners square', 'To cut thicker boards', 'To smooth the wooden strips'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that tells where Kate hung her finished painting.', evidenceIndex: 2 },
       ],
     },
@@ -1445,7 +1512,7 @@
         'Passengers stayed warm inside the bright cabin while watching buoys float past.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'Why did the ferry blow two deep horn blasts?', choices: ['To signal nearby fishing boats in the fog', 'To call seagulls to the pier', 'To celebrate sunny weather'], answer: 0 },
+        { kind: 'mc', prompt: 'Why did the ferry blow two deep horn blasts?', choices: ['To signal nearby fishing boats', 'To call seagulls to the pier', 'To alert passengers to board'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that tells what happened before school began.', evidenceIndex: 0 },
       ],
     },
@@ -1457,7 +1524,7 @@
         'Because the design balances pressure so well, bicycles and walkers still cross it daily.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'What keeps the century-old bridge strong today?', choices: ['Wedged granite blocks balance weight downward into the banks.', 'Steel cables lift the stones upward.', 'Fresh paint covers every crack.'], answer: 0 },
+        { kind: 'mc', prompt: 'What keeps the century-old bridge strong today?', choices: ['The arch directs weight into the banks.', 'Cables hold the stones up.', 'Paint seals the gaps between the blocks.'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that tells how old the stone arch bridge is.', evidenceIndex: 0 },
       ],
     },
@@ -1469,7 +1536,7 @@
         'Weekly student observations revealed a steady rise in bumblebees and monarch butterflies.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'Why did students choose three different flowering plants?', choices: ['So nectar blooms across three seasons', 'Because asters grow only in winter', 'To shade the parking lot'], answer: 0 },
+        { kind: 'mc', prompt: 'Why did students choose three different flowering plants?', choices: ['To offer nectar in three seasons', 'To keep insects away from the school', 'To shade a nearby path all summer'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that gives evidence the project worked.', evidenceIndex: 2 },
       ],
     },
@@ -1481,7 +1548,7 @@
         'Hydrologists confirmed that restoring natural tidal exchange improved habitat resilience during storms.',
       ],
       questions: [
-        { kind: 'mc', prompt: 'What triggered the recovery of the upper marsh?', choices: ['Replacing a narrow culvert with a wide bridge restored tidal flow.', 'Pumping fresh well water onto mudflats', 'Building a taller concrete seawall'], answer: 0 },
+        { kind: 'mc', prompt: 'What triggered the recovery of the upper marsh?', choices: ['Restoring the flow of seawater', 'Pumping fresh water onto mudflats', 'Building a taller concrete seawall'], answer: 0 },
         { kind: 'evidence_click', prompt: 'Tap the sentence that explains the long-term storm benefit.', evidenceIndex: 2 },
       ],
     },
@@ -1493,7 +1560,8 @@
 
   // ==================== 5. WORD_SOUNDS_WORDLIST_EN.JS GENERATOR (~3,000+ RECORDED WORDS!) ====================
 
-  var IRREGULAR_VCE_SKIP = { have: 1, come: 1, some: 1, done: 1, love: 1, dove: 1, glove: 1, shove: 1, above: 1, move: 1, give: 1, live: 1, gone: 1, none: 1, one: 1, were: 1, sure: 1, lose: 1, whose: 1 };
+  var irregularShort = { put: 1, son: 1, ton: 1, won: 1 };
+  var IRREGULAR_VCE_SKIP = { dove: 1, vase: 1, glove: 1, shove: 1, have: 1, come: 1, some: 1, done: 1, love: 1, move: 1, give: 1, live: 1, gone: 1, none: 1, one: 1, were: 1, sure: 1, lose: 1, whose: 1 };
 
   function classifyWordlistByStep(wordlistApi) {
     var buckets = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
@@ -1507,20 +1575,33 @@
       if (!/^[a-z]{3,8}$/.test(w)) continue;
 
       if (r.syllables === 1 && w.length === 3 && /^[bcdfghjklmnpqrstvwxyz][aeiou][bcdfgklmnptz]$/.test(w) && !/[aeiou][rwy]$/.test(w) && r.sounds === 3) {
-        buckets[3].push(r);
+        if (!irregularShort[w]) buckets[3].push(r);
       } else if (r.syllables === 1 && w.length <= 5 && /^(?:sh|ch|th|wh)[aeiou][bcdfgklmnptz]$|^[bcdfghjklmnpqrstvwxyz][aeiou](?:sh|ch|th|ck)$/.test(w)) {
         buckets[4].push(r);
-      } else if (r.syllables === 1 && w.length >= 4 && w.length <= 5 && r.sounds === w.length && r.shape && /CC/.test(r.shape) && !/(sh|ch|th|wh|ck|qu|[aeiou]r)/.test(w)) {
+      // A consonant cluster must be visible in the spelling. Counting only
+      // sounds would admit cube (the vowel can have a glide) and coax.
+      } else if (r.syllables === 1 && w.length >= 4 && w.length <= 5 && r.sounds === w.length &&
+          r.shape && /CC/.test(r.shape) && /^[^aeiou]*[aeiou][^aeiou]+$/.test(w) &&
+          /[^aeiou]{2}/.test(w) && !/(sh|ch|th|wh|ck|qu|[aeiou]r)/.test(w)) {
         buckets[5].push(r);
-      } else if (r.syllables === 1 && /^[bcdfghjklmnpqrstvwxyz]{1,2}[aeiou][bdfklmnpstvz]e$/.test(w) && !IRREGULAR_VCE_SKIP[w] && !/[aeiou]re$/.test(w)) {
+      } else if (r.syllables === 1 && /^[bcdfghjklmnpqrstvwxyz]{1,2}[aeiou][bcdfgklmnpstvz]e$/.test(w) && !IRREGULAR_VCE_SKIP[w] && !/[aeiou]re$/.test(w)) {
         buckets[6].push(r);
-      } else if (r.syllables === 1 && w.length >= 4 && w.length <= 6 && /(ai|ay|ee|ea|oa|ar|or|ir|ur)/.test(w) && !/^(?:are|ear|air|our|aisl)|are[ds]?$|air|[cg]e[ds]?$|dge/.test(w)) {
+      } else if (r.syllables === 1 && w.length >= 4 && w.length <= 6 && /(ai|ay|ee|ea|oa|ar|or|ir|ur)/.test(w) && !/^(are|ear|air|our)$/.test(w)) {
         buckets[7].push(r);
-      } else if (r.syllables <= 2 && w.length >= 4 && w.length <= 7 && /(oi|oy|ou|ow|au|aw|dge|tch|^kn|^wr)/.test(w) && !/^aw[ao]|ous$|^aunt/.test(w) && !(r.syllables === 2 && /ows?$/.test(w) && !/(oi|oy|ou|au|aw|dge|tch|^kn|^wr|allow|avow|endow|eyebrow)/.test(w))) {
+      } else if (r.syllables <= 2 && w.length >= 4 && w.length <= 7 && /(oi|oy|ou|ow|au|aw|dge|tch|^kn|^wr)/.test(w)) {
         buckets[8].push(r);
       }
     }
     return buckets;
+  }
+
+  var wordModels = root && root.AlloPathwayWordModels;
+  function sameSound(a, b) {
+    if (!wordModels && typeof module === 'object' && module.exports && typeof require === 'function') {
+      wordModels = require('./packets_pathway_word_models.js');
+    }
+    var matches = wordModels && wordModels.homophones[a];
+    return Array.isArray(matches) && matches.indexOf(b) >= 0;
   }
 
   function generateFromWordlist(wordlistApi, step, options) {
@@ -1535,12 +1616,12 @@
     var limit = Math.max(1, Math.min(200, Number(opts.limit) || 36));
     var picked = shuffle(pool, seed).slice(0, limit);
     var ruleLabels = {
-      3: ['Short Vowel CVC Word', 'Listen to all 3 sounds and check the middle short vowel.'],
-      4: ['Consonant Digraph Word', 'Two letters (sh, ch, th, wh, ck) work as one single sound.'],
-      5: ['Consonant Blend Word', 'Slide smoothly through both consonants in the blend.'],
-      6: ['Silent-e Long Vowel Word', 'Final silent e tells the vowel to say its long name.'],
-      7: ['Vowel Team or R-Controlled Word', 'Read the vowel team or r-controlled chunk together.'],
-      8: ['Complex Spelling Pattern Word', 'Spot diphthongs, -dge/-tch, or silent letters inside the word.'],
+      3: ['Short Vowel CVC Word', 'Listen for three sounds. Check the short vowel in the middle.'],
+      4: ['Consonant Digraph Word', 'Look for two letters that work together to spell one consonant sound.'],
+      5: ['Consonant Blend Word', 'Listen for the consonants next to each other. Keep each sound as you blend.'],
+      6: ['Silent-e Long Vowel Word', 'Check the vowel sound. Look at the end of the word for a silent letter.'],
+      7: ['Vowel Team or R-Controlled Word', 'Find the vowel and the letter beside it. Listen to how they sound together.'],
+      8: ['Complex Spelling Pattern Word', 'Listen to the whole word. Look for a group of letters that spells one sound.'],
     };
     var info = ruleLabels[s];
     var out = [];
@@ -1554,7 +1635,7 @@
       for (var d = 0; d < pool.length; d += 1) {
         var candidate = pool[(idx * 7 + d) % pool.length];
         var cand = candidate.word;
-        if (cand === w || dists.indexOf(cand) >= 0 || near.indexOf(cand) >= 0) continue;
+        if (cand === w || sameSound(w, cand) || dists.indexOf(cand) >= 0 || near.indexOf(cand) >= 0) continue;
         if (candidate.shape === row.shape && cand.length === w.length && cand[0] !== w[0] &&
             cand.slice(1) === w.slice(1) && !/^[cskgjwy]/.test(w) && !/^[cskgjwy]/.test(cand)) near.push(cand);
         else if (dists.length < 4) dists.push(cand);
@@ -1563,6 +1644,16 @@
       if (dists.length < 3) return;
       var choices = shuffle([w].concat(dists), 'wl_mc:' + w);
       var gPair = shuffle([w, dists[0]], 'wl_g:' + w);
+      // A follow-up uses an unheard word from this pattern, without
+      // displaying its first or last letter or reusing an earlier option.
+      var testWords = [];
+      for (var j = 0; j < pool.length && testWords.length < 2; j += 1) {
+        var again = pool[(idx * 7 + 5 + j) % pool.length].word;
+        if (choices.indexOf(again) < 0 && !sameSound(w, again) && testWords.indexOf(again) < 0 &&
+            (!testWords.length || !sameSound(testWords[0], again))) testWords.push(again);
+      }
+      if (testWords.length < 2) testWords = dists.slice(1, 3);
+      var check = shuffle(testWords, 'wl_check:' + w);
       out.push({
         id: 'wl_s' + s + '_' + w,
         source: 'wordlist_bank',
@@ -1570,7 +1661,6 @@
         step: s,
         strand: 'phonics',
         skillCode: 'wl_step' + s + '_' + (row.shape || 'pattern').toLowerCase(),
-        skillGroup: 'wl_step' + s,
         skillName: info[0],
         targetWord: w,
         prompt: 'Listen to the word and select the matching spelling.',
@@ -1579,17 +1669,17 @@
         answer: choices.indexOf(w),
         guidedChoices: gPair,
         guidedAnswer: gPair.indexOf(w),
-        visualCue: 'Listen for the Step ' + s + ' pattern (' + row.sounds + ' sounds) and check each vowel.',
+        visualCue: w.toUpperCase() + ' (' + row.sounds + ' sounds)',
         guidedHint: info[1],
         microLesson: {
           ruleTitle: info[0],
           ruleBody: info[1],
-          workedExamples: [{ word: w, breakdown: w.split('').join(' · '), cue: row.sounds + ' sounds in ' + w + '.' }],
+          workedExamples: [{ word: w, breakdown: w, cue: 'Listen again. Check the spelling from left to right.' }],
           checkPrompt: 'Listen for a new word. Which spelling matches?',
-          checkAudioWord: dists[1],
-          checkStimulus: 'Listen to the word and pick its spelling.',
-          checkChoices: [dists[1], dists[2]],
-          checkAnswer: 0,
+          checkAudioWord: testWords[0],
+          checkStimulus: 'Hear the new word.',
+          checkChoices: check,
+          checkAnswer: check.indexOf(testWords[0]),
         },
       });
     });
@@ -1602,55 +1692,22 @@
     var s = Math.round(Number(step) || 5);
     if (!vocabEntries || typeof vocabEntries !== 'object') return [];
     var keys = Object.keys(vocabEntries);
-    var validEntries = [];
+    var raw = [];
     for (var i = 0; i < keys.length; i += 1) {
       var word = keys[i];
       var rec = vocabEntries[word];
       if (!rec || typeof rec.def !== 'string' || !Array.isArray(rec.wrong) || rec.wrong.length < 3) continue;
       if (s <= 5 && word.length > 7) continue;
       if (s >= 8 && word.length < 6) continue;
-      validEntries.push({ word: word, rec: rec });
-    }
-    var raw = validEntries.map(function (entry, idx) {
-      var word = entry.word;
-      var rec = entry.rec;
       var choices = shuffle([rec.def].concat(rec.wrong.slice(0, 3)), 'vb:' + word);
       var gPair = shuffle([rec.def, rec.wrong[0]], 'vbg:' + word);
-      var transfer = validEntries.length > 1 ? validEntries[(idx + 1) % validEntries.length] : null;
-      var checkPrompt;
-      var checkStimulus;
-      var checkCorrect;
-      var checkFoil;
-      if (transfer && transfer.word !== word) {
-        checkPrompt = 'Apply context clues to a new word: what does ' + transfer.word.toUpperCase() + ' mean?';
-        checkStimulus = transfer.rec.example || ('Transfer word: ' + transfer.word);
-        checkCorrect = transfer.rec.def;
-        checkFoil = transfer.rec.wrong.find(function (w) { return typeof w === 'string' && w.trim() && w !== checkCorrect; }) || rec.wrong[1] || rec.wrong[0];
-      } else {
-        checkPrompt = 'Apply the meaning in a quick transfer check.';
-        checkStimulus = 'Which description fits the word "' + word + '"?';
-        checkCorrect = rec.def;
-        checkFoil = rec.wrong[2] || rec.wrong[1] || rec.wrong[0];
-      }
-      var checkChoices = shuffle([checkCorrect, checkFoil], 'vbc:' + word + ':' + (transfer ? transfer.word : 'self'));
-      var ml = {
-        ruleTitle: 'Match Meaning in Context',
-        ruleBody: word + ' means: ' + rec.def,
-        workedExamples: [{ word: word, breakdown: rec.def, cue: rec.example || '' }],
-        checkPrompt: checkPrompt,
-        checkStimulus: checkStimulus,
-        checkChoices: checkChoices,
-        checkAnswer: checkChoices.indexOf(checkCorrect),
-      };
-      if (transfer && transfer.word !== word) ml.fresh = true;
-      return {
+      raw.push({
         id: 'vb_s' + s + '_' + word.toLowerCase(),
         source: 'vocab_bank',
         itemType: 'mc',
         step: s,
         strand: 'vocabulary',
         skillCode: 'vocab_bank_' + word.toLowerCase(),
-        skillGroup: 'vocab_bank_s' + s,
         skillName: 'Word Meaning (' + word + ')',
         targetWord: word,
         prompt: 'What does ' + word.toUpperCase() + ' mean?',
@@ -1661,9 +1718,17 @@
         guidedAnswer: gPair.indexOf(rec.def),
         visualCue: rec.example ? ('Context: ' + rec.example) : word.toUpperCase(),
         guidedHint: 'Test each definition inside the sentence to see which one fits.',
-        microLesson: ml,
-      };
-    });
+        microLesson: {
+          ruleTitle: 'Match Meaning in Context',
+          ruleBody: word + ' means: ' + rec.def,
+          workedExamples: [{ word: word, breakdown: rec.def, cue: rec.example || '' }],
+          checkPrompt: 'Which meaning fits ' + word.toUpperCase() + '?',
+          checkStimulus: rec.example || word,
+          checkChoices: [rec.def, rec.wrong[1] || rec.wrong[0]],
+          checkAnswer: 0,
+        },
+      });
+    }
     var limit = Math.max(1, Math.min(60, Number(opts.limit) || 15));
     return shuffle(raw, String(opts.seed || 'vb') + ':s' + s).slice(0, limit);
   }

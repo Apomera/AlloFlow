@@ -60,7 +60,7 @@
   .paper-ccc .pc-look { width: 28%; font-weight: 700; border-inline-end: 0.45mm dashed var(--ink); white-space: nowrap; }
   .paper-ccc .pc-try { width: 37%; white-space: nowrap; }
   .paper-ccc .pc-fix { width: 29%; }
-  .paper-blank { display: inline-block; width: 15mm; height: 0.9em; margin-inline-start: 1.5mm; border-bottom: 0.45mm solid #000000; vertical-align: baseline; }
+  .paper-blank { display: inline-block; width: 15mm; height: 0.9em; margin-inline-start: 1.5mm; border-bottom: 0.45mm solid var(--ink); vertical-align: baseline; }
   .paper-blank-wide { width: 100%; max-width: 44mm; margin-inline-start: 0; }
 
   .paper-key { margin: 0; padding: 0; list-style: none; column-gap: 8mm; columns: 2; font-variant-numeric: tabular-nums lining-nums; }
@@ -74,8 +74,8 @@
   html[data-reading-theme] body.paper-on,
   html[class~="theme-dark"] body.paper-on,
   html[class~="theme-contrast"] body.paper-on {
-    background: #ffffff;
-    color: #000000;
+    background: var(--surface);
+    color: var(--ink);
   }
 
   /* TVI APH Large Print (20pt, Atkinson Hyperlegible, 1.5x line spacing, 1-inch margins, single-column, zero italics) */

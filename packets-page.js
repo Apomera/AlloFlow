@@ -2037,6 +2037,362 @@
     } catch (_) {}
   })();
 
+  // 2026-12-28: Shared Cross-Packets Display & Focus Supports (Focus View #zen=1, 1/3/5-line reading ruler #ruler=1,
+  // low-glare themes #theme=..., spaced accessible typography, local Lexend / Atkinson Hyperlegible fonts when
+  // page CSP allows font-src 'self', and zero-PII sessionStorage persistence across Packets pages).
+  var displayApi = (function initPacketsDisplaySupports() {
+    var DISPLAY_SESSION_KEY = 'alloflow-packets-display/1';
+    var VALID_THEMES = { default: 1, warm: 1, sepia: 1, dim: 1, dark: 1, contrast: 1 };
+    var VALID_RULER_SIZES = { '1': 1, '3': 1, '5': 1 };
+    var pageName = String(currentFile || '').toLowerCase();
+    var supportsLocalFonts = /font-src[^;]*'self'/i.test(String(rule || ''));
+    var focusOn = false;
+    var rulerOn = false;
+    var rulerSize = '3';
+    var rulerBand = 4;
+    var activeFont = 'default';
+    var activeTheme = 'default';
+    var displayMenu = null;
+    var focusBtn = null;
+    var rulerBtn = null;
+    var rulerSizeBtns = [];
+    var exitFocusBtn = null;
+    var fontSel = null;
+    var themeSel = null;
+    var rulerTop = null;
+    var rulerBottom = null;
+
+    function readDisplayPrefs() {
+      try {
+        if (!window.sessionStorage) return null;
+        var raw = window.sessionStorage.getItem(DISPLAY_SESSION_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveDisplayPrefs() {
+      try {
+        if (!window.sessionStorage) return;
+        var isDefault = !focusOn && !rulerOn && rulerSize === '3' && activeFont === 'default' && activeTheme === 'default';
+        if (isDefault) {
+          window.sessionStorage.removeItem(DISPLAY_SESSION_KEY);
+        } else {
+          window.sessionStorage.setItem(DISPLAY_SESSION_KEY, JSON.stringify({
+            focus: focusOn,
+            ruler: rulerOn,
+            rulerSize: rulerSize,
+            font: activeFont,
+            theme: activeTheme,
+          }));
+        }
+      } catch (_) {}
+    }
+
+    function ensureLocalFontsLink() {
+      if (!supportsLocalFonts) return;
+      if (document.querySelector('link[href="packets-fonts.css"]')) return;
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'packets-fonts.css';
+      if (document.head) document.head.appendChild(link);
+    }
+
+    function setFocusView(on, opts) {
+      focusOn = !!on;
+      if (document.body) document.body.classList.toggle('packets-focus-mode', focusOn);
+      if (focusBtn) focusBtn.setAttribute('aria-pressed', focusOn ? 'true' : 'false');
+      if (exitFocusBtn) exitFocusBtn.hidden = !focusOn;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setRulerBand(band) {
+      var next = Math.max(0, Math.min(12, Math.round(Number(band))));
+      if (!isFinite(next)) next = 4;
+      rulerBand = next;
+      document.documentElement.setAttribute('data-packets-ruler-band', String(rulerBand));
+    }
+
+    function updateRulerY(y) {
+      if (!rulerOn) return;
+      var vh = (window.innerHeight || 768);
+      var pct = Math.max(14, Math.min(86, Math.round(((Number(y) || (vh * 0.38)) / vh) * 100)));
+      setRulerBand(Math.round((pct - 14) / 6));
+    }
+
+    function syncRulerSizeUI() {
+      if (rulerBtn) rulerBtn.textContent = rulerSize + '-line reading ruler';
+      rulerSizeBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-packets-ruler-size-btn') === rulerSize ? 'true' : 'false');
+      });
+    }
+
+    function setRulerSize(size, opts) {
+      var next = String(size || '3').trim();
+      if (!Object.prototype.hasOwnProperty.call(VALID_RULER_SIZES, next)) next = '3';
+      rulerSize = next;
+      document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
+      syncRulerSizeUI();
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingRuler(on, opts) {
+      rulerOn = !!on;
+      if (rulerBtn) rulerBtn.setAttribute('aria-pressed', rulerOn ? 'true' : 'false');
+      if (rulerOn) {
+        if (!rulerTop && document.body) {
+          rulerTop = document.createElement('div');
+          rulerTop.id = 'packets-reading-ruler-top';
+          rulerTop.className = 'packets-reading-ruler-shade';
+          rulerTop.setAttribute('aria-hidden', 'true');
+          rulerBottom = document.createElement('div');
+          rulerBottom.id = 'packets-reading-ruler-bottom';
+          rulerBottom.className = 'packets-reading-ruler-shade';
+          rulerBottom.setAttribute('aria-hidden', 'true');
+          document.body.append(rulerTop, rulerBottom);
+        }
+        if (rulerTop) rulerTop.hidden = false;
+        if (rulerBottom) rulerBottom.hidden = false;
+        document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
+        setRulerBand(rulerBand);
+      } else {
+        if (rulerTop) rulerTop.hidden = true;
+        if (rulerBottom) rulerBottom.hidden = true;
+      }
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingFont(fontId, opts) {
+      var next = String(fontId || 'default').toLowerCase();
+      if ((next === 'lexend' || next === 'atkinson') && !supportsLocalFonts) next = 'spaced';
+      if (next !== 'lexend' && next !== 'atkinson' && next !== 'spaced') next = 'default';
+      activeFont = next;
+      if (next === 'lexend' || next === 'atkinson') ensureLocalFontsLink();
+      if (next === 'default') document.documentElement.removeAttribute('data-packets-font');
+      else document.documentElement.setAttribute('data-packets-font', next);
+      if (fontSel && fontSel.value !== next) fontSel.value = next;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingTheme(themeId, opts) {
+      var raw = String(themeId || 'default').toLowerCase().trim();
+      if (raw === 'highcontrast' || raw === 'high-contrast') raw = 'contrast';
+      var next = Object.prototype.hasOwnProperty.call(VALID_THEMES, raw) ? raw : 'default';
+      activeTheme = next;
+      if (next === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', next);
+      if (themeSel && themeSel.value !== next) themeSel.value = next;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      if (rulerOn && e) updateRulerY(e.clientY);
+    }, { passive: true });
+    document.addEventListener('touchstart', function (e) {
+      if (rulerOn && e && e.touches && e.touches.length === 1) updateRulerY(e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (rulerOn && e && e.touches && e.touches.length === 1) updateRulerY(e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('focusin', function (e) {
+      if (!rulerOn || !e || !e.target || typeof e.target.getBoundingClientRect !== 'function') return;
+      var rect = e.target.getBoundingClientRect();
+      if (rect && rect.height > 0) updateRulerY(rect.top + rect.height / 2);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!e || e.isComposing || e.keyCode === 229) return;
+      if (rulerOn && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        setRulerBand(rulerBand + (e.key === 'ArrowUp' ? -1 : 1));
+        return;
+      }
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        if (displayMenu && displayMenu.open) {
+          var sum = displayMenu.querySelector('summary');
+          var inside = displayMenu.contains(document.activeElement);
+          displayMenu.open = false;
+          if (inside && sum && typeof sum.focus === 'function') sum.focus();
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          return;
+        }
+        if (rulerOn) setReadingRuler(false);
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (displayMenu && displayMenu.open && e && !displayMenu.contains(e.target)) {
+        displayMenu.open = false;
+      }
+    });
+
+    // Mount compact Display & Focus control in .top-row on standard Packets pages (skip Typing which has its own bar and Open sandbox).
+    var topRow = document.querySelector('header.top .top-row');
+    if (topRow && pageName !== 'packets-typing.html' && pageName !== 'packets-open.html' && !document.getElementById('packets-display-menu')) {
+      displayMenu = document.createElement('details');
+      displayMenu.id = 'packets-display-menu';
+      displayMenu.className = 'packets-display-menu no-print';
+      var summary = document.createElement('summary');
+      summary.textContent = 'Display & focus';
+      var panel = document.createElement('div');
+      panel.className = 'packets-display-panel';
+      panel.setAttribute('role', 'region');
+      panel.setAttribute('aria-label', 'Display and focus supports');
+
+      var heading = document.createElement('p');
+      heading.className = 'packets-display-panel-title';
+      heading.textContent = 'Reading & focus supports';
+
+      focusBtn = document.createElement('button');
+      focusBtn.type = 'button';
+      focusBtn.id = 'packets-focus-toggle';
+      focusBtn.className = 'packets-display-btn';
+      focusBtn.setAttribute('aria-pressed', 'false');
+      focusBtn.textContent = 'Focus view (hide extra chrome)';
+      focusBtn.addEventListener('click', function () { setFocusView(!focusOn); });
+
+      rulerBtn = document.createElement('button');
+      rulerBtn.type = 'button';
+      rulerBtn.id = 'packets-ruler-toggle';
+      rulerBtn.className = 'packets-display-btn';
+      rulerBtn.setAttribute('aria-pressed', 'false');
+      rulerBtn.textContent = '3-line reading ruler';
+      rulerBtn.addEventListener('click', function () { setReadingRuler(!rulerOn); });
+
+      var rulerSizeWrap = document.createElement('div');
+      rulerSizeWrap.className = 'packets-display-ruler-row';
+      var rulerSizeLabel = document.createElement('span');
+      rulerSizeLabel.id = 'packets-ruler-size-label';
+      rulerSizeLabel.className = 'packets-display-label';
+      rulerSizeLabel.textContent = 'Reading ruler height';
+      var rulerSizeGroup = document.createElement('div');
+      rulerSizeGroup.id = 'packets-ruler-size-group';
+      rulerSizeGroup.className = 'packets-display-size-group';
+      rulerSizeGroup.setAttribute('role', 'group');
+      rulerSizeGroup.setAttribute('aria-labelledby', 'packets-ruler-size-label');
+      [['1', '1 line'], ['3', '3 lines'], ['5', '5 lines']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'packets-display-size-btn';
+        b.setAttribute('data-packets-ruler-size-btn', pair[0]);
+        b.setAttribute('aria-pressed', pair[0] === rulerSize ? 'true' : 'false');
+        b.textContent = pair[1];
+        b.addEventListener('click', function () {
+          setRulerSize(pair[0]);
+          if (!rulerOn) setReadingRuler(true);
+        });
+        rulerSizeBtns.push(b);
+        rulerSizeGroup.appendChild(b);
+      });
+      var rulerHint = document.createElement('p');
+      rulerHint.className = 'packets-display-hint';
+      rulerHint.textContent = 'Move ruler with pointer, touch drag, or Alt+Up/Down. Esc turns off.';
+      rulerSizeWrap.append(rulerSizeLabel, rulerSizeGroup, rulerHint);
+
+      var fontLabel = document.createElement('label');
+      fontLabel.className = 'packets-display-label';
+      fontLabel.setAttribute('for', 'packets-font-select');
+      fontLabel.textContent = 'Reading text style';
+
+      fontSel = document.createElement('select');
+      fontSel.id = 'packets-font-select';
+      fontSel.className = 'packets-display-select';
+      var fontOptions = [['default', 'Default system font'], ['spaced', 'Spaced reading text (WCAG 1.4.12)']];
+      if (supportsLocalFonts) {
+        fontOptions.push(['lexend', 'Lexend (local dyslexia-friendly)']);
+        fontOptions.push(['atkinson', 'Atkinson Hyperlegible (local low-vision)']);
+      }
+      fontOptions.forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        fontSel.appendChild(opt);
+      });
+      fontSel.addEventListener('change', function () { setReadingFont(fontSel.value); });
+      fontLabel.appendChild(fontSel);
+
+      var themeLabel = document.createElement('label');
+      themeLabel.className = 'packets-display-label';
+      themeLabel.setAttribute('for', 'packets-theme-select');
+      themeLabel.textContent = 'Page color & glare';
+
+      themeSel = document.createElement('select');
+      themeSel.id = 'packets-theme-select';
+      themeSel.className = 'packets-display-select';
+      [
+        ['default', 'Default page colors'],
+        ['warm', 'Warm cream (low glare)'],
+        ['sepia', 'Sepia paper'],
+        ['dim', 'Dim gray (soft contrast)'],
+        ['dark', 'Dark mode'],
+        ['contrast', 'High contrast (black / yellow)'],
+      ].forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        themeSel.appendChild(opt);
+      });
+      themeSel.addEventListener('change', function () { setReadingTheme(themeSel.value); });
+      themeLabel.appendChild(themeSel);
+
+      panel.append(heading, focusBtn, rulerBtn, rulerSizeWrap, fontLabel, themeLabel);
+      displayMenu.append(summary, panel);
+
+      exitFocusBtn = document.createElement('button');
+      exitFocusBtn.type = 'button';
+      exitFocusBtn.id = 'packets-focus-exit';
+      exitFocusBtn.className = 'packets-focus-exit no-print';
+      exitFocusBtn.hidden = true;
+      exitFocusBtn.textContent = 'Exit focus view';
+      exitFocusBtn.addEventListener('click', function () { setFocusView(false); });
+
+      topRow.append(displayMenu, exitFocusBtn);
+    }
+
+    // Restore tab-scoped preferences from sessionStorage without writing when empty.
+    var savedPrefs = readDisplayPrefs();
+    if (savedPrefs) {
+      if (savedPrefs.theme) setReadingTheme(savedPrefs.theme, { persist: false });
+      if (savedPrefs.font) setReadingFont(savedPrefs.font, { persist: false });
+      if (savedPrefs.rulerSize) setRulerSize(savedPrefs.rulerSize, { persist: false });
+      if (savedPrefs.ruler) setReadingRuler(true, { persist: false });
+      if (savedPrefs.focus) setFocusView(true, { persist: false });
+    }
+
+    // Apply URL hash parameters (#zen=1, #ruler=1, #rulerSize=1|3|5, #font=lexend|atkinson|spaced, #theme=warm|sepia|dim|dark|contrast) non-destructively.
+    var rawHash = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (rawHash) {
+      if (/(?:^|&)zen=1(?:&|$)/i.test(rawHash)) setFocusView(true);
+      var rulerSizeMatch = rawHash.match(/(?:^|&)rulerSize=(1|3|5)(?:&|$)/i);
+      if (rulerSizeMatch) setRulerSize(rulerSizeMatch[1]);
+      if (/(?:^|&)ruler=1(?:&|$)/i.test(rawHash)) setReadingRuler(true);
+      var fontMatch = rawHash.match(/(?:^|&)font=(lexend|atkinson|spaced)(?:&|$)/i);
+      if (fontMatch) setReadingFont(fontMatch[1]);
+      var themeMatch = rawHash.match(/(?:^|&)theme=(default|warm|sepia|dim|dark|contrast|highcontrast|high-contrast)(?:&|$)/i);
+      if (themeMatch) setReadingTheme(themeMatch[1]);
+    }
+
+    return {
+      setFocusView: setFocusView,
+      setReadingRuler: setReadingRuler,
+      setRulerSize: setRulerSize,
+      setReadingFont: setReadingFont,
+      setReadingTheme: setReadingTheme,
+      getDisplayState: function () {
+        return {
+          focus: focusOn,
+          ruler: rulerOn,
+          rulerSize: rulerSize,
+          rulerBand: rulerBand,
+          font: activeFont,
+          theme: activeTheme,
+          supportsLocalFonts: supportsLocalFonts,
+        };
+      },
+    };
+  })();
+
   try {
     var activeRibbonLink = document.querySelector('.sec-ribbon a[aria-current="page"]');
     if (activeRibbonLink && activeRibbonLink.parentElement) {

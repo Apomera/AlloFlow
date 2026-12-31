@@ -95,9 +95,9 @@ const RUNTIME = [
   { from: 'packets-pathway.js', how: 'reads one group of local mini-book pages on the first request for narration', files: [
     'packets_pathway_book_audio/steps_01_04.js', 'packets_pathway_book_audio/steps_05_08.js',
     'packets_pathway_book_audio/steps_09_12.js', 'packets_pathway_book_audio/steps_13_16.js'] },
-  { from: 'packets-pathway.js', how: 'lazy-loads pathway audio shards on demand', files: [
-    'packets_pathway_audio_shards/core_rules.js', 'packets_pathway_audio_shards/powerup_rules.js',
-    'packets_pathway_audio_shards/minibooks.js', 'packets_pathway_audio_shards/dictation_soundwall.js'] },
+  { from: 'packets-page.js', how: 'loads optional local accessible font stylesheet on demand', files: ['packets-fonts.css'] },
+  { from: 'packets-vocab.js', how: 'lazy-loads cognate bridge, literacy desk cards, and family note helpers on demand', files: ['packets_cognate_bridge.js', 'packets_literacy_desk_cards.js', 'packets_family_note.js'] },
+  { from: 'packets-present-export.js', how: 'lazy-loads literacy desk cards on demand', files: ['packets_literacy_desk_cards.js'] },
   { from: 'packets-math-pathway.js', how: 'loads one local step-range shard of Vertex AI Gemini prompt recordings on demand', files: [
     'packets_math_pathway_audio/common.js', 'packets_math_pathway_audio/steps_01_05.js',
     'packets_math_pathway_audio/steps_06_10.js', 'packets_math_pathway_audio/steps_11_14.js',

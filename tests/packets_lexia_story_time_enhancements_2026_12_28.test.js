@@ -1609,7 +1609,7 @@ describe('Round 17 Lexia / Story Time / Vertex AI Gemini TTS Enhancements', () =
         expect(html, file + ' inline <style> tag').not.toMatch(/<style\b/i);
       }
     }
-    expect(strictCount).toBe(76);
+    expect(strictCount).toBe(78);
   });
 
   it('47. Wave 9 Unified Multi-Domain 23-Language Portfolio & CAST UDL 9.3 Reflection: My Progress + Reading Pathway (0 pre-opt-in storage)', () => {

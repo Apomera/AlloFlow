@@ -395,6 +395,44 @@
   font-weight: 600;
 }
 
+body[data-udl-warm="1"] .lh-card,
+body[data-udl-warm="1"] .lh-controls,
+body[data-udl-warm="1"] .lh-studios-block {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+body[data-udl-hc="1"] .lh-card,
+body[data-udl-hc="1"] .lh-controls,
+body[data-udl-hc="1"] .lh-studios-block,
+body[data-udl-hc="1"] .lh-chip {
+  border-width: 2px;
+}
+
+@media (forced-colors: active) {
+  .lh-controls,
+  .lh-card,
+  .lh-studio-card,
+  .lh-studios-block,
+  .lh-results-strip,
+  .lh-badge,
+  .lh-chip {
+    border: 1px solid CanvasText;
+  }
+  .lh-chip[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .lh-chip:focus-visible,
+  .lh-search-input:focus-visible,
+  .lh-card a:focus-visible,
+  .lh-jump a:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 @media print {
   .lh-controls,
   .lh-results-strip,
