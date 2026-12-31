@@ -998,7 +998,7 @@
     var H = hasDesc ? 174 : 134;
     var nsAttr = standalone ? (' xmlns="ht' + 'tp:' + '/' + '/www.' + 'w3.org/2000/svg"') : '';
     var out = [
-      '<svg' + nsAttr + ' class="ws-trace-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Primary handwriting strip for letter ' + wsEsc(ch) + '">',
+      '<svg' + nsAttr + ' class="ws-trace-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" focusable="false" aria-label="Primary handwriting strip for letter ' + wsEsc(ch) + '">',
       '<title>Trace letter ' + wsEsc(ch) + (parsed ? ' (' + parsed.strokes.length + (parsed.strokes.length === 1 ? ' stroke' : ' strokes') + ')' : '') + '</title>',
       '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>',
       // Sky line, dashed midline, solid baseline (+ optional descender rule)
@@ -3114,6 +3114,7 @@
       wsSubtitleHtml(model.subtitle),
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
+      '<main>',
       wsBilingualHeaderHtml(model.bilingual),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsWorkedExamplesHtml(model.workedExamples),
@@ -3122,6 +3123,7 @@
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualFamilyHtml(model.bilingual),
       creditsHtml,
       keyHtml,
+      '</main>',
       wsTemplateScriptTag('word-sounds', model, {
         pictures: model.picturesOn,
         answerKey: model.answerKeyOn,
@@ -3200,11 +3202,13 @@
       '<h1 class="ws-title">' + wsEsc(model.title) + wsEsc(formSuffix) + '</h1>',
       '<p class="ws-key-banner">' + wsEsc(WS_KEY_NOTICE) + '</p>',
       '</header>',
+      '<main>',
       '<section class="ws-key ws-key-standalone" aria-label="Teacher answer key">',
       '<h2>Teacher Answer Key &amp; Read-Aloud List</h2>',
       keyBody || '<p>No items available.</p>',
       '</section>',
       raSection,
+      '</main>',
       '</body>',
       '</html>'
     ].join('\n');
@@ -4385,8 +4389,8 @@
       if (scored) totalScored += items.length;
       var secCorrect = 0, secMarked = 0;
       var headCols = scored
-        ? '<th class="sc-col-num">#</th><th class="sc-col-prompt">Item / Audio Prompt</th><th class="sc-col-ans">Expected Answer</th><th class="sc-col-score">Score</th><th class="sc-col-rep">Rep.</th><th class="sc-col-notes">Notes / Error Pattern</th>'
-        : '<th class="sc-col-num">#</th><th class="sc-col-prompt">Item / Audio Prompt</th><th class="sc-col-done">Done</th><th class="sc-col-notes">Notes</th>';
+        ? '<th scope="col" class="sc-col-num">#</th><th scope="col" class="sc-col-prompt">Item / Audio Prompt</th><th scope="col" class="sc-col-ans">Expected Answer</th><th scope="col" class="sc-col-score">Score</th><th scope="col" class="sc-col-rep">Rep.</th><th scope="col" class="sc-col-notes">Notes / Error Pattern</th>'
+        : '<th scope="col" class="sc-col-num">#</th><th scope="col" class="sc-col-prompt">Item / Audio Prompt</th><th scope="col" class="sc-col-done">Done</th><th scope="col" class="sc-col-notes">Notes</th>';
       var rowsHtml = items.map(function (it) {
         var k = it && it.index != null ? String(it.index) : String(gIdx);
         var rec = stItems ? (stItems[k] || stItems[String(gIdx)] || null) : null;
@@ -4428,7 +4432,7 @@
         : '<p class="sc-sub">Practice / listening only (not scored).</p>';
       return '<section class="sc-sec">'
         + '<h2>' + wsEsc(sec.label) + '</h2>'
-        + '<table class="sc-tbl"><thead><tr>' + headCols + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>'
+        + '<table class="sc-tbl" aria-label="' + wsEsc(sec.label) + ' scoring sheet"><thead><tr>' + headCols + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>'
         + subLine
         + '</section>';
     }).join('\n');
@@ -4509,7 +4513,7 @@
       + '<header data-font="' + wsEsc(scFontId) + '" data-page-size="' + wsEsc(scPageSize) + '"><h1>' + wsEsc(title) + ' \u2014 Teacher Record &amp; Scoring Sheet</h1>'
       + '<div class="sc-meta"><span>Student / Code Name: <span class="sc-meta-line">' + wsEsc(stStudent) + '</span></span><span>Date: <span class="sc-meta-line">' + wsEsc(stDate) + '</span></span><span>Examiner: <span class="sc-meta-line">' + wsEsc(stExaminer) + '</span></span></div>'
       + '<p class="sc-cond">Audio setup: ' + wsEsc(condParts.join(' \u00b7 ')) + '</p></header>\n'
-      + secHtml + '\n' + summaryHtml + '\n</body>\n</html>\n';
+      + '<main>\n' + secHtml + '\n' + summaryHtml + '\n</main>\n</body>\n</html>\n';
   }
   function buildWordSoundsScoringSheetHtml(lessonOrState, options) {
     return buildAudioScoringSheetHtml(buildWordSoundsAudioPlan(lessonOrState, options), options);
@@ -4661,7 +4665,7 @@
       'sEl.appendChild(ul);app.appendChild(sEl);});',
       'function scoreStats(){var scTot=0,mk=0,ok=0,repAny=false;DATA.sections.forEach(function(sec){if(sec.scored===false)return;sec.itemIndices.forEach(function(gi){scTot++;var r=scoreMap[String(gi)];if(r&&r.repeats>0)repAny=true;if(r&&(r.score===1||r.score===0)){mk++;if(r.score===1)ok++;}});});return{scTot:scTot,mk:mk,ok:ok,repAny:repAny};}',
       'function ceilingStatus(){var sec=null;for(var i=0;i<DATA.sections.length;i++){if(DATA.sections[i].itemIndices.indexOf(idx)>=0){sec=DATA.sections[i];break;}}if(!sec||sec.scored===false)return{triggered:false,consecutiveZeros:0,message:""};var ids=sec.itemIndices,last=-1;for(var k=0;k<ids.length;k++){var rk=scoreMap[String(ids[k])];if(rk&&(rk.score===0||rk.score===1))last=k;}var streak=0;for(var j=0;j<=last;j++){var rj=scoreMap[String(ids[j])];if(rj&&rj.score===0)streak++;else streak=0;}var trig=streak>=3;return{triggered:trig,consecutiveZeros:streak,message:trig?("3 incorrect in a row \u2014 consider discontinuing this section (CTOPP-2 ceiling rule)."+(streak>3?" ("+streak+" consecutive)":"")):""};}',
-      'function buildPrintRecord(){if(!prHost)return;while(prHost.firstChild)prHost.removeChild(prHost.firstChild);var st=scoreStats();var hd=el("div","pr-head");hd.appendChild(el("h1","",DATA.title+" \u2014 Teacher Record & Scoring Sheet"));var mt=el("p","pr-meta");[["Student / Code Name: ",studentName.trim()],["Date: ",st.mk>0||studentName.trim()?todayIso():""],["Examiner: ",examinerName.trim()]].forEach(function(pair){var sp=el("span","",pair[0]);sp.appendChild(el("span","pr-line",pair[1]));mt.appendChild(sp);});hd.appendChild(mt);var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment \u2014 administer without hints or translations)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));hd.appendChild(el("p","pr-cond","Audio setup: "+cp.join(" \u00b7 ")));prHost.appendChild(hd);var tot=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;var sEl=el("section","pr-sec");sEl.appendChild(el("h2","",sec.label));var tbl=el("table","pr-tbl");var thead=el("thead");var htr=el("tr");(sc?[["pr-num","#"],["","Item / Audio Prompt"],["","Expected Answer"],["pr-sc","Score"],["pr-rep","Rep."],["pr-nt","Notes"]]:[["pr-num","#"],["","Item / Audio Prompt"],["pr-dn","Done"],["pr-nt","Notes"]]).forEach(function(c){htr.appendChild(el("th",c[0],c[1]));});thead.appendChild(htr);tbl.appendChild(thead);var tb=el("tbody");var secOk=0,secMk=0;if(sc)tot+=sec.itemIndices.length;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var tr=el("tr");tr.appendChild(el("td","pr-num",it.numLabel?String(it.numLabel):String(it.numInSection)));tr.appendChild(applyRtl(el("td","",it.script)));if(sc){tr.appendChild(applyRtl(el("td","",it.answer)));var val=r.score===1||r.score===0?r.score:null;if(val!==null){secMk++;if(val===1)secOk++;}var tdS=el("td","pr-sc");tdS.appendChild(el("span","pr-b"+(val===1?" is-picked":""),"1"));tdS.appendChild(document.createTextNode(" "));tdS.appendChild(el("span","pr-b"+(val===0?" is-picked":""),"0"));tr.appendChild(tdS);tr.appendChild(el("td","pr-rep",r.repeats>0?String(r.repeats):""));tr.appendChild(el("td","pr-nt",r.note||""));}else{var tdD=el("td","pr-dn");tdD.appendChild(el("span","pr-bx"+(r.done?" is-checked":""),r.done?"\u2713":""));tr.appendChild(tdD);tr.appendChild(el("td","pr-nt",r.note||""));}tb.appendChild(tr);});tbl.appendChild(tb);sEl.appendChild(tbl);var sub=el("p","pr-sub");if(sc){sub.appendChild(document.createTextNode("Section subtotal: "));if(secMk>0){sub.appendChild(el("strong","",String(secOk)));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length+" ("+Math.round(secOk/Math.max(1,sec.itemIndices.length)*100)+"%)"));}else{sub.appendChild(el("span","pr-bs"));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length));}}else{sub.textContent="Practice / listening only (not scored).";}sEl.appendChild(sub);prHost.appendChild(sEl);});var sm=el("section","pr-sum");sm.appendChild(el("h2","","Summary & Observations"));var tp=el("p","");if(tot>0){tp.appendChild(el("strong","","Total scored: "));if(st.mk>0){tp.appendChild(el("strong","",st.ok+" / "+tot+" ("+Math.round(st.ok/tot*100)+"%)"));}else{tp.appendChild(el("span","pr-bs"));tp.appendChild(document.createTextNode(" / "+tot));}}else{tp.textContent="Practice / listening sheet (unscored).";}sm.appendChild(tp);var ob=el("p","pr-obs");[["Used slow (0.75x)",st.mk>0&&slow],["Needed extra wait time",false],["Repeated items",st.repAny],["Self-corrected",false],["Fatigue / break",false]].forEach(function(pair){var sp=el("span");sp.appendChild(el("span","pr-bx"+(pair[1]?" is-checked":""),pair[1]?"\u2713":""));sp.appendChild(document.createTextNode(pair[0]));ob.appendChild(sp);});sm.appendChild(ob);sm.appendChild(el("p","","Next teaching focus / notes:"));sm.appendChild(el("div","pr-wl"));sm.appendChild(el("div","pr-wl"));prHost.appendChild(sm);}',
+      'function buildPrintRecord(){if(!prHost)return;while(prHost.firstChild)prHost.removeChild(prHost.firstChild);var st=scoreStats();var hd=el("div","pr-head");hd.appendChild(el("h1","",DATA.title+" \u2014 Teacher Record & Scoring Sheet"));var mt=el("p","pr-meta");[["Student / Code Name: ",studentName.trim()],["Date: ",st.mk>0||studentName.trim()?todayIso():""],["Examiner: ",examinerName.trim()]].forEach(function(pair){var sp=el("span","",pair[0]);sp.appendChild(el("span","pr-line",pair[1]));mt.appendChild(sp);});hd.appendChild(mt);var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment \u2014 administer without hints or translations)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));hd.appendChild(el("p","pr-cond","Audio setup: "+cp.join(" \u00b7 ")));prHost.appendChild(hd);var tot=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;var sEl=el("section","pr-sec");sEl.appendChild(el("h2","",sec.label));var tbl=el("table","pr-tbl");tbl.setAttribute("aria-label",(sec.label||"Section")+" scoring table");var thead=el("thead");var htr=el("tr");(sc?[["pr-num","#"],["","Item / Audio Prompt"],["","Expected Answer"],["pr-sc","Score"],["pr-rep","Rep."],["pr-nt","Notes"]]:[["pr-num","#"],["","Item / Audio Prompt"],["pr-dn","Done"],["pr-nt","Notes"]]).forEach(function(c){var th=el("th",c[0],c[1]);th.scope="col";htr.appendChild(th);});thead.appendChild(htr);tbl.appendChild(thead);var tb=el("tbody");var secOk=0,secMk=0;if(sc)tot+=sec.itemIndices.length;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var tr=el("tr");tr.appendChild(el("td","pr-num",it.numLabel?String(it.numLabel):String(it.numInSection)));tr.appendChild(applyRtl(el("td","",it.script)));if(sc){tr.appendChild(applyRtl(el("td","",it.answer)));var val=r.score===1||r.score===0?r.score:null;if(val!==null){secMk++;if(val===1)secOk++;}var tdS=el("td","pr-sc");tdS.appendChild(el("span","pr-b"+(val===1?" is-picked":""),"1"));tdS.appendChild(document.createTextNode(" "));tdS.appendChild(el("span","pr-b"+(val===0?" is-picked":""),"0"));tr.appendChild(tdS);tr.appendChild(el("td","pr-rep",r.repeats>0?String(r.repeats):""));tr.appendChild(el("td","pr-nt",r.note||""));}else{var tdD=el("td","pr-dn");tdD.appendChild(el("span","pr-bx"+(r.done?" is-checked":""),r.done?"\u2713":""));tr.appendChild(tdD);tr.appendChild(el("td","pr-nt",r.note||""));}tb.appendChild(tr);});tbl.appendChild(tb);sEl.appendChild(tbl);var sub=el("p","pr-sub");if(sc){sub.appendChild(document.createTextNode("Section subtotal: "));if(secMk>0){sub.appendChild(el("strong","",String(secOk)));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length+" ("+Math.round(secOk/Math.max(1,sec.itemIndices.length)*100)+"%)"));}else{sub.appendChild(el("span","pr-bs"));sub.appendChild(document.createTextNode(" / "+sec.itemIndices.length));}}else{sub.textContent="Practice / listening only (not scored).";}sEl.appendChild(sub);prHost.appendChild(sEl);});var sm=el("section","pr-sum");sm.appendChild(el("h2","","Summary & Observations"));var tp=el("p","");if(tot>0){tp.appendChild(el("strong","","Total scored: "));if(st.mk>0){tp.appendChild(el("strong","",st.ok+" / "+tot+" ("+Math.round(st.ok/tot*100)+"%)"));}else{tp.appendChild(el("span","pr-bs"));tp.appendChild(document.createTextNode(" / "+tot));}}else{tp.textContent="Practice / listening sheet (unscored).";}sm.appendChild(tp);var ob=el("p","pr-obs");[["Used slow (0.75x)",st.mk>0&&slow],["Needed extra wait time",false],["Repeated items",st.repAny],["Self-corrected",false],["Fatigue / break",false]].forEach(function(pair){var sp=el("span");sp.appendChild(el("span","pr-bx"+(pair[1]?" is-checked":""),pair[1]?"\u2713":""));sp.appendChild(document.createTextNode(pair[0]));ob.appendChild(sp);});sm.appendChild(ob);sm.appendChild(el("p","","Next teaching focus / notes:"));sm.appendChild(el("div","pr-wl"));sm.appendChild(el("div","pr-wl"));prHost.appendChild(sm);}',
       'function downloadScoresCsv(){var st=scoreStats();var dt=todayIso();var cp=["Speed: "+(slow?"Slow (0.75x)":"Standard (1.0x)"),"Response pause: "+(autoSec>0?autoSec+"s auto-advance":"Manual")];if(sessionMode==="probe")cp.push("Mode: Check (live assessment)");if(DATA.hasSoundGap)cp.push("Sound gap: "+(gapMs/1000).toFixed(1)+"s");if(DATA.hasDirections)cp.push("Directions: "+(dirMode==="every"?"Every item":dirMode==="none"?"Words / sounds only":"First item per section"));var setup=cp.join(" \u00b7 ");var out=[["Student","Date","Examiner","Section","Item","Prompt","Expected Answer","Scored","Score","Repeats","Notes","Audio Setup"]];var totRep=0;DATA.sections.forEach(function(sec){var sc=sec.scored!==false;sec.itemIndices.forEach(function(gi){var it=DATA.items[gi];var r=scoreMap[String(gi)]||{};var rp=r.repeats>0?r.repeats:0;totRep+=rp;out.push([studentName.trim(),dt,examinerName.trim(),sec.label,it.numLabel?String(it.numLabel):String(it.numInSection),it.script,sc?it.answer:"",sc?"Yes":"Practice only",sc?(r.score===1||r.score===0?String(r.score):""):(r.done?"Done":""),String(rp),r.note||"",setup]);});});out.push([studentName.trim(),dt,examinerName.trim(),"SUMMARY",st.scTot>0?(st.mk+"/"+st.scTot+" scored"):"Unscored",DATA.title,st.scTot>0&&st.mk>0?(Math.round(st.ok/st.scTot*100)+"%"):"",st.scTot>0?"Total":"Practice only",st.scTot>0&&st.mk>0?(st.ok+"/"+st.scTot):"",String(totRep),"",setup]);var csv="\\uFEFF"+out.map(function(row){return row.map(csvCell).join(",");}).join("\\r\\n")+"\\r\\n";var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=(DATA.title||"worksheet").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+"-scores.csv";a.hidden=true;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},10000);status.textContent="Downloaded scores (.csv).";}',
       'function mapActId(a,k){a=String(a||"");if(a==="vocab_matching"||a==="vocab_meanings"||a==="vocab_bank")return"vocab_meaning";if(a==="vocab_cloze")return"vocab_blank";if(a==="vocab_pictures")return"vocab_picture";if(a.indexOf("ra_")===0||k==="read-along")return"read_along";return a||(k==="vocab"?"vocab_meaning":"isolation");}',
       'function computeIntegrity(obj){var pk=obj.packet||{},tt=obj.activityTitles||{},pr=pk.mode==="probe"||pk.mode==="check",plain=function(v){return v==null?"":typeof v==="string"?v:typeof v==="object"?JSON.stringify(v):String(v);},cnt=function(v){return v==null||v===""||!isFinite(Number(v))?"":Math.max(0,Math.round(Number(v)));},sec=Math.round((Number(obj.durationMs)||0)/1000),has=Object.prototype.hasOwnProperty;var lines=(obj.items||[]).slice(0,600).map(function(it,i){var act=plain(it.activity),prac=!!it.practice||act==="letter_tracing",sup=it.supports&&typeof it.supports==="object"?Object.keys(it.supports).map(function(k){return k+":"+plain(it.supports[k]);}).join(";"):"";return["alloflow-packet-result/1",plain(obj.sessionId),plain(pk.id),plain(pk.version),plain(pk.form),plain(pk.mode),plain(obj.learner),plain(obj.startedLocal),plain(obj.finishedLocal),sec,Number(it.n)||i+1,plain(it.itemId),act,plain(has.call(tt,act)?tt[act]:""),prac?0:1,plain(it.word),plain(it.target),(Array.isArray(it.responses)?it.responses:[]).map(plain).join(" | "),it.correct?1:0,it.firstTry?1:0,Number(it.attempts)||0,Math.max(0,Math.round(Number(it.ms)||0)),sup,plain(it.flag)].concat(pr?[cnt(it.digitsCorrect),cnt(it.digitsPossible)]:[]).map(resCsvCell).join(",");});var pref=[pk.id,pk.version,pk.form,obj.sessionId].map(function(v){return typeof v==="string"?v:(typeof v==="number"&&isFinite(v)?String(v):"");}).join("|").slice(0,600);return{method:"fnv1a",value:fnv1a(pref+"\\n"+lines.join("\\n")),note:"detects accidental edits, not deliberate ones"};}',
@@ -5143,6 +5147,7 @@
       wsSubtitleHtml(model.subtitle),
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
+      '<main>',
       wsBilingualHeaderHtml(model.bilingual),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsWorkedExamplesHtml(model.workedExamples),
@@ -5152,6 +5157,7 @@
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualFamilyHtml(model.bilingual),
       creditsHtml,
       keyHtml,
+      '</main>',
       wsTemplateScriptTag('vocab', Object.assign({}, model, {
         hiddenItems: vocabTplHiddenItems,
         itemTextOverrides: vocabTplItemTextOverrides
@@ -5225,6 +5231,7 @@
       '<h1 class="ws-title">' + wsEsc(model.title) + wsEsc(formSuffix) + '</h1>',
       '<p class="ws-key-banner">' + wsEsc(WS_KEY_NOTICE) + '</p>',
       '</header>',
+      '<main>',
       '<section class="ws-key ws-key-standalone" aria-label="Teacher answer key">',
       '<h2>Teacher Answer Key</h2>',
       keySections.map(function (sec) {
@@ -5233,6 +5240,7 @@
         }).join('') + '</ol>';
       }).join('') || '<p>No answer key items available.</p>',
       '</section>',
+      '</main>',
       '</body>',
       '</html>'
     ].join('\n');
@@ -5294,6 +5302,9 @@
     '.frayer-target-word{display:block;font-size:17px;font-weight:700;color:#000000;overflow-wrap:anywhere;line-height:1.15}',
     '.frayer-target-bi{display:block;margin-top:2px;font-size:11.5px;font-weight:400;line-height:1.25;color:#000000}',
     '.frayer-target-bi [dir="rtl"]{direction:rtl;unicode-bidi:isolate}',
+    ':focus-visible{outline:3px solid #000000;outline-offset:2px}',
+    '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+    '@media (forced-colors:active){body,.frayer-card,.frayer-quad,.frayer-center,.ws-header{background:Canvas;color:CanvasText;border-color:CanvasText}}',
     '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}}'
   ].join('');
 
@@ -5399,7 +5410,9 @@
       '</head>',
       '<body data-frayer="true" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '">',
       '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
+      '<main>',
       pagesHtml,
+      '</main>',
       '</body>',
       '</html>'
     ].join('\n');
@@ -5554,7 +5567,9 @@
       '</head>',
       '<body data-duplex-flashcards="true" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '">',
       '<p class="ws-noprint">Print double-sided (flip on long edge) at 100% scale, then cut along the dashed lines. Odd pages = word fronts; even pages = horizontally mirrored definitions.</p>',
+      '<main>',
       pagesHtml,
+      '</main>',
       '</body>',
       '</html>'
     ].join('\n');
@@ -6064,6 +6079,7 @@
       wsSubtitleHtml(model.subtitle),
       wsHeaderMetaHtml(model.headerFields),
       '</header>',
+      '<main>',
       wsBilingualHeaderHtml(model.bilingual),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualGlossaryHtml(model.bilingualGlossary, model.bilingualLang, model.homeLanguages),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsWorkedExamplesHtml(model.workedExamples),
@@ -6071,6 +6087,7 @@
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsSelfReflectionHtml(model.selfReflection),
       (model.mode === 'probe' || model.mode === 'check') ? '' : wsBilingualFamilyHtml(model.bilingual),
       keyHtml,
+      '</main>',
       wsTemplateScriptTag('read-along', model, {
         syllables: model.showSyllables,
         bold: model.showBold,
@@ -6131,6 +6148,7 @@
       '<h1 class="ws-title">' + wsEsc(model.title) + '</h1>',
       '<p class="ws-key-banner">' + wsEsc(WS_KEY_NOTICE) + '</p>',
       '</header>',
+      '<main>',
       '<section class="ws-key ws-key-standalone" aria-label="Teacher answer key">',
       '<h2>Teacher Answer Key</h2>',
       keySections.map(function (sec) {
@@ -6139,6 +6157,7 @@
         }).join('') + '</ol>';
       }).join('') || '<p>No answer key items available.</p>',
       '</section>',
+      '</main>',
       '</body>',
       '</html>'
     ].join('\n');
@@ -7335,7 +7354,7 @@ function createWordSoundsTeachingFocus() {
       + '.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:8px 0;font-size:9.5pt;break-inside:avoid;page-break-inside:avoid}'
       + '.box{border:1px solid #444;padding:6px 8px;margin-top:6px;break-inside:avoid;page-break-inside:avoid}'
       + wsCvdCss(o)
-      + '</style></head><body><header class="di-head">' + headParts.join('') + '</header>' + bodyParts.join('') + '</body></html>';
+      + '</style></head><body><header class="di-head">' + headParts.join('') + '</header><main>' + bodyParts.join('') + '</main></body></html>';
   }
 
   // ---------------------------------------------------------------------------
@@ -14740,12 +14759,13 @@ function createWordSoundsTeachingFocus() {
         var sEl = el('section', 'pc-score-sec');
         sEl.appendChild(el('h3', '', sec.label));
         var tbl = el('table', 'pc-score-tbl');
+        tbl.setAttribute('aria-label', (sec.label || 'Section') + ' scoring sheet');
         var thead = el('thead');
         var htr = el('tr');
         var cols = sc
           ? [['pc-score-num', '#'], ['', 'Item / Audio Prompt'], ['', 'Expected Answer'], ['pc-score-sc', 'Score'], ['pc-score-rep', 'Rep.'], ['pc-score-nt', 'Notes / Error Pattern']]
           : [['pc-score-num', '#'], ['', 'Item / Audio Prompt'], ['pc-score-dn', 'Done'], ['pc-score-nt', 'Notes']];
-        cols.forEach(function (c) { htr.appendChild(el('th', c[0], c[1])); });
+        cols.forEach(function (c) { var th = el('th', c[0], c[1]); th.scope = 'col'; htr.appendChild(th); });
         thead.appendChild(htr);
         tbl.appendChild(thead);
         var tb = el('tbody');

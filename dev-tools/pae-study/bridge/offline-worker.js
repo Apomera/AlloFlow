@@ -44,6 +44,7 @@ function fileTrack(file) {
   const entry = manifest.files[file];
   const core = entry ? entry[2] : 0;
   const language = entry ? entry[3] : '';
+  if (/^pae_bridge_audio\/(?:[a-z]{2}\/)?lib-guide-/.test(file)) return 'shared';
   if (/^pae_bridge_audio\/(?:mcq-hiset-|mcq-acc-|lesson-hiset-|lesson-acc-|vocab-hiset-|hiset-lab-|hiset-passage-|hiset-write-|ch-hiset-)/.test(file)) return 'hiset';
   if (/^pae_bridge_audio\/(?:mcq-uscis-|lesson-uscis-|vocab-uscis-|uscis-civics-|uscis-ans-|uscis-n400-)/.test(file) ||
       /^pae_audio\/uscis-(?:read|write)-/.test(file)) return 'uscis';
@@ -53,7 +54,7 @@ function fileTrack(file) {
   if (/^pae_bridge_audio\/(?:mcq-casas-|lesson-casas-|vocab-casas-|casas-listen-|pron-pair-|esol-sent-|esol-gram-|story-|casas-prac-|casas-doc-|diag-|esol-q-|rp-model-|leslla-num-)/.test(file) ||
       /^pae_audio\/(?:casas-|esol-|prelit-|roleplay-|shadow-)/.test(file) ||
       /^pae_prelit_audio\//.test(file) ||
-      /^pae_bridge_audio\/[a-z]{2}\/lib-/.test(file)) return 'esol';
+      /^pae_bridge_audio\/[a-z]{2}\/(?:lib-|leslla-num-)/.test(file)) return 'esol';
   if (/^pae_multilingual_audio\//.test(file)) {
     return core && !language && !file.startsWith('pae_multilingual_audio/en/') ? 'shared' : 'esol';
   }

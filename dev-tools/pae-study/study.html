@@ -141,6 +141,16 @@
         <!-- PAE v4.1: Guided 3-Path Daily Learner Stepper (Day 1–12) -->
         <section id="pae-guided-paths-mount" class="pae-guided-paths-mount" aria-label="My Daily 15-Minute Learning Path"></section>
 
+        <!-- Phase 18: 1-Tap 16-Language Spoken Home-Language Orientation -->
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="welcome">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-welcome" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-welcome" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
+
         <!-- Phase 17 #1: Instant Quick-Find Activity Search Bar -->
         <section id="pae-quick-find" class="quick-find-bar" aria-labelledby="pae-quick-find-label">
           <div class="quick-find-head">
@@ -343,6 +353,7 @@
             </div>
 
             <div class="metrics-grid" id="diag-summary-kpis"></div>
+            <div id="diag-growth-chart-mount" class="pae-diag-growth-wrap" hidden></div>
 
             <div class="subpanel">
               <h3>Strand-by-Strand Diagnostic Snapshot (5 Strands)</h3>
@@ -425,6 +436,14 @@
 
       <!-- ==================== TAB 2: ESOL PRACTICE ==================== -->
       <div id="tab-esol" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-esol" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="esol">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-esol" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-esol" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- Wave B: Audio-First Pre-Literate / SLIFE & CASAS EFL 1 Phonics Ramp -->
         <section class="lab-card" id="prelit-lab" aria-labelledby="prelit-title">
           <div class="score-heading">
@@ -585,6 +604,29 @@
             </div>
           </div>
           <div id="vocab-flashcard-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
+        </section>
+
+        <!-- Phase 19 #4: Point, Tap & Speak In-Person Communication Cards -->
+        <section class="lab-card" id="tap-speak-cards" aria-labelledby="tap-speak-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">In-Person Communication · School, Clinic, Bus, Work &amp; Housing</p>
+              <h2 id="tap-speak-title" tabindex="-1" lang="en" dir="ltr">Point, Tap &amp; Speak Communication Cards</h2>
+            </div>
+            <div class="actions pae-mt-0">
+              <button type="button" id="tap-speak-audio-stop" hidden data-i18n="stopAudio">Stop audio</button>
+              <span id="tap-speak-audio-note" class="small" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="small" lang="en" dir="ltr">Show your screen or tap Play to communicate clearly at a school desk, clinic, METRO bus, or workplace—large English on top, your home language below.</p>
+          <div class="tap-speak-controls">
+            <div class="filter-bar" id="tap-speak-cats" role="group" aria-label="Filter communication cards by setting"></div>
+            <label class="tap-speak-lang-picker" for="tap-speak-lang">
+              <span data-i18n="languageLabel">Language</span>
+              <select id="tap-speak-lang" aria-label="Card home language"></select>
+            </label>
+          </div>
+          <div id="tap-speak-grid" class="tap-speak-grid"></div>
         </section>
 
         <!-- PAE ESOL Levels 1-5 & Workforce English Lab -->
@@ -766,6 +808,14 @@
 
       <!-- ==================== TAB 3: HiSET PREP ==================== -->
       <div id="tab-hiset" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-hiset" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="hiset">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-hiset" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-hiset" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- NEW v3: Full Timed HiSET Simulated Exam Mode -->
         <section class="lab-card" id="hiset-exam-lab" aria-labelledby="hiset-exam-heading">
           <div class="score-heading">
@@ -1003,6 +1053,14 @@
 
       <!-- ==================== TAB 4: CASAS DOCS ==================== -->
       <div id="tab-casas" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-casas" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="casas">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-casas" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-casas" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- CASAS STEPS Authentic Real-World Document Lab -->
         <section class="lab-card" id="casas-docs-lab" aria-labelledby="casas-docs-title">
           <div class="score-heading">
@@ -1067,6 +1125,14 @@
 
       <!-- ==================== TAB 5: USCIS CIVICS ==================== -->
       <div id="tab-uscis" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-uscis" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="uscis">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-uscis" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-uscis" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- Full 4-Part USCIS Naturalization Suite -->
         <section class="lab-card" id="uscis-suite" aria-labelledby="uscis-suite-title">
           <div class="score-heading">
@@ -1225,6 +1291,14 @@
 
       <!-- ==================== TAB 6: DIGITAL SKILLS ==================== -->
       <div id="tab-diglit" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-diglit" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="diglit">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-diglit" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-diglit" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- Digital Literacy Skills Lab -->
         <section class="lab-card" id="diglit-lab" aria-labelledby="diglit-title">
           <div class="score-heading">
@@ -1279,6 +1353,18 @@
               <button type="button" class="primary" id="diglit-typing-next">Next drill →</button>
             </div>
           </div>
+        </section>
+
+        <!-- Phase 19 #1: PPS Parent & Family Digital Bridge -->
+        <section class="lab-card" id="pps-parent-bridge" aria-labelledby="pps-parent-bridge-title">
+          <div class="score-heading">
+            <div>
+              <p class="overline" lang="en" dir="ltr">Portland Public Schools Family Skills · 100% Sample Data · Zero Storage</p>
+              <h2 id="pps-parent-bridge-title" tabindex="-1">PPS Parent &amp; Family Digital Bridge</h2>
+            </div>
+          </div>
+          <p class="small">Practice checking attendance, missing assignments, bus/nurse info, and teacher messages safely offline using a realistic sample student portal.</p>
+          <div id="pps-parent-bridge-mount" class="pae-v4-mount" lang="en" dir="ltr"></div>
         </section>
 
         <!-- NEW v3: 3 Hands-On Interactive Digital Literacy Sandboxes -->
@@ -1411,6 +1497,14 @@
 
       <!-- ==================== TAB 7: CAREER & JOBS ==================== -->
       <div id="tab-career" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-career" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="career">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-career" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-career" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- Three Verified PAE Career & College Credential Packs -->
         <section class="lab-card" id="cred-lab" aria-labelledby="cred-title">
           <div class="score-heading">
@@ -1614,6 +1708,14 @@
 
       <!-- ==================== TAB 8: STUDY HOURS & COACH ROLLUP ==================== -->
       <div id="tab-hours" class="studio-panel" role="tabpanel" aria-labelledby="studio-tab-hours" hidden>
+        <div class="pae-home-guide-bar">
+          <button type="button" class="pae-home-guide-btn" data-guide-key="hours">
+            <span class="pae-home-guide-ico" aria-hidden="true">🔊</span>
+            <span class="pae-home-guide-label" data-i18n="listenInHomeLang">Hear guide in English</span>
+          </button>
+          <button type="button" id="pae-home-guide-stop-hours" class="pae-home-guide-stop" hidden data-i18n="stopAudio">Stop audio</button>
+          <span id="pae-home-guide-note-hours" class="small pae-home-guide-note" role="status" aria-live="polite" dir="auto"></span>
+        </div>
         <!-- Personal practice log -->
         <section class="lab-card" id="hours-lab" aria-labelledby="hours-title">
           <div class="score-heading">

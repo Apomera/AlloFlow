@@ -31,6 +31,7 @@
     careerResumeTemplates = null,
     casasListening = null,
     hisetLabs = null,
+    ppsParentBridge = null,
     extraBridgeAudio = {},
   } = paeBankData;
   const v4Addons = (typeof window !== 'undefined' && window.PaeStudyV4Addons) ? window.PaeStudyV4Addons : null;
@@ -448,6 +449,10 @@
   let careerResumeCtrl = null;
   let vocabFlashcardCtrl = null;
   let uscisOfficerCtrl = null;
+  let ppsParentBridgeCtrl = null;
+  let tapSpeakCat = 'school';
+  let tapSpeakLang = (phrasebook?.languages && phrasebook.languages.includes(uiLang) && uiLang !== 'en') ? uiLang : 'fr';
+  let tapSpeakLangManual = false;
   let casasListenCtrl = null;
   let hisetChartLabCtrl = null;
   let hisetModelEssaysCtrl = null;
@@ -617,6 +622,12 @@
       if ($('pb-lang-select')) $('pb-lang-select').value = pbLang;
       if (!isInitialBoot || pbChanged) renderPhrasebookGrid();
     }
+    if (!tapSpeakLangManual && phrasebook && phrasebook.languages.includes(uiLang)) {
+      const nextTsLang = uiLang === 'en' ? 'fr' : uiLang;
+      tapSpeakLang = nextTsLang;
+      if ($('tap-speak-lang')) $('tap-speak-lang').value = tapSpeakLang;
+      renderTapSpeakCards();
+    }
     if (!prelitGlossManual && prelitPhonics && prelitGlossLanguages().includes(uiLang)) {
       prelitGlossLang = uiLang;
       if ($('prelit-gloss-lang')) $('prelit-gloss-lang').value = prelitGlossLang;
@@ -643,6 +654,13 @@
         'Search: resume, balance scale, listening, N-400, paystub, stories...'
       );
       if ($('pae-quick-find-input').value.trim()) renderQuickFindResults($('pae-quick-find-input').value);
+    }
+    if (v4Addons) {
+      if (typeof v4Addons.setTranslator === 'function') v4Addons.setTranslator(t, () => uiLang);
+      if (typeof v4Addons.localizeDom === 'function') v4Addons.localizeDom(document, t);
+    }
+    if (numeracyCtrl && typeof numeracyCtrl.setUiLang === 'function') {
+      numeracyCtrl.setUiLang(uiLang);
     }
     if ($('ql-start-practice')) {
       $('ql-start-practice').textContent = t('startPracticeArrow', 'Start 5 practice questions →');
@@ -3676,7 +3694,7 @@
   }
 
   function hideAllStopButtons() {
-    for (const id of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop', 'signs-audio-stop', 'cm-audio-stop', 'diag-audio-stop', 'hiset-write-audio-stop', 'hiset-exam-audio-stop', 'diglit-audio-stop', 'cred-exam-audio-stop', 'ql-audio-stop', 'pron-audio-stop', 'sg-audio-stop', 'ra-audio-stop', 'vocab-audio-stop', 'casas-listen-audio-stop', 'hiset-lab-audio-stop']) {
+    for (const id of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop', 'signs-audio-stop', 'cm-audio-stop', 'diag-audio-stop', 'hiset-write-audio-stop', 'hiset-exam-audio-stop', 'diglit-audio-stop', 'cred-exam-audio-stop', 'ql-audio-stop', 'pron-audio-stop', 'sg-audio-stop', 'ra-audio-stop', 'vocab-audio-stop', 'casas-listen-audio-stop', 'hiset-lab-audio-stop', 'tap-speak-audio-stop', 'pae-home-guide-stop-welcome', 'pae-home-guide-stop-esol', 'pae-home-guide-stop-hiset', 'pae-home-guide-stop-casas', 'pae-home-guide-stop-uscis', 'pae-home-guide-stop-diglit', 'pae-home-guide-stop-career', 'pae-home-guide-stop-hours']) {
       if ($(id)) $(id).hidden = true;
     }
   }
@@ -4369,6 +4387,14 @@
     if (!d.hasActivity) {
       preview.append(el('p', t('waitlistSlipEmpty', 'Practice any lesson, quiz, or study session to fill this summary slip.'), 'small'));
     }
+    if ((diagResults.formA || diagResults.formB) && diagnosticTvm?.diagnostic?.strands && v4Addons && typeof v4Addons.buildDiagnosticGrowthSvg === 'function') {
+      const chartCard = el('div', undefined, 'pae-diag-growth-wrap');
+      chartCard.append(
+        el('p', 'Diagnostic Pre → Post Strand Growth (Form A → Form B)', 'pae-diag-growth-title'),
+        v4Addons.buildDiagnosticGrowthSvg(document, diagnosticTvm.diagnostic.strands, diagResults.formA, diagResults.formB)
+      );
+      preview.append(chartCard);
+    }
     const wrap = el('div', undefined, 'table-wrap');
     const table = el('table', undefined, 'log-table');
     table.setAttribute('aria-label', t('waitlistSlipTitle', 'Waitlist Study Summary Slip'));
@@ -4469,6 +4495,15 @@
       );
     }
     wrap.append(table);
+
+    if ((diagResults.formA || diagResults.formB) && diagnosticTvm?.diagnostic?.strands && v4Addons && typeof v4Addons.buildDiagnosticGrowthSvg === 'function') {
+      const chartCard = el('div', undefined, 'pae-diag-growth-wrap');
+      chartCard.append(
+        el('p', 'Diagnostic Pre → Post Strand Growth (Form A → Form B)', 'pae-diag-growth-title'),
+        v4Addons.buildDiagnosticGrowthSvg(document, diagnosticTvm.diagnostic.strands, diagResults.formA, diagResults.formB)
+      );
+      wrap.append(chartCard);
+    }
 
     const disc = el('p', t('waitlistSlipDisclaimer', 'Independent self-study practice summary only. Does not replace official placement, attendance, or exam scores.') + ' Verification code: ' + slipJson.verificationCode, 'slip-print-disclaimer');
     wrap.append(disc);
@@ -4621,6 +4656,11 @@
     pbSearchQuery = '';
     if ($('pb-search')) $('pb-search').value = '';
     renderPhrasebookGrid();
+    tapSpeakCat = 'school';
+    tapSpeakLangManual = false;
+    tapSpeakLang = uiLang === 'en' ? 'fr' : uiLang;
+    if ($('tap-speak-lang')) $('tap-speak-lang').value = tapSpeakLang;
+    renderTapSpeakCards();
     civicsSearchQuery = '';
     if ($('civics-search')) $('civics-search').value = '';
     renderCivicsDeck();
@@ -5263,6 +5303,7 @@
 
   function setStudioTab(tabId, opts = {}) {
     if (!STUDIO_TABS.includes(tabId)) return;
+    if (activeStudioTab && activeStudioTab !== tabId) stopPlayback();
     activeStudioTab = tabId;
     if (tabId === 'tab-hours') renderTvmTable();
     for (const id of STUDIO_TABS) {
@@ -7917,11 +7958,16 @@
       if ($('diag-status-badge')) $('diag-status-badge').textContent = '15-Item Pre & Matched Post · Informal Practice';
       if ($('diag-review-panel')) $('diag-review-panel').hidden = true;
       if ($('diag-answer-review-list')) $('diag-answer-review-list').replaceChildren();
+      if ($('diag-growth-chart-mount')) {
+        $('diag-growth-chart-mount').hidden = true;
+        $('diag-growth-chart-mount').replaceChildren();
+      }
       renderPersonalStudyPlan();
       return;
     }
     revealAncestorDetails($('diagnostic-lab'));
     renderPersonalStudyPlan();
+    renderWaitlistSummarySlip();
 
     const diag = diagnosticTvm.diagnostic;
     if ($('diag-status-badge')) {
@@ -7947,6 +7993,14 @@
     const summary = el('div', undefined, 'metric-card');
     summary.append(el('strong', post ? 'Form B practice' : 'Form A practice'), el('span', latest.rawScore + ' / 15 (' + Math.round((100 * latest.rawScore) / 15) + '%)'));
     $('diag-summary-kpis').append(summary);
+
+    if ($('diag-growth-chart-mount') && v4Addons && typeof v4Addons.buildDiagnosticGrowthSvg === 'function') {
+      $('diag-growth-chart-mount').hidden = false;
+      $('diag-growth-chart-mount').replaceChildren(
+        el('p', 'Pre → Post Diagnostic Growth Chart (Form A → Form B)', 'pae-diag-growth-title'),
+        v4Addons.buildDiagnosticGrowthSvg(document, diag.strands, pre, post)
+      );
+    }
 
     // Strand-by-Strand table
     $('diag-strand-tbody').replaceChildren();
@@ -9613,6 +9667,7 @@
   function initV4Engines() {
     initGuidedPathsEngine();
     if (!v4Addons) return;
+    if (typeof v4Addons.setTranslator === 'function') v4Addons.setTranslator(t, () => uiLang);
     initMobileAudioBar();
     initWaitlistWelcomeCard();
     mountRoleplayVoiceSim();
@@ -9689,7 +9744,9 @@
         $('prelit-numeracy-mount'),
         prelitPhonics.survivalNumeracy,
         {
-          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'prelit-audio-stop', 'prelit-audio-note', opts?.onEnd),
+          t,
+          getUiLang: () => uiLang,
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, opts?.lang || 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'prelit-audio-stop', 'prelit-audio-note', opts?.onEnd),
           stopItemAudio: stopPlayback,
           onChange: () => {
             renderWaitlistSummarySlip();
@@ -9839,7 +9896,10 @@
       );
     }
     if ($('maine-budget-mount') && typeof v4Addons.mountMaineBudgetLab === 'function') {
-      maineBudgetCtrl = v4Addons.mountMaineBudgetLab($('maine-budget-mount'));
+      maineBudgetCtrl = v4Addons.mountMaineBudgetLab($('maine-budget-mount'), { t });
+    }
+    if ($('pps-parent-bridge-mount') && ppsParentBridge && typeof v4Addons.mountPpsParentBridge === 'function') {
+      ppsParentBridgeCtrl = v4Addons.mountPpsParentBridge($('pps-parent-bridge-mount'), ppsParentBridge, { t });
     }
     if (typeof v4Addons.createVoiceCompareWidget === 'function') {
       if ($('rp-voice-compare-mount')) {
@@ -9903,7 +9963,7 @@
         else if (typeof vc.erase === 'function') vc.erase();
       } catch (_) {}
     }
-    for (const runner of [casasSim, cnaTimedExam, cdlTimedExam, numeracyCtrl, pronLabCtrl, sentGramCtrl, readAlongCtrl, vocabFlashcardCtrl, careerResumeCtrl, uscisOfficerCtrl, casasListenCtrl, hisetChartLabCtrl, hisetModelEssaysCtrl, maineBudgetCtrl]) {
+    for (const runner of [casasSim, cnaTimedExam, cdlTimedExam, numeracyCtrl, pronLabCtrl, sentGramCtrl, readAlongCtrl, vocabFlashcardCtrl, careerResumeCtrl, uscisOfficerCtrl, casasListenCtrl, hisetChartLabCtrl, hisetModelEssaysCtrl, maineBudgetCtrl, ppsParentBridgeCtrl]) {
       if (!runner) continue;
       try {
         if (doReset && typeof runner.reset === 'function') runner.reset();
@@ -10266,6 +10326,22 @@
       }),
     },
     {
+      id: 'pps-parent-bridge',
+      title: 'PPS Parent & Family Digital Bridge',
+      badge: 'Digital Skills',
+      desc: 'Practice Infinite Campus attendance, missing grades, bus/nurse info & teacher messages.',
+      keywords: 'parent family infinite campus classroom absence grades missing assignment teacher message school nurse pps portland',
+      jump: () => jumpToQuickFindSection('tab-diglit', 'pps-parent-bridge-title', { scrollId: 'pps-parent-bridge' }),
+    },
+    {
+      id: 'tap-speak-cards',
+      title: 'Point, Tap & Speak Communication Cards',
+      badge: 'ESOL Practice',
+      desc: 'Show screen or play audio in English + 15 home languages at a school desk, clinic or bus.',
+      keywords: 'point tap speak interpreter school desk clinic bus work housing communication cards bilingual translate',
+      jump: () => jumpToQuickFindSection('tab-esol', 'tap-speak-title', { scrollId: 'tap-speak-cards' }),
+    },
+    {
       id: 'hours-slip-qr',
       title: 'Waitlist Study Summary Slip & 1-Scan QR',
       badge: 'Study Hours',
@@ -10451,11 +10527,137 @@
     }
   }
 
+  // ==================== PHASE 18 & 19: SPOKEN HOME-LANGUAGE ORIENTATION & POINT-TAP-SPEAK CARDS ====================
+  const HOME_GUIDE_KEY_MAP = {
+    welcome: 'libGuideWelcome',
+    esol: 'libGuideEsol',
+    hiset: 'libGuideHiset',
+    casas: 'libGuideCasas',
+    uscis: 'libGuideUscis',
+    diglit: 'libGuideDiglit',
+    career: 'libGuideCareer',
+    hours: 'libGuideHours',
+  };
+
+  function homeGuideAudioUrl(guideKey, langCode) {
+    const safeKey = Object.prototype.hasOwnProperty.call(HOME_GUIDE_KEY_MAP, guideKey) ? guideKey : 'welcome';
+    const safeLang = normalizeLangCode(langCode || uiLang) || 'en';
+    return safeLang === 'en'
+      ? ('./pae_bridge_audio/lib-guide-' + safeKey + '.mp3')
+      : ('./pae_bridge_audio/' + safeLang + '/lib-guide-' + safeKey + '.mp3');
+  }
+
+  function initHomeLanguageGuides() {
+    for (const btn of document.querySelectorAll('button.pae-home-guide-btn[data-guide-key]')) {
+      const key = btn.dataset.guideKey;
+      const i18nKey = HOME_GUIDE_KEY_MAP[key];
+      if (!i18nKey) continue;
+      const stopId = 'pae-home-guide-stop-' + key;
+      const noteId = 'pae-home-guide-note-' + key;
+      if ($(stopId)) $(stopId).onclick = stopPlayback;
+      btn.onclick = () => {
+        const activeLang = normalizeLangCode(uiLang) || 'en';
+        const url = homeGuideAudioUrl(key, activeLang);
+        const fallbackText = t(i18nKey, t('listenInHomeLang', 'Hear guide in English'));
+        playGuidedAudioUrl(url, fallbackText, activeLang, 1, stopId, noteId);
+      };
+    }
+  }
+
+  const TAP_SPEAK_CATS = [
+    { id: 'school', label: 'School', pbCat: 'learning-lab' },
+    { id: 'clinic', label: 'Clinic', pbCat: 'health-clinic' },
+    { id: 'bus', label: 'Bus', pbCat: 'housing-city', busOnly: true },
+    { id: 'work', label: 'Work', pbCat: 'work-jobs' },
+    { id: 'housing', label: 'Housing', pbCat: 'housing-city', housingOnly: true },
+  ];
+
+  function renderTapSpeakCards() {
+    const catRow = $('tap-speak-cats');
+    const grid = $('tap-speak-grid');
+    if (!catRow || !grid || !phrasebook || !Array.isArray(phrasebook.phrases)) return;
+
+    catRow.replaceChildren();
+    for (const c of TAP_SPEAK_CATS) {
+      const b = button(c.label, () => {
+        tapSpeakCat = c.id;
+        renderTapSpeakCards();
+      });
+      b.dataset.tapSpeakCat = c.id;
+      b.setAttribute('aria-pressed', String(tapSpeakCat === c.id));
+      catRow.append(b);
+    }
+
+    const activeCat = TAP_SPEAK_CATS.find(c => c.id === tapSpeakCat) || TAP_SPEAK_CATS[0];
+    const items = phrasebook.phrases.filter(ph => {
+      if (ph.category !== activeCat.pbCat) return false;
+      const enLow = String(ph.text?.en || '').toLowerCase();
+      if (activeCat.busOnly) return /\b(bus|metro|stop|transfer|fare|ride|route)\b/.test(enLow);
+      if (activeCat.housingOnly) return !/\b(bus|metro|stop|transfer|fare|ride|route)\b/.test(enLow);
+      return true;
+    }).slice(0, 6);
+
+    const homeCode = (phrasebook.languages.includes(tapSpeakLang) && tapSpeakLang !== 'en') ? tapSpeakLang : 'fr';
+    const homeMeta = i18n?.languages?.[homeCode] || { nativeName: homeCode.toUpperCase(), label: homeCode.toUpperCase() };
+    const homeRtl = isRtlLang(homeCode);
+
+    grid.replaceChildren();
+    for (const ph of items) {
+      const card = el('article', undefined, 'tap-speak-card');
+      card.dataset.tapSpeakPhrase = ph.id;
+
+      const top = el('div', undefined, 'tap-speak-half is-en');
+      top.setAttribute('lang', 'en');
+      top.setAttribute('dir', 'ltr');
+      const enText = el('p', ph.text?.en || '', 'tap-speak-phrase-en');
+      const enBtn = button('🔊 Play English', () => playPhrasebookAudio('en', ph.id, ph.text?.en || '', 1, 'tap-speak-audio-stop', 'tap-speak-audio-note'));
+      enBtn.className = 'primary tap-speak-play-btn';
+      enBtn.dataset.tapSpeakAudio = 'en:' + ph.id;
+      top.append(enText, enBtn);
+
+      const bot = el('div', undefined, 'tap-speak-half is-home');
+      bot.setAttribute('lang', homeCode);
+      bot.setAttribute('dir', homeRtl ? 'rtl' : 'ltr');
+      const homeText = el('p', ph.text?.[homeCode] || ph.text?.en || '', 'tap-speak-phrase-home');
+      const homeBtn = button('🔊 Play ' + homeMeta.nativeName, () => playPhrasebookAudio(homeCode, ph.id, ph.text?.[homeCode] || '', 1, 'tap-speak-audio-stop', 'tap-speak-audio-note'));
+      homeBtn.className = 'tap-speak-play-btn';
+      homeBtn.dataset.tapSpeakAudio = homeCode + ':' + ph.id;
+      bot.append(homeText, homeBtn);
+
+      card.append(top, bot);
+      grid.append(card);
+    }
+  }
+
+  function initTapSpeakCards() {
+    const sel = $('tap-speak-lang');
+    if ($('tap-speak-audio-stop')) $('tap-speak-audio-stop').onclick = stopPlayback;
+    if (sel && phrasebook && Array.isArray(phrasebook.languages)) {
+      sel.replaceChildren();
+      for (const code of phrasebook.languages) {
+        if (code === 'en') continue;
+        const meta = i18n?.languages?.[code];
+        const label = meta ? (meta.nativeName + ' (' + meta.label + ')') : code.toUpperCase();
+        sel.append(new Option(label, code));
+      }
+      if (!phrasebook.languages.includes(tapSpeakLang) || tapSpeakLang === 'en') tapSpeakLang = 'fr';
+      sel.value = tapSpeakLang;
+      sel.onchange = () => {
+        tapSpeakLangManual = true;
+        tapSpeakLang = sel.value;
+        renderTapSpeakCards();
+      };
+    }
+    renderTapSpeakCards();
+  }
+
   // Initial render
   initStudioTabs();
   initViewModeSwitch();
   initLanguageSwitcher();
   initQuickFindSearch();
+  initHomeLanguageGuides();
+  initTapSpeakCards();
   renderWaitlist();
   initPrelitPhonics();
   renderDigLitAreaFilters();

@@ -17875,7 +17875,7 @@
             onClick: function () { var saved = finalizeSession(); if (saved) addToast("Session saved."); },
             style: { padding: "10px 18px", borderRadius: 10, border: "none", background: "var(--da-btn-green)", color: "var(--da-on-accent)", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }
           }, "✓ Save session") : h("button", { type: 'button',
-            onClick: function () { daAskConfirm({ message: daArchiveIncompleteConfirm, confirmLabel: daArchiveIncompleteLabel, onConfirm: function () { if (archiveIncompleteSession(s.incompleteReason || "interrupted")) addToast("Incomplete assessment record saved without interpretation."); } }); },
+            onClick: function () { daAskConfirm({ message: daArchiveIncompleteConfirm, confirmLabel: daArchiveIncompleteLabel, onConfirm: function () { if (archiveIncompleteSession(s.incompleteReason || "interrupted")) addToast(__alloT("da.incomplete_saved_toast", "Incomplete assessment record saved without interpretation.")); } }); },
             style: { padding: "10px 18px", borderRadius: 10, border: "none", background: "var(--da-btn-amber)", color: "var(--da-on-accent)", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }
           }, daArchiveIncompleteLabel),
           // Phase K — IEP goal generator entry
@@ -17924,8 +17924,8 @@
               if (!progressMonitoring) { setMonitoringPanelOpen(true); generateProgressMonitoringForSession(Object.assign({}, sessionForGen, { iepGoals: iepGoals && iepGoals.length > 0 ? iepGoals.slice() : [] })); }
               addToast("✨ Generating all outputs in parallel…");
             },
-            "aria-label": "Generate all five output panels in parallel",
-            title: "Run IEP goals + accommodations + family letter + teacher handoff + monitoring plan in parallel",
+            "aria-label": __alloT("da.generate_all_outputs_aria", "Generate all five output panels in parallel"),
+            title: __alloT("da.generate_all_outputs_title", "Run IEP goals + accommodations + family letter + teacher handoff + monitoring plan in parallel"),
             style: { padding: "10px 18px", borderRadius: 10, border: "1px solid var(--da-violet-mid-2)", background: "var(--da-violet-tint)", color: "var(--da-violet-mid-2)", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }
           }, "✨ Generate all outputs") : null,
           // Phase E — Print packet

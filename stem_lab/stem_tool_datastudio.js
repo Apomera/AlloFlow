@@ -3413,10 +3413,10 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
           };
 
           return React.createElement("div", {
-            className: "p-4 space-y-4 rounded-2xl",
+            className: "p-2.5 sm:p-3 space-y-2.5 rounded-2xl",
             "data-datastudio-root": "true",
             "data-reduce-motion": reduceMotion ? "true" : undefined,
-            style: { color: _text, background: _bg, border: isContrast ? '2px solid #ffff00' : '1px solid ' + _border }
+            style: { maxWidth: '100%', overflowX: 'clip', boxSizing: 'border-box', color: _text, background: _bg, border: isContrast ? '2px solid #ffff00' : '1px solid ' + _border }
           },
             React.createElement("div", {
               role: "status",
@@ -3430,7 +3430,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
             // Bespoke Data Analytics Workbench Header
 
             React.createElement("div", {
-              className: "rounded-2xl p-4",
+              className: "rounded-2xl p-3",
               style: {
                 background: _heroBg,
                 border: isContrast ? '2px solid #ffff00' : '1px solid rgba(103,232,249,0.32)',
@@ -3438,16 +3438,16 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                 boxShadow: isContrast ? 'none' : '0 12px 28px rgba(8,47,73,0.18)'
               }
             },
-              React.createElement("div", { className: "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" },
+              React.createElement("div", { className: "flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between" },
 
                 React.createElement("div", { className: "min-w-0 flex-1" },
 
-                  React.createElement("div", { className: "text-xs font-black uppercase tracking-widest mb-1", style: { color: isContrast ? '#ffff00' : '#a5f3fc' } },
+                  React.createElement("div", { className: "text-xs font-black uppercase tracking-widest mb-0.5", style: { color: isContrast ? '#ffff00' : '#a5f3fc' } },
                     t('stem.datastudio.kicker', "DATA LITERACY · VISUAL ANALYTICS")),
 
-                  React.createElement("h3", { className: "text-xl font-black flex items-center gap-2", style: { color: isContrast ? '#ffff00' : '#ffffff', margin: 0 } }, t('stem.datastudio.data_studio', "📊 Charts & Graphs")),
+                  React.createElement("h3", { className: "text-lg sm:text-xl font-black flex items-center gap-2", style: { color: isContrast ? '#ffff00' : '#ffffff', margin: 0 } }, t('stem.datastudio.data_studio', "📊 Charts & Graphs")),
 
-                  React.createElement("p", { className: "text-xs mt-1 mb-2", style: { color: isContrast ? '#ffff00' : '#e0f2fe' } }, t('stem.datastudio.create_charts_import_data_explore_stat', "Create charts, import data & explore statistics")),
+                  React.createElement("p", { className: "text-xs mt-0.5 mb-1.5", style: { color: isContrast ? '#ffff00' : '#e0f2fe' } }, t('stem.datastudio.create_charts_import_data_explore_stat', "Create charts, import data & explore statistics")),
 
                   modeSwitcher
 
@@ -3494,7 +3494,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                     onClick: exportDataStudioHtmlReport,
                     "aria-label": t('stem.datastudio.export_report_html_aria', "Export Data Studio Report as printable HTML"),
                     className: "px-3 py-2 rounded-xl text-xs font-bold",
-                    style: { minHeight: 44, background: isContrast ? '#000000' : '#0284c7', border: '1px solid ' + (isContrast ? '#ffff00' : '#bae6fd'), color: isContrast ? '#ffff00' : '#ffffff' }
+                    style: { minHeight: 44, background: isContrast ? '#000000' : '#0369a1', border: '1px solid ' + (isContrast ? '#ffff00' : '#bae6fd'), color: isContrast ? '#ffff00' : '#ffffff' }
                   }, '\u2B07 ' + t('stem.datastudio.export_report_html', "Export Report (.html)")),
 
                   !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
@@ -3510,7 +3510,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               ),
               // Live KPI Telemetry Strip
               displayRows.length > 0 && React.createElement("div", {
-                className: "flex flex-wrap gap-2 mt-3 pt-3",
+                className: "flex flex-wrap gap-1.5 mt-2 pt-2",
                 role: "list",
                 "aria-label": t('stem.datastudio.live_kpi_aria', "Live dataset metrics"),
                 style: { borderTop: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.2)') }
@@ -3537,7 +3537,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
             workspaceTab !== 'literacy' && React.createElement(React.Fragment, null,
 
-            React.createElement("div", { className: "rounded-xl p-3 flex flex-wrap items-center gap-2", role: "region", "aria-label": t('stem.datastudio.chart_coach_recommendation','Chart Coach recommendation'), style: { background: _card, border: '1px solid ' + _border } },
+            React.createElement("div", { className: "rounded-xl p-2 flex flex-wrap items-center gap-2", role: "region", "aria-label": t('stem.datastudio.chart_coach_recommendation','Chart Coach recommendation'), style: { background: _card, border: '1px solid ' + _border } },
               React.createElement("div", { className: "min-w-0 flex-1" },
                 React.createElement("div", { className: "text-xs font-bold", style: { color: _accent } }, "Chart Coach suggests " + ((CHART_TYPES.find(function(type) { return type.id === recommendedChart; }) || { label: recommendedChart }).label)),
                 React.createElement("p", { className: "text-[0.6875rem]", style: { color: _muted } }, recommendationReason)
@@ -3549,7 +3549,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
             // Chart type selector
 
-            React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2", role: "group", "aria-label": t('stem.datastudio.chart_type','Chart type') },
+            React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5", role: "group", "aria-label": t('stem.datastudio.chart_type','Chart type') },
 
               CHART_TYPES.map(function (ct) {
                 var activeType = chartType === ct.id;
@@ -3557,16 +3557,16 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                   onClick: function () { if (ct.id !== chartType) { var prevUsed = (d.chartTypesUsed && typeof d.chartTypesUsed === 'object' && !Array.isArray(d.chartTypesUsed)) ? d.chartTypesUsed : {}; var used = Object.assign({}, prevUsed); used[ct.id] = true; updDSMany({ chartType: ct.id, chartTypesUsed: used }); } },
 
-                  className: "p-2.5 rounded-xl text-center transition-all",
+                  className: "flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl text-center transition-all",
                   "aria-pressed": activeType, "data-chart-type": ct.id, "aria-describedby": activeType ? "data-studio-chart-purpose" : undefined,
 
-                  style: { minHeight: 48, minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere", background: activeType ? _btnBg : _card, color: activeType ? _btnFg : _text, border: (activeType ? '2px solid ' + _btnBorder : '1px solid ' + _border), boxShadow: activeType && !isContrast ? '0 4px 12px rgba(14,116,144,0.22)' : 'none' }
+                  style: { minHeight: 44, minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere", background: activeType ? _btnBg : _card, color: activeType ? _btnFg : _text, border: (activeType ? '2px solid ' + _btnBorder : '1px solid ' + _border), boxShadow: activeType && !isContrast ? '0 4px 12px rgba(14,116,144,0.22)' : 'none' }
 
                 },
 
-                  React.createElement("div", { className: "text-lg", "aria-hidden": "true" }, ct.icon),
+                  React.createElement("span", { className: "text-base", "aria-hidden": "true" }, ct.icon),
 
-                  React.createElement("div", { className: "text-[0.6875rem] font-bold" }, ct.label)
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold" }, ct.label)
 
                 );
 
@@ -3576,7 +3576,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
 
 
-            React.createElement("p", { id: "data-studio-chart-purpose", className: "text-xs font-semibold px-3 py-2 rounded-lg", style: { color: _text, background: _card, borderLeft: '4px solid ' + _accent, borderTop: '1px solid ' + _border, borderRight: '1px solid ' + _border, borderBottom: '1px solid ' + _border } }, DATASTUDIO_ENGINE.safeOwnGet(chartPurposes, chartType, '')),
+            React.createElement("p", { id: "data-studio-chart-purpose", className: "text-xs font-semibold px-3 py-1.5 rounded-lg", style: { color: _text, background: _card, borderLeft: '4px solid ' + _accent, borderTop: '1px solid ' + _border, borderRight: '1px solid ' + _border, borderBottom: '1px solid ' + _border } }, DATASTUDIO_ENGINE.safeOwnGet(chartPurposes, chartType, '')),
 
             // Chart title
 
@@ -3588,7 +3588,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
               placeholder: t('stem.datastudio.chart_title', "Chart title..."), "aria-label": t('stem.datastudio.chart_title',"Chart title"),
 
-              className: "w-full px-3 py-2 rounded-xl text-sm font-bold text-center",
+              className: "w-full px-3 py-1.5 rounded-xl text-sm font-bold text-center",
 
               style: { background: _card, border: '1px solid ' + _border, color: _text, outline: '2px solid transparent' },
               onFocus: function(e) { e.target.style.boxShadow = '0 0 0 2px #0e7490'; }, onBlur: function(e) { e.target.style.boxShadow = 'none'; }
@@ -3599,7 +3599,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
             // ── SVG Chart Rendering ──
 
-            React.createElement("details", { className: "rounded-xl p-2.5", style: { background: _card, border: '1px solid ' + _border } },
+            React.createElement("details", { className: "rounded-xl p-2", style: { background: _card, border: '1px solid ' + _border } },
               React.createElement("summary", { className: "text-xs font-bold cursor-pointer", style: { color: _accent } }, "Chart settings"),
               React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2" },
                 React.createElement("label", { className: "text-[0.6875rem] font-bold" }, "Horizontal axis label",
@@ -4190,6 +4190,116 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               );
             })(),
 
+            // ── Outlier Leverage, Mean vs. Median & Linear Scaling Proof Bench (Chart tab only) ──
+            workspaceTab === 'chart' && (function () {
+              var sb = (d._statBench && typeof d._statBench === 'object') ? d._statBench : {};
+              var base = (sb.baseline && typeof sb.baseline === 'object' && Array.isArray(sb.baseline.rows)) ? sb.baseline : null;
+              var maxStat = Math.max(10, Math.abs(mean), Math.abs(median), base ? Math.abs(base.mean) : 0, base ? Math.abs(base.median) : 0);
+              var meanW = Math.max(6, Math.min(340, (Math.max(0, mean) / maxStat) * 340));
+              var medW = Math.max(6, Math.min(340, (Math.max(0, median) / maxStat) * 340));
+              var baseMeanX = base ? (96 + Math.max(4, Math.min(340, (Math.max(0, base.mean) / maxStat) * 340))) : null;
+              var baseMedX = base ? (96 + Math.max(4, Math.min(340, (Math.max(0, base.median) / maxStat) * 340))) : null;
+              var maxVal = values.length ? Math.max.apply(null, values) : 50;
+              var dMean = base ? (mean - base.mean) : null;
+              var dMed = base ? (median - base.median) : null;
+              var rangeRatio = (base && base.range > 0) ? (range / base.range) : null;
+              return React.createElement('section', {
+                'data-ds-stat-bench': 'true',
+                'aria-label': t('stem.datastudio.sb_region_aria', 'Outlier Leverage, Mean versus Median, and Linear Scaling Proof Bench'),
+                className: 'rounded-2xl p-3',
+                style: { background: _card, border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), maxWidth: '100%', boxSizing: 'border-box' }
+              },
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                  React.createElement('h4', { style: { margin: 0, fontSize: 13, fontWeight: 900, color: _accent } }, t('stem.datastudio.sb_title', 'Outlier Leverage & Linear Scaling Proof Bench')),
+                  React.createElement('span', { style: { fontSize: 11, fontFamily: 'monospace', color: _muted } }, 'n = ' + values.length + ' \u00b7 Mean = ' + mean.toFixed(1) + ' \u00b7 Median = ' + median.toFixed(1) + ' \u00b7 Range = ' + range.toFixed(1))
+                ),
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': t('stem.datastudio.sb_controls_aria', 'Statistical transformation trials') },
+                  React.createElement('button', {
+                    type: 'button', 'data-ds-stat-trial': 'symmetric',
+                    onClick: function () {
+                      commitDataRows([
+                        { label: 'A', value: 20 }, { label: 'B', value: 30 }, { label: 'C', value: 40 }, { label: 'D', value: 50 }, { label: 'E', value: 60 }
+                      ], { _statBench: Object.assign({}, sb, { lastTrial: 'symmetric' }) }, t('stem.datastudio.sb_sr_symmetric', 'Loaded symmetric benchmark dataset 20 through 60.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: _svgBg, color: _text, border: '1px solid ' + _border }
+                  }, t('stem.datastudio.sb_symmetric', 'Symmetric [20\u201360]')),
+                  React.createElement('button', {
+                    type: 'button', 'data-ds-stat-trial': 'outlier',
+                    onClick: function () {
+                      var outVal = Math.max(100, Math.round(maxVal * 4));
+                      commitDataRows(dataRows.concat([{ label: 'Outlier', value: outVal }]), { _statBench: Object.assign({}, sb, { lastTrial: 'outlier' }) }, t('stem.datastudio.sb_sr_outlier', 'Added high outlier to compare mean versus median leverage.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#be123c', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#fda4af') }
+                  }, t('stem.datastudio.sb_outlier', 'Add High Outlier (4\u00d7 max)')),
+                  React.createElement('button', {
+                    type: 'button', 'data-ds-stat-trial': 'shift-10',
+                    onClick: function () {
+                      var shifted = dataRows.map(function (r) { return Object.assign({}, r, { value: Number(r.value) + 10 }); });
+                      commitDataRows(shifted, { _statBench: Object.assign({}, sb, { lastTrial: 'shift-10' }) }, t('stem.datastudio.sb_sr_shift', 'Shifted all values by plus 10. Center shifted while range stayed constant.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder }
+                  }, t('stem.datastudio.sb_shift', 'Shift All +10')),
+                  React.createElement('button', {
+                    type: 'button', 'data-ds-stat-trial': 'scale-2',
+                    onClick: function () {
+                      var scaled = dataRows.map(function (r) { return Object.assign({}, r, { value: Number(r.value) * 2 }); });
+                      commitDataRows(scaled, { _statBench: Object.assign({}, sb, { lastTrial: 'scale-2' }) }, t('stem.datastudio.sb_sr_scale', 'Scaled all values by 2. Mean, median, and range all doubled.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder }
+                  }, t('stem.datastudio.sb_scale', 'Scale All \u00d72')),
+                  React.createElement('button', {
+                    type: 'button', 'data-ds-stat-action': 'freeze',
+                    onClick: function () {
+                      var snap = { rows: dataRows.map(function (r) { return Object.assign({}, r); }), mean: mean, median: median, range: range };
+                      updDS('_statBench', Object.assign({}, sb, { baseline: snap }));
+                      setDsLiveStatus(t('stem.datastudio.sb_sr_frozen', 'Dataset statistics baseline frozen.'));
+                      if (typeof announceToSR === 'function') announceToSR(t('stem.datastudio.sb_sr_frozen', 'Dataset statistics baseline frozen.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: _svgBg, color: _accent, border: '1px solid ' + _border }
+                  }, t('stem.datastudio.sb_freeze', 'Freeze Baseline')),
+                  base && React.createElement('button', {
+                    type: 'button', 'data-ds-stat-action': 'restore',
+                    onClick: function () {
+                      commitDataRows(base.rows.map(function (r) { return Object.assign({}, r); }), { _statBench: Object.assign({}, sb, { lastTrial: 'restore' }) }, t('stem.datastudio.sb_sr_restored', 'Restored frozen baseline dataset.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                  }, t('stem.datastudio.sb_restore', 'Restore Baseline')),
+                  base && React.createElement('button', {
+                    type: 'button', 'data-ds-stat-action': 'clear',
+                    onClick: function () {
+                      updDS('_statBench', Object.assign({}, sb, { baseline: null }));
+                      setDsLiveStatus(t('stem.datastudio.sb_sr_cleared', 'Dataset statistics baseline cleared.'));
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: _svgBg, color: _muted, border: '1px solid ' + _border }
+                  }, t('stem.datastudio.sb_clear', 'Clear Baseline'))
+                ),
+                React.createElement('svg', { role: 'img', 'aria-label': t('stem.datastudio.sb_svg_aria', 'Comparison bars showing live Mean and Median against any frozen baseline markers.'), 'data-ds-stat-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: _svgBg, border: '1px solid ' + _border, marginBottom: 8 } },
+                  React.createElement('text', { x: 10, y: 20, fill: _text, fontSize: 10, fontWeight: 800 }, 'MEAN'),
+                  React.createElement('rect', { x: 96, y: 9, width: 340, height: 14, rx: 3, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: _border, strokeWidth: 1 }),
+                  React.createElement('rect', { x: 96, y: 9, width: meanW, height: 14, rx: 3, fill: isContrast ? '#ffff00' : '#0284c7' }),
+                  baseMeanX !== null && React.createElement('line', { x1: baseMeanX, y1: 6, x2: baseMeanX, y2: 26, stroke: isContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  React.createElement('text', { x: 10, y: 40, fill: _text, fontSize: 10, fontWeight: 800 }, 'MEDIAN'),
+                  React.createElement('rect', { x: 96, y: 29, width: 340, height: 14, rx: 3, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: _border, strokeWidth: 1 }),
+                  React.createElement('rect', { x: 96, y: 29, width: medW, height: 14, rx: 3, fill: isContrast ? '#00ff00' : '#059669' }),
+                  baseMedX !== null && React.createElement('line', { x1: baseMedX, y1: 26, x2: baseMedX, y2: 46, stroke: isContrast ? '#ffff00' : '#be123c', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  React.createElement('text', { x: 96, y: 59, fill: _muted, fontSize: 10, fontWeight: 700 }, base ? ('\u0394Mean ' + (dMean >= 0 ? '+' : '') + dMean.toFixed(1) + ' \u00b7 \u0394Median ' + (dMed >= 0 ? '+' : '') + dMed.toFixed(1) + (rangeRatio !== null ? (' \u00b7 Range ' + rangeRatio.toFixed(2) + '\u00d7') : '')) : t('stem.datastudio.sb_hint', 'Freeze a baseline, then add an outlier or apply +10 / \u00d72 to test robustness & scaling.'))
+                ),
+                React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))', gap: 8 } },
+                  [
+                    { id: 'center', k: t('stem.datastudio.sb_card_center', 'Mean vs Median'), v: mean.toFixed(1) + ' / ' + median.toFixed(1), sub: 'Gap = ' + Math.abs(mean - median).toFixed(1) },
+                    { id: 'spread', k: t('stem.datastudio.sb_card_spread', 'Spread (Range)'), v: range.toFixed(1), sub: 'n = ' + values.length + ' pts' },
+                    { id: 'delta', k: t('stem.datastudio.sb_card_delta', 'Shift vs Baseline'), v: base ? ('\u0394M ' + (dMean >= 0 ? '+' : '') + dMean.toFixed(1) + ' \u00b7 \u0394Med ' + (dMed >= 0 ? '+' : '') + dMed.toFixed(1)) : '\u2014', sub: base && rangeRatio !== null ? ('Range ' + rangeRatio.toFixed(2) + '\u00d7') : t('stem.datastudio.sb_no_base', 'No baseline frozen') }
+                  ].map(function (card) {
+                    return React.createElement('div', { key: card.id, 'data-ds-stat-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: _svgBg, border: '1px solid ' + _border, minWidth: 0 } },
+                      React.createElement('div', { style: { fontSize: 11, fontWeight: 700, color: _muted } }, card.k),
+                      React.createElement('div', { style: { fontSize: 14, fontWeight: 900, color: _accent, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                      React.createElement('div', { style: { fontSize: 11, color: _muted } }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
+
 
 
             // ── Sort / Filter / Trendline Controls ──
@@ -4567,9 +4677,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
             ),
             React.createElement("div", { className: "rounded-2xl p-3", style: { background: _card, border: '1px solid ' + _border } },
 
-              React.createElement("div", { className: "flex items-center gap-2 mb-2" },
-                React.createElement("div", { className: "text-xs font-bold", style: { color: _accent } }, "Data (" + dataRows.length + " items" + (displayRows.length !== dataRows.length ? ', ' + displayRows.length + ' shown' : '') + ")"),
-                React.createElement("div", { className: "ml-auto flex gap-1", role: "group", "aria-label": t('stem.datastudio.data_change_history','Data change history') },
+              React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+                React.createElement("div", { className: "text-xs font-bold min-w-0", style: { color: _accent } }, "Data (" + dataRows.length + " items" + (displayRows.length !== dataRows.length ? ', ' + displayRows.length + ' shown' : '') + ")"),
+                React.createElement("div", { className: "ml-auto flex flex-wrap gap-1", role: "group", "aria-label": t('stem.datastudio.data_change_history','Data change history') },
                   React.createElement("button", { type: 'button', onClick: undoDataChange, disabled: !undoStack.length, "aria-label": t('stem.datastudio.undo_last_structural_data_change','Undo last structural data change'),
                     title: t('stem.datastudio.undo_imports_presets_additions_removals_or_c','Undo imports, presets, additions, removals, or clears'), className: "px-2 py-1 rounded text-[0.6875rem] font-bold disabled:opacity-40", style: { border: '1px solid ' + _border, color: _accent } }, "Undo"),
                   React.createElement("button", { type: 'button', onClick: redoDataChange, disabled: !redoStack.length, "aria-label": t('stem.datastudio.redo_structural_data_change','Redo structural data change'),
@@ -4663,28 +4773,28 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
               // Data rows
 
-              React.createElement("div", { className: "max-h-28 overflow-y-auto space-y-1" },
+              React.createElement("div", { className: "max-h-36 overflow-y-auto space-y-1.5" },
 
                 editorRows.map(function (row, pageIndex) {
 
                   var i = editorStart + pageIndex;
-                  return React.createElement("div", { key: i, className: "flex items-center gap-2 py-1 px-2 rounded-lg text-xs", style: { background: _svgBg } },
+                  return React.createElement("div", { key: i, className: "flex flex-wrap items-center gap-1.5 py-1 px-2 rounded-lg text-xs", style: { background: _svgBg } },
 
-                    React.createElement("div", { className: "w-3 h-3 rounded-full", style: { background: COLORS[i % COLORS.length] } }),
+                    React.createElement("div", { className: "w-3 h-3 rounded-full shrink-0", style: { background: COLORS[i % COLORS.length] } }),
 
                     React.createElement("input", { value: row.label, "aria-label": t('stem.datastudio.aria_label_for_row', 'Label for row ') + (i + 1),
                       onChange: function(e) { var next = dataRows.slice(); next[i] = Object.assign({}, row, { label: e.target.value }); updDS('dataRows', next); },
-                      className: "flex-1 min-w-0 px-1 py-0.5 rounded font-bold", style: { background: 'transparent', border: '1px solid transparent', color: _text } }),
+                      className: "flex-1 min-w-[70px] min-h-[28px] px-1.5 py-1 rounded font-bold", style: { background: 'transparent', border: '1px solid transparent', color: _text } }),
                     chartType === 'scatter' && React.createElement("input", { type: "number", value: row.x !== undefined ? row.x : getScatterX(row, i), "aria-label": t('stem.datastudio.aria_x_value_for', 'X value for ') + (row.label || (t('stem.datastudio.aria_row_prefix', 'row ') + (i + 1))),
                       onChange: function(e) { var next = dataRows.slice(), num = Number(e.target.value); if (isFinite(num)) { next[i] = Object.assign({}, row, { x: num }); updDS('dataRows', next); } },
-                      className: "w-20 px-1 py-0.5 rounded font-mono text-right", style: { background: 'transparent', border: '1px solid transparent', color: _muted } }),
+                      className: "w-16 min-w-0 min-h-[28px] px-1.5 py-1 rounded font-mono text-right", style: { background: 'transparent', border: '1px solid transparent', color: _muted } }),
                     React.createElement("input", { type: "number", value: row.value, "aria-label": t('stem.datastudio.aria_value_for', 'Value for ') + (row.label || (t('stem.datastudio.aria_row_prefix', 'row ') + (i + 1))),
                       onChange: function(e) { var next = dataRows.slice(), num = Number(e.target.value); if (isFinite(num)) { next[i] = Object.assign({}, row, { value: num }); updDS('dataRows', next); } },
-                      className: "w-24 px-1 py-0.5 rounded font-mono text-right", style: { background: 'transparent', border: '1px solid transparent', color: _muted } }),
+                      className: "w-20 min-w-0 min-h-[28px] px-1.5 py-1 rounded font-mono text-right", style: { background: 'transparent', border: '1px solid transparent', color: _muted } }),
 
                     React.createElement("button", { type: 'button', "aria-label": t('stem.datastudio.remove_row', "Remove row") + " " + (row.label || (i + 1)), onClick: function () { commitDataRows(dataRows.filter(function (_, j) { return j !== i; }), {}, 'Data row removed.'); },
 
-                      className: "text-red-400 hover:text-red-600 font-bold text-xs"
+                      className: "inline-flex items-center justify-center min-w-[28px] min-h-[28px] rounded text-red-700 hover:text-red-900 font-bold text-xs shrink-0"
 
                     }, "✕")
 

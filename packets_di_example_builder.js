@@ -2382,19 +2382,24 @@
       '.cue{width:34%;font-size:10px}',
       '.tally{width:118px;white-space:nowrap;font-size:10px}',
       'footer{border-top:1px solid #444;padding-top:5px;font-size:9.5px;color:#333;display:flex;justify-content:space-between;gap:12px}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,header,footer,.note,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{.note{background:#fff}}'
     ].join('');
 
     return '<!doctype html>\n<html lang="en">\n<head>\n'
       + '<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
       + '<title>' + escGuideHtml(title) + '</title>\n'
       + '<style>' + css + '</style>\n</head>\n<body>\n'
       + '<header><h1>' + escGuideHtml(title) + '</h1>'
       + '<p class="meta"><strong>' + escGuideHtml(studioLabel) + '</strong> &middot; ' + escGuideHtml(focusSummary) + '</p></header>\n'
+      + '<main>\n'
       + '<p class="note"><strong>Teacher contrast script:</strong> ' + escGuideHtml(teacherNote) + '</p>\n'
-      + '<table><thead><tr><th>#</th><th>Prompt / Item</th><th>Contrast Cue</th><th>Student Check</th></tr></thead>'
+      + '<table aria-label="Direct instruction example set"><thead><tr><th scope="col">#</th><th scope="col">Prompt / Item</th><th scope="col">Contrast Cue</th><th scope="col">Student Check</th></tr></thead>'
       + '<tbody>\n' + (rows || emptyRow) + '\n</tbody></table>\n'
+      + '</main>\n'
       + '<footer><span>Reproducibility seed: <strong>' + escGuideHtml(seedVal) + '</strong></span>'
       + '<span>Zero AI &middot; Deterministic offline script &middot; Code names only</span></footer>\n'
       + '</body>\n</html>\n';

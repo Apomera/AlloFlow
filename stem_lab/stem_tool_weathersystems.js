@@ -6184,7 +6184,7 @@ var GEOGRAPHY_PROFILES = {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-weathersystems-layout-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-weathersystems-layout-css';
-    st.textContent = '.ws-map-grid{display:grid;gap:.75rem;padding:.75rem}@media(min-width:640px){.ws-map-grid{gap:1rem;padding:1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}';
+    st.textContent = '.ws-map-grid{display:grid;gap:.5rem;padding:.5rem .75rem}@media(min-width:640px){.ws-map-grid{gap:.75rem;padding:.65rem 1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}[data-stem-tool-shell="weatherSystems"]{overflow-x:clip}@media(forced-colors:active){[data-wx-lapse-bench]{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}[data-wx-lapse-bench] button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}[data-wx-lapse-bench] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}}';
     document.head.appendChild(st);
   })();
   function WeatherSystemsPrintSheetBtn(p) {
@@ -10676,9 +10676,9 @@ var geographyGroup = new THREE.Group();
         var progress = Math.round(earned / badges.length * 100);
         var open = !!d.badgeBoardOpen;
         return h('section', { className: 'border-b ' + (dark ? 'border-slate-800 bg-gradient-to-r from-slate-950 via-indigo-950/40 to-slate-950' : 'border-indigo-100 bg-gradient-to-r from-white via-indigo-50 to-white'), 'data-weather-badge-board': true, 'aria-labelledby': 'meteorologist-badges-title' },
-          h('div', { className: 'mx-auto max-w-7xl px-3 py-1.5 sm:px-4 sm:py-2' },
+          h('div', { className: 'mx-auto max-w-7xl px-3 py-0.5 sm:px-4 sm:py-1' },
             h('details', { open: open || undefined, 'data-weather-badge-details': true },
-              h('summary', { className: 'cursor-pointer py-1.5 text-xs font-black leading-snug' },
+              h('summary', { className: 'cursor-pointer py-0.5 text-xs font-black leading-snug' },
                 h('span', null, '\uD83C\uDFC5 Meteorologist Badge Board · ' + earned + '/' + badges.length + ' (' + progress + '%)'),
                 h('span', { className: 'text-[0.6875rem] font-bold ' + indigoAccentClass }, ' · ' + (nextBadge ? 'Next: ' + nextBadge.title : 'All earned'))
               ),
@@ -10755,9 +10755,9 @@ var geographyGroup = new THREE.Group();
           'data-weather-investigation-pathway': true,
           'aria-labelledby': 'weather-investigation-pathway-title'
         },
-          h('div', { className: 'mx-auto max-w-7xl px-3 py-1.5 sm:px-4 sm:py-2' },
+          h('div', { className: 'mx-auto max-w-7xl px-3 py-0.5 sm:px-4 sm:py-1' },
             h('details', { 'data-weather-pathway-details': true },
-              h('summary', { className: 'cursor-pointer py-1.5 text-xs font-black leading-snug' },
+              h('summary', { className: 'cursor-pointer py-0.5 text-xs font-black leading-snug' },
                 h('span', { id: 'weather-investigation-pathway-title' }, (early ? 'Weather Detective Path' : 'Investigation Pathway') + ' · ' + completedCount + ' of ' + stages.length + ' stages'),
                 h('span', { className: 'text-[0.6875rem] font-bold ' + tealAccentClass }, ' · ' + (nextStage ? 'Next: ' + nextStage.label : 'Cycle complete'))
               ),
@@ -10818,7 +10818,7 @@ var geographyGroup = new THREE.Group();
           className: 'border-b ' + (dark ? 'border-slate-800 bg-slate-950/95' : 'border-sky-200 bg-white/95')
         },
           h('div', {
-            className: 'px-3 py-2 sm:px-4 sm:py-3',
+            className: 'px-3 py-1.5 sm:px-4 sm:py-2',
             style: contrast
               ? { backgroundColor: '#000000', color: '#ffffff', borderBottom: '2px solid #ffff00' }
               : { backgroundColor: '#0c2340', backgroundImage: 'linear-gradient(125deg, #020617 0%, #0c2d48 54%, #1e3a5f 100%)', color: '#ffffff', borderBottom: '1px solid rgba(125,211,252,0.28)' }
@@ -10925,7 +10925,7 @@ var geographyGroup = new THREE.Group();
               )
             )
           ),
-          h('div', { className: 'flex flex-nowrap gap-1.5 overflow-x-auto px-3 py-2 sm:flex-wrap sm:gap-2 sm:px-4 sm:py-2.5', role: 'tablist', 'aria-label': __alloT('stem.weathersystems.a11y_weather_lab_sections', 'Weather lab sections') },
+          h('div', { className: 'flex flex-wrap gap-1 px-3 py-1 sm:gap-1.5 sm:px-4 sm:py-1.5', role: 'tablist', 'aria-label': __alloT('stem.weathersystems.a11y_weather_lab_sections', 'Weather lab sections') },
             tabs.map(function (tab, tabIndex) {
               var active = activeTabId === tab.id;
               return h('button', {
@@ -10953,7 +10953,7 @@ var geographyGroup = new THREE.Group();
                   });
                   if (announce) announce(nextTab.label + ' selected.');
                 },
-                className: 'min-h-11 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-4 sm:py-2 ' + (active ? 'bg-sky-700 text-white shadow-sm' : (dark ? 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700' : 'bg-sky-100 text-sky-900 hover:bg-sky-200 border border-sky-200'))
+                className: 'min-h-[44px] sm:min-h-[36px] max-w-full whitespace-normal rounded-full px-2.5 py-1 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-3 sm:py-1.5 ' + (active ? 'bg-sky-700 text-white shadow-sm' : (dark ? 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700' : 'bg-sky-100 text-sky-900 hover:bg-sky-200 border border-sky-200'))
               }, tab.icon + ' ' + tab.label);
             })
           )
@@ -17498,7 +17498,112 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
           role: 'tabpanel',
           id: 'weather-panel-' + tab,
           'aria-labelledby': 'weather-tab-' + tab
-        }, tab === 'forecast' ? forecastMission() : tab === 'observations' ? observationDesk() : tab === 'atmosphere' ? atmosphereLab() : tab === 'experiment' ? experimentLab() : tab === 'immersive' ? immersiveWeatherLab() : tab === 'teacher' ? teacherGuide() : mapLab())
+        }, tab === 'forecast' ? forecastMission() : tab === 'observations' ? observationDesk() : tab === 'atmosphere' ? atmosphereLab() : tab === 'experiment' ? experimentLab() : tab === 'immersive' ? immersiveWeatherLab() : tab === 'teacher' ? teacherGuide() : mapLab()),
+        // ── Clausius-Clapeyron Moisture & Adiabatic Lapse Proof Bench (non-spoiler, hidden on Forecast Mission & Teacher Guide) ──
+        (!stageOnly && (tab === 'map' || tab === 'atmosphere' || tab === 'experiment')) && (function () {
+          var lb = (d._lapseBench && typeof d._lapseBench === 'object') ? d._lapseBench : {};
+          var CASES = [
+            { id: 'cool', label: __alloT('stem.weathersystems.lb_cool', 'Cool Valley (10\u00b0C \u00b7 1.0 km Dry)'), tempC: 10, dzKm: 1.0, rate: 9.8 },
+            { id: 'mild', label: __alloT('stem.weathersystems.lb_mild', 'Mild Surface (20\u00b0C \u00b7 1.0 km Dry)'), tempC: 20, dzKm: 1.0, rate: 9.8 },
+            { id: 'humid', label: __alloT('stem.weathersystems.lb_humid', 'Warm Humid (30\u00b0C \u00b7 1.0 km Moist)'), tempC: 30, dzKm: 1.0, rate: 6.0 },
+            { id: 'ridge', label: __alloT('stem.weathersystems.lb_ridge', 'Mountain Lift (20\u00b0C \u00b7 2.0 km Dry)'), tempC: 20, dzKm: 2.0, rate: 9.8 }
+          ];
+          var curC = CASES.filter(function (c) { return c.id === lb.id; })[0] || CASES[0];
+          var tempC = (typeof lb.tempC === 'number' && lb.tempC >= -20 && lb.tempC <= 45) ? lb.tempC : curC.tempC;
+          var dzKm = (typeof lb.dzKm === 'number' && lb.dzKm >= 0.5 && lb.dzKm <= 6) ? lb.dzKm : curC.dzKm;
+          var rate = (typeof lb.rate === 'number' && lb.rate >= 4 && lb.rate <= 10) ? lb.rate : curC.rate;
+          var base = (lb.baseline && typeof lb.baseline === 'object' && typeof lb.baseline.tempC === 'number') ? lb.baseline : null;
+          var satEs = function (tc) { return 6.112 * Math.exp((17.67 * tc) / (tc + 243.5)); };
+          var esHpa = satEs(tempC);
+          var coolDrop = rate * dzKm;
+          var aloftC = tempC - coolDrop;
+          var baseEs = base ? satEs(base.tempC) : null;
+          var baseDrop = base ? (base.rate * base.dzKm) : null;
+          var maxEs = Math.max(80, esHpa, baseEs || 0);
+          var barW = Math.max(8, Math.min(336, (esHpa / maxEs) * 336));
+          var baseX = baseEs != null ? (108 + Math.max(4, Math.min(336, (baseEs / maxEs) * 336))) : null;
+          var boxBg = contrast ? '#000000' : (dark ? '#0f172a' : '#f0f9ff');
+          var cardBg = contrast ? '#000000' : (dark ? '#1e293b' : '#ffffff');
+          var ink = contrast ? '#ffff00' : (dark ? '#f8fafc' : '#0f172a');
+          var subInk = contrast ? '#ffffff' : (dark ? '#cbd5e1' : '#334155');
+          var borderCol = contrast ? '#ffff00' : (dark ? '#334155' : '#7dd3fc');
+          var commitLb = function (patch, msg) {
+            var next = Object.assign({ id: curC.id, tempC: tempC, dzKm: dzKm, rate: rate, baseline: base }, patch);
+            update({ _lapseBench: next });
+            if (msg && typeof announce === 'function') announce(msg);
+          };
+          return h('section', {
+            'data-wx-lapse-bench': 'true',
+            'aria-label': __alloT('stem.weathersystems.lb_region_aria', 'Clausius-Clapeyron Moisture Capacity and Adiabatic Lapse Rate Proof Bench'),
+            className: 'mx-auto my-3 max-w-7xl px-3 sm:px-4'
+          },
+            h('div', {
+              className: 'rounded-2xl p-3',
+              style: { background: boxBg, border: (contrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: contrast ? '#ffff00' : (dark ? '#7dd3fc' : '#0c4a6e') } }, __alloT('stem.weathersystems.lb_title', 'Clausius\u2013Clapeyron Moisture & Adiabatic Lapse Proof Bench')),
+                h('span', { style: { fontSize: 11.5, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, __alloT('stem.weathersystems.lb_formula', 'e_s(T) = 6.112\u00b7e^(17.67T/(T+243.5)) \u00b7 \u0394T = \u2212\u0393\u00b7\u0394z'))
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.weathersystems.lb_group_aria', 'Atmospheric moisture and uplift trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                CASES.map(function (c) {
+                  var on = curC.id === c.id && Math.abs(tempC - c.tempC) < 0.01 && Math.abs(dzKm - c.dzKm) < 0.01 && Math.abs(rate - c.rate) < 0.01;
+                  return h('button', {
+                    key: c.id, type: 'button', 'data-wx-lapse-trial': c.id, 'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { commitLb({ id: c.id, tempC: c.tempC, dzKm: c.dzKm, rate: c.rate }, c.label); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: on ? (contrast ? '#ffff00' : '#0369a1') : cardBg, color: on ? (contrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + borderCol }
+                  }, c.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-wx-lapse-trial': 'warm10',
+                  onClick: function () { commitLb({ id: 'custom', tempC: Math.min(40, tempC + 10), baseline: base || { id: curC.id, tempC: tempC, dzKm: dzKm, rate: rate } }, __alloT('stem.weathersystems.lb_sr_warm10', 'Warmed air parcel by 10 degrees Celsius; saturation vapor pressure nearly doubled.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: contrast ? '#000000' : '#b45309', color: contrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (contrast ? '#ffff00' : '#f59e0b') }
+                }, __alloT('stem.weathersystems.lb_warm10', '+10\u00b0C Air Warming (~2\u00d7 e_s)')),
+                h('button', {
+                  type: 'button', 'data-wx-lapse-trial': 'double-lift',
+                  onClick: function () { commitLb({ id: 'custom', dzKm: Math.min(6, dzKm * 2), baseline: base || { id: curC.id, tempC: tempC, dzKm: dzKm, rate: rate } }, __alloT('stem.weathersystems.lb_sr_lift', 'Doubled mountain uplift height; adiabatic cooling doubled.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: contrast ? '#000000' : '#4338ca', color: contrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (contrast ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.weathersystems.lb_double_lift', '2\u00d7 Mountain Lift (2\u00d7 \u0394T)')),
+                h('button', {
+                  type: 'button', 'data-wx-lapse-action': 'freeze',
+                  onClick: function () { commitLb({ baseline: { id: curC.id, tempC: tempC, dzKm: dzKm, rate: rate } }, __alloT('stem.weathersystems.lb_sr_frozen', 'Atmospheric parcel baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.weathersystems.lb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-wx-lapse-action': 'restore',
+                  onClick: function () { commitLb({ id: base.id, tempC: base.tempC, dzKm: base.dzKm, rate: base.rate }, __alloT('stem.weathersystems.lb_sr_restored', 'Atmospheric parcel baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: contrast ? '#000000' : '#fef3c7', color: contrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (contrast ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.weathersystems.lb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-wx-lapse-action': 'clear',
+                  onClick: function () { commitLb({ baseline: null }, __alloT('stem.weathersystems.lb_sr_cleared', 'Atmospheric parcel baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.weathersystems.lb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.weathersystems.lb_svg_aria', 'Saturation water vapor pressure bar in hectopascals comparing current air parcel temperature against any frozen baseline.'), 'data-wx-lapse-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'VAPOR (hPa)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: contrast ? '#000000' : (dark ? '#0b1220' : '#e0f2fe'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: contrast ? '#ffff00' : '#0369a1' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: contrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'e_s = ' + esHpa.toFixed(1) + ' hPa (' + tempC + '\u00b0C) \u00b7 \u0394T = \u2212' + coolDrop.toFixed(1) + '\u00b0C (aloft ' + aloftC.toFixed(1) + '\u00b0C)'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseEs.toFixed(1) + ' hPa \u00b7 e_s ' + (esHpa / baseEs).toFixed(2) + '\u00d7 \u00b7 \u0394T ' + (coolDrop / baseDrop).toFixed(2) + '\u00d7') : __alloT('stem.weathersystems.lb_hint', 'Freeze Cool Valley (10\u00b0C), then test +10\u00b0C Warming (~1.90\u00d7 e_s) or 2\u00d7 Lift.'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'vapor', k: __alloT('stem.weathersystems.lb_card_vapor', 'Saturation Capacity (e_s)'), v: esHpa.toFixed(1) + ' hPa', sub: 'Surface T = ' + tempC + '\u00b0C (~7%/\u00b0C Clausius\u2013Clapeyron)' },
+                  { id: 'lapse', k: __alloT('stem.weathersystems.lb_card_lapse', 'Adiabatic Cooling (\u0394T)'), v: '\u2212' + coolDrop.toFixed(1) + '\u00b0C', sub: 'Aloft ' + aloftC.toFixed(1) + '\u00b0C (' + dzKm.toFixed(1) + ' km @ ' + rate.toFixed(1) + '\u00b0C/km)' },
+                  { id: 'ratio', k: __alloT('stem.weathersystems.lb_card_ratio', 'Ratio vs Baseline'), v: base ? ('e_s ' + (esHpa / baseEs).toFixed(2) + '\u00d7 \u00b7 \u0394T ' + (coolDrop / baseDrop).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + base.tempC + '\u00b0C \u00b7 ' + base.dzKm.toFixed(1) + ' km') : __alloT('stem.weathersystems.lb_no_base', 'No baseline frozen') }
+                ].map(function (card) {
+                  return h('div', { key: card.id, 'data-wx-lapse-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            )
+          );
+        })()
       );
     }
   });

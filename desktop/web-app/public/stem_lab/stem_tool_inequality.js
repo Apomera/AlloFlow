@@ -40,6 +40,11 @@
     '[data-inequality-root] .iq-flip-drop{animation:iqFlipDrop 0.8s ease-in-out both}',
     '[data-inequality-root] .iq-flip-arrow{animation:iqDrawOn 0.7s ease-out both}',
     '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-sweep-pop,[data-inequality-root] .iq-sweep-reveal,[data-inequality-root] .iq-flip-drop,[data-inequality-root] .iq-flip-arrow{animation:none!important}[data-inequality-root] .iq-sweep-probe{display:none!important}}',
+    '[data-inequality-root]{min-width:0;max-width:100%;overflow-wrap:anywhere}',
+    '[data-inequality-root] .iq-starter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:6px;min-width:0;max-width:100%}',
+    '[data-inequality-root] .iq-starter-chip{min-height:44px;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 8px;border-radius:10px;border:1.5px solid #d8b4fe;background:#fdf4ff;color:#701a75;font-size:12px;font-weight:800;cursor:pointer;text-align:center;overflow-wrap:anywhere}',
+    '[data-inequality-root] .iq-starter-chip:hover{background:#fae8ff;border-color:#a21caf}',
+    '.theme-contrast [data-inequality-root] .iq-starter-chip{background:#000000;color:#ffff00;border-color:#ffff00}',
     '[data-inequality-root] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible,[data-stem-tool-shell="inequality"] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #c026d3!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(192,38,211,0.22)!important}',
     '.theme-contrast [data-inequality-root] :focus-visible,.theme-contrast [data-stem-tool-shell="inequality"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;box-shadow:none!important}',
     '@media (forced-colors: active){[data-inequality-root] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible,[data-stem-tool-shell="inequality"] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important;box-shadow:none!important}[data-inequality-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-inequality-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
@@ -2538,6 +2543,7 @@ window.StemLab = window.StemLab || {
       // Numbers tested on the current inequality (marks under the line) and the last sweep.
       // Display only: nothing here is saved, counted as a test or credited.
       var _iqTrailState = React.useState(null), iqTrail = _iqTrailState[0], setIqTrail = _iqTrailState[1];
+      var _iqCompareState = React.useState({ key: '', mode: '', probe: null }), iqCompare = _iqCompareState[0], setIqCompare = _iqCompareState[1];
       var _iqSweepState = React.useState(null), iqSweep = _iqSweepState[0], setIqSweep = _iqSweepState[1];
       var iqExprKey = typeof d.expr === 'string' ? d.expr.replace(/\s+/g, '') : '';
       var trailVals = iqTrail && iqTrail.key === iqExprKey ? iqTrail.vals : [];
@@ -4200,17 +4206,154 @@ window.StemLab = window.StemLab || {
         // These lines sit on the host's tool card, which stays light in the dark theme
         // (axe measured text-slate-100 there at 1.1:1), and is black in the contrast theme.
         var hostText = isContrast ? 'text-white' : 'text-slate-700';
+        var cmpKey = _iqActiveProfile + '|' + iqExprKey;
+        var cmpMode = iqCompare && iqCompare.key === cmpKey ? iqCompare.mode : '';
+        var toggleEqOp = function(op) {
+          if (op === '<') return '<=';
+          if (op === '<=') return '<';
+          if (op === '>') return '>=';
+          if (op === '>=') return '>';
+          return op;
+        };
+        var negNumText = function(val, txt) {
+          if (val === 0) return '0';
+          var s = txt != null ? String(txt).trim() : iqNumFmt(val);
+          return s.charAt(0) === '-' ? s.slice(1) : ('-' + s);
+        };
+        var buildCompareTwin = function(p, mode) {
+          if (!p || p.empty || p.allReals || p.ne) return null;
+          var vName = p.v || 'x';
+          if (mode === 'boundary') {
+            if (p.compound) {
+              var loStr = endText(p.lo, p.loText), hiStr = endText(p.hi, p.hiText);
+              var tExpr = loStr + ' ' + toggleEqOp(p.op1) + ' ' + vName + ' ' + toggleEqOp(p.op2) + ' ' + hiStr;
+              return { expr: tExpr, display: prettyOp(tExpr), parsed: parseIneq(tExpr), defaultProbe: p.lo, kind: 'boundary' };
+            }
+            if (p.absRight) {
+              var lStr = endText(p.val, p.valText), rStr = endText(p.absRight.val, p.absRight.valText);
+              var uExpr = vName + ' ' + toggleEqOp(p.op) + ' ' + lStr + ' or ' + vName + ' ' + toggleEqOp(p.absRight.op) + ' ' + rStr;
+              return { expr: uExpr, display: prettyOp(uExpr), parsed: parseIneq(uExpr), defaultProbe: p.val, kind: 'boundary' };
+            }
+            var bStr = endText(p.val, p.valText);
+            var sExpr = vName + ' ' + toggleEqOp(p.op) + ' ' + bStr;
+            return { expr: sExpr, display: prettyOp(sExpr), parsed: parseIneq(sExpr), defaultProbe: p.val, kind: 'boundary' };
+          }
+          if (mode === 'reflect') {
+            if (p.compound) {
+              // lo op1 x op2 hi  --> multiplying by -1 reverses both signs: -hi op2_same (-x) op1_same -lo
+              var nLoStr = negNumText(p.hi, p.hiText), nHiStr = negNumText(p.lo, p.loText);
+              var rExpr = nLoStr + ' ' + p.op2 + ' ' + vName + ' ' + p.op1 + ' ' + nHiStr;
+              return { expr: rExpr, display: prettyOp(nLoStr + ' ' + p.op2 + ' (-' + vName + ') ' + p.op1 + ' ' + nHiStr), parsed: parseIneq(rExpr), defaultProbe: p.lo === p.hi ? p.lo : Math.round(((p.lo + p.hi) / 2) * 2) / 2, kind: 'reflect' };
+            }
+            if (p.absRight) {
+              var nl = negNumText(p.absRight.val, p.absRight.valText), nr = negNumText(p.val, p.valText);
+              var urExpr = vName + ' ' + iqFlipOp(p.absRight.op) + ' ' + nl + ' or ' + vName + ' ' + iqFlipOp(p.op) + ' ' + nr;
+              return { expr: urExpr, display: prettyOp('(-' + vName + ') ' + iqFlipOp(p.absRight.op) + ' ' + nl + ' or (-' + vName + ') ' + iqFlipOp(p.op) + ' ' + nr), parsed: parseIneq(urExpr), defaultProbe: p.absRight.val + 1, kind: 'reflect' };
+            }
+            var nb = negNumText(p.val, p.valText), fop = iqFlipOp(p.op);
+            var mExpr = vName + ' ' + fop + ' ' + nb;
+            var probeSeed = p.op.charAt(0) === '>' ? p.val + 1 : p.val - 1;
+            return { expr: mExpr, display: prettyOp('(-' + vName + ') ' + fop + ' ' + nb), parsed: parseIneq(mExpr), defaultProbe: probeSeed, kind: 'reflect' };
+          }
+          return null;
+        };
+        var canCompare = !!(ineq && !ineq.empty && !ineq.allReals && !ineq.ne);
+        var cmpTwin = canCompare && cmpMode ? buildCompareTwin(ineq, cmpMode) : null;
+        var cmpRange = cmpTwin && cmpTwin.parsed ? iqFitRange(cmpTwin.parsed, iqFitRange(ineq, range)) : range;
+        var cmpProbeRaw = (iqCompare && iqCompare.key === cmpKey && typeof iqCompare.probe === 'number' && isFinite(iqCompare.probe))
+          ? iqCompare.probe : (cmpTwin ? cmpTwin.defaultProbe : 0);
+        var cmpProbe = Math.max(cmpRange.min, Math.min(cmpRange.max, Math.round(cmpProbeRaw * 2) / 2));
+        var cmpMainHolds = cmpTwin ? (iqTestOne(ineq, cmpProbe) === true) : null;
+        var cmpTwinTestVal = cmpTwin ? (cmpTwin.kind === 'reflect' ? -cmpProbe : cmpProbe) : 0;
+        var cmpTwinHolds = cmpTwin && cmpTwin.parsed ? (iqTestOne(cmpTwin.parsed, cmpTwinTestVal) === true) : null;
+        var setCmpMode = function(nextMode) {
+          var next = cmpMode === nextMode ? '' : nextMode;
+          var nextTwin = next ? buildCompareTwin(ineq, next) : null;
+          setIqCompare({ key: cmpKey, mode: next, probe: nextTwin ? nextTwin.defaultProbe : null });
+          if (nextTwin) {
+            iqAnnounce(next === 'boundary'
+              ? iqFill(__alloT('stem.inequality.cmp_boundary_sr', 'Comparing boundary inclusion: {a} versus {b}.'), { a: prettyOp(d.expr), b: nextTwin.display })
+              : iqFill(__alloT('stem.inequality.cmp_reflect_sr', 'Comparing reflection across zero: {a} versus {b}.'), { a: prettyOp(d.expr), b: nextTwin.display }));
+          }
+        };
         return h('div', null,
-          renderNumberLine(ineq, range, { label: fullLabel, id: 'main', marks: marks, sweep: samples ? { samples: samples, run: iqSweep.run } : null, absDist: absD,
+          renderNumberLine(ineq, cmpTwin ? cmpRange : range, { label: fullLabel, id: 'main', marks: cmpTwin ? [{ x: cmpProbe, ok: cmpMainHolds, current: true }] : marks, sweep: samples ? { samples: samples, run: iqSweep.run } : null, absDist: absD,
             emptyText: __alloT('stem.inequality.vis_line_empty', 'Type an inequality or tap a preset') }),
           absD && h('p', { className: 'mt-1 text-sm font-semibold ' + hostText, 'data-iq-abs-caption': 'true' }, absD.caption),
           ineq && h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', 'data-iq-sweep-controls': 'true' },
             h('button', { type: 'button', onClick: runSweep, style: { minHeight: 44 }, className: pressCls(false),
               'aria-label': __alloT('stem.inequality.vis_sweep_aria', 'Sweep: test every number on the line, from left to right') }, '▶ ' + __alloT('stem.inequality.vis_sweep_btn', 'Sweep: test every number')),
+            canCompare && h('button', { type: 'button', 'data-iq-compare-btn': 'boundary', 'aria-pressed': cmpMode === 'boundary', style: { minHeight: 44 }, className: pressCls(cmpMode === 'boundary'),
+              onClick: function() { setCmpMode('boundary'); } }, '○ vs ● ' + __alloT('stem.inequality.cmp_boundary_btn', 'Compare boundary')),
+            canCompare && h('button', { type: 'button', 'data-iq-compare-btn': 'reflect', 'aria-pressed': cmpMode === 'reflect', style: { minHeight: 44 }, className: pressCls(cmpMode === 'reflect'),
+              onClick: function() { setCmpMode('reflect'); } }, '⇄ ' + __alloT('stem.inequality.cmp_reflect_btn', 'Compare × (−1) reflection')),
             (marks.length > 0 || sweepOn) && h('button', { type: 'button', style: { minHeight: 44 }, className: pressCls(false),
               onClick: function() { setIqSweep(null); setIqTrail(null); if (testVal !== '') upd('testVal', ''); } }, __alloT('stem.inequality.vis_clear_marks', 'Clear marks')),
             sweepOn && h('p', { key: 'sw' + iqSweep.run, 'data-iq-sweep-summary': 'true', className: 'text-xs font-semibold ' + hostText + (sweepDelay ? ' iq-sweep-reveal' : ''),
               style: { flex: '1 1 14rem', minWidth: 0, animationDelay: sweepDelay ? sweepDelay + 'ms' : undefined } }, sweepText)),
+          cmpTwin && cmpTwin.parsed && h('section', {
+            'data-iq-compare-lab': cmpTwin.kind,
+            'aria-labelledby': 'iq-compare-heading',
+            className: 'mt-2 rounded-xl border-2 p-3 space-y-2 ' + (isContrast ? 'border-yellow-300 bg-black text-white' : (isDark ? 'border-fuchsia-600 bg-slate-900 text-slate-100' : 'border-fuchsia-300 bg-fuchsia-50/70 text-slate-900'))
+          },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('div', null,
+                h('h4', { id: 'iq-compare-heading', className: 'text-xs font-black uppercase tracking-wider m-0 ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-fuchsia-300' : 'text-fuchsia-900')) },
+                  cmpTwin.kind === 'boundary'
+                    ? __alloT('stem.inequality.cmp_boundary_title', 'Paired Comparison: Open ○ vs Closed ● Boundary')
+                    : __alloT('stem.inequality.cmp_reflect_title', 'Paired Comparison: Multiplying by −1 Reflects Across 0')),
+                h('p', { className: 'text-xs font-mono font-bold m-0 mt-0.5' },
+                  prettyOp(safeExprText) + '   vs   ' + cmpTwin.display)
+              ),
+              h('div', { className: 'flex flex-wrap gap-1.5' },
+                h('button', {
+                  type: 'button', style: { minHeight: 44 }, className: pressCls(false),
+                  onClick: function() { setExpr(cmpTwin.expr); setIqCompare({ key: '', mode: '', probe: null }); }
+                }, __alloT('stem.inequality.cmp_load_twin', 'Use compared inequality')),
+                h('button', {
+                  type: 'button', style: { minHeight: 44 }, className: pressCls(false),
+                  onClick: function() { setIqCompare({ key: cmpKey, mode: '', probe: null }); }
+                }, __alloT('stem.inequality.cmp_close', 'Close'))
+              )
+            ),
+            renderNumberLine(cmpTwin.parsed, cmpRange, {
+              id: 'compare',
+              inset: 26,
+              marks: [{ x: cmpTwinTestVal, ok: cmpTwinHolds, current: true }],
+              label: iqFill(__alloT('stem.inequality.cmp_svg_label', 'Compared inequality {expr}. {desc}'), { expr: cmpTwin.display, desc: describeSet(cmpTwin.parsed) })
+            }),
+            h('div', { className: 'space-y-1.5' },
+              h('label', { htmlFor: 'iq-compare-probe', className: 'flex flex-wrap items-center justify-between gap-2 text-xs font-bold' },
+                h('span', null, cmpTwin.kind === 'reflect'
+                  ? iqFill(__alloT('stem.inequality.cmp_probe_reflect', 'Linked probe: x = {x}  ↔  −x = {nx}'), { x: iqNumFmt(cmpProbe), nx: iqNumFmt(-cmpProbe) })
+                  : iqFill(__alloT('stem.inequality.cmp_probe_boundary', 'Linked probe value: x = {x}'), { x: iqNumFmt(cmpProbe) })),
+                h('span', { className: 'font-mono text-[0.6875rem]' }, '[' + cmpRange.min + ', ' + cmpRange.max + ']')
+              ),
+              h('input', {
+                id: 'iq-compare-probe', type: 'range', min: cmpRange.min, max: cmpRange.max, step: 0.5, value: cmpProbe,
+                'aria-valuetext': __alloT('stem.inequality.probe_valuetext', 'x equals {val}').replace('{val}', iqNumFmt(cmpProbe)),
+                onChange: function(e) { setIqCompare({ key: cmpKey, mode: cmpMode, probe: parseFloat(e.target.value) }); },
+                className: 'w-full cursor-pointer',
+                style: { minHeight: 44, accentColor: isContrast ? '#ffff00' : '#a21caf' }
+              }),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs', 'data-iq-compare-truth': 'true' },
+                h('div', { className: 'rounded-lg border p-2 font-mono font-bold', style: { borderColor: cmpMainHolds ? okText : badText, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff') } },
+                  h('span', { style: { color: cmpMainHolds ? okText : badText } }, (cmpMainHolds ? '✓ TRUE  ' : '✗ FALSE  ')),
+                  h('span', null, prettyOp(safeExprText) + ' at x = ' + iqNumFmt(cmpProbe))
+                ),
+                h('div', { className: 'rounded-lg border p-2 font-mono font-bold', style: { borderColor: cmpTwinHolds ? okText : badText, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff') } },
+                  h('span', { style: { color: cmpTwinHolds ? okText : badText } }, (cmpTwinHolds ? '✓ TRUE  ' : '✗ FALSE  ')),
+                  h('span', null, cmpTwin.display + (cmpTwin.kind === 'reflect' ? (' at −x = ' + iqNumFmt(cmpTwinTestVal)) : (' at x = ' + iqNumFmt(cmpTwinTestVal))))
+                )
+              ),
+              h('p', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-semibold m-0 leading-relaxed' },
+                cmpTwin.kind === 'boundary'
+                  ? (cmpMainHolds !== cmpTwinHolds
+                    ? iqFill(__alloT('stem.inequality.cmp_diff_boundary', 'Exact boundary difference at x = {x}: one uses an open circle (excludes {x}) and the other uses a closed circle (includes {x}).'), { x: iqNumFmt(cmpProbe) })
+                    : iqFill(__alloT('stem.inequality.cmp_same_away', 'Away from the boundary (x = {x}), both inequalities agree ({val}). Slide x onto the boundary dot to see where they differ!'), { x: iqNumFmt(cmpProbe), val: cmpMainHolds ? 'both True' : 'both False' }))
+                  : iqFill(__alloT('stem.inequality.cmp_reflect_note', 'Mirror check: x = {x} reflects to −x = {nx}. Because the inequality sign reversed too, both statements match ({val})!'), { x: iqNumFmt(cmpProbe), nx: iqNumFmt(cmpTwinTestVal), val: cmpMainHolds ? 'both True' : 'both False' }))
+            )
+          ),
           readBlock(readSentence, 'main'),
           ineq && h(IneqGraphAccessBar, {
             React: React, scopeId: '1d', name: '1D inequality number line (' + (d.expr || '') + ')',
@@ -5655,7 +5798,7 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
           if (typeof announceToSR === 'function') announceToSR(__alloT('stem.inequality.sr_sheet_exported', 'Exported printable zero-PII Inequality Grapher Lab Sheet HTML.'));
         } catch (_) {}
       };
@@ -5663,13 +5806,13 @@ window.StemLab = window.StemLab || {
       return h('div', { ref: iqRootRef, className: 'max-w-5xl mx-auto animate-in fade-in duration-200', 'data-inequality-root': 'true' },
 
         // ── Header ──
-        h('section', { 'data-inequality-command': 'true', className: 'mb-4 overflow-hidden rounded-2xl border border-fuchsia-300/40 bg-gradient-to-br from-slate-950 via-fuchsia-950 to-purple-950 text-white shadow-xl' },
-          h('div', { className: 'p-4 sm:p-5' },
-            h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
+        h('section', { 'data-inequality-command': 'true', className: 'mb-1.5 overflow-hidden rounded-2xl border border-fuchsia-300/40 bg-gradient-to-br from-slate-950 via-fuchsia-950 to-purple-950 text-white shadow-xl' },
+          h('div', { className: 'p-2.5 sm:p-3' },
+            h('div', { className: 'flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between' },
               h('div', { className: 'min-w-0' },
-                h('div', { className: 'flex flex-wrap items-center gap-2' },
+                h('div', { className: 'flex flex-wrap items-center gap-1.5' },
                   !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-fuchsia-300', 'aria-label': __alloT('stem.inequality.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
-                  h('span', { className: 'rounded-full bg-fuchsia-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-fuchsia-100 ring-1 ring-fuchsia-200/30' }, __alloT('stem.inequality.solution_set_studio', 'Solution-set studio')),
+                  h('span', { className: 'rounded-full bg-fuchsia-300/15 px-2.5 py-0.5 text-[0.625rem] font-black uppercase tracking-[0.16em] text-fuchsia-100 ring-1 ring-fuchsia-200/30' }, __alloT('stem.inequality.solution_set_studio', 'Solution-set studio')),
                   earnedCount > 0 && h('button', { type: 'button', onClick: function() { upd('showBadges', !showBadges); }, className: 'rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-amber-100' }, '\uD83C\uDFC5 ' + earnedCount + '/' + BADGES.length),
                   h('button', { type: 'button', onClick: askAI, className: 'rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100' }, '\uD83E\uDDE0 AI'),
                   h('button', {
@@ -5680,42 +5823,41 @@ window.StemLab = window.StemLab || {
                     'aria-label': __alloT('stem.inequality.export_lab_sheet_aria', 'Export printable zero-PII Inequality Lab Sheet HTML')
                   }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.inequality.export_lab_sheet', 'Lab Sheet'))
                 ),
-                h('h3', { className: 'mt-3 text-xl font-black tracking-tight sm:text-2xl' }, '\uD83C\uDFA8 ' + __alloT('stem.inequality.inequality_grapher', 'Inequality Grapher')),
-                h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-fuchsia-100' }, __alloT('stem.inequality.tool_intro_blurb', 'Test values, represent solution sets, and justify boundaries with algebraic and graphical evidence.')),
-                h('div', { className: 'mt-3 rounded-xl border border-white/15 bg-white/10 p-3' },
-                  h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[0.16em] text-fuchsia-200' }, __alloT('stem.inequality.recommended_next_move', 'Recommended next move')),
-                  h('p', { className: 'mt-1 text-sm font-semibold text-white' }, inequalityNext)
+                h('h3', { className: 'mt-1 text-base font-black tracking-tight sm:text-lg leading-tight' }, '\uD83C\uDFA8 ' + __alloT('stem.inequality.inequality_grapher', 'Inequality Grapher')),
+                h('p', { className: 'mt-0.5 max-w-2xl text-xs leading-snug text-fuchsia-100' }, __alloT('stem.inequality.tool_intro_blurb', 'Test values, represent solution sets, and justify boundaries with algebraic and graphical evidence.')),
+                h('div', { className: 'mt-1.5 rounded-lg border border-white/15 bg-white/10 px-2 py-1 flex flex-wrap items-center gap-x-2 gap-y-0.5' },
+                  h('span', { className: 'text-[0.625rem] font-black uppercase tracking-[0.14em] text-fuchsia-200' }, __alloT('stem.inequality.recommended_next_move', 'Recommended next move') + ':'),
+                  h('span', { className: 'text-xs font-semibold text-white' }, inequalityNext)
                 )
               ),
-              h('div', { className: 'space-y-2 lg:w-[22rem]' },
-                h('div', { className: 'grid grid-cols-3 gap-2' },
+              h('div', { className: 'space-y-1 lg:w-[20rem]' },
+                h('div', { className: 'grid grid-cols-3 gap-1.5' },
                   [
                     { label: __alloT('stem.inequality.metric_view', 'View'), value: inequalityModeLabel },
                     { label: __alloT('stem.inequality.metric_tests', 'Tests'), value: String(testCount) },
                     { label: __alloT('stem.inequality.metric_solved', 'Solved'), value: String(solverCount) }
                   ].map(function(metric) {
-                    return h('div', { key: metric.label, className: 'min-w-0 rounded-xl border border-white/15 bg-white/10 px-2 py-2.5 text-center' },
-                      h('div', { className: 'truncate text-sm font-black text-white', title: metric.value }, metric.value),
-                      h('div', { className: 'mt-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-fuchsia-200' }, metric.label)
+                    return h('div', { key: metric.label, className: 'min-w-0 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-center' },
+                      h('div', { className: 'truncate text-xs font-black text-white', title: metric.value }, metric.value),
+                      h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider text-fuchsia-200' }, metric.label)
                     );
                   })
                 ),
-                h('div', { className: 'rounded-xl border border-white/15 bg-black/25 px-3 py-2 flex items-center justify-between gap-2' },
+                h('div', { className: 'rounded-lg border border-white/15 bg-black/25 px-2.5 py-1 flex items-center justify-between gap-2' },
                   h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-fuchsia-200' }, __alloT('stem.inequality.active_set', 'Active set')),
-                  // No expression -> a dash: the old 'x > 3' fallback named a set that was not on the line.
                   h('code', { className: 'text-xs font-mono font-bold text-white truncate', 'data-iq-active-set': 'true', title: (safeExprText || '\u2014') + (intervalStr ? ' \u00B7 ' + intervalStr : '') }, (safeExprText || '\u2014') + (ineq && intervalStr ? ' \u00B7 ' + intervalStr : ''))
                 )
               )
             ),
-            h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': __alloT('stem.inequality.a11y_inequality_reasoning_pathway', 'Inequality reasoning pathway') },
+            h('ol', { className: 'mt-1.5 grid gap-1.5 text-[0.6875rem] grid-cols-3', 'aria-label': __alloT('stem.inequality.a11y_inequality_reasoning_pathway', 'Inequality reasoning pathway') },
               [
                 { n: '1', title: __alloT('stem.inequality.path_test', 'Test'), detail: __alloT('stem.inequality.path_test_detail', 'Check values against the statement.') },
                 { n: '2', title: __alloT('stem.inequality.path_represent', 'Represent'), detail: __alloT('stem.inequality.path_represent_detail', 'Graph boundary and solution region.') },
                 { n: '3', title: __alloT('stem.inequality.path_justify', 'Justify'), detail: __alloT('stem.inequality.path_justify_detail', 'Explain inclusion and direction.') }
               ].map(function(step) {
-                return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
-                  h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fuchsia-300 font-black text-slate-950' }, step.n),
-                  h('span', null, h('strong', { className: 'block text-white' }, step.title), h('span', { className: 'text-fuchsia-200' }, step.detail))
+                return h('li', { key: step.n, className: 'flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/15 px-2 py-1' },
+                  h('span', { className: 'flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-fuchsia-300 text-[0.625rem] font-black text-slate-950' }, step.n),
+                  h('span', { className: 'min-w-0 truncate' }, h('strong', { className: 'text-white' }, step.title), h('span', { className: 'hidden md:inline text-fuchsia-200 ml-1' }, step.detail))
                 );
               })
             )
@@ -5806,13 +5948,13 @@ window.StemLab = window.StemLab || {
           )
         ),
 
-        h('p', { className: 'text-xs ' + 'text-slate-600' + ' italic -mt-1 mb-3' + (isContrast ? onHostInk : '') },
+        h('p', { className: 'text-xs ' + 'text-slate-600' + ' italic mb-1.5' + (isContrast ? onHostInk : '') },
           graphMode === '2d'
             ? __alloT('stem.inequality.hint_type_2d', 'Type a two-variable inequality like y > 2x + 1 to graph on the Cartesian plane.')
             : __alloT('stem.inequality.hint_type_1d', 'Type an inequality like x > 3 or a compound like -2 < x \u2264 5 to visualize it on a number line.')),
 
         // ── Mode tabs: 1D / 2D ──
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }, className: 'gap-1 mb-3', role: 'tablist', 'aria-label': __alloT('stem.inequality.graph_views', 'Inequality graph views'), },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }, className: 'gap-1 mb-1.5', role: 'tablist', 'aria-label': __alloT('stem.inequality.graph_views', 'Inequality graph views'), },
           ['1d', '2d'].map(function(m, tabIndex) {
             var labels = { '1d': '\uD83D\uDCCF ' + __alloT('stem.inequality.mode_number_line', 'Number Line'), '2d': '\uD83D\uDCC8 ' + __alloT('stem.inequality.mode_coordinate_plane', 'Coordinate plane') };
             return h('button', { type: 'button', key: m, role: 'tab', 'aria-selected': graphMode === m,
@@ -5841,27 +5983,27 @@ window.StemLab = window.StemLab || {
             role: 'tabpanel', id: 'stem-inequality-panel-' + graphMode,
             'aria-labelledby': 'stem-inequality-tab-' + graphMode, tabIndex: 0,
             style: {
-              margin: '0 0 12px',
-              padding: '12px 14px',
+              margin: '0 0 6px',
+              padding: '6px 10px',
               borderRadius: 12,
               background: isContrast ? '#000000' : (isDark ? '#1e293b' : 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)'),
               border: '1px solid ' + (isContrast ? '#ffff00' : meta.accent + '55'),
               borderLeft: '4px solid ' + (isContrast ? '#00ff00' : meta.accent),
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+              display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap'
             }
           },
-            h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+            h('div', { style: { fontSize: 18, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
             h('div', { style: { flex: 1, minWidth: 200 } },
-              h('h3', { style: { color: isContrast ? '#ffff00' : (isDark ? '#f0abfc' : meta.accent), fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: isContrast ? '#fde047' : (isDark ? '#cbd5e1' : '#475569'), fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+              h('h3', { style: { color: isContrast ? '#ffff00' : (isDark ? '#f0abfc' : meta.accent), fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+              h('p', { style: { margin: '1px 0 0', color: isContrast ? '#fde047' : (isDark ? '#cbd5e1' : '#475569'), fontSize: 11, lineHeight: 1.3, fontStyle: 'italic' } }, meta.hint)
             )
           );
         })(),
 
         subModeBar(),
 
-        // ── Input + presets (Explore) ──
-        exploring && h('div', { className: 'flex items-center gap-2 mb-3' },
+        // ── Input + visual starters + presets (Explore) ──
+        exploring && h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
           h('input', {style: fieldStyle,
             type: 'text', value: safeExprText,
             placeholder: graphMode === '2d' ? 'y > 2x + 1' : 'x > 3 or -2 < x ≤ 5',
@@ -5869,14 +6011,58 @@ window.StemLab = window.StemLab || {
             // expr 'x > 3', so a bare expr check completed the quest on first open.
             onChange: function(e) { setExpr(e.target.value); },
             onKeyDown: function(e) { if (e.key === 'Enter') addToHistory(safeExprText); },
-            className: 'px-4 py-2 border-2 border-fuchsia-600 rounded-lg font-mono text-lg text-center w-72 max-w-full focus:ring-2 focus:ring-fuchsia-400 outline-none',
+            className: 'px-3 py-2 border-2 border-fuchsia-600 rounded-lg font-mono text-base text-center w-64 max-w-full focus:ring-2 focus:ring-fuchsia-400 outline-none',
             'aria-label': __alloT('stem.inequality.aria_expression_input', 'Inequality expression input')
-          })
+          }),
+          graphMode === '1d' && h('div', { className: 'iq-starter-grid', style: { flex: '1 1 240px', minWidth: 0, maxWidth: '100%' }, 'data-iq-visual-starters': 'true', role: 'group', 'aria-label': __alloT('stem.inequality.visual_starters_group', 'Visual inequality starters') },
+            [
+              { expr: 'x > 3', label: 'x > 3', kind: 'open-right', tag: __alloT('stem.inequality.starter_open', 'Open ray') },
+              { expr: 'x >= 3', label: 'x ≥ 3', kind: 'closed-right', tag: __alloT('stem.inequality.starter_closed', 'Closed ray') },
+              { expr: '-2 < x <= 5', label: '-2 < x ≤ 5', kind: 'band', tag: __alloT('stem.inequality.starter_band', 'Between band') },
+              { expr: '|x - 1| <= 3', label: '|x − 1| ≤ 3', kind: 'abs', tag: __alloT('stem.inequality.starter_abs', 'Distance band') }
+            ].map(function(st) {
+              var strokeCol = isContrast ? '#ffff00' : '#a21caf';
+              var axisCol = isContrast ? '#ffffff' : '#94a3b8';
+              var paperCol = isContrast ? '#000000' : '#ffffff';
+              var activeSt = safeExprText.replace(/\s+/g, '') === st.expr.replace(/\s+/g, '');
+              return h('button', {
+                key: st.expr, type: 'button', 'aria-pressed': activeSt,
+                onClick: function() { setExpr(st.expr); },
+                className: 'iq-starter-chip'
+              },
+                h('svg', { viewBox: '0 0 64 16', width: 64, height: 16, 'aria-hidden': 'true' },
+                  h('line', { x1: 4, y1: 8, x2: 60, y2: 8, stroke: axisCol, strokeWidth: 1.5 }),
+                  st.kind === 'open-right' && h('g', null,
+                    h('line', { x1: 28, y1: 8, x2: 58, y2: 8, stroke: strokeCol, strokeWidth: 3.5 }),
+                    h('polygon', { points: '58,4 64,8 58,12', fill: strokeCol }),
+                    h('circle', { cx: 28, cy: 8, r: 4, fill: paperCol, stroke: strokeCol, strokeWidth: 2 })
+                  ),
+                  st.kind === 'closed-right' && h('g', null,
+                    h('line', { x1: 28, y1: 8, x2: 58, y2: 8, stroke: strokeCol, strokeWidth: 3.5 }),
+                    h('polygon', { points: '58,4 64,8 58,12', fill: strokeCol }),
+                    h('circle', { cx: 28, cy: 8, r: 4, fill: strokeCol, stroke: strokeCol, strokeWidth: 2 })
+                  ),
+                  st.kind === 'band' && h('g', null,
+                    h('line', { x1: 16, y1: 8, x2: 48, y2: 8, stroke: strokeCol, strokeWidth: 3.5 }),
+                    h('circle', { cx: 16, cy: 8, r: 4, fill: paperCol, stroke: strokeCol, strokeWidth: 2 }),
+                    h('circle', { cx: 48, cy: 8, r: 4, fill: strokeCol, stroke: strokeCol, strokeWidth: 2 })
+                  ),
+                  st.kind === 'abs' && h('g', null,
+                    h('line', { x1: 14, y1: 8, x2: 50, y2: 8, stroke: strokeCol, strokeWidth: 3.5 }),
+                    h('circle', { cx: 32, cy: 8, r: 2.2, fill: axisCol }),
+                    h('circle', { cx: 14, cy: 8, r: 4, fill: strokeCol, stroke: strokeCol, strokeWidth: 2 }),
+                    h('circle', { cx: 50, cy: 8, r: 4, fill: strokeCol, stroke: strokeCol, strokeWidth: 2 })
+                  )
+                ),
+                h('span', { className: 'font-mono leading-none' }, st.label)
+              );
+            })
+          )
         ),
-        graphMode==='1d'&&exploring&&(!ineq||ineq.empty||reasonText)&&h('p',{'data-inequality-notice':true,role:'status',className:'text-sm rounded-lg p-3 mb-3',style: isContrast ? {background:'#000000',color:'#ffffff',border:'1px solid #fbbf24'} : (isDark ? {background:'#0f172a',color:'#f8fafc',border:'1px solid #64748b'} : {background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)',border:'1px solid var(--allo-stem-text-soft,#475569)'})},reasonText||(ineq?__alloT('stem.inequality.empty_solution','No real number meets both conditions. The solution set is empty (∅).'):__alloT('stem.inequality.supported_expression_v2','Enter a complete supported form such as x > 3, 3 < x, -2 < x ≤ 5, |2x - 1| < 5, x < -2 or x > 4, or x ≠ 3. Use the step-by-step solver below for forms such as 2x + 1 > 5.'))),
+        graphMode==='1d'&&exploring&&(!ineq||ineq.empty||reasonText)&&h('p',{'data-inequality-notice':true,role:'status',className:'text-xs rounded-lg px-2.5 py-1.5 mb-1.5',style: isContrast ? {background:'#000000',color:'#ffffff',border:'1px solid #fbbf24'} : (isDark ? {background:'#0f172a',color:'#f8fafc',border:'1px solid #64748b'} : {background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)',border:'1px solid var(--allo-stem-text-soft,#475569)'})},reasonText||(ineq?__alloT('stem.inequality.empty_solution','No real number meets both conditions. The solution set is empty (∅).'):__alloT('stem.inequality.supported_expression_v2','Enter a complete supported form such as x > 3, 3 < x, -2 < x ≤ 5, |2x - 1| < 5, x < -2 or x > 4, or x ≠ 3. Use the step-by-step solver below for forms such as 2x + 1 > 5.'))),
         exploring && h('details', {
           'data-inequality-presets': 'true',
-          className: isContrast ? 'mb-3 rounded-lg border border-yellow-300 bg-black px-3 py-2' : (isDark ? 'mb-3 rounded-lg border border-fuchsia-700 bg-slate-900 px-3 py-2' : 'mb-3 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2')
+          className: isContrast ? 'mb-1.5 rounded-lg border border-yellow-300 bg-black px-2.5 py-1.5' : (isDark ? 'mb-1.5 rounded-lg border border-fuchsia-700 bg-slate-900 px-2.5 py-1.5' : 'mb-1.5 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-2.5 py-1.5')
         },
           h('summary', {
             className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold list-none ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-fuchsia-200' : 'text-fuchsia-800'))

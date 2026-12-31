@@ -285,6 +285,7 @@
     var svgEl = doc.createElementNS(ns, 'svg');
     svgEl.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
     svgEl.setAttribute('role', 'img');
+    svgEl.setAttribute('focusable', 'false');
     svgEl.setAttribute('aria-label', ariaLabel || 'QR code for direct class link');
     svgEl.setAttribute('class', 'assign-qr-svg');
     svgEl.setAttribute('shape-rendering', 'crispEdges');
@@ -639,6 +640,43 @@
     });
   }
 
+  function buildQuizStudentModel(title, items, opts) {
+    var o = opts || {};
+    var rawList = quizItems(items);
+    var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
+    var isFormB = o.shuffleChoices === true || String(o.formLabel || '').toLowerCase() === 'form b';
+    var list = isFormB ? shuffleQuizChoices(rawList, o.seed || (safeTitle + '|form-b')) : rawList;
+    var displayTitle = isFormB && !/\(form\s*b\)/i.test(safeTitle) ? (safeTitle + ' (Form B)') : safeTitle;
+    var slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
+    var qItems = list.map(function (it) {
+      if (it.type === 'mc' && Array.isArray(it.options) && it.options.length) {
+        return {
+          prompt: it.prompt,
+          choices: it.options.slice()
+        };
+      }
+      return {
+        prompt: it.prompt,
+        writeLines: 2
+      };
+    });
+    return {
+      slug: slug + (isFormB ? '-form-b' : ''),
+      model: {
+        title: displayTitle,
+        subtitle: (isFormB ? 'Form B · ' : '') + 'Student Copy',
+        directions: 'Write your code name at the top. Mark the best choice or write your answer on the lines.',
+        homeLanguage: o.homeLang || '',
+        answerKeyOn: false,
+        sections: [{
+          type: 'questions',
+          heading: 'Questions (' + qItems.length + ')',
+          items: qItems
+        }]
+      }
+    };
+  }
+
   function resolveQuizBank(opts) {
     var o = opts || {};
     var bank = o.quizBank || (root && root.AlloPacketQuizBank);
@@ -816,10 +854,32 @@
       '    if(scF.dims&&scF.dims[0])add("text",{x:266,y:shF==="cylinder"?60:20,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#92400e"},scF.dims[0]);',
       '    if(scF.dims&&scF.dims[1])add("text",{x:266,y:shF==="cylinder"?82:72,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#0f172a"},scF.dims[1]);',
       '  }else return null;',
-      '  var svg=document.createElementNS(SVG_NS,"svg");svg.setAttribute("class","q-visual-svg");svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("width",String(w));svg.setAttribute("height",String(h));svg.setAttribute("role","img");svg.setAttribute("aria-label",lbl);',
+      '  var svg=document.createElementNS(SVG_NS,"svg");svg.setAttribute("class","q-visual-svg");svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("width",String(w));svg.setAttribute("height",String(h));svg.setAttribute("role","img");svg.setAttribute("focusable","false");svg.setAttribute("aria-label",lbl);',
       '  var ttl=document.createElementNS(SVG_NS,"title");ttl.textContent=lbl;svg.appendChild(ttl);',
       '  nodes.forEach(function(nd){var e=document.createElementNS(SVG_NS,nd[0]);Object.keys(nd[1]).forEach(function(k){e.setAttribute(k,String(nd[1][k]));});if(nd[2])e.textContent=nd[2];svg.appendChild(e);});',
-      '  var box=document.createElement("div");box.className="q-visual";box.appendChild(svg);return box;',
+      '  var box=document.createElement("div");box.className="q-visual";box.appendChild(svg);',
+      '  var dRows=[["Model type",t],["Description",lbl]];',
+      '  if(t==="ten-frame"){dRows.push(["Frames",String(fr)],["Filled counters",String(fl)]);if(sc)dRows.push(["Second color counters",String(sc)]);if(cr)dRows.push(["Crossed-out counters",String(cr)]);}',
+      '  else if(t==="number-line"){dRows.push(["Tick labels",tk.filter(function(v){return String(v)!=="";}).join(", ")]);if(hj)dRows.push(["Jumps",spec.jumps.map(function(jp){return (jp.label||"jump")+" ("+jp.from+" to "+jp.to+")";}).join("; ")]);if(typeof spec.mark==="number")dRows.push(["Marked point",spec.markLabel||String(tk[spec.mark]||spec.mark)]);}',
+      '  else if(t==="area-model"){dRows.push(["Row labels",rw.join(", ")],["Column labels",clA.join(", ")]);if(cs.length)dRows.push(["Cell values",cs.map(function(r){return Array.isArray(r)?r.join(" | "):String(r);}).join(" ; ")]);if(spec.footer)dRows.push(["Note",String(spec.footer)]);}',
+      '  else if(t==="tape-diagram"){if(spec.total!=null&&String(spec.total)!=="")dRows.push(["Total bracket",String(spec.total)]);dRows.push(["Top bar parts",ps.join(" | ")]);if(hs)dRows.push(["Second bar parts",(spec.secondRow.label?spec.secondRow.label+": ":"")+spec.secondRow.parts.join(" | ")]);}',
+      '  else if(t==="fraction-strip"){dRows.push(["Strips",sts.map(function(st){return (st.label?st.label+" — ":"")+st.shaded+" of "+st.denom+" shaded"+(st.shaded2?(" + "+st.shaded2+" second shade"):"");}).join("; ")]);}',
+      '  else if(t==="array-grid"){dRows.push(["Dimensions",ar+" rows by "+ac+" columns"],["Shaded",String(shA)+(shB?(" + "+shB+" second shade"):"")]);}',
+      '  else if(t==="coordinate-grid"){dRows.push(["Axes range","x: "+mnX+" to "+mxX+", y: "+mnY+" to "+mxY]);if(Array.isArray(spec.points)&&spec.points.length)dRows.push(["Points",spec.points.map(function(pt){return (pt.label?pt.label+" ":"")+"("+pt.x+", "+pt.y+")";}).join(", ")]);if(Array.isArray(spec.lines)&&spec.lines.length)dRows.push(["Lines",spec.lines.map(function(ln){return (ln.label?ln.label+": ":"")+"("+ln.x1+","+ln.y1+") to ("+ln.x2+","+ln.y2+")";}).join("; ")]);if(Array.isArray(spec.polygons)&&spec.polygons.length)dRows.push(["Polygons",spec.polygons.map(function(pg){return (pg.label?pg.label+": ":"")+pg.pts.map(function(p){return "("+p[0]+","+p[1]+")";}).join(" ");}).join("; ")]);}',
+      '  else if(t==="circle-model"){if(spec.radiusLabel)dRows.push(["Radius",String(spec.radiusLabel)]);if(spec.diameterLabel)dRows.push(["Diameter",String(spec.diameterLabel)]);if(spec.shadedSector)dRows.push(["Shaded sector",String(spec.shadedSector)]);if(spec.footer)dRows.push(["Note",String(spec.footer)]);}',
+      '  else if(t==="right-triangle"){if(spec.legA)dRows.push(["Vertical leg",String(spec.legA)]);if(spec.legB)dRows.push(["Horizontal leg",String(spec.legB)]);if(spec.hyp)dRows.push(["Hypotenuse",String(spec.hyp)]);if(spec.footer)dRows.push(["Note",String(spec.footer)]);}',
+      '  else if(t==="box-plot"){dRows.push(["Five-number summary","Min "+spec.min+", Q1 "+spec.q1+", Median "+spec.med+", Q3 "+spec.q3+", Max "+spec.max]);if(spec.footer)dRows.push(["Note",String(spec.footer)]);}',
+      '  else if(t==="scale-figure"){dRows.push(["Original",(og.label||"Original")+": "+(og.dims||[]).filter(Boolean).join(" by ")],["Scaled",(scF.label||"Scaled")+": "+(scF.dims||[]).filter(Boolean).join(" by ")]);if(spec.arrowLabel)dRows.push(["Scale arrow",String(spec.arrowLabel)]);}',
+      '  var det=document.createElement("details");det.className="math-model-table-disclosure";det.setAttribute("data-model-kind",t);',
+      '  var dSum=document.createElement("summary");dSum.textContent="Show visual model as text and table";det.appendChild(dSum);',
+      '  var dBody=document.createElement("div");dBody.className="math-model-table-body";',
+      '  var dTbl=document.createElement("table");dTbl.className="math-model-data-table";',
+      '  var dCap=document.createElement("caption");dCap.textContent=lbl;dTbl.appendChild(dCap);',
+      '  var dTh=document.createElement("thead"),dHr=document.createElement("tr");',
+      '  ["Feature","Shown in visual"].forEach(function(h){var th=document.createElement("th");th.setAttribute("scope","col");th.textContent=h;dHr.appendChild(th);});dTh.appendChild(dHr);dTbl.appendChild(dTh);',
+      '  var dTb=document.createElement("tbody");',
+      '  dRows.forEach(function(r){var tr=document.createElement("tr"),th=document.createElement("th"),td=document.createElement("td");th.setAttribute("scope","row");th.textContent=r[0];td.textContent=r[1];tr.appendChild(th);tr.appendChild(td);dTb.appendChild(tr);});',
+      '  dTbl.appendChild(dTb);dBody.appendChild(dTbl);det.appendChild(dBody);box.appendChild(det);return box;',
       '}'
     ].join('\n');
   }
@@ -878,7 +938,7 @@
       return '<tr><td class="num">' + (idx + 1) + '</td>' + tags + '<td>' + escHtml(it.prompt) + '</td><td><strong>' + escHtml(keyLabel(it)) + '</strong></td></tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(safeTitle) + (o.studentOnly ? ' — Student Quiz' : ' — Printable Paper Quiz &amp; Key') + '</title>\n' +
@@ -893,8 +953,8 @@
       '.opt{margin:2px 0}.chk{font-size:1.05em}.line{border-bottom:1.5px solid #555;height:24px;margin:4px 0 4px 18px}' +
       '.key-page{page-break-before:always;margin-top:24px;padding-top:14px;border-top:2px dashed #666}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top;font-size:.9rem}' +
-      'tr{break-inside:avoid}th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media print{body{margin:0}.key-page{border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      'tr{break-inside:avoid}th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,table,th,td,.lang-box,.q-item{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0}.key-page{border-top:none}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(safeTitle) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ________________________ &nbsp;&nbsp; <strong>Date:</strong> ____________ &nbsp;&nbsp; <strong>Items:</strong> ' + list.length + '</p>\n' +
       bannerHtml + imBannerHtml +
@@ -902,10 +962,10 @@
       (o.studentOnly ? '' : '<section class="key-page">\n' +
       '<h2>Teacher Answer Key — ' + escHtml(safeTitle) + '</h2>\n' +
       '<p class="meta">Generated ' + escHtml(isoDate) + ' · Give students every question page before this answer key. Keep all key pages for the teacher.</p>\n' +
-      '<table><thead><tr><th class="num">#</th>' + (tagged ? '<th>Standard / DOK</th>' : '') + '<th>Question</th><th>Answer</th></tr></thead><tbody>\n' +
+      '<table aria-label="Teacher answer key"><thead><tr><th scope="col" class="num">#</th>' + (tagged ? '<th scope="col">Standard / DOK</th>' : '') + '<th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table>\n' +
       '</section>\n') +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildPrintableBubbleSheetHtml(title, items, opts) {
@@ -1004,6 +1064,7 @@
     }).join('\n');
 
     return '<!doctype html>\n<html lang="' + escHtml(sheetLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(safeTitle) + (o.studentOnly ? ' — Student Bubble Sheet' : ' — Printable Bubble Sheet &amp; Key') + '</title>\n' +
@@ -1033,8 +1094,10 @@
       '.std-col{white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.78rem}' +
       '.ans-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:50%;background:#124e45;color:#fff;font-weight:700;font-size:.82rem;margin-inline-end:4px}' +
       '@media (max-width:560px){.bubble-grid,.id-grid,.tier-row{grid-template-columns:1fr}}' +
+      '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}' +
+      '@media(forced-colors:active){body,.id-grid,.inst,.lang-box,.b-row,.bubble,.open-box,.tally-box,.tier,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{body{margin:0;max-width:none}.key-page{border-top:none;margin-top:0;padding-top:0}.bubble-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<section class="student-sheet" aria-label="Student Bubble Answer Sheet"' + (isRtl ? ' dir="rtl"' : '') + ' lang="' + escHtml(sheetLang) + '">\n' +
       '<h1>' + escHtml(safeTitle) + '</h1>\n' +
       '<p class="subtitle">Student Bubble Answer Sheet · ' + list.length + ' item' + (list.length === 1 ? '' : 's') + (isFormB ? ' · Form B' : '') + '</p>\n' +
@@ -1047,7 +1110,7 @@
       studentBannerHtml +
       '<p class="inst">Fill in one bubble completely for each multiple-choice question. Write your response clearly on the lines for any open-response questions.</p>\n' +
       (mcItems.length ? ('<div class="bubble-grid" aria-label="Multiple-choice answer bubbles">\n' + bubbleRowsHtml + '\n</div>\n') : '') +
-      (openItems.length ? ('<h3>Open-Response Items</h3>\n<div class="open-section" aria-label="Open-response answer boxes">\n' + openBoxesHtml + '\n</div>\n') : '') +
+      (openItems.length ? ('<h2>Open-Response Items</h2>\n<div class="open-section" aria-label="Open-response answer boxes">\n' + openBoxesHtml + '\n</div>\n') : '') +
       '</section>\n' +
       (o.studentOnly ? '' : '<section class="key-page" aria-label="Teacher Offline Grading Key">\n' +
       '<h2>Teacher Offline Grading Key — ' + escHtml(safeTitle) + '</h2>\n' +
@@ -1059,10 +1122,10 @@
       '<div class="tier tier-yellow">&#9744; 60–79% Yellow · Approaching (' + escHtml(yellowRange) + ')</div>' +
       '<div class="tier tier-red">&#9744; &lt;60% Red · Needs Support (' + escHtml(redRange) + ')</div>' +
       '</div></div>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Correct Answer</th><th>Standard / DOK</th><th>Distractor / Misconception Note</th></tr></thead><tbody>\n' +
+      '<table aria-label="Teacher offline grading key"><thead><tr><th scope="col" class="num">#</th><th scope="col">Correct Answer</th><th scope="col">Standard / DOK</th><th scope="col">Distractor / Misconception Note</th></tr></thead><tbody>\n' +
       keyRowsHtml + '\n</tbody></table>\n' +
       '</section>\n') +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildOfflineStudentQuizHtml(title, items, opts) {
@@ -1158,6 +1221,7 @@
       'var app=document.getElementById("app");',
       'if(!app)return;',
       'app.replaceChildren();',
+      'var skipBtn=document.createElement("button");skipBtn.type="button";skipBtn.className="q-skip";skipBtn.textContent="Skip to quiz";skipBtn.addEventListener("click",function(){var tgt=document.getElementById("q-learner")||document.querySelector(".q-card")||app;if(tgt){if(tgt.tabIndex<0&&!tgt.matches("input,button,select,textarea,a"))tgt.tabIndex=-1;tgt.focus();}});app.appendChild(skipBtn);',
       'var top=document.createElement("div");top.className="q-top";',
       'var h1=document.createElement("h1");h1.textContent=lesson.title||"Packets Quick Check";top.appendChild(h1);',
       'var tools=document.createElement("div");tools.className="q-tools";',
@@ -1485,16 +1549,24 @@
       '.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}' +
       '.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid #124e45;background:#fff;color:#124e45;font:inherit;font-weight:700;cursor:pointer}' +
       '.btn-primary{background:#124e45;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}' +
-      '.btn:focus-visible,.q-opt:has(input:focus-visible){outline:3px solid #124e45;outline-offset:2px}' +
+      '.btn:focus-visible,.q-opt:has(input:focus-visible),summary:focus-visible,input:focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      '.q-skip{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.q-skip:focus,.q-skip:focus-visible{position:static;display:inline-block;width:auto;height:auto;margin:0 0 10px;overflow:visible;clip-path:none;white-space:normal;padding:8px 14px;border-radius:10px;background:#124e45;color:#fff;font-weight:700;text-decoration:none;outline:3px solid #124e45;outline-offset:2px}' +
+      '.math-model-table-disclosure{margin-top:8px;text-align:left;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#f8fafc;color:#0f172a;font-size:.9rem}' +
+      '.math-model-table-disclosure summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;color:#124e45}' +
+      '.math-model-data-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.88rem}.math-model-data-table caption{text-align:left;font-weight:700;margin-bottom:4px}.math-model-data-table th,.math-model-data-table td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left;vertical-align:top}' +
       'body.q-text-lg{font-size:1.25rem}body.q-text-lg .q-prompt{font-size:1.35rem}body.q-text-lg .q-opt{min-height:52px;padding:10px 14px}' +
-      'body.q-hc{background:#000;color:#fff}body.q-hc main,body.q-hc .q-card,body.q-hc .q-opt,body.q-hc .q-lang,body.q-hc .q-passage,body.q-hc .q-im-stem,body.q-hc .field input,body.q-hc .q-text{background:#000;color:#fff;border-color:#fbbf24}' +
+      'body.q-hc{background:#000;color:#fff}body.q-hc main,body.q-hc .q-card,body.q-hc .q-opt,body.q-hc .q-lang,body.q-hc .q-passage,body.q-hc .q-im-stem,body.q-hc .field input,body.q-hc .q-text,body.q-hc .math-model-table-disclosure{background:#000;color:#fff;border-color:#fbbf24}' +
+      'body.q-hc .math-model-table-disclosure summary{color:#fde047}body.q-hc .math-model-data-table th,body.q-hc .math-model-data-table td{border-color:#fbbf24;color:#fff}' +
       'body.q-hc .q-passage h2{color:#fde047}body.q-hc .q-visual{background:#fff;border-color:#fbbf24}' +
       'body.q-hc .field input[aria-invalid="true"]{border-color:#fca5a5}' +
       'body.q-hc h1,body.q-hc .q-ok{color:#fde047}body.q-hc .meta,body.q-hc .q-note{color:#fff}body.q-hc .q-miss{color:#fca5a5}' +
       'body.q-hc .btn{background:#000;color:#fff;border-color:#fbbf24}body.q-hc .btn-primary,body.q-hc .q-speak.q-speaking{background:#fbbf24;color:#000;border-color:#fbbf24}' +
-      '@media (forced-colors:active){main,.q-card,.q-opt,.btn,.q-lang{border:2px solid CanvasText}}' +
-      '@media print{body,body.q-hc,body.q-hc main,body.q-hc .q-card,body.q-hc .q-opt,body.q-hc .q-lang,body.q-hc .field input,body.q-hc .q-text{background:#fff!important;color:#000!important;border-color:#000!important}body.q-hc h1,body.q-hc .meta,body.q-hc .q-ok,body.q-hc .q-miss,body.q-hc .q-note{color:#000!important}.q-tools,.actions,.q-speak{display:none!important}main{border:none;max-width:none;padding:0}}</style>\n' +
-      '</head>\n<body>\n<main id="app"><p>Open this file in a web browser to take this offline quick check.</p></main>\n' +
+      'body.q-hc .btn:focus-visible,body.q-hc .q-opt:has(input:focus-visible),body.q-hc summary:focus-visible,body.q-hc input:focus-visible,body.q-hc .q-skip:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+      '@media (prefers-color-scheme:dark){body:not(.q-hc){background:#0f172a;color:#f1f5f9}body:not(.q-hc) main{background:#1e293b;border-color:#475569}body:not(.q-hc) h1{color:#5eead4}body:not(.q-hc) .meta{color:#cbd5e1}body:not(.q-hc) .q-card,body:not(.q-hc) .q-passage{background:#0f172a;border-color:#475569}body:not(.q-hc) .q-passage h2{color:#f8fafc}body:not(.q-hc) .q-lang,body:not(.q-hc) .q-im-stem{background:#042f2e;color:#f0fdfa;border-inline-start-color:#2dd4bf}body:not(.q-hc) .q-opt,body:not(.q-hc) .field input,body:not(.q-hc) .q-text{background:#1e293b;color:#f8fafc;border-color:#64748b}body:not(.q-hc) .btn{background:#1e293b;color:#f1f5f9;border-color:#5eead4}body:not(.q-hc) .btn-primary,body:not(.q-hc) .q-speak.q-speaking{background:#0f766e;color:#fff;border-color:#2dd4bf}body:not(.q-hc) .q-ok{color:#6ee7b7}body:not(.q-hc) .q-miss{color:#fca5a5}body:not(.q-hc) .q-note{color:#93c5fd}body:not(.q-hc) .q-visual{background:#fff;border-color:#475569}body:not(.q-hc) .math-model-table-disclosure{background:#0f172a;color:#f1f5f9;border-color:#475569}body:not(.q-hc) .math-model-table-disclosure summary{color:#5eead4}body:not(.q-hc) .math-model-data-table th,body:not(.q-hc) .math-model-data-table td{border-color:#475569}body:not(.q-hc) .btn:focus-visible,body:not(.q-hc) .q-opt:has(input:focus-visible),body:not(.q-hc) summary:focus-visible,body:not(.q-hc) input:focus-visible,body:not(.q-hc) .q-skip:focus-visible{outline-color:#38bdf8}}' +
+      '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,main,.q-card,.q-opt,.q-lang,.q-passage,.math-model-table-disclosure{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}.btn{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}.btn-primary,.q-speak.q-speaking{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}.btn:focus-visible,summary:focus-visible,input:focus-visible,.q-skip:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}' +
+      '@media print{body,body.q-hc,body.q-hc main,body.q-hc .q-card,body.q-hc .q-opt,body.q-hc .q-lang,body.q-hc .field input,body.q-hc .q-text{background:#fff!important;color:#000!important;border-color:#000!important}body.q-hc h1,body.q-hc .meta,body.q-hc .q-ok,body.q-hc .q-miss,body.q-hc .q-note{color:#000!important}.q-tools,.actions,.q-speak,.q-skip{display:none!important}main{border:none;max-width:none;padding:0}}</style>\n' +
+      '</head>\n<body>\n<main id="app" tabindex="-1"><p>Open this file in a web browser to take this offline quick check.</p></main>\n' +
       '<script type="application/json" id="packet-manifest">' + safeJsonForScriptTag(manifest) + '</script>\n' +
       '<script>' + scriptBody + '</script>\n' +
       '</body>\n</html>\n';
@@ -3137,6 +3209,97 @@
       });
     }
 
+    (function mountQuizTviExports() {
+      if ($('qe-tvi-exports')) return;
+      var step3 = $('qe-step-3');
+      var primaryBar = $('qe-primary-export-bar');
+      if (!step3 || !primaryBar) return;
+      var sec = doc.createElement('section');
+      sec.className = 'field';
+      sec.id = 'qe-tvi-exports';
+      sec.setAttribute('aria-labelledby', 'qe-accessible-copies');
+      var heading = doc.createElement('h4');
+      heading.id = 'qe-accessible-copies';
+      heading.textContent = 'Student copies for large print or braille preparation';
+      var hint = doc.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = 'These files contain the quiz questions only. The answer key and teacher notes stay in the teacher copy. Ask a teacher of students with visual impairments to review the linear files before braille transcription.';
+      var btnRow = doc.createElement('div');
+      btnRow.className = 'actions';
+      var status = doc.createElement('p');
+      status.id = 'qe-tvi-status';
+      status.className = 'actions-note';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-atomic', 'true');
+
+      function saveQuizTviCopy(format) {
+        if (status.getAttribute('aria-busy') === 'true') return;
+        var items = parseFormLines($('qe-items').value);
+        if (!items.length) {
+          status.textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.';
+          return;
+        }
+        var api = win.AlloPacketDocx;
+        if (!api || typeof api.buildGeneralHandoutDocx !== 'function') {
+          status.textContent = 'Word and braille-prep tools did not load. Try opening this page again.';
+          return;
+        }
+        status.setAttribute('aria-busy', 'true');
+        status.textContent = 'Preparing the worksheet\u2026';
+        try {
+          var o = getDraftOpts();
+          var builtStudent = buildQuizStudentModel(o.title, items, o);
+          var large = format === 'large';
+          var filename, started;
+          if (format === 'text') {
+            filename = builtStudent.slug + '-braille-prep.txt';
+            started = api.downloadText(api.exportBraillePrepText(builtStudent.model), filename, win, doc);
+          } else {
+            filename = builtStudent.slug + (large ? '-large-print.docx' : '-braille-prep.docx');
+            var res = api.buildGeneralHandoutDocx(builtStudent.model, {
+              density: large ? 'largePrintAPH' : 'braillePrep',
+              hideHeaderFields: !large,
+              answerKeyOn: false,
+              homeLanguage: o.homeLang || '',
+              filename: filename
+            });
+            filename = res.filename;
+            started = api.downloadDocx(res, win, doc);
+          }
+          if (!started) {
+            status.textContent = 'This browser could not start the download. Try another browser.';
+          } else {
+            status.textContent = 'Download started for ' + filename + '.';
+          }
+        } catch (err) {
+          status.textContent = 'Could not make the worksheet. ' + String((err && err.message) || err);
+        } finally {
+          status.removeAttribute('aria-busy');
+        }
+      }
+
+      [
+        ['large', 'APH Large Print \u00b7 20 pt (.docx)'],
+        ['braille', 'Braille-Prep Linear (.docx)'],
+        ['text', 'Braille-Prep Linear (.txt)']
+      ].forEach(function (pair) {
+        var b = doc.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-small';
+        b.setAttribute('data-tvi-copy', pair[0]);
+        b.textContent = pair[1];
+        b.addEventListener('click', function () { saveQuizTviCopy(pair[0]); });
+        btnRow.appendChild(b);
+      });
+
+      sec.appendChild(heading);
+      sec.appendChild(hint);
+      sec.appendChild(btnRow);
+      sec.appendChild(status);
+      if (primaryBar.nextSibling) step3.insertBefore(sec, primaryBar.nextSibling);
+      else step3.appendChild(sec);
+    })();
+
     if ($('qe-save-json')) {
       $('qe-save-json').addEventListener('click', function () {
         var source = $('qe-items').value;
@@ -3361,6 +3524,7 @@
     parseQuizDraftFile: parseQuizDraftFile,
     resolveQrPublicKeyAsync: resolveQrPublicKeyAsync,
     buildQuizDocx: buildQuizDocx,
+    buildQuizStudentModel: buildQuizStudentModel,
     buildQuizClassroomZip: buildQuizClassroomZip,
     parseRosterCodeList: parseRosterCodeList,
     checkRosterCodes: checkRosterCodes,

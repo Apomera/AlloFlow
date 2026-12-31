@@ -1,6 +1,19 @@
 {
   "areaperimeter": {
     "a": "A: ",
+    "cmp_pair_same_area": "Same area (24): 4×6 vs 2×12",
+    "cmp_pair_same_perim": "Same perimeter (20): 5×5 vs 2×8",
+    "cmp_pair_double": "Double sides: 3×4 vs 6×8 (2× P, 4× A)",
+    "cmp_pairs_group": "Classic comparison pairs",
+    "cmp_ratio_badge": "Ratio {ratio}",
+    "proof_rule_parallelogram": "Cut-and-slide proof: moving the left triangle to the right forms a rectangle with the same base and height (Area = b × h).",
+    "proof_rule_triangle": "Double-up proof: two matching triangles form a parallelogram of area b × h, so one triangle is ½ × b × h.",
+    "proof_rule_trapezoid": "Double-up proof: two matching trapezoids form a parallelogram of base (b₁ + b₂) and height h, so one trapezoid is ½ × (b₁ + b₂) × h.",
+    "proof_slider_label": "Slide the cut/copy transform: {pct}%",
+    "proof_steps_group": "Rearrange proof steps",
+    "proof_step_0": "0% Start",
+    "proof_step_50": "50% Moving",
+    "proof_step_100": "100% Complete",
     "a_12_by_7_rectangle_loses_a_5_by_2_cor": "A 12 by 7 rectangle loses a 5 by 2 corner. What area remains?",
     "a_height": "A height",
     "a_l_w": "A = l × w",
@@ -1192,6 +1205,7 @@
     "study_views": "Area and perimeter views",
     "study_leg_tile": "Counted area tile",
     "study_leg_grid": "Uncounted square",
-    "study_leg_fence": "Perimeter fence"
+    "study_leg_fence": "Perimeter fence",
+    "rearrange_valuetext": "{pct}% rearranged"
   }
 }

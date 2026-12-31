@@ -1833,17 +1833,6 @@ window.StemLab = window.StemLab || {
         };
       }, []);
 
-      // ── Original state (hosted in main module) ──
-      var angleValue = ctx.angleValue != null ? ctx.angleValue : 45;
-      var setAngleValue = ctx.setAngleValue || function() {};
-      var angleChallenge = ctx.angleChallenge || null;
-      var setAngleChallenge = ctx.setAngleChallenge || function() {};
-      var angleFeedback = ctx.angleFeedback || null;
-      var setAngleFeedback = ctx.setAngleFeedback || function() {};
-      var setToolSnapshots = ctx.setToolSnapshots;
-      var exploreScore = ctx.exploreScore || { correct: 0, total: 0 };
-      var setExploreScore = ctx.setExploreScore || function() {};
-
       // ── Extended state (via toolData.protractor) ──
       var rawProtractor = ctx.toolData && ctx.toolData.protractor;
       var d = (rawProtractor && typeof rawProtractor === 'object' && !Array.isArray(rawProtractor)) ? rawProtractor : {};
@@ -1851,6 +1840,7 @@ window.StemLab = window.StemLab || {
         if (typeof key === 'object') { if (ctx.updateMulti) ctx.updateMulti('protractor', key); }
         else { if (ctx.update) ctx.update('protractor', key, val); }
       };
+
       // Merge into the LATEST saved state (badges, credits, tallies): two writes in
       // one tick from a stale render snapshot overwrote each other.
       var updMerge = function(fn) {
@@ -1862,6 +1852,27 @@ window.StemLab = window.StemLab || {
           });
         } else upd(fn(d));
       };
+
+      // ── Original state (hosted in main module, with toolData fallback when host omits setAngleValue) ──
+      var hostAngleVal = ctx.angleValue != null ? ctx.angleValue : 45;
+      var hasExploreOverride = typeof d.exploreAngle === 'number' && isFinite(d.exploreAngle) && d._hostAngleRef === hostAngleVal && !d._hostControlsAngle;
+      var angleValue = hasExploreOverride ? d.exploreAngle : hostAngleVal;
+      var setAngleValue = function(v) {
+        if (typeof ctx.setAngleValue === 'function') ctx.setAngleValue(v);
+        var hostMoved = typeof d._hostAngleRef === 'number' && hostAngleVal !== d._hostAngleRef;
+        if (!d._hostControlsAngle && !hostMoved) {
+          updMerge(function() { return { exploreAngle: v, _hostAngleRef: hostAngleVal }; });
+        } else if (!d._hostControlsAngle && hostMoved) {
+          updMerge(function() { return { _hostControlsAngle: true }; });
+        }
+      };
+      var angleChallenge = ctx.angleChallenge || null;
+      var setAngleChallenge = ctx.setAngleChallenge || function() {};
+      var angleFeedback = ctx.angleFeedback || null;
+      var setAngleFeedback = ctx.setAngleFeedback || function() {};
+      var setToolSnapshots = ctx.setToolSnapshots;
+      var exploreScore = ctx.exploreScore || { correct: 0, total: 0 };
+      var setExploreScore = ctx.setExploreScore || function() {};
       var plain = function(v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
       var num = function(v, dflt) { return (typeof v === 'number' && isFinite(v)) ? v : dflt; };
 
@@ -4051,7 +4062,7 @@ window.StemLab = window.StemLab || {
           resText = res.ok ? cfg.okText(task) : res.code === 'nan' ? cfg.nanText(task)
             : cfg.misText(res.code, task) + ' ' + (res.revealed ? cfg.revealText(task) : tryMoreText(st.tries));
         }
-        return h('div', { className: 'space-y-3', 'data-angles-task': st.pf },
+        return h('div', { className: 'space-y-2', 'data-angles-task': st.pf },
           cfg.kinds && cfg.kinds.length > 1 && h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': cfg.kindsLabel },
             cfg.kinds.map(function(k) {
               var on = cfg.kindSel === k[0];
@@ -4059,8 +4070,8 @@ window.StemLab = window.StemLab || {
                 className: 'px-3 py-1.5 rounded-lg text-xs font-bold border-2 ' + (on ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-emerald-800 border-emerald-600 hover:bg-emerald-50') }, k[1]);
             })),
           h('p', { className: 'text-sm font-bold text-slate-800', 'data-angles-task-prompt': st.pf }, cfg.prompt(task)),
-          workedText && h('p', { className: 'text-sm rounded-lg border border-emerald-300 bg-emerald-50 p-2 text-emerald-950', 'data-angles-task-worked': 'full' }, workedText),
-          fade === 'setup' && !locked && cfg.setup && h('p', { className: 'text-sm rounded-lg border border-emerald-300 bg-emerald-50 p-2 text-emerald-950', 'data-angles-task-worked': 'setup' }, fill(t('stem.angles.pz_setup', 'Set-up: {s} Now finish it yourself.'), { s: cfg.setup(task) })),
+          workedText && h('p', { className: 'text-xs rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-emerald-950', 'data-angles-task-worked': 'full' }, workedText),
+          fade === 'setup' && !locked && cfg.setup && h('p', { className: 'text-xs rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-emerald-950', 'data-angles-task-worked': 'setup' }, fill(t('stem.angles.pz_setup', 'Set-up: {s} Now finish it yourself.'), { s: cfg.setup(task) })),
           diagNode && h('div', { className: 'rounded-xl border-2 border-slate-200 bg-white p-2', 'data-angles-task-diagram': st.pf }, diagNode),
           descText && h('p', { className: 'text-xs text-slate-700', 'data-angles-task-desc': st.pf }, descText),
           cfg.choices ? h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': cfg.inputLabel },
@@ -5976,7 +5987,7 @@ window.StemLab = window.StemLab || {
       var renderLearningPath = function() {
         if (lockTab) return null;
         // Folded: one "Next" line with Start; every step and the level sit behind "All steps".
-        return h('section', { 'aria-labelledby': 'stem-angles-path-h', 'data-angles-path': level, className: 'rounded-xl border-2 border-violet-300 bg-violet-50 px-3 py-2 space-y-1' },
+        return h('section', { 'aria-labelledby': 'stem-angles-path-h', 'data-angles-path': level, className: 'rounded-xl border-2 border-violet-300 bg-violet-50 px-3 py-1.5 space-y-1' },
           h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' },
             h('h4', { id: 'stem-angles-path-h', className: 'text-sm font-black text-violet-950' }, fill(t('stem.angles.path_title', 'Start here: your path for {level}'), { level: LEVEL_LABEL[level] })),
             h('p', { className: 'text-xs font-bold text-violet-900', 'data-angles-path-count': pathDone }, fill(t('stem.angles.path_count', '{n} of {total} done'), { n: pathDone, total: pathSteps.length })),
@@ -5985,9 +5996,9 @@ window.StemLab = window.StemLab || {
             pathNext && h('button', { type: 'button', 'data-angles-path-start': pathNext.id,
               'aria-label': fill(t('stem.angles.path_start_aria', 'Start the next step: {step}'), { step: pathNext.label }),
               onClick: function() { pathNext.go(); if (soundEnabled) sfxClick(); announce(pathNext.label); focusTask(); }, style: { minHeight: 44, minWidth: 44 },
-              className: 'px-4 py-2 rounded-lg text-sm font-black bg-violet-700 text-white hover:bg-violet-800 focus:outline-none focus:ring-2 focus:ring-violet-400' }, t('stem.angles.path_start', 'Start ▸'))),
+              className: 'px-4 py-1.5 rounded-lg text-sm font-black bg-violet-700 text-white hover:bg-violet-800 focus:outline-none focus:ring-2 focus:ring-violet-400' }, t('stem.angles.path_start', 'Start ▸'))),
           h('details', { 'data-angles-path-more': 'true', className: 'text-xs text-violet-950' },
-            h('summary', { className: 'cursor-pointer font-bold', style: { paddingTop: 14, paddingBottom: 14 } }, fill(t('stem.angles.path_more', 'All {n} steps, and the level'), { n: pathSteps.length })),
+            h('summary', { className: 'cursor-pointer font-bold', style: { paddingTop: 6, paddingBottom: 6 } }, fill(t('stem.angles.path_more', 'All {n} steps, and the level'), { n: pathSteps.length })),
             h('div', { className: 'space-y-2 pb-1' },
             levelControl('path'),
           h('ol', { className: 'grid gap-1.5 sm:grid-cols-2' }, pathSteps.map(function(s, i) {
@@ -6069,13 +6080,13 @@ window.StemLab = window.StemLab || {
 
       var buildMainView = function(libraryNode) {
         var hideRead = hideNumbers;
-        return h('div', { 'data-angles-root': 'true', 'data-reduce-motion': reduceMotion ? 'true' : undefined, className: reduceMotion ? 'space-y-3 max-w-5xl mx-auto ang-reduce-motion' : 'space-y-3 max-w-5xl mx-auto animate-in fade-in duration-200' },
+        return h('div', { 'data-angles-root': 'true', 'data-reduce-motion': reduceMotion ? 'true' : undefined, className: (reduceMotion ? 'space-y-2 max-w-5xl mx-auto ang-reduce-motion' : 'space-y-2 max-w-5xl mx-auto animate-in fade-in duration-200') + ' max-w-full overflow-x-hidden' },
 
         // ── Header ──
         h('section', { 'data-protractor-command': 'true', className: 'ang-hero-deck' },
           // Compact: back, title and the next move on one band. The Explore angle and
           // pin count show on Explore only; elsewhere that angle was a decoy answer.
-          h('div', { className: 'px-3 py-2.5 sm:px-4' },
+          h('div', { className: 'px-3 py-1.5 sm:px-4' },
             h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-2' },
               !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, style: { minHeight: 44, minWidth: 44 }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-violet-300', 'aria-label': t('stem.angles.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
               h('svg', { width: 42, height: 42, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
@@ -6197,17 +6208,17 @@ window.StemLab = window.StemLab || {
           return h('div', {
             'data-angles-topic': activeTab,
             style: {
-              margin: '0 0 12px', padding: '12px 14px', borderRadius: 12,
+              margin: '0 0 6px', padding: '8px 12px', borderRadius: 12,
               background: isContrast ? '#000000' : isDark ? 'var(--allo-stem-canvas, #0f172a)' : 'linear-gradient(135deg, ' + meta.soft + ', transparent), #fff',
               color: isContrast ? '#ffffff' : isDark ? 'var(--allo-stem-text-soft, #cbd5e1)' : '#475569',
               border: isContrast ? '2px solid #ffff00' : '1px solid ' + meta.accent + '55', borderInlineStart: isContrast ? '4px solid #fbbf24' : '4px solid ' + meta.accent,
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
             }
           },
-            h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+            h('div', { style: { fontSize: 22, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
             h('div', { style: { flex: '1 1 14rem', minWidth: 0, overflowWrap: 'anywhere' } },
-              h('h3', { style: { color: headingInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.3 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', fontSize: 14, lineHeight: 1.5 } }, meta.hint)
+              h('h3', { style: { color: headingInk, fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.25 } }, meta.title),
+              h('p', { style: { margin: '2px 0 0', fontSize: 12, lineHeight: 1.4 } }, meta.hint)
             )
           );
         })(),
@@ -6354,6 +6365,90 @@ window.StemLab = window.StemLab || {
                 : h('div', { className: 'text-[0.6875rem] text-indigo-800' }, t('stem.angles.vertical_none', 'None: two crossing lines only make angles between 0° and 180°.'))
             )
           ),
+
+          // ── Visual Partner & Full-Turn Proof Bench (Explore tab only, never during hidden/estimate modes) ──
+          !hideRead && !hideClass && (function() {
+            var gcdAng = function(a, b) { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { var tmp = b; b = a % b; a = tmp; } return a || 1; };
+            var degInt = Math.round(angleValue);
+            var gTurn = gcdAng(degInt, 360);
+            var turnStr = degInt === 0 ? '0 turns' : degInt === 360 ? '1 full turn' : ((degInt / gTurn) + '/' + (360 / gTurn) + ' turn');
+            var piStr = (ANG && typeof ANG.piForm === 'function') ? ANG.piForm(degInt) : ((degInt * Math.PI / 180).toFixed(2) + ' rad');
+            var angleClsKey = String(angleClass || '').toLowerCase();
+            var clsIcon = angleClsKey === 'acute' ? '📐' : angleClsKey === 'right' ? '∟' : angleClsKey === 'obtuse' ? '📏' : angleClsKey === 'straight' ? '↔' : angleClsKey === 'reflex' ? '🔄' : '◯';
+            var barW = 196, bx = 96;
+            var compFill = Math.min(1, angleValue / 90) * barW;
+            var suppFill = Math.min(1, angleValue / 180) * barW;
+            var turnFill = Math.min(1, angleValue / 360) * barW;
+            return h('section', {
+              'data-angle-proof-bench': 'true',
+              'aria-label': t('stem.angles.proof_bench_title', 'Partner relationships & turn-fraction proof'),
+              className: isContrast ? 'rounded-xl border-2 border-yellow-400 bg-black text-white p-3 space-y-2' : 'rounded-xl border border-violet-200 bg-violet-50/60 text-slate-900 p-3 space-y-2'
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('strong', { className: 'text-xs font-black' }, '🧭 ' + t('stem.angles.proof_bench_title', 'Partner relationships & turn-fraction proof')),
+                h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                  h('span', {
+                    'data-angle-class-badge': angleClsKey,
+                    className: 'px-2 py-0.5 rounded-full text-xs font-black border',
+                    style: isContrast ? { background: '#000', color: '#ffff00', borderColor: '#ffff00' } : { background: '#fff', color: '#5b21b6', borderColor: '#c4b5fd' }
+                  }, clsIcon + ' ' + clsLabel(angleClass) + ' (' + degInt + '°)'),
+                  h('span', {
+                    'data-angle-turn-badge': 'true',
+                    className: 'px-2 py-0.5 rounded-full text-xs font-mono font-bold border',
+                    style: isContrast ? { background: '#000', color: '#00ffff', borderColor: '#00ffff' } : { background: '#fff', color: '#0f766e', borderColor: '#5eead4' }
+                  }, turnStr + ' · ' + piStr)
+                )
+              ),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.angles.proof_swap_group', 'Swap to benchmark or partner angle') },
+                [30, 45, 60, 90, 120, 135, 180].map(function(sv) {
+                  return h('button', {
+                    key: 'snap-' + sv, type: 'button',
+                    'data-angle-snap': String(sv),
+                    'aria-label': fill(t('stem.angles.proof_snap_aria', 'Snap proof bench to {n}°'), { n: sv }),
+                    'aria-pressed': degInt === sv,
+                    onClick: function() { setAngleValue(sv); setAngleFeedback(null); if (soundEnabled) sfxClick(); logAngle(sv, 'proof'); },
+                    style: { minHeight: 36, minWidth: 44 },
+                    className: 'px-2 py-1 rounded-lg text-xs font-mono font-bold border ' + (degInt === sv ? (isContrast ? 'bg-yellow-300 text-black border-yellow-300' : 'bg-violet-700 text-white border-violet-700') : (isContrast ? 'bg-black text-yellow-300 border-yellow-400' : 'bg-white text-violet-900 border-violet-300 hover:bg-violet-100'))
+                  }, sv + '°');
+                }),
+                complementary != null && h('button', {
+                  type: 'button', 'data-angle-swap': 'comp',
+                  onClick: function() { setAngleValue(complementary); setAngleFeedback(null); if (soundEnabled) sfxClick(); logAngle(complementary, 'comp'); },
+                  style: { minHeight: 36 },
+                  className: isContrast ? 'px-2.5 py-1 rounded-lg text-xs font-bold border-2 border-yellow-400 bg-black text-yellow-300' : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-blue-600 bg-blue-50 text-blue-900 hover:bg-blue-100'
+                }, fill(t('stem.angles.proof_swap_comp', '⇄ Try complement ({c}°)'), { c: complementary })),
+                supplementary != null && h('button', {
+                  type: 'button', 'data-angle-swap': 'supp',
+                  onClick: function() { setAngleValue(supplementary); setAngleFeedback(null); if (soundEnabled) sfxClick(); logAngle(supplementary, 'supp'); },
+                  style: { minHeight: 36 },
+                  className: isContrast ? 'px-2.5 py-1 rounded-lg text-xs font-bold border-2 border-yellow-400 bg-black text-yellow-300' : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-teal-600 bg-teal-50 text-teal-900 hover:bg-teal-100'
+                }, fill(t('stem.angles.proof_swap_supp', '⇄ Try supplement ({s}°)'), { s: supplementary }))
+              ),
+              h('svg', {
+                'data-angle-proof-svg': 'true',
+                viewBox: '0 0 360 92',
+                role: 'img',
+                'aria-label': degInt + '°: ' + (complementary != null ? t('stem.angles.complement_to_90', 'complement {deg}° to 90°; ').replace('{deg}', complementary) : t('stem.angles.at_or_above_90', 'at or above 90°; ')) + (supplementary != null ? t('stem.angles.supplement_to_180', 'supplement {deg}° to 180°; ').replace('{deg}', supplementary) : t('stem.angles.at_or_above_180', 'at or above 180°; ')) + turnStr + ' (' + piStr + ')',
+                style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block' }
+              },
+                // Row 1: 90 deg bar
+                h('text', { x: 4, y: 20, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffff00' : '#1e3a8a' }, 'Right (90°)'),
+                h('rect', { x: bx, y: 8, width: barW, height: 16, rx: 4, fill: isContrast ? '#000' : '#dbeafe', stroke: isContrast ? '#fff' : '#3b82f6', strokeWidth: 1.2 }),
+                h('rect', { x: bx, y: 8, width: Math.max(0, compFill), height: 16, rx: 4, fill: isContrast ? '#ffff00' : '#6d28d9' }),
+                h('text', { x: bx + barW + 8, y: 20, fontSize: 10, fontWeight: 800, fill: isContrast ? '#fff' : '#1e3a8a' }, complementary != null ? ('+' + complementary + '°') : '≥90°'),
+                // Row 2: 180 deg bar
+                h('text', { x: 4, y: 48, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffff00' : '#115e59' }, 'Line (180°)'),
+                h('rect', { x: bx, y: 36, width: barW, height: 16, rx: 4, fill: isContrast ? '#000' : '#ccfbf1', stroke: isContrast ? '#fff' : '#0d9488', strokeWidth: 1.2 }),
+                h('rect', { x: bx, y: 36, width: Math.max(0, suppFill), height: 16, rx: 4, fill: isContrast ? '#00ff00' : '#7c3aed' }),
+                h('text', { x: bx + barW + 8, y: 48, fontSize: 10, fontWeight: 800, fill: isContrast ? '#fff' : '#115e59' }, supplementary != null ? ('+' + supplementary + '°') : '≥180°'),
+                // Row 3: 360 deg bar
+                h('text', { x: 4, y: 76, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffff00' : '#4338ca' }, 'Turn (360°)'),
+                h('rect', { x: bx, y: 64, width: barW, height: 16, rx: 4, fill: isContrast ? '#000' : '#e0e7ff', stroke: isContrast ? '#fff' : '#4f46e5', strokeWidth: 1.2 }),
+                h('rect', { x: bx, y: 64, width: Math.max(0, turnFill), height: 16, rx: 4, fill: isContrast ? '#00ffff' : '#4f46e5' }),
+                h('text', { x: bx + barW + 8, y: 76, fontSize: 10, fontWeight: 800, fill: isContrast ? '#fff' : '#312e81' }, degInt + '°')
+              )
+            );
+          })(),
 
           // ── Real-world examples ──
           !hideClass && h('div', { className: cc.bg + ' rounded-xl p-3 border ' + cc.border },
@@ -6870,7 +6965,7 @@ window.StemLab = window.StemLab || {
             streak > 0 && h('div', { className: 'text-xs font-bold text-amber-700' }, '🔥 ' + streak),
             bestStreak > 0 && h('div', { className: 'text-[0.6875rem] text-slate-600' }, fill(t('stem.angles.best_streak', 'Best: {n}'), { n: bestStreak }))
           ),
-          h('div', { className: 'flex items-center gap-1' },
+          h('div', { className: 'flex flex-wrap items-center gap-1' },
             h('button', { type: 'button', onClick: function() { upd('showBadges', !showBadges); }, 'aria-expanded': showBadges ? 'true' : 'false',
               'aria-label': fill(t('stem.angles.a11y_badges_btn', 'Badges: {n} of {total} earned'), { n: Object.keys(earnedBadges).length, total: badgeDefs.length }),
               style: { minHeight: 32, minWidth: 32 }, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all ' + (showBadges ? 'bg-amber-100 border-amber-600 text-amber-700' : 'bg-slate-100 border-slate-400 text-slate-600 hover:bg-slate-200') },

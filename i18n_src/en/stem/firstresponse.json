@@ -1472,6 +1472,9 @@
     "chain_stabilize": "Stabilize",
     "chain_title": "CHAIN OF SURVIVAL",
     "chain_ready": "CORE",
-    "quick_launch_core": "Quick launch core modules"
+    "quick_launch_core": "Quick launch core modules",
+    "print_sheet_btn": "🖨️ Printable Lab Sheet",
+    "print_sheet_aria": "Download printable First Response Lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable First Response Lab sheet."
   }
 }

@@ -648,6 +648,7 @@
   }
 
   function buildPacket() {
+    setText('worksheet-status', '');
     var request = ++buildRequest;
     built = null;
     if ($('batch-make')) $('batch-make').disabled = true;
@@ -779,6 +780,88 @@
     });
     renderBilingual();
     renderItemPreview();
+  }
+
+  function grammarWorksheet(model, student) {
+    var sections = (Array.isArray(model.sections) ? model.sections : []).map(function (section) {
+      var rawItems = Array.isArray(section.items) ? section.items : [];
+      var hasAnswers = rawItems.some(function (it) { return it && it.answer && String(it.answer).trim(); });
+      if (!hasAnswers) {
+        return {
+          type: 'lines',
+          heading: section.heading,
+          directions: section.directions,
+          items: rawItems.map(function (it) { return String((it && it.prompt) || '').replace(/^\d+\.\s+/, '').trim(); }).filter(Boolean),
+          writeLines: 0,
+        };
+      }
+      var dirText = String(section.directions || '');
+      if (student) {
+        dirText = dirText.replace(/\s*and check the Grammar Rule on the answer key\.?/i, '.').trim();
+      }
+      return {
+        type: 'questions',
+        heading: section.heading,
+        directions: dirText,
+        items: rawItems.map(function (it) {
+          var rawPrompt = String((it && it.prompt) || '').replace(/^\d+\.\s+/, '').trim();
+          var parts = rawPrompt.split(/\n\s+[A-Z]\)\s+/);
+          var prompt = parts.shift().replace(/_{3,}/g, '____').trim();
+          var q = parts.length ? { prompt: prompt, choices: parts } : { prompt: prompt, writeLines: 2 };
+          if (!student && it && it.answer) q.answer = String(it.answer);
+          return q;
+        }),
+      };
+    });
+    return {
+      title: model.title,
+      subtitle: model.subtitle,
+      sections: sections,
+      answerKeyOn: !student,
+    };
+  }
+
+  function saveWorksheet(format) {
+    var status = $('worksheet-status');
+    if (status && status.getAttribute('aria-busy') === 'true') return;
+    var student = format !== 'teacher';
+    var large = format === 'large';
+    if (status) {
+      status.setAttribute('aria-busy', 'true');
+      status.textContent = 'Preparing the worksheet\u2026';
+    }
+    var ready = window.AlloPacketDocx ? Promise.resolve() : loadScriptOnce('packets_docx.js');
+    ready.then(function () {
+      var api = window.AlloPacketDocx;
+      if (!api) throw new Error('The worksheet tools did not load. Try opening this page again.');
+      var model = builder.buildDocxModel(currentBuildOptions(''));
+      var data = grammarWorksheet(model, student);
+      var filename = large ? 'grammar-large-print.docx' : 'grammar-braille-prep.docx';
+      var started;
+      if (format === 'text') {
+        filename = 'grammar-braille-prep.txt';
+        started = api.downloadText(api.exportBraillePrepText(data), filename, window, doc);
+      } else {
+        var options = student
+          ? { density: large ? 'largePrintAPH' : 'braillePrep', hideHeaderFields: !large, answerKeyOn: false, filename: filename }
+          : { answerKeyOn: true };
+        var res = api.buildGeneralHandoutDocx(data, options);
+        filename = res.filename;
+        started = api.downloadDocx(res, window, doc);
+      }
+      if (!started) throw new Error('This browser could not start the download. Try another browser.');
+      if (status) status.textContent = 'Download started for ' + filename + '.';
+      announce('Download started for ' + filename + '.');
+    }).catch(function (err) {
+      var msg = 'Could not make the worksheet. ' + String((err && err.message) || err);
+      if (status) status.textContent = msg;
+      else {
+        setText('build-problem-text', msg);
+        show('build-problem', true);
+      }
+    }).then(function () {
+      if (status) status.removeAttribute('aria-busy');
+    });
   }
 
   function bindEvents() {
@@ -966,21 +1049,9 @@
       }
     });
 
-    if ($('download-docx')) $('download-docx').addEventListener('click', function () {
-      loadScriptOnce('packets_docx.js').then(function () {
-        if (!window.AlloPacketDocx || typeof window.AlloPacketDocx.buildGeneralHandoutDocx !== 'function') return;
-        var model = builder.buildDocxModel(currentBuildOptions());
-        var res = window.AlloPacketDocx.buildGeneralHandoutDocx({
-          title: model.title,
-          subtitle: model.subtitle,
-          sections: model.sections,
-          includeAnswerKey: true,
-        });
-        window.AlloPacketDocx.downloadDocx(res, window, doc);
-      }).catch(function (err) {
-        setText('build-problem-text', String((err && err.message) || err));
-        show('build-problem', true);
-      });
+    if ($('download-docx')) $('download-docx').addEventListener('click', function () { saveWorksheet('teacher'); });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-tvi-copy]'), function (btn) {
+      btn.addEventListener('click', function () { saveWorksheet(btn.getAttribute('data-tvi-copy')); });
     });
 
     function applyReopenedHtml(htmlText, label) {

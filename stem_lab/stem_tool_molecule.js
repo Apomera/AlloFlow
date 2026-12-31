@@ -61,8 +61,17 @@ window.StemLab = window.StemLab || {
       '.mol-starter-chip:hover:not(:disabled) { background: rgba(56,189,248,0.26); border-color: #67e8f9; color: #ffffff; }',
       '.mol-starter-chip[data-active="true"] { background: #0369a1; border-color: #7dd3fc; color: #ffffff; }',
       '.mol-hero-deck button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }',
-      '[data-molecule-tool]{container:mol / inline-size;width:100%;min-width:0}',
-      '[data-molecule-tool] .mol-hero-deck{padding:10px 14px;margin-bottom:6px;background:linear-gradient(115deg,#0a1c39,#142b4b 50%,#0a4359);box-shadow:none;border-radius:14px}',
+      '[data-molecule-tool]{container:mol / inline-size;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}',
+      '[data-molecule-tool] .mol-hero-deck{padding:8px 12px;margin-bottom:6px;background:linear-gradient(115deg,#0a1c39,#142b4b 50%,#0a4359);box-shadow:none;border-radius:14px}',
+      '[data-molecule-tool] .mol-telemetry-strip{margin-top:6px;padding-top:6px;gap:5px}',
+      '[data-molecule-tool] .mol-pathway-strip{margin-top:6px;padding:4px 7px}',
+      '[data-molecule-tool] .mol-starter-bar{margin-top:6px;padding-top:6px;gap:5px}',
+      '[data-molecule-tool] .mol-compare-bench{margin-top:10px;border:1.5px solid var(--mol-line,#cbd5e1);border-radius:14px;background:var(--mol-panel,#f8fafc);padding:10px 12px}',
+      '[data-molecule-tool] .mol-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:8px}',
+      '[data-molecule-tool] .mol-compare-btn{min-height:44px;padding:6px 10px;border-radius:9px;border:1.5px solid var(--mol-accent,#0f766e);background:var(--mol-canvas,#fff);color:var(--mol-ink,#0f172a);font-size:12px;font-weight:800;cursor:pointer}',
+      '[data-molecule-tool] .mol-compare-btn[aria-pressed="true"]{background:var(--mol-accent,#0f766e);color:var(--mol-accent-ink,#fff)}',
+      '[data-molecule-tool] [data-molecule-tutorial]{max-width:calc(100vw - 16px);box-sizing:border-box}',
+      '[data-molecule-tool] .mol-tour-actions{flex-wrap:wrap}',
       '[data-molecule-tool] .mol-hero-top>div:last-child:empty{display:none}',
       '[data-molecule-tool] .mol-subject-badge{background:none;border:0;padding:0;color:#a5f3fc}',
       '[data-molecule-tool] .mol-telemetry-pill{white-space:normal}',
@@ -5344,7 +5353,7 @@ window.StemLab = window.StemLab || {
                       "aria-label": __alloT('stem.molecule.export_sheet_aria', 'Export Molecule Lab Sheet as printable HTML'),
                       onClick: function() {
                         var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-                        var curMol = (typeof selectedMol === 'string' && selectedMol) ? selectedMol : 'H2O';
+                        var curMol = (viewModel && typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : (d && typeof d.formula === 'string' && d.formula ? d.formula : 'H2O');
                         var rows = [
                           ['Active Station', molModeLabel],
                           ['Display Style', moleculeDisplayStyle === 'spheres' ? 'Space-Filling (CPK)' : 'Ball & Stick'],
@@ -5898,6 +5907,135 @@ window.StemLab = window.StemLab || {
                   ),
                   viewModel.formula && (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length > 0 && React.createElement('p', { className: 'mol-caption' },
                     __alloT('stem.molecule.displayed_atom_mass', 'Mass from displayed atoms:') + ' ' + calcMolarMass(Object.fromEntries(Object.entries(counts).map(([symbol, entry]) => [symbol, entry.count]))) + ' g/mol'
+                  )
+                );
+              })(),
+
+              (() => {
+                const cmpOpen = !!d._molCompareOpen;
+                const activeF = (typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : 'H₂O';
+                const defaultPartner = normalizeMoleculeFormula(activeF) === 'CO2' ? 'H₂O' : 'CO₂';
+                const partnerF = (typeof d._molComparePartner === 'string' && d._molComparePartner) ? d._molComparePartner : defaultPartner;
+                const findPresetByFormula = function(f) {
+                  var nf = normalizeMoleculeFormula(f);
+                  return viewerPresets.find(function(p) { return normalizeMoleculeFormula(p.formula) === nf; }) || viewerPresets[0];
+                };
+                const activePresetObj = findPresetByFormula(activeF);
+                const partnerPresetObj = findPresetByFormula(partnerF);
+                const loadPair = function(fA, fB) {
+                  var pA = findPresetByFormula(fA);
+                  var pB = findPresetByFormula(fB);
+                  updMulti({
+                    atoms: pA.atoms.map(function(a) { return Object.assign({}, a); }),
+                    bonds: pA.bonds.slice(),
+                    formula: pA.formula,
+                    _molCompareOpen: true,
+                    _molComparePartner: pB.formula
+                  });
+                  if (typeof announceToSR === 'function') announceToSR('Comparing ' + pA.formula + ' and ' + pB.formula + '.');
+                };
+                const summarizeMol = function(presetObj, useCurrentCounts) {
+                  var tMod = getMoleculeTeachingModel(presetObj.formula);
+                  var cMap = {};
+                  (useCurrentCounts ? (Array.isArray(viewModel.atoms) ? viewModel.atoms : []) : presetObj.atoms).forEach(function(a) { cMap[a.el] = (cMap[a.el] || 0) + 1; });
+                  var mass = Object.keys(cMap).length ? calcMolarMass(cMap) : '—';
+                  var polText = tMod ? tMod.polarity : 'See model';
+                  var polBadge = /^Polar/i.test(polText) ? '⚡ ' + polText : /^Ionic/i.test(polText) ? '🧱 ' + polText : '◯ ' + polText;
+                  return {
+                    preset: presetObj,
+                    formula: presetObj.formula,
+                    name: presetObj.name,
+                    shape: tMod ? tMod.shape : 'Molecular model',
+                    angle: tMod ? tMod.angle : '—',
+                    angleNum: tMod ? molAngleNumber(tMod.angle) : null,
+                    polarity: polBadge,
+                    rawPolarity: polText,
+                    domains: tMod ? tMod.domains : (presetObj.bonds.length + ' bonds'),
+                    dipoles: tMod ? tMod.dipoles : '',
+                    mass: mass
+                  };
+                };
+                const leftS = summarizeMol(activePresetObj, true);
+                const rightS = summarizeMol(partnerPresetObj, false);
+                const angleDiff = (leftS.angleNum != null && rightS.angleNum != null) ? Math.abs(leftS.angleNum - rightS.angleNum) : null;
+                return React.createElement('section', {
+                  className: 'mol-compare-bench',
+                  'data-mol-compare-bench': 'true',
+                  'aria-label': __alloT('stem.molecule.compare_bench_title', 'Side-by-side molecular geometry & polarity contrast')
+                },
+                  React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    React.createElement('button', {
+                      type: 'button',
+                      'data-mol-compare-toggle': 'true',
+                      'aria-expanded': cmpOpen,
+                      'aria-controls': 'mol-compare-panel',
+                      'aria-pressed': cmpOpen,
+                      className: 'mol-compare-btn',
+                      onClick: function() { upd('_molCompareOpen', !cmpOpen); }
+                    }, '⚖️ ' + (cmpOpen ? __alloT('stem.molecule.compare_bench_toggle_hide', 'Hide comparison') : __alloT('stem.molecule.compare_bench_toggle_show', 'Compare 2 molecules'))),
+                    React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.molecule.compare_bench_pairs_aria', 'Classic chemistry contrast pairs'), className: 'flex flex-wrap items-center gap-1.5' },
+                      [
+                        { id: 'H2O-CO2', a: 'H₂O', b: 'CO₂', label: 'H₂O vs CO₂' },
+                        { id: 'CH4-NH3', a: 'CH₄', b: 'NH₃', label: 'CH₄ vs NH₃' },
+                        { id: 'O2-N2', a: 'O₂', b: 'N₂', label: 'O₂ vs N₂' }
+                      ].map(function(pair) {
+                        var isPairOn = cmpOpen && normalizeMoleculeFormula(activeF) === normalizeMoleculeFormula(pair.a) && normalizeMoleculeFormula(partnerF) === normalizeMoleculeFormula(pair.b);
+                        return React.createElement('button', {
+                          key: pair.id, type: 'button', 'data-mol-pair': pair.id,
+                          'aria-pressed': isPairOn,
+                          className: 'mol-compare-btn',
+                          onClick: function() { loadPair(pair.a, pair.b); }
+                        }, pair.label);
+                      })
+                    )
+                  ),
+                  cmpOpen && React.createElement('div', { id: 'mol-compare-panel', 'data-mol-compare-panel': 'true', className: 'mt-2.5' },
+                    React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                      React.createElement('label', { htmlFor: 'mol-compare-partner', className: 'flex flex-wrap items-center gap-2 text-xs font-bold min-w-0 max-w-full' },
+                        React.createElement('span', null, __alloT('stem.molecule.compare_bench_partner_label', 'Compare with:')),
+                        React.createElement('select', {
+                          id: 'mol-compare-partner',
+                          value: partnerPresetObj.formula,
+                          onChange: function(e) { upd('_molComparePartner', e.target.value); },
+                          className: 'min-h-11 min-w-0 max-w-full w-full sm:w-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold',
+                          style: { background: 'var(--mol-canvas,#fff)', color: 'var(--mol-ink,#0f172a)', borderColor: 'var(--mol-line,#cbd5e1)' }
+                        }, viewerPresets.map(function(vp) {
+                          return React.createElement('option', { key: 'cmp-opt-' + vp.formula, value: vp.formula }, vp.name);
+                        }))
+                      ),
+                      angleDiff != null && React.createElement('span', {
+                        'data-mol-angle-delta': String(Math.round(angleDiff * 10) / 10),
+                        className: 'px-2.5 py-1 rounded-full text-xs font-mono font-black border',
+                        style: isContrast ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' } : { background: '#ecfeff', color: '#0f766e', borderColor: '#5eead4' }
+                      }, __alloT('stem.molecule.compare_bench_angle_delta', 'Angle difference: Δ {deg}°').replace('{deg}', String(Math.round(angleDiff * 10) / 10)))
+                    ),
+                    React.createElement('div', { className: 'mol-compare-grid' },
+                      [{ tag: 'active', label: __alloT('stem.molecule.compare_bench_active_tag', 'Active model'), m: leftS },
+                       { tag: 'partner', label: __alloT('stem.molecule.compare_bench_partner_tag', 'Comparison partner'), m: rightS }].map(function(side) {
+                        var m = side.m;
+                        return React.createElement('article', {
+                          key: side.tag, 'data-mol-compare-card': side.tag,
+                          className: 'rounded-xl border p-2.5 flex flex-col gap-1.5',
+                          style: { background: 'var(--mol-canvas,#fff)', borderColor: side.tag === 'active' ? 'var(--mol-accent,#0f766e)' : 'var(--mol-line,#cbd5e1)' }
+                        },
+                          React.createElement('div', { className: 'flex items-center gap-2' },
+                            presetDiagram(m.preset),
+                            React.createElement('div', { className: 'min-w-0 flex-1' },
+                              React.createElement('span', { className: 'block text-[0.625rem] font-extrabold uppercase tracking-wider', style: { color: 'var(--mol-muted,#475569)' } }, side.label),
+                              React.createElement('strong', { className: 'block text-base font-black leading-tight' }, m.formula),
+                              React.createElement('span', { className: 'block text-[0.6875rem]', style: { color: 'var(--mol-muted,#475569)' } }, m.name)
+                            )
+                          ),
+                          React.createElement('dl', { className: 'grid grid-cols-2 gap-1.5 text-xs m-0' },
+                            React.createElement('div', null, React.createElement('dt', { className: 'text-[0.625rem] font-bold uppercase', style: { color: 'var(--mol-muted,#475569)' } }, __alloT('stem.molecule.compare_bench_shape', 'VSEPR Shape')), React.createElement('dd', { className: 'm-0 font-bold' }, m.shape)),
+                            React.createElement('div', null, React.createElement('dt', { className: 'text-[0.625rem] font-bold uppercase', style: { color: 'var(--mol-muted,#475569)' } }, __alloT('stem.molecule.compare_bench_angle', 'Bond Angle')), React.createElement('dd', { className: 'm-0 font-mono font-bold' }, m.angle)),
+                            React.createElement('div', null, React.createElement('dt', { className: 'text-[0.625rem] font-bold uppercase', style: { color: 'var(--mol-muted,#475569)' } }, __alloT('stem.molecule.compare_bench_polarity', 'Polarity')), React.createElement('dd', { className: 'm-0 font-bold' }, m.polarity)),
+                            React.createElement('div', null, React.createElement('dt', { className: 'text-[0.625rem] font-bold uppercase', style: { color: 'var(--mol-muted,#475569)' } }, __alloT('stem.molecule.compare_bench_mass', 'Molar Mass')), React.createElement('dd', { className: 'm-0 font-mono font-bold' }, m.mass + ' g/mol'))
+                          ),
+                          React.createElement('p', { className: 'text-[0.6875rem] m-0 leading-snug', style: { color: 'var(--mol-muted,#475569)' } }, m.domains + (m.dipoles ? ' — ' + m.dipoles : ''))
+                        );
+                      })
+                    )
                   )
                 );
               })(),

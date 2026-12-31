@@ -42,8 +42,8 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
 
   it('matches actual local file and script counts in proof drawers', () => {
     const checks = [
-      ['packets-sound-check.html', 'fifteen files', 'ten scripts', 15, 10],
-      ['packets-cat.html', 'sixteen core files', 'eleven scripts', 16, 11],
+      ['packets-sound-check.html', 'sixteen files', 'eleven scripts', 16, 11],
+      ['packets-cat.html', 'seventeen core files', 'twelve scripts', 17, 12],
       ['packets-math-studio.html', 'five files', 'two small scripts', 5, 2],
     ];
     for (const [file, filesText, scriptsText, total, scriptCount] of checks) {
@@ -142,7 +142,18 @@ describe('UX Quick Wins (2026-12-18): standalone studio focus & Escape hygiene',
   it('returns focus to the board-toggle button on Escape in all 14 standalone studios', () => {
     for (const f of studioFiles) {
       const src = read(f);
-      expect(src, f).toMatch(/k === 'escape' && doc\.body\.classList\.contains\('[a-z]+-board-mode'\).*wireBoardEscapeFocus\(doc, \{ toggleId: '[a-z]+-board-toggle' \}\)/);
+      // Some studios guard the live screen separately so Escape can close
+      // a disclosure when board mode is inactive. Match both control flows.
+      const code = src.replace(/\s+/g, ' ');
+      const toggle = code.match(/CORE\.wireBoardEscapeFocus\(doc, \{ toggleId: '([a-z]+)-board-toggle' \}\)/);
+      expect(toggle, f).toBeTruthy();
+      const id = toggle[1];
+      const guard = code.slice(code.lastIndexOf("if (k === 'escape'", toggle.index), toggle.index);
+      const board = "doc.body.classList.contains('" + id + "-board-mode')) { ev.preventDefault(); ";
+      expect([
+        "if (k === 'escape' && " + board,
+        "if (k === 'escape') { if (!$('" + id + "-live').hidden && " + board
+      ], f).toContain(guard);
     }
   });
 

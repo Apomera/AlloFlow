@@ -1437,6 +1437,27 @@
     "study_compare": "Compare",
     "study_views": "Data plot views",
     "study_leg_series": "Data values",
-    "study_leg_out": "Outlier"
+    "study_leg_out": "Outlier",
+    "outlier_bench_title": "Outlier sensitivity & robustness proof",
+    "outlier_load_starter": "Load starter dataset",
+    "outlier_freeze": "Freeze baseline",
+    "outlier_restore": "Restore baseline",
+    "outlier_clear": "Clear",
+    "outlier_trials_group": "Single-variable dataset tests",
+    "outlier_test_label": "Test robustness:",
+    "outlier_inject_btn": "Inject High Outlier",
+    "outlier_shift_btn": "Shift All y + 5",
+    "outlier_mean_card": "Mean y",
+    "outlier_med_card": "Median y",
+    "outlier_spread_card": "Spread (IQR / σ)",
+    "outlier_idle_note": "Freeze your dataset, then inject an outlier or shift every y by +5 to test mean vs. median robustness.",
+    "outlier_rule_pull": "Outlier pull: the mean shifts sharply toward extreme values while the median resists.",
+    "outlier_rule_shift": "Translation invariance: shifting all y by +5 moves mean & median by +5 while IQR and σ stay unchanged (Δ = 0).",
+    "outlier_rule_custom": "Compare live center and spread against your frozen baseline.",
+    "sr_outlier_frozen": "Dataset frozen as baseline for outlier comparison.",
+    "sr_outlier_injected": "High outlier injected. Compare how much the mean moved versus the median.",
+    "sr_shift_applied": "Added 5 to every y value. Compare how center shifted while spread stayed invariant.",
+    "sr_outlier_restored": "Baseline dataset restored.",
+    "mean_median_shift_aria": "Mean moved from {baseMean} to {curMean}; median moved from {baseMed} to {curMed}"
   }
 }

@@ -4328,14 +4328,14 @@ window.StemLab = window.StemLab || {
             // CSS animations (pulse propagation, pin resonance, LED bloom & gate transition flash — respects prefers-reduced-motion)
             React.createElement("style", null,
               '[data-logiclab-root] .ll-editor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}' +
-              '[data-logiclab-root] .ll-board{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(14px,2cqi,22px);border:1px solid #54588e;border-radius:15px;color:#f5f5ff;background:radial-gradient(ellipse at 85% 14%,#30295e,transparent 65%),#121930;line-height:1.4;font-size:.9rem}' +
-              '.ll-board .ll-board-head,.ll-board .ll-switch-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ll-board-head h3{font-size:1.05rem;font-weight:800;color:#fff}.ll-board-head>span{font-weight:650;color:#ded9ff;font-size:.84rem}' +
-              '.ll-board .ll-switch-bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr));gap:8px;margin-top:12px}.ll-board button{cursor:pointer;border:1px solid #8b94bf;border-radius:10px;background:#242b49;min-height:44px;color:#f8f8ff;font-weight:700;line-height:1.3;padding:8px}' +
+              '[data-logiclab-root] .ll-board{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(10px,1.5cqi,15px);border:1px solid #54588e;border-radius:14px;color:#f5f5ff;background:radial-gradient(ellipse at 85% 14%,#30295e,transparent 65%),#121930;line-height:1.35;font-size:.88rem}' +
+              '.ll-board .ll-board-head,.ll-board .ll-switch-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.ll-board-head h3{font-size:1rem;font-weight:800;color:#fff}.ll-board-head>span{font-weight:650;color:#ded9ff;font-size:.82rem}' +
+              '.ll-board .ll-switch-bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr));gap:6px;margin-top:8px}.ll-board button{cursor:pointer;border:1px solid #8b94bf;border-radius:10px;background:#242b49;min-height:44px;color:#f8f8ff;font-weight:700;line-height:1.25;padding:6px 8px}' +
               '.ll-board [role=switch]{display:flex;align-items:center;justify-content:center;gap:6px 9px;flex-wrap:wrap}.ll-board [role=switch] b{font-size:1.1rem}.ll-board [role=switch][aria-checked=true]{background:#113f42;border-color:#70e8c6;color:#adfae2}.ll-board [role=switch] i{border:1px solid #bcc3da;width:36px;border-radius:20px;padding:3px;display:flex;background:#11172e}.ll-board [role=switch] i:before{content:"";width:12px;height:12px;background:#e0e7ff;border-radius:50%}' +
               '.ll-board [role=switch][aria-checked=true] i{border-color:#71e6cb;justify-content:flex-end}.ll-board [role=switch][aria-checked=true] i:before{background:#71e6cb}.ll-board .ll-signal-path svg{display:block;width:100%;height:24px}' +
-              '.ll-board .ll-output{border:1px solid #656d92;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0a1125}.ll-output code{display:block;font-size:.95rem;color:#c9c9f8;white-space:normal;overflow-wrap:anywhere}.ll-output code+code{font-size:1.26rem;font-weight:800;color:#fff}.ll-output strong{display:flex;align-items:center;gap:8px;font-size:1.1rem;color:#ffbcad}' +
-              '.ll-output strong span{display:grid;place-items:center;border-radius:50%;width:34px;height:34px;border:2px dashed currentColor;font-size:1.4rem;line-height:1}.ll-output[data-result=true] strong{color:#82f6d1}.ll-output[data-result=true] strong span{background:#82f6d1;border-style:solid;color:#073830;box-shadow:0 0 16px #54f6bc40}' +
-              '.ll-board .ll-switch-goal{margin:12px 0;color:#e1e8ff}.ll-board .ll-switch-goal p{color:#c9bcff;font-weight:750;margin-bottom:4px}.ll-board .ll-switch-actions button{font-size:.875rem;flex:auto;background:#393564;border-color:#9386d2}.ll-board button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px currentColor}' +
+              '.ll-board .ll-output{border:1px solid #656d92;border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0a1125}.ll-output code{display:block;font-size:.9rem;color:#c9c9f8;white-space:normal;overflow-wrap:anywhere}.ll-output code+code{font-size:1.18rem;font-weight:800;color:#fff}.ll-output strong{display:flex;align-items:center;gap:8px;font-size:1.05rem;color:#ffbcad}' +
+              '.ll-output strong span{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;border:2px dashed currentColor;font-size:1.25rem;line-height:1}.ll-output[data-result=true] strong{color:#82f6d1}.ll-output[data-result=true] strong span{background:#82f6d1;border-style:solid;color:#073830;box-shadow:0 0 16px #54f6bc40}' +
+              '.ll-board .ll-switch-goal{margin:7px 0;color:#e1e8ff}.ll-board .ll-switch-goal p{color:#c9bcff;font-weight:750;margin-bottom:2px}.ll-board .ll-switch-actions button{font-size:.85rem;flex:auto;background:#393564;border-color:#9386d2}.ll-board button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px currentColor}' +
               '[data-logiclab-root] .ll-board button:focus-visible{outline-color:#fef08a!important;box-shadow:none}.theme-contrast .ll-board,.theme-contrast .ll-board .ll-output,.theme-contrast .ll-board button{background:#000!important;color:#ff0!important;border-color:#ff0!important}.theme-contrast .ll-board button[aria-checked=true]{text-decoration:underline;outline:2px solid #0f0;outline-offset:-4px}' +
               '@media(forced-colors:active){.ll-board button[aria-checked=true]{outline:2px solid Highlight;outline-offset:-4px}.ll-board [role=switch] i{forced-color-adjust:none;background:Canvas!important;border-color:CanvasText!important}.ll-board [role=switch] i:before{background:CanvasText!important}.ll-board .ll-signal-path path{stroke:CanvasText!important}}' +
               '@container logiclab (min-width:850px){[data-logiclab-root] .ll-with-board{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);column-gap:18px;align-items:start}[data-logiclab-root] .ll-with-board>*{min-width:0;grid-column:1}[data-logiclab-root] .ll-with-board .ll-board{grid-row:1/7;grid-column:2;align-self:stretch}[data-logiclab-root] .ll-with-board .ll-tiles{grid-template-columns:minmax(0,1fr)}[data-logiclab-root] .ll-with-board .ll-operators{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
@@ -4362,10 +4362,18 @@ window.StemLab = window.StemLab || {
               '@media(forced-colors:active){.ll-probe-score>div{border:1px solid CanvasText}.ll-probe .ll-probe-score i{background:CanvasText!important;forced-color-adjust:none}.ll-probe button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}' +
               '@container llboard (max-width:330px){.ll-board .ll-switch-bank[data-switch-count="3"] button{flex-direction:column;font-size:.83rem}.ll-board [role=switch] i{max-width:100%}}' +
               '.theme-contrast [data-logiclab-root] .ll-output strong span{color:#ff0!important;background:#000!important;border-color:#ff0!important}' +
-              '[data-logiclab-root] .ll-tiles{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}' +
-              '[data-logiclab-root] .ll-tile-label{font-size:12px;font-weight:800;margin-bottom:6px}' +
+              '[data-logiclab-root] .ll-tiles{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}' +
+              '[data-logiclab-root] .ll-tile-label{font-size:12px;font-weight:800;margin-bottom:4px}' +
               '[data-logiclab-root] .ll-letters,[data-logiclab-root] .ll-operators{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}' +
-              '[data-logiclab-root] .ll-tile{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;border:1px solid;border-radius:10px;line-height:1.1;min-height:46px;padding:4px 2px;font-weight:800;cursor:grab}' +
+              '[data-logiclab-root] .ll-tile{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;border:1px solid;border-radius:10px;line-height:1.1;min-height:44px;padding:3px 2px;font-weight:800;cursor:grab}' +
+              '[data-logiclab-root] .ll-law-bench{padding:12px 14px;border-radius:14px;border:2px solid ' + llBorder + ';background:' + llCardBg + ';color:' + llInk + ';display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}' +
+              '[data-logiclab-root] .ll-law-actions{display:flex;flex-wrap:wrap;gap:6px}' +
+              '[data-logiclab-root] .ll-law-btn{min-height:44px;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid ' + llBorder + ';background:' + llSubtleBg + ';color:' + llInk + ';cursor:pointer}' +
+              '[data-logiclab-root] .ll-law-btn[data-active=true]{background:' + (isContrast ? '#ffff00' : '#5b21b6') + ';color:' + (isContrast ? '#000000' : '#ffffff') + ';border-color:' + (isContrast ? '#ffff00' : '#5b21b6') + '}' +
+              '[data-logiclab-root] .ll-law-btn:disabled{opacity:.55;cursor:not-allowed}' +
+              '[data-logiclab-root] .ll-law-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:8px}' +
+              '[data-logiclab-root] .ll-law-delta{padding:8px 10px;border-radius:10px;border:1px solid ' + llBorder + ';background:' + llSubtleBg + ';min-width:0}' +
+              '@media(forced-colors:active){[data-logiclab-root] .ll-law-bench,[data-logiclab-root] .ll-law-delta{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}[data-logiclab-root] .ll-law-btn{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}[data-logiclab-root] .ll-law-btn[data-active=true]{outline:2px solid Highlight;outline-offset:1px}}' +
               '[data-logiclab-root] .ll-tile:hover{box-shadow:inset 0 0 0 2px currentColor}' +
               '[data-logiclab-root] .ll-tile:active{cursor:grabbing}' +
               '[data-logiclab-root] .ll-results{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}' +
@@ -4396,15 +4404,15 @@ window.StemLab = window.StemLab || {
             ),
 
             // Bespoke Formal Logic Workbench Header
-            React.createElement("div", { className: "mb-5" },
+            React.createElement("div", { className: "mb-3" },
               React.createElement("div", {
-                className: "ll-title rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3",
+                className: "ll-title rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2",
                 style: isContrast
                   ? { background: '#000000', borderColor: '#ffff00', borderWidth: '2px', color: '#ffff00' }
                   : { background: _gViolet, borderColor: '#6d28d9', boxShadow: '0 8px 28px rgba(91,33,182,0.28)', color: '#ffffff' }
               },
-                React.createElement("div", { className: "flex items-center gap-3", style: { minWidth: 0 } },
-                  h('svg', { viewBox: '0 0 44 44', width: 44, height: 44, 'aria-hidden': 'true', focusable: false, className: 'shrink-0' },
+                React.createElement("div", { className: "flex items-center gap-2.5", style: { minWidth: 0 } },
+                  h('svg', { viewBox: '0 0 44 44', width: 38, height: 38, 'aria-hidden': 'true', focusable: false, className: 'shrink-0' },
                     h('rect', { x: 1, y: 1, width: 42, height: 42, rx: 12, fill: '#16173d', stroke: '#b4a7fa' }),
                     h('path', { d: 'M9 12h5l8 10 -8 10H9M22 22h13', stroke: '#c7bbff', strokeWidth: 2, fill: 'none' }),
                     [12, 32].map(function(y) { return h('circle', { key: y, cx: 9, cy: y, r: 3.5, fill: '#afa2ff' }); }),
@@ -4521,7 +4529,7 @@ window.StemLab = window.StemLab || {
               React.createElement("div", {
                 role: "tablist",
                 "aria-label": t('stem.logiclab.modes_tablist', 'Logic Lab modes'),
-                className: "ll-modes grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3"
+                className: "ll-modes grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-2"
               },
                 (function() {
                   var _llModes = [['truth', '\uD83D\uDCCA', 'Truth Tables'], ['proof', '\uD83E\uDDE9', 'Proof Builder'], ['challenges', '\u26A1', 'Challenges'], ['gates', '\u26A1\uFE0F', 'Logic Gates'], ['simLogic', '\uD83C\uDFB2', 'Probability']];
@@ -4603,7 +4611,7 @@ window.StemLab = window.StemLab || {
 
             // ═══ MODE 1: TRUTH TABLES ═══
 
-            mode === 'truth' && React.createElement("div", { className: "space-y-4" },
+            mode === 'truth' && React.createElement("div", { className: "space-y-3" },
 
               (function() {
                 var guide = formulaGuide();
@@ -4649,8 +4657,8 @@ window.StemLab = window.StemLab || {
                     op && h('span', { style: { fontSize: 12 } }, sym === '↔' ? 'IFF' : sym === '→' ? 'IF…THEN' : op.eng));
                 };
                 var switchboard = truthTable && !_llPredictLocked && expr.length <= 100;
-                return h('div', { 'data-logic-expression-builder': true, className: 'rounded-2xl border-2' + (switchboard ? ' ll-with-board' : ''), style: { padding: 'clamp(12px, 2vw, 20px)', background: llCardBg, borderColor: llBorder, color: llInk } },
-                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+                return h('div', { 'data-logic-expression-builder': true, className: 'rounded-2xl border-2' + (switchboard ? ' ll-with-board' : ''), style: { padding: 'clamp(10px, 1.5vw, 14px)', background: llCardBg, borderColor: llBorder, color: llInk } },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
                     h('h3', { className: 'font-black text-base' }, t('stem.logiclab.expression_builder', 'Expression builder')),
                     h('button', {
                       type: 'button', 'aria-pressed': predictMode,
@@ -4676,7 +4684,7 @@ window.StemLab = window.StemLab || {
                         formulaDrag.current = null;
                       },
                       className: 'min-w-0 w-full rounded-xl px-3 font-mono font-bold',
-                      style: { fontSize: 20, minHeight: 50, background: llSubtleBg, color: llInk, border: '2px solid ' + (!truthTable && hasText ? hintInk : llVP.hi) }
+                      style: { fontSize: 18, minHeight: 44, background: llSubtleBg, color: llInk, border: '2px solid ' + (!truthTable && hasText ? hintInk : llVP.hi) }
                     }),
                     h('div', { className: 'flex items-center gap-2 flex-wrap' },
                       h('button', {
@@ -4718,8 +4726,8 @@ window.StemLab = window.StemLab || {
                       h('div', { className: 'll-operators' }, ['∧', '∨', '¬', '→', '↔', '⊕'].map(tile))
                     )
                   ),
-                  React.createElement("details", { 'data-logic-presets': 'true', className: 'mt-3 border-t', style: { borderColor: llBorder } },
-                    h('summary', { className: 'cursor-pointer font-bold text-sm', style: { color: llVP.hi, paddingTop: 12, minHeight: 40 } },
+                  React.createElement("details", { 'data-logic-presets': 'true', className: 'mt-2 border-t', style: { borderColor: llBorder } },
+                    h('summary', { className: 'cursor-pointer font-bold text-sm', style: { color: llVP.hi, paddingTop: 8, minHeight: 36 } },
                       t('stem.logiclab.presets_summary', 'Preset Formulas') + ' (' + PRESETS.length + ')'),
                     h('div', { className: 'flex flex-wrap gap-2 mt-2' },
                       PRESETS.map(function(p) {
@@ -5196,6 +5204,99 @@ window.StemLab = window.StemLab || {
                       })()
                     ),
                     renderEvaluationTree()
+                  )
+                );
+              })(),
+
+              // Non-Spoiler Boolean Equivalence & Truth-Density Proof Bench (hidden while Predict First is locked)
+              !_llPredictLocked && truthTable && (function() {
+                var rows = truthTable.rows || [];
+                var totalRows = Math.max(1, rows.length);
+                var trueRows = rows.filter(function(r) { return r.result; }).length;
+                var livePct = Math.round((100 * trueRows) / totalRows);
+                var base = (d.lawBaseline && typeof d.lawBaseline === 'object' && typeof d.lawBaseline.expr === 'string' && d.lawBaseline.expr.trim()) ? d.lawBaseline : null;
+                var cmpBase = base ? LOGICLAB_ENGINE.compareExpressionsOffline(base.expr, expr) : null;
+                var liveBarW = Math.max(4, Math.round((livePct / 100) * 230));
+                var baseBarX = base && Number.isFinite(Number(base.pct)) ? (102 + Math.round((Math.max(0, Math.min(100, Number(base.pct))) / 100) * 230)) : null;
+                var trials = [
+                  { id: 'imp', label: t('stem.logiclab.law_trial_imp', 'Implication (P → Q)'), expr: 'P → Q' },
+                  { id: 'contra', label: t('stem.logiclab.law_trial_contra', 'Contrapositive (¬Q → ¬P)'), expr: '¬Q → ¬P' },
+                  { id: 'conv', label: t('stem.logiclab.law_trial_conv', 'Converse (Q → P)'), expr: 'Q → P' },
+                  { id: 'demorgan1', label: t('stem.logiclab.law_trial_dm1', 'De Morgan ¬(P ∧ Q)'), expr: '¬(P ∧ Q)' },
+                  { id: 'demorgan2', label: t('stem.logiclab.law_trial_dm2', 'Dual (¬P ∨ ¬Q)'), expr: '¬P ∨ ¬Q' },
+                  { id: 'taut', label: t('stem.logiclab.law_trial_taut', 'Tautology (P ∨ ¬P)'), expr: 'P ∨ ¬P' }
+                ];
+                var runTrial = function(nextExpr, label) {
+                  sfxLogiclClick();
+                  upd({ expression: nextExpr, aiExplain: '', predictRevealed: false });
+                  if (typeof announceToSR === 'function') {
+                    announceToSR(t('stem.logiclab.law_trial_sr', 'Loaded {label}: {expr}.').replace('{label}', label).replace('{expr}', nextExpr));
+                  }
+                };
+                return React.createElement('section', { className: 'll-law-bench', 'data-ll-law-bench': 'true', 'aria-labelledby': 'll-law-bench-title' },
+                  React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    React.createElement('h3', { id: 'll-law-bench-title', className: 'text-sm font-black m-0' }, t('stem.logiclab.law_bench_title', '⚖️ Boolean Equivalence & Truth-Density Proof Bench')),
+                    React.createElement('span', { className: 'text-xs font-bold font-mono', style: { color: llMuted } }, expr)
+                  ),
+                  React.createElement('p', { className: 'text-xs m-0 leading-relaxed', style: { color: llMuted } }, t('stem.logiclab.law_bench_desc', 'Freeze a baseline formula, then test its contrapositive, converse, or De Morgan dual to verify logical equivalence row-by-row with zero spoilers.')),
+                  React.createElement('div', { className: 'll-law-actions', role: 'group', 'aria-label': t('stem.logiclab.law_trials_group', 'Boolean equivalence law trials') },
+                    trials.map(function(tr) {
+                      var active = expr.replace(/\s+/g, '') === tr.expr.replace(/\s+/g, '');
+                      return React.createElement('button', {
+                        key: tr.id, type: 'button', className: 'll-law-btn', 'data-ll-law-trial': tr.id, 'data-active': active ? 'true' : 'false',
+                        onClick: function() { runTrial(tr.expr, tr.label); }
+                      }, tr.label);
+                    }),
+                    React.createElement('button', {
+                      type: 'button', className: 'll-law-btn', 'data-ll-law-freeze': 'true',
+                      onClick: function() {
+                        sfxLogiclClick();
+                        upd({ lawBaseline: { expr: expr, trueCount: trueRows, rowCount: totalRows, pct: livePct, type: truthTable.type } });
+                        if (typeof announceToSR === 'function') announceToSR(t('stem.logiclab.law_frozen_sr', 'Formula baseline frozen: {expr}.').replace('{expr}', expr));
+                      }
+                    }, t('stem.logiclab.law_freeze_btn', 'Freeze Baseline')),
+                    React.createElement('button', {
+                      type: 'button', className: 'll-law-btn', 'data-ll-law-restore': 'true', disabled: !base,
+                      onClick: function() { if (base) runTrial(base.expr, t('stem.logiclab.law_restore_btn', 'Restore Baseline')); }
+                    }, t('stem.logiclab.law_restore_btn', 'Restore Baseline')),
+                    base && React.createElement('button', {
+                      type: 'button', className: 'll-law-btn', 'data-ll-law-clear': 'true',
+                      onClick: function() { upd({ lawBaseline: null }); }
+                    }, t('stem.logiclab.law_clear_btn', 'Clear'))
+                  ),
+                  React.createElement('svg', { role: 'img', 'aria-label': t('stem.logiclab.law_svg_aria', 'Truth density meter showing {pct}% true rows ({yes} of {total}) for {expr}').replace('{pct}', String(livePct)).replace('{yes}', String(trueRows)).replace('{total}', String(totalRows)).replace('{expr}', expr), 'data-ll-law-svg': 'true', viewBox: '0 0 460 66', width: '100%', style: { display: 'block', maxHeight: 74, borderRadius: 10, border: '1px solid ' + llBorder, background: llSubtleBg } },
+                    React.createElement('text', { x: 10, y: 24, fontSize: 10, fontWeight: 700, fill: llInk }, t('stem.logiclab.law_svg_density', 'Truth Density')),
+                    React.createElement('rect', { x: 102, y: 12, width: 230, height: 16, rx: 4, fill: llCardBg, stroke: llBorder, strokeWidth: 1 }),
+                    React.createElement('rect', { x: 102, y: 12, width: liveBarW, height: 16, rx: 4, fill: livePct === 100 ? '#059669' : livePct === 0 ? '#dc2626' : '#7c3aed' }),
+                    baseBarX !== null && React.createElement('line', { x1: baseBarX, y1: 8, x2: baseBarX, y2: 32, stroke: llInk, strokeWidth: 2, strokeDasharray: '3 2' }),
+                    React.createElement('text', { x: 342, y: 24, fontSize: 10, fontWeight: 800, fill: llInk }, trueRows + '/' + totalRows + ' (' + livePct + '%)'),
+                    React.createElement('text', { x: 10, y: 50, fontSize: 10, fontWeight: 700, fill: llMuted },
+                      cmpBase && cmpBase.valid
+                        ? (cmpBase.equivalent
+                            ? t('stem.logiclab.law_svg_equiv', 'Equivalent to baseline: 0 counterexamples')
+                            : t('stem.logiclab.law_svg_diff', 'Not equivalent — counterexample: {env}').replace('{env}', cmpBase.counterexample ? cmpBase.counterexample.envText : 'row mismatch'))
+                        : t('stem.logiclab.law_svg_hint', 'Freeze a formula to compare truth tables row-by-row')
+                    )
+                  ),
+                  React.createElement('div', { className: 'll-law-grid' },
+                    React.createElement('div', { className: 'll-law-delta', 'data-ll-law-delta': 'density' },
+                      React.createElement('div', { className: 'text-[0.6875rem] font-bold', style: { color: llMuted } }, t('stem.logiclab.law_card_density', 'Truth Density')),
+                      React.createElement('strong', { className: 'text-sm font-black tabular-nums' }, trueRows + ' / ' + totalRows + ' (' + livePct + '%)')
+                    ),
+                    React.createElement('div', { className: 'll-law-delta', 'data-ll-law-delta': 'class' },
+                      React.createElement('div', { className: 'text-[0.6875rem] font-bold', style: { color: llMuted } }, t('stem.logiclab.law_card_class', 'Classification')),
+                      React.createElement('strong', { className: 'text-sm font-black capitalize' }, truthTable.type + ' · 2^' + truthTable.vars.length + '=' + totalRows)
+                    ),
+                    React.createElement('div', { className: 'll-law-delta', 'data-ll-law-delta': 'equiv' },
+                      React.createElement('div', { className: 'text-[0.6875rem] font-bold', style: { color: llMuted } }, t('stem.logiclab.law_card_equiv', 'Equivalence vs Baseline')),
+                      React.createElement('strong', { className: 'text-sm font-black' },
+                        cmpBase && cmpBase.valid
+                          ? (cmpBase.equivalent
+                              ? t('stem.logiclab.law_equiv_yes', 'Equivalent (0 counterexamples)')
+                              : t('stem.logiclab.law_equiv_no', 'Not equivalent ({env})').replace('{env}', cmpBase.counterexample ? cmpBase.counterexample.envText : 'diff'))
+                          : t('stem.logiclab.law_no_base', 'Freeze baseline to test')
+                      )
+                    )
                   )
                 );
               })()

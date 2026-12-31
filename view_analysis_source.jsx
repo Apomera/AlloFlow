@@ -1676,7 +1676,7 @@ var _lazyIcon = function (name) {
         a.download = `${slug}_${isTeacherMode ? 'brief' : 'reading'}.html`;
         document.body.appendChild(a);
         try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
-        if (typeof addToast === 'function') addToast(isTeacherMode ? 'Analysis brief HTML downloaded.' : 'Reading copy HTML downloaded.', 'success');
+        if (typeof addToast === 'function') addToast(isTeacherMode ? t('analysis.brief_html_downloaded', 'Analysis brief HTML downloaded.') : t('analysis.reading_copy_html_downloaded', 'Reading copy HTML downloaded.'), 'success');
       } catch (_) {}
     };
     return <div data-analysis-view="true" data-help-key="analysis_panel" className="space-y-6">{isTeacherMode ? readingRoleControl : readWithSupportsButton}

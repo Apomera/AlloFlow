@@ -82,6 +82,7 @@
       // `flex-wrap: wrap` is a no-op whenever the row already fits, so screens
       // wide enough for one line are unaffected.
       '[data-coding-tool="true"] .coding-header { flex-wrap: wrap; }' +
+      '[data-coding-tool="true"], [data-coding-tool="true"] > * { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }' +
       '@media (max-width: 960px) {' +
       '[data-coding-tool="true"] .coding-playground-mode-toggle,' +
       '[data-coding-tool="true"] .coding-mode-toggle { flex: 1 1 100%; min-width: 0; width: 100%; }' +
@@ -4018,6 +4019,8 @@
             width: (typeof rawTurtle.width === 'number' && isFinite(rawTurtle.width)) ? rawTurtle.width : 2
           };
           var drawnLines = Array.isArray(d.lines) ? d.lines : [];
+          var ghostLines = Array.isArray(d.ghostLines) ? d.ghostLines : [];
+          var ghostMeta = (d.ghostMeta && typeof d.ghostMeta === 'object' && !Array.isArray(d.ghostMeta)) ? d.ghostMeta : null;
           var running = !!d.running;
           var stepIdx = (typeof d.stepIdx === 'number' && isFinite(d.stepIdx)) ? d.stepIdx : -1;
           var rawCodeMode = d.codeMode || 'visual';
@@ -4815,9 +4818,10 @@
           }
           // ── Canvas text alternatives (C2, WCAG 1.1.1) ──
           function describeTurtleCanvas() {
-            if (!drawnLines || drawnLines.length === 0) return "Turtle drawing canvas, currently empty. Build a program and press Run to draw.";
+            var ghostSuffix = ghostLines.length > 0 ? (" Ghost reference trail: " + ghostLines.length + " line segment" + (ghostLines.length === 1 ? "" : "s") + ".") : "";
+            if (!drawnLines || drawnLines.length === 0) return "Turtle drawing canvas, currently empty. Build a program and press Run to draw." + ghostSuffix;
             var ep = CodingInterp.getEndpoints(drawnLines);
-            return "Turtle drawing: " + drawnLines.length + " line segment" + (drawnLines.length === 1 ? "" : "s") + (ep.closed ? ", forming a closed shape" : "") + ". Turtle is at x " + Math.round(turtleState.x) + ", y " + Math.round(turtleState.y) + ".";
+            return "Turtle drawing: " + drawnLines.length + " line segment" + (drawnLines.length === 1 ? "" : "s") + (ep.closed ? ", forming a closed shape" : "") + ". Turtle is at x " + Math.round(turtleState.x) + ", y " + Math.round(turtleState.y) + "." + ghostSuffix;
           }
           function describeRobotGrid() {
             if (!robotGrid || !robotGrid.length) return "Robot grid. Select a challenge to begin.";
@@ -4905,7 +4909,71 @@
           }
 
           function handleReset() {
-            updMulti({ blocks: [], turtle: { x: 250, y: 250, angle: -90, penDown: true, color: '#6366f1', width: 2 }, lines: [], running: false, stepIdx: -1, textCode: '', challengeIdx: -1, history: [], cumulativeMode: false, showTurtle: true });
+            updMulti({ blocks: [], turtle: { x: 250, y: 250, angle: -90, penDown: true, color: '#6366f1', width: 2 }, lines: [], ghostLines: [], ghostMeta: null, running: false, stepIdx: -1, textCode: '', challengeIdx: -1, history: [], cumulativeMode: false, showTurtle: true });
+          }
+
+          // ── Ghost trail & one-variable loop geometry helpers ──
+          function findPrimaryRepeat(list) {
+            if (!Array.isArray(list)) return null;
+            for (var i = 0; i < list.length; i++) {
+              var b = list[i];
+              if (b && b.type === 'repeat' && Array.isArray(b.children)) {
+                var turnIdx = -1;
+                for (var ci = 0; ci < b.children.length; ci++) {
+                  if (b.children[ci] && (b.children[ci].type === 'right' || b.children[ci].type === 'left')) { turnIdx = ci; break; }
+                }
+                return { repeatIdx: i, times: Math.max(1, Number(b.times) || 4), turnIdx: turnIdx, turnBlock: turnIdx >= 0 ? b.children[turnIdx] : null };
+              }
+            }
+            return null;
+          }
+          function freezeGhostTrail() {
+            if (drawnLines.length === 0) return;
+            var rep = findPrimaryRepeat(getEffectiveTurtleBlocks());
+            var turnVal = rep && rep.turnBlock ? Math.round(Number(rep.turnBlock.angle) || 90) : null;
+            var summary = rep && turnVal != null
+              ? (rep.times + ' × ' + turnVal + '° = ' + (rep.times * turnVal) + '°')
+              : (drawnLines.length + ' seg');
+            updMulti({
+              ghostLines: drawnLines.map(function(l) { return { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, width: l.width || 2 }; }),
+              ghostMeta: { segments: drawnLines.length, summary: summary }
+            });
+            if (typeof announceToSR === 'function') { try { announceToSR(fmtCoding(t('stem.coding.ghost_frozen_sr', 'Ghost reference trail frozen with {value1} segments. Change one parameter and run again to compare.'), drawnLines.length)); } catch (e) {} }
+          }
+          function clearGhostTrail() {
+            updMulti({ ghostLines: [], ghostMeta: null });
+            if (typeof announceToSR === 'function') { try { announceToSR(t('stem.coding.ghost_cleared_sr', 'Ghost reference trail cleared.')); } catch (e) {} }
+          }
+          function tweakPrimaryLoop(kind, delta) {
+            if (running || codeMode === 'text') return;
+            var rep = findPrimaryRepeat(blocks);
+            if (!rep) return;
+            pushUndo();
+            var cloned = JSON.parse(JSON.stringify(blocks));
+            var target = cloned[rep.repeatIdx];
+            if (kind === 'times') {
+              target.times = Math.max(1, Math.min(36, (Number(target.times) || 4) + delta));
+            } else if (kind === 'angle' && rep.turnIdx >= 0 && target.children && target.children[rep.turnIdx]) {
+              var curAng = Number(target.children[rep.turnIdx].angle) || 90;
+              target.children[rep.turnIdx].angle = Math.max(5, Math.min(355, curAng + delta));
+            } else {
+              return;
+            }
+            var patch = { blocks: cloned, textCode: blocksToText(cloned) };
+            if (drawnLines.length > 0 && ghostLines.length === 0) {
+              var prevTurn = rep.turnBlock ? Math.round(Number(rep.turnBlock.angle) || 90) : null;
+              patch.ghostLines = drawnLines.map(function(l) { return { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, width: l.width || 2 }; });
+              patch.ghostMeta = { segments: drawnLines.length, summary: prevTurn != null ? (rep.times + ' × ' + prevTurn + '° = ' + (rep.times * prevTurn) + '°') : (drawnLines.length + ' seg') };
+            }
+            updMulti(patch);
+            var nextAng = rep.turnIdx >= 0 && target.children[rep.turnIdx] ? target.children[rep.turnIdx].angle : null;
+            if (typeof announceToSR === 'function') {
+              try {
+                announceToSR(nextAng != null
+                  ? fmtCoding(t('stem.coding.loop_tweaked_sr', 'Updated repeat loop to {value1} times with {value2} degree turn. Press Run to compare against the dashed ghost trail.'), target.times, nextAng)
+                  : fmtCoding(t('stem.coding.loop_times_sr', 'Updated repeat loop to {value1} times. Press Run to compare.'), target.times));
+              } catch (e) {}
+            }
           }
 
           // Halt a running turtle OR robot program: invalidate the run token,
@@ -5697,6 +5765,26 @@
               ctx.beginPath(); ctx.arc(W / 2, H / 2, 5 + (liveAnim ? breath * 2.2 : 0), 0, Math.PI * 2); ctx.stroke();
             }
 
+            // Dashed Ghost Reference Trail (drawn underneath active trail for Before vs After comparison)
+            if (ghostLines.length > 0) {
+              ctx.save();
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              ctx.setLineDash([7, 4]);
+              ctx.strokeStyle = hc ? '#ffff00' : 'rgba(251,191,36,0.78)';
+              ctx.lineWidth = hc ? 2.5 : 2.2;
+              for (var gli = 0; gli < ghostLines.length; gli++) {
+                var gln = ghostLines[gli];
+                ctx.beginPath(); ctx.moveTo(gln.x1, gln.y1); ctx.lineTo(gln.x2, gln.y2); ctx.stroke();
+              }
+              ctx.setLineDash([]);
+              codingRRect(ctx, 6, 6, 152, 22, 6);
+              ctx.fillStyle = hc ? '#000000' : 'rgba(15,23,42,0.86)'; ctx.fill();
+              ctx.strokeStyle = hc ? '#ffff00' : 'rgba(251,191,36,0.65)'; ctx.lineWidth = 1.2; ctx.stroke();
+              ctx.fillStyle = hc ? '#ffff00' : '#fde68a'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+              ctx.fillText('GHOST (dashed): ' + ghostLines.length + ' seg', 13, 17);
+              ctx.restore();
+            }
+
             // Multi-pass luminous user-drawn trail segments (exact coordinates, colors & widths preserved!)
             var nLines = drawnLines.length;
             var sheenPos = liveAnim && nLines > 0 ? ((tSec * 0.55) % 1) * nLines : -1;
@@ -6213,17 +6301,18 @@
               document.body.appendChild(a);
               a.click();
               document.body.removeChild(a);
-              URL.revokeObjectURL(url);
+              setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
               if (typeof announceToSR === 'function') announceToSR(t('stem.coding.sr_sheet_exported', 'Exported printable zero-PII Coding Playground Lab Sheet HTML.'));
             } catch (_) {}
           };
 
+          var hostTutorialEl = (ctx.renderTutorial || function () { return null; })('codingPlayground', ctx._tutCoding || []);
           return React.createElement("div", {
             "data-coding-tool": "true",
-            className: "grid gap-4 relative",
+            className: "grid gap-3 relative",
             style: { gridTemplateColumns: codeMode === 'visual' && playgroundMode === 'turtle' ? 'minmax(480px, 1.25fr) minmax(320px, 1fr)' : '220px 1fr', gridTemplateRows: 'auto auto' }
           },
-            (ctx.renderTutorial || function () { return null; })('codingPlayground', ctx._tutCoding || []),
+            hostTutorialEl,
             React.createElement(CodingActivityCleanup, { React: React }),
             pendingReplacement && pendingReplacementName && React.createElement(CodingReplacementDialog, {
               React: React,
@@ -6262,32 +6351,23 @@
               )
             ),
 
-            // ── Tutorial overlay ──
-            !tutorialDismissed && blocks.length === 0 && !running && React.createElement("div", {
-              className: "col-span-2 bg-gradient-to-r from-indigo-900 to-purple-900 backdrop-blur-sm rounded-xl p-4 border border-indigo-400/40 shadow-2xl z-10"
+            // ── Compact Welcome Strip (never collides with host guided tour; keeps Got it! dismiss control) ──
+            !tutorialDismissed && !hostTutorialEl && blocks.length === 0 && !running && React.createElement("div", {
+              "data-coding-welcome-strip": "true",
+              className: "col-span-2 bg-gradient-to-r from-indigo-900 to-purple-900 rounded-xl px-3.5 py-2.5 border border-indigo-400/40 shadow-lg"
             },
-              React.createElement("div", { className: "flex flex-wrap items-start gap-3" },
-                React.createElement("span", { className: "text-3xl" }, "🎓"),
-                React.createElement("div", { className: "flex-1", style: { minWidth: '180px' } },
-                  React.createElement("h3", { className: "text-sm font-bold text-white mb-2" }, t('stem.coding.welcome_to_the_coding_playground', "Welcome to the Coding Playground!")),
-                  React.createElement("div", { className: "grid gap-2", style: { gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' } },
-                    TUTORIAL_STEPS.map(function (step, si) {
-                      return React.createElement("div", {
-                        key: si,
-                        className: "flex items-start gap-2 p-2 rounded-lg bg-white/5 border border-white/10"
-                      },
-                        React.createElement("span", { className: "text-lg font-bold text-indigo-300 mt-0.5" }, (si + 1) + '.'),
-                        React.createElement("div", null,
-                          React.createElement("span", { className: "text-xs font-bold text-indigo-200" }, step.title),
-                          React.createElement("p", { className: "text-[0.6875rem] text-indigo-200 leading-snug mt-0.5" }, step.text)
-                        )
-                      );
-                    })
+              React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                React.createElement("div", { className: "flex items-center gap-2.5 min-w-0 flex-1" },
+                  React.createElement("span", { className: "text-xl shrink-0", "aria-hidden": "true" }, "🎓"),
+                  React.createElement("div", { className: "min-w-0" },
+                    React.createElement("h3", { className: "text-xs sm:text-sm font-bold text-white m-0" }, t('stem.coding.welcome_to_the_coding_playground', "Welcome to the Coding Playground!")),
+                    React.createElement("p", { className: "text-[0.6875rem] text-indigo-100 leading-snug m-0 mt-0.5" },
+                      t('stem.coding.welcome_compact_hint', "1. Pick a starter or add blocks · 2. Press ▶ Run · 3. Freeze a Ghost Trail and tweak one angle or repeat to compare."))
                   )
                 ),
                 React.createElement("button", { type: 'button', "aria-label": t('stem.coding.got_it', "Got it!"),
                   onClick: function () { upd('tutorialDismissed', true); },
-                  className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all shrink-0"
+                  className: "min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all shrink-0"
                 }, t('stem.coding.got_it_2', "Got it! ✕"))
               )
             ),
@@ -6635,7 +6715,7 @@
 
 
               // Offline AST Coach + AI Assistant buttons (work offline; seamlessly upgrade to Gemini when enabled)
-              showCoachTools && React.createElement("div", { className: "flex rounded-lg overflow-hidden border border-white/20" },
+              showCoachTools && React.createElement("div", { className: "flex flex-wrap max-w-full rounded-lg overflow-hidden border border-white/20" },
                 React.createElement("button", {
                   type: "button",
                   "aria-label": t('stem.coding.explain_code_aria', "Explain code"),
@@ -6759,14 +6839,14 @@
               return React.createElement('div', {
                 className: 'col-span-2',
                 style: {
-                  margin: '0 0 8px',
-                  padding: '12px 14px',
+                  margin: '0 0 4px',
+                  padding: '8px 12px',
                   borderRadius: 12,
                   backgroundColor: isHostContrast ? '#000000' : '#0f172a',
                   background: isHostContrast ? '#000000' : ('linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(15,23,42,0) 100%), #0f172a'),
                   border: isHostContrast ? '2px solid #ffff00' : ('1px solid ' + meta.accent + '55'),
                   borderLeft: '4px solid ' + meta.accent,
-                  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                  display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
                 }
               },
                 // Live Turtle Heading Compass SVG (in Turtle mode) or Robot Grid Badge
@@ -7209,7 +7289,7 @@
                       style: { cursor: running ? 'default' : 'grab' }
                     },
                       React.createElement("div", {
-                        className: "flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-white transition-all " +
+                        className: "flex flex-wrap min-w-0 items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-white transition-all " +
                           (isActive ? 'ring-2 ring-yellow-400 scale-105' : ''),
                         style: { backgroundColor: def ? def.color: 'var(--allo-stem-text-soft, #94a3b8)' }
                       },
@@ -7307,9 +7387,9 @@
                           placeholder: t('stem.coding.x_250', "x > 250")
                         }),
                         // Move / Remove buttons
-                        React.createElement("button", { type: "button", "aria-label": fmtCoding(t('stem.coding.move_block_up_aria', 'Move {value1} up'), def ? def.label : b.type), onClick: function () { moveBlock(idx, -1); }, className: "min-h-11 min-w-11 rounded text-white/80 hover:bg-white/15 hover:text-white text-[0.6875rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white", disabled: idx === 0 }, "▲"),
-                        React.createElement("button", { type: "button", "aria-label": fmtCoding(t('stem.coding.move_block_down_aria', 'Move {value1} down'), def ? def.label : b.type), onClick: function () { moveBlock(idx, 1); }, className: "min-h-11 min-w-11 rounded text-white/80 hover:bg-white/15 hover:text-white text-[0.6875rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white", disabled: idx === blocks.length - 1 }, "▼"),
-                        React.createElement("button", { type: "button", "aria-label": t('stem.coding.remove_block', "Remove block"), onClick: function () { removeBlock(idx); }, className: "min-h-11 min-w-11 rounded text-white/80 hover:bg-white/15 hover:text-red-200 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" }, "×")
+                        React.createElement("button", { type: "button", "aria-label": fmtCoding(t('stem.coding.move_block_up_aria', 'Move {value1} up'), def ? def.label : b.type), onClick: function () { moveBlock(idx, -1); }, style: { minWidth: '44px', minHeight: '44px' }, className: "min-h-11 min-w-11 rounded text-white/80 hover:bg-white/15 hover:text-white text-[0.6875rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white", disabled: idx === 0 }, "▲"),
+                        React.createElement("button", { type: "button", "aria-label": fmtCoding(t('stem.coding.move_block_down_aria', 'Move {value1} down'), def ? def.label : b.type), onClick: function () { moveBlock(idx, 1); }, style: { minWidth: '44px', minHeight: '44px' }, className: "min-h-11 min-w-11 rounded text-white/80 hover:bg-white/15 hover:text-white text-[0.6875rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white", disabled: idx === blocks.length - 1 }, "▼"),
+                        React.createElement("button", { type: "button", "aria-label": t('stem.coding.remove_block', "Remove block"), onClick: function () { removeBlock(idx); }, style: { minWidth: '44px', minHeight: '44px' }, className: "min-h-11 min-w-11 rounded text-white/80 hover:bg-white/15 hover:text-red-200 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" }, "×")
                       ),
                       // ── Repeat children ──
                       b.type === 'repeat' && React.createElement("div", { className: "ml-4 mt-1 pl-2 border-l-2 border-purple-400/50 flex flex-col gap-1" },
@@ -7428,6 +7508,65 @@
                 )
               ),
 
+              // ── Ghost Trail Comparison & One-Variable Loop Geometry Experiment Bar ──
+              (function() {
+                var effB = getEffectiveTurtleBlocks();
+                var repInfo = findPrimaryRepeat(effB);
+                var repTurn = repInfo && repInfo.turnBlock ? Math.round(Number(repInfo.turnBlock.angle) || 90) : null;
+                var totalTurn = repInfo && repTurn != null ? (repInfo.times * repTurn) : null;
+                var epNow = drawnLines.length > 0 ? CodingInterp.getEndpoints(drawnLines) : null;
+                return React.createElement("section", {
+                  "data-coding-experiment-bar": "true",
+                  "aria-label": t('stem.coding.ghost_experiment_aria', 'Ghost trail comparison and loop geometry experiment'),
+                  className: "rounded-xl p-2.5 border space-y-2 " + (isHostContrast ? "bg-black border-yellow-300 text-white" : "bg-slate-800/90 border-indigo-500/35 text-slate-100")
+                },
+                  React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                    React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 text-[0.6875rem] font-mono" },
+                      React.createElement("span", { className: "px-2 py-0.5 rounded-full font-bold " + (isHostContrast ? "border border-yellow-300 text-yellow-300" : "bg-slate-900 text-cyan-200 border border-slate-600") },
+                        drawnLines.length + ' ' + t('stem.coding.exp_segments_lbl', 'segments') + (epNow && epNow.closed ? ' · ✓ ' + t('stem.coding.exp_closed_lbl', 'Closed') : '')),
+                      totalTurn != null && React.createElement("span", {
+                        "data-coding-turn-sum": String(totalTurn),
+                        className: "px-2 py-0.5 rounded-full font-bold " + (isHostContrast ? "border border-green-400 text-green-300" : "bg-indigo-950 text-indigo-200 border border-indigo-500/40")
+                      }, repInfo.times + ' × ' + repTurn + '° = ' + totalTurn + '°' + (totalTurn % 360 === 0 ? ' (' + (totalTurn / 360) + '×360°)' : '')),
+                      ghostLines.length > 0 && React.createElement("span", {
+                        "data-coding-ghost-status": "active",
+                        className: "px-2 py-0.5 rounded-full font-bold " + (isHostContrast ? "border border-yellow-300 text-yellow-300" : "bg-amber-950/80 text-amber-200 border border-amber-500/40")
+                      }, '👻 ' + (ghostMeta && ghostMeta.summary ? ghostMeta.summary : (ghostLines.length + ' seg')) + ' → ' + drawnLines.length + ' seg')
+                    ),
+                    React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" },
+                      React.createElement("button", {
+                        type: "button",
+                        "data-coding-freeze-ghost": "true",
+                        disabled: drawnLines.length === 0 || running,
+                        onClick: freezeGhostTrail,
+                        className: "min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-all " +
+                          (drawnLines.length > 0 && !running
+                            ? (isHostContrast ? "bg-yellow-300 text-black border border-yellow-300" : "bg-amber-600 text-white hover:bg-amber-500")
+                            : "bg-slate-700 text-slate-300 opacity-50 cursor-not-allowed")
+                      }, ghostLines.length > 0 ? t('stem.coding.ghost_update_btn', '👻 Update Ghost Trail') : t('stem.coding.ghost_freeze_btn', '👻 Freeze Ghost Trail')),
+                      ghostLines.length > 0 && React.createElement("button", {
+                        type: "button",
+                        "data-coding-clear-ghost": "true",
+                        onClick: clearGhostTrail,
+                        className: "min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-100 hover:bg-slate-600 border border-slate-500"
+                      }, t('stem.coding.ghost_clear_btn', 'Clear Ghost'))
+                    )
+                  ),
+                  repInfo && codeMode !== 'text' && React.createElement("div", {
+                    "data-coding-loop-tweaks": "true",
+                    role: "group",
+                    "aria-label": t('stem.coding.loop_tweaks_group', 'Try one change to your repeat loop'),
+                    className: "flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-700/70"
+                  },
+                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-indigo-200" }, t('stem.coding.loop_tweak_label', 'Tweak loop & re-run:')),
+                    React.createElement("button", { type: "button", disabled: running || repInfo.times <= 1, onClick: function() { tweakPrimaryLoop('times', -1); }, className: "min-h-11 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-40" }, t('stem.coding.tweak_rep_minus', 'Repeats −1')),
+                    React.createElement("button", { type: "button", disabled: running || repInfo.times >= 36, onClick: function() { tweakPrimaryLoop('times', 1); }, className: "min-h-11 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white hover:bg-slate-600 disabled:opacity-40" }, t('stem.coding.tweak_rep_plus', 'Repeats +1')),
+                    repTurn != null && React.createElement("button", { type: "button", disabled: running || repTurn <= 5, onClick: function() { tweakPrimaryLoop('angle', -15); }, className: "min-h-11 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-600 disabled:opacity-40" }, t('stem.coding.tweak_ang_minus', 'Turn −15°')),
+                    repTurn != null && React.createElement("button", { type: "button", disabled: running || repTurn >= 355, onClick: function() { tweakPrimaryLoop('angle', 15); }, className: "min-h-11 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-600 disabled:opacity-40" }, t('stem.coding.tweak_ang_plus', 'Turn +15°'))
+                  )
+                );
+              })(),
+
               // Options bar (turtle toggle + cumulative mode)
               React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
                 React.createElement("button", { type: 'button', title: t('stem.coding.toggle_turtle_cursor_visibility', "Toggle turtle cursor visibility"),
@@ -7459,18 +7598,18 @@
                     return React.createElement("button", { type: 'button', "aria-label": fmtCoding(t('stem.coding.select_challenge_aria', 'Select challenge: {value1}'), ch.title),
                       key: ch.id,
                       onClick: function () { if (active) { upd('challengeIdx', -1); } else if (ch.seedBlocks) { seedChallenge(ch, ci); } else { upd('challengeIdx', ci); } },
-                      className: "flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left transition-all " +
+                      className: "flex flex-wrap min-w-0 items-center gap-2 px-3 py-2 rounded-lg text-xs text-left transition-all " +
                         (done ? 'bg-green-900/40 text-green-300 border border-green-700/50' :
                           active ? 'bg-indigo-900/60 text-indigo-200 border border-indigo-500/50 ring-1 ring-indigo-400' :
                             'bg-slate-700/50 text-slate-300 hover:bg-slate-700 border border-transparent')
                     },
-                      React.createElement("span", { className: "text-sm" }, done ? '✅' : active ? '🎯' : '⬜'),
-                      React.createElement("div", { className: "flex-1" },
+                      React.createElement("span", { className: "text-sm shrink-0" }, done ? '✅' : active ? '🎯' : '⬜'),
+                      React.createElement("div", { className: "flex-1 min-w-0 break-words" },
                         React.createElement("span", { className: "font-semibold" }, ch.title),
                         active && React.createElement("p", { className: "text-[0.6875rem] text-indigo-300/70 mt-0.5" }, '💡 ' + ch.hint)
                       ),
                       React.createElement("span", {
-                        className: "text-[0.6875rem] px-1.5 py-0.5 rounded-full " +
+                        className: "text-[0.6875rem] max-w-full break-words px-1.5 py-0.5 rounded-full " +
                           (done ? 'bg-green-500/20 text-green-400' : 'bg-slate-600 text-slate-200')
                       }, ch.concept)
                     );
@@ -7609,7 +7748,7 @@
                   React.createElement("span", { className: "flex items-center gap-1" }, React.createElement("span", null, "🏆"), " Badges (" + earnedBadges.length + "/" + BADGES.length + ")"),
                   React.createElement("span", { className: "text-[0.6875rem] font-semibold text-amber-200/80" }, "View ▾")
                 ),
-                React.createElement("div", { className: "grid gap-1 mt-2 pt-2 border-t border-amber-600/20", style: { gridTemplateColumns: 'repeat(5, 1fr)' } },
+                React.createElement("div", { className: "grid gap-1 mt-2 pt-2 border-t border-amber-600/20", style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 44px), 1fr))' } },
                   BADGES.map(function(badge) {
                     var earned = earnedBadges.indexOf(badge.id) >= 0;
                     return React.createElement("div", {
@@ -7687,7 +7826,7 @@
               // Name your creation (only when a program exists)
               blocks.length > 0 && React.createElement("input", { "aria-label": t('stem.coding.name_your_creation', "Name your creation"), type: "text", value: projectName, placeholder: t('stem.coding.name_your_creation_2', "Name your creation"), maxLength: 40,
                 onChange: function (e) { upd('projectName', e.target.value); },
-                className: "px-3 py-1.5 text-xs rounded-full border border-slate-500 bg-white text-slate-700 placeholder-slate-500 w-44" }),
+                className: "px-3 py-1.5 text-xs rounded-full border border-slate-500 bg-white text-slate-700 placeholder-slate-500 w-44 max-w-full min-w-0" }),
               // Snapshot button
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.snapshot', "Snapshot"),
                 onClick: function () {

@@ -2025,6 +2025,68 @@
     return handler;
   }
 
+  function mountVisualModelDisclosure(doc, host, spec, wasOpen) {
+    if (!doc || !host || !spec || typeof spec !== 'object') return null;
+    var w = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+    var mr = (w && w.AlloPacketMathRender) || (root && root.AlloPacketMathRender) || null;
+    var disc = null;
+    if (mr && typeof mr.createVisualModelDisclosure === 'function') {
+      try { disc = mr.createVisualModelDisclosure(doc, spec); } catch (_) { disc = null; }
+    }
+    if (!disc) {
+      disc = doc.createElement('details');
+      disc.className = 'math-model-table-disclosure';
+      if (spec.kind) disc.setAttribute('data-model-kind', String(spec.kind));
+      var sumEl = doc.createElement('summary');
+      sumEl.textContent = String(spec.toggleLabel || 'Show visual model as text and table');
+      disc.appendChild(sumEl);
+      var body = doc.createElement('div');
+      body.className = 'math-model-table-body';
+      if (spec.summary) {
+        var p = doc.createElement('p');
+        p.className = 'math-model-text-summary';
+        p.textContent = String(spec.summary);
+        body.appendChild(p);
+      }
+      var headers = Array.isArray(spec.headers) && spec.headers.length ? spec.headers : ['Feature', 'Value'];
+      var rows = Array.isArray(spec.rows) ? spec.rows : [];
+      if (rows.length) {
+        var tbl = doc.createElement('table');
+        tbl.className = 'math-model-data-table';
+        var cap = doc.createElement('caption');
+        cap.textContent = String(spec.caption || 'Visual model data table');
+        tbl.appendChild(cap);
+        var thead = doc.createElement('thead');
+        var htr = doc.createElement('tr');
+        headers.forEach(function (hTxt) {
+          var th = doc.createElement('th');
+          th.setAttribute('scope', 'col');
+          th.textContent = String(hTxt == null ? '' : hTxt);
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+        var tbody = doc.createElement('tbody');
+        rows.forEach(function (rArr) {
+          var tr = doc.createElement('tr');
+          (Array.isArray(rArr) ? rArr : [rArr]).forEach(function (cellTxt, ci) {
+            var cell = doc.createElement(ci === 0 ? 'th' : 'td');
+            if (ci === 0) cell.setAttribute('scope', 'row');
+            cell.textContent = String(cellTxt == null ? '' : cellTxt);
+            tr.appendChild(cell);
+          });
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        body.appendChild(tbl);
+      }
+      disc.appendChild(body);
+    }
+    if (wasOpen) disc.open = true;
+    host.appendChild(disc);
+    return disc;
+  }
+
   var api = {
     escHtml: escHtml,
     cleanStr: cleanStr,
@@ -2051,6 +2113,7 @@
     loadStudioScript: loadStudioScript,
     renderStudioMath: renderStudioMath,
     mountStudioMath: mountStudioMath,
+    mountVisualModelDisclosure: mountVisualModelDisclosure,
     buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     downloadStudioVisualDocx: downloadStudioVisualDocx,
     downloadStudioQuickCheck: downloadStudioQuickCheck,

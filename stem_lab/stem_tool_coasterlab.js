@@ -10012,7 +10012,8 @@ function updateCurveCircle(){
   lensN.copy(lensU).multiplyScalar(at.kUp / k).addScaledVector(lensS, at.kSide / k).normalize();
   const r = 1 / k;
   lensC.copy(lensP).addScaledVector(lensN, r);
-  curveRing.geometry = curveRings.find(ring => r <= ring.upTo).geo;
+  const _ring = curveRings.find(ring => r <= ring.upTo) || curveRings[curveRings.length - 1];
+  if (_ring) curveRing.geometry = _ring.geo;
   curveRing.position.copy(lensC); curveRing.scale.setScalar(r);
   curveRing.quaternion.setFromUnitVectors(LENS_Z, lensS.crossVectors(lensT, lensN).normalize());
   curveSpoke.position.copy(lensP).addScaledVector(lensN, r / 2); curveSpoke.scale.set(1, r, 1);
@@ -11112,7 +11113,7 @@ const LAB_REVIEW = {
   ramp: ['Two icy sled runs start and finish at the same places. One is the same slope all the way. The other starts a little steeper and ends flatter. Which is faster?', 'The one that starts steeper', 'The one with the even slope', 'They take the same time', 'It gains speed early and has that speed for the rest of the way, even though its path is longer.']
 };
 const REVIEW_FROM = 3, REVIEW_LONG = 5, review = { list: [], at: -1, right: 0, again: [] };
-const labTitle = id => [...LAB_QUESTIONS, ...BENCH].find(q => q.id === id).title;
+const labTitle = id => ([...LAB_QUESTIONS, ...BENCH].find(q => q.id === id) || {}).title || '';
 function openQuestion(id){
   const card = rootEl.querySelector(`[data-lab-q="${id}"]`);
   card.open = true; showLabResult(card.querySelector('summary'));
@@ -17231,6 +17232,7 @@ return { destroy: __clabDestroy };
         el('canvas', {
           ref: canvasRef,
           role: 'img',
+          'data-a11y-static': 'true',
           'aria-labelledby': headingId,
           'aria-describedby': summaryId,
           'data-coaster-clothoid-canvas': 'true',

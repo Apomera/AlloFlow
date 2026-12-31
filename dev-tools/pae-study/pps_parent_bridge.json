@@ -1,0 +1,213 @@
+{
+  "version": "1.0.0",
+  "title": "PPS Parent & Family Digital Bridge (Mock Portal & Classroom)",
+  "disclaimer": "Fictional practice portal for Portland families. Contains zero real student records, saves nothing to your browser, and is not connected to Infinite Campus, Google Classroom, or Portland Public Schools.",
+  "campusPortal": {
+    "studentLabel": "Sample Student (Grade 7 · Portland)",
+    "attendance": [
+      {
+        "date": "Oct 14",
+        "status": "Present",
+        "period": "All day",
+        "note": "On time"
+      },
+      {
+        "date": "Oct 15",
+        "status": "Tardy (8 min)",
+        "period": "Period 1",
+        "note": "Morning bus delay"
+      },
+      {
+        "date": "Oct 16",
+        "status": "Absent (Unexcused)",
+        "period": "All day",
+        "note": "Call attendance line to excuse"
+      },
+      {
+        "date": "Oct 17",
+        "status": "Present",
+        "period": "All day",
+        "note": "On time"
+      }
+    ],
+    "grades": [
+      {
+        "course": "English Language Arts 7",
+        "teacher": "Ms. Rivera (Sample)",
+        "grade": "88% (B+)",
+        "status": "Up to date",
+        "missingCount": 0,
+        "latestNote": "Reading journal turned in on time"
+      },
+      {
+        "course": "Grade 7 Mathematics",
+        "teacher": "Mr. Chen (Sample)",
+        "grade": "74% (C)",
+        "status": "1 Missing",
+        "missingCount": 1,
+        "latestNote": "Missing: Fraction Word Problems Sheet (due Oct 16)"
+      },
+      {
+        "course": "Life Science",
+        "teacher": "Ms. Osei (Sample)",
+        "grade": "91% (A-)",
+        "status": "Up to date",
+        "missingCount": 0,
+        "latestNote": "Cell diagram lab notebook complete"
+      },
+      {
+        "course": "Social Studies",
+        "teacher": "Mr. Brooks (Sample)",
+        "grade": "85% (B)",
+        "status": "Up to date",
+        "missingCount": 0,
+        "latestNote": "Maine geography map submitted"
+      }
+    ],
+    "schoolInfo": {
+      "schoolName": "Casco Bay Sample Middle School (Practice)",
+      "busRoute": "Bus #14 — East End & Bayside (Pickup 7:35 a.m. · Drop-off 2:55 p.m.)",
+      "attendancePhone": "(555) 010-2410 [Sample]",
+      "nursePhone": "(555) 010-2400 [Sample]",
+      "officeHours": "Monday–Friday, 7:30 a.m. – 3:30 p.m. (Free phone interpreter available)"
+    },
+    "tasks": [
+      {
+        "id": "pps-campus-01",
+        "prompt": "Check the Grades table above. Which class has a missing assignment you should ask your child about tonight?",
+        "choices": [
+          "Grade 7 Mathematics (Fraction Word Problems Sheet)",
+          "English Language Arts 7 (Reading journal entry)",
+          "Life Science (Cell diagram lab notebook)",
+          "Social Studies (Maine geography map project)"
+        ],
+        "answerIndex": 0,
+        "rationale": "Grade 7 Mathematics shows 1 Missing assignment: the Fraction Word Problems Sheet due Oct 16.",
+        "choiceRationales": [
+          "Grade 7 Mathematics is flagged with 1 Missing assignment for the Fraction Word Problems Sheet that was due on October 16.",
+          "English Language Arts 7 shows a status of Up to date with zero missing items and a completed reading journal entry.",
+          "Life Science is listed as Up to date at 91 percent with the cell diagram lab notebook already marked complete.",
+          "Social Studies shows zero missing work and confirms that the Maine geography map assignment has been submitted."
+        ]
+      },
+      {
+        "id": "pps-campus-02",
+        "prompt": "Look at the Attendance log for Oct 16. What is the best next step when you see Absent (Unexcused)?",
+        "choices": [
+          "Create a new family portal password before checking attendance again",
+          "Call the school attendance line to share the reason and request an interpreter if needed",
+          "Wait until the end of the school year to mention the missed day in person",
+          "Message the school bus driver directly instead of contacting the school office"
+        ],
+        "answerIndex": 1,
+        "rationale": "Calling the school attendance line lets staff update an unexcused absence to excused when a child was sick or at an appointment.",
+        "choiceRationales": [
+          "Changing your login password does not update an attendance record because only the school office can mark an absence excused.",
+          "Calling the attendance line lets office staff record why your child was out, and Portland schools offer free phone interpreters.",
+          "Waiting until the end of the year leaves the unexcused absence on the record for months and can trigger missed-school letters.",
+          "Bus drivers manage transportation routes and cannot enter or update official student attendance notes in the school portal."
+        ]
+      },
+      {
+        "id": "pps-campus-03",
+        "prompt": "You need to drop off an inhaler form and ask about a mild fever before school. Which phone number in School Info should you call?",
+        "choices": [
+          "The transportation office line for Bus #14 morning pickup",
+          "The attendance reporting line at (555) 010-2410 [Sample]",
+          "The school nurse phone line at (555) 010-2400 [Sample]",
+          "The after-hours voicemail line after 3:30 p.m. closing time"
+        ],
+        "answerIndex": 2,
+        "rationale": "The School Info card lists the school nurse at (555) 010-2400 [Sample] for health questions and medication forms.",
+        "choiceRationales": [
+          "The bus route listing covers East End and Bayside pickup and drop-off times rather than student health forms or medicine.",
+          "Phone number (555) 010-2410 [Sample] is dedicated to reporting absences rather than handling inhaler forms or fever questions.",
+          "School Info lists (555) 010-2400 [Sample] directly for the school nurse, who handles student medication forms and illness guidance.",
+          "Waiting until after 3:30 p.m. office hours delays medical guidance you need before deciding whether to send your child to school."
+        ]
+      },
+      {
+        "id": "pps-campus-04",
+        "prompt": "Look at the School Info card. When does Bus #14 drop students off after school?",
+        "choices": [
+          "At 7:30 a.m. when the school office first opens for calls",
+          "At 7:35 a.m. along the East End and Bayside morning route",
+          "At 3:30 p.m. right after the main office closes for the day",
+          "At 2:55 p.m. along the East End and Bayside afternoon route"
+        ],
+        "answerIndex": 3,
+        "rationale": "The bus route line lists Pickup 7:35 a.m. and Drop-off 2:55 p.m. for Bus #14.",
+        "choiceRationales": [
+          "Seven thirty in the morning is when the school main office opens on weekdays, not the afternoon bus drop-off time.",
+          "Seven thirty-five in the morning is the morning pickup time for Bus #14, not when students return home after school.",
+          "Three thirty in the afternoon is when school office hours end for the day, which is thirty-five minutes after bus drop-off.",
+          "School Info states clearly that Bus #14 serves East End and Bayside with morning pickup at 7:35 a.m. and afternoon drop-off at 2:55 p.m."
+        ]
+      }
+    ]
+  },
+  "classroomMessaging": {
+    "scenarios": [
+      {
+        "id": "pps-msg-01",
+        "context": "Google Classroom · Missing Math Assignment",
+        "teacherNote": "Hello family, Sample Student missed the Fraction Word Problems Sheet on Oct 16 while out sick. It can be turned in by Friday for full credit. Free homework help meets Thursday from 2:30 to 3:30 p.m. in Room 204. — Mr. Chen (Sample)",
+        "prompt": "Your child can attend Thursday homework help and turn in the sheet Friday. Which reply to Mr. Chen is clearest?",
+        "choices": [
+          "Thank you for the update, I hope math gets easier soon.",
+          "Thank you, Mr. Chen. My child will attend Thursday help in Room 204 and turn in the sheet Friday.",
+          "Please cancel the assignment because my child was absent on Wednesday.",
+          "We do not check Google Classroom messages during the school week."
+        ],
+        "answerIndex": 1,
+        "rationale": "Confirming Thursday Room 204 homework help and the Friday turn-in plan gives Mr. Chen clear next steps.",
+        "choiceRationales": [
+          "A general thank-you note is polite, yet it does not tell Mr. Chen whether your child will attend Thursday help or submit the sheet.",
+          "This brief, clear message confirms both Thursday homework help in Room 204 and the Friday turn-in date so the teacher knows the plan.",
+          "Asking to cancel the sheet skips important fraction practice when the teacher already offered free help and full credit through Friday.",
+          "Declining Classroom messages cuts off updates on missing work and free support sessions that help students stay on track."
+        ]
+      },
+      {
+        "id": "pps-msg-02",
+        "context": "Parent-Teacher Conference & Free Interpreter",
+        "teacherNote": "Fall conferences are next week! Please reply with a 15-minute time that works for you: Tuesday at 4:00 p.m. or Thursday at 5:30 p.m. Let me know if you would like a free interpreter in your home language. — Ms. Rivera (Sample)",
+        "prompt": "Your shift ends at 4:30 p.m., and you want a free interpreter in your home language. Which reply communicates both clearly?",
+        "choices": [
+          "I work in the afternoons so I cannot attend any school conference this semester.",
+          "Tuesday at 4:00 p.m. sounds fine, and I will ask my child to translate for us.",
+          "Thursday at 5:30 p.m. works well after my shift. Could you please arrange a free interpreter in my home language?",
+          "Please send the report card home instead because conferences are only held in English."
+        ],
+        "answerIndex": 2,
+        "rationale": "Choosing Thursday at 5:30 p.m. fits your work shift and directly requests a free school interpreter in advance.",
+        "choiceRationales": [
+          "Skipping the conference is unnecessary because Ms. Rivera offered a 5:30 p.m. Thursday slot that fits after a 4:30 p.m. shift.",
+          "Four o clock conflicts with a shift ending at 4:30 p.m., and parents have a right to a trained free school interpreter rather than relying on a child.",
+          "This reply selects the 5:30 p.m. Thursday option after work and clearly asks the school to book a free interpreter in advance.",
+          "Portland schools provide free language interpretation for family conferences, so families do not have to miss meetings over language."
+        ]
+      },
+      {
+        "id": "pps-msg-03",
+        "context": "Planned Clinic Visit & Late Arrival Note",
+        "teacherNote": "Reminder from Casco Bay Sample Middle School: If your child has a morning medical appointment and will arrive late, please notify the attendance line or send a short message with the expected arrival time.",
+        "prompt": "Your child has a 9:00 a.m. dental appointment tomorrow and will arrive at school by 10:30 a.m. Which message gives staff everything they need?",
+        "choices": [
+          "Sample Student has a 9:00 a.m. dental visit tomorrow and will check in at the office by 10:30 a.m.",
+          "My child might come late sometime tomorrow morning depending on downtown traffic.",
+          "Please mark my child present all morning even though we will be at a clinic appointment.",
+          "We will send a message next week after the appointment to explain why my child was missing."
+        ],
+        "answerIndex": 0,
+        "rationale": "Giving the student label, medical reason, and 10:30 a.m. check-in time helps the office excuse the morning tardy smoothly.",
+        "choiceRationales": [
+          "This concise message names the student, states the 9:00 a.m. dental reason, and tells staff to expect office check-in by 10:30 a.m.",
+          "Leaving out the student name, medical reason, and estimated arrival time forces the office to call home to verify safety.",
+          "Schools must record accurate arrival times for student safety and cannot mark a student physically present before checking in.",
+          "Waiting until the following week triggers an unexcused absence alert on the morning of the appointment."
+        ]
+      }
+    ]
+  }
+}

@@ -13196,7 +13196,7 @@ function EcoPairMeasurement(props) {
       return h('div', { className: 'space-y-3 pb-4', 'data-ecosystem-tool': 'true', 'data-ecosystem-profile': displayProfile, 'data-cvd-palette': ecoCvdSafe ? 'okabe-ito' : 'standard' },
         h('style', null,
           '.eco-header{flex-wrap:wrap}:root:not(.theme-dark):not(.theme-contrast) [data-ecosystem-tool],.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool]{--eco-choice-ink:#14532d;--eco-choice-soft:#166534}[data-ecosystem-tool] #eco-live-telemetry .grid{gap:8px}[data-ecosystem-tool] #eco-live-telemetry .grid>div{padding:10px 4px;border-radius:8px}' +
-          "\n[data-ecosystem-tool]{--eco-copy:#e2e8f0;--eco-prey:#86efac;--eco-pred:#fda4af;--eco-capacity:#fcd34d;--eco-axis:#94a3b8;min-width:0;width:100%;font-family:system-ui,sans-serif;line-height:1.5}\n.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-copy:#1e293b;--eco-prey:#166534;--eco-pred:#9f1239;--eco-capacity:#854d0e;--eco-axis:#64748b}\n.theme-contrast [data-ecosystem-tool]{--eco-copy:#ffff00;--eco-prey:#ffff00;--eco-pred:#fff;--eco-capacity:#67e8f9;--eco-axis:#fff}\n[data-ecosystem-tool] [class*=\"text-[0.625rem]\"],[data-ecosystem-tool] [class*=\"text-[0.6875rem]\"]{font-size:12px;line-height:1.5}\n[data-ecosystem-tool] button{min-height:44px}\n[data-ecosystem-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}\n[data-ecosystem-tool] :is(button,input,select,textarea,canvas):focus-visible{outline:3px solid var(--eco-prey);outline-offset:3px}\n.theme-contrast [data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n@media(prefers-reduced-motion:reduce){[data-ecosystem-tool] *,[data-ecosystem-tool] *::before,[data-ecosystem-tool] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}\n@media(forced-colors:active){[data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-ecosystem-tool] :is(button,input,select,textarea,summary,[role=\"progressbar\"]){border-color:ButtonText!important}}\n.eco-scene{height:420px;background:#0f172a;box-shadow:0 8px 24px #0f172a18}\n.eco-scene-caption{position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;background:#0f172a;color:#f8fafc;font-size:12px}\n.eco-scene-caption span{color:#f8fafc!important}\n.eco-scene-controls{flex-wrap:wrap}\n.eco-scene-controls input{min-width:60px}\n#eco-live-telemetry{padding:16px}\n#eco-live-telemetry .font-bold{font-variant-numeric:tabular-nums}\n#eco-live-graph-panel>div{flex-wrap:wrap}\n@media(max-width:600px){.eco-scene{height:360px}.eco-scene-caption span:last-child{display:none}[data-ecosystem-tool] [role=\"tablist\"] button{min-height:44px}.eco-scene-controls>div{min-width:160px}}\n" +
+          "\n[data-ecosystem-tool]{--eco-copy:#e2e8f0;--eco-prey:#86efac;--eco-pred:#fda4af;--eco-capacity:#fcd34d;--eco-axis:#94a3b8;min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow-wrap:anywhere;font-family:system-ui,sans-serif;line-height:1.5}\n.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-copy:#1e293b;--eco-prey:#166534;--eco-pred:#9f1239;--eco-capacity:#854d0e;--eco-axis:#64748b}\n.theme-contrast [data-ecosystem-tool]{--eco-copy:#ffff00;--eco-prey:#ffff00;--eco-pred:#fff;--eco-capacity:#67e8f9;--eco-axis:#fff}\n[data-ecosystem-tool] [class*=\"text-[0.625rem]\"],[data-ecosystem-tool] [class*=\"text-[0.6875rem]\"]{font-size:12px;line-height:1.5}\n[data-ecosystem-tool] button{min-height:44px}\n[data-ecosystem-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}\n[data-ecosystem-tool] :is(button,input,select,textarea,canvas):focus-visible{outline:3px solid var(--eco-prey);outline-offset:3px}\n.theme-contrast [data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n@media(prefers-reduced-motion:reduce){[data-ecosystem-tool] *,[data-ecosystem-tool] *::before,[data-ecosystem-tool] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}\n@media(forced-colors:active){[data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-ecosystem-tool] :is(button,input,select,textarea,summary,[role=\"progressbar\"]){border-color:ButtonText!important}}\n.eco-scene{height:420px;background:#0f172a;box-shadow:0 8px 24px #0f172a18}\n.eco-scene-caption{position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;background:#0f172a;color:#f8fafc;font-size:12px}\n.eco-scene-caption span{color:#f8fafc!important}\n.eco-scene-controls{flex-wrap:wrap}\n.eco-scene-controls input{min-width:60px}\n#eco-live-telemetry{padding:16px}\n#eco-live-telemetry .font-bold{font-variant-numeric:tabular-nums}\n#eco-live-graph-panel>div{flex-wrap:wrap}\n@media(max-width:600px){.eco-scene{height:360px}.eco-scene-caption span:last-child{display:none}[data-ecosystem-tool] [role=\"tablist\"] button{min-height:44px}.eco-scene-controls>div{min-width:160px}}\n" +
           '[data-ecosystem-profile="beginner"] [data-eco-advanced="true"]{display:none!important;}' +
           '[data-ecosystem-profile="projection"] [data-eco-projection-panel="true"]{padding:16px!important;}' +
           '[data-ecosystem-profile="projection"] [data-eco-projection-text="true"]{font-size:14px!important;line-height:1.55!important;}' +
@@ -13262,36 +13262,38 @@ function EcoPairMeasurement(props) {
 
 
         // ── Display profile and study scenario ──
-        h('section', { className: 'rounded-xl border border-slate-300 bg-white/80 p-3 space-y-2', 'aria-labelledby': 'eco-display-profile-title' },
-          h('div', { className: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1' },
-            h('strong', { id: 'eco-display-profile-title', className: 'text-xs text-slate-800' }, 'Display profile'),
-            h('span', { className: 'text-[0.6875rem] text-slate-600' }, activeDisplayProfile.hint)
-          ),
-          h('div', { role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_display_profile', 'Display profile'), className: 'grid grid-cols-3 gap-1.5' },
-            DISPLAY_PROFILES.map(function(profile) {
-              var selected = displayProfile === profile.id;
-              return h('button', { key: profile.id, type: 'button', 'aria-pressed': selected, onClick: function() { upd('displayProfile', profile.id); }, className: 'min-h-11 rounded-lg border px-2 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') }, profile.label);
-            })
+        h('section', { className: 'rounded-xl border border-slate-300 bg-white/80 p-2 space-y-1', 'aria-labelledby': 'eco-display-profile-title' },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+            h('div', { className: 'flex flex-wrap items-baseline gap-x-2 min-w-0' },
+              h('strong', { id: 'eco-display-profile-title', className: 'text-xs text-slate-800' }, 'Display profile'),
+              h('span', { className: 'text-[0.6875rem] text-slate-600' }, activeDisplayProfile.hint)
+            ),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_display_profile', 'Display profile'), className: 'grid gap-1 flex-1 min-w-0', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 90px), 1fr))', maxWidth: 380 } },
+              DISPLAY_PROFILES.map(function(profile) {
+                var selected = displayProfile === profile.id;
+                return h('button', { key: profile.id, type: 'button', 'aria-pressed': selected, onClick: function() { upd('displayProfile', profile.id); }, className: 'min-h-11 min-w-0 break-words rounded-lg border px-2 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') }, profile.label);
+              })
+            )
           )
         ),
         h('section', { 'data-ecosystem-field-brief': 'true',
           style: isContrast ? {
-            padding: '14px', borderRadius: 14,
+            padding: '10px 12px', borderRadius: 14,
             backgroundColor: '#000000',
             border: '2px solid #ffff00',
             color: '#ffffff'
           } : {
-            padding: '14px', borderRadius: 14,
+            padding: '10px 12px', borderRadius: 14,
             backgroundColor: '#064e3b',
             backgroundImage: 'linear-gradient(135deg, rgba(6,78,59,0.96), rgba(15,23,42,0.98))',
             border: '1px solid rgba(52,211,153,0.36)',
-            boxShadow: '0 14px 34px rgba(2,8,23,0.20)',
+            boxShadow: '0 10px 24px rgba(2,8,23,0.18)',
             color: '#ecfdf5'
           } },
-          h('div', { className: 'eco-field-brief-grid', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(240px,0.85fr)', gap: 12, alignItems: 'stretch' } },
+          h('div', { className: 'eco-field-brief-grid', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(min(100%,220px),0.75fr)', gap: 10, alignItems: 'center' } },
             h('div', { style: { minWidth: 0 } },
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
-                h('svg', { width: 42, height: 42, viewBox: '0 0 44 44', 'aria-hidden': 'true', style: { flexShrink: 0 } },
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 } },
+                h('svg', { width: 34, height: 34, viewBox: '0 0 44 44', 'aria-hidden': 'true', style: { flexShrink: 0 } },
                   h('rect', { x: 2, y: 2, width: 40, height: 40, rx: 10, fill: isContrast ? '#000000' : '#052e16', stroke: isContrast ? '#ffff00' : '#34d399', strokeWidth: 1.5 }),
                   h('polygon', { points: '22,8 35,34 9,34', fill: 'none', stroke: isContrast ? '#ffffff' : 'rgba(134,239,172,0.55)', strokeWidth: 1.5 }),
                   h('line', { x1: 13.5, y1: 25, x2: 30.5, y2: 25, stroke: isContrast ? '#00ffff' : '#38bdf8', strokeWidth: 1.4 }),
@@ -13301,50 +13303,50 @@ function EcoPairMeasurement(props) {
                   h('circle', { cx: 27, cy: 29, r: 2.5, fill: isContrast ? '#66ff66' : '#34d399' })
                 ),
                 h('div', { style: { minWidth: 0 } },
-                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 2 } },
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 } },
                     h('span', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#86efac', letterSpacing: '0.06em' } }, __alloT('stem.ecosystem.field_station', 'Field station')),
-                    h('span', { style: { fontSize: 10, fontWeight: 800, textTransform: 'uppercase', padding: '1px 7px', borderRadius: 999, backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffffff' : '#bbf7d0', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(134,239,172,0.35)') } }, __alloT('stem.ecosystem.subject_badge', 'Life Science · Ecology'))
+                    h('span', { style: { fontSize: 10, fontWeight: 800, textTransform: 'uppercase', padding: '1px 7px', borderRadius: 999, backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffffff' : '#bbf7d0', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(134,239,172,0.35)') } }, __alloT('stem.ecosystem.subject_badge', 'Life Science · Ecology')),
+                    h('span', { style: { fontSize: 15, fontWeight: 900, lineHeight: 1.15, color: '#ffffff' } }, ecoTabNames[tab] || __alloT('stem.ecosystem.explore', 'Explore'))
                   ),
-                  h('div', { style: { fontSize: 20, fontWeight: 900, lineHeight: 1.15, color: '#ffffff' } }, ecoTabNames[tab] || __alloT('stem.ecosystem.explore', 'Explore'))
+                  h('p', { style: { margin: '2px 0 0', fontSize: 11.5, lineHeight: 1.35, color: isContrast ? '#ffffff' : '#cbd5e1' } },
+                    __alloT('stem.ecosystem.field_brief_lead', 'Pick a route, watch the live population system, and use the graph or campaign when you need evidence.'))
                 )
               ),
-              h('p', { style: { margin: '0 0 10px', fontSize: 12, lineHeight: 1.5, color: isContrast ? '#ffffff' : '#cbd5e1' } },
-                __alloT('stem.ecosystem.field_brief_lead', 'Pick a route, watch the live population system, and use the graph or campaign when you need evidence.')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(116px,1fr))', gap: 8 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,102px),1fr))', gap: 6 } },
                 ecoRouteCards.map(function(route) {
                   var active = tab === route.id;
                   return h('button', { key: route.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
                     onClick: function() { upd('tab', route.id); },
                     style: {
-                      minHeight: 70, padding: 9, textAlign: 'left', borderRadius: 8,
+                      minHeight: 44, padding: '6px 8px', textAlign: 'left', borderRadius: 8,
                       border: '1px solid ' + (isContrast ? (active ? '#ffff00' : '#ffffff') : (active ? 'rgba(134,239,172,0.72)' : 'rgba(134,239,172,0.24)')),
                       background: isContrast ? '#000000' : (active ? 'rgba(16,185,129,0.18)' : 'rgba(15,23,42,0.55)'),
                       color: isContrast ? (active ? '#ffff00' : '#ffffff') : '#ecfdf5', cursor: 'pointer'
                     } },
-                    h('div', { style: { fontSize: 12, fontWeight: 900, marginBottom: 3 } }, route.label),
-                    h('div', { style: { fontSize: 10, lineHeight: 1.35, color: isContrast ? '#ffffff' : '#bbf7d0' } }, route.hint)
+                    h('div', { style: { fontSize: 12, fontWeight: 900, lineHeight: 1.2 } }, route.label),
+                    h('div', { style: { fontSize: 10, lineHeight: 1.25, color: isContrast ? '#ffffff' : '#bbf7d0' } }, route.hint)
                   );
                 })
               )
             ),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 6 } },
               [
                 { label: 'Scenario', value: tab === 'foodweb' ? 'Meadow food web' : activeScenario.name },
                 { label: __alloT('stem.ecosystem.mode', 'Mode'), value: tab === 'foodweb' ? 'Comparison lab' : simPaused ? __alloT('stem.ecosystem.paused', 'Paused') : __alloT('stem.ecosystem.live_status', 'Live') },
                 { label: __alloT('stem.ecosystem.research', 'Research'), value: researchPoints + ' RP' },
                 { label: __alloT('stem.ecosystem.badges', 'Badges'), value: badgeCount + '/' + BADGES.length }
               ].map(function(card) {
-                return h('div', { key: card.label, style: { padding: 9, borderRadius: 8, background: isContrast ? '#000000' : 'rgba(2,6,23,0.45)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(148,163,184,0.24)') } },
-                  h('div', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#cbd5e1', marginBottom: 4 } }, card.label),
-                  h('div', { style: { fontSize: 15, fontWeight: 900, color: '#ffffff' } }, card.value)
+                return h('div', { key: card.label, style: { padding: '6px 8px', borderRadius: 8, background: isContrast ? '#000000' : 'rgba(2,6,23,0.45)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(148,163,184,0.24)') } },
+                  h('div', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#cbd5e1', marginBottom: 2 } }, card.label),
+                  h('div', { style: { fontSize: 13.5, fontWeight: 900, color: '#ffffff' } }, card.value)
                 );
               })
             )
           )
         ),
 
-        tab !== 'foodweb' && h('section', { className: 'rounded-xl border border-emerald-300 bg-emerald-50/60 p-3 space-y-2', 'aria-labelledby': 'eco-scenario-picker-title', 'data-eco-scenario-picker': 'true' },
-          h('details', { 'data-eco-scenario-picker-details': 'true' },
+        tab !== 'foodweb' && h('section', { className: 'rounded-xl border border-emerald-300 bg-emerald-50/60 p-2 flex flex-wrap items-center justify-between gap-2', 'aria-labelledby': 'eco-scenario-picker-title', 'data-eco-scenario-picker': 'true' },
+          h('details', { 'data-eco-scenario-picker-details': 'true', className: 'min-w-0' },
             h('summary', { className: 'cursor-pointer text-xs text-emerald-900', style: { listStylePosition: 'inside' } },
               h('strong', { id: 'eco-scenario-picker-title', className: 'text-xs text-emerald-900' }, 'Study scenario'),
               ' — ',
@@ -13438,27 +13440,27 @@ function EcoPairMeasurement(props) {
           return h('div', {
             role: 'tabpanel', id: 'stem-ecosystem-panel-' + tab,
             'aria-labelledby': 'stem-ecosystem-tab-' + tab, tabIndex: 0,
-            className: 'mt-2',
+            className: 'mt-1',
             style: isContrast ? {
-              padding: '12px 14px',
+              padding: '7px 10px',
               borderRadius: 12,
               backgroundColor: '#000000',
               border: '2px solid #ffff00',
               borderLeft: '4px solid #ffff00',
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
             } : {
-              padding: '12px 14px',
+              padding: '7px 10px',
               borderRadius: 12,
               background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
               border: '1px solid ' + meta.accent + '55',
               borderLeft: '4px solid ' + meta.accent,
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
             }
           },
-            h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('h3', { style: { color: isContrast ? '#ffff00' : 'var(--eco-copy)', fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: isContrast ? '#ffffff' : 'var(--eco-copy)', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+            h('div', { style: { fontSize: 20, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+            h('div', { style: { flex: 1, minWidth: 200 } },
+              h('h3', { style: { color: isContrast ? '#ffff00' : 'var(--eco-copy)', fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+              h('p', { style: { margin: '2px 0 0', color: isContrast ? '#ffffff' : 'var(--eco-copy)', fontSize: 11, lineHeight: 1.35, fontStyle: 'italic' } }, meta.hint)
             )
           );
         })(),
@@ -13466,42 +13468,44 @@ function EcoPairMeasurement(props) {
         tab === 'foodweb' && h(EcoFoodWebPanel, { React: React, state: d.foodWeb, t: __alloT, announce: announceToSR, onChange: function(value) { upd('foodWeb', value); } }),
 
         // ═══ EXPLORE TAB ═══
-        tab === 'explore' && h('div', { className: 'space-y-3' },
+        tab === 'explore' && h('div', { className: 'space-y-2' },
 
           h('div', {
             role: 'note',
             style: {
-              padding: '10px 14px', borderRadius: 12, marginBottom: 4,
+              padding: '6px 10px', borderRadius: 10, marginBottom: 0,
               background: 'linear-gradient(135deg, rgba(22,163,74,0.14) 0%, rgba(22,163,74,0.04) 100%)',
               borderTop: '1px solid rgba(22,163,74,0.5)', borderRight: '1px solid rgba(22,163,74,0.5)', borderBottom: '1px solid rgba(22,163,74,0.5)', borderLeft: '3px solid #16a34a',
-              color: 'var(--eco-copy)', fontSize: 13, lineHeight: 1.55
+              color: 'var(--eco-copy)', fontSize: 12, lineHeight: 1.4
             }
           },
             h('strong', { style: { color: 'var(--eco-prey)' } }, __alloT('stem.ecosystem.goal_label', 'Goal: ')),
             __alloT('stem.ecosystem.explore_goal_body', 'compare settings that produce cycles, damping, or collapse in these teaching models. Predator peaks often lag prey peaks, but the amount of lag depends on the parameters. The animated canvas uses separate stochastic rules; the graph below uses a deterministic logistic predator-prey equation.')
           ),
 
-          h('section', { className: 'rounded-xl border border-sky-300 bg-sky-50/70 p-3 space-y-2', 'aria-labelledby': 'eco-active-scenario-title', 'data-eco-scenario-brief': scenarioId },
-            h('div', { className: 'flex items-start gap-2' },
-              h('span', { className: 'text-2xl', 'aria-hidden': 'true' }, activeScenario.emoji),
-              h('div', { className: 'min-w-0' },
-                h('h3', { id: 'eco-active-scenario-title', className: 'text-sm font-bold text-sky-900' }, activeScenario.name + ' investigation'),
-                h('p', { className: 'text-[0.6875rem] font-semibold text-sky-800' }, activeScenario.question)
-              )
+          h('section', { className: 'rounded-xl border border-sky-300 bg-sky-50/70 p-2 space-y-1.5', 'aria-labelledby': 'eco-active-scenario-title', 'data-eco-scenario-brief': scenarioId },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('div', { className: 'flex items-center gap-2 min-w-0 flex-1' },
+                h('span', { className: 'text-xl shrink-0', 'aria-hidden': 'true' }, activeScenario.emoji),
+                h('div', { className: 'min-w-0' },
+                  h('h3', { id: 'eco-active-scenario-title', className: 'text-xs sm:text-sm font-bold text-sky-900 m-0' }, activeScenario.name + ' investigation'),
+                  h('p', { className: 'text-[0.6875rem] font-semibold text-sky-800 m-0' }, activeScenario.question)
+                )
+              ),
+              h('button', { type: 'button', 'data-eco-scenario-comparison-toggle': 'true', 'aria-expanded': scenarioCompareOpen, 'aria-controls': 'eco-scenario-comparison-lab', onClick: function() { upd('scenarioCompareOpen', !scenarioCompareOpen); }, className: 'rounded-lg border border-sky-600 bg-white/80 px-3 py-1.5 text-[0.6875rem] font-bold text-sky-900 hover:border-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500' }, scenarioCompareOpen ? 'Close across-ecosystems lab' : 'Compare ecosystem scenarios')
             ),
-            h('div', { className: 'flex items-center justify-center gap-2 flex-wrap text-center', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_support_which_are_consumed_by', '{label} support {label2}, which are consumed by {label3}'), { label: activeScenario.producer.label, label2: activeScenario.prey.label, label3: activeScenario.predator.label }) },
-              h('span', { className: 'rounded-lg bg-white/80 px-3 py-1 text-[0.6875rem] font-bold' }, activeScenario.producer.emoji + ' ' + activeScenario.producer.label),
-              h('span', { 'aria-hidden': 'true' }, '\u2192'),
-              h('span', { className: 'rounded-lg bg-white/80 px-3 py-1 text-[0.6875rem] font-bold' }, activeScenario.prey.emoji + ' ' + preySeriesLabel),
-              h('span', { 'aria-hidden': 'true' }, '\u2192'),
-              h('span', { className: 'rounded-lg bg-white/80 px-3 py-1 text-[0.6875rem] font-bold' }, activeScenario.predator.emoji + ' ' + predatorSeriesLabel)
-            ),
-            h('p', { className: 'text-[0.6875rem] leading-relaxed text-slate-700' }, activeScenario.context),
             h('details', { className: 'text-[0.6875rem] text-slate-700' },
-              h('summary', { className: 'cursor-pointer font-bold text-sky-800' }, 'What the model represents'),
+              h('summary', { className: 'cursor-pointer font-bold text-sky-800' }, 'What the model represents (' + activeScenario.producer.emoji + ' → ' + activeScenario.prey.emoji + ' → ' + activeScenario.predator.emoji + ')'),
+              h('div', { className: 'flex items-center justify-center gap-2 flex-wrap text-center my-1.5', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_support_which_are_consumed_by', '{label} support {label2}, which are consumed by {label3}'), { label: activeScenario.producer.label, label2: activeScenario.prey.label, label3: activeScenario.predator.label }) },
+                h('span', { className: 'rounded-lg bg-white/80 px-3 py-1 text-[0.6875rem] font-bold' }, activeScenario.producer.emoji + ' ' + activeScenario.producer.label),
+                h('span', { 'aria-hidden': 'true' }, '\u2192'),
+                h('span', { className: 'rounded-lg bg-white/80 px-3 py-1 text-[0.6875rem] font-bold' }, activeScenario.prey.emoji + ' ' + preySeriesLabel),
+                h('span', { 'aria-hidden': 'true' }, '\u2192'),
+                h('span', { className: 'rounded-lg bg-white/80 px-3 py-1 text-[0.6875rem] font-bold' }, activeScenario.predator.emoji + ' ' + predatorSeriesLabel)
+              ),
+              h('p', { className: 'text-[0.6875rem] leading-relaxed text-slate-700 mt-1' }, activeScenario.context),
               h('p', { className: 'mt-1 leading-relaxed' }, activeScenario.modelBridge + ' Parameters are illustrative teaching values, not fitted field estimates or forecasts.')
-            ),
-            h('button', { type: 'button', 'data-eco-scenario-comparison-toggle': 'true', 'aria-expanded': scenarioCompareOpen, 'aria-controls': 'eco-scenario-comparison-lab', onClick: function() { upd('scenarioCompareOpen', !scenarioCompareOpen); }, className: 'w-full rounded-lg border border-sky-600 bg-white/80 px-3 py-2 text-[0.6875rem] font-bold text-sky-900 hover:border-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500' }, scenarioCompareOpen ? 'Close across-ecosystems lab' : 'Compare ecosystem scenarios')
+            )
           ),
 
           scenarioCompareOpen && h('section', { id: 'eco-scenario-comparison-lab', className: 'rounded-xl border border-cyan-300 bg-cyan-50/60 p-3 space-y-3', 'aria-labelledby': 'eco-scenario-comparison-title', 'data-eco-scenario-comparison-lab': scenarioCompareProtocol },
@@ -13788,6 +13792,100 @@ function EcoPairMeasurement(props) {
             })
           ),
 
+          // ── Controlled Ecological Shock Comparison Bar ──
+          (function() {
+            var curP = getModelParameters();
+            var sb = (d._ecoShockBase && d._ecoShockBase.scenarioId === scenarioId) ? d._ecoShockBase : null;
+            var runShock = function(shockName, patchObj) {
+              var baseSnap = sb || Object.assign({ scenarioId: scenarioId }, curP);
+              var nextParams = Object.assign({}, baseSnap, patchObj);
+              updMulti({
+                prey0: ecoClamp(Math.round(nextParams.prey0), activeModelRanges.prey0.min, activeModelRanges.prey0.max),
+                pred0: ecoClamp(Math.round(nextParams.pred0), activeModelRanges.pred0.min, activeModelRanges.pred0.max),
+                preyBirth: ecoClamp(Math.round(nextParams.preyBirth * 1000) / 1000, activeModelRanges.preyBirth.min, activeModelRanges.preyBirth.max),
+                carryingCapacity: ecoClamp(Math.round(nextParams.carryingCapacity), activeModelRanges.carryingCapacity.min, activeModelRanges.carryingCapacity.max),
+                _ecoShockBase: baseSnap,
+                _ecoShockName: shockName
+              });
+              if (typeof announceToSR === 'function') announceToSR('Applied ' + shockName + ' against frozen baseline.');
+            };
+            var baseRun = sb ? runEcoPopulationModel(sb) : null;
+            var curRun = sb ? runEcoPopulationModel(curP) : null;
+            var statsOf = function(arr) {
+              var pMax = 0, dMax = 0, pIdx = 0, dIdx = 0;
+              for (var i = 0; i < arr.length; i++) {
+                if (arr[i].prey > pMax) { pMax = arr[i].prey; pIdx = i; }
+                if (arr[i].pred > dMax) { dMax = arr[i].pred; dIdx = i; }
+              }
+              return { pMax: Math.round(pMax), dMax: Math.round(dMax), lag: Math.round((dIdx - pIdx) * ECO_MODEL_TIME_STEP * 10) / 10 };
+            };
+            var bSt = baseRun ? statsOf(baseRun.data) : null;
+            var cSt = curRun ? statsOf(curRun.data) : null;
+            var bCls = baseRun ? classifyRun(baseRun.data) : null;
+            var cCls = curRun ? classifyRun(curRun.data) : null;
+            var maxY = 10;
+            if (baseRun && curRun) {
+              baseRun.data.concat(curRun.data).forEach(function(pt) { maxY = Math.max(maxY, pt.prey || 0, pt.pred || 0); });
+              maxY *= 1.1;
+            }
+            var polyOf = function(arr, key) {
+              return arr.map(function(pt, i) {
+                var x = 16 + (i / Math.max(1, arr.length - 1)) * 332;
+                var y = 88 - ((pt[key] || 0) / maxY) * 76;
+                return x.toFixed(1) + ',' + y.toFixed(1);
+              }).join(' ');
+            };
+            return h('section', {
+              'data-eco-shock-bar': 'true',
+              'aria-label': __alloT('stem.ecosystem.shock_bar_title', 'Controlled shock comparison'),
+              className: 'rounded-xl border border-emerald-300 bg-emerald-50/70 p-2.5 space-y-2',
+              style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffffff' } : undefined
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-1.5' },
+                h('strong', { className: 'text-xs font-black text-emerald-900', style: isContrast ? { color: '#ffff00' } : undefined }, '🧪 ' + __alloT('stem.ecosystem.shock_bar_title', 'Controlled shock comparison') + (sb && d._ecoShockName ? ' — ' + d._ecoShockName : '')),
+                h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                  h('button', { type: 'button', 'data-eco-shock-freeze': 'true', onClick: function() { updMulti({ _ecoShockBase: Object.assign({ scenarioId: scenarioId }, curP), _ecoShockName: 'Baseline' }); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800' }, __alloT('stem.ecosystem.shock_freeze_btn', '📌 Freeze baseline')),
+                  sb && h('button', { type: 'button', 'data-eco-shock-restore': 'true', onClick: function() { updMulti({ prey0: sb.prey0, pred0: sb.pred0, preyBirth: sb.preyBirth, preyDeath: sb.preyDeath, predBirth: sb.predBirth, predDeath: sb.predDeath, carryingCapacity: sb.carryingCapacity, _ecoShockName: 'Restored baseline' }); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-emerald-900 border border-emerald-600' }, __alloT('stem.ecosystem.shock_restore_btn', '↺ Restore baseline')),
+                  sb && h('button', { type: 'button', 'data-eco-shock-clear': 'true', onClick: function() { updMulti({ _ecoShockBase: null, _ecoShockName: '' }); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-400' }, __alloT('stem.ecosystem.shock_clear_btn', 'Clear'))
+                )
+              ),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.ecosystem.shock_try_label', 'Try one ecological shock:') },
+                h('span', { className: 'text-[0.6875rem] font-bold text-slate-700', style: isContrast ? { color: '#ffffff' } : undefined }, __alloT('stem.ecosystem.shock_try_label', 'Try one ecological shock:')),
+                h('button', { type: 'button', 'data-eco-shock-trial': 'drought', disabled: experimentControlsLocked, onClick: function() { runShock('Drought (−35% K)', { carryingCapacity: Math.round((sb ? sb.carryingCapacity : carryingCapacity) * 0.65) }); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-amber-900 border border-amber-500 hover:bg-amber-50 disabled:opacity-50' }, __alloT('stem.ecosystem.shock_drought', '🌵 Drought (−35% K)')),
+                h('button', { type: 'button', 'data-eco-shock-trial': 'predSurge', disabled: experimentControlsLocked, onClick: function() { runShock('Predator surge (×2)', { pred0: Math.round((sb ? sb.pred0 : pred0) * 2) }); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-rose-900 border border-rose-500 hover:bg-rose-50 disabled:opacity-50' }, __alloT('stem.ecosystem.shock_pred_surge', '🦊 Predator surge (×2)')),
+                h('button', { type: 'button', 'data-eco-shock-trial': 'preyBoom', disabled: experimentControlsLocked, onClick: function() { runShock('Prey boom (+40% birth)', { preyBirth: (sb ? sb.preyBirth : preyBirth) * 1.4 }); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-emerald-900 border border-emerald-500 hover:bg-emerald-50 disabled:opacity-50' }, __alloT('stem.ecosystem.shock_prey_boom', '🌿 Prey boom (+40% birth)'))
+              ),
+              sb && bSt && cSt && h('div', { className: 'space-y-2' },
+                h('div', { 'data-eco-shock-delta': 'true', className: 'grid gap-1.5 text-[0.6875rem]', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))' } },
+                  [
+                    { label: __alloT('stem.ecosystem.shock_delta_prey', 'Peak Prey Δ'), val: bSt.pMax + ' → ' + cSt.pMax, sub: (cSt.pMax === bSt.pMax ? '= Unchanged' : (cSt.pMax > bSt.pMax ? '▲ +' + (cSt.pMax - bSt.pMax) : '▼ ' + (cSt.pMax - bSt.pMax))) },
+                    { label: __alloT('stem.ecosystem.shock_delta_pred', 'Peak Predator Δ'), val: bSt.dMax + ' → ' + cSt.dMax, sub: (cSt.dMax === bSt.dMax ? '= Unchanged' : (cSt.dMax > bSt.dMax ? '▲ +' + (cSt.dMax - bSt.dMax) : '▼ ' + (cSt.dMax - bSt.dMax))) },
+                    { label: __alloT('stem.ecosystem.shock_delta_state', 'Model Regime'), val: (cCls && cCls.label) || '—', sub: 'Baseline: ' + ((bCls && bCls.label) || '—') },
+                    { label: __alloT('stem.ecosystem.shock_delta_lag', 'Predator Lag Δ'), val: bSt.lag + ' → ' + cSt.lag, sub: 'Time units after prey peak' }
+                  ].map(function(card) {
+                    return h('div', { key: card.label, className: 'min-w-0 break-words rounded-lg border px-2 py-1.5', style: isContrast ? { background: '#000000', borderColor: '#ffffff', color: '#ffffff' } : { background: '#ffffff', borderColor: '#a7f3d0', color: '#0f172a' } },
+                      h('div', { className: 'font-bold uppercase text-[0.625rem]', style: { color: isContrast ? '#ffff00' : '#047857' } }, card.label),
+                      h('div', { className: 'font-mono font-black text-xs mt-0.5' }, card.val),
+                      h('div', { className: 'font-semibold mt-0.5', style: { color: isContrast ? '#ffffff' : '#475569' } }, card.sub)
+                    );
+                  })
+                ),
+                h('svg', {
+                  'data-eco-shock-svg': 'true', viewBox: '0 0 360 102', role: 'img',
+                  'aria-label': 'Baseline dashed versus current solid deterministic predator-prey curves. Peak prey ' + bSt.pMax + ' to ' + cSt.pMax + '; peak predator ' + bSt.dMax + ' to ' + cSt.dMax + '.',
+                  style: { width: '100%', maxHeight: 112, display: 'block', background: isContrast ? '#000000' : '#ffffff', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : '#a7f3d0') }
+                },
+                  h('line', { x1: 16, y1: 88, x2: 348, y2: 88, stroke: 'var(--eco-axis)', strokeWidth: 1 }),
+                  h('polyline', { points: polyOf(baseRun.data, 'prey'), fill: 'none', stroke: 'var(--eco-prey)', strokeWidth: 1.8, strokeDasharray: '5 4', opacity: 0.65 }),
+                  h('polyline', { points: polyOf(baseRun.data, 'pred'), fill: 'none', stroke: 'var(--eco-pred)', strokeWidth: 1.8, strokeDasharray: '3 3', opacity: 0.65 }),
+                  h('polyline', { points: polyOf(curRun.data, 'prey'), fill: 'none', stroke: 'var(--eco-prey)', strokeWidth: 2.5 }),
+                  h('polyline', { points: polyOf(curRun.data, 'pred'), fill: 'none', stroke: 'var(--eco-pred)', strokeWidth: 2.5 }),
+                  h('text', { x: 18, y: 98, fontSize: 9.5, fontWeight: 700, fill: 'var(--eco-copy)' }, 'Solid: current · Dashed: frozen baseline')
+                )
+              )
+            );
+          })(),
+
           // ── Live Population Graph Panel ──
           h('div', { className: 'bg-slate-50 rounded-xl border border-slate-400 overflow-hidden' },
             h('button', { type: 'button', 'aria-expanded': ecoGraphOpen, 'aria-controls': 'eco-live-graph-panel', className: 'transition-colors motion-reduce:transition-none w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 active:scale-[0.97]',
@@ -14001,7 +14099,7 @@ function EcoPairMeasurement(props) {
           ),
 
           // ── Parameter sliders (2x3 grid with carrying capacity) ──
-          h('div', { className: 'grid grid-cols-2 gap-2' },
+          h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
             // Prey Start
             h('div', { className: 'space-y-1' },
               h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
@@ -14402,11 +14500,11 @@ function EcoPairMeasurement(props) {
               ),
               h('label', { htmlFor: 'eco-intervention-step', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                 h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Event step'), h('span', { className: 'font-mono text-orange-800' }, interventionStep)),
-                h('input', { id: 'eco-intervention-step', type: 'range', min: 5, max: 95, step: 5, value: interventionStep, 'aria-valuetext': 'step ' + interventionStep, onChange: function(e) { updMulti({ interventionStep: parseInt(e.target.value, 10), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
+                h('input', { id: 'eco-intervention-step', type: 'range', min: 5, max: 95, step: 5, value: interventionStep, 'aria-valuetext': __alloT('stem.ecosystem.step_valuetext', 'step {step}').replace('{step}', interventionStep), onChange: function(e) { updMulti({ interventionStep: parseInt(e.target.value, 10), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
               ),
               h('label', { htmlFor: 'eco-intervention-intensity', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                 h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Intensity'), h('span', { className: 'font-mono text-orange-800' }, Math.round(interventionIntensity * 100) + '%')),
-                h('input', { id: 'eco-intervention-intensity', type: 'range', min: 0.1, max: 0.7, step: 0.1, value: interventionIntensity, 'aria-valuetext': Math.round(interventionIntensity * 100) + ' percent intensity', onChange: function(e) { updMulti({ interventionIntensity: parseFloat(e.target.value), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
+                h('input', { id: 'eco-intervention-intensity', type: 'range', min: 0.1, max: 0.7, step: 0.1, value: interventionIntensity, 'aria-valuetext': __alloT('stem.ecosystem.percent_intensity_valuetext', '{pct} percent intensity').replace('{pct}', Math.round(interventionIntensity * 100)), onChange: function(e) { updMulti({ interventionIntensity: parseFloat(e.target.value), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
               ),
               h('button', { type: 'button', onClick: runInterventionScenario, className: 'min-h-10 rounded-lg bg-orange-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500' }, 'Run event scenario')
             ),
@@ -14415,7 +14513,7 @@ function EcoPairMeasurement(props) {
               ? h('div', { className: 'space-y-3' },
                   h('label', { htmlFor: 'eco-intervention-replay', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                     h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Scenario replay'), h('span', { className: 'font-mono text-orange-800' }, replayCursor + ' / ' + replayMax)),
-                    h('input', { id: 'eco-intervention-replay', type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-valuetext': 'Output step ' + replayCursor + ', modeled time ' + (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-orange-600' })
+                    h('input', { id: 'eco-intervention-replay', type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-valuetext': __alloT('stem.ecosystem.output_step_time_valuetext', 'Output step {step}, modeled time {time}').replace('{step}', replayCursor).replace('{time}', (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1)), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-orange-600' })
                   ),
                   buildInterventionSVG(),
                   h('div', { className: 'flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.6875rem] text-slate-700' },

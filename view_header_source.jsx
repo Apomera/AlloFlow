@@ -3839,7 +3839,7 @@ function HeaderBar(props) {
                   data-help-key="header_quickstart_setup"
                   className="w-full text-start rounded-xl border border-indigo-300/30 bg-indigo-500/15 hover:bg-indigo-500/25 px-4 py-3 transition-colors motion-reduce:transition-none"
                 >
-                  <span className="flex items-center gap-2 text-sm font-black"><Sparkles size={16} />{t('toolbar.rerun_wizard') || 'Re-run Setup Wizard'}</span>
+                  <span className="flex items-center gap-2 text-sm font-black"><Sparkles size={16} />{t('toolbar.setup_wizard') || 'Setup wizard'}</span>
                   <span className="block text-xs text-indigo-100 mt-1 leading-relaxed">{t('toolbar.quickstart_setup_desc') || 'Set grade, source material, standards, languages, and personalization.'}</span>
                 </button>
                 )}

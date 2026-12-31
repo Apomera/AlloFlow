@@ -12,7 +12,9 @@
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-results.css">
 <link rel="stylesheet" href="packets-evidence.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_runtime/packets_results_reader.js" defer></script>
@@ -155,7 +157,7 @@
       <li>This page runs without AI. It can suggest practice from the items students missed or tried again.</li>
       <li>Results history is optional. Nothing is kept on this device unless you turn on <strong>Keep these results on this device</strong>. When it is on, the results shown on this page are kept in this browser's storage for this site (local storage), on this device only. <strong>Remove them from this device</strong> deletes them. On a shared computer, leave it off.</li>
       <li>The files you save from this page are made in this tab and saved to this device by your browser.</li>
-      <li>This page loads seventeen files, all from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-results.css</code>, <code>packets-evidence.css</code>), twelve scripts (<code>packets-page.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_runtime/packets_results_reader.js</code>, <code>packets_math_instruction.js</code>, <code>packets_results_math_ui.js</code>, <code>packets_followup.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_at_report.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets-results.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>This page loads nineteen files, all from this site: the page itself, four stylesheets (<code>packets.css</code>, <code>packets-results.css</code>, <code>packets-evidence.css</code>, <code>packets-guided-reader.css</code>), thirteen scripts (<code>packets-page.js</code>, <code>packets_guided_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_runtime/packets_results_reader.js</code>, <code>packets_math_instruction.js</code>, <code>packets_results_math_ui.js</code>, <code>packets_followup.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_at_report.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets-results.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>There are no cookies and nothing to sign in to.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
     </ul>
@@ -171,6 +173,7 @@
   <div class="wrap">
     <p class="print-only print-head" id="print-head"></p>
     <h1>Add up results</h1>
+    <div data-udl-comfort-host></div>
     <p class="hint no-print">For Your turn samples, <a id="results-reading-plan" href="packets-reading-plan.html">open the teacher file in Reading plans</a> and choose Returns.</p>
     <p class="results-lead">See how the group did and follow each student’s progress over time.</p>
     <nav class="sec-ribbon no-print" aria-label="Educator results workspace" data-educator-wayfinding="1">
@@ -200,7 +203,7 @@
         <svg class="drop-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 30V8"/><path d="m15 17 9-9 9 9"/><path d="M8 30v8a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-8"/></svg>
         <h2 id="drop-title">Drop results files here</h2>
         <p class="drop-sub" id="drop-sub">Choose the files your students turned in. Add your Packets class list to check returns and plan practice groups.</p>
-        <p class="drop-go"><button type="button" class="btn btn-primary" id="choose" aria-describedby="drop-sub">Choose files</button></p>
+        <p class="drop-go"><button type="button" class="btn btn-primary" id="choose" aria-describedby="drop-sub">Choose files</button><span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="choose"></span></p>
         <p class="hint" id="results-folder-watch-note" role="status" aria-live="polite" hidden></p>
         <input type="file" id="files" multiple accept=".csv,.json,.zip,.txt,text/csv,application/json,application/zip,text/plain" aria-label="Results files and optional Packets class list" hidden>
         <details class="drop-tip">
@@ -211,7 +214,7 @@
           <p><strong>QR codes</strong> — In All tools, choose Collect results by QR code. Scan the student codes and choose Open in Add up results.</p>
         </details>
       </div>
-      <p class="drop-foot"><button type="button" class="btn btn-text" id="samples">Try with sample results</button> <span class="hint">Eight made-up results files, to see how the page works.</span></p>
+      <p class="drop-foot"><button type="button" class="btn btn-text" id="samples">Try with sample results</button><span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="samples"></span> <span class="hint">Eight made-up results files, to see how the page works.</span></p>
     </section>
 
     <section id="state-check" class="sheet" aria-labelledby="check-title" hidden>
@@ -235,7 +238,8 @@
           <p id="results-line" class="results-line"></p>
         </div>
         <p class="results-tools no-print">
-          <button type="button" class="btn btn-small" id="add-more">Add more files</button>
+          <button type="button" class="btn btn-small btn-primary" id="add-more">Add more files</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="add-more"></span>
           <button type="button" class="btn btn-small" id="results-rescan-folder" hidden>Rescan Class Folder</button>
           <label class="radio" id="results-auto-rescan-wrap" hidden><input type="checkbox" id="results-auto-rescan"> <span>Auto-rescan (30s)</span></label>
           <a class="btn btn-small nav-new-tab" id="scan-more-qr" href="packets-qr.html#scan-more" target="_blank" rel="noopener noreferrer">Scan more QR codes<span class="sr-only"> (opens in a new tab)</span></a>
@@ -344,7 +348,9 @@
           <button type="button" class="btn" id="print-group">Print the group</button>
           <button type="button" class="btn" id="print-learner">Print this student</button>
           <button type="button" class="btn" id="copy-summary">Copy student summary</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="copy-summary"></span>
           <button type="button" class="btn" id="save-csv">Save a summary (CSV)</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="save-csv"></span>
           <select id="lms-gradebook-format" class="btn btn-small" aria-label="Gradebook CSV format">
             <option value="infinite_campus" selected>Infinite Campus CSV</option>
             <option value="canvas">Canvas LMS CSV</option>
@@ -353,14 +359,18 @@
             <option value="schoology">Schoology CSV</option>
           </select>
           <button type="button" class="btn" id="save-ic-csv">Export Gradebook CSV</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="save-ic-csv"></span>
         </div>
         <details class="take-more" id="take-more-exports">
           <summary><span>More exports &amp; backup</span> <span class="take-more-hint">UDL &amp; supports CSV, session backup file, MTSS triage JSON, Word report (.docx)</span></summary>
           <div class="take-more-body">
             <div class="take-row">
               <button type="button" class="btn" id="save-udl-csv">Save UDL &amp; supports (CSV)</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="save-udl-csv"></span>
               <button type="button" class="btn" id="save-bundle">Save all of this as one file</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="save-bundle"></span>
               <button type="button" class="btn" id="export-mtss">Export MTSS triage JSON</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="export-mtss"></span>
             </div>
             <label class="radio results-lock-opt" id="include-return-list-wrap" hidden><input type="checkbox" id="include-return-list"> <span>Include the return checklist in this file. It includes code names for students still waiting. Keep the file private.</span></label>
             <label class="radio results-lock-opt" id="lock-bundle-wrap"><input type="checkbox" id="lock-bundle"> <span>Lock saved results file with a passphrase (optional)</span></label>
@@ -422,8 +432,11 @@
             </div>
             <div class="take-row">
               <button type="button" class="btn btn-small" id="export-docx">Word progress report (.docx)</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="export-docx"></span>
               <button type="button" class="btn btn-small" id="export-student-docx" hidden>Student conference handout (.docx)</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="export-student-docx"></span>
               <button type="button" class="btn btn-small" id="export-all-student-docx" hidden>All student conference handouts (.zip)</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="export-all-student-docx"></span>
             </div>
             <p class="hint">The one file holds everything on this page: drop it here later to open where you left off. The MTSS triage file uses student codes only and keeps everything on this device.</p>
           </div>
@@ -460,7 +473,7 @@
   <p id="drop-over" class="drop-over" aria-hidden="true" hidden>Drop the files to add them</p>
 </main>
 
-<dialog id="results-vault-dialog" aria-labelledby="results-vault-title" aria-describedby="results-vault-message" hidden>
+<dialog id="results-vault-dialog" aria-modal="true" aria-labelledby="results-vault-title" aria-describedby="results-vault-message" hidden>
   <form id="results-vault-form" method="dialog">
     <h2 id="results-vault-title">Passphrase</h2>
     <p id="results-vault-message" class="hint"></p>

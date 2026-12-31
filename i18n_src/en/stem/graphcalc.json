@@ -443,6 +443,10 @@
     "probe_narrow": "Now compare the two curves at x = 0. Did the vertex move?",
     "probe_off": "A point is beyond the graph. Move x toward zero to bring both points back.",
     "probe_equal": "At x = {x}, both curves have y = {y}.",
-    "probe_hint": "Move x on the graph or use ← →"
+    "probe_hint": "Move x on the graph or use ← →",
+    "export_study_sheet_aria": "Export Graphing Calculator Study Sheet as printable HTML",
+    "study_sheet_exported_sr": "Downloaded printable Graphing Calculator Study Sheet (.html).",
+    "study_sheet_exported_toast": "Study Sheet (.html) downloaded",
+    "export_study_sheet": "Export Study Sheet (.html)"
   }
 }

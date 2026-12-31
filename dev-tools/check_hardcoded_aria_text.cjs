@@ -44,7 +44,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const acorn = require(path.join(ROOT, 'node_modules', 'acorn'));
+const acorn = (() => { for (const p of [path.join(ROOT, 'node_modules', 'acorn'), 'acorn', path.join(ROOT, 'desktop', 'web-app', 'node_modules', 'acorn')]) { try { return require(p); } catch (_) {} } return require('acorn'); })();
 const BASELINE = path.join(__dirname, 'hardcoded_aria_text_baseline.json');
 
 const QUIET = process.argv.includes('--quiet');
@@ -62,7 +62,7 @@ const SPOKEN_ATTRS = new Set([
 const BASE_CREATE = new Set(['h', 'e', 'createElement', '_jsx', '_jsxs']);
 const SKIP_KEYS = new Set(['type', 'start', 'end', 'loc']);
 // Helpers that hand a string to a translator. Files use several spellings.
-const T_FN = /^(__alloT|t|tr|__t|translate)$/;
+const T_FN = /^(__alloT|t|tt|tr|tx|__t|translate|_lmTx|_mathT|_simplifiedSafeT|viewText|daText|_alloW2T|_alloE2T|_alloS2T|_alloF2T)$/;
 
 function defaultFiles() {
   const files = [];

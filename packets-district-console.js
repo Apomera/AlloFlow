@@ -43,7 +43,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
+    if (/^[\s\uFEFF]*[=+@|\t\r]|^[\s\uFEFF]*-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
@@ -1339,6 +1339,24 @@
       return null;
     }
 
+    function setInlineActionStatus(btnOrId, msg) {
+      var btn = typeof btnOrId === 'string' ? $(btnOrId) : btnOrId;
+      var id = typeof btnOrId === 'string' ? btnOrId : (btn && btn.id ? btn.id : '');
+      var slot = id ? document.querySelector('[data-inline-status-for="' + id + '"]') : null;
+      if (!slot && btn && btn.nextElementSibling && btn.nextElementSibling.classList && btn.nextElementSibling.classList.contains('inline-action-status')) {
+        slot = btn.nextElementSibling;
+      }
+      if (!slot && btn && btn.parentNode) {
+        slot = el('span', 'inline-action-status', '');
+        slot.setAttribute('role', 'status');
+        slot.setAttribute('aria-live', 'polite');
+        if (id) slot.setAttribute('data-inline-status-for', id);
+        btn.parentNode.insertBefore(slot, btn.nextSibling);
+      }
+      if (slot) slot.textContent = String(msg || '');
+      return slot;
+    }
+
     function svgEl(tag, attrs, text) {
       var ns = 'http://www.w3.org/2000/svg';
       var node = document.createElementNS(ns, tag);
@@ -1365,7 +1383,15 @@
       for (var i = 1; i <= maxSteps; i += 1) {
         maxVal = Math.max(maxVal, Number((dist && dist[i]) || 0));
       }
-      var svg = svgEl('svg', { viewBox: '0 0 ' + vbW + ' 154', class: 'dc-svg-chart', role: 'img', 'aria-label': ariaLabel, 'data-cvd-palette': cvdOn ? 'okabe-ito' : 'default' });
+      var stepSummaryParts = [];
+      for (var sumS = 1; sumS <= maxSteps; sumS += 1) {
+        var sumVal = Number((dist && dist[sumS]) || 0);
+        if (sumVal > 0) stepSummaryParts.push('Step ' + sumS + ': ' + sumVal);
+      }
+      var stepDesc = ariaLabel + (stepSummaryParts.length ? ('. ' + stepSummaryParts.join(', ') + '.') : '. No learners recorded yet.');
+      var svg = svgEl('svg', { viewBox: '0 0 ' + vbW + ' 154', class: 'dc-svg-chart', role: 'img', 'aria-label': stepDesc, 'data-cvd-palette': cvdOn ? 'okabe-ito' : 'default' });
+      svg.appendChild(svgEl('title', {}, ariaLabel));
+      svg.appendChild(svgEl('desc', {}, stepDesc));
       svg.appendChild(svgEl('line', { x1: 14, y1: 118, x2: vbW - 14, y2: 118, stroke: '#cbd5e1', 'stroke-width': 2 }));
       for (var s = 1; s <= maxSteps; s += 1) {
         var val = Number((dist && dist[s]) || 0);
@@ -1395,6 +1421,7 @@
         var pad = 4;
         var full = m.size + pad * 2;
         var svg = svgEl('svg', { viewBox: '0 0 ' + full + ' ' + full, class: 'dc-qr-svg', role: 'img', 'aria-label': 'Scannable student launch QR code' });
+        svg.appendChild(svgEl('title', {}, 'Scannable student launch QR code'));
         svg.appendChild(svgEl('rect', { x: 0, y: 0, width: full, height: full, fill: '#ffffff' }));
         var dParts = [];
         for (var r = 0; r < m.size; r += 1) {
@@ -1415,7 +1442,10 @@
       var vals = series.slice(-6).map(function (v) { return v == null || !Number.isFinite(Number(v)) ? null : Math.max(0, Number(v)); });
       var maxV = Math.max.apply(Math, [Number(goalMin) || 45, 10].concat(vals));
       var cvdOn = !!state.cvdPalette;
-      var svg = svgEl('svg', { viewBox: '0 0 260 95', class: 'dc-svg-chart', role: 'img', 'aria-label': 'Weekly practice minutes in order, oldest to newest. ' + vals.map(function (v) { return v == null ? 'No record' : v + ' minutes'; }).join(', ') });
+      var sparkSummary = 'Weekly practice minutes in order, oldest to newest. ' + vals.map(function (v) { return v == null ? 'No record' : v + ' minutes'; }).join(', ');
+      var svg = svgEl('svg', { viewBox: '0 0 260 95', class: 'dc-svg-chart', role: 'img', 'aria-label': sparkSummary });
+      svg.appendChild(svgEl('title', {}, 'Weekly active minutes sparkline'));
+      svg.appendChild(svgEl('desc', {}, sparkSummary));
       var goalY = 72 - Math.round(((Number(goalMin) || 45) / maxV) * 56);
       svg.appendChild(svgEl('line', { x1: 12, y1: goalY, x2: 248, y2: goalY, stroke: cvdOn ? '#D55E00' : '#b45309', 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }));
       var labels = ['5w ago', '4w ago', '3w ago', '2w ago', 'Last wk', 'This wk'].slice(-vals.length);
@@ -1575,11 +1605,22 @@
       function buildTrendSvg(points, opts) {
         var ns = 'http://www.w3.org/2000/svg';
         var w = 320, h = 110, padL = 28, padR = 12, padT = 12, padB = 22;
+        var wkNames = ['W-5', 'W-4', 'W-3', 'W-2', 'W-1', 'Now'];
+        var ptSummary = points.map(function (v, idx) {
+          return (v != null && Number.isFinite(Number(v))) ? ((wkNames[idx] || ('W' + idx)) + ': ' + Number(v)) : null;
+        }).filter(Boolean);
+        var trendAlt = opts.title + (ptSummary.length ? ('. Data points: ' + ptSummary.join(', ') + '.') : '. No dated points yet.');
         var svg = document.createElementNS(ns, 'svg');
         svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
         svg.setAttribute('class', 'dc-trend-svg');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', opts.title);
+        svg.setAttribute('aria-label', trendAlt);
+        var titleEl = document.createElementNS(ns, 'title');
+        titleEl.textContent = opts.title;
+        svg.appendChild(titleEl);
+        var descEl = document.createElementNS(ns, 'desc');
+        descEl.textContent = trendAlt;
+        svg.appendChild(descEl);
 
         var vals = [];
         points.forEach(function (v) { if (v != null && Number.isFinite(Number(v))) vals.push(Number(v)); });
@@ -1909,7 +1950,11 @@
       host.appendChild(cueBox);
 
       var wrap = el('div', 'dc-table-wrap');
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-label', 'Small-group clipboard checklist');
       var tbl = el('table', 'dc-table');
+      tbl.appendChild(el('caption', 'sr-only', 'Small-group clipboard checklist'));
       var thead = el('thead');
       var hTr = el('tr');
       ['Learner Code', 'Got it', 'Not yet', 'Quick Clipboard Note'].forEach(function (lbl) {
@@ -1923,7 +1968,9 @@
       var stList = Array.isArray(g.students) && g.students.length ? g.students : [{ code: 'SmallGroup', displayAlias: 'SmallGroup' }];
       stList.forEach(function (stObj) {
         var tr = el('tr');
-        tr.appendChild(el('td', '', stObj.displayAlias || stObj.code));
+        var codeTh = el('th', '', stObj.displayAlias || stObj.code);
+        codeTh.scope = 'row';
+        tr.appendChild(codeTh);
         tr.appendChild(el('td', '', '\u2610 Got it'));
         tr.appendChild(el('td', '', '\u2610 Not yet'));
         tr.appendChild(el('td', '', '______________________'));
@@ -2015,6 +2062,7 @@
         sheetBtn.addEventListener('click', function () {
           var html = buildReteachSheet(classLabel, groups);
           downloadBlob('small-group-reteach-' + classIdSlug + '.html', html, 'text/html;charset=utf-8');
+          setInlineActionStatus(sheetBtn, 'Downloaded reteach sheet.');
           announce('Downloaded small-group reteach sheet for ' + classLabel + '.');
         });
         sheetBar.appendChild(sheetBtn);
@@ -2032,12 +2080,15 @@
           if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             Promise.resolve(navigator.clipboard.writeText(txt)).then(function () {
               copyBtn.textContent = 'Copied ' + groups.length + (groups.length === 1 ? ' group!' : ' groups!');
+              setInlineActionStatus(copyBtn, 'Copied ' + groups.length + (groups.length === 1 ? ' DI group.' : ' DI groups.'));
             }).catch(function () {
               copyBtn.textContent = 'Clipboard unavailable';
+              setInlineActionStatus(copyBtn, 'Clipboard unavailable.');
             });
           } else {
             copyBtn.setAttribute('data-copied-summary', txt);
             copyBtn.textContent = 'Summary ready (' + groups.length + ')';
+            setInlineActionStatus(copyBtn, 'DI summary ready (' + groups.length + ').');
           }
         });
         sheetBar.appendChild(copyBtn);
@@ -2215,7 +2266,9 @@
       }
       (schBoard.classes || []).forEach(function (c) {
         var tr = el('tr');
-        tr.appendChild(el('td', '', c.name));
+        var cTh = el('th', '', c.name);
+        cTh.scope = 'row';
+        tr.appendChild(cTh);
         tr.appendChild(el('td', '', c.gradeBand || ''));
         tr.appendChild(el('td', '', String(c.studentCount || 0)));
         tr.appendChild(el('td', '', String(c.usageMetPct || 0) + '%'));
@@ -2231,7 +2284,9 @@
       if (!distBoard) return;
       (distBoard.schools || []).forEach(function (sc) {
         var tr = el('tr');
-        tr.appendChild(el('td', '', sc.name));
+        var scTh = el('th', '', sc.name);
+        scTh.scope = 'row';
+        tr.appendChild(scTh);
         tr.appendChild(el('td', '', String(sc.classCount || 0)));
         tr.appendChild(el('td', '', String(sc.studentCount || 0)));
         tr.appendChild(el('td', '', String(sc.usageMetPct || 0) + '%'));
@@ -2498,6 +2553,7 @@
         lines.push([st.code, st.classId, st.currentStep, st.secondaryTrack || '', st.weeklyMinutes, st.weeklyGoalMin, st.usageStatus, st.firstTryPct == null ? '' : st.firstTryPct, (st.needsTeacherAlerts || []).length, st.domain || activeCls.domain || 'reading'].map(csvCell).join(','));
       });
       downloadBlob('district-console-' + (state.activeClassId || 'class') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+      setInlineActionStatus('dc-export-csv', 'Exported consolidated CSV.');
       announce('Exported consolidated CSV for ' + (state.activeClassId || 'class') + '.');
     }
 
@@ -2877,6 +2933,7 @@
       if (status) status.textContent = 'Loaded ' + sessions.length + (sessions.length === 1 ? ' session' : ' sessions') + ' offline.' + (omitted ? ' Skipped ' + omitted + ' invalid, uncoded, changed or duplicate entries.' : '') +
         (loadedResults ? '' : ' Keep the original Backpacks to reopen these results.') +
         (sessions.some(isStemResult) ? (loadedResults ? ' Review STEM work in Add up results.' : ' Open the STEM files separately in Add up results.') : '');
+      if (typeof setInlineActionStatus === 'function') setInlineActionStatus('dc-import-files-btn', status ? status.textContent : '');
     }
 
     async function handleExportRtiCsv() {
@@ -2997,6 +3054,7 @@
         renderDataset(buildSampleSchoolDataset());
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
         if ($('dc-local-status')) $('dc-local-status').textContent = 'Viewing sample data. Use the Class menu to switch between classes.';
+        if (typeof setInlineActionStatus === 'function') setInlineActionStatus('dc-load-demo', 'Sample demo loaded (12 students).');
         announce('Loaded sample school demo locally.');
       });
     }
@@ -3004,6 +3062,11 @@
       $('dc-add-files').addEventListener('change', function (e) {
         if (e.target.files && e.target.files.length) handleDroppedFiles(Array.from(e.target.files), null, true);
         e.target.value = '';
+      });
+    }
+    if ($('dc-import-files-btn') && $('dc-drop-files')) {
+      $('dc-import-files-btn').addEventListener('click', function () {
+        $('dc-drop-files').click();
       });
     }
     if ($('dc-drop-files')) {
@@ -3149,6 +3212,7 @@
       row.appendChild(hd);
       host.appendChild(row);
       announce('Prepared MTSS Data-Team brief for ' + pkt.schoolName + '.');
+      setInlineActionStatus('dc-print-mtss', 'Prepared MTSS brief for ' + pkt.schoolName + '.');
       scrollIntoViewRespectingMotion(host, { block: 'nearest' });
     }
 
@@ -3185,7 +3249,9 @@
         state.rosterFilter = String(e.target.value || 'all');
         if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
           renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
-          announce('Filtered classroom roster: ' + (($('dc-roster-count') && $('dc-roster-count').textContent) || state.rosterFilter) + '.');
+          var fTxt = ($('dc-roster-count') && $('dc-roster-count').textContent) || state.rosterFilter;
+          setInlineActionStatus('dc-roster-filter', 'Showing: ' + fTxt + '.');
+          announce('Filtered classroom roster: ' + fTxt + '.');
         }
       });
     }
@@ -3222,6 +3288,7 @@
       $('dc-export-filtered-csv').addEventListener('click', function () {
         var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
         downloadBlob('filtered-roster-' + String(state.rosterFilter || 'all') + '.csv', filteredRosterCsv(rowsList), 'text/csv;charset=utf-8');
+        if (typeof setInlineActionStatus === 'function') setInlineActionStatus('dc-export-filtered-csv', 'Exported ' + rowsList.length + ' filtered learners.');
         announce('Exported filtered roster CSV (' + rowsList.length + ' learners).');
       });
     }
@@ -3430,6 +3497,7 @@
         var lang = normalizeCaregiverLang($('dc-note-lang') && $('dc-note-lang').value);
         var html = buildCaregiverNotesDocument(rowsList, { lang: lang });
         downloadBlob('class-caregiver-notes-' + String(state.rosterFilter || 'all') + '-' + lang + '.html', html, 'text/html;charset=utf-8');
+        setInlineActionStatus('dc-export-class-notes', 'Downloaded notes for ' + rowsList.length + ' learners.');
         announce('Downloaded class caregiver notes for ' + rowsList.length + ' learners.');
       });
     }

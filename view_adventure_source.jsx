@@ -1740,7 +1740,7 @@ function AdventureView(props) {
           </div>
         )}
         {hasTeacherKey && showTeacherChoiceKey && teacherKeySummary && (
-          <section data-adventure-teacher-key-panel aria-label="Private teacher answer key and misconceptions" className="rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-surface)] p-3 space-y-2.5 text-xs text-[var(--av-ink)]">
+          <section data-adventure-teacher-key-panel aria-label={t('adventure.teacher_key_panel_aria', 'Private teacher answer key and misconceptions')} className="rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-surface)] p-3 space-y-2.5 text-xs text-[var(--av-ink)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className="text-[var(--av-accent)] uppercase tracking-wide">🔑 Teacher Answer Key &amp; Distractor Rationale (Private — Hidden from Students)</strong>
               {teacherKeySummary.totalVotes > 0 && (
@@ -1803,7 +1803,7 @@ function AdventureView(props) {
                 <div className="flex items-center gap-2">
                   <input
                     type="search"
-                    aria-label="Filter source reading paragraphs"
+                    aria-label={t('adventure.filter_source_paragraphs_aria', 'Filter source reading paragraphs')}
                     value={sourceFilter}
                     onChange={function (e) { setSourceFilter(e.target.value); }}
                     onKeyDown={function (e) {
@@ -1820,7 +1820,7 @@ function AdventureView(props) {
                         setSourceFilter('');
                       }
                     }}
-                    placeholder="Find a keyword or ¶ number..."
+                    placeholder={t('adventure.filter_source_placeholder', 'Find a keyword or ¶ number...')}
                     className="flex-1 min-h-11 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                   />
                   {sourceFilter && (
@@ -1837,7 +1837,7 @@ function AdventureView(props) {
                         setSourceFilter('');
                         try { target && typeof target.focus === 'function' && target.focus(); } catch (_) {}
                       }}
-                      aria-label="Clear source paragraph filter"
+                      aria-label={t('adventure.clear_source_filter_aria', 'Clear source paragraph filter')}
                       className="min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                     >Clear</button>
                   )}
@@ -1934,7 +1934,7 @@ function AdventureView(props) {
               disabled={adventureState.isLoading || liveStudentWaiting}
               value={adventureState.choiceRationaleDraft || ''}
               onChange={function (e) { var val = e.target.value; setAdventureState(function (prev) { return { ...prev, choiceRationaleDraft: val }; }); }}
-              placeholder="Optional: In ¶__, the text explains..., so this choice avoids..."
+              placeholder={t('adventure.rationale_placeholder', 'Optional: In ¶__, the text explains..., so this choice avoids...')}
               className="w-full min-h-10 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] px-3 py-2 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] disabled:opacity-50"
             />
             {hasSourceDrawer && choiceDraftCitations.outOfRangeRefs.length > 0 && (
@@ -1947,7 +1947,7 @@ function AdventureView(props) {
               var hasChoiceCite = choiceDraftCitations.validRefs.length > 0;
               var hasChoiceReason = hasAdventureReasoningCue(cTrim);
               return (
-                <div data-adventure-choice-readiness className="flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label="Live rationale check">
+                <div data-adventure-choice-readiness className="flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label={t('adventure.live_rationale_check_aria', 'Live rationale check')}>
                   {hasSourceDrawer && (
                     <button
                       type="button"
@@ -2143,7 +2143,7 @@ function AdventureView(props) {
                   <div className="flex items-center gap-2">
                     <input
                       type="search"
-                      aria-label="Filter source reading paragraphs"
+                      aria-label={t('adventure.filter_source_paragraphs_aria', 'Filter source reading paragraphs')}
                       value={sourceFilter}
                       onChange={function (e) { setSourceFilter(e.target.value); }}
                       onKeyDown={function (e) {
@@ -2160,7 +2160,7 @@ function AdventureView(props) {
                           setSourceFilter('');
                         }
                       }}
-                      placeholder="Find a keyword or ¶ number..."
+                      placeholder={t('adventure.filter_source_placeholder', 'Find a keyword or ¶ number...')}
                       className="flex-1 min-h-11 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-2.5 py-1 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                     />
                     {sourceFilter && (
@@ -2177,7 +2177,7 @@ function AdventureView(props) {
                           setSourceFilter('');
                           try { target && typeof target.focus === 'function' && target.focus(); } catch (_) {}
                         }}
-                        aria-label="Clear source paragraph filter"
+                        aria-label={t('adventure.clear_source_filter_aria', 'Clear source paragraph filter')}
                         className="min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                       >Clear</button>
                     )}
@@ -2485,7 +2485,7 @@ function AdventureView(props) {
         var hasValidCite = draftCitations.validRefs.length > 0;
         var hasReasoning = hasAdventureReasoningCue(draftTrim);
         return (
-          <div data-adventure-draft-readiness className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label="Live draft check">
+          <div data-adventure-draft-readiness className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label={t('adventure.live_draft_check_aria', 'Live draft check')}>
             {targetMinWords && (
               <span data-adventure-ready-length={hasMinLen ? 'ok' : 'tip'} className={'rounded-full border px-2 py-0.5 font-semibold ' + (hasMinLen ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}>
                 {hasMinLen ? ('✓ Length (' + wcNow + ' words)') : (wcNow + ' / ' + targetMinWords + '+ words')}
@@ -2613,7 +2613,7 @@ function AdventureView(props) {
         var maxRanks = ballotIsRanked ? Math.min(3, ballotOptions.length) : 1;
         var alreadyVoted = myBallotSubmittedRound === String(ballot.roundId || '');
         return (
-          <div data-adventure-p2p-ballot className={cardCls} role="region" aria-label="Class vote ballot">
+          <div data-adventure-p2p-ballot className={cardCls} role="region" aria-label={t('adventure.class_vote_ballot_aria', 'Class vote ballot')}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className="flex items-center gap-1.5 text-sm">
                 <Users size={15} aria-hidden="true" />
@@ -2714,7 +2714,7 @@ function AdventureView(props) {
           setP2pProposalSent(true);
         };
         return (
-          <div data-adventure-p2p-proposal className={cardCls} role="region" aria-label="Send written idea to teacher">
+          <div data-adventure-p2p-proposal className={cardCls} role="region" aria-label={t('adventure.send_idea_teacher_aria', 'Send written idea to teacher')}>
             <strong className="block">Suggest what the class should do next (private P2P to teacher)</strong>
             <div className="flex flex-col sm:flex-row gap-2">
               <input type="text" value={p2pProposalDraft} onChange={function (e) { setP2pProposalDraft(e.target.value); if (p2pCrisisAlert) setP2pCrisisAlert(false); }}
@@ -2726,8 +2726,8 @@ function AdventureView(props) {
                   }
                 }}
                 maxLength={280}
-                placeholder="Write your idea for the next move..."
-                aria-label="Write your idea for the next move"
+                placeholder={t('adventure.write_idea_placeholder', 'Write your idea for the next move...')}
+                aria-label={t('adventure.write_idea_aria', 'Write your idea for the next move')}
                 className={'flex-1 min-h-11 rounded-lg border px-3 py-2 text-sm ' + (isDark ? 'border-slate-600 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-900')}
               />
               <button type="button" data-adventure-send-proposal
@@ -2749,7 +2749,7 @@ function AdventureView(props) {
     var curatedProposals = p2pAdventureProposals.filter(function (p) { return selectedProposalIds.includes(p.id); }).map(function (p) { return p.text; });
     var launchCandidates = curatedProposals.length >= 2 ? curatedProposals : sceneChoices;
     return (
-      <div data-adventure-teacher-p2p-hub className={cardCls} role="region" aria-label="Class ideas and ranked choice voting">
+      <div data-adventure-teacher-p2p-hub className={cardCls} role="region" aria-label={t('adventure.class_ideas_voting_aria', 'Class ideas and ranked choice voting')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <strong className="flex items-center gap-1.5">
             <Users size={15} aria-hidden="true" />
@@ -2787,7 +2787,7 @@ function AdventureView(props) {
           <p className="m-0 opacity-75">Students can send written ideas privately to your device over P2P, or you can launch a Single / Top-3 Ranked Choice vote on the current scene choices.</p>
         )}
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/70">
-          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" data-adventure-voting-method="true" aria-label="Voting method" onKeyDown={function (e) {
+          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" data-adventure-voting-method="true" aria-label={t('adventure.voting_method_aria', 'Voting method')} onKeyDown={function (e) {
             if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
             if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
             var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
@@ -2810,7 +2810,7 @@ function AdventureView(props) {
           </div>
           <label className="inline-flex items-center gap-1 font-semibold">
             <span>⏱</span>
-            <select aria-label="Voting timer" value={p2pBallotTimerSec} onChange={function (e) { setP2pBallotTimerSec(Number(e.target.value) || 0); }}
+            <select aria-label={t('adventure.voting_timer_aria', 'Voting timer')} value={p2pBallotTimerSec} onChange={function (e) { setP2pBallotTimerSec(Number(e.target.value) || 0); }}
               className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">
               <option value={0}>No timer</option>
               <option value={30}>30s</option>
@@ -2896,7 +2896,7 @@ function AdventureView(props) {
             {sessionTimerLabel && <span data-adventure-vote-timer className="rounded-full bg-amber-100 px-2 py-0.5 font-black text-amber-900 tabular-nums">⏱ {sessionTimerLabel}</span>}
           </div>
           {isTeacherMode && typeof toggleDemocracyMode === 'function' && (
-            <div className="flex flex-wrap items-center gap-1" role="group" data-adventure-vote-timer-group="true" aria-label="Vote timer" onKeyDown={function (e) {
+            <div className="flex flex-wrap items-center gap-1" role="group" data-adventure-vote-timer-group="true" aria-label={t('adventure.vote_timer_aria', 'Vote timer')} onKeyDown={function (e) {
               if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
               if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
               var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
@@ -3384,7 +3384,7 @@ function AdventureView(props) {
                                     data-help-key="democracy_toggle"
                                     onClick={() => {
                                         if (sessionData?.democracy?.isActive && !studentAiAllowed) {
-                                            if (typeof addToast === 'function') addToast('Class Vote stays ON while Student AI is disabled (enable Student AI in session settings for individual student adventures).', 'info');
+                                            if (typeof addToast === 'function') addToast(t('adventure.class_vote_ai_disabled_toast', 'Class Vote stays ON while Student AI is disabled (enable Student AI in session settings for individual student adventures).'), 'info');
                                             return;
                                         }
                                         toggleDemocracyMode();

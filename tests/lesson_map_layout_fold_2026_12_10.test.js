@@ -708,7 +708,7 @@ describe('teacher shortcuts and the resource title', () => {
     expect(handleGenerate).not.toHaveBeenCalled();
   });
 
-  it('keeps five teaching tasks behind the disclosure and returns focus on Back and Hide', () => {
+  it('keeps four non-duplicate teaching tasks behind the disclosure, exposes Setup wizard in Lesson options & Step 1, and returns focus on Back and Hide', () => {
     const teacherGuide = guide();
     const popup = vi.spyOn(window, 'open').mockReturnValue({ opener: null });
     try {
@@ -716,17 +716,16 @@ describe('teacher shortcuts and the resource title', () => {
       expect($(toggle).getAttribute('aria-expanded')).toBe('false');
       press(toggle);
       expect($$('[data-lesson-guide-task]').map(text)).toEqual([
-        'Quick Start', 'Adapt materials', 'Assign practice', 'Review work', 'Plan next steps',
+        'Adapt materials', 'Assign practice', 'Review work', 'Plan next steps',
       ]);
-      press(task('wizard'));
+      expect($(task('wizard'))).toBeNull();
+      expect($(task('create'))).toBeNull();
+      press('[data-lesson-map-open-wizard]');
       expect(teacherGuide.quickStart).toHaveBeenCalledOnce();
       press('[data-lesson-map-branch="lesson"]');
-      press(task('create'));
-      expect(document.activeElement).toBe($(action('lesson')));
-      press(action('wizard'));
-      expect(teacherGuide.quickStart).toHaveBeenCalledTimes(2);
-      press(action('lesson'));
       expect(document.activeElement).toBe($('[data-lesson-map-step="1"] h3'));
+      press('[data-lesson-map-step1-wizard]');
+      expect(teacherGuide.quickStart).toHaveBeenCalledTimes(2);
       press(task('adapt'));
       press(action('find'));
       expect(document.activeElement).toBe($('[data-lesson-map-tool-finder] input'));
@@ -902,15 +901,15 @@ describe('the start area folds once a connected lesson has its material', () => 
     const start = $('[data-lesson-map-start]');
     expect(start.getAttribute('data-lesson-map-start')).toBe('compact');
     expect(start.getAttribute('role')).toBe('group');
-    // The three paths, by their short names, with the full name as a tooltip; the active one is marked.
+    // The three paths, by their simplified names, with the active one marked.
     const paths = $$('[data-lesson-map-start] > [data-lesson-map-branch]');
     expect(paths.map((button) => [button.getAttribute('data-lesson-map-branch'), button.getAttribute('aria-pressed'), button.getAttribute('title')])).toEqual([
-      ['lesson', 'true', 'Build a Connected Lesson'], ['grab', 'false', 'Quick Single Tool'], ['packets', 'false', 'Take-Home & Offline Packets'],
+      ['lesson', 'true', 'Create a lesson'], ['grab', 'false', 'Use one tool'], ['packets', 'false', 'Offline packets'],
     ]);
     for (const path of paths) expect(path.querySelector('svg[aria-hidden="true"] path')).not.toBeNull();
-    expect(text(paths[0])).toBe('Connected Lesson Material loaded');
-    expect(text(paths[1])).toBe('Single Tool');
-    expect(text(paths[2])).toBe('Offline Packets');
+    expect(text(paths[0])).toBe('Create a lesson Material loaded');
+    expect(text(paths[1])).toBe('Use one tool');
+    expect(text(paths[2])).toBe('Offline packets');
     expect(text(host)).not.toContain(INTRO);
     expect(text(host)).not.toContain(CARD_LINE);
     // AlloBot keeps its field and its button. The long label is kept for a screen reader; the prompts take one row.
@@ -927,7 +926,7 @@ describe('the start area folds once a connected lesson has its material', () => 
 
   it('the count of built resources shows on the folded path button', () => {
     open({ inputText: SOURCE, history: HISTORY });
-    expect(text($('[data-lesson-map-start] > [data-lesson-map-branch="lesson"]'))).toBe('Connected Lesson 2 activities ready');
+    expect(text($('[data-lesson-map-start] > [data-lesson-map-branch="lesson"]'))).toBe('Create a lesson 2 activities ready');
   });
 
   it('"Show start options" opens the full cards, and "Hide start options" folds them again', () => {

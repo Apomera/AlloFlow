@@ -1448,6 +1448,27 @@
     "fd_cmp_prompt": "Choose a sign to compare the marker with the second value.",
     "fd_cmp_reveal": "Show the comparison",
     "fd_cmp_shown": "Worked comparison · no points",
-    "fd_cmp_type": "Enter a decimal or a fraction between {min} and {max}, including the endpoints."
+    "fd_cmp_type": "Enter a decimal or a fraction between {min} and {max}, including the endpoints.",
+    "dist_bench_title": "Signed distance, opposites & absolute-value proof",
+    "dist_freeze": "Freeze pair",
+    "dist_restore": "Restore pair",
+    "dist_clear": "Clear",
+    "dist_trials_group": "Distance and opposites proof presets",
+    "dist_trial_opposites": "Opposites (−5 & +5)",
+    "dist_trial_cross": "Cross Zero (−3 to +5)",
+    "dist_trial_same": "Same Side (+2 to +7)",
+    "dist_trial_swap": "Swap A ↔ B",
+    "dist_svg_aria": "Signed jump from {a} to {b}: jump {j}, distance {d}, midpoint {m}",
+    "dist_card_jump": "Signed jump (B − A)",
+    "dist_base_jump": "Base {j}",
+    "dist_card_abs": "Distance |B − A|",
+    "dist_base_abs": "Base {d}",
+    "dist_card_mid": "Midpoint & sum",
+    "dist_mid_sum": "Mid {m} · A+B = {s}",
+    "dist_rule_idle": "Pick a proof or keep two markers on the line to compare signed jump (B − A) against distance |B − A|.",
+    "dist_rule_opposites": "Additive inverses: opposites sit equal distances from 0, so A + B = 0 and midpoint is 0.",
+    "dist_rule_cross": "Crossing zero adds distances from 0: |{a}| + |{b}| = {d}.",
+    "dist_rule_swap": "Distance symmetry: swapping A and B flips the signed jump direction while keeping |B − A| identical.",
+    "dist_rule_same": "Same side of zero: distance is the positive difference |B − A|."
   }
 }

@@ -12673,7 +12673,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       function readAloudButton(text, label, key) {
         return h('button', { type: 'button', 'data-moonmission-read-aloud': key, 'aria-label': label, title: label,
           onClick: function () { if (!mmSpeakText(text, callTTS) && addToast) addToast(t('stem.moonmission.read_aloud_unavailable', 'Read aloud is not available in this browser.'), 'info'); },
-          className: 'inline-flex items-center gap-1 flex-shrink-0 min-h-[44px] px-3 rounded-lg text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300' },
+          className: 'inline-flex items-center gap-1 max-w-full whitespace-normal text-left min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300' },
           '\uD83D\uDD0A ' + t('stem.moonmission.read_aloud', 'Read aloud'));
       }
       function predictCard(id, revealed, observed) {
@@ -13366,10 +13366,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // RENDER
       // ═══════════════════════════════════
 
-      return h('div', { className: 'max-w-5xl mx-auto px-1 space-y-3', role: 'main', 'data-moonmission-tool': 'true', 'aria-label': (phase >= 10 ? t('stem.moonmission.a11y_apollo_moon_mission_simulator_mission_complete', 'Apollo Moon Mission Simulator - Mission complete') : __alloAriaFill(t('stem.moonmission.a11y_apollo_moon_mission_simulator_phase_of_10', 'Apollo Moon Mission Simulator - Phase {value1} of 10: {name}'), { value1: phase + 1, name: activePhase.name })) },
+      return h('div', { className: 'max-w-5xl mx-auto px-1 space-y-2', style: { maxWidth: '100%', overflowX: 'clip', boxSizing: 'border-box' }, role: 'main', 'data-moonmission-tool': 'true', 'aria-label': (phase >= 10 ? t('stem.moonmission.a11y_apollo_moon_mission_simulator_mission_complete', 'Apollo Moon Mission Simulator - Mission complete') : __alloAriaFill(t('stem.moonmission.a11y_apollo_moon_mission_simulator_phase_of_10', 'Apollo Moon Mission Simulator - Phase {value1} of 10: {name}'), { value1: phase + 1, name: activePhase.name })) },
 
         // Header — Bespoke Apollo Flight Control Workbench Bar
-        h('div', { className: 'mm-hero-bar flex items-center justify-between mb-3 p-3 gap-2 flex-wrap' },
+        h('div', { className: 'mm-hero-bar flex items-center justify-between mb-1.5 p-2 gap-2 flex-wrap' },
           h('div', { className: 'flex items-center gap-2.5 min-w-0' },
             (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() {
                 // Tear down the EVA WebGL loop + looping mission audio before leaving — neither stops itself
@@ -13440,22 +13440,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           'data-moonmission-control': 'true',
           'aria-label': t('stem.moonmission.mission_control_dashboard', 'Mission Control dashboard')
         },
-          h('div', { className: 'p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4' },
-            h('div', { className: 'lg:col-span-7' },
-              h('div', { className: 'flex items-center gap-2 text-[0.6875rem] font-black uppercase text-cyan-200' },
+          h('div', { className: 'p-2.5 sm:p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3' },
+            h('div', { className: 'lg:col-span-7 min-w-0' },
+              h('div', { className: 'flex flex-wrap items-center gap-2 text-[0.6875rem] font-black uppercase text-cyan-200' },
                 h('span', null, t('stem.moonmission.mission_control', 'Mission Control')),
                 h('span', { className: 'px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-white' }, DIFFICULTIES[difficulty].icon + ' ' + DIFFICULTIES[difficulty].label)
               ),
-              h('div', { className: 'mt-2 flex items-start gap-3' },
-                h('div', { className: 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0' }, activePhase.icon),
-                h('div', { className: 'min-w-0' },
-                  h('h4', { className: 'text-xl sm:text-2xl font-black leading-tight rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300', tabIndex: -1, 'data-moonmission-phase-heading': String(phase) }, activePhase.name),
-                  h('p', { className: 'mt-1 text-[0.75rem] sm:text-sm text-indigo-100/85 leading-relaxed' }, activePhase.desc),
+              h('div', { className: 'mt-1.5 flex flex-wrap sm:flex-nowrap items-start gap-2.5' },
+                h('div', { className: 'w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0' }, activePhase.icon),
+                h('div', { className: 'min-w-0 flex-1' },
+                  h('h4', { className: 'text-lg sm:text-xl font-black leading-tight rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300', tabIndex: -1, 'data-moonmission-phase-heading': String(phase) }, activePhase.name),
+                  h('p', { className: 'mt-0.5 text-[0.75rem] sm:text-sm text-indigo-100/85 leading-snug' }, activePhase.desc),
                   // The one line that answers "what am I supposed to do here?".
-                  h('p', { className: 'mt-2 text-[0.6875rem] sm:text-xs text-amber-200 font-bold leading-snug', 'data-moonmission-task': 'true' },
+                  h('p', { className: 'mt-1.5 text-[0.6875rem] sm:text-xs text-amber-200 font-bold leading-snug', 'data-moonmission-task': 'true' },
                     '\uD83C\uDFAF ' + t('stem.moonmission.your_job_now', 'Your job now: ') + phaseTask),
-                  h('p', { className: 'mt-1 text-[0.6875rem] text-cyan-200/90' }, phaseNextLine),
-                  h('div', { className: 'mt-2' }, readAloudButton(activePhase.name + '. ' + activePhase.desc + ' ' +
+                  h('p', { className: 'mt-0.5 text-[0.6875rem] text-cyan-200/90' }, phaseNextLine),
+                  h('div', { className: 'mt-1.5' }, readAloudButton(activePhase.name + '. ' + activePhase.desc + ' ' +
                     t('stem.moonmission.your_job_now', 'Your job now: ') + phaseTask + ' ' + phaseNextLine,
                     t('stem.moonmission.read_aloud_phase', 'Read aloud: this phase, what it is, your job now and what comes next'), 'phase'))
                 )
@@ -13463,7 +13463,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // ONE progress bar. There used to be two (a gradient bar here plus a separate
               // ten-segment bar under the dashboard) saying the same thing, and on a phone
               // the pair helped push the phase content a full screen down.
-              h('div', { className: 'mt-3 sm:mt-4', role: 'progressbar', 'aria-valuenow': Math.min(phase + 1, 10), 'aria-valuemin': 1, 'aria-valuemax': 10,
+              h('div', { className: 'mt-2 sm:mt-2.5', role: 'progressbar', 'aria-valuenow': Math.min(phase + 1, 10), 'aria-valuemin': 1, 'aria-valuemax': 10,
                 'aria-label': phase >= 10 ? t('stem.moonmission.mission_progress_complete', 'Mission progress: complete, all 10 phases flown') : (__alloAriaFill(t('stem.moonmission.a11y_mission_progress_phase_of_10', 'Mission progress: phase {value1} of 10, {name}'), { value1: phase + 1, name: activePhase.name })) },
                 h('div', { className: 'flex gap-0.5 mb-1' },
                   PHASES.map(function(p, i) {
@@ -13475,7 +13475,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   })
                 ),
-                h('div', { className: 'flex justify-between text-[0.6875rem] font-bold text-indigo-100/80' },
+                h('div', { className: 'flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[0.6875rem] font-bold text-indigo-100/80' },
                   h('span', null, t('stem.moonmission.launch_2', 'Launch')),
                   h('span', null, phase >= 10 ? t('stem.moonmission.all_phases_complete', 'All 10 phases complete') : ('Phase ' + (phase + 1) + '/10 \u2022 ' + phaseProgressPct + '%')),
                   h('span', null, t('stem.moonmission.splashdown', 'Splashdown'))
@@ -13483,7 +13483,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Three columns on a phone (two rows), two columns beside the title on desktop.
-            h('div', { className: 'lg:col-span-5 grid grid-cols-3 lg:grid-cols-2 gap-1.5 sm:gap-2' },
+            h('div', { className: 'lg:col-span-5 grid grid-cols-3 lg:grid-cols-2 gap-1.5 sm:gap-2 min-w-0' },
               [
                 { label: t('stem.moonmission.met', 'MET'), value: getMissionElapsed(), tone: 'text-cyan-200', hint: t('stem.moonmission.hint_met', 'Mission Elapsed Time: the clock since launch. Pause it from the header.') },
                 { label: t('stem.moonmission.mission_xp', 'Mission XP'), value: missionXP + ' XP', tone: 'text-amber-200', hint: t('stem.moonmission.hint_xp', 'Points from good decisions, rock samples and quiz answers.') },
@@ -13492,7 +13492,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 { label: t('stem.moonmission.crew_morale', 'Crew morale'), value: crewMorale + '%', tone: crewMorale >= 70 ? 'text-emerald-200' : crewMorale >= 45 ? 'text-amber-200' : 'text-rose-200', hint: t('stem.moonmission.hint_morale', 'Rises or falls with how you handle mission events.') },
                 { label: t('stem.moonmission.badges', 'Badges'), value: earnedBadgeCount + '/' + BADGES.length, tone: 'text-sky-200', hint: t('stem.moonmission.hint_badges', 'Achievements unlocked on this flight. All six show in the debrief.') }
               ].map(function(stat) {
-                return h('div', { key: stat.label, className: 'rounded-xl bg-white/10 border border-white/10 px-2 py-1.5 sm:px-3 sm:py-2', title: stat.hint },
+                return h('div', { key: stat.label, className: 'rounded-xl bg-white/10 border border-white/10 px-2 py-1 sm:px-2.5 sm:py-1.5 min-w-0', title: stat.hint },
                   h('div', { className: 'text-[0.5625rem] sm:text-[0.625rem] font-black uppercase text-slate-300 truncate' }, stat.label),
                   h('div', { className: 'text-xs sm:text-sm font-black ' + stat.tone }, stat.value),
                   h('span', { className: 'sr-only' }, stat.hint)
@@ -13513,7 +13513,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('svg', {
                 viewBox: '0 0 560 70', width: '100%', role: 'img',
                 'aria-label': t('stem.moonmission.cislunar_profile_aria', 'Earth-to-Moon 10-phase orbital mission trajectory showing completed and active legs'),
-                style: { display: 'block', height: 'auto', maxHeight: 74 }
+                style: { display: 'block', height: 'auto', maxHeight: 62 }
               },
                 h('path', { d: 'M52 36 C160 12 360 12 496 36', fill: 'none', stroke: isContrast ? '#00ff00' : 'rgba(56,189,248,0.55)', strokeWidth: 2, strokeDasharray: '5 4' }),
                 h('path', { d: 'M496 36 C380 58 170 58 52 36', fill: 'none', stroke: isContrast ? '#ffff00' : 'rgba(167,139,250,0.5)', strokeWidth: 2, strokeDasharray: '5 4' }),
@@ -13539,7 +13539,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Flight plan: five cards in one row at every width. On a phone the old two-column
           // grid made three rows with an orphan; the status word hides below sm and the
           // card colour carries it (plus aria-label for readers).
-          h('div', { className: 'px-3 sm:px-5 pb-3 sm:pb-4 grid grid-cols-5 gap-1 sm:gap-2', 'data-moonmission-flight-plan': 'true' },
+          h('div', { className: 'px-3 sm:px-5 pb-2 sm:pb-2.5 grid grid-cols-5 gap-1 sm:gap-2', 'data-moonmission-flight-plan': 'true' },
             flightPlanGroups.map(function(group) {
               var active = phase < 10 && group.phases.indexOf(phase) >= 0;
               var complete = phase >= 10 || group.phases[group.phases.length - 1] < phase;
@@ -14052,6 +14052,98 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 : (d.aiBriefing ? '\uD83D\uDD04 Regenerate from source text' : '\u2728 Customize from my source text'))
             )
           ),
+          // Tsiolkovsky Rocket Equation & Apollo Delta-v Proof Bench (Phase 0 Mission Briefing only)
+          (function() {
+            var db = (d._dvBench && typeof d._dvBench === 'object') ? d._dvBench : {};
+            var BURNS = [
+              { id: 'saturn_sic', label: t('stem.moonmission.dvb_sic', 'Saturn V S-IC (Isp 263s, MR 3.4)'), isp: 263, mr: 3.40 },
+              { id: 'tli_j2', label: t('stem.moonmission.dvb_tli', 'TLI J-2 Burn (Isp 421s, MR 2.13)'), isp: 421, mr: 2.13 },
+              { id: 'loi_sps', label: t('stem.moonmission.dvb_loi', 'LOI SPS Burn (Isp 314s, MR 1.33)'), isp: 314, mr: 1.33 }
+            ];
+            var G0 = 9.80665;
+            var curB = BURNS.filter(function(b) { return b.id === db.id; })[0] || BURNS[0];
+            var isp = (typeof db.isp === 'number' && db.isp > 0) ? db.isp : curB.isp;
+            var mr = (typeof db.mr === 'number' && db.mr > 1) ? db.mr : curB.mr;
+            var base = (db.baseline && typeof db.baseline === 'object' && db.baseline.isp > 0 && db.baseline.mr > 1) ? db.baseline : null;
+            var dv = isp * G0 * Math.log(mr);
+            var propFrac = (1 - 1 / mr) * 100;
+            var baseDv = base ? (base.isp * G0 * Math.log(base.mr)) : null;
+            var maxDv = Math.max(8000, dv, baseDv || 0);
+            var barW = Math.max(8, Math.min(340, (dv / maxDv) * 340));
+            var baseX = base ? (96 + Math.max(4, Math.min(340, (baseDv / maxDv) * 340))) : null;
+            var commitDb = function(patch, msg) {
+              var next = Object.assign({ id: curB.id, isp: isp, mr: mr, baseline: base }, patch);
+              upd('_dvBench', next);
+              if (msg && typeof announceToSR === 'function') announceToSR(msg);
+            };
+            return h('section', {
+              'data-moon-dv-bench': 'true',
+              'aria-label': t('stem.moonmission.dvb_region_aria', 'Tsiolkovsky Rocket Equation and Delta-v Proof Bench'),
+              className: 'mb-3 rounded-xl p-3 border',
+              style: { background: isContrast ? '#000000' : '#0f172a', borderColor: isContrast ? '#ffff00' : 'rgba(56,189,248,0.38)', color: isContrast ? '#ffff00' : '#f8fafc', maxWidth: '100%', boxSizing: 'border-box' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h5', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : '#7dd3fc' } }, t('stem.moonmission.dvb_title', 'Tsiolkovsky Rocket Equation & \u0394v Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: isContrast ? '#ffffff' : '#cbd5e1' } }, '\u0394v = I_sp \u00b7 g\u2080 \u00b7 ln(m\u2080/m_f) \u00b7 I_sp = ' + isp + 's \u00b7 MR = ' + mr.toFixed(2))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': t('stem.moonmission.dvb_controls_aria', 'Rocket equation burn trials') },
+                BURNS.map(function(b) {
+                  var active = curB.id === b.id && isp === b.isp && Math.abs(mr - b.mr) < 0.005;
+                  return h('button', {
+                    key: b.id, type: 'button', 'data-moon-dv-trial': b.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitDb({ id: b.id, isp: b.isp, mr: b.mr }, t('stem.moonmission.dvb_sr_updated', 'Rocket equation burn preset applied.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#0369a1') : '#1e293b', color: active ? (isContrast ? '#000000' : '#ffffff') : (isContrast ? '#ffff00' : '#e2e8f0'), border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#7dd3fc') : '#475569') }
+                  }, b.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-moon-dv-trial': 'double-mr',
+                  onClick: function() { commitDb({ mr: Math.min(20, Math.round(mr * 200) / 100) }, t('stem.moonmission.dvb_sr_double_mr', 'Mass ratio doubled on rocket equation bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#818cf8') }
+                }, t('stem.moonmission.dvb_double_mr', 'Double Mass Ratio (2\u00d7 MR)')),
+                h('button', {
+                  type: 'button', 'data-moon-dv-trial': 'upgrade-lh2',
+                  onClick: function() { commitDb({ isp: 421 }, t('stem.moonmission.dvb_sr_lh2', 'Specific impulse upgraded to liquid hydrogen J-2 (421 s).')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#065f46', color: isContrast ? '#ffff00' : '#ecfdf5', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#34d399') }
+                }, t('stem.moonmission.dvb_upgrade_lh2', 'Upgrade to LH\u2082 (Isp 421s)')),
+                h('button', {
+                  type: 'button', 'data-moon-dv-action': 'freeze',
+                  onClick: function() { commitDb({ baseline: { id: curB.id, isp: isp, mr: mr } }, t('stem.moonmission.dvb_sr_frozen', 'Delta-v baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#1e293b', color: isContrast ? '#ffff00' : '#f8fafc', border: '1px solid #64748b' }
+                }, t('stem.moonmission.dvb_freeze', 'Freeze Baseline')),
+                base ? h('button', {
+                  type: 'button', 'data-moon-dv-action': 'restore',
+                  onClick: function() { commitDb({ id: base.id, isp: base.isp, mr: base.mr }, t('stem.moonmission.dvb_sr_restored', 'Delta-v baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#451a03', color: isContrast ? '#ffff00' : '#fef3c7', border: '1.5px solid #fbbf24' }
+                }, t('stem.moonmission.dvb_restore', 'Restore Baseline')) : null,
+                base ? h('button', {
+                  type: 'button', 'data-moon-dv-action': 'clear',
+                  onClick: function() { commitDb({ baseline: null }, t('stem.moonmission.dvb_sr_cleared', 'Delta-v baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#0f172a', color: '#cbd5e1', border: '1px solid #475569' }
+                }, t('stem.moonmission.dvb_clear', 'Clear Baseline')) : null
+              ),
+              h('svg', { role: 'img', 'aria-label': t('stem.moonmission.dvb_svg_aria', 'Delta-v bar comparing current rocket stage capability in meters per second against any frozen baseline.'), 'data-moon-dv-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: isContrast ? '#000000' : '#020617', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: isContrast ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 800 }, 'DELTA-V m/s'),
+                h('rect', { x: 96, y: 10, width: 340, height: 18, rx: 4, fill: '#0f172a', stroke: '#334155', strokeWidth: 1 }),
+                h('rect', { x: 96, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#38bdf8' }),
+                baseX !== null ? h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }) : null,
+                h('text', { x: 96, y: 46, fill: isContrast ? '#ffff00' : '#bae6fd', fontSize: 10, fontWeight: 800 }, '\u0394v = ' + Math.round(dv).toLocaleString() + ' m/s \u00b7 Propellant ' + propFrac.toFixed(1) + '%'),
+                h('text', { x: 96, y: 60, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + Math.round(baseDv).toLocaleString() + ' m/s \u00b7 ' + (dv - baseDv >= 0 ? '+' : '') + Math.round(dv - baseDv).toLocaleString() + ' m/s (' + (dv / baseDv).toFixed(2) + '\u00d7)') : t('stem.moonmission.dvb_hint', 'Freeze a baseline, then compare 2\u00d7 MR (logarithmic gain) vs Isp upgrade (linear gain).'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'dv', k: t('stem.moonmission.dvb_card_dv', 'Delta-v (\u0394v)'), v: Math.round(dv).toLocaleString() + ' m/s', sub: 'Isp ' + isp + 's \u00b7 MR ' + mr.toFixed(2) },
+                  { id: 'prop', k: t('stem.moonmission.dvb_card_prop', 'Propellant Fraction'), v: propFrac.toFixed(1) + '%', sub: '1 \u2212 1/MR' },
+                  { id: 'delta', k: t('stem.moonmission.dvb_card_delta', 'Delta vs Baseline'), v: base ? ((dv - baseDv >= 0 ? '+' : '') + Math.round(dv - baseDv).toLocaleString() + ' m/s') : '\u2014', sub: base ? ((dv / baseDv).toFixed(2) + '\u00d7 \u0394v') : t('stem.moonmission.dvb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-moon-dv-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: isContrast ? '#000000' : '#020617', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: '#94a3b8' } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#7dd3fc', fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: '#cbd5e1' } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
           // Max Q comes about two seconds into the flight: too soon to read and answer
           // there, so it is asked before launch and answered during it.
           h('div', { className: 'mb-3' }, predictCard('launch_maxq', false)),

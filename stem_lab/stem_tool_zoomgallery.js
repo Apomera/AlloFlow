@@ -1871,5 +1871,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       );
     }
   });
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-zoomGallery-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-zoomGallery-reflow-css';
+    st.textContent = '[data-stem-tool-shell="zoomGallery"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="zoomGallery"] *{box-sizing:border-box;min-width:0;max-width:100%}' +
+      '[data-stem-tool-shell="zoomGallery"] :is(.flex,.inline-flex){flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="zoomGallery"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend){white-space:normal!important;overflow-wrap:anywhere!important}' +
+      '[data-stem-tool-shell="zoomGallery"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="zoomGallery"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
   console.log('[StemLab] stem_tool_zoomgallery.js loaded — Zoom Gallery v2 (inline OpenSeadragon + Notice-Wonder coach)');
 })();

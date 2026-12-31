@@ -2289,7 +2289,7 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
     var el = R.createElement, useState = R.useState;
-    var __alloT = props.t || function (k, fb) { return fb; };
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (_e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     var announce = props.announce || function () {}, still = !!props.reduceMotion;
     var saved = props.saved && typeof props.saved === 'object' ? props.saved : {};
     var sSize = useState(3), sizeAt = sSize[0], setSizeAt = sSize[1];
@@ -2444,7 +2444,7 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
     var el = R.createElement, useState = R.useState, D = CephalopodDeepSkin;
-    var __alloT = props.t || function (k, fb) { return fb; };
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (_e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     var announce = props.announce || function () {}, still = !!props.reduceMotion;
     var saved = props.saved && typeof props.saved === 'object' ? props.saved : {};
     var sLight = useState('soft'), light = sLight[0], setLight = sLight[1];
@@ -2912,15 +2912,17 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
   }
   function clBenchChart(run, words, narrow) {
     var e = CephalopodBench.get(run.id), w = words[run.id], width = narrow ? 350 : 560, blank = '–';
+    var escHtml = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
     if (e.kind === 'light') return CephalopodBench.lightChart(run.trials, { width: width, names: words.names, label: w.measure });
     var draw = function (g) { return CephalopodBench.bars(CephalopodBench.summary(run.id, run.trials, g).map(function (r) { return { label: words.names[r.c], mean: r.mean, values: r.values }; }), { width: width, narrow: narrow, unit: e.unit, max: e.max, blank: blank, label: w.measure + (g ? '. ' + words.groups[g] : '') }); };
-    return e.groups ? e.groups.map(function (g) { return '<div style="font-size:13px;font-weight:700;margin:6px 0 2px;color:#e2e8f0">' + words.groups[g] + '</div>' + draw(g); }).join('') : draw();
+    return e.groups ? e.groups.map(function (g) { return '<div style="font-size:13px;font-weight:700;margin:6px 0 2px;color:#e2e8f0">' + escHtml(words.groups[g]) + '</div>' + draw(g); }).join('') : draw();
   }
 
   function CephalopodNotebook(props) {
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
-    var el = R.createElement, useState = R.useState, __alloT = props.t || function (k, fb) { return fb; };
+    var el = R.createElement, useState = R.useState;
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (_e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     var words = clBenchText(__alloT), B = CephalopodBench, runs = Array.isArray(props.runs) ? props.runs : [], id = B.get(props.selected) ? props.selected : 'moveHide';
     var e = B.get(id), w = words[id], can = B.allowed(id, props.species, props.deep);
     var sCopy = useState(''), copied = sCopy[0], setCopied = sCopy[1];

@@ -1128,7 +1128,92 @@ const AppStylesStatic=React.memo(()=>/*#__PURE__*/React.createElement(React.Frag
         /* Let the controls wrap before a large type setting leaves only a few letters
            beside them. Keep the scrollable reading pane and the measured voice slot. */
         @media screen and (max-width: 639px) {
-            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]) { container: allo-lesson / inline-size; }
+            [data-activity-notices-inline] { container: allo-app-shell / inline-size; }
+            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]) {
+                container-name: allo-app-shell allo-lesson;
+                container-type: inline-size;
+            }
+        }
+        /* WCAG 1.4.10 Reflow & 1.4.4 Resize Text: on short viewports (<= 32em tall, including
+           320x256 reflow, landscape phones, and browser text zoom) or narrow 200%-zoom panes
+           (<= 17rem wide), unlock the 100dvh flex trap so the header, secondary toolbars, and
+           resource footer scroll naturally with the page instead of crushing content into a
+           tiny strip. Primary skip-links, keyboard focus, and portalled dialogs stay intact. */
+        @media screen and (max-height: 32em) {
+            [data-activity-notices-inline] {
+                height: auto !important;
+                min-height: 100dvh;
+                overflow-x: clip;
+                overflow-y: visible !important;
+            }
+            [data-activity-notices-inline] > main,
+            #main-content {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource:not(.overflow-hidden) {
+                overflow-y: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource > .overflow-hidden:has([data-lesson-map="true"]) {
+                overflow: visible !important;
+            }
+            header.allo-premium-header,
+            #main-content :is(.sticky, [data-lesson-resource-bar], [data-lesson-map-bar], [data-resource-clarity-footer], [data-student-task-bar], [data-lesson-map-rail]) {
+                position: static !important;
+            }
+            [data-activity-notices-inline] > [data-allo-notices] {
+                max-height: none;
+                overflow: visible;
+            }
+            #main-content :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+            #main-content:focus,
+            #allo-resource:focus {
+                scroll-margin-top: 1rem;
+                scroll-margin-bottom: 1rem;
+            }
+        }
+        @container allo-app-shell (max-width: 17rem) {
+            [data-activity-notices-inline] > main,
+            #main-content {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane {
+                flex: 1 0 auto !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource:not(.overflow-hidden) {
+                overflow-y: visible !important;
+            }
+            #workspace-preview-pane > #allo-resource > .overflow-hidden:has([data-lesson-map="true"]) {
+                overflow: visible !important;
+            }
+            header.allo-premium-header,
+            #main-content :is(.sticky, [data-lesson-resource-bar], [data-lesson-map-bar], [data-resource-clarity-footer], [data-student-task-bar], [data-lesson-map-rail]) {
+                position: static !important;
+            }
+            [data-activity-notices-inline] > [data-allo-notices] {
+                max-height: none;
+                overflow: visible;
+            }
+            #main-content :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+            #main-content:focus,
+            #allo-resource:focus {
+                scroll-margin-top: 1rem;
+                scroll-margin-bottom: 1rem;
+            }
         }
         @container allo-lesson (max-width: 17rem) {
             header.allo-premium-header[data-header-expanded="false"] { padding-inline: 6px; }

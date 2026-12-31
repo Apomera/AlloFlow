@@ -245,6 +245,22 @@
       applyCvdPalette(cvdOn);
       return btn;
     }
+    function setInlineActionStatus(btnOrId, msg) {
+      var btn = typeof btnOrId === 'string' ? $(btnOrId) : btnOrId;
+      var id = typeof btnOrId === 'string' ? btnOrId : (btn && btn.id ? btn.id : '');
+      var slot = id ? doc.querySelector('[data-inline-status-for="' + id + '"]') : null;
+      if (!slot && btn && btn.nextElementSibling && btn.nextElementSibling.classList && btn.nextElementSibling.classList.contains('inline-action-status')) {
+        slot = btn.nextElementSibling;
+      }
+      if (!slot && btn && btn.parentNode) {
+        slot = makeEl('span', { class: 'inline-action-status', role: 'status', 'aria-live': 'polite' });
+        if (id) slot.setAttribute('data-inline-status-for', id);
+        btn.parentNode.insertBefore(slot, btn.nextSibling);
+      }
+      if (slot) slot.textContent = String(msg || '');
+      return slot;
+    }
+
     function setStatus(el, msg, kind) {
       if (!el) return;
       if (!msg) {
@@ -435,8 +451,17 @@
         if (root.navigator && typeof root.navigator.vibrate === 'function') root.navigator.vibrate(pattern);
       } catch (_) {}
     }
+    function isSrQuiet() {
+      try {
+        if (root.AlloPacketUdl && typeof root.AlloPacketUdl.isScreenReaderQuiet === 'function' && root.AlloPacketUdl.isScreenReaderQuiet()) return true;
+        var de = root.document && root.document.documentElement;
+        if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+      } catch (_) {}
+      return false;
+    }
     function playScanChime(kind) {
       buzz(kind === 'dup' ? [40, 60, 40] : 60);
+      if (isSrQuiet()) return;
       if (!camSoundChk || !camSoundChk.checked) return;
       var Ctx = root.AudioContext || root.webkitAudioContext;
       if (typeof Ctx !== 'function') return;
@@ -680,7 +705,9 @@
       };
       var onKeyCopied = function () {
         if (!activeKey.sample) publicKeyCopied = true;
-        setStatus(keyStatus, 'Public key copied (Key ID ' + activeKey.fingerprint + ').' + (unsavedPrivateKey() ? ' Save the private key file too: it is the only way to read the results.' : ''), unsavedPrivateKey() ? 'warn' : 'ok');
+        var msg = 'Public key copied (Key ID ' + activeKey.fingerprint + ').' + (unsavedPrivateKey() ? ' Save the private key file too: it is the only way to read the results.' : '');
+        setStatus(keyStatus, msg, unsavedPrivateKey() ? 'warn' : 'ok');
+        setInlineActionStatus('copy-pub', 'Copied public key.');
       };
       var execFallback = function () {
         var d = root.document;
@@ -732,6 +759,7 @@
       dropArmed = '';
       renderKey();
       setStatus(keyStatus, 'Saved private key file ' + filename + '. Keep it in your private teacher folder.', 'ok');
+      setInlineActionStatus('save-key', 'Saved ' + filename + '.');
     });
 
     clearKeyBtn.addEventListener('click', function () {
@@ -2052,7 +2080,7 @@
         var timeMs = isCheck && res.score ? (Number(res.score.elapsedS) || 0) * 1000 : (Number(res.activeMs) || Number(res.durationMs) || 0);
         var rowCue = isCheck ? 'check' : 'practice';
         collectedBody.appendChild(makeEl('tr', { 'data-collected-row': row.id, 'data-cvd-cue': rowCue, 'data-qr-row-cue': rowCue }, [
-          makeEl('td', {}, [
+          makeEl('th', { scope: 'row' }, [
             makeEl('span', { text: res.learnerName || res.learner || '(No name)' }),
             row.dups ? makeEl('span', { class: 'qr-dup-tag', 'data-dup-tag': '1', 'data-cvd-cue': 'duplicate', text: 'Scanned again' + (row.dups > 1 ? ' (' + (row.dups + 1) + ' times)' : '') + ', counted once' }) : null,
           ]),
@@ -2256,11 +2284,13 @@
       var res = ingestText(codeInput.value, false);
       if (!res || !res.pending) {
         if (res && res.added > 0 && !res.errors) codeInput.value = '';
+        setInlineActionStatus('code-add', (collectStatus && collectStatus.textContent) || 'Processed sealed code input.');
         return;
       }
       codeAddBtn.disabled = true;
       Promise.resolve(res.done).then(function (stats) {
         if (stats && stats.added > 0 && !stats.errors) codeInput.value = '';
+        setInlineActionStatus('code-add', (collectStatus && collectStatus.textContent) || 'Processed sealed code input.');
       }, function () {}).then(function () {
         codeAddBtn.disabled = false;
       });
@@ -2597,24 +2627,82 @@
       return zip.finish();
     }
 
+    var qrFileImportBtn = $('qr-file-import-btn');
+    var qrFileImportInput = $('qr-file-import');
+    if (qrFileImportBtn && qrFileImportInput) {
+      qrFileImportBtn.addEventListener('click', function () {
+        qrFileImportInput.value = '';
+        qrFileImportInput.click();
+      });
+      qrFileImportInput.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(qrFileImportInput.files || []);
+        if (!files.length) return;
+        var first = files[0];
+        var readFileText = function (f) {
+          if (typeof f.text === 'function') return f.text();
+          return new Promise(function (resolve, reject) {
+            var fr = new root.FileReader();
+            fr.onload = function () { resolve(String(fr.result || '')); };
+            fr.onerror = reject;
+            fr.readAsText(f);
+          });
+        };
+        readFileText(first).then(function (txt) {
+          var matches = String(txt || '').match(/AFQR1:[A-Za-z0-9_-]+/g);
+          if (matches && matches.length) {
+            var res = ingestText(matches.join('\n'), false);
+            Promise.resolve(res && res.done).then(function () {
+              var msg = 'Imported ' + matches.length + ' sealed code' + (matches.length === 1 ? '' : 's') + ' from ' + first.name + '.';
+              setInlineActionStatus(qrFileImportBtn, msg);
+              announce(msg);
+            });
+            return;
+          }
+          var isZip = /\.zip$/i.test(first.name || '');
+          var isCsvOrJson = /\.(?:csv|json)$/i.test(first.name || '');
+          if ((isCsvOrJson || isZip) && HANDOFF && typeof HANDOFF.redirect === 'function' && typeof first.arrayBuffer === 'function') {
+            first.arrayBuffer().then(function (buf) {
+              setInlineActionStatus(qrFileImportBtn, 'Opening ' + first.name + ' in Add up results...');
+              HANDOFF.redirect({ name: first.name, bytes: buf }, 'packets-results.html', '#import-results').catch(function () {
+                setInlineActionStatus(qrFileImportBtn, 'Open Add up results to import ' + first.name + '.');
+              });
+            });
+            return;
+          }
+          var fallbackMsg = 'No AFQR1 sealed codes found in ' + first.name + '. Use Import CSV / JSON / ZIP files in Add up results for direct student results files.';
+          setStatus(collectStatus, fallbackMsg, 'warn');
+          setInlineActionStatus(qrFileImportBtn, fallbackMsg);
+        }, function () {
+          setInlineActionStatus(qrFileImportBtn, 'Could not read the selected file.');
+        });
+      });
+    }
+
     downloadZipBtn.addEventListener('click', function () {
       if (!collected.length) return;
       var today = localTodayIso();
       var name = 'sealed-qr-results__' + today + '.zip';
       downloadBlob(name, buildResultsZipParts(), 'application/zip');
       resultsExported = true;
-      setStatus(collectStatus, 'Downloaded ' + name + ' (' + collected.length + ' CSV file' + (collected.length === 1 ? '' : 's') + ').', 'ok');
+      var zipMsg = 'Downloaded ' + name + ' (' + collected.length + ' CSV file' + (collected.length === 1 ? '' : 's') + ').';
+      setStatus(collectStatus, zipMsg, 'ok');
+      setInlineActionStatus('download-zip', zipMsg);
     });
 
     function redirectToResults(bytes) {
       if (!HANDOFF || typeof HANDOFF.redirect !== 'function') {
-        setStatus(collectStatus, 'Direct handoff is unavailable here. Press Download results (.zip) and drop it on Add up results.', 'warn');
+        var noHandoffMsg = 'Direct handoff is unavailable here. Press Download results (.zip) and drop it on Add up results.';
+        setStatus(collectStatus, noHandoffMsg, 'warn');
+        setInlineActionStatus('open-results', noHandoffMsg);
         return;
       }
       resultsExported = true;
+      setInlineActionStatus('open-results', 'Opening ' + collected.length + ' result' + (collected.length === 1 ? '' : 's') + ' in Add up results...');
       HANDOFF.redirect({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }, 'packets-results.html', '#import-results').catch(function () {
         resultsExported = false;
-        setStatus(collectStatus, 'This browser blocked temporary tab handoff. Press Download results (.zip) and drop it on Add up results.', 'warn');
+        var blockedMsg = 'This browser blocked temporary tab handoff. Press Download results (.zip) and drop it on Add up results.';
+        setStatus(collectStatus, blockedMsg, 'warn');
+        setInlineActionStatus('open-results', blockedMsg);
       });
     }
 
@@ -2694,7 +2782,9 @@
       resultsExported = false;
       renderCollected();
       syncUndoClearButton();
-      setStatus(collectStatus, 'Cleared collected results from this tab.' + (lastClearedCollected && lastClearedCollected.length ? ' Press Undo clear if that was a mistake.' : ''), '');
+      var clearMsg = 'Cleared collected results from this tab.' + (lastClearedCollected && lastClearedCollected.length ? ' Press Undo clear if that was a mistake.' : '');
+      setStatus(collectStatus, clearMsg, '');
+      setInlineActionStatus('clear-collected', clearMsg);
     });
 
     if (loadCollectedSession()) {

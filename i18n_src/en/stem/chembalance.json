@@ -721,6 +721,26 @@
     "study_leg_left": "Reactants pan",
     "study_leg_right": "Products pan",
     "study_leg_bal": "Balanced fulcrum",
-    "study_leg_unbal": "Unbalanced tilt"
+    "study_leg_unbal": "Unbalanced tilt",
+    "sr_sheet_exported": "Exported printable zero-PII Chemistry Lab Sheet HTML.",
+    "export_lab_sheet_aria": "Export printable zero-PII Chemistry Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet",
+    "mass_bench_title": "Stoichiometric scaling & mass-conservation proof",
+    "mass_freeze": "Freeze ratios",
+    "mass_restore": "Restore baseline",
+    "mass_clear": "Clear",
+    "mass_trials_group": "Coefficient scaling tests",
+    "mass_scale_2x": "Scale All ×2",
+    "mass_reduce_gcd": "Reduce ÷GCD",
+    "mass_reset_ones": "All 1s",
+    "mass_svg_aria": "Mass comparison: reactants {l} grams, products {r} grams, difference {d} grams",
+    "mass_svg_legend": "Solid: current molar mass · Dashed gold: frozen baseline",
+    "mass_card_ratio": "Coefficient ratio",
+    "mass_card_diff": "Mass imbalance |Δm|",
+    "mass_base_diff": "Base Δ ",
+    "mass_card_law": "Stoichiometry status",
+    "mass_bench_reducible": "Mass is conserved (Δ = 0.00 g), and all coefficients share factor ÷{g}. Use Reduce ÷GCD for simplest whole-number stoichiometry.",
+    "mass_bench_simplest": "Simplest balanced ratio (GCD = 1, Δ = 0.00 g). Try Scale ×2 to prove Lavoisier mass conservation holds under whole-number scaling.",
+    "mass_bench_unbalanced": "Not conserved yet (Δ = {d} g). Scaling an unbalanced equation ×2 doubles the deficit — adjust individual coefficients first."
   }
 }

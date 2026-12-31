@@ -519,9 +519,9 @@ window.StemLab = window.StemLab || {
       '@media (max-width:640px){[data-dna-tool]{margin-left:0;margin-right:0}.dna-command-header{grid-template-columns:auto minmax(0,1fr);padding:13px;gap:10px}.dna-command-actions{grid-column:1/-1;justify-content:flex-start;padding-top:2px}.dna-command-title{font-size:17px}.dna-command-subtitle{font-size:10px}.dna-brand-mark{width:38px;height:38px}.dna-live-status{display:none}.dna-grade-level{display:none}.dna-mission-summary{padding:10px 12px}.dna-mission-desc{display:none}.dna-active-tool{padding:6px 8px}.dna-stat-grid{gap:6px;padding:12px}.dna-stat{padding:9px}.dna-route-grid{grid-template-columns:1fr 1fr}.dna-tool-tab{flex-basis:82px;min-height:48px!important}[data-dna-workspace]{padding:9px}.dna-snapshot-button{margin-left:auto}.dna-preset-picker{width:100%}.dna-preset-picker select{max-width:none;flex:1}}',
       '@media (max-width:430px){.dna-route-grid{grid-template-columns:1fr}.dna-xp-chip{margin-left:auto}.dna-snapshot-button{width:100%}.dna-stat-value{font-size:15px}}',
       // Layout follows the available panel width, including embedded labs.
-      "[data-dna-tool]{min-width:0;width:100%;container:dna-lab / inline-size}",
-      "[data-dna-tool].space-y-3> :not([hidden])~:not([hidden]){margin-top:8px}",
-      "[data-dna-tool] .dna-command-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}",
+      "[data-dna-tool]{min-width:0;width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;container:dna-lab / inline-size}",
+      "[data-dna-tool].space-y-3> :not([hidden])~:not([hidden]){margin-top:6px}",
+      "[data-dna-tool] .dna-command-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px}",
       "[data-dna-tool] .dna-brand-lockup{flex:1 1 345px;gap:10px}",
       "[data-dna-tool] .dna-command-title{font-size:19px;line-height:1.25}",
       "[data-dna-tool] .dna-command-subtitle{font-size:12px;line-height:1.45;margin-top:2px}",
@@ -540,7 +540,7 @@ window.StemLab = window.StemLab || {
       ".dna-quick-nav button:hover{background:#ede9fe;border-color:#7c3aed}",
       "[data-dna-tool] .dna-tool-rail{gap:4px;padding:6px;scroll-padding-inline:10px}",
       "[data-dna-tool] .dna-tool-tab{padding:6px 4px;min-height:44px!important;font-size:11px;gap:5px}",
-      "[data-dna-tool] .dna-mission-summary{padding:7px 12px;gap:10px;min-height:50px}",
+      "[data-dna-tool] .dna-mission-summary{padding:6px 10px;gap:8px;min-height:44px;flex-wrap:wrap}",
       "[data-dna-tool] .dna-mission-summary-copy{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;align-items:center;flex-wrap:wrap;gap:2px 12px}",
       "[data-dna-tool] .dna-mission-title{font-size:14px}",
       "[data-dna-tool] .dna-mission-desc{font-size:12px;white-space:normal;overflow:visible}",
@@ -7237,18 +7237,97 @@ window.StemLab = window.StemLab || {
                 }, dnaCvdSafe ? (base + ' ' + cue) : base);
               })
             ),
-            h("div", { className: "rounded-lg border border-violet-100 bg-violet-50 p-2 text-[0.6875rem] text-slate-700" },
-              h("strong", { className: "text-violet-800" }, strandLabel + ': '), h("span", { className: "font-mono" }, strandSequence),
-              h("span", { className: "ml-2 text-slate-600" }, strandPairLabel + ' | ' + dnaSeq.length + ' bp')
+            h("div", { className: "rounded-lg border border-violet-100 bg-violet-50 p-2 text-[0.6875rem] text-slate-700 min-w-0 max-w-full break-words" },
+              h("strong", { className: "text-violet-800" }, strandLabel + ': '), h("span", { className: "font-mono break-all" }, strandSequence),
+              h("span", { className: "block sm:inline sm:ml-2 text-slate-600 break-words" }, strandPairLabel + ' | ' + dnaSeq.length + ' bp')
             ),
-            h("div", { className: "text-xs text-slate-600" }, "Complement: ", h("span", { className: "font-mono font-bold text-slate-600" }, complementStrand), " | Coding: ", h("span", { className: "font-mono font-bold text-slate-600" }, dnaSeq)),
-            h("div", { className: "flex gap-2 text-[0.6875rem] text-slate-600 pt-2 border-t border-slate-100" },
+            h("div", { className: "text-xs text-slate-600 min-w-0 max-w-full break-words" }, "Complement: ", h("span", { className: "font-mono font-bold text-slate-600 break-all" }, complementStrand), " | Coding: ", h("span", { className: "font-mono font-bold text-slate-600 break-all" }, dnaSeq)),
+            h("div", { className: "flex flex-wrap gap-2 text-[0.6875rem] text-slate-600 pt-2 border-t border-slate-100" },
               h("span", null, "GC: " + Math.round((dnaSeq.split('').filter(function(b) { return b === 'G' || b === 'C'; }).length / Math.max(1, dnaSeq.length)) * 100) + "%"),
               h("span", null, "AT: " + Math.round((dnaSeq.split('').filter(function(b) { return b === 'A' || b === 'T'; }).length / Math.max(1, dnaSeq.length)) * 100) + "%")
             ),
             h("div", { className: "flex flex-wrap gap-x-4 gap-y-1 text-[0.6875rem] text-slate-600 pt-2 border-t border-slate-100", "data-dna-base-legend": dnaCvdSafe ? "cvd" : "standard" },
-              ['A', 'T', 'G', 'C'].map(function(b) { var names = { A: 'Adenine', T: 'Thymine', G: 'Guanine', C: 'Cytosine' }; var cue = BASE_SHAPE_CUES[b] || ''; return h("span", { key: b, className: "flex items-center gap-1" }, h("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black", "aria-hidden": "true", style: { background: activeBaseColors[b], color: activeBaseTextColors[b] || '#ffffff' } }, dnaCvdSafe ? cue : ''), b + (dnaCvdSafe ? (' (' + cue + ')') : '') + "=" + names[b] + " \u2194 " + BASE_COMPLEMENT[b]); })
-            )
+              ['A', 'T', 'G', 'C'].map(function(b) { var names = { A: 'Adenine', T: 'Thymine', G: 'Guanine', C: 'Cytosine' }; var cue = BASE_SHAPE_CUES[b] || ''; return h("span", { key: b, className: "flex items-center gap-1" }, h("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-black", "aria-hidden": "true", style: { background: activeBaseColors[b], color: activeBaseTextColors[b] || '#ffffff' } }, dnaCvdSafe ? cue : ''), b + (dnaCvdSafe ? (' (' + cue + ')') : '') + "=" + names[b] + " \u2194 " + BASE_COMPLEMENT[b]); })
+            ),
+            (function() {
+              var analyzeHelix = function(seqStr) {
+                var s = String(seqStr || '').toUpperCase().replace(/[^ATGC]/g, '');
+                var len = Math.max(1, s.length);
+                var at = 0, gc = 0;
+                for (var i = 0; i < s.length; i++) {
+                  if (s[i] === 'A' || s[i] === 'T') at++;
+                  else if (s[i] === 'G' || s[i] === 'C') gc++;
+                }
+                return { seq: s, bp: s.length, at: at, gc: gc, gcPct: Math.round((gc / len) * 100), hBonds: at * 2 + gc * 3, tm: at * 2 + gc * 4 };
+              };
+              var curH = analyzeHelix(dnaSeq);
+              var baseSeq = typeof d._dnaStableBase === 'string' && d._dnaStableBase.length >= 3 ? d._dnaStableBase : null;
+              var baseH = baseSeq ? analyzeHelix(baseSeq) : null;
+              var runStabilityTrial = function(label, trialSeq) {
+                var keepBase = baseSeq || dnaSeq;
+                updMulti({ dnaSequence: trialSeq, _dnaStableBase: keepBase, _dnaStableLabel: label, mRNA: '', protein: [], animStep: 0 });
+                if (typeof announceToSR === 'function') announceToSR(label + ' loaded for Chargaff and hydrogen-bond comparison.');
+              };
+              var atW = curH.bp ? (curH.at / curH.bp) * 240 : 0;
+              var gcW = curH.bp ? (curH.gc / curH.bp) * 240 : 0;
+              var baseAtW = baseH && baseH.bp ? (baseH.at / baseH.bp) * 240 : 0;
+              var baseGcW = baseH && baseH.bp ? (baseH.gc / baseH.bp) * 240 : 0;
+              var fmtDelta = function(delta, unit) { return (delta > 0 ? '▲ +' : delta < 0 ? '▼ ' : '= ') + delta + (unit || ''); };
+              return h("section", {
+                "data-dna-chargaff-bench": "true",
+                "aria-label": __alloT('stem.dna.chargaff_title', "Chargaff's Rule & Thermal Stability (H-Bond) Lab"),
+                className: "mt-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2 text-slate-900 min-w-0 max-w-full"
+              },
+                h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                  h("strong", { className: "text-xs font-black text-emerald-950" }, "🧪 " + __alloT('stem.dna.chargaff_title', "Chargaff's Rule & Thermal Stability (H-Bond) Lab") + (d._dnaStableLabel && baseH ? (" — " + d._dnaStableLabel) : "")),
+                  h("div", { className: "flex flex-wrap items-center gap-1.5" },
+                    h("button", { type: "button", "data-dna-stability-freeze": "true", onClick: function() { updMulti({ _dnaStableBase: dnaSeq, _dnaStableLabel: 'Wild-type baseline' }); }, className: "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800" }, __alloT('stem.dna.chargaff_freeze', '📌 Freeze wild-type')),
+                    baseH && h("button", { type: "button", "data-dna-stability-restore": "true", onClick: function() { updMulti({ dnaSequence: baseH.seq, _dnaStableLabel: 'Restored wild-type', mRNA: '', protein: [], animStep: 0 }); }, className: "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-emerald-900 border border-emerald-600 hover:bg-emerald-50" }, __alloT('stem.dna.chargaff_restore', '↺ Restore wild-type')),
+                    baseH && h("button", { type: "button", "data-dna-stability-clear": "true", onClick: function() { updMulti({ _dnaStableBase: null, _dnaStableLabel: '' }); }, className: "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-400 hover:bg-slate-100" }, __alloT('stem.dna.chargaff_clear', 'Clear'))
+                  )
+                ),
+                h("div", { className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": __alloT('stem.dna.chargaff_trials_aria', 'Compare GC-rich versus AT-rich helix stability') },
+                  h("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, __alloT('stem.dna.chargaff_try_label', 'Compare helix stability:')),
+                  h("button", { type: "button", "data-dna-stability-trial": "gcRich", onClick: function() { runStabilityTrial('GC-Rich Helix', 'ATGGCGGCCGCGGGCTGA'); }, className: "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-emerald-900 border border-emerald-600 hover:bg-emerald-50" }, __alloT('stem.dna.chargaff_gc_rich', '🔥 GC-Rich (3 H-bonds/bp)')),
+                  h("button", { type: "button", "data-dna-stability-trial": "atRich", onClick: function() { runStabilityTrial('AT-Rich Helix', 'ATGAAATTTAATATTTGA'); }, className: "min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-amber-900 border border-amber-600 hover:bg-amber-50" }, __alloT('stem.dna.chargaff_at_rich', '❄️ AT-Rich (2 H-bonds/bp)'))
+                ),
+                h("svg", {
+                  "data-dna-hbond-svg": "true",
+                  viewBox: "0 0 360 " + (baseH ? 68 : 38),
+                  role: "img",
+                  "aria-label": __alloT('stem.dna.helix_hbond_summary_aria', 'Current helix: {at} A-T pairs (2 H-bonds each) and {gc} G-C pairs (3 H-bonds each), total {hb} hydrogen bonds, estimated Tm {tm} degrees Celsius.').replace('{at}', curH.at).replace('{gc}', curH.gc).replace('{hb}', curH.hBonds).replace('{tm}', curH.tm) + (baseH ? __alloT('stem.dna.helix_baseline_summary_aria', ' Wild-type baseline: {hb} hydrogen bonds, Tm {tm} degrees Celsius.').replace('{hb}', baseH.hBonds).replace('{tm}', baseH.tm) : ""),
+                  style: { width: "100%", maxWidth: 520, height: "auto", display: "block" }
+                },
+                  h("text", { x: 4, y: 20, fontSize: 10.5, fontWeight: 800, fill: "#064e3b" }, "Current"),
+                  h("rect", { x: 64, y: 8, width: atW, height: 18, rx: 3, fill: "#f59e0b" }),
+                  h("rect", { x: 64 + atW, y: 8, width: gcW, height: 18, rx: 3, fill: "#059669" }),
+                  h("text", { x: 310, y: 20, fontSize: 10, fontWeight: 800, fill: "#0f172a" }, curH.hBonds + " H"),
+                  baseH && h("g", null,
+                    h("text", { x: 4, y: 50, fontSize: 10.5, fontWeight: 700, fill: "#475569" }, "Baseline"),
+                    h("rect", { x: 64, y: 38, width: baseAtW, height: 18, rx: 3, fill: "#fcd34d", stroke: "#b45309", strokeWidth: 1, strokeDasharray: "3 2" }),
+                    h("rect", { x: 64 + baseAtW, y: 38, width: baseGcW, height: 18, rx: 3, fill: "#6ee7b7", stroke: "#047857", strokeWidth: 1, strokeDasharray: "3 2" }),
+                    h("text", { x: 310, y: 50, fontSize: 10, fontWeight: 700, fill: "#475569" }, baseH.hBonds + " H")
+                  )
+                ),
+                h("div", {
+                  "data-dna-stability-delta": "true",
+                  className: "grid gap-1.5 text-xs",
+                  style: { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 9rem), 1fr))" }
+                },
+                  [
+                    { label: __alloT('stem.dna.chargaff_gc_card', 'GC Content (G≡C)'), val: baseH ? (baseH.gcPct + '% → ' + curH.gcPct + '%') : (curH.gcPct + '% (' + curH.gc + ' bp)'), sub: baseH ? fmtDelta(curH.gcPct - baseH.gcPct, ' pp') : (curH.at + ' A=T · ' + curH.gc + ' G≡C') },
+                    { label: __alloT('stem.dna.chargaff_hb_card', 'Total Hydrogen Bonds'), val: baseH ? (baseH.hBonds + ' → ' + curH.hBonds) : (curH.hBonds + ' H-bonds'), sub: baseH ? fmtDelta(curH.hBonds - baseH.hBonds, ' H-bonds') : '2 per A=T · 3 per G≡C' },
+                    { label: __alloT('stem.dna.chargaff_tm_card', 'Est. Melting Temp (Tₘ)'), val: baseH ? (baseH.tm + '°C → ' + curH.tm + '°C') : (curH.tm + '°C'), sub: baseH ? fmtDelta(curH.tm - baseH.tm, '°C') : 'Wallace rule: 2(AT)+4(GC)' }
+                  ].map(function(card) {
+                    return h("div", { key: card.label, className: "min-w-0 break-words rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5" },
+                      h("div", { className: "text-[0.625rem] font-black uppercase tracking-wider text-emerald-800" }, card.label),
+                      h("div", { className: "font-mono font-black text-xs text-slate-900 mt-0.5" }, card.val),
+                      h("div", { className: "text-[0.6875rem] text-slate-600 mt-0.5" }, card.sub)
+                    );
+                  })
+                )
+              );
+            })()
           )
         ),
 

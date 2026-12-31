@@ -1788,4 +1788,86 @@ describe('Phase 16 — CASAS Listening STEPS, HiSET Chart/Experiment Lab, Score 
     budget.reset();
     expect(budget.getState().wage).toBe(18.5);
   }, 15000);
+
+  it('supports Phase 18+19 live 16-language studio chrome localization, Bilingual LESLLA audio, Pre->Post Diagnostic Growth SVG, and PPS Parent Digital Bridge with 0 axe violations', async () => {
+    const i18n = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    const prelit = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/preliterate_phonics.json'), 'utf8'));
+    const stories = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/read_along_stories.json'), 'utf8'));
+    const vocab = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/track_vocab_flashcards.json'), 'utf8'));
+    const pps = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/pps_parent_bridge.json'), 'utf8'));
+    const dt = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/diagnostic_and_tvm.json'), 'utf8'));
+
+    const { win, doc, mount } = createTestHost();
+    const numHost = doc.createElement('div');
+    const raHost = doc.createElement('div');
+    const vocHost = doc.createElement('div');
+    const tkHost = doc.createElement('div');
+    const ppsHost = doc.createElement('div');
+    const svgHost = doc.createElement('div');
+    mount.append(numHost, raHost, vocHost, tkHost, ppsHost, svgHost);
+
+    let activeLang = 'en';
+    const t = (key, fb) => (i18n.languages[activeLang]?.strings?.[key]) || fb;
+    Addons.setTranslator(t, () => activeLang);
+    cleanups.push(() => Addons.setTranslator(null, null));
+
+    const numPlayed = [];
+    const numCtrl = Addons.mountSurvivalNumeracy(numHost, prelit.survivalNumeracy, {
+      t,
+      getUiLang: () => activeLang,
+      playItemAudio: (url, text, opts) => numPlayed.push({ url, lang: opts?.lang }),
+    });
+    const raCtrl = Addons.mountReadAlongStudio(raHost, stories, { t });
+    const vocCtrl = Addons.mountVocabFlashcardStudio(vocHost, vocab, { t });
+    const tkCtrl = Addons.mountExamToolkit(tkHost, null, { t });
+    const ppsCtrl = Addons.mountPpsParentBridge(ppsHost, pps, { t });
+    cleanups.push(() => numCtrl.cleanup(), () => raCtrl.cleanup(), () => vocCtrl.cleanup(), () => ppsCtrl.cleanup());
+
+    // 1. In English, bilingual LESLLA button is hidden
+    expect(numHost.querySelector('.pae-num-home-btn').hidden).toBe(true);
+
+    // 2. Switch across ar, so, km, fa and verify live studio chrome updates cleanly in place
+    for (const code of ['ar', 'so', 'km', 'fa']) {
+      activeLang = code;
+      Addons.localizeDom(mount, t);
+      numCtrl.setUiLang(code);
+      const s = i18n.languages[code].strings;
+      expect(raHost.querySelector('.pae-ra-listen-btn').textContent).toBe(s.studioListen);
+      expect(raHost.querySelector('.pae-ra-follow-toggle').textContent).toBe(s.studioFollowSentences);
+      expect(vocHost.querySelector('.pae-vocab-flip-btn').textContent).toBe(s.studioFlipCard);
+      expect(vocHost.querySelector('.pae-vocab-know-btn').textContent).toBe(s.studioIKnowThis);
+      expect(tkHost.querySelector('[data-toolkit-tab="calc"]').textContent).toBe(s.studioCalculator);
+      expect(tkHost.querySelector('[data-vmath-tab="balance"]').textContent).toBe(s.studioBalanceScale);
+      const homeBtn = numHost.querySelector('.pae-num-home-btn');
+      expect(homeBtn.hidden).toBe(false);
+      expect(homeBtn.textContent).toContain(s.listenInHomeLang);
+      homeBtn.click();
+      expect(numPlayed.at(-1).url).toBe('./pae_bridge_audio/' + code + '/leslla-num-' + prelit.survivalNumeracy[0].id + '.mp3');
+      expect(numPlayed.at(-1).lang).toBe(code);
+    }
+
+    // 3. PPS Parent & Family Digital Bridge (Portal 4 tasks + Classroom 3 scenarios, reset wipe)
+    activeLang = 'en';
+    Addons.localizeDom(mount, t);
+    expect(ppsCtrl.getState()).toMatchObject({ total: 7, portalTasks: 4, classroomScenarios: 3, answered: 0 });
+    const t0 = pps.campusPortal.tasks[0];
+    ppsHost.querySelector('[data-pps-item-id="' + t0.id + '"] [data-choice-idx="' + t0.answerIndex + '"]').click();
+    expect(ppsCtrl.getState()).toMatchObject({ answered: 1, correct: 1 });
+    ppsHost.querySelector('[data-pps-tab="classroom"]').click();
+    const s0 = pps.classroomMessaging.scenarios[0];
+    ppsHost.querySelector('[data-pps-item-id="' + s0.id + '"] [data-choice-idx="' + s0.answerIndex + '"]').click();
+    expect(ppsCtrl.getState()).toMatchObject({ answered: 2, correct: 2 });
+    ppsCtrl.reset();
+    expect(ppsCtrl.getState()).toMatchObject({ answered: 0, correct: 0, activeTab: 'portal' });
+
+    // 4. Pre -> Post Diagnostic Growth SVG Chart (+% delta badges)
+    const formA = { strands: Object.fromEntries(dt.diagnostic.strands.map(st => [st.id, { correct: 1, total: 3 }])) };
+    const formB = { strands: Object.fromEntries(dt.diagnostic.strands.map(st => [st.id, { correct: 3, total: 3 }])) };
+    const growthSvg = Addons.buildDiagnosticGrowthSvg(doc, dt.diagnostic.strands, formA, formB);
+    svgHost.append(growthSvg);
+    expect(growthSvg.dataset.diagGrowthSvg).toBe('strands');
+    expect(growthSvg.textContent).toContain('+67%');
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+  }, 15000);
 });

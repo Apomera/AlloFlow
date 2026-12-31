@@ -6851,6 +6851,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
       );
     }
   });
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-worldBuilder-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-worldBuilder-reflow-css';
+    st.textContent = '[data-stem-tool-shell="worldBuilder"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="worldBuilder"] *{box-sizing:border-box;min-width:0;max-width:100%}' +
+      '[data-stem-tool-shell="worldBuilder"] :is(.flex,.inline-flex){flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="worldBuilder"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend){white-space:normal!important;overflow-wrap:anywhere!important}' +
+      '[data-stem-tool-shell="worldBuilder"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="worldBuilder"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
 })();
 }
 

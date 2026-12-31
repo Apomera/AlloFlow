@@ -302,6 +302,15 @@ label.st-btn {
   content: "▴";
 }
 
+.st-hud-more:not([open]) > .st-hud-more-panel {
+  display: none;
+}
+
+.st-udl-seg-btn[data-st-rate] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .st-hud-more-panel {
   display: flex;
   flex-wrap: wrap;
@@ -1509,6 +1518,10 @@ details[open] > .st-shelf-summary::before {
 }
 
 .st-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.35rem;
+  min-width: 2.35rem;
   font-family: var(--st-type, system-ui), sans-serif;
   font-size: 0.78em;
   font-weight: 600;
@@ -1745,6 +1758,9 @@ details[open] > .st-shelf-summary::before {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9em;
+  min-height: 2.75rem;
+  padding-block: 0.65rem;
+  box-sizing: border-box;
 }
 
 .st-preview-list {
@@ -2261,6 +2277,9 @@ button.st-sound-tile:focus-visible {
 .st-teacher-fold > summary {
   font-weight: 700;
   cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.65rem;
+  box-sizing: border-box;
 }
 
 .st-teacher-grid {
@@ -4303,6 +4322,18 @@ button.st-sound-tile.st-audio-playing {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9em;
+}
+
+.st-import-row input[type="file"] {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.5rem;
+  box-sizing: border-box;
+}
+
+.st-import-row input[type="file"]::file-selector-button {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
 }
 
 @media (forced-colors: active) {
@@ -14993,6 +15024,7 @@ body.st-page:has(.st-shell[data-st-dusk="1"]) :is(.st-adv-editor,.st-setting-row
 [data-st-phase="read-together"] .st-practice-instruction,
 .st-read-prompt { color:var(--st-ink); font-size:1.14em; line-height:1.48; margin:0 auto .6em; max-width:44ch; text-wrap:pretty; }
 .st-read-prompt { font-weight:650; }
+.st-shell :is(.st-practice-instruction,.st-read-prompt,.st-copy,.st-prompt,.st-story-beat,.st-quest-ending,.st-book-line,.st-single-sentence,.st-feedback,.st-model,.st-practice-status,.st-audio-note) { unicode-bidi:plaintext; }
 .st-read-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.48em; margin-top:.64em; }
 .st-shell .st-read-actions button { min-height:2.8em; white-space:normal; overflow-wrap:anywhere; margin:0; }
 .st-read-actions .st-btn { flex:1 1 12em; }

@@ -14,9 +14,9 @@ const DIRECTOR_BRIEF = Object.freeze({
   subtitle: 'Waitlist Bridge & Full Study Library — day-one adult learning with zero cost, zero login, zero PII, and full offline audio',
   badgeLines: ['1-Page Leadership Brief', 'Zero Cost · Zero IT Delay'],
   kpis: [
-    { strong: '16 Languages · 3 RTL', detail: '4,216 defect-free studio clips incl. Arabic, Pashto, Persian + 0.75× slow' },
+    { strong: '16 Languages · 3 RTL', detail: '4,719 clips incl. 128 tab guides, 375 bilingual LESLLA & 292 UI keys' },
     { strong: '984 Audited MCQs · 20 Banks', detail: '30 Quick Lessons, 12 EFL 1–4 Stories, 24 CASAS Listening, 12 HiSET Labs' },
-    { strong: 'Vocab, Math & Career', detail: '60 Vocab Cards, 4 SVG Math Tools, Resume & Budget Labs, USCIS 6/10 Mock' },
+    { strong: 'Vocab, Math & Family', detail: '60 Vocab, 4 SVG Math, Resume/Budget, PPS Parent Bridge & Point-Speak' },
     { strong: 'Zero PII · 7 Staff PDFs', detail: 'Zero login/localStorage, 1-Scan QR Slips, Tutor Guides, Lobby QR Poster' },
   ],
   cards: [
@@ -25,7 +25,7 @@ const DIRECTOR_BRIEF = Object.freeze({
       accent: false,
       bullets: [
         'Day-one momentum: waitlisted adults at 14 Locust St scan a welcome card or lobby poster and start a useful English, math, citizenship, or job lesson in under 60 seconds—no account, email, or placement test required.',
-        'Zero privacy or FERPA delay: Full Study Library stores zero localStorage, zero cookies, and zero analytics; optional learner-carried Study Summary Slips use paper-only write-in name lines and SHA-256 verification.',
+        'Zero privacy or ClassLink/AppTrack delay: Full Study Library uses 0 accounts, 0 localStorage, 0 third-party calls, and 0 server DB (NDPA/FERPA ready); Study Summary Slips show Pre→Post Growth with paper-only name lines.',
         'Works away from Wi-Fi & on shared Lab Chromebooks: saves small phone packs (~8–9 MB Guided per language, ~9–39 MB selective track, ~87 MB Full Library), with loaner guest mode (?shared=1) and 1-click Clear all.',
         'Built-in UDL accessibility: WCAG 2.1 AA (0 axe violations), Instant Quick-Find search, 4-Card Goal Launcher + Focus Mode, Reading Ruler, Soft Night / Warm Paper / AAA High-Contrast themes, and Dyslexia Spacing.',
       ],
@@ -48,7 +48,7 @@ const DIRECTOR_BRIEF = Object.freeze({
     },
     {
       heading: 'Step 2 (0:45–1:30) · Switch to Arabic / Somali / Persian + 0.75× Audio',
-      body: 'Switch language in the header to verify instant RTL layout and L1 Phonology / Cognate tips, then tap Play Slowly (0.75×) on any studio prompt, story, or CASAS Listening drill.',
+      body: 'Switch language in the header to verify instant RTL layout, 100% localized studio controls, and L1 Phonology tips, then tap the spoken home-language tab guide or Play Slowly (0.75×) on any clip.',
     },
     {
       heading: 'Step 3 (1:30–2:15) · Live Airplane Mode Offline Test on a Phone',

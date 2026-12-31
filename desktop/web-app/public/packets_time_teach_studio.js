@@ -731,7 +731,7 @@
         ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -746,13 +746,13 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Remember: 60 minutes = 1 hour. Jump to the friendly :00 hour first!</p>\n' +
       cards + '\n' +
       '<div class="key"><h2>Teacher Key &amp; Jump Steps</h2><ol>\n' + keys + '\n</ol></div>\n' +
       '<p class="meta">AlloFlow Packets · Printable Clock &amp; Open Number-Line Worksheet · Zero scripts · Zero AI.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
@@ -1077,8 +1077,41 @@
       $('tm-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
       var visWrap = $('tm-visual');
+      var tmWasOpen = !!visWrap.querySelector('details.math-model-table-disclosure[open]');
       visWrap.replaceChildren();
       visWrap.appendChild(buildClockElapsedSvg(doc, prob, showScaf ? 'scaffold' : 'setup', { revealAnswer: rev, independent: independent }));
+      if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+        var tmShowAns = rev || ph === 'fix';
+        var tmRows = [];
+        var tmSummary = '';
+        if (prob.mode === 'tell') {
+          var nextHr = (prob.start.h % 12) + 1;
+          var minMark = Math.floor(prob.start.m / 5) || 12;
+          var extraTicks = prob.start.m % 5;
+          tmRows.push(['Short hour hand', 'In the ' + prob.start.h + ' o’clock zone (between ' + prob.start.h + ' and ' + nextHr + ')']);
+          tmRows.push(['Long minute hand', extraTicks === 0 ? ('Points directly at numeral ' + minMark) : ('Points ' + extraTicks + ' tick(s) past numeral ' + minMark)]);
+          tmRows.push(['Exact time', tmShowAns ? String(prob.answerText || '') : 'Hidden until Reveal']);
+          tmSummary = 'Analog clock with short hour hand between ' + prob.start.h + ' and ' + nextHr + ' and long minute hand ' + (extraTicks === 0 ? ('at numeral ' + minMark) : (extraTicks + ' ticks past numeral ' + minMark)) + '.';
+        } else {
+          tmRows.push(['Start time', formatClock(prob.start.totalMin)]);
+          tmRows.push([prob.mode === 'diff' ? 'End time' : 'Duration added', prob.mode === 'diff' ? formatClock(prob.end.totalMin) : formatDuration(prob.elapsedMin)]);
+          if ((showScaf && !independent) || tmShowAns) {
+            var jumpDesc = (prob.jumps || []).map(function (j) { return formatClock(j.from) + ' (' + j.label + ') → ' + formatClock(j.to); }).join('; ');
+            tmRows.push(['Jump steps', jumpDesc || 'Direct step']);
+          } else {
+            tmRows.push(['Jump steps', 'Hidden until scaffold or Reveal']);
+          }
+          tmRows.push([prob.mode === 'diff' ? 'Elapsed duration' : 'End time', tmShowAns ? String(prob.answerText || '') : 'Hidden until Reveal']);
+          tmSummary = 'Elapsed-time number line starting at ' + formatClock(prob.start.totalMin) + '. ' + (tmShowAns ? ('Answer: ' + prob.answerText + '.') : 'Answer hidden until Reveal.');
+        }
+        CORE.mountVisualModelDisclosure(doc, visWrap, {
+          kind: 'time-' + String(prob.mode || 'tell'),
+          caption: (prob.mode === 'tell' ? 'Analog clock hand positions' : 'Elapsed-time number line details'),
+          summary: tmSummary,
+          headers: ['Clock / Timeline Part', 'Detail'],
+          rows: tmRows
+        }, tmWasOpen);
+      }
 
       renderBilingualBar(ph);
       $('tm-correction').hidden = ph !== 'fix';

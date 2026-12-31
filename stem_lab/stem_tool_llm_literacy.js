@@ -11263,7 +11263,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   return h('div', { key: c.id, 'data-llm-audit-case': c.id, style: { padding: '10px 12px', borderRadius: '10px', border: '1px solid ' + COLORS.border, background: '#f8fafc' } },
                     h('p', { style: { margin: '0 0 4px', fontSize: '12.5px', fontWeight: 700, color: COLORS.text } }, 'AI Claim: ' + c.claim),
                     h('p', { style: { margin: '0 0 8px', fontSize: '12px', color: COLORS.subtext } }, 'Source Check: ' + c.evidence),
-                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' }, role: 'group', 'aria-label': 'Verification verdict for ' + c.id },
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' }, role: 'group', 'aria-label': __alloT('stem.llm_literacy.verdict_group_aria', 'Verification verdict for {id}').replace('{id}', c.id) },
                       opts.map(function(o) {
                         var active = pick === o.id;
                         return h('button', {

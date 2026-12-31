@@ -4442,7 +4442,125 @@ window.StemLab = window.StemLab || {
                       onClick: function() { upd({ markers: markers.filter(function(_, j) { return j !== row.i; }) }); },
                       className: 'px-2 rounded border border-slate-400' }, '×')));
                 }))
-              )
+              ),
+              // ── Track 7: Signed Distance, Opposites & Absolute-Value Proof Bench (Explore tab only) ──
+              (function() {
+                var db = (_n._distBench && typeof _n._distBench === 'object') ? _n._distBench : {};
+                var dBase = (db.base && typeof db.base === 'object') ? db.base : null;
+                var dTrial = db.trial || null;
+                var ptA = markers.length >= 2 ? markers[0].value : null;
+                var ptB = markers.length >= 2 ? markers[markers.length - 1].value : null;
+                var hasPair = ptA !== null && ptB !== null;
+                var jump = hasPair ? (ptB - ptA) : null;
+                var dist = hasPair ? Math.abs(ptB - ptA) : null;
+                var mid = hasPair ? (ptA + ptB) / 2 : null;
+                var sum = hasPair ? (ptA + ptB) : null;
+                var crossesZero = hasPair && ((ptA < 0 && ptB > 0) || (ptA > 0 && ptB < 0));
+                var isOpposite = hasPair && Math.abs(ptA + ptB) < 1e-9 && ptA !== 0;
+                var snapNow = function() {
+                  if (!hasPair) return null;
+                  return { a: ptA, b: ptB, range: { min: range.min, max: range.max }, dist: dist, jump: jump };
+                };
+                var runDistTrial = function(kind) {
+                  var base = dBase || snapNow();
+                  var nextRange = young ? { min: 0, max: 10 } : { min: -10, max: 10 };
+                  var nextMk;
+                  if (kind === 'opposites') {
+                    nextMk = [{ value: -5, label: 'A', color: '#0284c7' }, { value: 5, label: 'B', color: '#d97706' }];
+                  } else if (kind === 'crossZero') {
+                    nextMk = [{ value: -3, label: 'A', color: '#0284c7' }, { value: 5, label: 'B', color: '#d97706' }];
+                  } else if (kind === 'sameSide') {
+                    nextMk = [{ value: 2, label: 'A', color: '#0284c7' }, { value: 7, label: 'B', color: '#d97706' }];
+                  } else if (kind === 'swap' && hasPair) {
+                    nextRange = { min: range.min, max: range.max };
+                    nextMk = [{ value: ptB, label: 'A', color: '#0284c7' }, { value: ptA, label: 'B', color: '#d97706' }];
+                  } else {
+                    nextMk = [{ value: 2, label: 'A', color: '#0284c7' }, { value: 7, label: 'B', color: '#d97706' }];
+                  }
+                  sfxClick();
+                  upd({ range: nextRange, markers: nextMk, exploreProbe: nextMk[1].value, _distBench: { base: base, trial: kind } });
+                };
+                var freezeDist = function() {
+                  var s = snapNow();
+                  if (!s) return;
+                  sfxClick();
+                  upd({ _distBench: { base: s, trial: null } });
+                };
+                var restoreDist = function() {
+                  if (!dBase) return;
+                  sfxClick();
+                  upd({ range: dBase.range, markers: [{ value: dBase.a, label: 'A', color: '#0284c7' }, { value: dBase.b, label: 'B', color: '#d97706' }], exploreProbe: dBase.b, _distBench: { base: dBase, trial: null } });
+                };
+                var clearDist = function() { upd({ _distBench: null }); };
+                var mapX = function(v) {
+                  var lo = Math.min(range.min, 0, hasPair ? Math.min(ptA, ptB) : 0);
+                  var hi = Math.max(range.max, 0, hasPair ? Math.max(ptA, ptB) : 10);
+                  return 24 + ((v - lo) / (hi - lo || 1)) * 312;
+                };
+                var ruleText = !hasPair ? t('stem.numberline.dist_rule_idle', 'Pick a proof or keep two markers on the line to compare signed jump (B − A) against distance |B − A|.')
+                  : isOpposite ? t('stem.numberline.dist_rule_opposites', 'Additive inverses: opposites sit equal distances from 0, so A + B = 0 and midpoint is 0.')
+                  : crossesZero ? NLE.fill(t('stem.numberline.dist_rule_cross', 'Crossing zero adds distances from 0: |{a}| + |{b}| = {d}.'), { a: dispNum(ptA), b: dispNum(ptB), d: dispNum(dist) })
+                  : dTrial === 'swap' ? t('stem.numberline.dist_rule_swap', 'Distance symmetry: swapping A and B flips the signed jump direction while keeping |B − A| identical.')
+                  : t('stem.numberline.dist_rule_same', 'Same side of zero: distance is the positive difference |B − A|.');
+                var cardBg = ctx.isContrast ? '#000000' : ctx.isDark ? '#0f172a' : '#eff6ff';
+                var cardBd = ctx.isContrast ? '#ffff00' : ctx.isDark ? '#38bdf8' : '#93c5fd';
+                var innerBg = ctx.isContrast ? '#000000' : ctx.isDark ? '#1e293b' : '#ffffff';
+                var ink = ctx.isContrast ? '#ffffff' : ctx.isDark ? '#f1f5f9' : '#0f172a';
+                var muted = ctx.isContrast ? '#ffff00' : ctx.isDark ? '#cbd5e1' : '#334155';
+                return h('section', {
+                  'data-nl-distance-bench': 'true',
+                  'aria-label': t('stem.numberline.dist_bench_title', 'Signed distance, opposites & absolute-value proof'),
+                  className: 'rounded-xl p-3 space-y-2',
+                  style: { background: cardBg, border: '1px solid ' + cardBd, color: ink }
+                },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('strong', { className: 'text-xs font-black', style: { color: ctx.isContrast ? '#ffff00' : ctx.isDark ? '#7dd3fc' : '#1d4ed8' } }, '📏 ' + t('stem.numberline.dist_bench_title', 'Signed distance, opposites & absolute-value proof')),
+                    h('div', { className: 'flex flex-wrap gap-1.5' },
+                      hasPair && h('button', { type: 'button', 'data-nl-dist-freeze': 'true', onClick: freezeDist, style: { minHeight: 44 }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white hover:bg-blue-800' }, '📌 ' + t('stem.numberline.dist_freeze', 'Freeze pair')),
+                      dBase && h('button', { type: 'button', 'data-nl-dist-restore': 'true', onClick: restoreDist, style: { minHeight: 44, background: innerBg, color: ink, borderColor: cardBd }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border' }, '↺ ' + t('stem.numberline.dist_restore', 'Restore pair')),
+                      dBase && h('button', { type: 'button', 'data-nl-dist-clear': 'true', onClick: clearDist, style: { minHeight: 44, background: innerBg, color: ink, borderColor: cardBd }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border' }, t('stem.numberline.dist_clear', 'Clear'))
+                    )
+                  ),
+                  h('div', { role: 'group', 'aria-label': t('stem.numberline.dist_trials_group', 'Distance and opposites proof presets'), className: 'flex flex-wrap gap-1.5' },
+                    !young && h('button', { type: 'button', 'data-nl-dist-trial': 'opposites', 'aria-pressed': dTrial === 'opposites' ? 'true' : 'false', onClick: function() { runDistTrial('opposites'); }, style: { minHeight: 44, background: dTrial === 'opposites' ? '#1d4ed8' : innerBg, color: dTrial === 'opposites' ? '#ffffff' : ink, borderColor: cardBd }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border' }, t('stem.numberline.dist_trial_opposites', 'Opposites (−5 & +5)')),
+                    !young && h('button', { type: 'button', 'data-nl-dist-trial': 'crossZero', 'aria-pressed': dTrial === 'crossZero' ? 'true' : 'false', onClick: function() { runDistTrial('crossZero'); }, style: { minHeight: 44, background: dTrial === 'crossZero' ? '#1d4ed8' : innerBg, color: dTrial === 'crossZero' ? '#ffffff' : ink, borderColor: cardBd }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border' }, t('stem.numberline.dist_trial_cross', 'Cross Zero (−3 to +5)')),
+                    h('button', { type: 'button', 'data-nl-dist-trial': 'sameSide', 'aria-pressed': dTrial === 'sameSide' ? 'true' : 'false', onClick: function() { runDistTrial('sameSide'); }, style: { minHeight: 44, background: dTrial === 'sameSide' ? '#1d4ed8' : innerBg, color: dTrial === 'sameSide' ? '#ffffff' : ink, borderColor: cardBd }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border' }, t('stem.numberline.dist_trial_same', 'Same Side (+2 to +7)')),
+                    hasPair && h('button', { type: 'button', 'data-nl-dist-trial': 'swap', 'aria-pressed': dTrial === 'swap' ? 'true' : 'false', onClick: function() { runDistTrial('swap'); }, style: { minHeight: 44, background: dTrial === 'swap' ? '#1d4ed8' : innerBg, color: dTrial === 'swap' ? '#ffffff' : ink, borderColor: cardBd }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border' }, t('stem.numberline.dist_trial_swap', 'Swap A ↔ B'))
+                  ),
+                  hasPair && h('svg', {
+                    'data-nl-distance-svg': 'true',
+                    viewBox: '0 0 360 72',
+                    role: 'img',
+                    'aria-label': NLE.fill(t('stem.numberline.dist_svg_aria', 'Signed jump from {a} to {b}: jump {j}, distance {d}, midpoint {m}'), { a: dispNum(ptA), b: dispNum(ptB), j: (jump >= 0 ? '+' : '−') + dispNum(Math.abs(jump)), d: dispNum(dist), m: dispNum(mid) }),
+                    style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 8, border: '1px solid #334155' }
+                  },
+                    h('line', { x1: 24, y1: 42, x2: 336, y2: 42, stroke: '#64748b', strokeWidth: 2 }),
+                    h('line', { x1: mapX(0), y1: 32, x2: mapX(0), y2: 52, stroke: '#94a3b8', strokeWidth: 1.5, strokeDasharray: '3 2' }),
+                    h('text', { x: mapX(0), y: 64, fontSize: 9.5, textAnchor: 'middle', fill: '#cbd5e1' }, '0'),
+                    h('line', { x1: mapX(ptA), y1: 24, x2: mapX(ptB), y2: 24, stroke: jump >= 0 ? '#38bdf8' : '#fbbf24', strokeWidth: 3 }),
+                    h('circle', { cx: mapX(ptA), cy: 42, r: 5, fill: '#38bdf8' }),
+                    h('circle', { cx: mapX(ptB), cy: 42, r: 5, fill: '#fbbf24' }),
+                    h('text', { x: (mapX(ptA) + mapX(ptB)) / 2, y: 16, fontSize: 10, fontWeight: 800, textAnchor: 'middle', fill: '#f8fafc' }, (jump >= 0 ? '→ +' : '← −') + dispNum(Math.abs(jump)) + ' (|Δ|=' + dispNum(dist) + ')')
+                  ),
+                  hasPair && h('div', { 'data-nl-dist-delta': 'true', className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                    h('div', { className: 'rounded-lg p-2', style: { background: innerBg, border: '1px solid ' + cardBd } },
+                      h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: muted } }, t('stem.numberline.dist_card_jump', 'Signed jump (B − A)')),
+                      h('div', { className: 'font-mono font-black' }, (jump > 0 ? '+' : jump < 0 ? '−' : '') + dispNum(Math.abs(jump))),
+                      dBase && h('div', { className: 'font-mono text-[0.6875rem]', style: { color: muted } }, NLE.fill(t('stem.numberline.dist_base_jump', 'Base {j}'), { j: (dBase.jump > 0 ? '+' : dBase.jump < 0 ? '−' : '') + dispNum(Math.abs(dBase.jump)) }))
+                    ),
+                    h('div', { className: 'rounded-lg p-2', style: { background: innerBg, border: '1px solid ' + cardBd } },
+                      h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: muted } }, t('stem.numberline.dist_card_abs', 'Distance |B − A|')),
+                      h('div', { className: 'font-mono font-black' }, dispNum(dist)),
+                      dBase && h('div', { className: 'font-mono text-[0.6875rem]', style: { color: muted } }, NLE.fill(t('stem.numberline.dist_base_abs', 'Base {d}'), { d: dispNum(dBase.dist) }))
+                    ),
+                    h('div', { className: 'rounded-lg p-2', style: { background: innerBg, border: '1px solid ' + cardBd } },
+                      h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: muted } }, t('stem.numberline.dist_card_mid', 'Midpoint & sum')),
+                      h('div', { className: 'font-mono font-black' }, NLE.fill(t('stem.numberline.dist_mid_sum', 'Mid {m} · A+B = {s}'), { m: dispNum(mid), s: dispNum(sum) }))
+                    )
+                  ),
+                  h('p', { className: 'text-xs leading-snug', style: { color: muted } }, ruleText)
+                );
+              })()
             );
           };
 
@@ -5617,7 +5735,7 @@ window.StemLab = window.StemLab || {
                       ? t('stem.numberline.fd_cmp_shown', 'Worked comparison · no points')
                       : pred.first !== trueRel ? t('stem.numberline.fd_cmp_fixed', 'You corrected the comparison.')
                       : NLE.fill(t('stem.numberline.fd_cmp_right', 'Spot on: {a} {rel} {b}.'), { a: aR, rel: trueRel, b: bR }), pred.xp ? ' +' + pred.xp + ' XP' : ''),
-                    h('p', { 'data-nl-fd-result': true }, opts.find(function(o) { return o[0] === trueRel; })[2]),
+                    h('p', { 'data-nl-fd-result': true }, (opts.find(function(o) { return o[0] === trueRel; }) || [])[2] || ''),
                     sameParts && sameParts.unit > 1 && h('div', { 'data-nl-fd-parts': true },
                       h('p', { className: 'text-xs font-semibold' }, t('stem.numberline.fd_cmp_explain', 'Both values in equal-sized parts')),
                       h('p', { dir: 'ltr', className: 'font-mono font-bold', style: { overflowWrap: 'anywhere' } },
@@ -8757,7 +8875,7 @@ window.StemLab = window.StemLab || {
             ),
 
             // The tabpanel wraps the hero AND the tab's real content.
-            h('div', Object.assign({ role: 'tabpanel', id: 'numberline-panel-' + tab, 'aria-labelledby': 'numberline-tab-' + tab, tabIndex: 0, className: 'nl-activity space-y-4' },
+            h('div', Object.assign({ role: 'tabpanel', id: 'numberline-panel-' + tab, 'aria-labelledby': 'numberline-tab-' + tab, tabIndex: 0, className: 'nl-activity space-y-3' },
               compactPicker ? { role: 'group', 'aria-labelledby': undefined, 'aria-label': selectedActivity.label } : {}),
               // The integer prompt already gives the first instruction. On a
               // phone, keep the full scale with it and put the overview below.

@@ -86,22 +86,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var st = document.createElement('style');
     st.id = 'allo-singing-studio-css';
     st.textContent = [
-      '.sing-studio-hero { background: linear-gradient(135deg, #1b0a1a 0%, #3a0f2c 52%, #241038 100%); border: 1px solid rgba(251,113,133,0.38); border-radius: 18px; padding: 14px 16px; color: #fff1f2; box-shadow: 0 16px 34px -22px rgba(24,5,20,0.88); min-width: 0; }',
-      '.sing-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-width: 0; }',
-      '.sing-hero-identity { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 300px; min-width: 0; }',
-      '.sing-emblem-box { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, rgba(244,63,94,0.34), rgba(27,10,26,0.92)); border: 1.5px solid rgba(253,164,175,0.56); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(20,5,18,0.55); }',
-      '.sing-subject-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba(244,63,94,0.22); border: 1px solid rgba(253,164,175,0.50); color: #fecdd3; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }',
+      '.sing-studio-hero { background: linear-gradient(135deg, #1b0a1a 0%, #3a0f2c 52%, #241038 100%); border: 1px solid rgba(251,113,133,0.38); border-radius: 16px; padding: 10px 14px; color: #fff1f2; box-shadow: 0 16px 34px -22px rgba(24,5,20,0.88); min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: clip; }',
+      '.sing-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-width: 0; }',
+      '.sing-hero-identity { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 240px; min-width: 0; }',
+      '.sing-emblem-box { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(244,63,94,0.34), rgba(27,10,26,0.92)); border: 1.5px solid rgba(253,164,175,0.56); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(20,5,18,0.55); }',
+      '.sing-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(244,63,94,0.22); border: 1px solid rgba(253,164,175,0.50); color: #fecdd3; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }',
       '.sing-back-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px; background: rgba(20,8,24,0.78); border: 1px solid rgba(253,164,175,0.42); color: #fff1f2; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
       '.sing-back-btn:hover { background: rgba(190,18,60,0.45); border-color: #fda4af; color: #ffffff; }',
-      '.sing-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(253,164,175,0.22); min-width: 0; }',
-      '.sing-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(18,7,22,0.82); border: 1px solid rgba(253,164,175,0.36); color: #ffe4e6; font-size: 11px; font-weight: 700; white-space: nowrap; }',
-      '.sing-vocal-schematic { margin-top: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(16,6,20,0.78); border: 1px solid rgba(253,164,175,0.26); }',
-      '.sing-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(253,164,175,0.22); }',
+      '.sing-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(253,164,175,0.22); min-width: 0; }',
+      '.sing-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(18,7,22,0.82); border: 1px solid rgba(253,164,175,0.36); color: #ffe4e6; font-size: 11px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
+      '.sing-vocal-schematic { margin-top: 6px; padding: 4px 8px; border-radius: 10px; background: rgba(16,6,20,0.78); border: 1px solid rgba(253,164,175,0.26); }',
+      '.sing-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(253,164,175,0.22); }',
       '.sing-starter-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fecdd3; }',
-      '.sing-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(18,7,22,0.86); border: 1px solid rgba(253,164,175,0.40); color: #fff1f2; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
+      '.sing-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 11px; border-radius: 10px; background: rgba(18,7,22,0.86); border: 1px solid rgba(253,164,175,0.40); color: #fff1f2; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
       '.sing-starter-chip:hover:not(:disabled) { background: rgba(190,18,60,0.44); border-color: #fda4af; color: #ffffff; }',
       '.sing-starter-chip[data-active="true"] { background: #be123c; border-color: #fecdd3; color: #ffffff; }',
-      '.sing-tab-btn { min-height: 40px; }',
+      '.sing-tab-btn { min-height: 44px; white-space: normal !important; overflow-wrap: anywhere; max-width: 100%; }',
+      '[data-stem-tool-shell="singing"] { overflow-x: clip; }',
+      '[data-stem-tool-shell="singing"] label, [data-stem-tool-shell="singing"] .inline-flex { max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }',
+      '[data-stem-tool-shell="singing"] select { max-width: 100%; min-width: 0; box-sizing: border-box; }',
       '.sing-studio-hero button:focus-visible, [data-stem-tool-shell="singing"] button:focus-visible { outline: 2.5px solid #fda4af; outline-offset: 2px; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-studio-hero { background: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-emblem-box, .theme-contrast [data-stem-tool-shell="singing"] .sing-subject-badge, .theme-contrast [data-stem-tool-shell="singing"] .sing-telemetry-pill, .theme-contrast [data-stem-tool-shell="singing"] .sing-vocal-schematic { background: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
@@ -16541,14 +16544,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               progress: achievedHealthyVibrato ? '\u2713' : '\u2014' }
           ];
 
-          return h('div', { className: cardClass },
-            h('h3', { className: headingClass + ' text-sm mb-2 flex items-center gap-2' },
+          return h('div', { className: cardClass, style: { padding: '8px 12px' } },
+            h('h3', { className: headingClass + ' text-xs mb-1.5 flex items-center gap-2' },
               '\uD83C\uDFC6', t('stem.singing.quests', 'Quests')),
-            h('div', { className: 'space-y-1.5', role: 'list' },
+            h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-1.5', role: 'list' },
               quests.map(function(q, idx) {
                 return h('div', {
                   key: idx,
-                  className: 'flex items-center gap-3 p-2 rounded-lg ' +
+                  className: 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg min-w-0 ' +
                     (q.done
                       ? (isDark ? 'bg-green-900/30 border border-green-700' : 'bg-green-50 border border-green-200')
                       : (isDark ? 'bg-slate-800 border border-slate-700' : 'bg-slate-50 border border-slate-400')),
@@ -16629,66 +16632,71 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   'aria-live': 'polite'
                 }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-red-400' + (reducedMotion ? '' : ' animate-pulse') }), __alloT('stem.singing.listening_2', 'Listening'))
               ),
-              h('div', { className: 'sing-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.singing.telemetry_aria', 'Live vocal studio telemetry') },
-                h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_studio', 'Studio: {m}', { m: activeTabMeta.label })),
-                h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_range', 'Range: {r}', { r: rangeText })),
-                h('span', { className: 'sing-telemetry-pill' }, isRecording ? __alloT('stem.singing.pill_mic_on', 'Mic: Listening') : __alloT('stem.singing.pill_mic_ready', 'Mic: Standby')),
-                h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_streak', 'Best Streak: {n}', { n: bestStreak }))
-              ),
-              h('div', { className: 'sing-vocal-schematic' },
-                h('svg', {
-                  viewBox: '0 0 580 54',
-                  style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
-                  role: 'img',
-                  'aria-label': __alloT('stem.singing.schematic_aria', 'Vocal acoustic chain from breath support through vocal fold pitch, vocal tract resonance, and intonation analysis')
-                },
-                  h('line', { x1: 126, y1: 27, x2: 156, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  h('line', { x1: 272, y1: 27, x2: 302, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  h('line', { x1: 418, y1: 27, x2: 448, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+              h('details', { className: 'sing-overview-fold', style: { marginTop: 6, borderTop: '1px solid rgba(253,164,175,0.24)', paddingTop: 4 } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: '#fecdd3', listStylePosition: 'inside', minHeight: 28 } },
+                  __alloFmt('stem.singing.pill_studio', 'Studio: {m}', { m: activeTabMeta.label }) + ' · ' + __alloFmt('stem.singing.pill_range', 'Range: {r}', { r: rangeText }) + ' · ' + __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')
+                ),
+                h('div', { className: 'sing-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.singing.telemetry_aria', 'Live vocal studio telemetry') },
+                  h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_studio', 'Studio: {m}', { m: activeTabMeta.label })),
+                  h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_range', 'Range: {r}', { r: rangeText })),
+                  h('span', { className: 'sing-telemetry-pill' }, isRecording ? __alloT('stem.singing.pill_mic_on', 'Mic: Listening') : __alloT('stem.singing.pill_mic_ready', 'Mic: Standby')),
+                  h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_streak', 'Best Streak: {n}', { n: bestStreak }))
+                ),
+                h('div', { className: 'sing-vocal-schematic' },
+                  h('svg', {
+                    viewBox: '0 0 580 54',
+                    style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
+                    role: 'img',
+                    'aria-label': __alloT('stem.singing.schematic_aria', 'Vocal acoustic chain from breath support through vocal fold pitch, vocal tract resonance, and intonation analysis')
+                  },
+                    h('line', { x1: 126, y1: 27, x2: 156, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+                    h('line', { x1: 272, y1: 27, x2: 302, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+                    h('line', { x1: 418, y1: 27, x2: 448, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+                    [
+                      { x: 10, w: 116, tag: '1. BREATH', val: __alloT('stem.singing.chain_breath', 'Warm-up Flow'), idx: 0 },
+                      { x: 156, w: 116, tag: '2. PITCH (f0)', val: __alloT('stem.singing.chain_pitch', 'Hz & Cents'), idx: 1 },
+                      { x: 302, w: 116, tag: '3. FORMANTS', val: __alloT('stem.singing.chain_resonance', 'Tone & Ring'), idx: 2 },
+                      { x: 448, w: 122, tag: '4. PHRASING', val: __alloT('stem.singing.chain_phrasing', 'Vibrato & Ear'), idx: 3 }
+                    ].map(function(node) {
+                      var on = activeAcousticStage === node.idx;
+                      return h('g', { key: node.tag },
+                        h('rect', {
+                          x: node.x, y: 6, width: node.w, height: 42, rx: 9,
+                          fill: on ? 'rgba(244,63,94,0.32)' : 'rgba(22,8,24,0.88)',
+                          stroke: on ? '#fecdd3' : 'rgba(253,164,175,0.40)',
+                          strokeWidth: on ? 2 : 1.2
+                        }),
+                        h('text', { x: node.x + node.w / 2, y: 22, textAnchor: 'middle', fill: '#fecdd3', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, node.tag),
+                        h('text', { x: node.x + node.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, node.val)
+                      );
+                    })
+                  )
+                ),
+                (!isSingAssessTab && !isSingLocked) && h('div', { className: 'sing-starter-bar', role: 'group', 'aria-label': __alloT('stem.singing.quick_starters_aria', 'Quick vocal studio sessions') },
+                  h('span', { className: 'sing-starter-label' }, __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')),
                   [
-                    { x: 10, w: 116, tag: '1. BREATH', val: __alloT('stem.singing.chain_breath', 'Warm-up Flow'), idx: 0 },
-                    { x: 156, w: 116, tag: '2. PITCH (f0)', val: __alloT('stem.singing.chain_pitch', 'Hz & Cents'), idx: 1 },
-                    { x: 302, w: 116, tag: '3. FORMANTS', val: __alloT('stem.singing.chain_resonance', 'Tone & Ring'), idx: 2 },
-                    { x: 448, w: 122, tag: '4. PHRASING', val: __alloT('stem.singing.chain_phrasing', 'Vibrato & Ear'), idx: 3 }
-                  ].map(function(node) {
-                    var on = activeAcousticStage === node.idx;
-                    return h('g', { key: node.tag },
-                      h('rect', {
-                        x: node.x, y: 6, width: node.w, height: 42, rx: 9,
-                        fill: on ? 'rgba(244,63,94,0.32)' : 'rgba(22,8,24,0.88)',
-                        stroke: on ? '#fecdd3' : 'rgba(253,164,175,0.40)',
-                        strokeWidth: on ? 2 : 1.2
-                      }),
-                      h('text', { x: node.x + node.w / 2, y: 22, textAnchor: 'middle', fill: '#fecdd3', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, node.tag),
-                      h('text', { x: node.x + node.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, node.val)
-                    );
+                    { id: 'warmups', label: __alloT('stem.singing.starter_warmup', 'Vocal Warm-ups') },
+                    { id: 'pitch', label: __alloT('stem.singing.starter_pitch', 'Pitch Match') },
+                    { id: 'mirror', label: __alloT('stem.singing.starter_mirror', 'Voice Mirror') },
+                    { id: 'range', label: __alloT('stem.singing.starter_range', 'Map Vocal Range') }
+                  ].map(function(stItem) {
+                    return h('button', {
+                      key: stItem.id,
+                      type: 'button',
+                      className: 'sing-starter-chip',
+                      'data-active': activeTab === stItem.id ? 'true' : 'false',
+                      'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
+                      onClick: function() { setActiveTab(stItem.id); }
+                    }, stItem.label);
                   })
                 )
-              ),
-              (!isSingAssessTab && !isSingLocked) && h('div', { className: 'sing-starter-bar', role: 'group', 'aria-label': __alloT('stem.singing.quick_starters_aria', 'Quick vocal studio sessions') },
-                h('span', { className: 'sing-starter-label' }, __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')),
-                [
-                  { id: 'warmups', label: __alloT('stem.singing.starter_warmup', 'Vocal Warm-ups') },
-                  { id: 'pitch', label: __alloT('stem.singing.starter_pitch', 'Pitch Match') },
-                  { id: 'mirror', label: __alloT('stem.singing.starter_mirror', 'Voice Mirror') },
-                  { id: 'range', label: __alloT('stem.singing.starter_range', 'Map Vocal Range') }
-                ].map(function(stItem) {
-                  return h('button', {
-                    key: stItem.id,
-                    type: 'button',
-                    className: 'sing-starter-chip',
-                    'data-active': activeTab === stItem.id ? 'true' : 'false',
-                    'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
-                    onClick: function() { setActiveTab(stItem.id); }
-                  }, stItem.label);
-                })
               )
             );
           })(),
 
           // Tab navigation
           h('div', {
-            className: 'flex gap-1 p-1 rounded-xl overflow-x-auto ' + (isDark ? 'bg-slate-800' : 'bg-slate-100'),
+            className: 'flex flex-wrap gap-1 p-1 rounded-xl max-w-full ' + (isDark ? 'bg-slate-800' : 'bg-slate-100'),
             role: 'tablist',
             'aria-label': __alloT('stem.singing.singing_lab_sections', 'Singing Lab sections')
           },
@@ -16700,7 +16708,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 'aria-selected': isActive ? 'true' : 'false',
                 'aria-controls': 'singing-panel-' + tab.id,
                 tabIndex: isActive ? 0 : -1,
-                className: 'sing-tab-btn flex-1 px-2 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-rose-400 ' +
+                className: 'sing-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-rose-400 ' +
                   (isActive
                     ? (isDark ? 'bg-rose-600 text-white shadow-sm' : 'bg-white text-rose-700 shadow-sm')
                     : (isDark ? 'transition-colors text-slate-200 hover:bg-slate-700 hover:text-white active:scale-[0.97]' : 'transition-colors text-slate-600 hover:text-slate-700')),
@@ -16739,20 +16747,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // Accent at 55% (light) or 45% toward white (dark) clears 4.5:1 on the tint.
             var heroInk = 'rgb(' + [1, 3, 5].map(function(i) { var c = parseInt(meta.accent.substr(i, 2), 16); return Math.round(isDark ? c + (255 - c) * 0.45 : c * 0.55); }).join(',') + ')';
             return h('div', {
-              className: 'sing-tab-hero mt-2',
+              className: 'sing-tab-hero mt-1.5',
               style: {
-                padding: '12px 14px',
+                padding: '8px 12px',
                 borderRadius: 12,
                 background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
                 border: '1px solid ' + meta.accent + '55',
                 borderLeft: '4px solid ' + meta.accent,
-                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', maxWidth: '100%', boxSizing: 'border-box'
               }
             },
-              h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-              h('div', { style: { flex: 1, minWidth: 220 } },
-                h('h3', { style: { color: heroInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                h('p', { style: { margin: '3px 0 0', color: isDark ? '#cbd5e1' : '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+              h('div', { style: { fontSize: 22, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+              h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
+                h('h3', { style: { color: heroInk, fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+                h('p', { style: { margin: '2px 0 0', color: isDark ? '#cbd5e1' : '#475569', fontSize: 11, lineHeight: 1.4, fontStyle: 'italic' } }, meta.hint)
               )
             );
           })(),
@@ -16826,6 +16834,105 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               );
             })()
           ),
+
+          // Vocal Acoustics Equal-Temperament Frequency & Wavelength Proof Bench (hidden during Interval/Sight-Reading/Resonance/Library assessments)
+          (activeTab === 'pitch' || activeTab === 'range' || activeTab === 'vibrato') && pitchMatchMode !== 'playing' && (function() {
+            var pb = (d._pitchBench && typeof d._pitchBench === 'object') ? d._pitchBench : {};
+            var NOTES = [
+              { id: 'c4', label: __alloT('stem.singing.pb_c4', 'C4 Middle (261.6 Hz)'), midi: 60 },
+              { id: 'a4', label: __alloT('stem.singing.pb_a4', 'A4 Concert (440.0 Hz)'), midi: 69 },
+              { id: 'c5', label: __alloT('stem.singing.pb_c5', 'C5 Soprano (523.3 Hz)'), midi: 72 },
+              { id: 'e5', label: __alloT('stem.singing.pb_e5', 'E5 High (659.3 Hz)'), midi: 76 }
+            ];
+            var curN = NOTES.filter(function(n) { return n.id === pb.id; })[0] || NOTES[1];
+            var midi = (typeof pb.midi === 'number' && pb.midi >= 36 && pb.midi <= 96) ? pb.midi : curN.midi;
+            var base = (pb.baseline && typeof pb.baseline === 'object' && typeof pb.baseline.midi === 'number') ? pb.baseline : null;
+            var freqHz = 440 * Math.pow(2, (midi - 69) / 12);
+            var lamCm = (343 / freqHz) * 100;
+            var baseHz = base ? (440 * Math.pow(2, (base.midi - 69) / 12)) : null;
+            var baseLam = base ? ((343 / baseHz) * 100) : null;
+            var maxHz = Math.max(1000, freqHz, baseHz || 0);
+            var barW = Math.max(8, Math.min(336, (freqHz / maxHz) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (baseHz / maxHz) * 336))) : null;
+            var isHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+            var boxBg = isHC ? '#000000' : (isDark ? '#0f172a' : '#fff1f2');
+            var cardBg = isHC ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isHC ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isHC ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isHC ? '#ffff00' : (isDark ? '#475569' : '#fda4af');
+            var commitPb = function(patch, msg) {
+              var next = Object.assign({ id: curN.id, midi: midi, baseline: base }, patch);
+              upd('_pitchBench', next);
+              if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+            };
+            return h('section', {
+              'data-sing-pitch-bench': 'true',
+              'aria-label': __alloT('stem.singing.pb_region_aria', 'Vocal Pitch Frequency Ratio and Wavelength Proof Bench'),
+              className: 'rounded-2xl p-3 mt-2',
+              style: { background: boxBg, border: (isHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : (isDark ? '#fda4af' : '#9f1239') } }, __alloT('stem.singing.pb_title', 'Vocal Pitch Frequency Ratio & Wavelength Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, 'f = 440 \u00b7 2^((n-69)/12) \u00b7 \u03bb = 343/f \u00b7 MIDI ' + midi)
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.singing.pb_controls_aria', 'Pitch frequency ratio trials') },
+                NOTES.map(function(n) {
+                  var active = curN.id === n.id && midi === n.midi;
+                  return h('button', {
+                    key: n.id, type: 'button', 'data-sing-pitch-trial': n.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitPb({ id: n.id, midi: n.midi }, __alloT('stem.singing.pb_sr_updated', 'Vocal pitch frequency bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isHC ? '#ffff00' : '#be123c') : cardBg, color: active ? (isHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isHC ? '#ffff00' : '#fda4af') : borderCol) }
+                  }, n.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-sing-pitch-trial': 'octave',
+                  onClick: function() { commitPb({ midi: Math.min(93, midi + 12) }, __alloT('stem.singing.pb_sr_octave', 'Raised pitch by one octave (+12 semitones).')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#4338ca', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.singing.pb_octave', '+1 Octave (+12 st)')),
+                h('button', {
+                  type: 'button', 'data-sing-pitch-trial': 'fifth',
+                  onClick: function() { commitPb({ midi: Math.min(93, midi + 7) }, __alloT('stem.singing.pb_sr_fifth', 'Raised pitch by a perfect fifth (+7 semitones).')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#0369a1', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#38bdf8') }
+                }, __alloT('stem.singing.pb_fifth', '+Perfect 5th (+7 st)')),
+                h('button', {
+                  type: 'button', 'data-sing-pitch-action': 'freeze',
+                  onClick: function() { commitPb({ baseline: { id: curN.id, midi: midi } }, __alloT('stem.singing.pb_sr_frozen', 'Pitch baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.singing.pb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-sing-pitch-action': 'restore',
+                  onClick: function() { commitPb({ id: base.id, midi: base.midi }, __alloT('stem.singing.pb_sr_restored', 'Pitch baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#fef3c7', color: isHC ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isHC ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.singing.pb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-sing-pitch-action': 'clear',
+                  onClick: function() { commitPb({ baseline: null }, __alloT('stem.singing.pb_sr_cleared', 'Pitch baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.singing.pb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.singing.pb_svg_aria', 'Fundamental vocal frequency bar in hertz comparing current pitch against any frozen baseline.'), 'data-sing-pitch-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'PITCH (Hz)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isHC ? '#000000' : (isDark ? '#1e293b' : '#fce7f3'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : '#be123c' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isHC ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'f = ' + freqHz.toFixed(1) + ' Hz \u00b7 \u03bb = ' + lamCm.toFixed(1) + ' cm \u00b7 2f = ' + (freqHz * 2).toFixed(0) + ' Hz'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseHz.toFixed(1) + ' Hz \u00b7 f ' + (freqHz / baseHz).toFixed(2) + '\u00d7 \u00b7 \u03bb ' + (lamCm / baseLam).toFixed(2) + '\u00d7') : __alloT('stem.singing.pb_hint', 'Freeze A4, then test +1 Octave (2.00\u00d7 f) or +Perfect 5th (1.50\u00d7 f).'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'freq', k: __alloT('stem.singing.pb_card_freq', 'Fundamental (f\u2080)'), v: freqHz.toFixed(1) + ' Hz', sub: '2nd harmonic: ' + (freqHz * 2).toFixed(1) + ' Hz' },
+                  { id: 'lam', k: __alloT('stem.singing.pb_card_lam', 'Air Wavelength (\u03bb = c/f)'), v: lamCm.toFixed(1) + ' cm', sub: 'MIDI ' + midi + ' (c = 343 m/s)' },
+                  { id: 'ratio', k: __alloT('stem.singing.pb_card_ratio', 'Ratio vs Baseline'), v: base ? ('f ' + (freqHz / baseHz).toFixed(2) + '\u00d7 \u00b7 \u03bb ' + (lamCm / baseLam).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('\u0394 ' + (midi - base.midi >= 0 ? '+' : '') + (midi - base.midi) + ' semitones') : __alloT('stem.singing.pb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-sing-pitch-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
 
           // Bottom info
           h('div', { className: cardClass + ' text-center' },

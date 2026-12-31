@@ -1003,9 +1003,9 @@ describe('the page as files', () => {
       else expect(existsSync(address === './' ? 'index.html' : address.replace(/#.*$/, '')), address).toBe(true);
       if (node.tagName !== 'A') loaded.push(address);
     }
-    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_runtime/packets_results_reader.js', 'packets_math_instruction.js', 'packets_results_math_ui.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_at_report.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
+    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-guided-reader.css', 'packets-page.js', 'packets_guided_reader.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_runtime/packets_results_reader.js', 'packets_math_instruction.js', 'packets_results_math_ui.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_at_report.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
     const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
-    expect(said.textContent).toContain('This page loads seventeen files, all from this site');
+    expect(said.textContent).toContain('This page loads nineteen files, all from this site');
     expect([...said.querySelectorAll('code')].map((node) => node.textContent)).toEqual(loaded.filter((file) => /\.(?:css|js)$/.test(file)));
     for (const file of SCRIPTS) {
       const source = read(file);
@@ -2619,7 +2619,7 @@ describe('the page: files that are not what they seem', () => {
     expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not([data-educator-wayfinding] a):not(.nav-new-tab):not(#scan-more-qr):not(#results-reading-plan):not([href$="#open-followup"])').length).toBe(0);
     for (const link of page.d.querySelectorAll('main a[href$="#open-followup"]')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#open-followup$/);
     for (const link of page.d.querySelectorAll('main a.nav-new-tab:not(#scan-more-qr)')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    expect(page.d.querySelectorAll('script')).toHaveLength(12);
+    expect(page.d.querySelectorAll('script')).toHaveLength(13);
     expect(page.reached).toEqual([]);
     expect(({}).polluted).toBeUndefined();
     page.dom.window.close();

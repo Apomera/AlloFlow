@@ -160,6 +160,12 @@ window.StemLab = window.StemLab || {
     }).join(', ');
     st.textContent = [
       focusSel + ' { outline: 3px solid #0f766e !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(15,118,110,0.22) !important; }',
+      '[data-lifeskills-root] { overflow-x: clip; max-width: 100%; }',
+      ':where([data-lifeskills-root]) :where(*) { min-width: 0; }',
+      '[data-lifeskills-root] [data-lifeskills-udl-nav] input[type="search"] { min-width: min(100%, 160px); }',
+      '@media (max-width: 360px) { [data-lifeskills-root] * { min-width: 0 !important; } }',
+      '[data-lifeskills-root] :is(button, a, label, select, input) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
+      '[data-lifeskills-root] :is(h1, h2, h3, h4, p, span) { overflow-wrap: anywhere; }',
       '.theme-contrast [data-lifeskills-root] :focus-visible, .theme-contrast [data-stem-tool-shell="lifeSkills"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
       '@media (forced-colors: active) {',
       '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
@@ -24035,6 +24041,127 @@ window.StemLab = window.StemLab || {
                 )
               );
             })
+          );
+        })(),
+
+        // Compound Interest & Rule-of-72 Proof Bench (hidden during Challenge/Battle/Lock)
+        (tab !== 'challenge' && tab !== 'battle' && !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked)) && !d._teacherLocked) && (function() {
+          var isHC = !!ctx.isContrast;
+          var cbP = Number.isFinite(d._lsCbP) && d._lsCbP > 0 ? d._lsCbP : 1000;
+          var cbR = Number.isFinite(d._lsCbR) && d._lsCbR > 0 ? d._lsCbR : 6;
+          var cbT = Number.isFinite(d._lsCbT) && d._lsCbT > 0 ? d._lsCbT : 12;
+          var cbBase = (d._lsCbBase && Number.isFinite(d._lsCbBase.final) && d._lsCbBase.final > 0 && Number.isFinite(d._lsCbBase.t2) && d._lsCbBase.t2 > 0) ? d._lsCbBase : null;
+          var cbFinal = cbP * Math.pow(1 + cbR / 100, cbT);
+          var cbInterest = cbFinal - cbP;
+          var cbRule72 = 72 / Math.max(1, cbR);
+          var cbFinalRatio = cbBase && cbBase.final > 0 ? (cbFinal / cbBase.final) : null;
+          var cbT2Ratio = cbBase && cbBase.t2 > 0 ? (cbRule72 / cbBase.t2) : null;
+          var cbScaleMax = Math.max(cbFinal, 5000);
+          var cbPrinW = Math.max(8, Math.round((cbP / cbScaleMax) * 310));
+          var cbIntW = Math.max(4, Math.round((cbInterest / cbScaleMax) * 310));
+          var cbPresets = [
+            { id: 'base', label: __alloT('stem.lifeskills.cb_preset_base', '$1,000 · 6% · 12 yr'), p: 1000, r: 6, t: 12 },
+            { id: '2x_p', label: __alloT('stem.lifeskills.cb_preset_2x_p', '2× Principal ($2,000)'), p: 2000, r: 6, t: 12 },
+            { id: '2x_r', label: __alloT('stem.lifeskills.cb_preset_2x_r', '2× Rate (12% · 12 yr)'), p: 1000, r: 12, t: 12 },
+            { id: '2x_t', label: __alloT('stem.lifeskills.cb_preset_2x_t', '2× Time (6% · 24 yr)'), p: 1000, r: 6, t: 24 }
+          ];
+          return h('section', {
+            'data-ls-compound-bench': 'true',
+            'aria-label': __alloT('stem.lifeskills.cb_region_aria', 'Compound Interest and Rule of 72 Proof Bench'),
+            className: 'rounded-2xl border p-4 shadow-sm space-y-2.5',
+            style: isHC
+              ? { background: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
+              : { background: 'linear-gradient(135deg, #f0fdfa 0%, #ffffff 55%, #eff6ff 100%)', borderColor: '#99f6e4', color: '#0f172a' }
+          },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('div', null,
+                h('h3', { className: 'text-sm font-black', style: { color: isHC ? '#ffff00' : '#0f766e' } },
+                  __alloT('stem.lifeskills.cb_title', '📈 Compound Interest & Rule-of-72 Proof Bench')),
+                h('p', { className: 'text-xs', style: { color: isHC ? '#ffffff' : '#334155' } },
+                  __alloT('stem.lifeskills.cb_formula', 'A = P(1 + r)^t · Doubling time t₂ ≈ 72 / r%'))
+              ),
+              h('button', {
+                type: 'button',
+                'data-ls-cb-pin': 'true',
+                onClick: function() {
+                  if (cbBase) upd('_lsCbBase', null);
+                  else upd('_lsCbBase', { p: cbP, r: cbR, t: cbT, final: cbFinal, t2: cbRule72 });
+                },
+                className: 'min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold border',
+                style: isHC
+                  ? { background: cbBase ? '#ffff00' : '#000000', color: cbBase ? '#000000' : '#ffff00', borderColor: '#ffff00' }
+                  : { background: cbBase ? '#0f766e' : '#ffffff', color: cbBase ? '#ffffff' : '#0f766e', borderColor: '#0f766e' }
+              }, cbBase ? __alloT('stem.lifeskills.cb_clear_base', '✕ Clear Baseline') : __alloT('stem.lifeskills.cb_pin_base', '📌 Pin Baseline'))
+            ),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.lifeskills.cb_presets_aria', 'Compound interest scaling presets'), className: 'flex flex-wrap gap-1.5' },
+              cbPresets.map(function(pr) {
+                var on = cbP === pr.p && cbR === pr.r && cbT === pr.t;
+                return h('button', {
+                  key: pr.id,
+                  type: 'button',
+                  'data-ls-cb-preset': pr.id,
+                  'aria-pressed': on ? 'true' : 'false',
+                  onClick: function() { updMulti({ _lsCbP: pr.p, _lsCbR: pr.r, _lsCbT: pr.t }); },
+                  className: 'min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border',
+                  style: isHC
+                    ? { background: on ? '#ffff00' : '#000000', color: on ? '#000000' : '#ffff00', borderColor: '#ffff00' }
+                    : { background: on ? '#0f766e' : '#ffffff', color: on ? '#ffffff' : '#1e293b', borderColor: on ? '#0f766e' : '#cbd5e1' }
+                }, pr.label);
+              })
+            ),
+            h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2.5' },
+              h('div', null,
+                h('label', { htmlFor: 'ls-cb-p', className: 'flex justify-between text-xs font-bold mb-1' },
+                  h('span', null, __alloT('stem.lifeskills.cb_p_label', 'Principal P ($)')),
+                  h('span', { className: 'font-mono' }, '$' + cbP.toLocaleString())
+                ),
+                h('input', { id: 'ls-cb-p', 'data-ls-cb-slider': 'p', type: 'range', min: 250, max: 5000, step: 250, value: cbP, 'aria-valuetext': '$' + cbP, onChange: function(e) { upd('_lsCbP', Number(e.target.value)); }, className: 'w-full', style: { accentColor: '#0f766e' } })
+              ),
+              h('div', null,
+                h('label', { htmlFor: 'ls-cb-r', className: 'flex justify-between text-xs font-bold mb-1' },
+                  h('span', null, __alloT('stem.lifeskills.cb_r_label', 'Annual rate r (%)')),
+                  h('span', { className: 'font-mono' }, cbR + '%')
+                ),
+                h('input', { id: 'ls-cb-r', 'data-ls-cb-slider': 'r', type: 'range', min: 2, max: 16, step: 1, value: cbR, 'aria-valuetext': __alloT('stem.lifeskills.cb_r_valuetext', '{val} percent').replace('{val}', cbR), onChange: function(e) { upd('_lsCbR', Number(e.target.value)); }, className: 'w-full', style: { accentColor: '#1d4ed8' } })
+              ),
+              h('div', null,
+                h('label', { htmlFor: 'ls-cb-t', className: 'flex justify-between text-xs font-bold mb-1' },
+                  h('span', null, __alloT('stem.lifeskills.cb_t_label', 'Years t')),
+                  h('span', { className: 'font-mono' }, cbT + ' yr')
+                ),
+                h('input', { id: 'ls-cb-t', 'data-ls-cb-slider': 't', type: 'range', min: 4, max: 36, step: 2, value: cbT, 'aria-valuetext': __alloT('stem.lifeskills.cb_t_valuetext', '{val} years').replace('{val}', cbT), onChange: function(e) { upd('_lsCbT', Number(e.target.value)); }, className: 'w-full', style: { accentColor: '#7c3aed' } })
+              )
+            ),
+            h('svg', {
+              'data-ls-cb-svg': 'true',
+              viewBox: '0 0 460 66',
+              role: 'img',
+              'aria-label': __alloT('stem.lifeskills.cb_svg_aria', 'Compound growth bar comparing principal and compound interest earned'),
+              style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: isHC ? '#000000' : '#ffffff', border: '1px solid ' + (isHC ? '#ffff00' : '#cbd5e1') }
+            },
+              h('text', { x: 12, y: 22, fontSize: 11, fontWeight: 700, fill: isHC ? '#ffffff' : '#334155' }, __alloT('stem.lifeskills.cb_svg_principal', 'Principal')),
+              h('rect', { x: 84, y: 11, width: 310, height: 15, rx: 4, fill: isHC ? '#222222' : '#f1f5f9' }),
+              h('rect', { x: 84, y: 11, width: cbPrinW, height: 15, rx: 4, fill: isHC ? '#00ffff' : '#0f766e' }),
+              h('rect', { x: 84 + cbPrinW, y: 11, width: Math.min(310 - cbPrinW, cbIntW), height: 15, rx: 4, fill: isHC ? '#ffff00' : '#2563eb' }),
+              h('text', { x: 400, y: 23, fontSize: 11, fontWeight: 800, fill: isHC ? '#ffff00' : '#0f172a' }, '$' + Math.round(cbFinal).toLocaleString()),
+              h('text', { x: 12, y: 45, fontSize: 11, fontWeight: 700, fill: isHC ? '#ffffff' : '#334155' }, __alloT('stem.lifeskills.cb_svg_rule72', 'Rule of 72')),
+              h('text', { x: 84, y: 45, fontSize: 11, fontWeight: 800, fill: isHC ? '#ffff00' : '#1d4ed8' }, 't₂ = 72 / ' + cbR + ' = ' + cbRule72.toFixed(1) + ' yr  (' + (cbT / cbRule72).toFixed(2) + '× doublings in ' + cbT + ' yr)'),
+              h('text', { x: 84, y: 60, fontSize: 10, fill: isHC ? '#ffffff' : '#475569' },
+                __alloT('stem.lifeskills.cb_svg_hint', '2× principal → 2.00× balance · 2× rate → 0.50× doubling time'))
+            ),
+            h('div', { className: 'flex flex-wrap items-center gap-3 text-xs font-bold' },
+              h('span', { 'data-ls-cb-final': 'true' }, __alloT('stem.lifeskills.cb_final_readout', 'Balance:') + ' $' + Math.round(cbFinal).toLocaleString()),
+              h('span', { 'data-ls-cb-interest': 'true' }, __alloT('stem.lifeskills.cb_interest_readout', 'Interest:') + ' +$' + Math.round(cbInterest).toLocaleString()),
+              h('span', { 'data-ls-cb-t2': 'true' }, __alloT('stem.lifeskills.cb_t2_readout', 'Doubling t₂:') + ' ' + cbRule72.toFixed(1) + ' yr'),
+              cbBase && h('span', {
+                'data-ls-cb-ratio': 'true',
+                role: 'status',
+                className: 'ml-auto px-2.5 py-0.5 rounded-full text-xs font-black border',
+                style: isHC
+                  ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
+                  : { background: '#ccfbf1', color: '#115e59', borderColor: '#5eead4' }
+              }, __alloT('stem.lifeskills.cb_vs_base', 'vs Baseline:') + ' Final ' + cbFinalRatio.toFixed(2) + '× · t₂ ' + cbT2Ratio.toFixed(2) + '×')
+            )
           );
         })(),
 

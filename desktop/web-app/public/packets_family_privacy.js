@@ -363,6 +363,9 @@
     '.en-companion h3{margin:0 0 6px;font-size:.95rem;color:#1e3a8a}' +
     '.foot{margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:.8rem;color:#475569}' +
     '.letter-page+.letter-page{margin-top:28px;padding-top:22px;border-top:2px dashed #94a3b8;break-before:page;page-break-before:always}' +
+    ':focus-visible{outline:3px solid #1e3a8a;outline-offset:2px}' +
+    '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+    '@media (forced-colors:active){body,.student-pill,.school-pill,.qr-card,.en-companion{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
     '@media print{body{margin:0;padding:12px}.letter-page+.letter-page{margin-top:0;padding-top:0;border-top:0}}';
 
   function buildFamilyPrivacyLetterHtml(opts) {
@@ -373,9 +376,9 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>' + escHtml(c.title) + '</title>\n' +
-      '<style>' + LETTER_STYLE + '</style>\n</head>\n<body>\n' +
+      '<style>' + LETTER_STYLE + '</style>\n</head>\n<body>\n<main>\n' +
       renderLetterBodyFragment(opts) + '\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function buildBatchFamilyPrivacyLettersHtml(letters, sharedOpts) {
@@ -391,9 +394,9 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>AlloFlow Family Privacy &amp; QR Letters (' + list.length + ')</title>\n' +
-      '<style>' + LETTER_STYLE + '</style>\n</head>\n<body>\n' +
+      '<style>' + LETTER_STYLE + '</style>\n</head>\n<body>\n<main>\n' +
       fragments + '\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function openHtmlPopupOrDownload(html, filename) {

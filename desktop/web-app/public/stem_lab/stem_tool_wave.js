@@ -7957,7 +7957,7 @@ window.StemLab = window.StemLab || {
                 waveCvdSafe && React.createElement("div", {
                   'data-wave-cvd-legend': '1',
                   role: 'note',
-                  'aria-label': 'Okabe-Ito wave interference and spectrum channel key with dash and marker cues',
+                  'aria-label': __alloT('stem.wave.cvd_legend_aria', 'Okabe-Ito wave interference and spectrum channel key with dash and marker cues'),
                   style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 8, marginTop: 8, padding: 10, borderRadius: 10, background: '#020617', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 12, lineHeight: 1.5 }
                 },
                   [

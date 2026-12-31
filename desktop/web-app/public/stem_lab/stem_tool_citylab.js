@@ -44,7 +44,7 @@
     if (!document.getElementById('allo-citylab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-citylab-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"cityLab\"]{overflow-x:clip}[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"cityLab\"] label{max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere}[data-stem-tool-shell=\"cityLab\"] select{max-width:100%;min-width:0;box-sizing:border-box}[data-stem-tool-shell=\"cityLab\"] button:not([id^=\"citylab-parcel-\"]){max-width:100%;white-space:normal;overflow-wrap:anywhere}@media (forced-colors:active){[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-city-albedo-bench]{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}[data-city-albedo-bench] button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}[data-city-albedo-bench] button[aria-pressed=\"true\"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -5900,6 +5900,12 @@
       // a copy holding any work opens marked imported (no XP, the file-import
       // rule) and the student is told. A project reload never gets here.
       var openedFromDevice = false;
+      var stAlbedo = React.useState(function () {
+        var b = (d && d._albedoBench && typeof d._albedoBench === 'object') ? d._albedoBench : {};
+        return Object.assign({ id: 'asphalt', albedo: 0.10, runoffC: 0.90, irr: 1000, baseline: null }, b);
+      });
+      var albedoBench = stAlbedo[0];
+      var setAlbedoBench = stAlbedo[1];
       var stPlan = React.useState(function () {
         var fromProject = d.plan ? restorePlan(d.plan) : null;
         if (fromProject) return fromProject;
@@ -11493,6 +11499,112 @@
         // "tab panel" really contains what the tab opened.
         h('div', { role: 'tabpanel', id: 'citylab-panel-' + activeTab, 'aria-labelledby': 'citylab-tab-' + activeTab },
           body),
+
+        // ── Urban Heat Island Albedo & Stormwater Runoff Proof Bench (non-spoiler, Design & Assumption Lab only) ──
+        ((activeTab === 'design' || activeTab === 'assume') && !teacher.lockTown) && (function () {
+          var ab = (albedoBench && typeof albedoBench === 'object') ? albedoBench : {};
+          var SURFACES = [
+            { id: 'asphalt', label: t('stem.citylab.ab_asphalt', 'Dark Asphalt (\u03b1 0.10 \u00b7 C 0.90)'), albedo: 0.10, runoffC: 0.90, irr: 1000 },
+            { id: 'coolroof', label: t('stem.citylab.ab_coolroof', 'Cool Roof + Permeable (\u03b1 0.55 \u00b7 C 0.45)'), albedo: 0.55, runoffC: 0.45, irr: 1000 },
+            { id: 'canopy', label: t('stem.citylab.ab_canopy', 'Tree Canopy Park (\u03b1 0.25 \u00b7 C 0.20)'), albedo: 0.25, runoffC: 0.20, irr: 1000 },
+            { id: 'mixed', label: t('stem.citylab.ab_mixed', 'Mixed Urban Block (\u03b1 0.30 \u00b7 C 0.65)'), albedo: 0.30, runoffC: 0.65, irr: 1000 }
+          ];
+          var curS = SURFACES.filter(function (s) { return s.id === ab.id; })[0] || SURFACES[0];
+          var alpha = (typeof ab.albedo === 'number' && ab.albedo >= 0 && ab.albedo <= 0.95) ? ab.albedo : curS.albedo;
+          var rC = (typeof ab.runoffC === 'number' && ab.runoffC >= 0.05 && ab.runoffC <= 1) ? ab.runoffC : curS.runoffC;
+          var irr = (typeof ab.irr === 'number' && ab.irr >= 200 && ab.irr <= 2000) ? ab.irr : curS.irr;
+          var base = (ab.baseline && typeof ab.baseline === 'object' && typeof ab.baseline.albedo === 'number') ? ab.baseline : null;
+          var qAbs = (1 - alpha) * irr;
+          var baseQ = base ? ((1 - base.albedo) * base.irr) : null;
+          var baseC = base ? base.runoffC : null;
+          var maxQ = Math.max(1000, qAbs, baseQ || 0);
+          var barW = Math.max(8, Math.min(336, (qAbs / maxQ) * 336));
+          var baseX = baseQ != null ? (108 + Math.max(4, Math.min(336, (baseQ / maxQ) * 336))) : null;
+          var boxBg = onDark ? '#000000' : '#f0f9ff';
+          var cardBg = onDark ? '#000000' : '#ffffff';
+          var bInk = onDark ? '#ffff00' : '#0f172a';
+          var bSub = onDark ? '#ffffff' : '#334155';
+          var bBorder = onDark ? '#ffff00' : '#7dd3fc';
+          var commitAb = function (patch, msg) {
+            var next = Object.assign({ id: curS.id, albedo: alpha, runoffC: rC, irr: irr, baseline: base }, patch);
+            setAlbedoBench(next);
+            if (typeof setToolData === 'function') {
+              setToolData(function (prev) {
+                var p = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+                var cur = (p._cityLab && typeof p._cityLab === 'object') ? p._cityLab : {};
+                return Object.assign({}, p, { _cityLab: Object.assign({}, cur, { _albedoBench: next }) });
+              });
+            }
+            if (msg && typeof announceToSR === 'function') announceToSR(msg);
+          };
+          return h('section', {
+            'data-city-albedo-bench': 'true',
+            'aria-label': t('stem.citylab.ab_region_aria', 'Urban Heat Island Albedo and Stormwater Runoff Proof Bench'),
+            className: 'rounded-2xl p-3 mt-3',
+            style: { background: boxBg, border: (onDark ? '2px solid ' : '1px solid ') + bBorder, color: bInk, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+          },
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 } },
+              h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: onDark ? '#ffff00' : '#0c4a6e' } }, t('stem.citylab.ab_title', 'Urban Heat Island Albedo & Stormwater Runoff Proof Bench')),
+              h('span', { style: { fontSize: 11.5, fontFamily: 'monospace', color: bSub, overflowWrap: 'anywhere' } }, t('stem.citylab.ab_formula', 'Q_abs = (1 \u2212 \u03b1)\u00b7I \u00b7 Runoff R = C\u00b7P'))
+            ),
+            h('div', { role: 'group', 'aria-label': t('stem.citylab.ab_group_aria', 'Urban surface albedo and runoff trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+              SURFACES.map(function (s) {
+                var on = curS.id === s.id && Math.abs(alpha - s.albedo) < 0.001 && Math.abs(rC - s.runoffC) < 0.001 && Math.abs(irr - s.irr) < 1;
+                return h('button', {
+                  key: s.id, type: 'button', 'data-city-albedo-trial': s.id, 'aria-pressed': on ? 'true' : 'false',
+                  onClick: function () { commitAb({ id: s.id, albedo: s.albedo, runoffC: s.runoffC, irr: s.irr }, s.label); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: on ? (onDark ? '#ffff00' : '#0369a1') : cardBg, color: on ? (onDark ? '#000000' : '#ffffff') : bInk, border: '1.5px solid ' + bBorder }
+                }, s.label);
+              }),
+              h('button', {
+                type: 'button', 'data-city-albedo-trial': 'retrofit-cool',
+                onClick: function () { commitAb({ id: 'coolroof', albedo: 0.55, runoffC: 0.45, irr: irr, baseline: base || { id: curS.id, albedo: alpha, runoffC: rC, irr: irr } }, t('stem.citylab.ab_sr_cool', 'Applied cool roof and permeable paving retrofit.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: onDark ? '#000000' : '#047857', color: onDark ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (onDark ? '#ffff00' : '#34d399') }
+              }, t('stem.citylab.ab_retrofit', 'Retrofit Cool + Permeable')),
+              h('button', {
+                type: 'button', 'data-city-albedo-trial': 'double-sun',
+                onClick: function () { commitAb({ id: 'custom', irr: Math.min(2000, irr * 2), baseline: base || { id: curS.id, albedo: alpha, runoffC: rC, irr: irr } }, t('stem.citylab.ab_sr_sun', 'Doubled peak solar irradiance.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: onDark ? '#000000' : '#4338ca', color: onDark ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (onDark ? '#ffff00' : '#818cf8') }
+              }, t('stem.citylab.ab_double_sun', '2\u00d7 Solar Irradiance')),
+              h('button', {
+                type: 'button', 'data-city-albedo-action': 'freeze',
+                onClick: function () { commitAb({ baseline: { id: curS.id, albedo: alpha, runoffC: rC, irr: irr } }, t('stem.citylab.ab_sr_frozen', 'Surface heat and runoff baseline frozen.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: bInk, border: '1.5px solid ' + bBorder }
+              }, t('stem.citylab.ab_freeze', 'Freeze Baseline')),
+              base && h('button', {
+                type: 'button', 'data-city-albedo-action': 'restore',
+                onClick: function () { commitAb({ id: base.id, albedo: base.albedo, runoffC: base.runoffC, irr: base.irr }, t('stem.citylab.ab_sr_restored', 'Surface baseline restored.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: onDark ? '#000000' : '#fef3c7', color: onDark ? '#ffff00' : '#78350f', border: '1.5px solid ' + (onDark ? '#ffff00' : '#d97706') }
+              }, t('stem.citylab.ab_restore', 'Restore Baseline')),
+              base && h('button', {
+                type: 'button', 'data-city-albedo-action': 'clear',
+                onClick: function () { commitAb({ baseline: null }, t('stem.citylab.ab_sr_cleared', 'Surface baseline cleared.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: bSub, border: '1px solid ' + bBorder }
+              }, t('stem.citylab.ab_clear', 'Clear Baseline'))
+            ),
+            h('svg', { role: 'img', 'aria-label': t('stem.citylab.ab_svg_aria', 'Absorbed solar heat flux bar in watts per square meter comparing current urban surface against any frozen baseline.'), 'data-city-albedo-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + bBorder, marginBottom: 8 } },
+              h('text', { x: 10, y: 20, fill: bInk, fontSize: 10, fontWeight: 800 }, 'HEAT (W/m\u00b2)'),
+              h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: onDark ? '#000000' : '#e0f2fe', stroke: bBorder, strokeWidth: 1 }),
+              h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: onDark ? '#ffff00' : '#0369a1' }),
+              baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: onDark ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+              h('text', { x: 108, y: 46, fill: bInk, fontSize: 10, fontWeight: 800 }, 'Q_abs = ' + Math.round(qAbs) + ' W/m\u00b2 \u00b7 \u03b1 = ' + alpha.toFixed(2) + ' \u00b7 Runoff C = ' + rC.toFixed(2)),
+              h('text', { x: 108, y: 60, fill: bSub, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + Math.round(baseQ) + ' W/m\u00b2 \u00b7 Heat ' + (qAbs / baseQ).toFixed(2) + '\u00d7 \u00b7 Runoff ' + (rC / baseC).toFixed(2) + '\u00d7') : t('stem.citylab.ab_hint', 'Freeze Dark Asphalt, then test Cool + Permeable (0.50\u00d7 heat & runoff).'))
+            ),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+              [
+                { id: 'heat', k: t('stem.citylab.ab_card_heat', 'Absorbed Solar Flux'), v: Math.round(qAbs) + ' W/m\u00b2', sub: Math.round((1 - alpha) * 100) + '% absorbed of ' + Math.round(irr) + ' W/m\u00b2' },
+                { id: 'runoff', k: t('stem.citylab.ab_card_runoff', 'Stormwater Runoff Share'), v: Math.round(rC * 100) + '%', sub: 'Rational coeff C = ' + rC.toFixed(2) + ' (infiltrates ' + Math.round((1 - rC) * 100) + '%)' },
+                { id: 'ratio', k: t('stem.citylab.ab_card_ratio', 'Change vs Baseline'), v: base ? ('Heat ' + (qAbs / baseQ).toFixed(2) + '\u00d7 \u00b7 Runoff ' + (rC / baseC).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + Math.round(baseQ) + ' W/m\u00b2 \u00b7 C ' + baseC.toFixed(2)) : t('stem.citylab.ab_no_base', 'No baseline frozen') }
+              ].map(function (card) {
+                return h('div', { key: card.id, 'data-city-albedo-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + bBorder, minWidth: 0 } },
+                  h('div', { style: { fontSize: 11, fontWeight: 700, color: bSub } }, card.k),
+                  h('div', { style: { fontSize: 15, fontWeight: 900, color: bInk, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                  h('div', { style: { fontSize: 11, color: bSub } }, card.sub)
+                );
+              })
+            )
+          );
+        })(),
 
         h('p', { className: 'text-[0.625rem] mt-3 text-center', style: { color: dim } },
           fmt(t('stem.citylab.footer', 'Runoff uses the rational method with published coefficients; costs are unit costs times quantities. Both are screening estimates for teaching, not engineering design. {town} is a fictional town, so nothing here misrepresents a real place.'), { town: scen.town }))

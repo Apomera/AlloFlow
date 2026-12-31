@@ -94,13 +94,28 @@ function ffmpegToWav() {
   };
 }
 
+// Any clip -> 24 kHz mono 48 kbps CBR MP3 (iPad/Safari portable and ~8x smaller than WAV).
+function ffmpegToMp3() {
+  const cache = new Map();
+  return async uri => {
+    if (cache.has(uri)) return cache.get(uri);
+    const input = Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64');
+    const out = execFileSync('ffmpeg', ['-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', '24000', '-b:a', '48k', '-write_xing', '0', '-id3v2_version', '0', '-bitexact', '-map_metadata', '-1', '-f', 'mp3', 'pipe:1'],
+      { input, maxBuffer: 64 * 1024 * 1024 });
+    if (!out || !out.length) throw new Error('ffmpeg did not return an MP3');
+    const mp3 = 'data:audio/mpeg;base64,' + out.toString('base64');
+    cache.set(uri, mp3);
+    return mp3;
+  };
+}
+
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
     const name = argv[i];
     if (!/^--[a-z-]+$/.test(name)) throw new Error('Unexpected argument: ' + name);
     const key = name.slice(2);
-    if (['any-word', 'keep-webm', 'show-letters', 'keep-word-starts', 'help'].includes(key)) args[key] = true;
+    if (['any-word', 'keep-webm', 'wav', 'show-letters', 'keep-word-starts', 'help'].includes(key)) args[key] = true;
     else { if (i + 1 >= argv.length) throw new Error('Missing value for ' + name); args[key] = argv[++i]; }
   }
   return args;
@@ -155,7 +170,7 @@ async function main(argv) {
   if (!hasFfmpeg) console.log(args['keep-webm'] ? 'ffmpeg is not on PATH: WebM clips ship unconverted.' : 'ffmpeg is not on PATH: items whose clips are WebM become exceptions (or pass --keep-webm).');
   const result = await builder.buildPacket({ words, activities, reviewedWordStarts,
     length: args.length ? Number(args.length) : undefined, title: args.title, learnerLabel: args.learner, seed, core, dictionary, banks: loadBanks(), loader, wordlist,
-    showLetters: !!args['show-letters'], toWav: hasFfmpeg ? ffmpegToWav() : undefined, allowUnconverted: !!args['keep-webm'], picked });
+    showLetters: !!args['show-letters'], toWav: hasFfmpeg ? (args.wav ? ffmpegToWav() : ffmpegToMp3()) : undefined, allowUnconverted: !!args['keep-webm'], picked });
   console.log(summary(result, picked));
   if (!result.html) { console.log('Nothing could be built: no file written.'); process.exitCode = 1; return; }
   const out = path.resolve(args.out);
@@ -165,5 +180,5 @@ async function main(argv) {
   console.log(`Wrote ${out}: ${Math.round(Buffer.byteLength(result.html) / 1024)} KB, sha256 ${result.sha256}`);
 }
 
-module.exports = { loadParts, loadBanks, loadShardClips, SHARD_STORE, ffmpegOnPath, ffmpegToWav, summary };
+module.exports = { loadParts, loadBanks, loadShardClips, SHARD_STORE, ffmpegOnPath, ffmpegToWav, ffmpegToMp3, summary };
 if (require.main === module) main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });

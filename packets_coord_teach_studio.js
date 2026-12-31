@@ -329,7 +329,7 @@
     var svg = svgEl(doc, 'svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'cp-visual-svg',
-      role: 'img',
+      role: 'group',
       'data-cp-grid': '1',
       'aria-label': 'Four-quadrant coordinate plane from -8 to 8 for ' + (prob ? prob.expr : 'graphing')
     });
@@ -731,10 +731,11 @@
       var rows = buildXyTableRows(prob);
       var tbl = doc.createElement('table');
       tbl.className = 'cp-xy-table';
+      tbl.setAttribute('aria-label', 'Synchronized x and y coordinate table');
       var thead = doc.createElement('thead');
       var hr = doc.createElement('tr');
       ['x', prob.kind === 'system' ? 'y₁' : 'y'].concat(prob.kind === 'system' ? ['y₂'] : []).forEach(function (col) {
-        var th = doc.createElement('th'); th.textContent = col; hr.appendChild(th);
+        var th = doc.createElement('th'); th.scope = 'col'; th.textContent = col; hr.appendChild(th);
       });
       thead.appendChild(hr);
       tbl.appendChild(thead);
@@ -802,12 +803,29 @@
       else $('cp-expr').textContent = prob.expr;
 
       var vis = $('cp-visual');
+      var cpWasOpen = !!vis.querySelector('details.math-model-table-disclosure[open]');
       vis.replaceChildren();
       vis.appendChild(buildCoordPlaneSvg(doc, prob, {
         showTarget: ph === 'plot' || ph === 'fix' || rev,
         showSlopeTriangle: showSlopeTriangle || ph === 'fix',
         plottedPoints: plottedPoints
       }));
+      if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+        var cpShowAns = rev || ph === 'fix';
+        var cpRows = [
+          ['Problem', String(prob.expr || '')],
+          ['Grid range', 'x from -8 to 8, y from -8 to 8'],
+          ['Plotted points', plottedPoints.length ? plottedPoints.map(function (pt) { return '(' + fmtNum(pt.x) + ', ' + fmtNum(pt.y) + ')'; }).join(', ') : 'None plotted yet'],
+          ['Answer', cpShowAns ? String(prob.answerText || '') : 'Hidden until Reveal']
+        ];
+        CORE.mountVisualModelDisclosure(doc, vis, {
+          kind: 'coord-' + String(prob.kind || 'plane'),
+          caption: 'Coordinate plane details for ' + String(prob.expr || 'graphing'),
+          summary: 'Four-quadrant coordinate grid (-8 to 8) for ' + String(prob.expr || 'graphing') + '. ' + (cpShowAns ? ('Solution: ' + String(prob.answerText || '') + '.') : 'Solution stays hidden until Reveal.'),
+          headers: ['Feature', 'Value'],
+          rows: cpRows
+        }, cpWasOpen);
+      }
       renderXyTable(prob, ph === 'plot' || ph === 'fix' || rev);
 
       $('cp-toggle-slope').setAttribute('aria-pressed', String(showSlopeTriangle));

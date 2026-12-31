@@ -19235,7 +19235,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
           return React.createElement("div", {
               ref: ptRootRef,
-              className: "pt-sim-shell max-w-6xl mx-auto",
+              className: "pt-sim-shell max-w-6xl mx-auto max-w-full overflow-x-hidden",
               style: isContrast ? { background: palette.bg, color: palette.text } : (isDark ? { background: '#0f172a', color: '#f1f5f9', borderRadius: 16, padding: 12 } : undefined),
               'data-plate-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
               'data-cvd-palette': ptCvdSafe ? 'okabe-ito' : 'standard',
@@ -19250,7 +19250,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
             // Header — Bespoke Plate Tectonics Earth Lab Hero Deck
 
-            React.createElement("div", { className: "mb-6 text-center" },
+            React.createElement("div", { className: "mb-3 text-center" },
 
               React.createElement("div", { className: "pt-hero-deck", 'data-pt-hero': 'true' },
                 React.createElement("div", { className: "pt-hero-top" },
@@ -19320,7 +19320,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 ptCvdSafe && React.createElement("div", {
                   'data-platetectonics-cvd-legend': '1',
                   role: 'note',
-                  'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram') + ' (Okabe-Ito)',
+                  'aria-label': __alloT('stem.platetectonics.plate_boundary_okabe_ito_aria', '{title} (Okabe-Ito)').replace('{title}', __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram')),
                   style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
                 },
                   [
@@ -19478,7 +19478,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                     value: d._ptSearch || "",
                     onChange: function(e) { upd({ _ptSearch: e.target.value, _ptCategory: null }); ptScreenField('pt_search', e.target.value); },
                     onBlur: function(e) { ptScreenField('pt_search', e.target.value); },
-                    className: "min-h-10 px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "border-slate-700 bg-slate-900 text-slate-200" : "border-slate-300 bg-white text-slate-700")
+                    className: "min-h-10 w-full max-w-full min-w-0 sm:w-auto px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "border-slate-700 bg-slate-900 text-slate-200" : "border-slate-300 bg-white text-slate-700")
                   }),
                   !!d._ptSearch && React.createElement('button', {
                     type: 'button', 'data-pt-search-clear': 'true',
@@ -20005,6 +20005,102 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
               // The mission card, readouts and quick controls, now under the
               // model they describe rather than above it.
               renderSimulationFocus(),
+
+              // ── Track 8: Deep-Time Plate Velocity & Basin-Growth Proof Bench ──
+              (function () {
+                var rb = (d._rateBench && typeof d._rateBench === 'object') ? d._rateBench : {};
+                var rBase = (rb.base && typeof rb.base === 'object') ? rb.base : null;
+                var rateCmYr = (typeof rb.rateCmYr === 'number' && isFinite(rb.rateCmYr) && rb.rateCmYr > 0) ? rb.rateCmYr : +(Math.max(0.5, speed * 5.0)).toFixed(1);
+                var timeMa = (typeof rb.timeMa === 'number' && isFinite(rb.timeMa) && rb.timeMa > 0) ? rb.timeMa : 10;
+                var distKm = +(rateCmYr * 10 * timeMa).toFixed(0);
+                var maxKm = Math.max(1000, distKm, rBase ? rBase.distKm : 0);
+                var vRatio = rBase && rBase.rateCmYr > 0 ? (rateCmYr / rBase.rateCmYr) : 1;
+                var dRatio = rBase && rBase.distKm > 0 ? (distKm / rBase.distKm) : 1;
+                var freezeRate = function () {
+                  upd({ _rateBench: Object.assign({}, rb, { rateCmYr: rateCmYr, timeMa: timeMa, base: { rateCmYr: rateCmYr, timeMa: timeMa, distKm: distKm, speed: speed } }) });
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.platetectonics.rate_sr_freeze', 'Baseline plate rate frozen at {v} cm/yr ({km} km over {t} Ma).').replace('{v}', rateCmYr.toFixed(1)).replace('{km}', String(distKm)).replace('{t}', String(timeMa)));
+                };
+                var restoreRate = function () {
+                  if (!rBase) return;
+                  upd({ speed: rBase.speed, _rateBench: Object.assign({}, rb, { rateCmYr: rBase.rateCmYr, timeMa: rBase.timeMa, trial: null }) });
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.platetectonics.rate_sr_restore', 'Restored baseline plate rate {v} cm/yr.').replace('{v}', rBase.rateCmYr.toFixed(1)));
+                };
+                var clearRate = function () { upd({ _rateBench: { rateCmYr: rateCmYr, timeMa: timeMa } }); };
+                var runRateTrial = function (id, nextRate, nextSpeed) {
+                  upd({ speed: nextSpeed, _rateBench: Object.assign({}, rb, { rateCmYr: nextRate, timeMa: timeMa, trial: id }) });
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.platetectonics.rate_sr_set', 'Plate velocity set to {v} cm/yr: {km} km over {t} Ma.').replace('{v}', nextRate.toFixed(1)).replace('{km}', String(Math.round(nextRate * 10 * timeMa))).replace('{t}', String(timeMa)));
+                };
+                var setHorizon = function (ma) {
+                  upd({ _rateBench: Object.assign({}, rb, { rateCmYr: rateCmYr, timeMa: ma }) });
+                };
+                var whyText = rBase && Math.abs(dRatio - 1) > 0.02
+                  ? __alloT('stem.platetectonics.rate_why_double', 'At {v} cm/yr (fingernail-growth speed), plates shift {km} km in {t} Ma — doubling speed doubles ocean opening or subduction recycling.').replace('{v}', rateCmYr.toFixed(1)).replace('{km}', String(distKm)).replace('{t}', String(timeMa))
+                  : __alloT('stem.platetectonics.rate_why_same', '1 cm/yr equals 10 km every million years. Freeze a baseline rate, then compare slow rifting (2.5 cm/yr) against fast subduction (8–14 cm/yr).');
+                var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#fff7ed');
+                var cardBd = isContrast ? '#ffff00' : (isDark ? '#475569' : '#fed7aa');
+                var tileBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+                var ink = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+                var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+                var btnCls = function (active) {
+                  return 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none ' +
+                    (active ? 'bg-red-700 text-white border-red-700' : (isDark ? 'bg-slate-900 text-slate-100 border-slate-600 hover:bg-slate-800' : 'bg-white text-slate-800 border-orange-300 hover:bg-orange-50'));
+                };
+                return React.createElement('section', {
+                  'data-pt-rate-bench': 'true',
+                  'aria-label': __alloT('stem.platetectonics.rate_bench_aria', 'Deep-time plate velocity and displacement proof bench'),
+                  className: 'rounded-2xl p-3.5 border space-y-2.5 max-w-full min-w-0',
+                  style: { background: cardBg, borderColor: cardBd, color: ink }
+                },
+                  React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    React.createElement('div', { className: 'text-sm font-black', style: { color: isContrast ? '#ffff00' : (isDark ? '#fdba74' : '#9a3412') } }, '\u23F3 ' + __alloT('stem.platetectonics.rate_bench_title', 'Deep-time plate velocity & basin-growth proof (d = v × t)')),
+                    React.createElement('div', { className: 'flex flex-wrap gap-1.5' },
+                      React.createElement('button', { type: 'button', 'data-pt-rate-freeze': 'true', onClick: freezeRate, className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold bg-red-700 text-white hover:bg-red-800 focus:ring-2 focus:ring-yellow-500 focus:outline-none' }, '\uD83D\uDCCC ' + __alloT('stem.platetectonics.rate_freeze', 'Freeze rate')),
+                      rBase && React.createElement('button', { type: 'button', 'data-pt-rate-restore': 'true', onClick: restoreRate, className: btnCls(false) }, '\u21BA ' + __alloT('stem.platetectonics.rate_restore', 'Restore baseline')),
+                      rBase && React.createElement('button', { type: 'button', 'data-pt-rate-clear': 'true', onClick: clearRate, className: btnCls(false) }, __alloT('stem.platetectonics.rate_clear', 'Clear'))
+                    )
+                  ),
+                  React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.platetectonics.rate_trials_group', 'Plate motion rate presets'), className: 'flex flex-wrap items-center gap-1.5' },
+                    React.createElement('button', { type: 'button', 'data-pt-rate-trial': 'mar', 'aria-pressed': Math.abs(rateCmYr - 2.5) < 0.05 ? 'true' : 'false', onClick: function () { runRateTrial('mar', 2.5, 0.5); }, className: btnCls(Math.abs(rateCmYr - 2.5) < 0.05) }, __alloT('stem.platetectonics.rate_mar', 'Mid-Atlantic (2.5 cm/yr)')),
+                    React.createElement('button', { type: 'button', 'data-pt-rate-trial': 'saf', 'aria-pressed': Math.abs(rateCmYr - 5.0) < 0.05 ? 'true' : 'false', onClick: function () { runRateTrial('saf', 5.0, 1.0); }, className: btnCls(Math.abs(rateCmYr - 5.0) < 0.05) }, __alloT('stem.platetectonics.rate_saf', 'San Andreas (5.0 cm/yr)')),
+                    React.createElement('button', { type: 'button', 'data-pt-rate-trial': 'nazca', 'aria-pressed': Math.abs(rateCmYr - 8.0) < 0.05 ? 'true' : 'false', onClick: function () { runRateTrial('nazca', 8.0, 1.5); }, className: btnCls(Math.abs(rateCmYr - 8.0) < 0.05) }, __alloT('stem.platetectonics.rate_nazca', 'Nazca Subduction (8.0 cm/yr)')),
+                    React.createElement('button', { type: 'button', 'data-pt-rate-trial': 'epr', 'aria-pressed': Math.abs(rateCmYr - 14.0) < 0.05 ? 'true' : 'false', onClick: function () { runRateTrial('epr', 14.0, 2.0); }, className: btnCls(Math.abs(rateCmYr - 14.0) < 0.05) }, __alloT('stem.platetectonics.rate_epr', 'East Pacific Rise (14 cm/yr)')),
+                    React.createElement('button', { type: 'button', 'data-pt-rate-trial': 'double', onClick: function () { var nr = +(Math.min(20, rateCmYr * 2)).toFixed(1); runRateTrial('double', nr, Math.min(2.0, +(speed * 2).toFixed(1))); }, className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 focus:ring-2 focus:ring-yellow-500 focus:outline-none' }, __alloT('stem.platetectonics.rate_double', 'Double Rate (×2)')),
+                    [1, 10, 50].map(function (ma) {
+                      return React.createElement('button', { key: ma, type: 'button', 'data-pt-rate-horizon': String(ma), 'aria-pressed': timeMa === ma ? 'true' : 'false', onClick: function () { setHorizon(ma); }, className: btnCls(timeMa === ma) }, ma + ' Ma');
+                    })
+                  ),
+                  React.createElement('svg', {
+                    'data-pt-rate-svg': 'true',
+                    viewBox: '0 0 460 66',
+                    role: 'img',
+                    'aria-label': __alloT('stem.platetectonics.rate_svg_aria', 'Plate displacement over {t} million years: {km} kilometers at {v} centimeters per year').replace('{t}', String(timeMa)).replace('{km}', String(distKm)).replace('{v}', rateCmYr.toFixed(1)),
+                    style: { width: '100%', maxWidth: 580, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 10, border: '1px solid #334155', forcedColorAdjust: 'none' }
+                  },
+                    React.createElement('text', { x: 10, y: 23, fontSize: 11, fontWeight: 700, fill: '#fdba74' }, timeMa + ' Ma'),
+                    React.createElement('rect', { x: 64, y: 12, width: 290, height: 15, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#475569', strokeWidth: 1 }),
+                    React.createElement('rect', { x: 64, y: 14, width: Math.max(8, Math.min(290, Math.round((distKm / maxKm) * 290))), height: 11, rx: 3, fill: '#f97316' }),
+                    rBase && React.createElement('rect', { x: 64, y: 11, width: Math.max(8, Math.min(290, Math.round((rBase.distKm / maxKm) * 290))), height: 17, rx: 4, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.8, strokeDasharray: '4 2' }),
+                    React.createElement('text', { x: 362, y: 23, fontSize: 11, fontWeight: 800, fill: '#f8fafc' }, distKm.toLocaleString() + ' km'),
+                    React.createElement('text', { x: 10, y: 52, fontSize: 10, fontWeight: 600, fill: '#cbd5e1' }, __alloT('stem.platetectonics.rate_svg_legend', 'Amber: live displacement · Dashed gold: baseline (1 cm/yr = 10 km/Ma)'))
+                  ),
+                  React.createElement('div', { 'data-pt-rate-delta': 'true', className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                    React.createElement('div', { className: 'rounded-lg p-2.5 border', style: { background: tileBg, borderColor: cardBd } },
+                      React.createElement('div', { className: 'text-[10.5px] font-bold uppercase', style: { color: muted } }, __alloT('stem.platetectonics.rate_card_vel', 'Plate velocity')),
+                      React.createElement('div', { className: 'font-black font-mono mt-0.5', style: { color: ink } }, rBase ? (rBase.rateCmYr.toFixed(1) + ' \u2192 ' + rateCmYr.toFixed(1) + ' cm/yr') : (rateCmYr.toFixed(1) + ' cm/yr')),
+                      rBase && React.createElement('div', { className: 'text-[11px] font-mono mt-0.5', style: { color: muted } }, vRatio.toFixed(2) + '\u00D7')
+                    ),
+                    React.createElement('div', { className: 'rounded-lg p-2.5 border', style: { background: tileBg, borderColor: cardBd } },
+                      React.createElement('div', { className: 'text-[10.5px] font-bold uppercase', style: { color: muted } }, __alloT('stem.platetectonics.rate_card_dist', 'Displacement (v × t)')),
+                      React.createElement('div', { className: 'font-black font-mono mt-0.5', style: { color: ink } }, rBase ? (rBase.distKm.toLocaleString() + ' \u2192 ' + distKm.toLocaleString() + ' km') : (distKm.toLocaleString() + ' km')),
+                      rBase && React.createElement('div', { className: 'text-[11px] font-mono mt-0.5', style: { color: muted } }, dRatio.toFixed(2) + '\u00D7 over ' + timeMa + ' Ma')
+                    ),
+                    React.createElement('div', { className: 'rounded-lg p-2.5 border', style: { background: tileBg, borderColor: cardBd } },
+                      React.createElement('div', { className: 'text-[10.5px] font-bold uppercase', style: { color: muted } }, __alloT('stem.platetectonics.rate_card_why', 'Deep-time insight')),
+                      React.createElement('div', { className: 'leading-snug mt-0.5', style: { color: ink } }, whyText)
+                    )
+                  )
+                );
+              })(),
 
               // ── Live boundary explainer ──────────────────────────────────────
               // The canvas can show a slab descending and quakes deepening along

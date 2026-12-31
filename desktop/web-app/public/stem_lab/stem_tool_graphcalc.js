@@ -2953,7 +2953,7 @@
             var ink = first ? original : changed;
             if (y < current.lo || y > current.hi) {
               var high = y > current.hi;
-              return h('svg', { x: px(probe), y: high ? '0%' : '100%', overflow: 'visible' },
+              return h('svg', { x: px(probe), y: high ? '0%' : '100%', overflow: 'visible', 'aria-hidden': true },
                 h('path', { d: 'M-6 12L0 3L6 12', transform: 'translate(' + (first ? -6 : 6) + ' 0) scale(1 ' + (high ? 1 : -1) + ')', stroke: ink, strokeWidth: 3, fill: 'none' }));
             }
             return h('circle', { 'data-gc-marker': first ? 'base' : 'adjusted', cx: px(probe), cy: py(y), r: first ? 7 : 4.5, fill: first ? gcPanel : ink, stroke: first ? ink : gcPanel, strokeWidth: first ? 3 : 1.5 });
@@ -2997,7 +2997,7 @@
                   : gcFill(__alloT('stem.graphcalc.pair_see', 'Compare with y = {expr}'), { expr: pretty(current.pair) }))),
             h('div', { className: 'gc-plot' },
               h('svg', { role: 'img', 'aria-label': current.title + '. ' + current.form + ' → ' + pretty(equation) + '. ' + reading }, grid,
-                h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none' },
+                h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': true },
                   line(pathFor(current, 1, false, 160), original, dashFrom, 3),
                   line(pathFor(current, a, pair, 160), changed, dashTo, 3.5)),
                 h('line', { x1: px(probe), x2: px(probe), y2: '100%', stroke: gcMuted, strokeWidth: 1.5, strokeDasharray: '4 4' }),

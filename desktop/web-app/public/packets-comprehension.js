@@ -879,7 +879,72 @@
     return opts;
   }
 
+  // The editor builds prompts for a teacher worksheet. The DOCX renderer
+  // expects paragraph strings and typed questions. Keep only the passage and
+  // questions in student editions, and never copy answer or rubric fields.
+  function readingWorksheet(model, student) {
+    var passage = model.sections[0];
+    var paragraphs = passage.items.map(function (item) { return item.prompt; });
+    var sections = [{
+      type: 'lines', heading: passage.heading, directions: passage.directions,
+      items: paragraphs, writeLines: 1,
+    }];
+    model.sections.slice(1, student ? 2 : undefined).forEach(function (section) {
+      sections.push({
+        type: 'questions', heading: section.heading, directions: section.directions,
+        items: section.items.map(function (item) {
+          var parts = item.prompt.replace(/^\d+\.\s+/, '').split(/\n\s+[A-Z]\)\s+/);
+          var prompt = parts.shift()
+            .replace('[Text Evidence (Click a Sentence)]', '[Text Evidence]')
+            .replace('[Text Evidence] Click the sentence', '[Text Evidence] Find the sentence')
+            .replace('Write the paragraph number and sentence that proves your answer:', 'Give the paragraph number and quote the sentence.')
+            .replace(/_{3,}/g, '').trim();
+          var q = { prompt: prompt, choices: parts };
+          if (!student) q.answer = item.answer;
+          return q;
+        })
+      });
+    });
+    return { title: model.title, subtitle: model.subtitle, sections: sections, answerKeyOn: !student };
+  }
+
+  function saveWorksheet(format) {
+    var status = $('worksheet-status');
+    if (!status || status.getAttribute('aria-busy') === 'true') return;
+    var student = format !== 'teacher';
+    var large = format === 'large';
+    status.setAttribute('aria-busy', 'true');
+    status.textContent = 'Preparing the worksheet…';
+    var ready = window.AlloPacketDocx ? Promise.resolve() : loadScriptOnce('packets_docx.js');
+    ready.then(function () {
+      var api = window.AlloPacketDocx;
+      if (!api) throw new Error('The worksheet tools did not load. Try opening this page again.');
+      var data = readingWorksheet(builder.buildDocxModel(currentBuildOptions('')), student);
+      var filename = large ? 'reading-large-print.docx' : 'reading-braille-prep.docx';
+      var started;
+      if (format === 'text') {
+        var passage = data.sections[0];
+        passage.text = passage.items.join('\n\n');
+        delete passage.items;
+        filename = 'reading-braille-prep.txt';
+        started = api.downloadText(api.exportBraillePrepText(data), filename, window, doc);
+      } else {
+        var options = student ? { density: large ? 'largePrintAPH' : 'braillePrep', hideHeaderFields: !large, filename: filename } : {};
+        var result = api.buildGeneralHandoutDocx(data, options);
+        filename = result.filename;
+        started = api.downloadDocx(result, window, doc);
+      }
+      if (!started) throw new Error('This browser could not start the download. Try another browser.');
+      status.textContent = 'Download started for ' + filename + '.';
+    }).catch(function (err) {
+      status.textContent = 'Could not make the worksheet. ' + String((err && err.message) || err);
+    }).then(function () {
+      status.removeAttribute('aria-busy');
+    });
+  }
+
   function buildPacket() {
+    setText('worksheet-status', '');
     built = null;
     show('build-problem', false);
     show('summary', false);
@@ -1147,12 +1212,7 @@
               includeReflect: true,
               title: (baseTitle + ' \u2014 Guided Reading Worksheet').slice(0, 80),
             });
-            var dRes = window.AlloPacketDocx.buildGeneralHandoutDocx({
-              title: dModel.title,
-              subtitle: dModel.subtitle,
-              sections: dModel.sections,
-              includeAnswerKey: true,
-            });
+            var dRes = window.AlloPacketDocx.buildGeneralHandoutDocx(readingWorksheet(dModel, false));
             var dParts = dRes && Array.isArray(dRes.parts) ? dRes.parts : (dRes && dRes.bytes ? [dRes.bytes] : []);
             var totalLen = dParts.reduce(function (acc, p) { return acc + (p ? p.byteLength || p.length || 0 : 0); }, 0);
             if (totalLen > 0) {
@@ -1405,20 +1465,108 @@
       }
     });
 
-    if ($('download-docx')) $('download-docx').addEventListener('click', function () {
-      loadScriptOnce('packets_docx.js').then(function () {
-        if (!window.AlloPacketDocx || typeof window.AlloPacketDocx.buildGeneralHandoutDocx !== 'function') return;
-        var model = builder.buildDocxModel(currentBuildOptions());
-        var res = window.AlloPacketDocx.buildGeneralHandoutDocx({
-          title: model.title,
-          subtitle: model.subtitle,
-          sections: model.sections,
-          includeAnswerKey: true,
+    if ($('download-docx')) $('download-docx').addEventListener('click', function () { saveWorksheet('teacher'); });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-reading-copy]'), function (button) {
+      button.addEventListener('click', function () { saveWorksheet(button.getAttribute('data-reading-copy')); });
+    });
+
+    if ($('btn-k5-unit-bundle')) $('btn-k5-unit-bundle').addEventListener('click', function () {
+      var btn = $('btn-k5-unit-bundle');
+      btn.disabled = true;
+      setText('k5-bundle-status', 'Building offline K–5 Literacy Unit Bundle (.zip)...');
+      Promise.all([
+        loadScriptOnce('packets_k5_bundle.js'),
+        loadScriptOnce('packets_morphology_bank.js'),
+        loadScriptOnce('packet_morphology_builder.js'),
+        loadScriptOnce('packets_heart_words_en.js'),
+        loadScriptOnce('packets_vocab_bank_en.js'),
+        loadScriptOnce('packet_vocab_builder.js'),
+        loadScriptOnce('packet_read_along_builder.js'),
+        loadScriptOnce('packets_cognate_bridge.js'),
+        loadScriptOnce('packets_family_note.js'),
+        loadScriptOnce('packets_literacy_desk_cards.js'),
+      ]).then(function () {
+        if (window.AlloVocabBank && typeof window.AlloVocabBank.load === 'function') {
+          return window.AlloVocabBank.load().catch(function () {});
+        }
+      }).then(function () {
+        if (!window.AlloPacketK5Bundle || typeof window.AlloPacketK5Bundle.buildK5UnitBundleZip !== 'function') {
+          throw new Error('Could not load K-5 unit bundle builder.');
+        }
+        var opts = currentBuildOptions();
+        var bundle = window.AlloPacketK5Bundle.buildK5UnitBundleZip({
+          zipApi: window.AlloPacketZip,
+          loader: loader,
+          compBuilder: builder,
+          compBank: bank,
+          morphBank: window.AlloMorphologyBank,
+          morphBuilder: window.AlloPacketMorphology,
+          heartWords: window.AlloPacketHeartWords,
+          vocabBuilder: window.AlloPacketVocab,
+          vocabBank: window.AlloVocabBank,
+          readAlongBuilder: window.AlloPacketReadAlong,
+          cognateBridge: window.AlloPacketCognateBridge,
+          familyNote: window.AlloPacketFamilyNote,
+          deskCards: window.AlloPacketLiteracyDeskCards,
+          stationBilingual: window.AlloPacketStationBilingual,
+          passageId: opts.passageId,
+          customPassage: opts.customPassage,
+          title: opts.title,
+          learner: opts.learner,
+          readAloud: opts.readAloud,
+          homeLanguages: opts.homeLanguages,
+          stationMode: opts.stationMode,
+          qrPublicKey: opts.qrPublicKey,
         });
-        window.AlloPacketDocx.downloadDocx(res, window, doc);
+        triggerDownload(bundle.fileName, new Blob(bundle.parts, { type: 'application/zip' }), 'application/zip');
+        setText('k5-bundle-status', 'Downloaded ' + bundle.fileName + ' (' + bundle.files.length + ' files: Word Study, Deep Vocabulary, Phrase-Cued Read-Along, Comprehension, Family Slip & Teacher Guide).');
       }).catch(function (err) {
-        setText('build-problem-text', String((err && err.message) || err));
-        show('build-problem', true);
+        setText('k5-bundle-status', 'Could not build K–5 unit bundle: ' + String((err && err.message) || err));
+      }).finally(function () {
+        btn.disabled = false;
+      });
+    });
+
+    if ($('btn-comp-family-slip')) $('btn-comp-family-slip').addEventListener('click', function () {
+      var btn = $('btn-comp-family-slip');
+      btn.disabled = true;
+      setText('k5-bundle-status', 'Building 2-up Family Reading Conversation Slip (.html)...');
+      loadScriptOnce('packets_family_note.js').then(function () {
+        var fnApi = window.AlloPacketFamilyNote;
+        if (!fnApi || typeof fnApi.buildFamilyPracticeNoteHtml !== 'function') {
+          throw new Error('Family note builder did not load.');
+        }
+        var opts = currentBuildOptions();
+        var curated = opts.passageId && bank
+          ? (typeof bank.resolvePassage === 'function' ? bank.resolvePassage(opts.passageId) : bank.getPassage(opts.passageId))
+          : null;
+        var title = String(opts.title || (curated && curated.title) || 'Classroom Reading').trim();
+        var items = [];
+        if (curated && Array.isArray(curated.vocab)) {
+          curated.vocab.slice(0, 6).forEach(function (v) {
+            if (v && v.word) items.push({ primary: v.word, secondary: v.def || '' });
+          });
+        }
+        if (!items.length) {
+          items.push({ primary: 'Main Idea & Evidence', secondary: 'Retell the passage in 1–2 sentences and share one supporting detail.' });
+        }
+        var firstLang = (Array.isArray(opts.homeLanguages) && opts.homeLanguages[0]) || 'en';
+        var html = fnApi.buildFamilyPracticeNoteHtml({
+          title: title,
+          studioLabel: 'AlloFlow Guided Comprehension',
+          homeLang: firstLang,
+          literacySkill: 'comprehension_talk',
+          items: items,
+          stationBilingual: window.AlloPacketStationBilingual,
+        });
+        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'reading-passage';
+        var fname = slug + '__family-reading-slip.html';
+        triggerDownload(fname, new Blob([html], { type: 'text/html;charset=utf-8' }), 'text/html;charset=utf-8');
+        setText('k5-bundle-status', 'Downloaded ' + fname + ' (2-up zero-script Family Reading Conversation Slip).');
+      }).catch(function (err) {
+        setText('k5-bundle-status', 'Could not build Family Reading Slip: ' + String((err && err.message) || err));
+      }).finally(function () {
+        btn.disabled = false;
       });
     });
 

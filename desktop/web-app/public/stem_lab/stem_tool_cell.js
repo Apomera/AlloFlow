@@ -35246,8 +35246,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 
             React.createElement('style', { 'data-cell-visual-style': true }, `
 /* A quiet, consistent workspace around the living diagram. */
-[data-cell-tool]{min-width:0;color:#183442}
-[data-cell-header]{padding:14px 4px 18px;gap:10px!important}
+[data-cell-tool]{min-width:0;max-width:100%;overflow-x:hidden;color:#183442}
+[data-cell-header]{padding:10px 4px 12px;gap:8px!important}
 [data-cell-header] h3{font-size:22px!important;letter-spacing:-.6px}
 [data-cell-header] button{min-height:40px}
 [data-cell-microscope-workspace]{container-type:inline-size;container-name:cell-microscope;min-width:0}
@@ -35656,10 +35656,10 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                         )
                       )
                     ),
-                    React.createElement("div", { className: "cell-hero-pills", role: "list", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
-                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
-                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
-                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes')),
+                    React.createElement("div", { className: "cell-hero-pills", role: "group", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
+                      React.createElement("span", { className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
+                      React.createElement("span", { className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
+                      React.createElement("span", { className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes')),
                       React.createElement("button", {
                         type: "button",
                         "data-cvd-toggle": "1",
@@ -37541,12 +37541,12 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
               className: "overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm mt-3 mb-3"
             },
               React.createElement("div", {
-                className: "grid gap-4 p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]",
+                className: "grid grid-cols-1 gap-3 p-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(min(100%,320px),0.95fr)]",
                 style: { background: 'linear-gradient(135deg,#f0fdf4 0%,#f8fafc 55%,#ecfeff 100%)' }
               },
-                React.createElement("div", { className: "space-y-3" },
+                React.createElement("div", { className: "min-w-0 space-y-3" },
                   React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3" },
-                    React.createElement("div", null,
+                    React.createElement("div", { className: "min-w-0" },
                       React.createElement("div", { className: "text-[0.6875rem] font-black uppercase text-emerald-700" }, "Cell Lab Command Deck"),
                       React.createElement("h4", { className: "mt-1 text-xl font-black text-slate-900" }, cellModeLabelMap[activeCellMode] || "Observe"),
                       React.createElement("p", { className: "mt-1 max-w-2xl text-sm leading-relaxed text-slate-600" }, d.mode === "play" ? (activePlayTutorial ? "Current mission: " + activePlayTutorial.objective + " Your controls model " + activePlayTutorial.movement.toLowerCase() + "." : "Choose an organism below, read its short briefing, then control or inspect it to model a real biological strategy.") : "Start with the living petri dish, inspect organelles, then trace how matter and energy move through cell processes before testing your understanding.")
@@ -37570,7 +37570,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                     })
                   )
                 ),
-                React.createElement("div", { className: "grid gap-2 sm:grid-cols-2" },
+                React.createElement("div", { className: "min-w-0 grid grid-cols-1 gap-2 sm:grid-cols-2" },
                   [
                     { id: 'observe', label: 'Petri Dish', desc: 'Watch organisms move, feed, split, and interact.', accent: '#15803d' },
                     { id: 'interior', label: 'Inside a Cell', desc: 'Compare animal, plant, and bacterial structures.', accent: '#0e7490' },
@@ -37583,7 +37583,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                     return React.createElement("button", { type: 'button',
                       key: route.id,
                       onClick: function() { jumpCellMode(route.id); },
-                      className: "rounded-lg border p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]",
+                      className: "min-w-0 break-words rounded-lg border p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]",
                       style: { borderColor: active ? route.accent : route.accent + '33', background: active ? route.accent + '12' : '#fff' }
                     },
                       React.createElement("div", { className: "mb-1 flex items-center justify-between gap-2" },
@@ -37596,6 +37596,122 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 )
               )
             ),
+
+            // ── Track 7: Cell Scale & Surface-Area-to-Volume (SA:V = 6/d) Proof Bench ──
+            activeCellMode === 'observe' && !d.quizMode && (function() {
+              var specimens = [
+                { id: 'virus', label: __alloT('stem.cell.scale_virus', 'Virus (0.1 µm)'), d: 0.1 },
+                { id: 'bacteria', label: __alloT('stem.cell.scale_bacteria', 'Bacterium (1 µm)'), d: 1 },
+                { id: 'animal', label: __alloT('stem.cell.scale_animal', 'Animal Cell (15 µm)'), d: 15 },
+                { id: 'plant', label: __alloT('stem.cell.scale_plant', 'Plant Cell (60 µm)'), d: 60 },
+                { id: 'ciliate', label: __alloT('stem.cell.scale_ciliate', 'Ciliate (250 µm)'), d: 250 }
+              ];
+              var sb = (d._scaleBench && typeof d._scaleBench === 'object') ? d._scaleBench : {};
+              var curId = sb.specId || 'animal';
+              var curD = (typeof sb.d === 'number' && isFinite(sb.d) && sb.d > 0) ? sb.d : 15;
+              var sBase = (sb.base && typeof sb.base === 'object') ? sb.base : null;
+              var curSav = 6 / curD;
+              var baseSav = sBase ? (6 / sBase.d) : null;
+              var savRatio = baseSav ? (curSav / baseSav) : null;
+              var areaRatio = sBase ? Math.pow(curD / sBase.d, 2) : null;
+              var volRatio = sBase ? Math.pow(curD / sBase.d, 3) : null;
+              var logPos = function(um) {
+                var lo = Math.log10(0.05), hi = Math.log10(600);
+                var p = (Math.log10(Math.max(0.05, Math.min(600, um))) - lo) / (hi - lo);
+                return 20 + p * 320;
+              };
+              var pickSpec = function(sp) {
+                var base = sBase || { specId: curId, d: curD };
+                upd('_scaleBench', { specId: sp.id, d: sp.d, base: base, trial: sp.id });
+              };
+              var doubleDiam = function() {
+                var base = sBase || { specId: curId, d: curD };
+                var nextD = Math.min(500, Math.round(curD * 2 * 100) / 100);
+                upd('_scaleBench', { specId: curId, d: nextD, base: base, trial: 'doubleD' });
+              };
+              var freezeScale = function() { upd('_scaleBench', { specId: curId, d: curD, base: { specId: curId, d: curD }, trial: null }); };
+              var restoreScale = function() {
+                if (!sBase) return;
+                upd('_scaleBench', { specId: sBase.specId, d: sBase.d, base: sBase, trial: null });
+              };
+              var clearScale = function() { upd('_scaleBench', { specId: curId, d: curD, base: null, trial: null }); };
+              var isContrastCell = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var isDarkCell = !!(ctx && (ctx.isDark || ctx.theme === 'dark'));
+              var panelBg = isContrastCell ? '#000000' : isDarkCell ? '#0f172a' : '#f0fdf4';
+              var panelBd = isContrastCell ? '#ffff00' : isDarkCell ? '#15803d' : '#86efac';
+              var panelInk = isContrastCell ? '#ffffff' : isDarkCell ? '#e2e8f0' : '#0f172a';
+              var cardBg = isContrastCell ? '#000000' : isDarkCell ? '#1e293b' : '#ffffff';
+              var mutedInk = isContrastCell ? '#ffff00' : isDarkCell ? '#cbd5e1' : '#334155';
+              var fmtSav = function(v) { return v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(3); };
+              return React.createElement("section", {
+                "data-cell-scale-bench": "true",
+                "aria-label": __alloT('stem.cell.scale_bench_title', 'Cell scale & surface-area-to-volume (SA:V) proof'),
+                className: "mt-3 mb-3 rounded-xl p-3 space-y-2",
+                style: { background: panelBg, border: '1px solid ' + panelBd, color: panelInk }
+              },
+                React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                  React.createElement("strong", { className: "text-xs font-black", style: { color: isContrastCell ? '#ffff00' : isDarkCell ? '#86efac' : '#166534' } }, '🔬 ' + __alloT('stem.cell.scale_bench_title', 'Cell scale & surface-area-to-volume (SA:V) proof')),
+                  React.createElement("div", { className: "flex flex-wrap gap-1.5" },
+                    React.createElement("button", { type: "button", "data-cell-scale-freeze": "true", onClick: freezeScale, style: { minHeight: 36, padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: '#166534', color: '#ffffff', border: '1px solid #15803d', cursor: 'pointer' } }, '📌 ' + __alloT('stem.cell.scale_freeze', 'Freeze cell')),
+                    sBase && React.createElement("button", { type: "button", "data-cell-scale-restore": "true", onClick: restoreScale, style: { minHeight: 36, padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: cardBg, color: panelInk, border: '1px solid ' + panelBd, cursor: 'pointer' } }, '↺ ' + __alloT('stem.cell.scale_restore', 'Restore baseline')),
+                    sBase && React.createElement("button", { type: "button", "data-cell-scale-clear": "true", onClick: clearScale, style: { minHeight: 36, padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: cardBg, color: panelInk, border: '1px solid ' + panelBd, cursor: 'pointer' } }, __alloT('stem.cell.scale_clear', 'Clear'))
+                  )
+                ),
+                React.createElement("div", { role: "group", "aria-label": __alloT('stem.cell.scale_presets_group', 'Specimen size comparison presets'), className: "flex flex-wrap gap-1.5" },
+                  specimens.map(function(sp) {
+                    var on = curId === sp.id && Math.abs(curD - sp.d) < 0.01;
+                    return React.createElement("button", {
+                      key: sp.id, type: "button",
+                      "data-cell-scale-trial": sp.id,
+                      "aria-pressed": on ? "true" : "false",
+                      onClick: function() { pickSpec(sp); },
+                      style: { minHeight: 36, padding: '4px 9px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: on ? '#0f766e' : cardBg, color: on ? '#ffffff' : panelInk, border: '1px solid ' + (on ? '#0f766e' : panelBd) }
+                    }, sp.label);
+                  }),
+                  React.createElement("button", {
+                    type: "button",
+                    "data-cell-scale-trial": "doubleD",
+                    onClick: doubleDiam,
+                    style: { minHeight: 36, padding: '4px 9px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: sb.trial === 'doubleD' ? '#b45309' : cardBg, color: sb.trial === 'doubleD' ? '#ffffff' : panelInk, border: '1px solid #d97706' }
+                  }, '×2 ' + __alloT('stem.cell.scale_double_d', 'Double Diameter'))
+                ),
+                React.createElement("svg", {
+                  "data-cell-scale-svg": "true",
+                  viewBox: "0 0 360 64",
+                  role: "img",
+                  "aria-label": __alloT('stem.cell.scale_svg_aria', 'Log-scale cell diameter and surface-area-to-volume ratio: diameter {d} micrometers, SA to V ratio {sav} per micrometer').replace('{d}', String(curD)).replace('{sav}', fmtSav(curSav)),
+                  style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 8, border: '1px solid #334155' }
+                },
+                  React.createElement("text", { x: 10, y: 15, fontSize: 9.5, fontWeight: 700, fill: '#cbd5e1' }, __alloT('stem.cell.scale_svg_axis', 'Log scale (µm): 0.1 → 1 → 10 → 100 → 500')),
+                  React.createElement("line", { x1: 20, y1: 35, x2: 340, y2: 35, stroke: '#64748b', strokeWidth: 2 }),
+                  [0.1, 1, 10, 100].map(function(tk) {
+                    var tx = logPos(tk);
+                    return React.createElement("g", { key: String(tk) },
+                      React.createElement("line", { x1: tx, y1: 30, x2: tx, y2: 40, stroke: '#94a3b8', strokeWidth: 1.5 }),
+                      React.createElement("text", { x: tx, y: 54, fontSize: 9.5, textAnchor: 'middle', fill: '#cbd5e1' }, tk + ' µm')
+                    );
+                  }),
+                  sBase && React.createElement("circle", { cx: logPos(sBase.d), cy: 35, r: 6.5, fill: 'none', stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  React.createElement("circle", { cx: logPos(curD), cy: 35, r: 5.5, fill: '#34d399', stroke: '#ffffff', strokeWidth: 1.5 })
+                ),
+                React.createElement("div", { "data-cell-scale-delta": "true", className: "grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs" },
+                  React.createElement("div", { className: "rounded-lg p-2", style: { background: cardBg, border: '1px solid ' + panelBd } },
+                    React.createElement("div", { className: "text-[0.6875rem] font-bold uppercase", style: { color: mutedInk } }, __alloT('stem.cell.scale_card_d', 'Diameter d')),
+                    React.createElement("div", { className: "font-mono font-black" }, sBase ? (sBase.d + ' → ' + curD + ' µm') : (curD + ' µm')),
+                    sBase && React.createElement("div", { className: "font-mono text-[0.6875rem]", style: { color: mutedInk } }, 'SA ' + areaRatio.toFixed(2) + '× · Vol ' + volRatio.toFixed(2) + '×')
+                  ),
+                  React.createElement("div", { className: "rounded-lg p-2", style: { background: cardBg, border: '1px solid ' + panelBd } },
+                    React.createElement("div", { className: "text-[0.6875rem] font-bold uppercase", style: { color: mutedInk } }, __alloT('stem.cell.scale_card_sav', 'SA : V ratio (6 / d)')),
+                    React.createElement("div", { className: "font-mono font-black" }, sBase ? (fmtSav(baseSav) + ' → ' + fmtSav(curSav) + ' µm⁻¹') : (fmtSav(curSav) + ' µm⁻¹')),
+                    savRatio !== null && React.createElement("div", { className: "font-mono text-[0.6875rem]", style: { color: mutedInk } }, (savRatio > 1.005 ? '▲ ' : savRatio < 0.995 ? '▼ ' : '= ') + savRatio.toFixed(2) + '×')
+                  ),
+                  React.createElement("div", { className: "rounded-lg p-2", style: { background: cardBg, border: '1px solid ' + panelBd } },
+                    React.createElement("div", { className: "text-[0.6875rem] font-bold uppercase", style: { color: mutedInk } }, __alloT('stem.cell.scale_card_why', 'Why cells stay tiny')),
+                    React.createElement("div", { className: "text-[0.6875rem] leading-snug" }, __alloT('stem.cell.scale_why_note', 'Doubling diameter multiplies surface area by 4× but volume by 8×, halving SA:V (0.50×) and slowing nutrient diffusion.'))
+                  )
+                )
+              );
+            })(),
 
             React.createElement(['observe', 'play', 'quiz'].indexOf(activeCellMode) >= 0 ? 'div' : 'details', { 'data-cell-quest-summary': true, className: 'bg-white rounded-xl border border-green-200 p-3 mt-3 mb-3 shadow-sm' },
               ['observe', 'play', 'quiz'].indexOf(activeCellMode) < 0 ? React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-green-800' }, 'Optional quests and progress') : null,

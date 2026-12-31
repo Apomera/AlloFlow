@@ -3265,8 +3265,9 @@ const createTTS = deps => {
         return heart;
       }
       const key = 'voice_engine.student_choice_failed';
-      const message = window.__alloT?.(key);
-      addToast?.(message && message !== key ? message : 'Heart Fast could not load. Using the device voice.', 'info');
+      const fallbackMsg = 'Heart Fast could not load. Using the device voice.';
+      const message = window.__alloT?.(key, fallbackMsg);
+      addToast?.(message && message !== key ? message : fallbackMsg, 'info');
       return 'browser';
     } catch (error) {
       if (error?.name !== 'AbortError') _ttsTrace('student-voice:unavailable', null);

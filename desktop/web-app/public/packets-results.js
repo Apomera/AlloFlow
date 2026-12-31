@@ -495,8 +495,10 @@
             return (d.isCorrect ? '✓ ' : '') + d.response + ' (' + d.count + ', ' + d.pct + '%)';
           }).join(' · ')
         : 'No responses';
+      var numTh = el('th', 'num', String(it.n));
+      numTh.scope = 'row';
       add(tr,
-        el('td', 'num', String(it.n)),
+        numTh,
         el('td', '', it.prompt),
         el('td', '', it.standard || '—'),
         el('td', 'num', pText),
@@ -1126,6 +1128,7 @@
       activeReadPromise = null;
     }
     finishDrop(drop);
+    setInlineActionStatus('samples', 'Loaded ' + drop.read + ' sample result files.');
   }
 
   // Built-in 15-student synthetic PPS standards mastery cohort (STU-01..STU-15, zero PII)
@@ -2752,6 +2755,24 @@
     });
     return out;
   }
+  function setInlineActionStatus(btnOrId, msg) {
+    var btn = typeof btnOrId === 'string' ? $(btnOrId) : btnOrId;
+    var id = typeof btnOrId === 'string' ? btnOrId : (btn && btn.id ? btn.id : '');
+    var slot = id ? doc.querySelector('[data-inline-status-for="' + id + '"]') : null;
+    if (!slot && btn && btn.nextElementSibling && btn.nextElementSibling.classList && btn.nextElementSibling.classList.contains('inline-action-status')) {
+      slot = btn.nextElementSibling;
+    }
+    if (!slot && btn && btn.parentNode) {
+      slot = el('span', 'inline-action-status', '');
+      slot.setAttribute('role', 'status');
+      slot.setAttribute('aria-live', 'polite');
+      if (id) slot.setAttribute('data-inline-status-for', id);
+      btn.parentNode.insertBefore(slot, btn.nextSibling);
+    }
+    if (slot) slot.textContent = String(msg || '');
+    return slot;
+  }
+
   // A box a table scrolls in, with a cue that shows when the table is wider than the box (2026-11-13).
   // measureCues() says which boxes are wider, once they are on the page.
   function scrollBox(extra) {
@@ -2828,14 +2849,17 @@
     var last = pts[pts.length - 1];
     var delta = last.pct - pts[0].pct;
     var color = delta > 0 ? '#15803d' : (delta < 0 ? '#b91c1c' : '#475569');
+    var sparkSummary = (bucket.label || 'Skill') + ' trend: ' + label + ' (' + pts.length + ' observations, from ' + pts[0].pct + '% to ' + last.pct + '%, change ' + (delta > 0 ? '+' : '') + delta + ' percentage points)';
     var chart = svg('svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       width: String(W),
       height: String(H),
       role: 'img',
-      'aria-label': (bucket.label || 'Skill') + ' trend: ' + label,
+      'aria-label': sparkSummary,
       'data-bucket-sparkline': '1',
     });
+    add(chart, svg('title', {}, (bucket.label || 'Skill') + ' trend sparkline'));
+    add(chart, svg('desc', {}, sparkSummary));
     add(chart, svg('polyline', {
       points: coords.join(' '),
       fill: 'none',
@@ -2872,14 +2896,17 @@
       var textOut = lines.join('\n');
       var finishCopy = function () {
         btn.textContent = 'Copied brief';
+        setInlineActionStatus(btn, 'Copied ' + scope + ' huddle brief.');
         say('Copied ' + scope + ' huddle brief.');
         window.setTimeout(function () { btn.textContent = 'Copy Class Huddle Brief'; }, 2000);
       };
       if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(textOut).then(finishCopy).catch(function () {
+          setInlineActionStatus(btn, 'Could not copy automatically. Use CSV or MTSS Brief download.');
           say('Could not copy automatically. Use the CSV or MTSS Brief download instead.');
         });
       } else {
+        setInlineActionStatus(btn, 'Clipboard unavailable. Use CSV or MTSS Brief download.');
         say('Clipboard unavailable in this browser. Use the CSV or MTSS Brief download instead.');
       }
     });
@@ -3046,14 +3073,14 @@
       + '.box h2{font-size:1.02rem;margin:0 0 .35rem;color:#10534a}ol{margin:.2rem 0 0 1.2rem;padding:0}li{margin:.3rem 0}'
       + 'table{width:100%;border-collapse:collapse;margin-top:.8rem}th,td{border:1.5px solid #333;padding:.45rem .55rem;text-align:left}th{background:#eef4f2}'
       + printableA11yCss(cvdOn)
-      + '@media (forced-colors:active){.box,th,td{border-color:CanvasText}}@media print{body{margin:0;padding:0;color:#000}h1,.box h2,.meta{color:#000}.box{border-color:#000}th{background:#fff}}</style></head>'
-      + '<body><h1>5-Minute Para / Sub Small-Group Script</h1>'
+      + '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){.box,th,td{border-color:CanvasText}}@media print{body{margin:0;padding:0;color:#000}h1,.box h2,.meta{color:#000}.box{border-color:#000}th{background:#fff}}</style></head>'
+      + '<body><main><h1>5-Minute Para / Sub Small-Group Script</h1>'
       + '<p class="meta"><strong>Focus:</strong> ' + esc(title) + ' &middot; <strong>Prepared:</strong> ' + esc(today()) + ' &middot; Code names only</p>'
       + '<div class="box"><h2>Target Words / Focus Items</h2><p>' + esc(targets) + '</p></div>'
       + '<div class="box"><h2>3-Step Direct Instruction Cue</h2><ol>' + cues.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol></div>'
-      + '<table><thead><tr><th>Student (code)</th><th>Got it</th><th>Not yet</th><th>Quick note for teacher</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
+      + '<table aria-label="Small-group student check-in log"><thead><tr><th scope="col">Student (code)</th><th scope="col">Got it</th><th scope="col">Not yet</th><th scope="col">Quick note for teacher</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
       + '<p class="meta">Packets classroom intervention clipboard sheet. Return to the classroom teacher after the 5-minute check-in.</p>'
-      + '</body></html>';
+      + '</main></body></html>';
   }
   function openInRtiStudies(payloadOverride) {
     var kit = window.AlloPacketHandoff;
@@ -3706,7 +3733,7 @@
           var rowsH = stItems.map(function (it, idx) {
             return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
           }).join('\n');
-          var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Small-Group DI Huddle Script</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><h1>Small-Group DI Huddle Script</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+          var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Small-Group DI Huddle Script</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><main><h1>Small-Group DI Huddle Script</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></main></body></html>';
           saveFile('small-group-di-huddle__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
         };
         if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
@@ -3836,7 +3863,8 @@
       huddleRep.stations.forEach(function (st) {
         var tr = el('tr', '');
         tr.setAttribute('data-huddle-preview-station', st.key || '');
-        var tdTitle = el('td', '');
+        var tdTitle = el('th', '');
+        tdTitle.scope = 'row';
         add(tdTitle, el('strong', '', st.domain + ': '), doc.createTextNode(st.title || ''));
         var tdStudents = el('td', '', (st.students || []).join(', '));
         var tdTargets = el('td', '', (st.items || []).slice(0, 5).join(', ') || st.cue || '');
@@ -4457,6 +4485,7 @@
     host.appendChild(kpiRow);
 
     var table = el('table', 'data rap-table');
+    add(table, el('caption', 'sr-only', 'Reading Pathway weekly usage and action plan'));
     var thead = el('thead');
     var hRow = el('tr');
     ['Student', 'Step', 'Weekly Usage', 'Word Study · Grammar · Comp', 'Action Plan'].forEach(function (lbl) {
@@ -6238,7 +6267,7 @@
       var rowsH = cItems.map(function (it, idx) {
         return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
       }).join('\n');
-      var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + escH(spec.packetTitle) + '</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><h1>' + escH(spec.packetTitle) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+      var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + escH(spec.packetTitle) + '</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><main><h1>' + escH(spec.packetTitle) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></main></body></html>';
       saveFile('comprehension-di-script__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
     };
     if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
@@ -8102,9 +8131,11 @@
           say('Cleared student search.');
           try { input.focus(); } catch (_) {}
         });
-        var countSpan = el('span', 'group-filter-count', '');
+        var countSpan = el('span', 'group-filter-count inline-action-status', '');
         countSpan.id = 'group-filter-count';
         countSpan.setAttribute('role', 'status');
+        countSpan.setAttribute('aria-live', 'polite');
+        countSpan.setAttribute('data-inline-status-for', 'group-search');
         add(bar, lab, input, clearSearchBtn, countSpan);
         viewGroup.insertBefore(bar, groupTable);
       } else if (existing && $('group-search')) {
@@ -10136,8 +10167,10 @@
             var chartWrap = el('div', 'help-chart-wrap');
             var W = 440, H = 160, padL = 38, padR = 38, padT = 18, padB = 28;
             var plotW = W - padL - padR, plotH = H - padT - padB;
-            var chart = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' over time: percent right with no help and average help level' });
+            var helpDesc = sk.series.map(function (pt) { return (pt.date || 'session') + ': ' + pt.pctNoHelp + '% right with no help, avg help ' + pt.avgHelpLevel; }).join('; ');
+            var chart = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' over time: ' + helpDesc });
             add(chart, svg('title', {}, sk.name + ' over time'));
+            add(chart, svg('desc', {}, helpDesc));
             add(chart, svg('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: 'currentColor', 'stroke-opacity': '0.35' }));
             var xFor = function (idx) { return padL + (sk.series.length === 1 ? plotW / 2 : (idx / (sk.series.length - 1)) * plotW); };
             var yPct = function (pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; };
@@ -10196,8 +10229,10 @@
             var cw = el('div', 'help-chart-wrap');
             var W = 440, H = 160, padL = 38, padR = 38, padT = 18, padB = 28;
             var plotW = W - padL - padR, plotH = H - padT - padB;
-            var ch = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' comprehension over time' });
+            var compDesc = sk.series.map(function (pt) { return (pt.date || 'session') + ': ' + pt.pctNoHelp + '% right with no help, avg help ' + pt.avgHelpLevel; }).join('; ');
+            var ch = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' comprehension over time: ' + compDesc });
             add(ch, svg('title', {}, sk.name + ' comprehension over time'));
+            add(ch, svg('desc', {}, compDesc));
             add(ch, svg('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: 'currentColor', 'stroke-opacity': '0.35' }));
             var xF = function (idx) { return padL + (sk.series.length === 1 ? plotW / 2 : (idx / (sk.series.length - 1)) * plotW); };
             var yP = function (pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; };
@@ -11962,7 +11997,7 @@
           var rowsH = lItems.map(function (it, idx) {
             return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
           }).join('\n');
-          var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><h1>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Student code: ' + escH(learner.label) + ' &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+          var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><main><h1>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Student code: ' + escH(learner.label) + ' &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></main></body></html>';
           var slug = String(learner.label || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
           saveFile('1on1-di-reteach-' + slug + '__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
         };
@@ -12119,7 +12154,8 @@
       learnerHuddle.stations.forEach(function (st) {
         var tr = el('tr', '');
         tr.setAttribute('data-learner-preview-station', st.key || '');
-        var tdTitle = el('td', '');
+        var tdTitle = el('th', '');
+        tdTitle.scope = 'row';
         add(tdTitle, el('strong', '', st.domain + ': '), doc.createTextNode(st.title || ''));
         var tdTargets = el('td', '', (st.items || []).slice(0, 6).join(', ') || '\u2014');
         var tdCue = el('td', '', st.cue || '');
@@ -12418,6 +12454,7 @@
         ? ('Saved ' + name + ': ' + count(rows.length, 'row') + ' across ' + targetLearners.length + ' of ' + model.learners.length + ' filtered students.')
         : ('Saved ' + name + ': ' + count(rows.length, 'row') + ', one for each result.');
       setText('take-said', msg);
+      setInlineActionStatus('save-csv', msg);
     }
   }
   function saveInfiniteCampusCsv() {
@@ -12425,6 +12462,7 @@
     if (activeFilterZeroMatch()) {
       var noneMsg = 'No students match the current filter. Clear or adjust the filter to save.';
       setText('take-said', noneMsg);
+      setInlineActionStatus('save-ic-csv', noneMsg);
       say(noneMsg);
       return;
     }
@@ -12448,6 +12486,7 @@
     if (saveFile(name, csvText, 'text/csv;charset=utf-8')) {
       var msg = 'Saved ' + name + ' (' + (fmtLabels[fmt] || fmt) + ' gradebook CSV for ' + count(targetLearners.length, 'student') + ', pseudonym codes only).';
       setText('take-said', msg);
+      setInlineActionStatus('save-ic-csv', msg);
       say(msg);
     }
   }
@@ -12625,6 +12664,7 @@
         : count(targetLearners.length, 'student');
       var msg = 'Saved ' + name + ': ' + scopeDesc + ' with UDL pathways and supports.';
       setText('take-said', msg);
+      setInlineActionStatus('save-udl-csv', msg);
       say(msg);
       return name;
     }
@@ -12671,6 +12711,7 @@
     show('results-verify', true);
     if ($('include-return-list')) $('include-return-list').checked = false;
     setText('take-said', 'Download requested for ' + name + '. Check the file before clearing this page.');
+    setInlineActionStatus('save-bundle', 'Download requested for ' + name + '.');
     return true;
   }
   async function verifyResultsFile() {
@@ -13833,7 +13874,7 @@
       '</header>',
       growthBox,
       '<h2>3-Strand Practice Accuracy</h2>',
-      '<table><thead><tr><th>Strand</th><th>First-try accuracy</th><th>Form A \u2192 B growth</th><th>Rescue &amp; transfer</th><th>Next practice step</th></tr></thead><tbody>',
+      '<table aria-label="3-strand practice accuracy summary"><thead><tr><th scope="col">Strand</th><th scope="col">First-try accuracy</th><th scope="col">Form A \u2192 B growth</th><th scope="col">Rescue &amp; transfer</th><th scope="col">Next practice step</th></tr></thead><tbody>',
       rowsHtml || '<tr><td colspan="5">No interactive math sessions recorded yet.</td></tr>',
       '</tbody></table>',
       '<section class="card"><h2>Error Analysis, Rescue Recovery &amp; Supports</h2><ul>',
@@ -15317,12 +15358,12 @@
         Array.prototype.forEach.call(clone.querySelectorAll('[hidden], .no-print, .modifiability-fold, button'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
         bodyText = String(clone.innerText || clone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       }
-      var html = '<!doctype html><html lang="' + esc((doc.documentElement && doc.documentElement.lang) || 'en') + '"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8">'
+      var html = '<!doctype html><html lang="' + esc((doc.documentElement && doc.documentElement.lang) || 'en') + '"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">'
         + '<meta name="referrer" content="no-referrer">'
         + '<title>' + esc(titleText || 'Results Report') + '</title>'
         + '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;background:#fff;line-height:1.5}pre{white-space:pre-wrap;font:inherit}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body{background:Canvas;color:CanvasText}}@media print{body{margin:0;padding:0;color:#000;background:#fff}h1{color:#000}}</style>'
-        + '</head><body><h1>' + esc(titleText || 'Results Report') + '</h1><pre>' + esc(bodyText) + '</pre></body></html>';
+        + '</head><body><main><h1>' + esc(titleText || 'Results Report') + '</h1><pre>' + esc(bodyText) + '</pre></main></body></html>';
       var sh = _studioHelpers();
       if (sh && typeof sh.downloadBlob === 'function') {
         return sh.downloadBlob(doc, window, (filenameBase || 'packets-report') + '.html', html, 'text/html;charset=utf-8', { revokeMs: 15000 });
@@ -15793,7 +15834,11 @@
     syncLearnerControls();
     $('print-group').addEventListener('click', function () { printView('group'); });
     $('print-learner').addEventListener('click', function () { printView('learner'); });
-    if ($('copy-summary')) $('copy-summary').addEventListener('click', copyStudentSummary);
+    if ($('copy-summary')) $('copy-summary').addEventListener('click', function () {
+      copyStudentSummary();
+      var ts = $('take-said') ? $('take-said').textContent : '';
+      if (ts) setInlineActionStatus('copy-summary', ts);
+    });
     $('save-csv').addEventListener('click', saveSummary);
     if ($('save-ic-csv')) $('save-ic-csv').addEventListener('click', saveInfiniteCampusCsv);
     var EDUCATOR_HANDOFF_KEY = 'alloflow-educator-workspace-handoff/1';
@@ -15803,18 +15848,35 @@
     function requestResultsDownload() {
       if ($('lock-bundle') && $('lock-bundle').checked) {
         saveLockedBundle().then(function (name) {
-          if (name) { endNudge(); say($('take-said').textContent); }
-        }).catch(function () { setText('take-said', 'Could not lock the file. Keep the page open and retry. No unprotected copy was downloaded.'); });
+          if (name) { endNudge(); setInlineActionStatus('save-bundle', $('take-said').textContent); say($('take-said').textContent); }
+        }).catch(function () {
+          var lockErr = 'Could not lock the file. Keep the page open and retry. No unprotected copy was downloaded.';
+          setText('take-said', lockErr);
+          setInlineActionStatus('save-bundle', lockErr);
+        });
         return;
       }
-      if (saveBundle()) { endNudge(); say($('take-said').textContent); }
+      if (saveBundle()) { endNudge(); setInlineActionStatus('save-bundle', $('take-said').textContent); say($('take-said').textContent); }
     }
     $('save-bundle').addEventListener('click', requestResultsDownload);
     if ($('results-verify-file')) $('results-verify-file').addEventListener('change', verifyResultsFile);
-    if ($('export-mtss')) $('export-mtss').addEventListener('click', exportMtssTriage);
-    if ($('export-docx')) $('export-docx').addEventListener('click', function () { exportProgressDocx(); });
-    if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () { exportStudentConferenceDocx(); });
-    if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () { exportAllStudentConferenceZip(); });
+    if ($('export-mtss')) $('export-mtss').addEventListener('click', function () {
+      exportMtssTriage();
+      var ts = $('take-said') ? $('take-said').textContent : '';
+      if (ts) setInlineActionStatus('export-mtss', ts);
+    });
+    if ($('export-docx')) $('export-docx').addEventListener('click', function () {
+      exportProgressDocx();
+      setInlineActionStatus('export-docx', ($('take-said') && $('take-said').textContent) || 'Preparing Word progress report (.docx)...');
+    });
+    if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () {
+      exportStudentConferenceDocx();
+      setInlineActionStatus('export-student-docx', ($('take-said') && $('take-said').textContent) || 'Preparing student conference sheet (.docx)...');
+    });
+    if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () {
+      exportAllStudentConferenceZip();
+      setInlineActionStatus('export-all-student-docx', ($('take-said') && $('take-said').textContent) || 'Preparing all student conference sheets (.zip)...');
+    });
     if ($('send-csv-drive')) $('send-csv-drive').addEventListener('click', handoffSummaryCsvToDrive);
     if ($('send-docx-drive')) $('send-docx-drive').addEventListener('click', handoffDocxToDrive);
     if ($('language-goals-fold')) $('language-goals-fold').addEventListener('toggle', function () {

@@ -445,9 +445,9 @@
     if (hashParams.hub && syncApi && typeof syncApi.createSyncClient === 'function') {
       // Keep a math link's credentials and queue out of the reading hub storage.
       var storageForMath = {
-        getItem: function (k) { return window.sessionStorage.getItem('math/' + k); },
-        setItem: function (k, v) { window.sessionStorage.setItem('math/' + k, v); },
-        removeItem: function (k) { window.sessionStorage.removeItem('math/' + k); },
+        getItem: function (k) { try { return window.sessionStorage.getItem('math/' + k); } catch (_) { return null; } },
+        setItem: function (k, v) { try { window.sessionStorage.setItem('math/' + k, v); } catch (_) {} },
+        removeItem: function (k) { try { window.sessionStorage.removeItem('math/' + k); } catch (_) {} },
       };
       syncClient = syncApi.createSyncClient({ storage: storageForMath });
     }
@@ -681,8 +681,24 @@
       return true;
     }
 
+    function isSrQuiet() {
+      try {
+        if (window.AlloPathwaySpeech && typeof window.AlloPathwaySpeech.isScreenReaderQuiet === 'function' && window.AlloPathwaySpeech.isScreenReaderQuiet()) {
+          return true;
+        }
+        if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) {
+          return true;
+        }
+        var docEl = document && document.documentElement;
+        if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function playChime(kind) {
-      if (state.quietChimes) return;
+      if (state.quietChimes || isSrQuiet()) return;
       try {
         var Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
@@ -856,9 +872,10 @@
       if (speech) speech.cancel();
     }
 
-    function makeKaraokeOpts(spans, cleanText, markCount, bankKey) {
+    function makeKaraokeOpts(spans, cleanText, markCount, bankKey, userInitiated) {
       var opts = {};
       if (bankKey) opts.bankKey = bankKey;
+      if (userInitiated) opts.userInitiated = true;
       if (spans.length) {
         var mapIdx = buildKaraokeSpanMap(spans, cleanText, markCount);
         var litIdx = -1;
@@ -876,10 +893,12 @@
           }
         };
       }
-      return (opts.onWordIndex || opts.bankKey) ? opts : undefined;
+      return (opts.onWordIndex || opts.bankKey || opts.userInitiated) ? opts : undefined;
     }
 
-    function speakText(text, targetEl) {
+    function speakText(text, targetEl, speakOpts) {
+      var userInitiated = !!(speakOpts && speakOpts.userInitiated === true);
+      if (isSrQuiet() && !userInitiated) return false;
       var clean = mathTextToSpeech(text);
       if (!speech || !clean) return false;
       clearPromptKaraoke();
@@ -895,14 +914,14 @@
       var clipNow = lookupFn ? lookupFn(clean, legacyKey) : null;
       if (clipNow) {
         var clipMarks = Array.isArray(clipNow.marks) ? clipNow.marks.length : 0;
-        return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, clipMarks, legacyKey));
+        return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, clipMarks, legacyKey, userInitiated));
       }
       // Warm the active step's pre-baked audio shard in the background without blocking
       // the click gesture so iOS Safari and local/Heart-Fast speech work synchronously.
       if (!isNarrationShardReady(stepForAudio, modeForAudio)) {
         preloadNarrationAudio(stepForAudio, modeForAudio);
       }
-      return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, 0, legacyKey));
+      return !!speech.speak(clean, rate, clearPromptKaraoke, clearPromptKaraoke, makeKaraokeOpts(spans, clean, 0, legacyKey, userInitiated));
     }
 
     function setFeedback(msg, tone) {
@@ -1171,6 +1190,7 @@
       svg.setAttribute('viewBox', '0 0 640 120');
       svg.setAttribute('class', 'mpw-world-svg');
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', th.label + ' — Step ' + ms.step + ': ' + lit + ' of ' + total + ' math lanterns lit');
       function add(tag, attrs, txt) {
         var n = document.createElementNS(ns, tag);
@@ -2871,6 +2891,103 @@
         ? 'Keyboard: ←/→ move cursor (Shift for 0.5) · Enter/Space set boundary · Backspace clear · Click/tap anywhere on the line.'
         : 'Keyboard: Arrow keys move cursor (Shift for 0.5) · Enter/Space place/toggle point · Backspace remove point · Click/tap grid to plot.'));
 
+      var plotDiscWrap = el('div', 'mpw-plotter-disclosure');
+      card.appendChild(plotDiscWrap);
+
+      function buildPlotterDisclosureEl(wasOpen) {
+        var ptsText = pState.points.length
+          ? pState.points.map(function (pt) { return '(' + fmtCoordNum(pt.x) + ', ' + fmtCoordNum(pt.y) + ')'; }).join(', ')
+          : ('None yet (0 of ' + maxPts + ')');
+        var targetDesc = 'Hidden until Target Overlay is shown';
+        if (pState.showTarget) {
+          if (isNumberLine) {
+            targetDesc = spec.solutionLabel || ('x ' + (spec.direction === 'left' ? (spec.inclusive ? '≤' : '<') : (spec.inclusive ? '≥' : '>')) + ' ' + spec.boundary);
+          } else {
+            var tParts = [];
+            if (spec.solutionLabel) tParts.push(String(spec.solutionLabel));
+            if (Array.isArray(spec.vertex) && spec.vertex.length >= 2) tParts.push('Vertex (' + spec.vertex[0] + ', ' + spec.vertex[1] + ')');
+            if (Array.isArray(spec.targetPoints) && spec.targetPoints.length) {
+              tParts.push('Target points: ' + spec.targetPoints.map(function (tp) { return '(' + tp[0] + ', ' + tp[1] + ')'; }).join(', '));
+            }
+            targetDesc = tParts.length ? tParts.join(' · ') : 'Target overlay shown on graph';
+          }
+        }
+        var rows = isNumberLine ? [
+          ['Axis range', minVal + ' to ' + maxVal + ' (grid snap ' + (pState.stepInc === 0.5 ? '0.5' : '1') + ' unit)'],
+          ['Cursor position', fmtCoordNum(pState.cursorX)],
+          ['Student boundary', pState.boundary != null ? fmtCoordNum(pState.boundary) : 'Not placed yet'],
+          ['Circle type', pState.inclusive ? 'Closed circle (inclusive)' : 'Open circle (exclusive)'],
+          ['Shaded direction', pState.direction === 'left' ? 'Left (less than)' : 'Right (greater than)'],
+          ['Target overlay', targetDesc],
+        ] : [
+          ['Axes range', 'x: ' + minVal + ' to ' + maxVal + ', y: ' + minVal + ' to ' + maxVal + ' (grid snap ' + (pState.stepInc === 0.5 ? '0.5' : '1') + ')'],
+          ['Cursor position', '(' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + ')'],
+          ['Plotted points', ptsText],
+          ['Target overlay', targetDesc],
+        ];
+        if (!isNumberLine && spec.kind === 'coordinate_line' && pState.points.length >= 2) {
+          rows.splice(3, 0, [
+            'Connecting line',
+            'Line through (' + fmtCoordNum(pState.points[0].x) + ', ' + fmtCoordNum(pState.points[0].y) + ') and (' + fmtCoordNum(pState.points[1].x) + ', ' + fmtCoordNum(pState.points[1].y) + ')',
+          ]);
+        }
+        var summaryText = isNumberLine
+          ? ('Number line from ' + minVal + ' to ' + maxVal + '. Cursor at ' + fmtCoordNum(pState.cursorX) + '. ' + (pState.boundary != null ? ('Boundary at ' + fmtCoordNum(pState.boundary) + ' (' + (pState.inclusive ? 'closed' : 'open') + ' circle), shaded ' + pState.direction + '.') : 'No boundary placed yet.'))
+          : ('Coordinate plane from ' + minVal + ' to ' + maxVal + ' on x and y axes. Cursor at (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + '). Plotted points: ' + ptsText + '.');
+        var captionText = isNumberLine ? 'Interactive inequality number line model' : 'Interactive coordinate plane model';
+        var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender) || null;
+        if (mr && typeof mr.createVisualModelDisclosure === 'function') {
+          return mr.createVisualModelDisclosure(document, {
+            kind: isNumberLine ? 'inequality_number_line' : 'coordinate_plotter',
+            caption: captionText,
+            summary: summaryText,
+            headers: ['Feature', 'Current value'],
+            rows: rows,
+          }, { open: wasOpen });
+        }
+        var det = el('details', 'math-model-table-disclosure');
+        det.setAttribute('data-model-kind', isNumberLine ? 'inequality_number_line' : 'coordinate_plotter');
+        if (wasOpen) det.open = true;
+        det.appendChild(el('summary', '', 'Show visual model as text and table'));
+        var body = el('div', 'math-model-table-body');
+        body.appendChild(el('p', 'math-model-text-summary', summaryText));
+        var tbl = el('table', 'math-model-data-table');
+        tbl.appendChild(el('caption', '', captionText));
+        var thead = document.createElement('thead');
+        var htr = document.createElement('tr');
+        ['Feature', 'Current value'].forEach(function (h) {
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'col');
+          th.textContent = h;
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        rows.forEach(function (r) {
+          var tr = document.createElement('tr');
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'row');
+          th.textContent = r[0];
+          var td = document.createElement('td');
+          td.textContent = r[1];
+          tr.appendChild(th);
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        body.appendChild(tbl);
+        det.appendChild(body);
+        return det;
+      }
+
+      function syncPlotDisclosure() {
+        var prev = plotDiscWrap.querySelector('details.math-model-table-disclosure');
+        var wasOpen = !!(prev && prev.open);
+        clear(plotDiscWrap);
+        plotDiscWrap.appendChild(buildPlotterDisclosureEl(wasOpen));
+      }
+
       function toSvgX(v) {
         return PAD + ((v - minVal) / (maxVal - minVal)) * (W - PAD * 2);
       }
@@ -2960,6 +3077,7 @@
           // Cursor ring
           var curX = toSvgX(pState.cursorX);
           svg.appendChild(svgEl('circle', { cx: curX, cy: axisY, r: 12, class: 'mpw-plot-cursor', 'data-mpw-plot-cursor': fmtCoordNum(pState.cursorX) }));
+          syncPlotDisclosure();
           return;
         }
 
@@ -3078,6 +3196,7 @@
           class: 'mpw-plot-cursor',
           'data-mpw-plot-cursor': fmtCoordNum(pState.cursorX) + ',' + fmtCoordNum(pState.cursorY),
         }));
+        syncPlotDisclosure();
       }
 
       function toggleOrPlaceAtCursor() {
@@ -3684,7 +3803,7 @@
         profile.autoRead = state.autoRead;
         persistIfEnabled();
         e.currentTarget.setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
-        if (state.autoRead) {
+        if (state.autoRead && !isSrQuiet()) {
           if ($('mpw-read-prompt')) $('mpw-read-prompt').click();
         } else stopSpeech();
       });
@@ -3785,7 +3904,8 @@
         }
       });
     }
-    window.addEventListener('alloflow-udl-change', function (ev) {
+    function onMathUdlChange(ev) {
+      if (isSrQuiet()) stopSpeech();
       var detail = ev && ev.detail;
       if (!detail || typeof detail !== 'object') return;
       var nextLang = String(detail.lang || (detail.prefs && detail.prefs.lang) || 'en').trim().toLowerCase() || 'en';
@@ -3806,7 +3926,9 @@
       }
       syncLegacyUdlDuplicates();
       renderBilingualNote();
-    });
+    }
+    window.addEventListener('alloflow-udl-change', onMathUdlChange);
+    window.addEventListener('alloflow:udl-change', onMathUdlChange);
     if ($('mpw-skill-refresh')) $('mpw-skill-refresh').addEventListener('click', launchSkillRefresh);
     if ($('mpw-zen-skill-refresh')) $('mpw-zen-skill-refresh').addEventListener('click', launchSkillRefresh);
     syncLegacyUdlDuplicates();
@@ -3931,15 +4053,15 @@
       $('mpw-read-prompt').addEventListener('click', function () {
         if (state.mode === 'placement' && state.placement && !state.placement.done) {
           var it = state.placement.items[state.placement.idx];
-          if (it) speakText(it.prompt);
+          if (it) speakText(it.prompt, null, { userInitiated: true });
         } else if (state.mode === 'capstone' && state.capstone && !state.capstone.done) {
           var cit = state.capstone.items[state.capstone.idx];
-          if (cit) speakText(cit.prompt);
+          if (cit) speakText(cit.prompt, null, { userInitiated: true });
         } else if (state.mode === 'warmup' && state.warmup && !state.warmup.done) {
           var wit = state.warmup.deck && state.warmup.deck.cards && state.warmup.deck.cards[state.warmup.idx];
-          if (wit) speakText(wit.prompt);
+          if (wit) speakText(wit.prompt, null, { userInitiated: true });
         } else if (state.activeItem) {
-          speakText(state.activeItem.prompt);
+          speakText(state.activeItem.prompt, null, { userInitiated: true });
         }
       });
     }
@@ -4541,6 +4663,7 @@
       var svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
       svg.setAttribute('role', 'img');
+      svg.setAttribute('focusable', 'false');
       svg.setAttribute('aria-label', ariaLabel || 'Offline vector QR code for Guided Math Pathway');
       svg.setAttribute('shape-rendering', 'crispEdges');
       svg.setAttribute('class', 'pw-assign-qr-svg');

@@ -573,6 +573,8 @@
       'th{background:#eef5f3;font-weight:700}',
       '.sig{font-weight:700;color:#142422}',
       'footer{margin-top:5px;font-size:8px;color:#475569;display:flex;justify-content:space-between}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,header,footer,.area,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}}'
     ].join('');
 
@@ -593,19 +595,20 @@
       }).join('');
       return '<section class="area">'
         + '<h2>' + escHtml(area.label) + '</h2>'
-        + '<table><thead><tr><th>Signal (What You Notice)</th><th>20-Min Block &amp; 5-Day Pathway</th><th>DI Contrast Tip</th></tr></thead>'
+        + '<table aria-label="Direct instruction triage pathways"><thead><tr><th scope="col">Signal (What You Notice)</th><th scope="col">20-Min Block &amp; 5-Day Pathway</th><th scope="col">DI Contrast Tip</th></tr></thead>'
         + '<tbody>' + rows + '</tbody></table>'
         + '</section>';
     }).join('');
 
     return '<!doctype html>\n<html lang="en">\n<head>\n'
       + '<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
       + '<title>AlloFlow Packets — Intervention Decision-Tree &amp; DI Contrast Desk Card</title>\n'
       + '<style>' + css + '</style>\n</head>\n<body>\n'
       + '<header><h1>AlloFlow Packets — Intervention Decision-Tree &amp; DI Contrast Desk Card</h1>'
       + '<p class="scope">' + escHtml(SCOPE_NOTE) + '</p></header>\n'
-      + '<div class="grid">' + sections + '</div>\n'
+      + '<main><div class="grid">' + sections + '</div></main>\n'
       + '<footer><span>Zero AI · Zero accounts · Code names only · Print landscape on 1 sheet</span>'
       + '<span>4 areas · ' + SIGNALS.length + ' signals · Interactive triage: packets-lesson-block.html#triage</span></footer>\n'
       + '</body>\n</html>\n';

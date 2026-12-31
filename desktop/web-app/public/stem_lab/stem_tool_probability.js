@@ -1512,7 +1512,7 @@ window.StemLab = window.StemLab || {
   //  - Extreme saved values cap what is DRAWN (columns, marbles, chart points),
   //    never what is counted.
   var PROB_STAGE = {
-    W: 340, H: 214,
+    W: 340, H: 224,
     TALLY_X: 180, TALLY_W: 152, TALLY_TOP: 46, TALLY_BASE: 178,
     MAX_COLS: 40, MAX_MARBLES: 60, MAX_SECTORS: 60, MAX_CHART_POINTS: 240,
     FLIP_RATE: 3,  // most coin-face changes per second (flash limit)
@@ -2135,11 +2135,11 @@ window.StemLab = window.StemLab || {
         pile.push(text(L.x0 - 6, L.top + 5, String(L.scaleMax), { key: 'smax', anchor: 'end', size: G.FONT, fill: soft }));
         pile.push(h('line', { key: 'smaxl', x1: L.x0 - 4, y1: L.top, x2: L.x0 + L.cw * L.cols + 4, y2: L.top, stroke: soft, strokeWidth: 0.6, strokeDasharray: '2 3' }));
       }
-      pile.push(h('line', { key: 'lgl', x1: G.TALLY_X, y1: 205, x2: G.TALLY_X + 22, y2: 205, stroke: accent, strokeWidth: 2, strokeDasharray: '4 3' }));
-      pile.push(text(G.TALLY_X + 28, 209, __alloT('stem.probability.stage_legend', 'expected so far'), { key: 'lgt', size: G.FONT, fill: soft }));
+      pile.push(h('line', { key: 'lgl', x1: G.TALLY_X, y1: 207, x2: G.TALLY_X + 22, y2: 207, stroke: accent, strokeWidth: 2, strokeDasharray: '4 3' }));
+      pile.push(text(G.TALLY_X + 28, 211, __alloT('stem.probability.stage_legend', 'expected so far'), { key: 'lgt', size: G.FONT, fill: soft }));
       // Columns past the cap are named bottom-left: at 15 units the old one-line
       // "expected (+N more)" ran off the right edge.
-      if (hiddenCols > 0) pile.push(text(12, 209, __alloFill(__alloT('stem.probability.stage_more_cols', '(+{value1} more)'), { value1: hiddenCols }), { key: 'more', size: G.FONT, fill: soft }));
+      if (hiddenCols > 0) pile.push(text(12, 211, __alloFill(__alloT('stem.probability.stage_more_cols', '(+{value1} more)'), { value1: hiddenCols }), { key: 'more', size: G.FONT, fill: soft }));
 
       // ── Replay clock for the apparatus ──
       var appDur = playing ? Math.max(1, R.dur - R.flight) : 1;
@@ -2247,7 +2247,7 @@ window.StemLab = window.StemLab || {
           var my = landed ? 56 + 44 * back : 100 - 44 * probStageEase(mu);
           if (mu > 0 && (!landed || !props.withoutReplacement)) app.push(h('circle', { key: 'drawn', cx: 84, cy: my, r: 11, fill: colorOf(lastKey), stroke: ink, strokeWidth: 1.6 }));
         }
-        app.push(text(84, 207, bagModel.empty
+        app.push(text(84, 211, bagModel.empty
           ? __alloT('stem.probability.stage_bag_empty', 'Empty. It refills next.')
           : props.withoutReplacement
             ? __alloFill(__alloT('stem.probability.stage_bag_left', '{value1} of {value2} left in bag'), { value1: bagModel.left, value2: bagModel.total })
@@ -5128,7 +5128,8 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               if (group) {
                 modelFraction = group.count + ' / ' + bag.total;
                 if (!samplingIndependent) {
-                  var remaining = nextBagOdds.outcomes.find(function(o) { return o.label === followKey; }).count;
+                  var _remMatch = nextBagOdds.outcomes.find(function(o) { return o.label === followKey; });
+                  var remaining = _remMatch ? _remMatch.count : 0;
                   var left = nextBagOdds.total;
                   nextDraw = __alloFill(nextBagOdds.refillNext
                     ? t('stem.probability.follow_refill', 'The bag refills before the next draw. Chance of {outcome} after refill is {ratio} ({percent}).')
@@ -5176,7 +5177,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                 h('select', {
                   'aria-label': t('stem.probability.follow_choose', 'Follow an outcome'),
                   value: followKey, onChange: function(e) { upd('followOutcome', e.target.value); },
-                  style: { background: _cardBg, color: _text, border: '1px solid ' + _muted }
+                  style: { background: _cardBg, color: _text, border: '1px solid ' + _muted, maxWidth: '100%', minWidth: 0 }
                 }, Object.keys(expected).map(function(key) {
                   return h('option', { key: key, value: key }, outcomeName(key));
                 }))
@@ -5253,7 +5254,81 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               }
             },
               d.mode === 'pi' ? probPiBoard : null,
-              React.createElement("div", { style: { marginTop: 10 } }, probTrialButtons, probAutoControls, probOutcomeStrip)
+              React.createElement("div", { style: { marginTop: 10 } }, probTrialButtons, probAutoControls, probOutcomeStrip),
+              d.mode !== 'pi' && Object.prototype.hasOwnProperty.call(expected, followKey) && (function() {
+                var resultsArr = Array.isArray(d.results) ? d.results : [];
+                var nTot = resultsArr.length;
+                var obsHits = 0;
+                for (var ri = 0; ri < nTot; ri++) { if (String(resultsArr[ri]) === String(followKey)) obsHits++; }
+                var obsPct = nTot > 0 ? (obsHits / nTot) * 100 : null;
+                var modPct = (Number(samplingExpected) || 0) * 100;
+                var gapPp = obsPct !== null ? Math.abs(obsPct - modPct) : null;
+                var first10Gap = null;
+                if (nTot >= 10) {
+                  var h10 = 0;
+                  for (var r10 = 0; r10 < 10; r10++) { if (String(resultsArr[r10]) === String(followKey)) h10++; }
+                  first10Gap = Math.abs((h10 / 10) * 100 - modPct);
+                }
+                var tierLabel = gapPp === null
+                  ? t('stem.probability.lln_tier_idle', '⏳ Run trials to measure gap')
+                  : gapPp <= 2
+                    ? t('stem.probability.lln_tier_tight', '🎯 Tight fit (≤ 2 pp)')
+                    : gapPp <= 8
+                      ? t('stem.probability.lln_tier_settling', '↔ Settling (2–8 pp)')
+                      : t('stem.probability.lln_tier_noisy', '🌊 Small-sample noise (> 8 pp)');
+                var bx = 14, bw = 332;
+                var modX = bx + (Math.max(0, Math.min(100, modPct)) / 100) * bw;
+                var obsX = obsPct !== null ? bx + (Math.max(0, Math.min(100, obsPct)) / 100) * bw : modX;
+                return h('section', {
+                  'data-prob-lln-bench': 'true',
+                  'aria-label': t('stem.probability.lln_title', 'Law of Large Numbers gap proof'),
+                  className: 'mt-2.5 rounded-xl border p-2.5 space-y-2',
+                  style: { background: isContrast ? '#000000' : isDark ? '#0f172a' : '#f5f3ff', borderColor: isContrast ? '#ffff00' : _border, color: _text }
+                },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('strong', { className: 'text-xs font-black' }, '📉 ' + t('stem.probability.lln_title', 'Law of Large Numbers gap proof') + ' (' + trackedLabel + ')'),
+                    h('span', {
+                      'data-prob-lln-tier': gapPp === null ? 'idle' : gapPp <= 2 ? 'tight' : gapPp <= 8 ? 'settling' : 'noisy',
+                      className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-black border',
+                      style: isContrast ? { background: '#000', color: '#ffff00', borderColor: '#ffff00' } : { background: _cardBg, color: _text, borderColor: _border }
+                    }, tierLabel)
+                  ),
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.probability.lln_steps_aria', 'Scale up sample size to test convergence') },
+                    h('span', { className: 'text-[0.6875rem] font-bold', style: { color: _muted } }, t('stem.probability.lln_scale_label', 'Scale up N:')),
+                    [10, 100, 500].map(function(stepN) {
+                      return h('button', {
+                        key: 'lln-' + stepN, type: 'button',
+                        'data-prob-lln-step': String(stepN),
+                        disabled: !customCanRun || !!d._autoRunning,
+                        onClick: function() { runTrial(stepN); },
+                        className: 'min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold border disabled:opacity-50',
+                        style: isContrast ? { background: '#000', color: '#ffff00', borderColor: '#00ff00' } : { background: _cardBg, color: _text, borderColor: _border }
+                      }, '+' + stepN + ' ' + t('stem.probability.pill_trials', 'trials'));
+                    })
+                  ),
+                  h('svg', {
+                    'data-prob-lln-svg': 'true',
+                    viewBox: '0 0 360 54',
+                    role: 'img',
+                    'aria-label': t('stem.probability.model_prob_aria', 'Model probability {pct}%. ').replace('{pct}', modPct.toFixed(1)) + (obsPct !== null ? t('stem.probability.observed_gap_aria', 'Observed {obs}% across {n} trials; gap {gap} percentage points.').replace('{obs}', obsPct.toFixed(1)).replace('{n}', nTot).replace('{gap}', gapPp.toFixed(1)) : t('stem.probability.no_trials_yet_aria', 'No trials run yet.')),
+                    style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block' }
+                  },
+                    h('text', { x: modX, y: 11, fontSize: 10, fontWeight: 800, textAnchor: 'middle', fill: isContrast ? '#ffff00' : _text }, 'Model ' + modPct.toFixed(1) + '%'),
+                    h('rect', { x: bx, y: 18, width: bw, height: 14, rx: 7, fill: isContrast ? '#000' : isDark ? '#334155' : '#e2e8f0', stroke: isContrast ? '#fff' : '#94a3b8', strokeWidth: 1 }),
+                    obsPct !== null && h('rect', { x: bx, y: 18, width: Math.max(0, obsX - bx), height: 14, rx: 7, fill: isContrast ? '#00ff00' : '#7c3aed', opacity: isContrast ? 1 : 0.8 }),
+                    obsPct !== null && gapPp > 0.1 && h('rect', { x: Math.min(modX, obsX), y: 18, width: Math.max(2, Math.abs(obsX - modX)), height: 14, fill: isContrast ? '#ffff00' : '#f59e0b', opacity: 0.55 }),
+                    h('line', { x1: modX, y1: 15, x2: modX, y2: 35, stroke: isContrast ? '#ffff00' : '#0f172a', strokeWidth: 2.2, strokeDasharray: '3 2' }),
+                    h('text', { x: bx, y: 49, fontSize: 10, fontWeight: 700, fill: _muted }, '0%'),
+                    h('text', { x: bx + bw, y: 49, fontSize: 10, fontWeight: 700, textAnchor: 'end', fill: _muted }, '100%')
+                  ),
+                  h('div', { 'data-prob-lln-compare': 'true', className: 'flex flex-wrap items-center justify-between gap-2 text-xs font-semibold' },
+                    h('span', null, obsPct !== null
+                      ? ('N = ' + nTot + ': ' + obsPct.toFixed(1) + '% vs Model ' + modPct.toFixed(1) + '% (gap ' + gapPp.toFixed(1) + ' pp)')
+                      : ('Model = ' + modPct.toFixed(1) + '% — ' + t('stem.probability.lln_prompt', 'try +10, then +100, then +500 to watch the gap shrink.'))),
+                    first10Gap !== null && nTot > 10 && h('span', { className: 'font-mono text-[0.6875rem]', style: { color: _muted } }, 'First 10 gap: ' + first10Gap.toFixed(1) + ' pp → Full ' + nTot + ' gap: ' + gapPp.toFixed(1) + ' pp')
+                  )
+                );
+              })()
             )
           );
 
@@ -5272,8 +5347,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               // right edge. Own the flex sizing while preserving max-w-3xl.
               width: '100%',
               minWidth: 0,
-              boxSizing: 'border-box',
               maxWidth: probHasRunControls ? 1024 : undefined,
+              overflowX: 'hidden',
+              boxSizing: 'border-box',
               color: _text,
               background: outerBg,
               borderRadius: outerBg ? 16 : undefined,
@@ -7708,7 +7784,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   style: { background: isContrast ? '#000000' : isDark ? 'rgba(34,197,94,0.1)' :'#f0fdf4', color: isContrast ? '#00ff00' : isDark ? '#86efac' :'#15803d' }
                 }, t('stem.probability.narrate_results_2', '\uD83D\uDD0A Narrate Results'))
               ),
-              d._safetyNotice && React.createElement("div", { role: "alert", className: "rounded-xl p-3 mb-2 text-xs font-semibold leading-relaxed", style: { background: isContrast ? '#000000' : isDark ? '#450a0a' : '#fef2f2', color: isContrast ? '#ffff00' : isDark ? '#fecaca' : '#991b1b', border: '2px solid ' + (isContrast ? '#ffff00' : isDark ? '#f87171' : '#fca5a5') } },
+              typeof d._safetyNotice === 'string' && d._safetyNotice && React.createElement("div", { role: "alert", className: "rounded-xl p-3 mb-2 text-xs font-semibold leading-relaxed", style: { background: isContrast ? '#000000' : isDark ? '#450a0a' : '#fef2f2', color: isContrast ? '#ffff00' : isDark ? '#fecaca' : '#991b1b', border: '2px solid ' + (isContrast ? '#ffff00' : isDark ? '#f87171' : '#fca5a5') } },
                 React.createElement("p", { className: "m-0" }, d._safetyNotice),
                 React.createElement("button", { type: "button", onClick: function() { upd('_safetyNotice', null); }, className: "mt-2 px-2.5 py-1 rounded text-[0.6875rem] font-bold", style: { background: isContrast ? '#000000' : isDark ? '#7f1d1d' : '#fee2e2', color: isContrast ? '#00ff00' : isDark ? '#ffffff' : '#991b1b', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(153,27,27,0.35)' } }, t('stem.probability.dismiss_safety_notice', 'Dismiss'))
               ),

@@ -4818,7 +4818,22 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         // ── CSS ANIMATIONS ── (the result line no longer animates or remounts)
         var css = '@keyframes ucCorrect{0%{background:#dcfce7}50%{background:#86efac}100%{background:#dcfce7}}' +
           '@keyframes ucFactSlide{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}' +
-          '@keyframes spin{to{transform:rotate(360deg)}}' + (isDarkUI ? unitConvertDarkCss() : '');
+          '@keyframes spin{to{transform:rotate(360deg)}}' +
+          '[data-unitconvert-root]{max-width:100%;overflow-x:clip;box-sizing:border-box}' +
+          '[data-unitconvert-root] .math-conversion-fields{min-width:0;max-width:100%}' +
+          '[data-unitconvert-root] :is(select,input){max-width:100%;min-width:0}' +
+          '[data-unitconvert-root] .uc-scale-bench{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #67e8f9;background:#f0fdfa;color:#0f172a;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}' +
+          '[data-unitconvert-root][data-uc-theme="dark"] .uc-scale-bench{background:#0f172a;border-color:#22d3ee;color:#f1f5f9}' +
+          '[data-unitconvert-root] .uc-scale-actions{display:flex;flex-wrap:wrap;gap:6px}' +
+          '[data-unitconvert-root] .uc-scale-btn{min-height:44px;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid #0e7490;background:#ffffff;color:#0e7490;cursor:pointer}' +
+          '[data-unitconvert-root][data-uc-theme="dark"] .uc-scale-btn{background:#1e293b;color:#67e8f9;border-color:#38bdf8}' +
+          '[data-unitconvert-root] .uc-scale-btn:disabled{opacity:.55;cursor:not-allowed}' +
+          '[data-unitconvert-root] .uc-scale-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}' +
+          '[data-unitconvert-root] .uc-scale-delta{padding:7px 10px;border-radius:10px;border:1px solid #99f6e4;background:#ffffff;min-width:0}' +
+          '[data-unitconvert-root][data-uc-theme="dark"] .uc-scale-delta{background:#1e293b;border-color:#334155;color:#f1f5f9}' +
+          '.theme-contrast [data-unitconvert-root] .uc-scale-bench,.theme-contrast [data-unitconvert-root] .uc-scale-delta,.theme-contrast [data-unitconvert-root] .uc-scale-btn{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}' +
+          '@media(forced-colors:active){[data-unitconvert-root] .uc-scale-bench,[data-unitconvert-root] .uc-scale-delta{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}[data-unitconvert-root] .uc-scale-btn{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}}' +
+          (isDarkUI ? unitConvertDarkCss() : '');
         var unitConvertTabKeyDown = function(e, index) {
           if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
           var nextIndex = -1;
@@ -5373,7 +5388,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
         function renderConvert() {
           return h('div', { key: 'convert' },
-            !guessOn && h('section', { className: 'rounded-xl border border-cyan-300 bg-cyan-50 p-3 mb-3', 'aria-label': t('stem.unitconvert.prediction_activity', 'Conversion prediction') },
+            !guessOn && h('section', { className: 'rounded-xl border border-cyan-300 bg-cyan-50 p-2.5 mb-2', 'aria-label': t('stem.unitconvert.prediction_activity', 'Conversion prediction') },
               renderGuessToggle(),
               h('label', { className: 'flex gap-2 items-center text-sm font-bold text-cyan-900 min-h-[2.75rem]' },
                 h('input', { type: 'checkbox', className: 'w-5 h-5', checked: !!d.predictBeforeConvert, onChange: function(e) { upd({ predictBeforeConvert: e.target.checked, conversionRevealSignature: null, conversionPredictionSignature: null }); } }),
@@ -5389,7 +5404,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               )
             ),
 
-            h('div', { className: 'bg-white rounded-xl border-2 border-cyan-200 p-6 shadow-sm' },
+            h('div', { className: 'bg-white rounded-xl border-2 border-cyan-200 p-4 shadow-sm' },
               h('div', { className: 'math-conversion-fields' },
                 h('div', { className: 'text-center' },
                   h('label', { htmlFor: 'unitconvert-value', className: 'block text-sm font-bold mb-1' }, t('stem.unitconvert.value_to_convert', 'Value to convert')),
@@ -5505,6 +5520,93 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                   converterPairChainable && h('div', { className: 'text-center mt-1' },
                     h('button', { type: 'button', onClick: function() { upd({ tab: 'chain', chain: { from: d.fromUnit, to: d.toUnit, steps: [{ topN: '', topU: '', botN: '', botU: '', pow: 1 }], valueDraft: Number.isFinite(conversionValue) ? localizeNumberText(String(conversionValue)) : '1', result: null, revealed: chain && chain.revealed ? chain.revealed : {} } }); }, className: btnBase + 'bg-white border border-cyan-700 text-cyan-800 hover:bg-cyan-100' },
                       t('stem.unitconvert.build_chain_yourself', '🔗 Build this chain yourself')))
+                );
+              })(),
+
+              // Non-Spoiler Inverse Unit-Size & Power-of-10 Scaling Proof Bench (strictly hidden while result is masked or in guess/temperature mode)
+              !hideConversionResult && !guessOn && d.category !== 'temperature' && temperatureCheck.valid && Number.isFinite(conversionValue) && conversionValue > 0 && (function() {
+                var fF = cat.units[d.fromUnit] || 1;
+                var tF = cat.units[d.toUnit] || 1;
+                var unitFactor = fF / tF;
+                var convertedNum = conversionValue * unitFactor;
+                var sb = (d.scaleBaseline && typeof d.scaleBaseline === 'object' && d.scaleBaseline.category === d.category && Number.isFinite(Number(d.scaleBaseline.value)) && Number(d.scaleBaseline.value) > 0) ? d.scaleBaseline : null;
+                var baseOut = sb ? Number(sb.result) : null;
+                var outRatio = (baseOut && baseOut > 0) ? (convertedNum / baseOut) : null;
+                var inRatio = (sb && Number(sb.value) > 0) ? (conversionValue / Number(sb.value)) : null;
+                var logBar = function(n) {
+                  var safe = Math.max(1e-6, Math.abs(n));
+                  var norm = (Math.log10(safe) + 4) / 10;
+                  return Math.max(8, Math.min(220, Math.round(Math.max(0, Math.min(1, norm)) * 220)));
+                };
+                var inW = logBar(conversionValue);
+                var outW = logBar(convertedNum);
+                var baseOutX = baseOut ? (108 + logBar(baseOut)) : null;
+                var sizeRule = Math.abs(unitFactor - 1) < 1e-12
+                  ? t('stem.unitconvert.scale_rule_same', 'Same unit size (1:1 count)')
+                  : unitFactor > 1
+                    ? t('stem.unitconvert.scale_rule_smaller', 'Smaller target unit → larger count')
+                    : t('stem.unitconvert.scale_rule_larger', 'Larger target unit → smaller count');
+                var setBenchValue = function(nextVal, label) {
+                  var clamped = Math.max(1e-4, Math.min(1e9, Number(nextVal)));
+                  var clean = Number(clamped.toPrecision(8));
+                  updateConversionValueDraft(String(clean));
+                  say(fill(t('stem.unitconvert.scale_trial_sr', '{label}: {val} {from} equals {out} {to}.'), { label: label, val: fmt(clean), from: unitShort(d.fromUnit), out: fmt(clean * unitFactor), to: unitShort(d.toUnit) }));
+                };
+                var ink = isContrast ? '#ffff00' : (isDarkUI ? '#f1f5f9' : '#0f172a');
+                var softInk = isContrast ? '#ffff00' : (isDarkUI ? '#cbd5e1' : '#334155');
+                var trackFill = isContrast ? '#000000' : (isDarkUI ? '#1e293b' : '#ffffff');
+                var trackStroke = isContrast ? '#ffff00' : (isDarkUI ? '#475569' : '#99f6e4');
+                return h('section', { className: 'uc-scale-bench', 'data-uc-scale-bench': 'true', 'aria-labelledby': 'uc-scale-bench-title' },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h4', { id: 'uc-scale-bench-title', className: 'text-sm font-black m-0' }, t('stem.unitconvert.scale_bench_title', '📐 Inverse Unit-Size & Power-of-10 Proof Bench')),
+                    h('span', { className: 'text-xs font-mono font-bold' }, '1 ' + unitShort(d.fromUnit) + ' = ' + fmt(unitFactor) + ' ' + unitShort(d.toUnit))
+                  ),
+                  h('p', { className: 'text-xs m-0 leading-relaxed' }, t('stem.unitconvert.scale_bench_desc', 'Freeze a baseline measurement, then scale by 10× or swap units to verify exact linear scaling and inverse unit-size conservation.')),
+                  h('div', { className: 'uc-scale-actions', role: 'group', 'aria-label': t('stem.unitconvert.scale_trials_group', 'Unit scaling proof trials') },
+                    h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-trial': 'x10', onClick: function() { setBenchValue(conversionValue * 10, t('stem.unitconvert.scale_trial_x10', 'Scale ×10')); } }, t('stem.unitconvert.scale_trial_x10', 'Scale ×10')),
+                    h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-trial': 'div10', onClick: function() { setBenchValue(conversionValue / 10, t('stem.unitconvert.scale_trial_div10', 'Scale ÷10')); } }, t('stem.unitconvert.scale_trial_div10', 'Scale ÷10')),
+                    h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-trial': 'swap', onClick: function() {
+                      upd({ fromUnit: d.toUnit, toUnit: d.fromUnit });
+                      say(fill(t('stem.unitconvert.scale_swap_sr', 'Swapped to {from} to {to}; reciprocal factor applies.'), { from: unitShort(d.toUnit), to: unitShort(d.fromUnit) }));
+                    } }, t('stem.unitconvert.scale_trial_swap', 'Swap Units (1/k)')),
+                    h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-trial': 'unit1', onClick: function() { setBenchValue(1, t('stem.unitconvert.scale_trial_reset1', 'Unit 1')); } }, t('stem.unitconvert.scale_trial_reset1', 'Unit 1')),
+                    h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-freeze': 'true', onClick: function() {
+                      upd('scaleBaseline', { category: d.category, value: conversionValue, fromUnit: d.fromUnit, toUnit: d.toUnit, result: convertedNum, factor: unitFactor });
+                      say(t('stem.unitconvert.scale_frozen_sr', 'Conversion baseline frozen for scaling comparison.'));
+                    } }, t('stem.unitconvert.scale_freeze_btn', 'Freeze Baseline')),
+                    h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-restore': 'true', disabled: !sb, onClick: function() {
+                      if (!sb) return;
+                      upd({ fromUnit: sb.fromUnit, toUnit: sb.toUnit });
+                      updateConversionValueDraft(String(sb.value));
+                      say(t('stem.unitconvert.scale_restored_sr', 'Restored frozen conversion baseline.'));
+                    } }, t('stem.unitconvert.scale_restore_btn', 'Restore Baseline')),
+                    sb && h('button', { type: 'button', className: 'uc-scale-btn', 'data-uc-scale-clear': 'true', onClick: function() { upd('scaleBaseline', null); } }, t('stem.unitconvert.scale_clear_btn', 'Clear'))
+                  ),
+                  h('svg', { role: 'img', 'aria-label': fill(t('stem.unitconvert.scale_svg_aria', 'Log-scale comparison of {val} {from} and {out} {to}'), { val: fmtValue, from: unitShort(d.fromUnit), out: fmtResult, to: unitShort(d.toUnit) }), 'data-uc-scale-svg': 'true', viewBox: '0 0 460 66', width: '100%', style: { display: 'block', maxHeight: 74, borderRadius: 10, border: '1px solid ' + trackStroke, background: trackFill } },
+                    h('text', { x: 8, y: 22, fontSize: 10, fontWeight: 700, fill: ink }, t('stem.unitconvert.scale_svg_in', 'Input count')),
+                    h('rect', { x: 108, y: 11, width: 220, height: 14, rx: 4, fill: 'none', stroke: trackStroke, strokeWidth: 1 }),
+                    h('rect', { x: 108, y: 11, width: inW, height: 14, rx: 4, fill: '#0284c7' }),
+                    h('text', { x: 336, y: 22, fontSize: 10, fontWeight: 800, fill: ink }, fmtValue + ' ' + unitShort(d.fromUnit)),
+                    h('text', { x: 8, y: 49, fontSize: 10, fontWeight: 700, fill: ink }, t('stem.unitconvert.scale_svg_out', 'Target count')),
+                    h('rect', { x: 108, y: 38, width: 220, height: 14, rx: 4, fill: 'none', stroke: trackStroke, strokeWidth: 1 }),
+                    h('rect', { x: 108, y: 38, width: outW, height: 14, rx: 4, fill: '#059669' }),
+                    baseOutX && h('line', { x1: baseOutX, y1: 35, x2: baseOutX, y2: 55, stroke: ink, strokeWidth: 2, strokeDasharray: '3 2' }),
+                    h('text', { x: 336, y: 49, fontSize: 10, fontWeight: 800, fill: softInk }, fmtResult + ' ' + unitShort(d.toUnit))
+                  ),
+                  h('div', { className: 'uc-scale-grid' },
+                    h('div', { className: 'uc-scale-delta', 'data-uc-scale-delta': 'factor' },
+                      h('div', { className: 'text-[0.6875rem] font-bold opacity-80' }, t('stem.unitconvert.scale_card_factor', 'Unit Factor (k)')),
+                      h('strong', { className: 'text-sm font-black tabular-nums' }, '× ' + fmt(unitFactor))
+                    ),
+                    h('div', { className: 'uc-scale-delta', 'data-uc-scale-delta': 'rule' },
+                      h('div', { className: 'text-[0.6875rem] font-bold opacity-80' }, t('stem.unitconvert.scale_card_rule', 'Inverse Size Rule')),
+                      h('strong', { className: 'text-xs font-black' }, sizeRule)
+                    ),
+                    h('div', { className: 'uc-scale-delta', 'data-uc-scale-delta': 'ratio' },
+                      h('div', { className: 'text-[0.6875rem] font-bold opacity-80' }, t('stem.unitconvert.scale_card_ratio', 'Ratio vs Baseline')),
+                      h('strong', { className: 'text-sm font-black tabular-nums' }, outRatio ? ('Out ×' + fmt(outRatio) + ' · In ×' + fmt(inRatio)) : t('stem.unitconvert.scale_no_base', 'Freeze baseline to test'))
+                    )
+                  )
                 );
               })(),
 
@@ -6644,7 +6746,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           var nextIndex = doneFlags.indexOf(false);
           var nextStep = nextIndex >= 0 ? pathSteps[nextIndex] : null;
           var collapsed = d.pathCollapsed !== false;
-          return h('section', { 'data-start-here': pathBand, 'aria-labelledby': 'uc-path-title', className: 'mb-3 rounded-xl border border-cyan-300 bg-cyan-50 px-3 py-2' },
+          return h('section', { 'data-start-here': pathBand, 'aria-labelledby': 'uc-path-title', className: 'mb-2 rounded-xl border border-cyan-300 bg-cyan-50 px-3 py-1.5' },
             h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' },
               h('h3', { id: 'uc-path-title', className: 'text-sm font-black text-cyan-900' }, fill(t('stem.unitconvert.path_title', 'Start here: {band}'), { band: PATH_BAND_NAME[pathBand] || '' })),
               h('span', { className: 'text-xs font-bold text-cyan-900', 'data-path-progress': doneCount }, fill(t('stem.unitconvert.path_progress', '{n} of {total} done'), { n: doneCount, total: pathSteps.length })),
@@ -7222,10 +7324,10 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // Header: one line (back, emblem, title, subject pill, 3 status chips, badges, AI).
           h('section', {
             'data-unitconvert-command': 'true',
-            className: 'mb-3 overflow-hidden rounded-2xl border border-teal-300/40 bg-gradient-to-br from-slate-950 via-teal-950 to-cyan-950 text-white shadow-xl',
+            className: 'mb-2 overflow-hidden rounded-2xl border border-teal-300/40 bg-gradient-to-br from-slate-950 via-teal-950 to-cyan-950 text-white shadow-xl',
             style: isContrast ? { background: '#000000', border: '2px solid #ffff00', color: '#ffff00' } : undefined
           },
-            h('div', { className: 'flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4' },
+            h('div', { className: 'flex flex-wrap items-center gap-2 px-3 py-1.5 sm:px-3.5' },
 !(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); }, className: 'shrink-0 min-h-[2.75rem] min-w-[2.75rem] rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-teal-300', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined, 'aria-label': t('stem.unitconvert.back', 'Back to tools') }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←'),
               metroEmblem,
               h('h3', { className: 'text-lg font-black tracking-tight sm:text-xl', style: isContrast ? { color: '#ffff00' } : undefined }, t('stem.unitconvert.unit_converter', '📏 Unit Converter')),
@@ -7349,7 +7451,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // Tool tabs
           renderStartHere(),
 
-          h('div', { className: 'gap-1 mb-3 border-b border-slate-200', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr))' }, role: 'tablist', 'aria-label': t('stem.unitconvert.unit_converter_sections', 'Unit Converter sections'), 'data-tab-order': visibleTabOrder.join(' ') },
+          h('div', { className: 'gap-1 mb-2 border-b border-slate-200', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 6.2rem), 1fr))' }, role: 'tablist', 'aria-label': t('stem.unitconvert.unit_converter_sections', 'Unit Converter sections'), 'data-tab-order': visibleTabOrder.join(' ') },
             visibleTabOrder.map(function(id) { return [id, TAB_LABELS[id]]; }).map(function(item, idx) {
               var inPath = pathTabs.indexOf(item[0]) !== -1;
               var shortcut = (UNIT_CONVERT_TAB_ORDER.indexOf(item[0]) + 1) % 10;

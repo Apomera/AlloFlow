@@ -470,6 +470,36 @@ function prepareBridgeData(content) {
   for (const row of hisetLabItems) {
     addClip(row.id, row.id + '.mp3', 'en', row.audioText, 'library-hiset-lab', 0);
   }
+  // Phase 18 library-only spoken 16-language orientation guides (core = 0):
+  // 8 EN shared (locale = '') + 120 non-EN language-scoped (locale = lang) = 128 clips.
+  const guidePairs = [
+    ['welcome', 'libGuideWelcome'],
+    ['esol', 'libGuideEsol'],
+    ['hiset', 'libGuideHiset'],
+    ['casas', 'libGuideCasas'],
+    ['uscis', 'libGuideUscis'],
+    ['diglit', 'libGuideDiglit'],
+    ['career', 'libGuideCareer'],
+    ['hours', 'libGuideHours']
+  ];
+  for (const [slug, key] of guidePairs) {
+    const enText = data.i18n?.languages?.en?.strings?.[key];
+    addClip('lib-guide-' + slug, 'lib-guide-' + slug + '.mp3', 'en', enText, 'library-guide-en', 0);
+  }
+  for (const code of startOrder.slice(1)) {
+    for (const [slug, key] of guidePairs) {
+      const localText = data.i18n?.languages?.[code]?.strings?.[key];
+      addClip(code + '/lib-guide-' + slug, code + '/lib-guide-' + slug + '.mp3', code, localText, 'library-guide-local', 0);
+    }
+  }
+  // Phase 19 library-only 15-language LESLLA Survival Numeracy spoken prompts (core = 0, locale = lang):
+  // 15 non-EN languages x 25 drills = 375 clips.
+  for (const code of startOrder.slice(1)) {
+    for (const row of numeracyItems) {
+      const localText = row.localizedAudioText?.[code];
+      addClip(code + '/leslla-num-' + row.id, code + '/leslla-num-' + row.id + '.mp3', code, localText, 'library-leslla-local', 0);
+    }
+  }
   return { course, ui, languages, desiredClips: desired, extraBridgeAudio };
 }
 

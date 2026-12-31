@@ -4448,6 +4448,180 @@
       }
       Promise.resolve(loadVocabPictures()).then(function () { fn(); }, function () { fn(); });
     };
+    var vocabDocxPromise = null;
+    function ensureVocabDocx() {
+      if (window.AlloPacketDocx && typeof window.AlloPacketDocx.buildVocabDocx === 'function' && typeof window.AlloPacketDocx.exportBraillePrepText === 'function') {
+        return Promise.resolve(window.AlloPacketDocx);
+      }
+      if (vocabDocxPromise) return vocabDocxPromise;
+      vocabDocxPromise = new Promise(function (resolve, reject) {
+        var existing = doc.querySelector('script[src="packets_docx.js"]');
+        if (existing && existing.getAttribute('data-loaded') === '1') {
+          if (window.AlloPacketDocx) resolve(window.AlloPacketDocx);
+          else reject(new Error('The worksheet tools did not load.'));
+          return;
+        }
+        var s = doc.createElement('script');
+        s.src = 'packets_docx.js';
+        s.async = false;
+        s.onload = function () {
+          s.setAttribute('data-loaded', '1');
+          if (window.AlloPacketDocx) resolve(window.AlloPacketDocx);
+          else reject(new Error('The worksheet tools did not load.'));
+        };
+        s.onerror = function () {
+          vocabDocxPromise = null;
+          reject(new Error('Could not load packets_docx.js'));
+        };
+        (doc.head || doc.documentElement).appendChild(s);
+      });
+      return vocabDocxPromise;
+    }
+
+    function buildVocabStudentTviData() {
+      var wsState = vocabWorksheetState();
+      var entries = Array.isArray(wsState.entries) ? wsState.entries.filter(function (e) { return e && e.word; }) : [];
+      var isCheck = wsState.mode === 'probe';
+      var sortedWords = entries.map(function (e) { return String(e.word); }).sort(function (a, b) { return a.localeCompare(b); });
+      var defList = entries.map(function (e, i) { return { text: String(e.meaning || ''), idx: i }; }).filter(function (d) { return d.text; });
+      // Deterministic non-aligned order for student matching (rotate by 1 or sort by definition text).
+      defList.sort(function (a, b) { return a.text.localeCompare(b.text); });
+      var matchWords = entries.map(function (e) { return { word: String(e.word) }; });
+      var matchDefs = defList.map(function (d, idx) {
+        return { letter: String.fromCharCode(65 + (idx % 26)), text: d.text };
+      });
+      var clozeItems = entries.map(function (e, idx) {
+        if (e.blank) {
+          return { num: idx + 1, sentence: String(e.blank), hasCloze: true };
+        }
+        return { num: idx + 1, word: String(e.word), hasCloze: false, prompt: 'Write a sentence using "' + String(e.word) + '":' };
+      });
+      var title = String(wsState.title || state.title || 'Vocabulary practice').trim() || 'Vocabulary practice';
+      var subtitle = isCheck ? 'Student Copy' : 'Vocabulary Practice (Student Copy)';
+      return {
+        title: title,
+        subtitle: subtitle,
+        isCheck: isCheck,
+        docxModel: {
+          title: title,
+          subtitle: subtitle,
+          mode: wsState.mode,
+          wordBankOn: !isCheck,
+          wordBank: isCheck ? [] : sortedWords,
+          matchWords: matchDefs.length ? matchWords : [],
+          matchDefs: matchDefs,
+          clozeItems: clozeItems,
+          entries: entries.map(function (e) { return { word: String(e.word) }; }),
+          answerKeyOn: false,
+          answerKey: false,
+          selfReflection: false
+        },
+        textPayload: {
+          title: title,
+          subtitle: subtitle,
+          directions: 'Match each vocabulary word to its meaning, then complete each sentence.',
+          sections: (isCheck ? [] : [{
+            heading: 'Word Bank',
+            items: [sortedWords.join(', ')]
+          }]).concat([
+            {
+              heading: 'Part 1 \u2014 Vocabulary Words',
+              directions: 'Write the letter of the matching meaning next to each word.',
+              items: entries.map(function (e) { return String(e.word) + ' \u2014 ____'; })
+            },
+            {
+              heading: 'Meanings',
+              items: matchDefs.map(function (d) { return d.letter + '. ' + d.text; })
+            },
+            {
+              heading: 'Part 2 \u2014 Fill in the Blank',
+              directions: 'Complete each sentence with the best vocabulary word.',
+              items: clozeItems.map(function (it) { return it.hasCloze ? it.sentence : it.prompt; })
+            }
+          ])
+        }
+      };
+    }
+
+    function saveVocabTviCopy(format) {
+      var status = $('vocab-tvi-status');
+      if (status && status.getAttribute('aria-busy') === 'true') return;
+      var data = buildVocabStudentTviData();
+      if (!data.docxModel.entries.length) {
+        if (status) status.textContent = 'Add vocabulary words first.';
+        return;
+      }
+      var large = format === 'large';
+      if (status) {
+        status.setAttribute('aria-busy', 'true');
+        status.textContent = 'Preparing the worksheet\u2026';
+      }
+      ensureVocabDocx().then(function (api) {
+        var baseName = fileName(data.title, '').replace(/\.html$/i, '') || 'vocabulary';
+        var filename, started;
+        if (format === 'text') {
+          filename = baseName + '-braille-prep.txt';
+          started = api.downloadText(api.exportBraillePrepText(data.textPayload), filename, window, doc);
+        } else {
+          var density = large ? 'largePrintAPH' : 'braillePrep';
+          filename = baseName + (large ? '-large-print.docx' : '-braille-prep.docx');
+          var res = api.buildVocabDocx(data.docxModel, {
+            zip: window.AlloPacketZip,
+            density: density,
+            answerKeyOn: false,
+            answerKey: false,
+            selfReflection: false,
+            filename: filename
+          });
+          filename = res.filename;
+          started = api.downloadDocx(res, window, doc);
+        }
+        if (!started) throw new Error('This browser could not start the download. Try another browser.');
+        if (status) status.textContent = 'Download started for ' + filename + '.';
+        announce('Download started for ' + filename + '.');
+      }).catch(function (err) {
+        if (status) status.textContent = 'Could not make the worksheet. ' + said(err);
+      }).then(function () {
+        if (status) status.removeAttribute('aria-busy');
+      });
+    }
+
+    function mountVocabTviExports() {
+      if ($('vocab-tvi-exports')) return;
+      var host = $('paper');
+      if (!host) return;
+      var sec = el('section', 'field');
+      sec.id = 'vocab-tvi-exports';
+      sec.setAttribute('aria-labelledby', 'vocab-accessible-copies');
+      var h = el('h4', '', 'Student copies for large print or braille preparation');
+      h.id = 'vocab-accessible-copies';
+      var hint = el('p', 'hint', 'These files contain the vocabulary practice items only. The answer key and teacher notes stay in the teacher copy. Ask a teacher of students with visual impairments to review the linear files before braille transcription.');
+      var row = el('div', 'actions');
+      [
+        ['large', 'APH Large Print \u00b7 20 pt (.docx)'],
+        ['braille', 'Braille-Prep Linear (.docx)'],
+        ['text', 'Braille-Prep Linear (.txt)']
+      ].forEach(function (pair) {
+        var b = el('button', 'btn btn-small', pair[1]);
+        b.type = 'button';
+        b.setAttribute('data-tvi-copy', pair[0]);
+        b.addEventListener('click', function () { saveVocabTviCopy(pair[0]); });
+        row.appendChild(b);
+      });
+      var st = el('p', 'actions-note');
+      st.id = 'vocab-tvi-status';
+      st.setAttribute('role', 'status');
+      st.setAttribute('aria-atomic', 'true');
+      sec.appendChild(h);
+      sec.appendChild(hint);
+      sec.appendChild(row);
+      sec.appendChild(st);
+      var anchor = $('bundle-hint');
+      if (anchor && anchor.parentNode === host) host.insertBefore(sec, anchor);
+      else host.appendChild(sec);
+    }
+    mountVocabTviExports();
+
     if ((cards ? typeof cards.buildVocabFrayerHtml === 'function' : canLazyScript()) && $('print-frayer')) {
       $('print-frayer').hidden = false;
       $('print-frayer').addEventListener('click', function () {
@@ -4618,9 +4792,9 @@
             '<p><strong>Example:</strong> “' + esc(ex) + '”</p>' +
             '<p><strong>Partner check:</strong> “Turn to a partner and give one example of <em>' + esc(r.word) + '</em> (or tell what it is not).”</p></article>';
         }).join('');
-        return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
+        return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
           '<title>Teacher Week Guide — ' + esc(baseTitle) + '</title>' +
-          '<style>@page{size:letter;margin:0.5in}body{font-family:Arial,Helvetica,sans-serif;color:#111;max-width:740px;margin:0 auto;padding:18px;font-size:13px;line-height:1.45}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}h3{font-size:14px;margin:0 0 4px}.sub{color:#444;margin:0 0 10px}.card{border:1px solid #333;border-radius:8px;padding:10px 12px;margin:8px 0;break-inside:avoid}.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tally{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}.di-fix{border:1px dashed #333;border-radius:6px;padding:8px 10px;margin:10px 0;break-inside:avoid}.di-paper-log{border:1px solid #333;border-radius:6px;padding:7px 10px;margin:12px 0 4px;font-size:12px;break-inside:avoid}.gloss{font-weight:400;color:#333}p{margin:3px 0}ol{margin:4px 0 8px;padding-left:20px}:focus-visible{outline:3px solid #0072B2;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors: active){.card,.di-fix,.di-paper-log{border:1px solid CanvasText}}@media print{body{padding:0}}' + cvdCss + '</style></head><body>' +
+          '<style>@page{size:letter;margin:0.5in}body{font-family:Arial,Helvetica,sans-serif;color:#111;max-width:740px;margin:0 auto;padding:18px;font-size:13px;line-height:1.45}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}h3{font-size:14px;margin:0 0 4px}.sub{color:#444;margin:0 0 10px}.card{border:1px solid #333;border-radius:8px;padding:10px 12px;margin:8px 0;break-inside:avoid}.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tally{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}.di-fix{border:1px dashed #333;border-radius:6px;padding:8px 10px;margin:10px 0;break-inside:avoid}.di-paper-log{border:1px solid #333;border-radius:6px;padding:7px 10px;margin:12px 0 4px;font-size:12px;break-inside:avoid}.gloss{font-weight:400;color:#333}p{margin:3px 0}ol{margin:4px 0 8px;padding-left:20px}:focus-visible{outline:3px solid #0072B2;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors: active){.card,.di-fix,.di-paper-log{border:1px solid CanvasText}}@media print{body{padding:0}}' + cvdCss + '</style></head><body><main>' +
           '<h1>Teacher Week Guide: ' + esc(baseTitle) + '</h1>' +
           '<p class="sub">' + weekRows.length + ' focus words' + (priorCount ? (' + ' + priorCount + ' earlier-week review words on Day 4') : '') + ' · Designed for explicit instruction across 4 to 5 short sittings (5–8 words/week recommended). Runs offline on this device.</p>' +
           '<h2>Weekly routine at a glance</h2><ol>' +
@@ -4632,7 +4806,7 @@
           '<div class="di-fix" data-week-di-fix="1"><p><strong>Fix a miss right away (4 steps):</strong> 1. <em>My turn</em> (restate the word &amp; crisp meaning immediately) &rarr; 2. <em>Together</em> (say it aloud together in a short sentence) &rarr; 3. <em>Your turn</em> (student gives an example or non-example alone) &rarr; 4. <em>Come back</em> (mark &minus; above and return after 2 words).</p></div>' +
           '<h2>Introduce each word (say the lines in quotes)</h2>' + wordBlocks +
           '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>' +
-          '</body></html>';
+          '</main></body></html>';
       };
       var buildDay3HalfPageHtml = function (weekRows, baseTitle) {
         var cvdOn = isCvdActive();
@@ -4646,12 +4820,12 @@
         }).join('');
         var half = '<article class="half"><h1>Day 3 — Say It &amp; Write It: ' + esc(baseTitle) + '</h1>' +
           '<p class="sub">Code name: ___________________ &nbsp; Date: _____________ &nbsp; Partner talk first, then finish each sentence frame.</p>' +
-          '<table><thead><tr><th>Word</th><th>Partner talk</th><th>Finish the sentence in your own words</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<table aria-label="Vocabulary partner talk and sentence practice"><thead><tr><th scope="col">Word</th><th scope="col">Partner talk</th><th scope="col">Finish the sentence in your own words</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
           '<p class="prompt"><strong>Partner prompt:</strong> Pick two words above and explain how they connect (or how they are different).</p></article>';
-        return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
+        return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
           '<title>Day 3 Say It &amp; Write It — ' + esc(baseTitle) + '</title>' +
-          '<style>@page{size:letter;margin:0.4in}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:14px;font-size:11.5px;line-height:1.35}.half{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}.cut{border-top:1px dashed #666;text-align:center;font-size:10px;color:#555;margin:8px 0;padding-top:2px}h1{font-size:14.5px;margin:0 0 2px}.sub{margin:0 0 6px;color:#444;font-size:10.5px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}.gloss{color:#444;font-style:italic;font-size:10.5px}.prompt{margin:6px 0 0}:focus-visible{outline:3px solid #0072B2;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors: active){.half,th,td{border:1px solid CanvasText}}@media print{body{padding:0}}' + cvdCss + '</style></head><body>' +
-          half + '<div class="cut">&#9986; Cut along dashed line (2 half-pages per sheet)</div>' + half + '</body></html>';
+          '<style>@page{size:letter;margin:0.4in}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:14px;font-size:11.5px;line-height:1.35}.half{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}.cut{border-top:1px dashed #666;text-align:center;font-size:10px;color:#555;margin:8px 0;padding-top:2px}h1{font-size:14.5px;margin:0 0 2px}.sub{margin:0 0 6px;color:#444;font-size:10.5px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}.gloss{color:#444;font-style:italic;font-size:10.5px}.prompt{margin:6px 0 0}:focus-visible{outline:3px solid #0072B2;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors: active){.half,th,td{border:1px solid CanvasText}}@media print{body{padding:0}}' + cvdCss + '</style></head><body><main>' +
+          half + '<div class="cut">&#9986; Cut along dashed line (2 half-pages per sheet)</div>' + half + '</main></body></html>';
       };
       var buildDayPacket = function (dayRows, cfg) {
         var sylTbl = (window.AlloModules && window.AlloModules.SyllableTableEn) || null;

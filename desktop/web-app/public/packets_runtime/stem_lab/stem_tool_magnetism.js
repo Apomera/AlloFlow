@@ -13066,79 +13066,97 @@
       }
       function earthSVG() {
         var tilt = 11;
+        var tiltRad = tilt * Math.PI / 180;
         var decLabel = (d.declination > 0 ? '+' : '') + d.declination + '°';
         var windLevel = Math.max(1, Math.min(10, Number(d.earthSolarWind) || 5));
         var spaceState = magnetosphereTeachingState(windLevel);
-        var daysideX = 60 + spaceState.compressionPercent * 0.4;
-        var tailX = 250 + spaceState.compressionPercent * 0.6;
-        var quietDaysideX = 60, quietTailX = 250;
-        var windAlpha = (0.34 + windLevel * 0.045).toFixed(2);
-        var auroraShift = (69 - spaceState.auroralLatitude) * 0.48;
-        var northAuroraY = 79 + auroraShift, southAuroraY = 121 - auroraShift;
+        var cx = 166, cy = 138;
+        var daysideX = 76 + spaceState.compressionPercent * 0.38;
+        var tailX = 276 + spaceState.compressionPercent * 0.62;
+        var quietDaysideX = 76, quietTailX = 276;
+        var windAlpha = (0.38 + windLevel * 0.045).toFixed(2);
+        var auroraShift = (69 - spaceState.auroralLatitude) * 0.46;
+        var northAuroraY = 118 + auroraShift, southAuroraY = 158 - auroraShift;
         function boundaryAt(dayX, tailEnd) {
-          return 'M 137 24 C ' + (dayX + 14) + ' 38 ' + dayX + ' 70 ' + dayX + ' 100 C ' + dayX + ' 130 ' + (dayX + 14) + ' 162 137 176 C 205 170 ' + (tailEnd - 42) + ' 143 ' + tailEnd + ' 100 C ' + (tailEnd - 42) + ' 57 205 30 137 24 Z';
+          return 'M 154 68 C ' + (dayX + 14) + ' 82 ' + dayX + ' 110 ' + dayX + ' 138 C ' + dayX + ' 166 ' + (dayX + 14) + ' 194 154 208 C 218 202 ' + (tailEnd - 44) + ' 176 ' + tailEnd + ' 138 C ' + (tailEnd - 44) + ' 100 218 74 154 68 Z';
         }
         var boundaryPath = boundaryAt(daysideX, tailX);
         var quietBoundaryPath = boundaryAt(quietDaysideX, quietTailX);
-        var shockPath = 'M 127 15 C ' + (daysideX - 18) + ' 31 ' + (daysideX - 28) + ' 67 ' + (daysideX - 28) + ' 100 C ' + (daysideX - 28) + ' 133 ' + (daysideX - 18) + ' 169 127 185';
-        return h('svg', { viewBox: '0 0 320 220', width: '100%', style: { maxWidth: 470 }, role: 'img',
+        var shockPath = 'M 142 60 C ' + (daysideX - 16) + ' 76 ' + (daysideX - 24) + ' 108 ' + (daysideX - 24) + ' 138 C ' + (daysideX - 24) + ' 168 ' + (daysideX - 16) + ' 200 142 216';
+        var st = 0.28, su = 1 - st;
+        var shockAnchorX = su * su * su * 142 + 3 * su * su * st * (daysideX - 16) + 3 * su * st * st * (daysideX - 24) + st * st * st * (daysideX - 24);
+        var shockAnchorY = su * su * su * 60 + 3 * su * su * st * 76 + 3 * su * st * st * 108 + st * st * st * 138;
+        var axisLen = 86;
+        var magTipX = cx + axisLen * Math.sin(tiltRad);
+        var magTipY = cy - axisLen * Math.cos(tiltRad);
+        var tailLabelX = Math.min(308, tailX - 8);
+        return h('svg', { viewBox: '0 0 456 284', width: '100%', style: { maxWidth: 600, display: 'block' }, role: 'img',
           'aria-label': __alloFill(__alloT('stem.magnetism.a11y_schematic_magnetosphere_at_solar_wind_pressure', 'Schematic magnetosphere at solar-wind pressure {value1} of 10; solar wind arrives from the left. The dayside boundary is {value2} Earth radii, the tail reaches {value3} Earth radii, and the auroral oval is near {value4} degrees magnetic latitude. A dashed outline preserves the quiet reference, and a compass shows declination {value5}'), { value1: windLevel, value2: spaceState.daysideRadiusRE.toFixed(1), value3: spaceState.tailReachRE.toFixed(0), value4: spaceState.auroralLatitude.toFixed(0), value5: decLabel })},
           h('title', null, 'Two-dimensional Earth magnetosphere comparison'),
           h('desc', null, 'A solid green boundary shows the current pressure state and a dashed white boundary shows quiet conditions. Field loops include direction arrowheads. One white pole ring marks magnetic north and two mark magnetic south.'),
-          h('rect', { x: 0, y: 0, width: 320, height: 220, fill: INSTRUMENT, rx: 10 }),
-          h('text', { x: 12, y: 18, fill: TEXT, fontSize: 11 }, 'SUN → solar wind · pressure ' + windLevel + '/10'),
-          h('path', { d: quietBoundaryPath, fill: 'none', stroke: 'rgba(226,232,240,.46)', strokeWidth: 1.2, strokeDasharray: '3 4' }),
+          h('rect', { x: 0, y: 0, width: 456, height: 284, fill: INSTRUMENT, rx: 10 }),
+          h('text', { x: 12, y: 19, fill: TEXT, fontSize: 11.5, fontWeight: 700 }, 'SUN → solar wind · pressure ' + windLevel + '/10'),
+          h('path', { d: quietBoundaryPath, fill: 'none', stroke: SOFT, strokeOpacity: 0.62, strokeWidth: 1.2, strokeDasharray: '3 4' }),
           h('path', { d: shockPath, fill: 'none', stroke: 'rgba(251,191,36,' + windAlpha + ')', strokeWidth: 1.5, strokeDasharray: '5 4' }),
-          h('text', { x: Math.max(12, daysideX - 42), y: 35, fill: TEXT, fontSize: 11 }, 'bow shock'),
-          [48, 74, 100, 126, 152].map(function (yy, i) {
+          h('line', { x1: 68, y1: 49, x2: (shockAnchorX - 3).toFixed(1), y2: (shockAnchorY - 2).toFixed(1), stroke: 'rgba(251,191,36,0.68)', strokeWidth: 1, strokeDasharray: '2 2', 'aria-hidden': 'true' }),
+          h('text', { x: 12, y: 52, fill: TEXT, fontSize: 11 }, 'bow shock'),
+          [90, 114, 138, 162, 186].map(function (yy, i) {
             return h('g', { key: 'wind' + i },
-              h('line', { x1: 10, y1: yy, x2: daysideX - 7, y2: yy, stroke: 'rgba(251,191,36,' + windAlpha + ')', strokeWidth: 1 + windLevel * 0.09 }),
-              h('polygon', { points: (daysideX - 7) + ',' + yy + ' ' + (daysideX - 15) + ',' + (yy - 4) + ' ' + (daysideX - 15) + ',' + (yy + 4), fill: 'rgba(251,191,36,' + windAlpha + ')' }));
+              h('line', { x1: 12, y1: yy, x2: daysideX - 8, y2: yy, stroke: 'rgba(251,191,36,' + windAlpha + ')', strokeWidth: 1 + windLevel * 0.09 }),
+              h('polygon', { points: (daysideX - 8) + ',' + yy + ' ' + (daysideX - 16) + ',' + (yy - 4) + ' ' + (daysideX - 16) + ',' + (yy + 4), fill: 'rgba(251,191,36,' + windAlpha + ')' }));
           }),
-          h('path', { d: boundaryPath, fill: 'rgba(34,197,94,0.05)', stroke: 'rgba(34,197,94,0.72)', strokeWidth: 1.8 }),
-          h('text', { x: daysideX + 8, y: 172, fill: TEXT, fontSize: 10.5 }, 'magnetopause'),
-          h('path', { d: 'M ' + (daysideX - 3) + ' 64 Q ' + (daysideX + 25) + ' 42 120 42', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
-          h('path', { d: 'M ' + (daysideX - 3) + ' 136 Q ' + (daysideX + 25) + ' 158 120 158', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
-          h('line', { x1: 215, y1: 100, x2: tailX - 9, y2: 100, stroke: 'rgba(52,211,153,.45)', strokeWidth: 1.5 }),
-          h('polygon', { points: tailX + ',100 ' + (tailX - 10) + ',95 ' + (tailX - 10) + ',105', fill: 'rgba(52,211,153,.65)' }),
-          h('text', { x: Math.min(270, tailX - 40), y: 34, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'magnetotail'),
-          h('text', { x: daysideX + 12, y: 187, fill: SOFT, fontSize: 10.5 }, 'compressed dayside'),
-          [32, 52, 72].map(function (rr, i) {
-            var rx = rr + 13, arrowOpacity = 0.72 - i * 0.10;
-            return h('g', { key: 'field-loop-' + i, transform: 'rotate(' + tilt + ' 150 100)' },
-              h('ellipse', { cx: 150, cy: 100, rx: rx, ry: rr, fill: 'none', stroke: 'rgba(56,189,248,' + (0.58 - i * 0.09) + ')', strokeWidth: 1.25 }),
-              h('polygon', { points: (150 + rx) + ',106 ' + (146 + rx) + ',98 ' + (154 + rx) + ',98', fill: 'rgba(125,211,252,' + arrowOpacity + ')' }),
-              h('polygon', { points: (150 - rx) + ',106 ' + (146 - rx) + ',98 ' + (154 - rx) + ',98', fill: 'rgba(125,211,252,' + arrowOpacity + ')' }));
+          h('path', { d: boundaryPath, fill: 'rgba(34,197,94,0.05)', stroke: 'rgba(34,197,94,0.78)', strokeWidth: 1.8 }),
+          h('path', { d: 'M ' + (daysideX - 2) + ' 104 Q ' + (daysideX + 24) + ' 84 138 84', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
+          h('path', { d: 'M ' + (daysideX - 2) + ' 172 Q ' + (daysideX + 24) + ' 192 138 192', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
+          h('line', { x1: 236, y1: cy, x2: tailX - 10, y2: cy, stroke: 'rgba(52,211,153,.52)', strokeWidth: 1.5 }),
+          h('polygon', { points: tailX + ',' + cy + ' ' + (tailX - 10) + ',' + (cy - 5) + ' ' + (tailX - 10) + ',' + (cy + 5), fill: 'rgba(52,211,153,.72)' }),
+          h('text', { x: tailLabelX, y: 84, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'magnetotail'),
+          [31, 47, 63].map(function (rr, i) {
+            var rx = rr + 11, arrowOpacity = 0.72 - i * 0.10;
+            return h('g', { key: 'field-loop-' + i, transform: 'rotate(' + tilt + ' ' + cx + ' ' + cy + ')' },
+              h('ellipse', { cx: cx, cy: cy, rx: rx, ry: rr, fill: 'none', stroke: 'rgba(56,189,248,' + (0.58 - i * 0.09) + ')', strokeWidth: 1.25 }),
+              h('polygon', { points: (cx + rx) + ',' + (cy + 6) + ' ' + (cx + rx - 4) + ',' + (cy - 2) + ' ' + (cx + rx + 4) + ',' + (cy - 2), fill: 'rgba(125,211,252,' + arrowOpacity + ')' }),
+              h('polygon', { points: (cx - rx) + ',' + (cy + 6) + ' ' + (cx - rx - 4) + ',' + (cy - 2) + ' ' + (cx - rx + 4) + ',' + (cy - 2), fill: 'rgba(125,211,252,' + arrowOpacity + ')' }));
           }),
-          h('circle', { cx: 150, cy: 100, r: 31, fill: '#1e3a5f', stroke: '#38bdf8', strokeWidth: 1.5 }),
-          h('path', { d: 'M 125 97 Q 141 84 154 92 Q 164 100 176 91 L 180 106 Q 162 119 142 112 Z', fill: 'rgba(52,211,153,0.5)' }),
-          h('path', { d: 'M 150 69 A 31 31 0 0 1 150 131 L 150 69 Z', fill: 'rgba(2,6,23,.34)' }),
-          h('path', { d: 'M 130 ' + northAuroraY.toFixed(1) + ' Q 150 ' + (northAuroraY - 11).toFixed(1) + ' 170 ' + northAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
-          h('path', { d: 'M 130 ' + southAuroraY.toFixed(1) + ' Q 150 ' + (southAuroraY + 11).toFixed(1) + ' 170 ' + southAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
-          h('text', { x: 150, y: 65, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'auroral oval ≈' + spaceState.auroralLatitude.toFixed(0) + '°'),
-          h('line', { x1: 150, y1: 55, x2: 150, y2: 145, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
-          h('line', { x1: 150, y1: 55, x2: 150, y2: 145, stroke: '#f43f5e', strokeWidth: 1.6, transform: 'rotate(' + tilt + ' 150 100)' }),
-          h('g', { transform: 'rotate(' + tilt + ' 150 100)', 'aria-hidden': 'true' },
-            h('circle', { cx: 150, cy: 70, r: 3.4, fill: INSTRUMENT, stroke: '#f8fafc', strokeWidth: 1.4 }),
-            h('circle', { cx: 150, cy: 127, r: 3.1, fill: INSTRUMENT, stroke: '#f8fafc', strokeWidth: 1.3 }),
-            h('circle', { cx: 150, cy: 134, r: 3.1, fill: INSTRUMENT, stroke: '#f8fafc', strokeWidth: 1.3 })),
-          h('text', { x: 150, y: 49, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
-          h('text', { x: 166, y: 61, fill: TEXT, fontSize: 10.5 }, 'magnetic axis ≈11°'),
-          h('g', { transform: 'translate(265,112)' },
-            h('circle', { r: 25, fill: 'rgba(15,23,42,0.82)', stroke: '#64748b', strokeWidth: 1 }),
-            h('line', { x1: 0, y1: -20, x2: 0, y2: 20, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
-            h('text', { x: 0, y: -29, fill: '#94a3b8', fontSize: 11, textAnchor: 'middle' }, 'true N'),
-            h('g', { transform: 'rotate(' + d.declination + ')' },
-              h('polygon', { points: '0,-20 -4,5 4,5', fill: '#ef4444' }),
-              h('polygon', { points: '0,20 -4,-5 4,-5', fill: '#e2e8f0' }))),
-          h('text', { x: 265, y: 150, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'declination ' + decLabel),
+          h('circle', { cx: cx, cy: cy, r: 29, fill: '#1e3a5f', stroke: '#38bdf8', strokeWidth: 1.5 }),
+          h('path', { d: 'M 143 135 Q 158 123 170 130 Q 179 138 190 129 L 194 143 Q 177 156 158 149 Z', fill: 'rgba(52,211,153,0.5)' }),
+          h('path', { d: 'M 166 109 A 29 29 0 0 1 166 167 L 166 109 Z', fill: 'rgba(2,6,23,.34)' }),
+          h('path', { d: 'M 147 ' + northAuroraY.toFixed(1) + ' Q 166 ' + (northAuroraY - 10).toFixed(1) + ' 185 ' + northAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
+          h('path', { d: 'M 147 ' + southAuroraY.toFixed(1) + ' Q 166 ' + (southAuroraY + 10).toFixed(1) + ' 185 ' + southAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
+          h('line', { x1: cx, y1: 50, x2: cx, y2: 196, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
+          h('line', { x1: cx, y1: 52, x2: cx, y2: 196, stroke: '#f43f5e', strokeWidth: 1.6, transform: 'rotate(' + tilt + ' ' + cx + ' ' + cy + ')' }),
+          h('g', { transform: 'rotate(' + tilt + ' ' + cx + ' ' + cy + ')', 'aria-hidden': 'true' },
+            h('circle', { cx: cx, cy: 109, r: 3.4, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.4 }),
+            h('circle', { cx: cx, cy: 164, r: 3.1, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.3 }),
+            h('circle', { cx: cx, cy: 171, r: 3.1, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.3 })),
+          h('text', { x: cx, y: 42, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
+          h('line', { x1: (magTipX + 2).toFixed(1), y1: magTipY.toFixed(1), x2: 191, y2: 52, stroke: '#f43f5e', strokeWidth: 1.1, 'aria-hidden': 'true' }),
+          h('text', { x: 194, y: 55, fill: TEXT, fontSize: 10.5 }, 'magnetic axis ≈11°'),
+          h('text', { x: 12, y: 230, fill: SOFT, fontSize: 10.5 }, 'compressed dayside'),
+          h('line', { x1: 154, y1: 209, x2: 154, y2: 217, stroke: 'rgba(34,197,94,0.82)', strokeWidth: 1.2, 'aria-hidden': 'true' }),
+          h('text', { x: 158, y: 230, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'magnetopause'),
+          h('line', { x1: 185, y1: southAuroraY.toFixed(1), x2: 240, y2: 217, stroke: '#34d399', strokeWidth: 1.1, strokeDasharray: '2 2', 'aria-hidden': 'true' }),
+          h('circle', { cx: 185, cy: southAuroraY.toFixed(1), r: 2.2, fill: '#34d399', 'aria-hidden': 'true' }),
+          h('text', { x: 232, y: 230, fill: TEXT, fontSize: 10.5 }, 'auroral oval ≈' + spaceState.auroralLatitude.toFixed(0) + '°'),
+          h('g', { transform: 'translate(350,64)' },
+            h('rect', { x: 0, y: 0, width: 96, height: 134, rx: 9, fill: 'rgba(148,163,184,0.06)', stroke: BORDER, strokeWidth: 1 }),
+            h('text', { x: 48, y: 20, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
+            h('g', { transform: 'translate(48,64)' },
+              h('circle', { r: 28, fill: '#0f172a', stroke: '#64748b', strokeWidth: 1.2 }),
+              h('line', { x1: 0, y1: -22, x2: 0, y2: 22, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
+              h('g', { transform: 'rotate(' + d.declination + ')' },
+                h('polygon', { points: '0,-22 -4.5,5.5 4.5,5.5', fill: '#ef4444' }),
+                h('polygon', { points: '0,22 -4.5,-5.5 4.5,-5.5', fill: '#e2e8f0' })),
+              h('circle', { r: 2.2, fill: '#0f172a', stroke: '#e2e8f0', strokeWidth: 1 })),
+            h('text', { x: 48, y: 118, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'declination ' + decLabel)),
+          h('line', { x1: 12, y1: 242, x2: 444, y2: 242, stroke: BORDER, strokeWidth: 1, strokeOpacity: 0.65, 'aria-hidden': 'true' }),
           h('g', { 'aria-hidden': 'true' },
-            h('line', { x1: 12, y1: 199, x2: 29, y2: 199, stroke: 'rgba(226,232,240,.65)', strokeWidth: 1.3, strokeDasharray: '3 3' }),
-            h('text', { x: 34, y: 203, fill: SOFT, fontSize: 10.5 }, 'quiet reference'),
-            h('line', { x1: 12, y1: 213, x2: 29, y2: 213, stroke: 'rgba(34,197,94,.82)', strokeWidth: 1.8 }),
-            h('text', { x: 34, y: 217, fill: SOFT, fontSize: 10.5 }, 'current boundary')),
-          h('text', { x: 308, y: 203, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'dayside ' + spaceState.daysideRadiusRE.toFixed(1) + ' R⊕'),
-          h('text', { x: 308, y: 217, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'tail ' + spaceState.tailReachRE.toFixed(0) + ' R⊕')
+            h('line', { x1: 12, y1: 255, x2: 30, y2: 255, stroke: SOFT, strokeOpacity: 0.85, strokeWidth: 1.3, strokeDasharray: '3 3' }),
+            h('text', { x: 36, y: 259, fill: SOFT, fontSize: 10.5 }, 'quiet reference'),
+            h('line', { x1: 12, y1: 272, x2: 30, y2: 272, stroke: 'rgba(34,197,94,.85)', strokeWidth: 1.8 }),
+            h('text', { x: 36, y: 276, fill: SOFT, fontSize: 10.5 }, 'current boundary')),
+          h('text', { x: 444, y: 259, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'dayside ' + spaceState.daysideRadiusRE.toFixed(1) + ' R⊕'),
+          h('text', { x: 444, y: 276, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'tail ' + spaceState.tailReachRE.toFixed(0) + ' R⊕')
         );
       }      // ── Quiz ──────────────────────────────────────────────────────────
       function quizTab() {

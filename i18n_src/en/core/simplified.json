@@ -830,6 +830,7 @@
     "review_choose_reading": "Choose a saved reading",
     "review_selected_reading": "Selected reading",
     "review_source_help": "Open the matching reading in your lesson or add the original text. Then review both versions before sharing.",
-    "student_source_missing": "Original not captured."
+    "student_source_missing": "Original not captured.",
+    "offline_reading_downloaded": "Offline reading copy HTML downloaded."
   }
 }

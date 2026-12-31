@@ -6108,7 +6108,9 @@ o=vec4(col*uDim,alpha*uDim);}`],
           ref: canvasRef,
           'data-univ-friedmann-canvas': 'true',
           role: 'img',
-          'aria-labelledby': 'univ-friedmann-title univ-friedmann-desc',
+          'data-a11y-static': 'true',
+          'aria-labelledby': 'univ-friedmann-title',
+          'aria-describedby': 'univ-friedmann-desc',
           style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
         })
       ),

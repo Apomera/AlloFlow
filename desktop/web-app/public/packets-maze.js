@@ -2069,6 +2069,152 @@
     });
   }
 
+  function mazeStudentParagraphsFromGenerated(gen) {
+    return mazeParagraphsFromGenerated(gen).map(function (para) {
+      return para.map(function (tok) {
+        if (tok && tok.type === 'blank') {
+          return {
+            type: 'blank',
+            num: tok.num,
+            choices: Array.isArray(tok.choices) ? tok.choices.slice() : [],
+            answer: ''
+          };
+        }
+        return { type: 'text', text: String((tok && tok.text) || '') };
+      });
+    });
+  }
+
+  function mazeLinearParagraphTexts(studentParas) {
+    return studentParas.map(function (para) {
+      return para.map(function (tok) {
+        if (tok && tok.type === 'blank') {
+          var prefix = tok.num != null ? (tok.num + '. ') : '';
+          return ' (' + prefix + tok.choices.join(' / ') + ') ';
+        }
+        return String((tok && tok.text) || '');
+      }).join('').replace(/[ \t]+/g, ' ').trim();
+    }).filter(Boolean);
+  }
+
+  function saveMazeTviCopy(format) {
+    var status = $('maze-tvi-status');
+    if (status && status.getAttribute('aria-busy') === 'true') return Promise.resolve(false);
+    if (!built) {
+      if (status) status.textContent = 'Build the Maze file first.';
+      return Promise.resolve(false);
+    }
+    var gen = currentGenerated();
+    var builtDocx = buildMazeDocxModelAndOpts(gen, built, { includeKey: false, selfReflection: false });
+    if (!builtDocx) {
+      if (status) status.textContent = 'Add a passage with Maze blanks first.';
+      return Promise.resolve(false);
+    }
+    var large = format === 'large';
+    if (status) {
+      status.setAttribute('aria-busy', 'true');
+      status.textContent = 'Preparing the worksheet\u2026';
+    }
+    var studentParas = mazeStudentParagraphsFromGenerated(gen);
+    var studentItems = (Array.isArray(gen.items) ? gen.items : []).map(function (it) {
+      return {
+        blankNum: it.blankNum,
+        before: it.before,
+        after: it.after,
+        choices: Array.isArray(it.choices) ? it.choices.slice() : []
+      };
+    });
+    var studentWarmup = (Array.isArray(builtDocx.payload.warmup) ? builtDocx.payload.warmup : []).map(function (w) {
+      if (!w || typeof w !== 'object') return w;
+      return {
+        before: w.before,
+        choices: Array.isArray(w.choices) ? w.choices.slice() : [],
+        after: w.after
+      };
+    });
+    return Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
+      var zipMod = mods[0], docxMod = mods[1];
+      var filename, started;
+      if (format === 'text') {
+        filename = builtDocx.stem + '-braille-prep.txt';
+        var txt = docxMod.exportBraillePrepText({
+          title: builtDocx.payload.title,
+          subtitle: [builtDocx.payload.formLabel, builtDocx.payload.timeLimitLabel].filter(Boolean).join(' \u00b7 '),
+          directions: builtDocx.payload.directions,
+          paragraphs: mazeLinearParagraphTexts(studentParas)
+        });
+        started = docxMod.downloadText(txt, filename, window, document);
+      } else {
+        var density = large ? 'largePrintAPH' : 'braillePrep';
+        filename = builtDocx.stem + (large ? '-large-print.docx' : '-braille-prep.docx');
+        var studentPayload = Object.assign({}, builtDocx.payload, {
+          paragraphs: studentParas,
+          items: studentItems,
+          warmup: studentWarmup,
+          density: density,
+          answerKeyOn: false,
+          answerKey: false,
+          selfReflection: false
+        });
+        var studentOpts = Object.assign({}, builtDocx.options, {
+          zip: zipMod,
+          density: density,
+          answerKeyOn: false,
+          answerKey: false,
+          selfReflection: false,
+          filename: filename
+        });
+        var result = docxMod.buildMazeWorksheetDocx(studentPayload, studentOpts);
+        filename = result.filename;
+        started = docxMod.downloadDocx(result, window, document);
+      }
+      if (!started) throw new Error('This browser could not start the download. Try another browser.');
+      if (status) status.textContent = 'Download started for ' + filename + '.';
+      announce('Download started for ' + filename + '.');
+      return true;
+    }).catch(function (err) {
+      if (status) status.textContent = 'Could not make the worksheet. ' + String((err && err.message) || err);
+      return false;
+    }).then(function (ok) {
+      if (status) status.removeAttribute('aria-busy');
+      return ok;
+    });
+  }
+
+  function mountMazeTviExports() {
+    if ($('maze-tvi-exports')) return;
+    var fold = $('paper-maze-fold');
+    var host = fold && fold.querySelector('.paper-maze-controls');
+    if (!host) return;
+    var sec = el('section', 'field');
+    sec.id = 'maze-tvi-exports';
+    sec.setAttribute('aria-labelledby', 'maze-accessible-copies');
+    var h = el('h3', '', 'Student copies for large print or braille preparation');
+    h.id = 'maze-accessible-copies';
+    var hint = el('p', 'hint', 'These files contain the reading passage and blanks only. The teacher scoring key and notes stay in the teacher copy. Ask a teacher of students with visual impairments to review the linear files before braille transcription.');
+    var row = el('div', 'actions');
+    [
+      ['large', 'APH Large Print \u00b7 20 pt (.docx)'],
+      ['braille', 'Braille-Prep Linear (.docx)'],
+      ['text', 'Braille-Prep Linear (.txt)']
+    ].forEach(function (pair) {
+      var b = el('button', 'btn btn-small', pair[1]);
+      b.type = 'button';
+      b.setAttribute('data-tvi-copy', pair[0]);
+      b.addEventListener('click', function () { saveMazeTviCopy(pair[0]); });
+      row.appendChild(b);
+    });
+    var st = el('p', 'actions-note');
+    st.id = 'maze-tvi-status';
+    st.setAttribute('role', 'status');
+    st.setAttribute('aria-atomic', 'true');
+    sec.appendChild(h);
+    sec.appendChild(hint);
+    sec.appendChild(row);
+    sec.appendChild(st);
+    host.appendChild(sec);
+  }
+
   function downloadMazeClassroomBundle(overrides) {
     if (!built) buildNow();
     var gen = currentGenerated();
@@ -2681,6 +2827,7 @@
     if ($('download-docx')) {
       $('download-docx').addEventListener('click', function () { downloadDocx(); });
     }
+    mountMazeTviExports();
     if ($('download-bundle')) {
       $('download-bundle').addEventListener('click', function () { downloadMazeClassroomBundle(); });
     }

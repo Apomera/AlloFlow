@@ -67,7 +67,7 @@ function open(props = {}) {
   return seen;
 }
 
-const chooseConnected = () => act(() => { [...host.querySelectorAll('button')].find(b => /Build a Connected Lesson/.test(b.textContent)).click(); });
+const chooseConnected = () => act(() => { host.querySelector('[data-lesson-map-branch="lesson"]').click(); });
 
 describe('Step 1 sample row', () => {
   it('asks before replacing even two words, and Escape restores focus without changing the source', () => {

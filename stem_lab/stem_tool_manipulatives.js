@@ -7076,4 +7076,19 @@ window.StemLab = window.StemLab || {
       );
     }
   });
+
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-base10-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-base10-reflow-css';
+    st.textContent = '[data-stem-tool-shell="base10"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="base10"] *{box-sizing:border-box;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="base10"] > *{overflow-x:clip!important}' +
+      '[data-stem-tool-shell="base10"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend,li,summary,div){white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}' +
+      '[data-stem-tool-shell="base10"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="base10"] :is(.grid,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)!important}' +
+      '[data-stem-tool-shell="base10"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){width:100%!important;max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
 })();

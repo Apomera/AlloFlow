@@ -160,6 +160,7 @@
     svg.setAttribute('viewBox', '0 0 600 150');
     svg.setAttribute('class', 'wp-diagram-svg');
     svg.setAttribute('role', 'img');
+    svg.setAttribute('focusable', 'false');
     var info = SCHEMA_INFO[entry.schema] || SCHEMA_INFO.total;
     svg.setAttribute('aria-label', info.label + ' bar model');
     if (cvd) svg.setAttribute('data-cvd-palette', 'okabe-ito');
@@ -274,7 +275,8 @@
     var sw = useCvd ? '2.4' : '2';
 
     if (entry.schema === 'compare') {
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+      var cmpLabel = 'Compare word-problem bar model: top bar ' + entry.a + ', bottom bar ' + entry.b + ', unknown difference ' + entry.unknown;
+      return '<svg viewBox="0 0 600 120" width="100%" height="96" role="img" focusable="false" aria-label="' + escHtml(cmpLabel) + '">' +
         '<rect x="10" y="10" width="580" height="42" rx="6" fill="' + bgA + '" stroke="' + stA + '" stroke-width="' + sw + '"/>' +
         '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.a) + '</text>' +
         '<rect x="10" y="64" width="350" height="42" rx="6" fill="' + bgB + '" stroke="' + stB + '" stroke-width="' + sw + '"' + dashB + '/>' +
@@ -290,11 +292,13 @@
         boxes += '<rect x="' + bx + '" y="62" width="' + bw + '" height="46" rx="6" fill="' + bgA + '" stroke="' + stA + '" stroke-width="' + sw + '"/>' +
           '<text x="' + (bx + bw / 2) + '" y="90" text-anchor="middle" font-size="13" font-weight="700">' + escHtml(entry.b) + '</text>';
       }
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+      var grpLabel = 'Equal-groups word-problem diagram: ' + n + ' groups of ' + entry.b + ', unknown total ' + entry.unknown;
+      return '<svg viewBox="0 0 600 120" width="100%" height="96" role="img" focusable="false" aria-label="' + escHtml(grpLabel) + '">' +
         '<rect x="10" y="10" width="580" height="40" rx="6" fill="' + bgU + '" stroke="' + stU + '" stroke-width="' + sw + '" stroke-dasharray="6 4"/>' +
         '<text x="300" y="35" text-anchor="middle" font-size="15" font-weight="700">? (' + escHtml(entry.unknown) + ')</text>' + boxes + '</svg>';
     }
-    return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+    var pwLabel = 'Part-part-whole word-problem diagram: whole ' + entry.unknown + ', part 1 ' + entry.a + ', part 2 ' + entry.b;
+    return '<svg viewBox="0 0 600 120" width="100%" height="96" role="img" focusable="false" aria-label="' + escHtml(pwLabel) + '">' +
       '<rect x="10" y="10" width="580" height="42" rx="6" fill="' + bgU + '" stroke="' + stU + '" stroke-width="' + sw + '" stroke-dasharray="6 4"/>' +
       '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.unknown) + '</text>' +
       '<rect x="10" y="64" width="285" height="44" rx="6" fill="' + bgA + '" stroke="' + stA + '" stroke-width="' + sw + '"/>' +
@@ -463,7 +467,7 @@
         ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -476,15 +480,15 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Read &rarr; Map Bar Model &rarr; Write Equation &rarr; Label Answer.</p>\n' +
       blocks + '\n' +
       '<div class="cut"><h2>Teacher Answer Key (Code names: ' + escHtml(learners) + ')</h2>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Schema</th><th>Equation</th><th>Labeled Answer</th></tr></thead><tbody>\n' +
+      '<table aria-label="Word problem schema teacher key"><thead><tr><th scope="col" class="num">#</th><th scope="col">Schema</th><th scope="col">Equation</th><th scope="col">Labeled Answer</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table></div>\n' +
       '<p class="meta">AlloFlow Packets · Offline printable SVG bar-model worksheet · Zero scripts · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
@@ -778,12 +782,29 @@
       $('wp-story').textContent = item.entry.story;
 
       var diag = $('wp-diagram');
+      var wpWasOpen = !!diag.querySelector('details.math-model-table-disclosure[open]');
       diag.replaceChildren();
       if (ph === 'read' || independent) {
         diag.hidden = true;
       } else {
         diag.hidden = false;
         diag.appendChild(buildTapeDiagramSvg(doc, item.entry, rev));
+        if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+          var wpShowAns = rev || ph === 'fix';
+          CORE.mountVisualModelDisclosure(doc, diag, {
+            kind: 'word-problem-' + String(item.entry.schema || 'total'),
+            caption: info.label + ' bar model details',
+            summary: info.label + ' bar model representing known quantities and the missing part. ' + (wpShowAns ? (item.entry.equation + ' → ' + item.entry.answer) : 'Equation and answer hidden until Reveal.'),
+            headers: ['Bar Model Part', 'Value'],
+            rows: [
+              ['Schema', info.label],
+              ['Known bar 1', String(item.entry.a || '')],
+              ['Known bar 2', String(item.entry.b || '')],
+              ['Missing / target bar', String(item.entry.unknown || '?')],
+              ['Equation & answer', wpShowAns ? (String(item.entry.equation || '') + ' → ' + String(item.entry.answer || '')) : 'Hidden until Reveal']
+            ]
+          }, wpWasOpen);
+        }
       }
 
       var sol = $('wp-solution-box');

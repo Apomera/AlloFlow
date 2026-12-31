@@ -12992,8 +12992,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (!focusMenu(form, '#ar-menu-categories [data-ar-module-card]')) focusMenu(form, '#ar-menu-categories [data-ar-category-toggle]');
               });
             }, style: { border: '1px solid ' + T.borderSoft, background: T.card } },
-            h('div', { className: 'ar-menu-search-line', style: { marginBottom: 8 } },
-              h('label', { htmlFor: 'ar-activity-search', style: { fontSize: 17, fontWeight: 800 } }, __alloT('stem.autorepair.shop_find', 'Find an activity')),
+            h('div', { className: 'ar-menu-search-line', style: { marginBottom: 4 } },
+              h('label', { htmlFor: 'ar-activity-search', style: { fontSize: 16, fontWeight: 800 } }, __alloT('stem.autorepair.shop_find', 'Find an activity')),
               (activityQuery || menuScope) && h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-search-clear': true,
                 onClick: resetSearch, style: btnSecondary({ minHeight: 44, fontSize: 14 }) }, __alloT('stem.autorepair.shop_clear', 'Clear filters'))),
             h('div', { className: 'ar-menu-search-fields' },
@@ -13017,7 +13017,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('p', { id: 'ar-activity-search-help', className: 'ar-menu-sr' },
               __alloT('stem.autorepair.shop_search_help', 'Press Enter to reach the first result. Escape clears both filters.')),
-            h('div', { className: 'ar-menu-search-line', style: { marginTop: 8 } },
+            h('div', { className: 'ar-menu-search-line', style: { marginTop: 4 } },
               h('span', { id: 'ar-activity-search-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': true,
                 'data-ar-search-count': activityCount, style: { fontSize: 14, fontWeight: 650, color: T.muted } }, countText),
               !activitySearching && h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-directory-toggle': true,
@@ -13581,6 +13581,114 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', { style: { fontSize: 14 } }, MAINE_CONTEXT.fleetAge, ' ', MAINE_CONTEXT.salt)
             )
           ),
+          // Interactive Hydraulic Brake Pascal's Law Proof Bench (non-spoiler, menu only, hidden on quiz/lock)
+          !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked)) && !d._teacherLocked && (function () {
+            var pbF = Number.isFinite(d._arPbF) && d._arPbF >= 100 ? d._arPbF : 200;
+            var pbDm = Number.isFinite(d._arPbDm) && d._arPbDm >= 15 ? d._arPbDm : 20;
+            var pbDc = Number.isFinite(d._arPbDc) && d._arPbDc >= 20 ? d._arPbDc : 40;
+            var pbBase = (d._arPbBase && Number.isFinite(d._arPbBase.fOut) && d._arPbBase.fOut > 0 && Number.isFinite(d._arPbBase.press) && d._arPbBase.press > 0) ? d._arPbBase : null;
+            var areaM = Math.PI * (pbDm / 2) * (pbDm / 2);
+            var ma = (pbDc / pbDm) * (pbDc / pbDm);
+            var pressMpa = pbF / areaM;
+            var fOut = pbF * ma;
+            var fRatio = pbBase ? (fOut / pbBase.fOut) : null;
+            var pRatio = pbBase ? (pressMpa / pbBase.press) : null;
+            var fBarW = Math.max(8, Math.min(300, Math.round((fOut / 6400) * 300)));
+            var pBarW = Math.max(8, Math.min(300, Math.round((pressMpa / 3.0) * 300)));
+            var presets = [
+              { id: 'std', label: __alloT('stem.autorepair.pb_preset_std', 'Standard (200 N · 20→40 mm)'), f: 200, dm: 20, dc: 40 },
+              { id: '2x_caliper', label: __alloT('stem.autorepair.pb_preset_2x_cal', '2× Caliper Bore (20→80 mm)'), f: 200, dm: 20, dc: 80 },
+              { id: '2x_pedal', label: __alloT('stem.autorepair.pb_preset_2x_f', '2× Pedal Force (400 N)'), f: 400, dm: 20, dc: 40 },
+              { id: 'small_master', label: __alloT('stem.autorepair.pb_preset_sm', 'Small Master (15→40 mm)'), f: 200, dm: 15, dc: 40 }
+            ];
+            return h('section', {
+              'data-ar-pascal-bench': 'true',
+              'aria-label': __alloT('stem.autorepair.pb_region_aria', 'Hydraulic Brake Pascal Law Proof Bench'),
+              style: { marginTop: 18, padding: 16, borderRadius: 14, border: '1.5px solid ' + T.borderSoft, background: T.card, color: T.text }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+                h('div', null,
+                  h('h3', { style: { margin: 0, fontSize: 15, fontWeight: 900, color: T.text } },
+                    __alloT('stem.autorepair.pb_title', '🔧 Hydraulic Brake Pascal’s Law Proof Bench')),
+                  h('p', { style: { margin: '2px 0 0', fontSize: 12, color: T.muted } },
+                    __alloT('stem.autorepair.pb_formula', 'P = F_in / A_master · F_caliper = F_in · (d_caliper / d_master)² · Area scales with diameter²'))
+                ),
+                h('button', {
+                  type: 'button',
+                  'data-ar-pb-pin': 'true',
+                  'data-ar-focusable': true,
+                  onClick: function () {
+                    if (pbBase) upd('_arPbBase', null);
+                    else upd('_arPbBase', { f: pbF, dm: pbDm, dc: pbDc, fOut: fOut, press: pressMpa });
+                  },
+                  style: pbBase ? btnPrimary({ minHeight: 44, fontSize: 12 }) : btnSecondary({ minHeight: 44, fontSize: 12 })
+                }, pbBase ? __alloT('stem.autorepair.pb_clear_base', '✕ Clear Baseline') : __alloT('stem.autorepair.pb_pin_base', '📌 Pin Baseline'))
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.autorepair.pb_presets_aria', 'Hydraulic brake scaling presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                presets.map(function (pr) {
+                  var on = pbF === pr.f && pbDm === pr.dm && pbDc === pr.dc;
+                  return h('button', {
+                    key: pr.id,
+                    type: 'button',
+                    'data-ar-pb-preset': pr.id,
+                    'data-ar-focusable': true,
+                    'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { updMulti({ _arPbF: pr.f, _arPbDm: pr.dm, _arPbDc: pr.dc }); },
+                    style: on ? btnPrimary({ minHeight: 44, fontSize: 12 }) : btnSecondary({ minHeight: 44, fontSize: 12 })
+                  }, pr.label);
+                })
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10, marginBottom: 10 } },
+                h('div', null,
+                  h('label', { htmlFor: 'ar-pb-f', style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.autorepair.pb_f_label', 'Master force F_in (N)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, pbF + ' N')
+                  ),
+                  h('input', { id: 'ar-pb-f', 'data-ar-pb-slider': 'f', type: 'range', min: 100, max: 600, step: 50, value: pbF, 'aria-valuetext': pbF + ' newtons', onChange: function (e) { upd('_arPbF', Number(e.target.value)); }, style: { width: '100%' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'ar-pb-dm', style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.autorepair.pb_dm_label', 'Master bore d₁ (mm)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, pbDm + ' mm')
+                  ),
+                  h('input', { id: 'ar-pb-dm', 'data-ar-pb-slider': 'dm', type: 'range', min: 15, max: 30, step: 5, value: pbDm, 'aria-valuetext': pbDm + ' millimeters', onChange: function (e) { upd('_arPbDm', Number(e.target.value)); }, style: { width: '100%' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'ar-pb-dc', style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.autorepair.pb_dc_label', 'Caliper bore d₂ (mm)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, pbDc + ' mm')
+                  ),
+                  h('input', { id: 'ar-pb-dc', 'data-ar-pb-slider': 'dc', type: 'range', min: 20, max: 80, step: 5, value: pbDc, 'aria-valuetext': pbDc + ' millimeters', onChange: function (e) { upd('_arPbDc', Number(e.target.value)); }, style: { width: '100%' } })
+                )
+              ),
+              h('svg', {
+                'data-ar-pb-svg': 'true',
+                viewBox: '0 0 460 66',
+                role: 'img',
+                'aria-label': __alloT('stem.autorepair.pb_svg_aria', 'Hydraulic caliper clamping force and fluid line pressure bars'),
+                style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: '#0f172a', border: '1px solid ' + T.borderSoft, marginBottom: 8 }
+              },
+                h('text', { x: 10, y: 20, fontSize: 11, fontWeight: 700, fill: '#f8fafc' }, __alloT('stem.autorepair.pb_svg_force', 'Caliper F')),
+                h('rect', { x: 84, y: 10, width: 300, height: 14, rx: 4, fill: '#1e293b' }),
+                h('rect', { x: 84, y: 10, width: fBarW, height: 14, rx: 4, fill: '#f59e0b' }),
+                h('text', { x: 390, y: 21, fontSize: 11, fontWeight: 800, fill: '#fde68a' }, Math.round(fOut) + ' N'),
+                h('text', { x: 10, y: 45, fontSize: 11, fontWeight: 700, fill: '#f8fafc' }, __alloT('stem.autorepair.pb_svg_press', 'Line Press')),
+                h('rect', { x: 84, y: 35, width: 300, height: 14, rx: 4, fill: '#1e293b' }),
+                h('rect', { x: 84, y: 35, width: pBarW, height: 14, rx: 4, fill: '#38bdf8' }),
+                h('text', { x: 390, y: 46, fontSize: 11, fontWeight: 800, fill: '#7dd3fc' }, pressMpa.toFixed(2) + ' MPa'),
+                h('text', { x: 84, y: 61, fontSize: 10, fill: '#cbd5e1' }, __alloT('stem.autorepair.pb_svg_hint', '2× caliper bore → 4.00× clamping force at 1.00× line pressure'))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', fontSize: 12, fontWeight: 700 } },
+                h('span', { 'data-ar-pb-fout': 'true' }, __alloT('stem.autorepair.pb_fout_readout', 'Caliper force:') + ' ' + Math.round(fOut).toLocaleString() + ' N (' + ma.toFixed(2) + '× MA)'),
+                h('span', { 'data-ar-pb-press': 'true' }, __alloT('stem.autorepair.pb_press_readout', 'Line pressure:') + ' ' + pressMpa.toFixed(2) + ' MPa'),
+                pbBase && h('span', {
+                  'data-ar-pb-ratio': 'true',
+                  role: 'status',
+                  style: { marginLeft: 'auto', padding: '2px 9px', borderRadius: 999, background: '#0c4a6e', border: '1px solid #38bdf8', color: '#e0f2fe', fontSize: 12, fontWeight: 800 }
+                }, __alloT('stem.autorepair.pb_vs_base', 'vs Baseline:') + ' Force ' + fRatio.toFixed(2) + '× · Press ' + pRatio.toFixed(2) + '×')
+              )
+            );
+          })(),
           disclaimerFooter()
         );
       }

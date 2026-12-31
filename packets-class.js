@@ -840,7 +840,7 @@
       }
       const size = px || 132;
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + tiles + ' ' + tiles +
-        '" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" role="img" aria-label="' + escCardHtml(ariaLabel) + '">' +
+        '" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" role="img" focusable="false" aria-label="' + escCardHtml(ariaLabel) + '">' +
         '<rect width="' + tiles + '" height="' + tiles + '" fill="#ffffff"/>' +
         '<path fill="#000000" d="' + parts.join('') + '"/></svg>';
     } catch (_) {
@@ -879,6 +879,8 @@
       '.qr-lbl{font-size:.82em;font-weight:700;color:#0f172a;text-align:center}',
       '.qr-step{font-size:.78em;color:#334155;text-align:center}',
       '.tip{margin:0;font-size:.84em;color:#334155}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.head,.card,.badge,.qr-col,.qr-fallback{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}.head{margin-bottom:4mm}}',
       '@media (max-width:640px){.grid{grid-template-columns:1fr}}'
     ].join('\n');
@@ -1125,6 +1127,8 @@
       '.inst-note{margin:2px 0 0;font-size:.82em;color:#1e293b}',
       '.trust-row{margin-top:auto;padding:5px 7px;border:1px solid #0f766e;border-radius:6px;background:#f0fdfa;color:#115e59;font-size:.78em;font-weight:700;text-align:center}',
       '.trust-local{margin-top:3px;background:#ffffff;border-color:#cbd5e1;color:#0f172a}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.head,.card,.badge,.qr-slot,.inst-block,.trust-row{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}.head{margin-bottom:4mm}}',
       '@media (max-width:640px){.grid{grid-template-columns:1fr}}'
     ].join('\n');
@@ -2312,9 +2316,10 @@
       }
     }
     const tbl = add(body, 'table', undefined, 'cs-table');
+    tbl.setAttribute('aria-label', 'Class small-group routing summary');
     const thead = add(tbl, 'thead');
     const htr = add(thead, 'tr');
-    ['Group', 'Focus & level', 'Code names', 'Items'].forEach(h => add(htr, 'th', h));
+    ['Group', 'Focus & level', 'Code names', 'Items'].forEach(h => { const th = add(htr, 'th', h); th.scope = 'col'; });
     const tbody = add(tbl, 'tbody');
     model.groups.forEach(g => {
       const tr = add(tbody, 'tr');

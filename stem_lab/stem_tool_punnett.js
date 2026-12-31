@@ -38,17 +38,26 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-punnett-interface-css';
     st.textContent = [
-      '[data-punnett-root] { --punnett-violet:#6d28d9; --punnett-ink:#172033; --punnett-muted:#475569; color:var(--punnett-ink); }',
+      '[data-punnett-root] { --punnett-violet:#6d28d9; --punnett-ink:#172033; --punnett-muted:#475569; color:var(--punnett-ink); min-width:0; max-width:100%; overflow-wrap:anywhere; }',
       '[data-punnett-root] button,[data-punnett-root] select,[data-punnett-root] input,[data-punnett-root] textarea,[data-punnett-root] summary { touch-action:manipulation; box-sizing:border-box; }',
       '[data-punnett-root] button:focus-visible,[data-punnett-root] select:focus-visible,[data-punnett-root] input:focus-visible,[data-punnett-root] summary:focus-visible,[data-punnett-root] textarea:focus-visible { outline:3px solid #7c3aed !important; outline-offset:2px; transition:none !important; }',
       '.theme-contrast [data-punnett-root] :focus-visible { outline:3px solid #ffff00 !important; outline-offset:2px; }',
-      '[data-punnett-root] .punnett-topbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; margin-bottom:10px; border:1px solid #ddd6fe; border-radius:14px; background:linear-gradient(135deg,#faf5ff 0%,#fff 52%,#ecfeff 100%); box-shadow:0 8px 24px rgba(76,29,149,.08); }',
+      '[data-punnett-root] .punnett-topbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 10px; margin-bottom:8px; border:1px solid #ddd6fe; border-radius:14px; background:linear-gradient(135deg,#faf5ff 0%,#fff 52%,#ecfeff 100%); box-shadow:0 8px 24px rgba(76,29,149,.08); }',
       '[data-punnett-root] .punnett-topbar-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto; }',
-      '[data-punnett-root] .punnett-control { min-height:44px; min-width:44px; padding:7px 10px; border-radius:10px; font-size:12px; font-weight:800; }',
-      '[data-punnett-root] .punnett-activity-rail { display:flex; gap:7px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; padding:2px 2px 8px; margin-bottom:10px; scroll-snap-type:x proximity; }',
-      '[data-punnett-root] .punnett-activity-tab { flex:0 0 auto; min-height:44px; padding:8px 12px; border-radius:11px; scroll-snap-align:start; white-space:nowrap; font-size:12px; font-weight:850; }',
-      '[data-punnett-root] .punnett-step-heading { display:flex; align-items:center; gap:10px; margin-bottom:10px; }',
-      '[data-punnett-root] .punnett-step-number { display:inline-grid; place-items:center; width:30px; height:30px; flex:0 0 30px; border-radius:999px; background:#6d28d9; color:white; font-size:13px; font-weight:900; box-shadow:0 5px 14px rgba(109,40,217,.22); }',
+      '[data-punnett-root] .punnett-control { min-height:44px; min-width:44px; padding:6px 10px; border-radius:10px; font-size:12px; font-weight:800; }',
+      '[data-punnett-root] .punnett-activity-rail { display:flex; gap:6px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; padding:2px 2px 6px; margin-bottom:8px; scroll-snap-type:x proximity; }',
+      '[data-punnett-root] .punnett-activity-tab { flex:0 0 auto; min-height:44px; padding:7px 11px; border-radius:11px; scroll-snap-align:start; white-space:nowrap; font-size:12px; font-weight:850; }',
+      '[data-punnett-root] .punnett-step-heading { display:flex; align-items:center; gap:8px; margin-bottom:7px; }',
+      '[data-punnett-root] .punnett-step-number { display:inline-grid; place-items:center; width:26px; height:26px; flex:0 0 26px; border-radius:999px; background:#6d28d9; color:white; font-size:12px; font-weight:900; box-shadow:0 5px 14px rgba(109,40,217,.22); }',
+      '[data-punnett-root] .punnett-cross-setup { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-bottom:10px; }',
+      '@media (min-width:768px) { [data-punnett-root] .punnett-cross-setup { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:stretch; } }',
+      '[data-punnett-root] .pun-cell-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }',
+      '[data-punnett-root] .pun-cell-btn { min-height:44px; padding:6px 10px; border-radius:10px; border:2px solid #cbd5e1; background:#f8fafc; color:#1e293b; font-size:12px; font-weight:800; cursor:pointer; }',
+      '[data-punnett-root] .pun-cell-btn[aria-pressed="true"] { border-color:#6d28d9; background:#ede9fe; color:#4c1d95; box-shadow:0 0 0 2px rgba(109,40,217,.2); }',
+      '.theme-contrast [data-punnett-root] .pun-cell-btn { background:#000000; color:#ffffff; border-color:#ffff00; }',
+      '.theme-contrast [data-punnett-root] .pun-cell-btn[aria-pressed="true"] { background:#ffff00; color:#000000; border-color:#00ff00; }',
+      '[data-punnett-root] .pun-mode-compare-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px; margin-top:8px; }',
+      '@media (forced-colors:active) { [data-punnett-root] .pun-cell-btn[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:1px; } }',
       '[data-punnett-root] .punnett-touch-choice { min-height:44px; }',
       '[data-punnett-vocab-overlay] { overflow-y:auto; }',
       '[data-punnett-vocab-dialog] { max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; overflow-wrap:anywhere; scroll-padding-block:8px; }',
@@ -1532,19 +1541,39 @@ window.StemLab = window.StemLab || {
     kids.push(punArrow(h, 'p1a0', 98, 194, geo.p1Gametes[0].x - 8, geo.p1Gametes[0].y + 13, col1));
     kids.push(punArrow(h, 'p1a1', 98, 232, geo.p1Gametes[1].x - 8, geo.p1Gametes[1].y - 13, col1));
     // Gametes: one allele each
-    var gamete = function(key, pt, label, color, delay, dx, dy) {
+    var selIdx = (typeof m.selectedCell === 'number' && m.selectedCell >= 0 && m.selectedCell < 4) ? m.selectedCell : -1;
+    var selRow = selIdx >= 0 ? Math.floor(selIdx / 2) : -1;
+    var selCol = selIdx >= 0 ? (selIdx % 2) : -1;
+    var gamete = function(key, pt, label, color, delay, dx, dy, isHi) {
       return h('g', Object.assign({ key: key }, animProps(delay, dx, dy)),
-        h('circle', { cx: pt.x, cy: pt.y, r: PUN_STAGE.gamR, fill: hc ? '#000000' : '#ffffff', stroke: color, strokeWidth: 2.5 }),
-        h('text', { x: pt.x, y: pt.y + 4.8, textAnchor: 'middle', fontSize: label.length > 1 ? 13 : 15, fontWeight: 900, fill: color }, label));
+        isHi ? h('circle', { cx: pt.x, cy: pt.y, r: PUN_STAGE.gamR + 4, fill: 'none', stroke: hc ? '#ffffff' : color, strokeWidth: 2.2, strokeDasharray: '4 3' }) : null,
+        h('circle', { cx: pt.x, cy: pt.y, r: PUN_STAGE.gamR, fill: isHi ? (hc ? '#ffff00' : color) : (hc ? '#000000' : '#ffffff'), stroke: color, strokeWidth: isHi ? 3 : 2.5 }),
+        h('text', { x: pt.x, y: pt.y + 4.8, textAnchor: 'middle', fontSize: label.length > 1 ? 13 : 15, fontWeight: 900, fill: isHi ? (hc ? '#000000' : '#ffffff') : color }, label));
     };
-    kids.push(gamete('g10', geo.p1Gametes[0], m.p1.chroms[0], col1, 0.15, -54, 41));
-    kids.push(gamete('g11', geo.p1Gametes[1], m.p1.chroms[1], col1, 0.3, -54, -33));
-    kids.push(gamete('g20', geo.p2Gametes[0], m.p2.chroms[0], col2, 0.45, 38, -54));
-    kids.push(gamete('g21', geo.p2Gametes[1], m.p2.chroms[1], col2, 0.6, -38, -54));
+    kids.push(gamete('g10', geo.p1Gametes[0], m.p1.chroms[0], col1, 0.15, -54, 41, selRow === 0));
+    kids.push(gamete('g11', geo.p1Gametes[1], m.p1.chroms[1], col1, 0.3, -54, -33, selRow === 1));
+    kids.push(gamete('g20', geo.p2Gametes[0], m.p2.chroms[0], col2, 0.45, 38, -54, selCol === 0));
+    kids.push(gamete('g21', geo.p2Gametes[1], m.p2.chroms[1], col2, 0.6, -38, -54, selCol === 1));
     // The four squares
     geo.cells.forEach(function(cell, i) {
       var data = m.cells[i];
-      kids.push(h('rect', { key: 'cb' + i, x: cell.x, y: cell.y, width: cell.w, height: cell.h, rx: 6, fill: hc ? '#000000' : data.tint, stroke: hc ? '#ffff00' : '#94a3b8', strokeWidth: 1.4 }));
+      var isSel = selIdx === i;
+      var dim = selIdx >= 0 && !isSel && !hc;
+      kids.push(h('rect', {
+        key: 'cb' + i, x: cell.x, y: cell.y, width: cell.w, height: cell.h, rx: 6,
+        fill: hc ? '#000000' : data.tint,
+        stroke: isSel ? (hc ? '#00ff00' : '#4c1d95') : (hc ? '#ffff00' : '#94a3b8'),
+        strokeWidth: isSel ? 3.2 : 1.4,
+        opacity: dim ? 0.46 : 1,
+        onClick: m.onSelectCell ? function() { m.onSelectCell(isSel ? -1 : i); } : undefined,
+        style: m.onSelectCell ? { cursor: 'pointer' } : undefined
+      }));
+      if (isSel) {
+        kids.push(h('rect', {
+          key: 'cbo' + i, x: cell.x + 3.5, y: cell.y + 3.5, width: cell.w - 7, height: cell.h - 7, rx: 4,
+          fill: 'none', stroke: hc ? '#ffff00' : '#7c3aed', strokeWidth: 1.6, strokeDasharray: '5 3', pointerEvents: 'none'
+        }));
+      }
       var wide = data.a1.length > 1 || data.a2.length > 1;
       var chipR = wide ? 12 : 10.5, chipDx = wide ? 13 : 12;
       var lines = data.lines;
@@ -1558,7 +1587,13 @@ window.StemLab = window.StemLab || {
       lines.forEach(function(line, li) {
         inner.push(h('text', { key: 'l' + li, x: cell.cx, y: cell.y + (lines.length > 1 ? 80 : 86) + li * 14.5, textAnchor: 'middle', fontSize: 13, fontWeight: li === 0 ? 800 : 500, fill: ink }, line));
       });
-      kids.push(h('g', Object.assign({ key: 'cc' + i, 'data-pn-cell': i, 'data-pn-geno': data.geno, 'data-pn-class': data.look.cls, 'data-pn-who': data.look.sex ? data.look.sex + (data.look.carrier ? '-carrier' : '') : undefined }, animProps(1.2 + i * 0.45, 0, 0)), inner));
+      kids.push(h('g', Object.assign({
+        key: 'cc' + i, 'data-pn-cell': i, 'data-pn-geno': data.geno, 'data-pn-class': data.look.cls,
+        'data-pn-who': data.look.sex ? data.look.sex + (data.look.carrier ? '-carrier' : '') : undefined,
+        opacity: dim ? 0.46 : 1,
+        onClick: m.onSelectCell ? function() { m.onSelectCell(isSel ? -1 : i); } : undefined,
+        style: m.onSelectCell ? { cursor: 'pointer' } : undefined
+      }, animProps(1.2 + i * 0.45, 0, 0)), inner));
     });
     // Step numbers
     [[13, 100, '1'], [124, 112, '2'], [geo.cells[0].x + 10, geo.cells[0].y + 10, '3']].forEach(function(b) {
@@ -1579,7 +1614,27 @@ window.StemLab = window.StemLab || {
         h('h4', { id: titleId, style: { margin: 0, fontSize: 14, fontWeight: 900, color: hc ? '#ffff00' : '#4c1d95' } }, m.title || m.t('stem.punnett.viz_stage_title', 'From parents to offspring')),
         m.onReplay ? h('button', { type: 'button', className: 'pun-fig-btn', onClick: m.onReplay }, m.t('stem.punnett.viz_stage_replay', '▶ Watch the square form')) : null
       ),
-      h('svg', { key: 'stage-' + m.replay, viewBox: '0 0 360 316', width: '100%', role: 'img', 'aria-label': spoken, style: { display: 'block', maxWidth: 520, margin: '0 auto' } }, kids),
+      h('svg', { key: 'stage-' + m.replay, viewBox: '0 0 360 316', width: '100%', role: 'img', 'aria-label': spoken, style: { display: 'block', maxWidth: 480, margin: '0 auto' } }, kids),
+      m.onSelectCell && h('div', { 'data-pn-cell-inspector': 'true', className: 'pun-cell-bar', role: 'group', 'aria-label': m.t('stem.punnett.trace_square_group', 'Trace alleles into a square') },
+        h('span', { style: { fontSize: 12, fontWeight: 800, color: soft } }, m.t('stem.punnett.trace_square_label', 'Trace a square:')),
+        m.cells.map(function(cellData, ci) {
+          var active = selIdx === ci;
+          return h('button', {
+            key: 'tr' + ci, type: 'button', className: 'pun-cell-btn',
+            'aria-pressed': active,
+            'data-pn-trace-btn': String(ci),
+            onClick: function() { m.onSelectCell(active ? -1 : ci); }
+          }, cellData.a1 + ' × ' + cellData.a2 + ' → ' + cellData.geno);
+        }),
+        selIdx >= 0 && h('button', {
+          type: 'button', className: 'pun-cell-btn',
+          onClick: function() { m.onSelectCell(-1); }
+        }, m.t('stem.punnett.trace_square_clear', 'Show all'))
+      ),
+      selIdx >= 0 && m.cells[selIdx] && h('p', {
+        'data-pn-trace-readout': 'true', role: 'status', 'aria-live': 'polite',
+        style: { margin: '6px 0 0', padding: '7px 10px', borderRadius: 9, border: '1.5px solid ' + (hc ? '#ffff00' : '#c4b5fd'), background: hc ? '#000000' : '#f5f3ff', fontSize: 12.5, fontWeight: 800, lineHeight: 1.45, color: ink }
+      }, m.p1.title + ' gamete ' + m.cells[selIdx].a1 + ' + ' + m.p2.title + ' gamete ' + m.cells[selIdx].a2 + ' → ' + m.cells[selIdx].geno + ' (' + m.cells[selIdx].lines.join(' ') + ', 1 of 4 squares = 25%).'),
       m.note ? h('p', { 'data-pn-stage-note': 'true', style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.4, fontWeight: 700, color: ink } }, m.note) : null,
       m.steps && m.steps.length > 0 && h('ol', { style: { margin: '8px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 4, fontSize: 13, lineHeight: 1.4, color: ink } },
         m.steps.map(function(text, i) {
@@ -3023,6 +3078,10 @@ window.StemLab = window.StemLab || {
           var vocabOpener = React.useRef(null);
           var vocabClose = React.useRef(null);
           var stageReplayState = React.useState(0);
+          var stageSelectedState = React.useState({ key: '', idx: -1 });
+          var compareRulesState = React.useState({ profile: activeProfileId, open: false });
+          var compareRulesOpen = compareRulesState[0].profile === activeProfileId && !!compareRulesState[0].open;
+          var setCompareRulesOpen = function(nextOpen) { compareRulesState[1]({ profile: activeProfileId, open: !!nextOpen }); };
           var trViewState = React.useState({ key: null, step: 0, playing: false });
           var activeConcept = typeof d._studyConcept === 'string' && Object.prototype.hasOwnProperty.call(PUNNETT_VOCAB, d._studyConcept) ? d._studyConcept : null;
           vocabClose.current = function() { upd('_studyConcept', null); };
@@ -3614,8 +3673,8 @@ window.StemLab = window.StemLab || {
           // set to "abc"; in this shell one tool's throw blanks the whole lab.
           // Guarded here at the single point of entry, so every downstream use of
           // parent1/parent2/activePreset is covered by these three lines.
-          var parent1 = Array.isArray(d.parent1) ? d.parent1 : ['A', 'a'];
-          var parent2 = Array.isArray(d.parent2) ? d.parent2 : ['A', 'a'];
+          var parent1 = (Array.isArray(d.parent1) && d.parent1.length >= 2 && d.parent1.every(function(a) { return typeof a === 'string' && a.length > 0; })) ? d.parent1 : ['A', 'a'];
+          var parent2 = (Array.isArray(d.parent2) && d.parent2.length >= 2 && d.parent2.every(function(a) { return typeof a === 'string' && a.length > 0; })) ? d.parent2 : ['A', 'a'];
           var grid, activePreset = (d._activePreset &&
             Array.isArray(d._activePreset.p1) && Array.isArray(d._activePreset.p2))
             ? d._activePreset : null;
@@ -3754,8 +3813,22 @@ window.StemLab = window.StemLab || {
             var g = !isSexLinked ? String(alleles[0]) + String(alleles[1]) : (father ? 'X' + alleles[0] + 'Y' : 'X' + alleles[0] + 'X' + alleles[1]);
             return { title: title, geno: g, chroms: chroms.map(String), look: lookFor(g), label: isSexLinked ? sexInfo(g).status : classLabel(phenotype(g)) };
           };
+          var stageSelectionKey = activeProfileId + '|' + inheritMode + '|' + parent1.join(',') + '|' + parent2.join(',');
+          var stageSelectedCell = stageSelectedState[0].key === stageSelectionKey ? stageSelectedState[0].idx : -1;
           var stageModel = {
             hc: isContrastNow, t: __alloT, replay: stageReplayState[0],
+            selectedCell: stageSelectedCell,
+            onSelectCell: function(idx) {
+              stageSelectedState[1]({ key: stageSelectionKey, idx: idx });
+              if (announceToSR) {
+                if (idx >= 0 && flatGrid[idx]) {
+                  var rIdx = Math.floor(idx / 2), cIdx = idx % 2;
+                  announceToSR('Square ' + (idx + 1) + ': ' + parent1Gametes[rIdx] + ' with ' + parent2Gametes[cIdx] + ' gives ' + flatGrid[idx] + ', ' + cellLines(flatGrid[idx]).join(' ') + '.');
+                } else {
+                  announceToSR(__alloT('stem.punnett.trace_square_cleared_sr', 'Showing all four squares.'));
+                }
+              }
+            },
             note: traitLook.kind === 'sex' ? __alloT('stem.punnett.viz_stage_key_sex', 'Key: square = son (XY), circle = daughter (XX). Filled = affected. Half filled = carrier.')
               : traitLook.kind === 'blood' ? __alloT('stem.punnett.viz_stage_key_blood', 'Key: each picture is a red blood cell. Triangles = A markers. Squares = B markers. No markers = type O.')
               : null,
@@ -5005,19 +5078,19 @@ window.StemLab = window.StemLab || {
                 'data-punnett-shell': 'hero',
                 style: {
                   backgroundColor: '#fff',
-                  margin: '0 0 12px',
-                  padding: '12px 14px',
+                  margin: '0 0 6px',
+                  padding: '6px 10px',
                   borderRadius: 12,
                   backgroundImage: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
                   border: '1px solid ' + meta.accent + '55',
                   borderLeft: '4px solid ' + meta.accent,
-                  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                  display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
                 }
               },
-                h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-                h('div', { style: { flex: 1, minWidth: 220 } },
-                  h('h3', { style: { color: heroInks[subtool] || heroInks.cross, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                  h('p', { style: { margin: '3px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+                h('div', { style: { fontSize: 20, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+                h('div', { style: { flex: 1, minWidth: 200 } },
+                  h('h3', { style: { color: heroInks[subtool] || heroInks.cross, fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+                  h('p', { style: { margin: '1px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.3, fontStyle: 'italic' } }, meta.hint)
                 )
               );
             })(),
@@ -5084,22 +5157,25 @@ window.StemLab = window.StemLab || {
             // CROSS SUB-TOOL
             // ════════════════════════════════════════
             subtool === 'cross' && h('div', { 'data-punnett-activity': 'cross' },
+              // Compact side-by-side Step 1 & Step 2 workbench so the 2x2 Punnett square surfaces above the fold
+              h('div', { className: 'punnett-cross-setup' },
               // Step 1: inheritance pattern and trait example
-              h('section', { className: 'mb-3 bg-gradient-to-r from-violet-50 to-indigo-50 rounded-xl p-3 border border-violet-200', 'aria-labelledby': 'punnett-step-pattern' },
-                h('div', { className: 'punnett-step-heading' },
+              h('section', { className: 'bg-gradient-to-r from-violet-50 to-indigo-50 rounded-xl p-2 border border-violet-200', 'aria-labelledby': 'punnett-step-pattern' },
+                h('div', { className: 'punnett-step-heading', style: { marginBottom: 4 } },
                   h('span', { className: 'punnett-step-number', 'aria-hidden': 'true' }, '1'),
                   h('div', null,
-                    h('h3', { id: 'punnett-step-pattern', className: 'text-sm font-black text-slate-800 m-0' }, 'Choose an inheritance pattern'),
-                    h('p', { className: 'text-[0.6875rem] text-slate-600 mt-0.5' }, 'Start with a real trait example or keep building a custom cross.')
+                    h('h3', { id: 'punnett-step-pattern', className: 'text-xs sm:text-sm font-black text-slate-800 m-0 leading-tight' }, 'Choose an inheritance pattern'),
+                    h('p', { className: 'text-[0.6875rem] text-slate-600 m-0 leading-tight' }, 'Start with a real trait example or build a custom cross.')
                   )
                 ),
-                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2' },
+                h('div', { className: 'grid gap-1 mb-1', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))' } },
                   ['complete', 'incomplete', 'codominant', 'sexLinked'].map(function(mode) {
                     var info = MODE_INFO[mode];
                     var isActive = inheritMode === mode;
                     return h('button', {
                       type: 'button',
                       key: mode,
+                      title: info.desc,
                       onClick: function() {
                         var firstPreset = (PRESETS_BY_MODE[mode] || [])[0];
                         punnettSound('mode');
@@ -5117,18 +5193,18 @@ window.StemLab = window.StemLab || {
                         }
                         if (announceToSR) announceToSR('Inheritance pattern: ' + info.label);
                       },
-                      className: 'punnett-touch-choice px-3 py-2 rounded-lg text-left text-xs font-bold transition-all motion-reduce:transition-none border-2 ' +
+                      className: 'punnett-touch-choice min-w-0 max-w-full px-2 py-1 rounded-lg text-left text-xs font-bold transition-all motion-reduce:transition-none border-2 ' +
                         (isActive ? 'bg-violet-700 text-white border-violet-700 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:border-violet-500'),
                       'aria-pressed': isActive
                     },
-                      h('span', { className: 'block' }, info.icon + ' ' + info.label),
-                      h('span', { className: 'block mt-0.5 text-[0.625rem] font-medium ' + (isActive ? 'text-violet-100' : 'text-slate-600') }, info.desc)
+                      h('span', { className: 'block leading-tight break-words' }, info.icon + ' ' + info.label),
+                      h('span', { className: 'block mt-0.5 text-[0.625rem] font-medium leading-tight truncate ' + (isActive ? 'text-violet-100' : 'text-slate-600') }, info.desc)
                     );
                   })
                 ),
-                h('details', { 'data-punnett-trait-presets': 'true', className: 'mt-3' },
-                  h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider py-1' }, 'Try a trait example (' + (PRESETS_BY_MODE[inheritMode] || []).length + ')'),
-                  h('div', { className: 'flex gap-2 overflow-x-auto pb-1 mt-2' },
+                h('details', { 'data-punnett-trait-presets': 'true', className: 'mt-1' },
+                  h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider py-0.5' }, 'Try a trait example (' + (PRESETS_BY_MODE[inheritMode] || []).length + ')'),
+                  h('div', { className: 'flex gap-2 overflow-x-auto pb-1 mt-1.5' },
                     (PRESETS_BY_MODE[inheritMode] || []).map(function(preset) {
                       var selected = !!(activePreset && activePreset.label === preset.label);
                       return h('button', {
@@ -5152,66 +5228,194 @@ window.StemLab = window.StemLab || {
               ),
 
               // Step 2: locus-safe parent genotype selectors
-              h('section', { className: 'mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3', 'aria-labelledby': 'punnett-step-parents' },
-                h('div', { className: 'punnett-step-heading' },
-                  h('span', { className: 'punnett-step-number', 'aria-hidden': 'true' }, '2'),
-                  h('div', null,
-                    h('h3', { id: 'punnett-step-parents', className: 'text-sm font-black text-slate-800 m-0' }, 'Set the parent genotypes'),
-                    h('p', { className: 'text-[0.6875rem] text-slate-600 mt-0.5' }, 'Each menu stays on one gene locus so the comparison remains biologically coherent.')
+              h('section', { className: 'rounded-xl border border-slate-200 bg-slate-50 p-2 flex flex-col justify-between', 'aria-labelledby': 'punnett-step-parents' },
+                h('div', null,
+                  h('div', { className: 'punnett-step-heading', style: { marginBottom: 4 } },
+                    h('span', { className: 'punnett-step-number', 'aria-hidden': 'true' }, '2'),
+                    h('div', null,
+                      h('h3', { id: 'punnett-step-parents', className: 'text-xs sm:text-sm font-black text-slate-800 m-0 leading-tight' }, 'Set the parent genotypes'),
+                      h('p', { className: 'text-[0.6875rem] text-slate-600 m-0 leading-tight' }, 'One gene locus, live updates.')
+                    )
+                  ),
+                  h('div', { className: 'grid gap-1.5', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 118px), 1fr))' } },
+                    [[isSexLinked ? 'Mother (XX)' : 'Parent 1', 'parent1', 'violet'], [isSexLinked ? 'Father (XY)' : 'Parent 2', 'parent2', 'blue']].map(function(_ref) {
+                      var label = _ref[0], key = _ref[1], color = _ref[2];
+                      var currentAlleles = key === 'parent1' ? parent1 : parent2;
+                      var isFather = isSexLinked && key === 'parent2';
+                      var selectId = 'punnett-' + key + '-genotype';
+                      return h('div', { key: key, className: 'bg-white rounded-lg border border-' + color + '-200 p-1.5 shadow-sm' },
+                        h('label', { htmlFor: selectId, className: 'text-xs font-bold text-' + color + '-700 mb-0.5 block' }, label),
+                        h('select', {
+                          id: selectId,
+                          value: isFather ? currentAlleles[0] : currentAlleles.join(''),
+                          onChange: function(event) {
+                            punnettSound('allele');
+                            var nextAlleles = isFather ? [event.target.value, 'Y'] : event.target.value.split('');
+                            var patch = { _activePreset: null };
+                            patch[key] = nextAlleles;
+                            updMulti(patch);
+                            trackCross(
+                              inheritMode,
+                              key === 'parent1' ? nextAlleles : parent1,
+                              key === 'parent2' ? nextAlleles : parent2
+                            );
+                            if (announceToSR) announceToSR(label + ' genotype ' + (isFather ? 'X' + nextAlleles[0] + 'Y' : nextAlleles.join('')));
+                          },
+                          className: 'punnett-touch-choice w-full px-2.5 py-1.5 border-2 border-' + color + '-300 rounded-lg font-bold text-base bg-white',
+                          'aria-describedby': selectId + '-hint'
+                        },
+                          (isFather ? crossAlleles : genotypeChoicesFor(currentAlleles)).map(function(choice) {
+                            var visible = isFather ? 'X' + choice + 'Y' : choice;
+                            return h('option', { key: choice, value: choice }, visible);
+                          })
+                        ),
+                        h('p', { id: selectId + '-hint', className: 'text-[0.625rem] text-slate-600 mt-1 leading-tight' },
+                          isFather ? 'Passes X or Y.' : 'Two alleles carried.'
+                        )
+                      );
+                    })
                   )
                 ),
-                h('div', { className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' } },
-                  [[isSexLinked ? 'Mother (XX)' : 'Parent 1', 'parent1', 'violet'], [isSexLinked ? 'Father (XY)' : 'Parent 2', 'parent2', 'blue']].map(function(_ref) {
-                    var label = _ref[0], key = _ref[1], color = _ref[2];
-                    var currentAlleles = key === 'parent1' ? parent1 : parent2;
-                    var isFather = isSexLinked && key === 'parent2';
-                    var selectId = 'punnett-' + key + '-genotype';
-                    return h('div', { key: key, className: 'bg-white rounded-xl border border-' + color + '-200 p-3 shadow-sm' },
-                      h('label', { htmlFor: selectId, className: 'text-sm font-bold text-' + color + '-700 mb-2 block' }, label),
-                      h('select', {
-                        id: selectId,
-                        value: isFather ? currentAlleles[0] : currentAlleles.join(''),
-                        onChange: function(event) {
-                          punnettSound('allele');
-                          var nextAlleles = isFather ? [event.target.value, 'Y'] : event.target.value.split('');
-                          var patch = { _activePreset: null };
-                          patch[key] = nextAlleles;
-                          updMulti(patch);
-                          trackCross(
-                            inheritMode,
-                            key === 'parent1' ? nextAlleles : parent1,
-                            key === 'parent2' ? nextAlleles : parent2
-                          );
-                          if (announceToSR) announceToSR(label + ' genotype ' + (isFather ? 'X' + nextAlleles[0] + 'Y' : nextAlleles.join('')));
-                        },
-                        className: 'punnett-touch-choice w-full px-3 py-2 border-2 border-' + color + '-300 rounded-lg font-bold text-base bg-white',
-                        'aria-describedby': selectId + '-hint'
-                      },
-                        (isFather ? crossAlleles : genotypeChoicesFor(currentAlleles)).map(function(choice) {
-                          var visible = isFather ? 'X' + choice + 'Y' : choice;
-                          return h('option', { key: choice, value: choice }, visible);
-                        })
-                      ),
-                      h('p', { id: selectId + '-hint', className: 'text-[0.625rem] text-slate-500 mt-2' },
-                        isFather ? 'The father contributes either this X chromosome or a Y chromosome.' : 'A genotype contains the two alleles this parent carries.'
-                      )
-                    );
-                  })
-                ),
-                h('div', { className: 'mt-3 flex flex-wrap items-center gap-2 text-[0.6875rem] text-slate-600' },
-                  h('span', { className: 'font-bold text-slate-700' }, activePreset ? activePreset.trait : 'Custom cross'),
-                  h('span', { className: 'px-2 py-1 rounded-full bg-white border border-slate-200' }, (isSexLinked ? parent1Gametes.join('') : parent1.join('')) + ' × ' + (isSexLinked ? parent2Gametes.join('') : parent2.join(''))),
-                  h('span', null, 'Results update automatically.')
+                h('div', { className: 'mt-2 flex flex-wrap items-center justify-between gap-1.5 text-[0.6875rem] text-slate-600' },
+                  h('span', { className: 'font-bold text-slate-700 truncate' }, activePreset ? activePreset.trait : 'Custom cross'),
+                  h('span', { className: 'px-2 py-0.5 rounded-full bg-white border border-slate-200 font-mono font-bold text-slate-800' }, (isSexLinked ? parent1Gametes.join('') : parent1.join('')) + ' × ' + (isSexLinked ? parent2Gametes.join('') : parent2.join('')))
                 )
+              )
               ),
 
-              h('div', { className: 'punnett-step-heading mt-1' },
-                h('span', { className: 'punnett-step-number', 'aria-hidden': 'true' }, '3'),
-                h('div', null,
-                  h('h3', { className: 'text-sm font-black text-slate-800 m-0' + onHostInk }, 'Read the offspring probabilities'),
-                  h('p', { className: 'text-[0.6875rem] text-slate-600 mt-0.5' + onHostInk }, 'Rows and columns are parent gametes; squares are equally likely when each modeled gamete is equally frequent.')
-                )
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
+                h('div', { className: 'punnett-step-heading m-0' },
+                  h('span', { className: 'punnett-step-number', 'aria-hidden': 'true' }, '3'),
+                  h('div', null,
+                    h('h3', { className: 'text-sm font-black text-slate-800 m-0' + onHostInk }, 'Read the offspring probabilities'),
+                    h('p', { className: 'text-[0.6875rem] text-slate-600 m-0' + onHostInk }, 'Click or trace any square to see which row and column gametes combine.')
+                  )
+                ),
+                !isSexLinked && !isDihybrid && h('button', {
+                  type: 'button',
+                  'data-punnett-compare-toggle': 'true',
+                  'aria-expanded': compareRulesOpen,
+                  'aria-controls': 'punnett-mode-compare-panel',
+                  onClick: function() {
+                    var next = !compareRulesOpen;
+                    setCompareRulesOpen(next);
+                    if (announceToSR) announceToSR(next ? __alloT('stem.punnett.compare_rules_opened_sr', 'Opened same-parents inheritance comparison across Complete, Incomplete, and Codominant rules.') : __alloT('stem.punnett.compare_rules_closed_sr', 'Closed inheritance rule comparison.'));
+                  },
+                  className: 'punnett-touch-choice px-3 py-1.5 rounded-lg text-xs font-bold border-2 transition-all motion-reduce:transition-none ' +
+                    (compareRulesOpen ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-800 border-indigo-400 hover:bg-indigo-50')
+                }, compareRulesOpen ? '▾ ' + __alloT('stem.punnett.compare_rules_hide', 'Hide rule comparison') : '⚖️ ' + __alloT('stem.punnett.compare_rules_show', 'Compare 3 rules (same parents)'))
               ),
+
+              !isSexLinked && !isDihybrid && compareRulesOpen && (function() {
+                var cmpModes = [
+                  { id: 'complete', title: __alloT('stem.punnett.cmp_complete_title', 'Complete Dominance'), rule: __alloT('stem.punnett.cmp_complete_rule', 'Heterozygote shows dominant phenotype') },
+                  { id: 'incomplete', title: __alloT('stem.punnett.cmp_incomplete_title', 'Incomplete Dominance'), rule: __alloT('stem.punnett.cmp_incomplete_rule', 'Heterozygote shows intermediate phenotype') },
+                  { id: 'codominant', title: __alloT('stem.punnett.cmp_codominant_title', 'Codominance'), rule: __alloT('stem.punnett.cmp_codominant_rule', 'Heterozygote expresses both alleles') }
+                ];
+                var cmpGrid = punMonoGrid('complete', parent1, parent2);
+                var cmpFlat = [cmpGrid[0][0], cmpGrid[0][1], cmpGrid[1][0], cmpGrid[1][1]];
+                var hasHet = cmpFlat.some(function(g) { return g.length === 2 && g[0] !== g[1]; });
+                var cmpGenoCounts = {};
+                cmpFlat.forEach(function(g) { cmpGenoCounts[g] = (cmpGenoCounts[g] || 0) + 1; });
+                var invariantStr = Object.keys(cmpGenoCounts).map(function(k) { return cmpGenoCounts[k] + ' ' + k; }).join(' : ');
+                return h('section', {
+                  id: 'punnett-mode-compare-panel',
+                  'data-punnett-mode-compare': 'true',
+                  'aria-labelledby': 'punnett-mode-compare-title',
+                  className: 'mb-3 rounded-xl border-2 border-indigo-300 bg-white p-3 shadow-sm',
+                  style: isContrastNow ? { background: '#000000', borderColor: '#ffff00', color: '#ffffff' } : undefined
+                },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
+                    h('div', null,
+                      h('h4', { id: 'punnett-mode-compare-title', className: 'text-sm font-black m-0 ' + (isContrastNow ? 'text-yellow-300' : 'text-indigo-900') },
+                        __alloAriaFill(__alloT('stem.punnett.compare_rules_heading', 'Same parents ({cross}), three inheritance rules'), { cross: parent1.join('') + ' × ' + parent2.join('') })),
+                      h('p', { className: 'text-xs m-0 mt-0.5 ' + (isContrastNow ? 'text-white' : 'text-slate-700') },
+                        __alloAriaFill(__alloT('stem.punnett.compare_rules_invariant', 'Invariant genotypes in all 3 rules: {geno}. Only how heterozygotes look changes.'), { geno: invariantStr }))
+                    ),
+                    !hasHet && h('button', {
+                      type: 'button',
+                      className: 'punnett-touch-choice px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-700 text-white border border-violet-700',
+                      onClick: function() {
+                        var domL = String(parent1[0] || 'A').toUpperCase();
+                        var recL = domL.toLowerCase();
+                        updMulti({ parent1: [domL, recL], parent2: [domL, recL], _activePreset: null });
+                        trackCross(inheritMode, [domL, recL], [domL, recL]);
+                        if (announceToSR) announceToSR('Loaded heterozygous cross ' + domL + recL + ' by ' + domL + recL + ' to compare inheritance rules.');
+                      }
+                    }, __alloT('stem.punnett.compare_try_het', 'Try heterozygous cross (Aa × Aa)'))
+                  ),
+                  !hasHet && h('p', { className: 'text-xs font-semibold mb-2 ' + (isContrastNow ? 'text-yellow-300' : 'text-amber-800') },
+                    __alloT('stem.punnett.compare_no_het_note', 'This cross produces 0 heterozygotes, so all three rules give the same phenotype ratio. Try a heterozygous cross to see the ratios split!')),
+                  h('div', { className: 'pun-mode-compare-grid' },
+                    cmpModes.map(function(cm) {
+                      var ruleObj = punPhenotypeRule(cm.id, parent1, parent2);
+                      var clsCounts = { Dominant: 0, Blended: 0, Codominant: 0, Recessive: 0, Null: 0 };
+                      var cellCls = cmpFlat.map(function(g) { var c = ruleObj.phenotype(g); clsCounts[c] = (clsCounts[c] || 0) + 1; return c; });
+                      var activeParts = [
+                        { key: 'Dominant', label: cm.id === 'complete' ? 'Dominant' : (ruleObj.isABO ? 'Type A' : 'Homo. Dom'), count: clsCounts.Dominant, color: isContrastNow ? '#00ff00' : '#047857' },
+                        { key: 'Blended', label: 'Intermediate', count: clsCounts.Blended, color: isContrastNow ? '#ffff00' : '#be185d' },
+                        { key: 'Codominant', label: ruleObj.isABO ? 'Type AB' : 'Both traits', count: clsCounts.Codominant, color: isContrastNow ? '#ffff00' : '#6d28d9' },
+                        { key: 'Recessive', label: ruleObj.isABO ? 'Type B' : 'Recessive', count: clsCounts.Recessive, color: isContrastNow ? '#ffffff' : '#b45309' },
+                        { key: 'Null', label: ruleObj.isABO ? 'Type O' : 'Null', count: clsCounts.Null, color: isContrastNow ? '#ffffff' : '#0369a1' }
+                      ].filter(function(pt) { return pt.count > 0; });
+                      var ratioText = activeParts.map(function(pt) { return pt.count; }).join(' : ');
+                      var isCurrent = inheritMode === cm.id;
+                      var miniLookBase = punTraitLook(cm.id, null, ruleObj.isABO);
+                      return h('article', {
+                        key: cm.id,
+                        'data-punnett-compare-card': cm.id,
+                        className: 'rounded-xl p-2.5 border-2 flex flex-col justify-between gap-2',
+                        style: isContrastNow
+                          ? { background: '#000000', borderColor: isCurrent ? '#00ff00' : '#ffff00', color: '#ffffff' }
+                          : { background: isCurrent ? '#f5f3ff' : '#f8fafc', borderColor: isCurrent ? '#6d28d9' : '#cbd5e1', color: '#1e293b' }
+                      },
+                        h('div', null,
+                          h('div', { className: 'flex items-center justify-between gap-1.5 mb-1' },
+                            h('span', { className: 'text-xs font-black' }, cm.title),
+                            h('span', { className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-mono font-black', style: isContrastNow ? { background: '#ffff00', color: '#000000' } : { background: '#e0e7ff', color: '#3730a3' } }, ratioText)
+                          ),
+                          h('p', { className: 'text-[0.6875rem] m-0 mb-2 leading-snug ' + (isContrastNow ? 'text-white' : 'text-slate-600') }, cm.rule),
+                          // 4-square visual strip showing exact phenotype glyph per square
+                          h('svg', {
+                            viewBox: '0 0 184 52', width: '100%', role: 'img',
+                            'aria-label': __alloT('stem.punnett.phenotype_ratio_aria', '{title}: phenotype ratio {ratio} ({parts})').replace('{title}', cm.title).replace('{ratio}', ratioText).replace('{parts}', activeParts.map(function(pt) { return __alloT('stem.punnett.phenotype_part_of_4', '{count} of 4 {label}').replace('{count}', pt.count).replace('{label}', pt.label); }).join(', ')),
+                            style: { display: 'block', marginBottom: 6 }
+                          },
+                            cmpFlat.map(function(g, gi) {
+                              var gx = 4 + gi * 45;
+                              return h('g', { key: gi },
+                                h('rect', { x: gx, y: 2, width: 41, height: 48, rx: 6, fill: isContrastNow ? '#000000' : '#ffffff', stroke: isContrastNow ? '#ffff00' : '#94a3b8', strokeWidth: 1.2 }),
+                                punGlyph(h, 'mg' + gi, Object.assign({}, miniLookBase, { cls: cellCls[gi] }), gx + 20.5, 20, 10, isContrastNow),
+                                h('text', { x: gx + 20.5, y: 44, textAnchor: 'middle', fontSize: 12.5, fontWeight: 900, fill: isContrastNow ? '#ffffff' : '#1e293b' }, g)
+                              );
+                            })
+                          ),
+                          h('div', { className: 'space-y-1' },
+                            activeParts.map(function(pt) {
+                              return h('div', { key: pt.key, className: 'flex items-center justify-between text-[0.6875rem] font-bold' },
+                                h('span', { style: { color: pt.color } }, pt.label),
+                                h('span', { style: { color: isContrastNow ? '#ffffff' : '#334155' } }, pt.count + '/4 (' + (pt.count * 25) + '%)')
+                              );
+                            })
+                          )
+                        ),
+                        isCurrent
+                          ? h('span', { className: 'text-[0.6875rem] font-black text-center py-1.5 rounded-lg', style: isContrastNow ? { border: '1px solid #00ff00', color: '#00ff00' } : { background: '#ede9fe', color: '#5b21b6' } }, '✓ ' + __alloT('stem.punnett.compare_active_rule', 'Active rule'))
+                          : h('button', {
+                              type: 'button',
+                              className: 'punnett-touch-choice w-full px-2.5 py-1.5 rounded-lg text-xs font-bold border-2 ' + (isContrastNow ? 'bg-black text-yellow-300 border-yellow-300' : 'bg-white text-violet-800 border-violet-400 hover:bg-violet-50'),
+                              onClick: function() {
+                                punnettSound('mode');
+                                updMulti({ inheritMode: cm.id, _activePreset: null });
+                                trackCross(cm.id, parent1, parent2);
+                                if (announceToSR) announceToSR('Switched to ' + cm.title + ' keeping parents ' + parent1.join('') + ' by ' + parent2.join(''));
+                              }
+                            }, __alloT('stem.punnett.compare_switch_btn', 'Switch to this rule'))
+                      );
+                    })
+                  )
+                );
+              })(),
 
               (function() {
                 var punStage2d = punCrossStage(h, stageModel);

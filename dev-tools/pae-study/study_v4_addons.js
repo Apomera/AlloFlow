@@ -39,9 +39,84 @@
     return node;
   }
 
+  let activeTranslator = null;
+  let activeLangGetter = null;
+
+  function setTranslator(fn, getLangFn) {
+    activeTranslator = typeof fn === 'function' ? fn : null;
+    if (typeof getLangFn === 'function') activeLangGetter = getLangFn;
+  }
+
+  function getActiveUiLang(helpers) {
+    if (helpers && typeof helpers.getUiLang === 'function') {
+      const v = normalizeLangCode(helpers.getUiLang());
+      if (v) return v;
+    }
+    if (typeof activeLangGetter === 'function') {
+      const v = normalizeLangCode(activeLangGetter());
+      if (v) return v;
+    }
+    return 'en';
+  }
+
+  function tr(helpers, key, fallback) {
+    if (helpers && typeof helpers.t === 'function') {
+      const out = helpers.t(key, fallback);
+      if (typeof out === 'string' && out) return out;
+    }
+    if (typeof activeTranslator === 'function') {
+      const out = activeTranslator(key, fallback);
+      if (typeof out === 'string' && out) return out;
+    }
+    return fallback;
+  }
+
+  function uiText(node, key, fallback, helpers, extra) {
+    if (!node || !key) return node;
+    const fb = fallback == null ? '' : String(fallback);
+    const pre = extra && extra.prefix ? String(extra.prefix) : '';
+    const suf = extra && extra.suffix ? String(extra.suffix) : '';
+    node.dataset.uiKey = key;
+    node.dataset.uiFallback = fb;
+    if (pre) node.dataset.uiPrefix = pre;
+    else delete node.dataset.uiPrefix;
+    if (suf) node.dataset.uiSuffix = suf;
+    else delete node.dataset.uiSuffix;
+    node.textContent = pre + tr(helpers, key, fb) + suf;
+    return node;
+  }
+
+  function localizeDom(rootNode, tFn) {
+    const rootEl = rootNode && typeof rootNode.querySelectorAll === 'function'
+      ? rootNode
+      : (typeof document !== 'undefined' ? document : null);
+    if (!rootEl) return 0;
+    const resolver = typeof tFn === 'function'
+      ? tFn
+      : (typeof activeTranslator === 'function' ? activeTranslator : null);
+    let updated = 0;
+    for (const node of rootEl.querySelectorAll('[data-ui-key]')) {
+      const key = node.dataset.uiKey;
+      if (!key) continue;
+      const fb = node.dataset.uiFallback || node.textContent || '';
+      const pre = node.dataset.uiPrefix || '';
+      const suf = node.dataset.uiSuffix || '';
+      const translated = resolver ? resolver(key, fb) : fb;
+      if (typeof translated === 'string' && translated) {
+        node.textContent = pre + translated + suf;
+        updated += 1;
+      }
+    }
+    return updated;
+  }
+
   function mkBtn(doc, text, onClick, opts) {
     const btn = mk(doc, 'button', text, opts && opts.className);
     btn.type = 'button';
+    if (opts && opts.uiKey) {
+      const hObj = opts.t ? { t: opts.t } : (opts.helpers || null);
+      uiText(btn, opts.uiKey, text, hObj, { prefix: opts.uiPrefix, suffix: opts.uiSuffix });
+    }
     if (opts && opts.ariaLabel) btn.setAttribute('aria-label', opts.ariaLabel);
     if (opts && opts.ariaPressed !== undefined) btn.setAttribute('aria-pressed', String(Boolean(opts.ariaPressed)));
     if (opts && opts.disabled) btn.disabled = true;
@@ -2141,10 +2216,14 @@
       const listenItemBtn = mkBtn(doc, 'Listen', () => playPracticeItemAudio(item, false), {
         className: 'pae-casas-listen-btn',
         ariaLabel: 'Listen to practice item ' + (currentIdx + 1),
+        uiKey: 'studioListen',
+        helpers: h,
       });
       const listenItemSlowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPracticeItemAudio(item, true), {
         className: 'pae-casas-listen-slow-btn',
         ariaLabel: 'Listen slowly to practice item ' + (currentIdx + 1),
+        uiKey: 'studioSlow',
+        helpers: h,
       });
       if (pracUrl) {
         listenItemBtn.dataset.audioUrl = pracUrl;
@@ -2158,12 +2237,14 @@
         audioBox.append(mk(doc, 'strong', 'Listening Scenario Audio'));
         const audioBtns = mk(doc, 'div', null, 'actions');
         audioBtns.append(
-          mkBtn(doc, 'Listen to Scenario', () => speakScenario(item.audioText, false), { className: 'primary' }),
-          mkBtn(doc, 'Listen Slow (0.7×)', () => speakScenario(item.audioText, true))
+          mkBtn(doc, 'Listen to Scenario', () => speakScenario(item.audioText, false), { className: 'primary', uiKey: 'studioListen', helpers: h }),
+          mkBtn(doc, 'Listen Slow (0.7×)', () => speakScenario(item.audioText, true), { uiKey: 'studioSlow', helpers: h })
         );
         const scriptDetails = mk(doc, 'details');
+        const scriptSum = mk(doc, 'summary', 'Show audio transcript');
+        uiText(scriptSum, 'studioShowTranscript', 'Show audio transcript', h);
         scriptDetails.append(
-          mk(doc, 'summary', 'Show audio transcript'),
+          scriptSum,
           mk(doc, 'p', item.audioText)
         );
         audioBox.append(audioBtns, scriptDetails);
@@ -2193,7 +2274,7 @@
             struckSet.delete(cIdx);
             row.classList.remove('is-struck');
             strikeBtn.setAttribute('aria-pressed', 'false');
-            strikeBtn.textContent = 'Strike out';
+            uiText(strikeBtn, 'strikeOption', 'Strike out', h);
           }
           progressPill.textContent = 'Item ' + (currentIdx + 1) + ' of ' + items.length + ' · ' + Object.keys(answers).length + ' answered';
         });
@@ -2204,12 +2285,14 @@
           const nowStruck = struckSet.has(cIdx);
           row.classList.toggle('is-struck', nowStruck);
           strikeBtn.setAttribute('aria-pressed', String(nowStruck));
-          strikeBtn.textContent = nowStruck ? 'Restore' : 'Strike out';
+          uiText(strikeBtn, nowStruck ? 'restoreOption' : 'strikeOption', nowStruck ? 'Restore' : 'Strike out', h);
         };
         const strikeBtn = mkBtn(doc, isStruck ? 'Restore' : 'Strike out', toggleStrike, {
           className: 'pae-strike-btn',
           ariaLabel: (isStruck ? 'Restore' : 'Strike out') + ' option ' + letter,
           ariaPressed: isStruck,
+          uiKey: isStruck ? 'restoreOption' : 'strikeOption',
+          helpers: h,
         });
         strikeBtn.dataset.strikeIdx = String(cIdx);
         row.addEventListener('contextmenu', ev => {
@@ -2228,14 +2311,14 @@
             currentIdx -= 1;
             renderStage();
           }
-        }, { disabled: currentIdx === 0 }),
+        }, { disabled: currentIdx === 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next Item', () => {
           if (currentIdx < items.length - 1) {
             stopCasasAudio();
             currentIdx += 1;
             renderStage();
           }
-        }, { disabled: currentIdx >= items.length - 1, className: currentIdx < items.length - 1 ? 'primary' : '' }),
+        }, { disabled: currentIdx >= items.length - 1, className: currentIdx < items.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h }),
         mkBtn(doc, 'Finish & Score Practice', () => submitForm(), { className: currentIdx === items.length - 1 ? 'primary' : '' })
       );
 
@@ -2682,6 +2765,8 @@
       const listenBtn = mkBtn(doc, 'Listen to question', () => playExamItemAudio(item), {
         className: 'pae-exam-listen-btn',
         ariaLabel: 'Listen to question ' + (currentIdx + 1),
+        uiKey: 'studioListen',
+        helpers: h,
       });
       const itemAudioUrl = examAudioUrlFor(item);
       if (itemAudioUrl) listenBtn.dataset.audioUrl = itemAudioUrl;
@@ -2710,7 +2795,7 @@
             struckSet.delete(cIdx);
             row.classList.remove('is-struck');
             strikeBtn.setAttribute('aria-pressed', 'false');
-            strikeBtn.textContent = 'Strike out';
+            uiText(strikeBtn, 'strikeOption', 'Strike out', h);
           }
           progressPill.textContent = 'Question ' + (currentIdx + 1) + ' of ' + items.length +
             ' · ' + Object.keys(answers).length + ' answered · ' + flagged.size + ' flagged';
@@ -2723,12 +2808,14 @@
           const nowStruck = struckSet.has(cIdx);
           row.classList.toggle('is-struck', nowStruck);
           strikeBtn.setAttribute('aria-pressed', String(nowStruck));
-          strikeBtn.textContent = nowStruck ? 'Restore' : 'Strike out';
+          uiText(strikeBtn, nowStruck ? 'restoreOption' : 'strikeOption', nowStruck ? 'Restore' : 'Strike out', h);
         };
         const strikeBtn = mkBtn(doc, isStruck ? 'Restore' : 'Strike out', toggleStrike, {
           className: 'pae-strike-btn',
           ariaLabel: (isStruck ? 'Restore' : 'Strike out') + ' option ' + letter,
           ariaPressed: isStruck,
+          uiKey: isStruck ? 'restoreOption' : 'strikeOption',
+          helpers: h,
         });
         strikeBtn.dataset.strikeIdx = String(cIdx);
         row.addEventListener('contextmenu', ev => {
@@ -2741,8 +2828,8 @@
 
       const nav = mk(doc, 'div', null, 'actions');
       nav.append(
-        mkBtn(doc, 'Previous', () => goTo(currentIdx - 1), { disabled: currentIdx === 0 }),
-        mkBtn(doc, 'Next', () => goTo(currentIdx + 1), { disabled: currentIdx >= items.length - 1, className: currentIdx < items.length - 1 ? 'primary' : '' })
+        mkBtn(doc, 'Previous', () => goTo(currentIdx - 1), { disabled: currentIdx === 0, uiKey: 'studioPrev', helpers: h }),
+        mkBtn(doc, 'Next', () => goTo(currentIdx + 1), { disabled: currentIdx >= items.length - 1, className: currentIdx < items.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
       if (flagged.size > 0) {
         nav.append(mkBtn(doc, 'Jump to Next Flagged (' + flagged.size + ')', () => {
@@ -3319,7 +3406,9 @@
           currentIdx = 0;
           renderFilters();
           renderStage();
-        }, { ariaPressed: activeCategory === cat });
+        }, cat === 'all'
+          ? { ariaPressed: activeCategory === cat, uiKey: 'studioAll', uiSuffix: ' (' + count + ')', helpers: h }
+          : { ariaPressed: activeCategory === cat });
         btn.dataset.numCategory = cat;
         filterBar.append(btn);
       }
@@ -3348,6 +3437,8 @@
       const listenBtn = mkBtn(doc, 'Listen', () => playItem(item), {
         className: 'primary pae-num-listen-btn',
         ariaLabel: 'Listen to ' + String(item.title || 'drill'),
+        uiKey: 'studioListen',
+        helpers: h,
       });
       listenBtn.dataset.audioUrl = clipUrlFor(item);
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
@@ -3356,8 +3447,31 @@
       }, {
         className: 'pae-num-slow-toggle',
         ariaPressed: slowMode,
+        uiKey: 'studioSlow',
+        helpers: h,
       });
-      audioRow.append(listenBtn, slowBtn);
+      const curLang = getActiveUiLang(h);
+      const safeNumId = String(item && item.id || '').replace(/[^a-z0-9_-]/gi, '');
+      const homeUrl = (curLang !== 'en' && safeNumId) ? ('./pae_bridge_audio/' + curLang + '/leslla-num-' + safeNumId + '.mp3') : '';
+      const homeBtn = mkBtn(doc, 'Hear guide in your language', () => {
+        const langNow = getActiveUiLang(h);
+        if (langNow === 'en' || !safeNumId) return;
+        const urlNow = './pae_bridge_audio/' + langNow + '/leslla-num-' + safeNumId + '.mp3';
+        const locText = (item && item.localizedAudioText && item.localizedAudioText[langNow]) || item.audioText || item.prompt || '';
+        if (typeof h.playItemAudio === 'function') {
+          h.playItemAudio(urlNow, locText, { slow: slowMode, rate: slowMode ? 0.75 : 1, lang: langNow, item });
+        }
+      }, {
+        className: 'pae-num-home-btn',
+        uiKey: 'listenInHomeLang',
+        uiPrefix: '🔊 ',
+        helpers: h,
+      });
+      homeBtn.hidden = curLang === 'en';
+      if (homeUrl) homeBtn.dataset.audioUrl = homeUrl;
+      homeBtn.dataset.homeLang = curLang;
+      homeBtn.dataset.numItemId = safeNumId;
+      audioRow.append(listenBtn, slowBtn, homeBtn);
 
       const promptEl = mk(doc, 'p', String(item.prompt || ''), 'big-sentence');
 
@@ -3376,7 +3490,9 @@
         fb.hidden = false;
         fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
         fb.replaceChildren();
-        fb.append(mk(doc, 'strong', ok ? 'Correct! ' : 'Try again · '));
+        const fbHead = mk(doc, 'strong', ok ? 'Correct! ' : 'Try again · ');
+        uiText(fbHead, ok ? 'studioCorrect' : 'studioTryAgain', ok ? 'Correct!' : 'Try again', h, { suffix: ok ? ' ' : ' · ' });
+        fb.append(fbHead);
         const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
         const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
         if (cr) fb.append(doc.createTextNode(cr));
@@ -3416,14 +3532,14 @@
             currentIdx -= 1;
             renderStage();
           }
-        }, { disabled: currentIdx === 0 }),
+        }, { disabled: currentIdx === 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next →', () => {
           if (currentIdx < vis.length - 1) {
             stopAudio();
             currentIdx += 1;
             renderStage();
           }
-        }, { disabled: currentIdx >= vis.length - 1, className: currentIdx < vis.length - 1 ? 'primary' : '' })
+        }, { disabled: currentIdx >= vis.length - 1, className: currentIdx < vis.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       stage.append(topMeta, visWrap, audioRow, promptEl, choicesWrap, fb, nav);
@@ -3459,7 +3575,17 @@
     renderFilters();
     renderStage();
 
-    return { goTo, setCategory, reset, cleanup: stopAudio, getState };
+    function setUiLang(nextLang) {
+      const code = normalizeLangCode(nextLang) || 'en';
+      for (const hb of stage.querySelectorAll('button.pae-num-home-btn')) {
+        const sid = hb.dataset.numItemId || '';
+        hb.hidden = code === 'en';
+        hb.dataset.homeLang = code;
+        if (code !== 'en' && sid) hb.dataset.audioUrl = './pae_bridge_audio/' + code + '/leslla-num-' + sid + '.mp3';
+        else delete hb.dataset.audioUrl;
+      }
+    }
+    return { goTo, setCategory, setUiLang, reset, cleanup: stopAudio, getState };
   }
 
   // ==================== PHASE 11: PURE-JS SHA-256 + EXAM TOOLKIT + VOICE COMPARE + ESOL LABS ====================
@@ -3573,15 +3699,17 @@
     ],
   };
 
-  function mountExamToolkit(container, formulaSheet) {
+  function mountExamToolkit(container, formulaSheet, helpers) {
     if (!container) throw new Error('mountExamToolkit requires a container element.');
     const doc = getDoc(container);
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
     const baseSheet = (formulaSheet && Array.isArray(formulaSheet.sections) && formulaSheet.sections.length)
       ? formulaSheet
       : DEFAULT_HISET_FORMULA_SHEET;
 
     const drawer = mk(doc, 'details', null, 'pae-toolkit-drawer');
     const summary = mk(doc, 'summary', 'Exam Toolkit · Calculator · Formula Sheet · Scratchpad', 'pae-toolkit-summary');
+    uiText(summary, 'studioExamToolkit', 'Exam Toolkit · Calculator · Formula Sheet · Scratchpad', h);
     drawer.append(summary);
 
     const body = mk(doc, 'div', null, 'pae-toolkit-body');
@@ -3590,10 +3718,10 @@
     tabBar.setAttribute('aria-label', 'Exam toolkit panels');
 
     const tabs = [
-      { key: 'calc', label: 'Calculator' },
-      { key: 'formulas', label: 'Formula Sheet' },
-      { key: 'scratch', label: 'Scratchpad' },
-      { key: 'visual', label: 'Visual Math' },
+      { key: 'calc', label: 'Calculator', uiKey: 'studioCalculator' },
+      { key: 'formulas', label: 'Formula Sheet', uiKey: 'studioFormulaSheet' },
+      { key: 'scratch', label: 'Scratchpad', uiKey: 'studioScratchpad' },
+      { key: 'visual', label: 'Visual Math', uiKey: 'studioVisualMath' },
     ];
     const tabBtns = Object.create(null);
     const panels = Object.create(null);
@@ -3611,7 +3739,7 @@
     for (const t of tabs) {
       const btnId = nextUid('tk-tab-' + t.key);
       const panId = nextUid('tk-pan-' + t.key);
-      const btn = mkBtn(doc, t.label, () => setTab(t.key), { className: 'pae-toolkit-tab-btn' });
+      const btn = mkBtn(doc, t.label, () => setTab(t.key), { className: 'pae-toolkit-tab-btn', uiKey: t.uiKey, helpers: h });
       btn.id = btnId;
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-controls', panId);
@@ -3732,11 +3860,11 @@
     spArea.rows = 4;
     spArea.setAttribute('autocomplete', 'off');
     spArea.placeholder = 'Work out steps, keywords, or numbers here…';
-    const spClear = mkBtn(doc, 'Clear notes', () => { spArea.value = ''; spArea.focus(); }, { className: 'pae-scratchpad-clear' });
+    const spClear = mkBtn(doc, 'Clear notes', () => { spArea.value = ''; spArea.focus(); }, { className: 'pae-scratchpad-clear', uiKey: 'studioClear', helpers: h });
     panels.scratch.append(spLbl, spArea, spClear);
 
     // Panel 4: Interactive Pure-DOM SVG Visual Math Manipulatives
-    const visualMathCtrl = mountVisualMathLab(panels.visual, { initialTool: 'bars' });
+    const visualMathCtrl = mountVisualMathLab(panels.visual, { initialTool: 'bars', t: h.t });
 
     body.append(tabBar, panels.calc, panels.formulas, panels.scratch, panels.visual);
     drawer.append(body);
@@ -3793,14 +3921,14 @@
     const modelBtn = mkBtn(doc, 'Hear model', () => {
       stopUserAudio();
       if (typeof playModelFn === 'function') playModelFn();
-    }, { className: 'pae-vc-model-btn' });
+    }, { className: 'pae-vc-model-btn', uiKey: 'studioListen', helpers: cfg });
 
     const recBtn = mkBtn(doc, 'Record my voice (8s)', () => {
       if (recording) stopCapture();
       else startCapture();
-    }, { className: 'pae-vc-record-btn', ariaPressed: false });
+    }, { className: 'pae-vc-record-btn', ariaPressed: false, uiKey: 'studioRecord', helpers: cfg });
 
-    const playMineBtn = mkBtn(doc, 'Play my voice', () => playUserAudio(), { className: 'pae-vc-play-btn' });
+    const playMineBtn = mkBtn(doc, 'Play my voice', () => playUserAudio(), { className: 'pae-vc-play-btn', uiKey: 'studioPlayMine', helpers: cfg });
     playMineBtn.hidden = true;
 
     const compareBtn = mkBtn(doc, 'Compare: Model → Mine', () => {
@@ -3819,7 +3947,7 @@
     const eraseBtn = mkBtn(doc, 'Erase recording', () => {
       erase();
       statusEl.textContent = 'Recording erased from memory.';
-    }, { className: 'pae-vc-erase-btn' });
+    }, { className: 'pae-vc-erase-btn', uiKey: 'studioErase', helpers: cfg });
     eraseBtn.hidden = true;
 
     row.append(modelBtn, recBtn, playMineBtn, compareBtn, eraseBtn);
@@ -3828,7 +3956,7 @@
 
     function syncButtons() {
       const hasClip = Boolean(blobUrl);
-      recBtn.textContent = recording ? 'Stop recording' : 'Record my voice (8s)';
+      uiText(recBtn, recording ? 'studioStopRecord' : 'studioRecord', recording ? 'Stop recording' : 'Record my voice (8s)', cfg);
       recBtn.setAttribute('aria-pressed', String(recording));
       playMineBtn.hidden = !hasClip || recording;
       compareBtn.hidden = !hasClip || recording;
@@ -4040,9 +4168,9 @@
       const sentEl = mk(doc, 'p', 'Practice sentence: “' + pair.sentence + '”', 'big-sentence');
 
       const audioRow = mk(doc, 'div', null, 'actions');
-      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playPair(pair, false), { className: 'primary pae-pron-listen-btn' });
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playPair(pair, false), { className: 'primary pae-pron-listen-btn', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = clipUrl(pair);
-      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPair(pair, true), { className: 'pae-pron-slow-btn' });
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPair(pair, true), { className: 'pae-pron-slow-btn', uiKey: 'studioSlow', helpers: h });
       slowBtn.dataset.audioUrl = clipUrl(pair);
       audioRow.append(listenBtn, slowBtn);
 
@@ -4082,14 +4210,14 @@
             currentIdx -= 1;
             renderPair();
           }
-        }, { disabled: currentIdx === 0 }),
+        }, { disabled: currentIdx === 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next pair →', () => {
           if (currentIdx < pairs.length - 1) {
             if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
             currentIdx += 1;
             renderPair();
           }
-        }, { disabled: currentIdx >= pairs.length - 1, className: currentIdx < pairs.length - 1 ? 'primary' : '' })
+        }, { disabled: currentIdx >= pairs.length - 1, className: currentIdx < pairs.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       stage.append(wordsBox, tipEl, sentEl, audioRow, earBox, nav);
@@ -4228,12 +4356,12 @@
       const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
       const listenBtn = mkBtn(doc, 'Listen', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(sentUrl, item.audioText || item.targetSentence, { slow: slowMode, rate: slowMode ? 0.75 : 1, item });
-      }, { className: 'primary pae-sent-listen-btn' });
+      }, { className: 'primary pae-sent-listen-btn', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = sentUrl;
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
         slowMode = !slowMode;
         slowBtn.setAttribute('aria-pressed', String(slowMode));
-      }, { ariaPressed: slowMode });
+      }, { ariaPressed: slowMode, uiKey: 'studioSlow', helpers: h });
       audioRow.append(listenBtn, slowBtn);
 
       const rawPool = [
@@ -4300,23 +4428,23 @@
           } else {
             fb.textContent = 'Not quite yet — check the word order or tap Hint. Target structure: ' + (item.hint || 'Try putting the subject and verb first.');
           }
-        }, { className: 'primary pae-sent-check-btn' }),
-        mkBtn(doc, 'Undo', () => { placedTileIds.pop(); fb.hidden = true; renderTiles(); }),
-        mkBtn(doc, 'Reset', () => { placedTileIds = []; fb.hidden = true; renderTiles(); }),
+        }, { className: 'primary pae-sent-check-btn', uiKey: 'studioCheck', helpers: h }),
+        mkBtn(doc, 'Undo', () => { placedTileIds.pop(); fb.hidden = true; renderTiles(); }, { uiKey: 'studioUndo', helpers: h }),
+        mkBtn(doc, 'Reset', () => { placedTileIds = []; fb.hidden = true; renderTiles(); }, { uiKey: 'studioReset', helpers: h }),
         mkBtn(doc, 'Hint', () => {
           hintBox.hidden = false;
           hintBox.textContent = 'Hint: ' + String(item.hint || ('Starts with “' + (item.tiles && item.tiles[0] || '') + '”.'));
-        })
+        }, { uiKey: 'studioHint', helpers: h })
       );
 
       const nav = mk(doc, 'div', null, 'actions pae-num-nav');
       nav.append(
         mkBtn(doc, '← Previous', () => {
           if (sentIdx > 0) { sentIdx -= 1; placedTileIds = []; renderSentenceMode(); }
-        }, { disabled: sentIdx === 0 }),
+        }, { disabled: sentIdx === 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next →', () => {
           if (sentIdx < sentences.length - 1) { sentIdx += 1; placedTileIds = []; renderSentenceMode(); }
-        }, { disabled: sentIdx >= sentences.length - 1, className: sentIdx < sentences.length - 1 ? 'primary' : '' })
+        }, { disabled: sentIdx >= sentences.length - 1, className: sentIdx < sentences.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       renderTiles();
@@ -4339,7 +4467,9 @@
           gramCat = cat;
           gramIdx = 0;
           renderGrammarMode();
-        }, { ariaPressed: gramCat === cat });
+        }, cat === 'all'
+          ? { ariaPressed: gramCat === cat, uiKey: 'studioAll', uiSuffix: ' (' + count + ')', helpers: h }
+          : { ariaPressed: gramCat === cat });
         b.dataset.gramCategory = cat;
         filters.append(b);
       }
@@ -4363,12 +4493,12 @@
       const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
       const listenBtn = mkBtn(doc, 'Listen', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(gramUrl, item.audioText || item.prompt, { slow: slowMode, rate: slowMode ? 0.75 : 1, item });
-      }, { className: 'primary pae-gram-listen-btn' });
+      }, { className: 'primary pae-gram-listen-btn', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = gramUrl;
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
         slowMode = !slowMode;
         slowBtn.setAttribute('aria-pressed', String(slowMode));
-      }, { ariaPressed: slowMode });
+      }, { ariaPressed: slowMode, uiKey: 'studioSlow', helpers: h });
       audioRow.append(listenBtn, slowBtn);
 
       const promptEl = mk(doc, 'p', String(item.prompt || ''), 'big-sentence');
@@ -4382,7 +4512,9 @@
         const ok = picked === item.answerIndex;
         fb.hidden = false;
         fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
-        fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+        const fbHead = mk(doc, 'strong', ok ? 'Correct! ' : 'Review · ');
+        uiText(fbHead, ok ? 'studioCorrect' : 'studioTryAgain', ok ? 'Correct!' : 'Try again', h, { suffix: ok ? ' ' : ' · ' });
+        fb.replaceChildren(fbHead);
         const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
         const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
         if (cr) fb.append(doc.createTextNode(cr));
@@ -4414,8 +4546,8 @@
 
       const nav = mk(doc, 'div', null, 'actions pae-num-nav');
       nav.append(
-        mkBtn(doc, '← Previous', () => { if (gramIdx > 0) { gramIdx -= 1; renderGrammarMode(); } }, { disabled: gramIdx === 0 }),
-        mkBtn(doc, 'Next →', () => { if (gramIdx < vis.length - 1) { gramIdx += 1; renderGrammarMode(); } }, { disabled: gramIdx >= vis.length - 1, className: gramIdx < vis.length - 1 ? 'primary' : '' })
+        mkBtn(doc, '← Previous', () => { if (gramIdx > 0) { gramIdx -= 1; renderGrammarMode(); } }, { disabled: gramIdx === 0, uiKey: 'studioPrev', helpers: h }),
+        mkBtn(doc, 'Next →', () => { if (gramIdx < vis.length - 1) { gramIdx += 1; renderGrammarMode(); } }, { disabled: gramIdx >= vis.length - 1, className: gramIdx < vis.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       body.append(head, audioRow, promptEl, choicesWrap, fb, nav);
@@ -4595,7 +4727,9 @@
           activeSentenceIdx = 0;
           selectedVocabKey = '';
           renderAll();
-        }, { ariaPressed: active });
+        }, key === 'all'
+          ? { ariaPressed: active, uiKey: 'studioAll', uiSuffix: ' (' + allStories.length + ')', helpers: h }
+          : { ariaPressed: active });
         b.dataset.raEfl = key;
         filterRow.append(b);
       }
@@ -4699,20 +4833,22 @@
         mk(doc, 'span', String(story.setting || 'Portland, Maine'), 'small')
       );
       if (isDone) {
-        metaRow.append(mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge'));
+        const doneBadge = mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge');
+        uiText(doneBadge, 'studioCompleted', 'Completed', h, { suffix: ' ✓' });
+        metaRow.append(doneBadge);
       }
       storyBox.append(metaRow, mk(doc, 'h3', story.title));
 
       // Audio + Follow controls
       const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
-      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playStory(story, false), { className: 'primary pae-ra-listen-btn' });
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playStory(story, false), { className: 'primary pae-ra-listen-btn', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = clipUrl(story);
-      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playStory(story, true), { className: 'pae-ra-slow-btn' });
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playStory(story, true), { className: 'pae-ra-slow-btn', uiKey: 'studioSlow', helpers: h });
       slowBtn.dataset.audioUrl = clipUrl(story);
       const followBtn = mkBtn(doc, 'Follow sentence-by-sentence', () => {
         followMode = !followMode;
         renderStage(vis);
-      }, { className: 'pae-ra-follow-toggle', ariaPressed: followMode });
+      }, { className: 'pae-ra-follow-toggle', ariaPressed: followMode, uiKey: 'studioFollowSentences', helpers: h });
       audioRow.append(listenBtn, slowBtn, followBtn);
       storyBox.append(audioRow);
 
@@ -4724,14 +4860,14 @@
           activeSentenceIdx -= 1;
           renderStage(vis);
         }
-      }, { className: 'pae-ra-sent-prev', disabled: activeSentenceIdx <= 0 });
+      }, { className: 'pae-ra-sent-prev', disabled: activeSentenceIdx <= 0, uiKey: 'studioPrevSentence', helpers: h });
       const sentPos = mk(doc, 'span', 'Sentence ' + (activeSentenceIdx + 1) + ' of ' + sentences.length, 'small pae-ra-sent-pos');
       const nextSentBtn = mkBtn(doc, 'Next sentence →', () => {
         if (activeSentenceIdx < sentences.length - 1) {
           activeSentenceIdx += 1;
           renderStage(vis);
         }
-      }, { className: 'pae-ra-sent-next', disabled: activeSentenceIdx >= sentences.length - 1 });
+      }, { className: 'pae-ra-sent-next', disabled: activeSentenceIdx >= sentences.length - 1, uiKey: 'studioNextSentence', helpers: h });
       followBar.append(prevSentBtn, sentPos, nextSentBtn);
       storyBox.append(followBar);
 
@@ -4786,8 +4922,8 @@
         );
         const vActs = mk(doc, 'div', null, 'actions');
         vActs.append(
-          mkBtn(doc, 'Hear word', () => speakWord(activeVocab.word), { className: 'primary read-along-hear-word-btn' }),
-          mkBtn(doc, 'Close definition', () => { selectedVocabKey = ''; renderStage(vis); })
+          mkBtn(doc, 'Hear word', () => speakWord(activeVocab.word), { className: 'primary read-along-hear-word-btn', uiKey: 'studioHearWord', helpers: h }),
+          mkBtn(doc, 'Close definition', () => { selectedVocabKey = ''; renderStage(vis); }, { uiKey: 'studioClear', helpers: h })
         );
         vocabCard.append(vActs);
       } else {
@@ -4812,7 +4948,9 @@
           const ok = picked === q.answerIndex;
           fb.hidden = false;
           fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
-          fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+          const fbHead = mk(doc, 'strong', ok ? 'Correct! ' : 'Review · ');
+          uiText(fbHead, ok ? 'studioCorrect' : 'studioTryAgain', ok ? 'Correct!' : 'Try again', h, { suffix: ok ? ' ' : ' · ' });
+          fb.replaceChildren(fbHead);
           const rawCr = Array.isArray(q.choiceRationales) ? q.choiceRationales[picked] : '';
           const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
           if (cr) fb.append(doc.createTextNode(cr));
@@ -4839,7 +4977,9 @@
             countEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' stories completed';
             renderPicker(vis);
             if (storiesDone[story.id] && !metaRow.querySelector('.pae-ra-done-badge')) {
-              metaRow.append(mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge'));
+              const doneBadge = mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge');
+              uiText(doneBadge, 'studioCompleted', 'Completed', h, { suffix: ' ✓' });
+              metaRow.append(doneBadge);
             }
             notifyChange();
           }, { className: cls.join(' ') });
@@ -4863,7 +5003,7 @@
             selectedVocabKey = '';
             renderAll();
           }
-        }, { disabled: storyIdx <= 0 }),
+        }, { disabled: storyIdx <= 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next story →', () => {
           if (storyIdx < vis.length - 1) {
             if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
@@ -4872,7 +5012,7 @@
             selectedVocabKey = '';
             renderAll();
           }
-        }, { disabled: storyIdx >= vis.length - 1, className: storyIdx < vis.length - 1 ? 'primary' : '' })
+        }, { disabled: storyIdx >= vis.length - 1, className: storyIdx < vis.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       stage.append(storyBox, qList, nav);
@@ -5083,10 +5223,10 @@
     tabBar.setAttribute('role', 'tablist');
     tabBar.setAttribute('aria-label', 'Interactive visual math tools');
     const toolDefs = [
-      { key: 'bars', label: 'Fraction & % Bars' },
-      { key: 'balance', label: 'Balance Scale' },
-      { key: 'doubleline', label: 'Double Number Line' },
-      { key: 'slope', label: 'Coordinate Plane' },
+      { key: 'bars', label: 'Fraction & % Bars', uiKey: 'studioFractionBars' },
+      { key: 'balance', label: 'Balance Scale', uiKey: 'studioBalanceScale' },
+      { key: 'doubleline', label: 'Double Number Line', uiKey: 'studioDoubleLine' },
+      { key: 'slope', label: 'Coordinate Plane', uiKey: 'studioCoordPlane' },
     ];
     const tabBtns = Object.create(null);
     const panel = mk(doc, 'div', null, 'pae-vmath-panel');
@@ -5094,7 +5234,7 @@
 
     for (const td of toolDefs) {
       const btnId = nextUid('vm-tab-' + td.key);
-      const b = mkBtn(doc, td.label, () => setTool(td.key), { className: 'pae-vmath-tab-btn' });
+      const b = mkBtn(doc, td.label, () => setTool(td.key), { className: 'pae-vmath-tab-btn', uiKey: td.uiKey, helpers: cfg });
       b.id = btnId;
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(td.key === activeTool));
@@ -5233,7 +5373,7 @@
       subBtn.dataset.balanceAction = 'sub';
       const divBtn = mkBtn(doc, 'Divide by ' + p.a + ' (÷ ' + p.a + ')', () => { if (balStep === 1) { balStep = 2; renderBalance(); } }, { className: balStep === 1 ? 'primary' : '', disabled: balStep !== 1 });
       divBtn.dataset.balanceAction = 'div';
-      const rstBtn = mkBtn(doc, 'Reset equation', () => { balStep = 0; renderBalance(); });
+      const rstBtn = mkBtn(doc, 'Reset equation', () => { balStep = 0; renderBalance(); }, { uiKey: 'studioReset', helpers: cfg });
       stepRow.append(subBtn, divBtn, rstBtn);
       panel.append(presRow, wrap, readout, stepRow);
     }
@@ -5345,7 +5485,7 @@
         mk(doc, 'strong', 'Intercept b:'),
         mkBtn(doc, 'b −', () => { slopeB = Math.max(-5, slopeB - 1); renderSlope(); }, { ariaLabel: 'Decrease y-intercept b' }),
         mkBtn(doc, 'b +', () => { slopeB = Math.min(5, slopeB + 1); renderSlope(); }, { ariaLabel: 'Increase y-intercept b' }),
-        mkBtn(doc, 'Reset', () => { slopeM = 2; slopeB = 1; renderSlope(); })
+        mkBtn(doc, 'Reset', () => { slopeM = 2; slopeB = 1; renderSlope(); }, { uiKey: 'studioReset', helpers: cfg })
       );
       panel.append(wrap, readout, ctrls);
     }
@@ -5640,21 +5780,21 @@
         resModeBtn.setAttribute('aria-pressed', 'true');
         covModeBtn.setAttribute('aria-pressed', 'false');
         updatePreviewBox(previewBox);
-      }, { className: 'pae-resume-mode-btn', ariaPressed: previewMode === 'resume' });
+      }, { className: 'pae-resume-mode-btn', ariaPressed: previewMode === 'resume', uiKey: 'studioResumePreview', helpers: h });
       resModeBtn.dataset.resumeMode = 'resume';
       const covModeBtn = mkBtn(doc, 'Cover Letter Preview', () => {
         previewMode = 'cover';
         resModeBtn.setAttribute('aria-pressed', 'false');
         covModeBtn.setAttribute('aria-pressed', 'true');
         updatePreviewBox(previewBox);
-      }, { className: 'pae-resume-mode-btn', ariaPressed: previewMode === 'cover' });
+      }, { className: 'pae-resume-mode-btn', ariaPressed: previewMode === 'cover', uiKey: 'studioCoverLetterPreview', helpers: h });
       covModeBtn.dataset.resumeMode = 'cover';
       const printBtn = mkBtn(doc, 'Print 1-Page Draft', () => {
         if (typeof h.onPrint === 'function') h.onPrint(buildDraftData(), previewMode);
-      }, { className: 'primary pae-resume-print-btn' });
+      }, { className: 'primary pae-resume-print-btn', uiKey: 'studioPrint', helpers: h });
       const dlBtn = mkBtn(doc, 'Download .txt Draft', () => {
         if (typeof h.onDownloadTxt === 'function') h.onDownloadTxt(buildPlainText(), previewMode);
-      }, { className: 'pae-resume-dl-btn' });
+      }, { className: 'pae-resume-dl-btn', uiKey: 'studioDownload', helpers: h });
       modeRow.append(resModeBtn, covModeBtn, printBtn, dlBtn);
       body.append(modeRow, previewBox);
       updatePreviewBox(previewBox);
@@ -5775,7 +5915,9 @@
           cardIdx = 0;
           flipped = false;
           renderAll();
-        }, { ariaPressed: trackFilter === key });
+        }, key === 'all'
+          ? { ariaPressed: trackFilter === key, uiKey: 'studioAll', uiSuffix: ' (' + cnt + ')', helpers: h }
+          : { ariaPressed: trackFilter === key });
         b.dataset.vocabTrack = key;
         filterRow.append(b);
       }
@@ -5825,22 +5967,22 @@
       const url = clipUrl(card);
       const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(url, card.audioText || card.term, { slow: false, rate: 1, item: card });
-      }, { className: 'primary pae-vocab-listen-btn' });
+      }, { className: 'primary pae-vocab-listen-btn', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = url;
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(url, card.audioText || card.term, { slow: true, rate: 0.75, item: card });
-      }, { className: 'pae-vocab-slow-btn' });
+      }, { className: 'pae-vocab-slow-btn', uiKey: 'studioSlow', helpers: h });
       slowBtn.dataset.audioUrl = url;
       const flipBtn = mkBtn(doc, flipped ? 'Show Term' : 'Flip Card', () => {
         flipped = !flipped;
         renderStage();
-      }, { className: 'pae-vocab-flip-btn' });
+      }, { className: 'pae-vocab-flip-btn', uiKey: flipped ? 'studioShowTerm' : 'studioFlipCard', helpers: h });
       const shufBtn = mkBtn(doc, shuffled ? 'Shuffled ✓' : 'Shuffle', () => {
         shuffled = !shuffled;
         cardIdx = 0;
         flipped = false;
         renderStage();
-      }, { ariaPressed: shuffled, className: 'pae-vocab-shuffle-btn' });
+      }, { ariaPressed: shuffled, className: 'pae-vocab-shuffle-btn', uiKey: 'studioShuffle', uiSuffix: shuffled ? ' ✓' : '', helpers: h });
       audioRow.append(listenBtn, slowBtn, flipBtn, shufBtn);
 
       const rateRow = mk(doc, 'div', null, 'actions');
@@ -5850,24 +5992,24 @@
         if (cardIdx < vis.length - 1) cardIdx += 1;
         notifyChange();
         renderStage();
-      }, { className: 'pae-vocab-learning-btn', ariaPressed: !isMastered });
+      }, { className: 'pae-vocab-learning-btn', ariaPressed: !isMastered, uiKey: 'studioStillLearning', helpers: h });
       const knowBtn = mkBtn(doc, isMastered ? 'I know this ✓' : 'I know this', () => {
         mastered[card.id] = true;
         flipped = false;
         if (cardIdx < vis.length - 1) cardIdx += 1;
         notifyChange();
         renderStage();
-      }, { className: 'primary pae-vocab-know-btn', ariaPressed: isMastered });
+      }, { className: 'primary pae-vocab-know-btn', ariaPressed: isMastered, uiKey: 'studioIKnowThis', uiSuffix: isMastered ? ' ✓' : '', helpers: h });
       rateRow.append(learningBtn, knowBtn);
 
       const navRow = mk(doc, 'div', null, 'actions pae-num-nav');
       navRow.append(
         mkBtn(doc, '← Previous card', () => {
           if (cardIdx > 0) { cardIdx -= 1; flipped = false; renderStage(); }
-        }, { disabled: cardIdx <= 0 }),
+        }, { disabled: cardIdx <= 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next card →', () => {
           if (cardIdx < vis.length - 1) { cardIdx += 1; flipped = false; renderStage(); }
-        }, { disabled: cardIdx >= vis.length - 1 })
+        }, { disabled: cardIdx >= vis.length - 1, uiKey: 'studioNext', helpers: h })
       );
 
       stage.append(cardBtn, audioRow, rateRow, navRow);
@@ -5972,7 +6114,7 @@
 
     function renderControls() {
       topControls.replaceChildren();
-      const startBtn = mkBtn(doc, status === 'idle' ? 'Start 10-Question Officer Mock' : 'Start New Mock Interview', () => startNewRound(), { className: 'primary pae-officer-start-btn' });
+      const startBtn = mkBtn(doc, status === 'idle' ? 'Start 10-Question Officer Mock' : 'Start New Mock Interview', () => startNewRound(), { className: 'primary pae-officer-start-btn', uiKey: 'studioStartMock', helpers: h });
       const toggle6520 = mkBtn(doc, only6520 ? '65/20 Mode: ON (20 Q)' : '65/20 Mode: OFF (100 Q)', () => {
         only6520 = !only6520;
         if (status !== 'idle') startNewRound();
@@ -6022,11 +6164,11 @@
       const audioRow = mk(doc, 'div', null, 'actions');
       const playQBtn = mkBtn(doc, 'Hear Officer Question (1.0×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(qUrl, item.q, { slow: false, rate: 1, item });
-      }, { className: 'primary pae-officer-play-q' });
+      }, { className: 'primary pae-officer-play-q', uiKey: 'studioListen', helpers: h });
       playQBtn.dataset.audioUrl = qUrl;
       const slowQBtn = mkBtn(doc, 'Slow (0.75×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(qUrl, item.q, { slow: true, rate: 0.75, item });
-      }, { className: 'pae-officer-slow-q' });
+      }, { className: 'pae-officer-slow-q', uiKey: 'studioSlow', helpers: h });
       slowQBtn.dataset.audioUrl = qUrl;
       const revealBtn = mkBtn(doc, revealed ? 'Replay Official Answer' : 'Reveal Official Answer', () => {
         revealed = true;
@@ -6045,8 +6187,8 @@
       }
 
       const gradeRow = mk(doc, 'div', null, 'actions');
-      const okBtn = mkBtn(doc, 'I answered accurately ✓', () => gradeCurrent(true), { className: 'primary pae-officer-accurate-btn' });
-      const missBtn = mkBtn(doc, 'Need practice', () => gradeCurrent(false), { className: 'pae-officer-miss-btn' });
+      const okBtn = mkBtn(doc, 'I answered accurately ✓', () => gradeCurrent(true), { className: 'primary pae-officer-accurate-btn', uiKey: 'studioAccurate', uiSuffix: ' ✓', helpers: h });
+      const missBtn = mkBtn(doc, 'Need practice', () => gradeCurrent(false), { className: 'pae-officer-miss-btn', uiKey: 'studioNeedPractice', helpers: h });
       gradeRow.append(okBtn, missBtn);
       stage.append(gradeRow);
 
@@ -6151,7 +6293,9 @@
           itemIdx = 0;
           transcriptOpen = false;
           renderAll();
-        }, { ariaPressed: String(eflFilter) === key });
+        }, key === 'all'
+          ? { ariaPressed: String(eflFilter) === key, uiKey: 'studioAll', uiSuffix: ' (' + items.length + ')', helpers: h }
+          : { ariaPressed: String(eflFilter) === key });
         b.dataset.casasListenEfl = key;
         filterRow.append(b);
       }
@@ -6181,18 +6325,18 @@
       const audioRow = mk(doc, 'div', null, 'actions');
       const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(url, it.audioText || it.transcript, { slow: false, rate: 1, item: it });
-      }, { className: 'primary pae-casas-listen-play' });
+      }, { className: 'primary pae-casas-listen-play', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = url;
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(url, it.audioText || it.transcript, { slow: true, rate: 0.75, item: it });
-      }, { className: 'pae-casas-listen-slow' });
+      }, { className: 'pae-casas-listen-slow', uiKey: 'studioSlow', helpers: h });
       slowBtn.dataset.audioUrl = url;
       const toggleBtn = mkBtn(doc, transcriptOpen ? 'Hide transcript' : 'Show transcript', () => {
         transcriptOpen = !transcriptOpen;
         transBox.hidden = !transcriptOpen;
-        toggleBtn.textContent = transcriptOpen ? 'Hide transcript' : 'Show transcript';
+        uiText(toggleBtn, transcriptOpen ? 'studioHideTranscript' : 'studioShowTranscript', transcriptOpen ? 'Hide transcript' : 'Show transcript', h);
         toggleBtn.setAttribute('aria-expanded', String(transcriptOpen));
-      }, { className: 'pae-casas-listen-trans-btn' });
+      }, { className: 'pae-casas-listen-trans-btn', uiKey: transcriptOpen ? 'studioHideTranscript' : 'studioShowTranscript', helpers: h });
       toggleBtn.setAttribute('aria-expanded', String(transcriptOpen));
       toggleBtn.setAttribute('aria-controls', transId);
       audioRow.append(listenBtn, slowBtn, toggleBtn);
@@ -6208,7 +6352,9 @@
         const ok = picked === it.answerIndex;
         fb.hidden = false;
         fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
-        fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+        const fbHead = mk(doc, 'strong', ok ? 'Correct! ' : 'Review · ');
+        uiText(fbHead, ok ? 'studioCorrect' : 'studioTryAgain', ok ? 'Correct!' : 'Try again', h, { suffix: ok ? ' ' : ' · ' });
+        fb.replaceChildren(fbHead);
         const rawCr = Array.isArray(it.choiceRationales) ? it.choiceRationales[picked] : '';
         const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
         if (cr) fb.append(doc.createTextNode(cr));
@@ -6247,7 +6393,7 @@
             transcriptOpen = false;
             renderStage();
           }
-        }, { disabled: itemIdx <= 0 }),
+        }, { disabled: itemIdx <= 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next →', () => {
           if (itemIdx < vis.length - 1) {
             if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
@@ -6255,7 +6401,7 @@
             transcriptOpen = false;
             renderStage();
           }
-        }, { disabled: itemIdx >= vis.length - 1, className: itemIdx < vis.length - 1 ? 'primary' : '' })
+        }, { disabled: itemIdx >= vis.length - 1, className: itemIdx < vis.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       stage.append(meta, audioRow, transBox, promptEl, choicesWrap, fb, nav);
@@ -6547,17 +6693,17 @@
     function renderFilters() {
       filterRow.replaceChildren();
       const opts = [
-        ['all', 'All (' + labs.length + ')'],
-        ['science', 'Science (' + labs.filter(l => l.subject === 'science').length + ')'],
-        ['social', 'Social Studies (' + labs.filter(l => l.subject === 'social').length + ')'],
+        ['all', 'All', labs.length, 'studioAll'],
+        ['science', 'Science', labs.filter(l => l.subject === 'science').length, 'studioScience'],
+        ['social', 'Social Studies', labs.filter(l => l.subject === 'social').length, 'studioSocialStudies'],
       ];
-      for (const [key, lbl] of opts) {
+      for (const [key, lbl, cnt, uiKey] of opts) {
         const b = mkBtn(doc, lbl, () => {
           if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
           subjectFilter = key;
           labIdx = 0;
           renderAll();
-        }, { ariaPressed: subjectFilter === key });
+        }, { ariaPressed: subjectFilter === key, uiKey, uiSuffix: ' (' + cnt + ')', helpers: h });
         b.dataset.hisetLabSubject = key;
         filterRow.append(b);
       }
@@ -6581,11 +6727,11 @@
       const audioRow = mk(doc, 'div', null, 'actions');
       const listenBtn = mkBtn(doc, 'Listen to Chart Summary (1.0×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(url, lab.audioText || lab.caption, { slow: false, rate: 1, item: lab });
-      }, { className: 'primary pae-hiset-lab-listen' });
+      }, { className: 'primary pae-hiset-lab-listen', uiKey: 'studioListen', helpers: h });
       listenBtn.dataset.audioUrl = url;
       const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
         if (typeof h.playItemAudio === 'function') h.playItemAudio(url, lab.audioText || lab.caption, { slow: true, rate: 0.75, item: lab });
-      }, { className: 'pae-hiset-lab-slow' });
+      }, { className: 'pae-hiset-lab-slow', uiKey: 'studioSlow', helpers: h });
       slowBtn.dataset.audioUrl = url;
       audioRow.append(listenBtn, slowBtn);
 
@@ -6608,7 +6754,9 @@
           const ok = picked === q.answerIndex;
           fb.hidden = false;
           fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
-          fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+          const fbHead = mk(doc, 'strong', ok ? 'Correct! ' : 'Review · ');
+          uiText(fbHead, ok ? 'studioCorrect' : 'studioTryAgain', ok ? 'Correct!' : 'Try again', h, { suffix: ok ? ' ' : ' · ' });
+          fb.replaceChildren(fbHead);
           const rawCr = Array.isArray(q.choiceRationales) ? q.choiceRationales[picked] : '';
           const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
           if (cr) fb.append(doc.createTextNode(cr));
@@ -6647,14 +6795,14 @@
             labIdx -= 1;
             renderStage();
           }
-        }, { disabled: labIdx <= 0 }),
+        }, { disabled: labIdx <= 0, uiKey: 'studioPrev', helpers: h }),
         mkBtn(doc, 'Next lab →', () => {
           if (labIdx < vis.length - 1) {
             if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
             labIdx += 1;
             renderStage();
           }
-        }, { disabled: labIdx >= vis.length - 1, className: labIdx < vis.length - 1 ? 'primary' : '' })
+        }, { disabled: labIdx >= vis.length - 1, className: labIdx < vis.length - 1 ? 'primary' : '', uiKey: 'studioNext', helpers: h })
       );
 
       stage.append(ctxP, audioRow, visual, capP, qList, nav);
@@ -6763,9 +6911,10 @@
     };
   }
 
-  function mountMaineBudgetLab(container) {
+  function mountMaineBudgetLab(container, helpers) {
     if (!container) throw new Error('mountMaineBudgetLab requires a container element.');
     const doc = getDoc(container);
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
     const DEFAULTS = {
       wage: 18.5,
       regHours: 40,
@@ -6922,7 +7071,7 @@
     }
 
     const acts = mk(doc, 'div', null, 'actions');
-    acts.append(mkBtn(doc, 'Reset to Sample Maine Budget', reset, { className: 'pae-budget-reset-btn' }));
+    acts.append(mkBtn(doc, 'Reset to Sample Maine Budget', reset, { className: 'pae-budget-reset-btn', uiKey: 'studioReset', helpers: h }));
     const disc = mk(doc, 'p', 'Illustrative planning estimate only — not official tax, payroll, or financial advice. Numbers stay in RAM only and clear on Next Student.', 'small');
 
     stage.append(
@@ -6985,11 +7134,11 @@
         if (typeof h.onPlay === 'function') h.onPlay();
         setState({ playing: true });
       }
-    }, { ariaPressed: false });
+    }, { ariaPressed: false, uiKey: 'studioListen', helpers: h });
     const stopBtn = mkBtn(doc, 'Stop', () => {
       if (typeof h.onStop === 'function') h.onStop();
       hide();
-    }, { className: 'pae-audio-stop-btn' });
+    }, { className: 'pae-audio-stop-btn', uiKey: 'studioStop', helpers: h });
     actions.append(toggleBtn, stopBtn);
 
     bar.append(meta, actions);
@@ -6999,7 +7148,12 @@
       bar.hidden = !active;
       titleEl.textContent = currentTitle;
       stateEl.textContent = playing ? 'Playing audio' : 'Paused';
-      toggleBtn.textContent = playing ? 'Pause' : 'Listen';
+      if (playing) {
+        delete toggleBtn.dataset.uiKey;
+        toggleBtn.textContent = 'Pause';
+      } else {
+        uiText(toggleBtn, 'studioListen', 'Listen', h);
+      }
       toggleBtn.setAttribute('aria-pressed', String(playing));
       if (doc && doc.body) {
         doc.body.classList.toggle('pae-audio-bar-active', active);
@@ -7043,7 +7197,372 @@
     };
   }
 
+  // ==================== PHASE 19 #2: PRE -> POST DIAGNOSTIC GROWTH SVG CHART ====================
+
+  function buildDiagnosticGrowthSvg(doc, strandsInput, formA, formB) {
+    const strands = Array.isArray(strandsInput) && strandsInput.length
+      ? strandsInput
+      : [
+          { id: 'esol_reading', label: 'ESOL Reading' },
+          { id: 'grammar', label: 'Grammar' },
+          { id: 'abe_math', label: 'ABE Math' },
+          { id: 'hiset_reasoning', label: 'HiSET Reasoning' },
+          { id: 'digital_workforce', label: 'Digital/Workforce' },
+        ];
+    const SHORT_STRAND_LABELS = {
+      esol_reading: 'Everyday Reading',
+      esol_grammar: 'Sentence Mechanics',
+      grammar: 'Sentence Mechanics',
+      abe_math: 'Practical Math',
+      hiset_reasoning: 'Evidence & Graphs',
+      diglit_workforce: 'Email & Digital Safety',
+      digital_workforce: 'Email & Digital Safety',
+    };
+    const rowH = 38;
+    const topPad = 34;
+    const svgW = 560;
+    const svgH = topPad + strands.length * rowH + 14;
+    const labelX = 8;
+    const barX = 176;
+    const barMaxW = 248;
+    const pctX = barX + barMaxW + 8;
+
+    const pctOf = rec => {
+      if (!rec || !rec.total) return null;
+      return Math.round((100 * (Number(rec.correct) || 0)) / Number(rec.total));
+    };
+
+    const summaryParts = [];
+    const svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 ' + svgW + ' ' + svgH,
+      role: 'img',
+    });
+    svg.dataset.diagGrowthSvg = 'strands';
+    svg.append(svgEl(doc, 'rect', { x: 0, y: 0, width: svgW, height: svgH, rx: 8, fill: '#ffffff' }));
+
+    // Legend
+    svg.append(
+      svgEl(doc, 'rect', { x: barX, y: 8, width: 12, height: 10, rx: 2, fill: '#64748b' }),
+      svgEl(doc, 'text', { x: barX + 16, y: 17, fill: '#162f39', 'font-size': 11, 'font-weight': 700 }, 'Form A (Pre)'),
+      svgEl(doc, 'rect', { x: barX + 112, y: 8, width: 12, height: 10, rx: 2, fill: '#005f59' }),
+      svgEl(doc, 'text', { x: barX + 128, y: 17, fill: '#162f39', 'font-size': 11, 'font-weight': 700 }, 'Form B (Post)')
+    );
+
+    strands.forEach((st, idx) => {
+      const y = topPad + idx * rowH;
+      const aPct = pctOf(formA && formA.strands && formA.strands[st.id]);
+      const bPct = pctOf(formB && formB.strands && formB.strands[st.id]);
+      const cleanFull = String(st.label || st.id).replace(/\s*\([^)]*\)/g, '').trim();
+      const shortLabel = SHORT_STRAND_LABELS[st.id]
+        || (cleanFull.length <= 24 ? cleanFull : cleanFull.slice(0, 24).replace(/\s+\S*$/, '').trim());
+
+      svg.append(svgEl(doc, 'text', { x: labelX, y: y + 18, fill: '#162f39', 'font-size': 11.5, 'font-weight': 650 }, shortLabel));
+
+      // Form A track + bar
+      svg.append(svgEl(doc, 'rect', { x: barX, y: y + 3, width: barMaxW, height: 10, rx: 3, fill: '#e8eeed' }));
+      if (aPct !== null) {
+        svg.append(svgEl(doc, 'rect', { x: barX, y: y + 3, width: Math.max(4, Math.round((barMaxW * aPct) / 100)), height: 10, rx: 3, fill: '#64748b' }));
+      }
+      // Form B track + bar
+      svg.append(svgEl(doc, 'rect', { x: barX, y: y + 16, width: barMaxW, height: 10, rx: 3, fill: '#e8eeed' }));
+      if (bPct !== null) {
+        svg.append(svgEl(doc, 'rect', { x: barX, y: y + 16, width: Math.max(4, Math.round((barMaxW * bPct) / 100)), height: 10, rx: 3, fill: '#005f59' }));
+      }
+
+      // Readout & delta pill
+      let txt = '';
+      if (aPct !== null && bPct !== null) {
+        const diff = bPct - aPct;
+        const sign = diff > 0 ? '+' : '';
+        txt = aPct + '% → ' + bPct + '%';
+        const pillFill = diff > 0 ? '#effaf2' : '#f1f5f9';
+        const pillStroke = diff > 0 ? '#226b46' : '#64748b';
+        const pillInk = diff > 0 ? '#144d30' : '#334155';
+        svg.append(
+          svgEl(doc, 'text', { x: pctX, y: y + 14, fill: '#162f39', 'font-size': 10.5, 'font-weight': 650 }, txt),
+          svgEl(doc, 'rect', { x: pctX + 68, y: y + 3, width: 48, height: 18, rx: 9, fill: pillFill, stroke: pillStroke, 'stroke-width': 1 }),
+          svgEl(doc, 'text', { x: pctX + 92, y: y + 15.5, 'text-anchor': 'middle', fill: pillInk, 'font-size': 10.5, 'font-weight': 750 }, sign + diff + '%')
+        );
+        summaryParts.push(shortLabel + ' ' + txt + ' (' + sign + diff + '%)');
+      } else if (aPct !== null) {
+        txt = 'Pre ' + aPct + '%';
+        svg.append(svgEl(doc, 'text', { x: pctX, y: y + 17, fill: '#334155', 'font-size': 11, 'font-weight': 650 }, txt));
+        summaryParts.push(shortLabel + ' ' + txt);
+      } else if (bPct !== null) {
+        txt = 'Post ' + bPct + '%';
+        svg.append(svgEl(doc, 'text', { x: pctX, y: y + 17, fill: '#005f59', 'font-size': 11, 'font-weight': 650 }, txt));
+        summaryParts.push(shortLabel + ' ' + txt);
+      } else {
+        svg.append(svgEl(doc, 'text', { x: pctX, y: y + 17, fill: '#415b63', 'font-size': 11 }, '—'));
+      }
+    });
+
+    svg.setAttribute('aria-label', 'Diagnostic Pre to Post strand growth chart: ' + (summaryParts.join('; ') || 'No scores recorded yet'));
+    return svg;
+  }
+
+  // ==================== PHASE 19 #1: PPS PARENT & FAMILY DIGITAL BRIDGE ====================
+
+  function mountPpsParentBridge(container, dataInput, helpers) {
+    if (!container) throw new Error('mountPpsParentBridge requires a container element.');
+    const doc = getDoc(container);
+    const data = dataInput && typeof dataInput === 'object' ? dataInput : {};
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+    const portal = data.campusPortal && typeof data.campusPortal === 'object' ? data.campusPortal : {};
+    const messaging = data.classroomMessaging && typeof data.classroomMessaging === 'object' ? data.classroomMessaging : {};
+    const tasks = Array.isArray(portal.tasks) ? portal.tasks.filter(Boolean) : [];
+    const scenarios = Array.isArray(messaging.scenarios) ? messaging.scenarios.filter(Boolean) : [];
+
+    let activeTab = 'portal';
+    let picked = Object.create(null);
+    let marks = Object.create(null);
+
+    const shell = mk(doc, 'div', null, 'pae-pps-shell');
+    const tabBar = mk(doc, 'div', null, 'pae-num-filters');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'PPS Parent and Family Digital Bridge tabs');
+    const portalTabId = nextUid('pps-tab-portal');
+    const msgTabId = nextUid('pps-tab-msg');
+    const panelId = nextUid('pps-panel');
+
+    const portalTabBtn = mkBtn(doc, '1. Mock Campus Parent Portal (' + tasks.length + ')', () => setTab('portal'), { className: 'pae-sg-tab' });
+    portalTabBtn.id = portalTabId;
+    portalTabBtn.setAttribute('role', 'tab');
+    portalTabBtn.setAttribute('aria-controls', panelId);
+    portalTabBtn.dataset.ppsTab = 'portal';
+
+    const msgTabBtn = mkBtn(doc, '2. Classroom & Teacher Messages (' + scenarios.length + ')', () => setTab('classroom'), { className: 'pae-sg-tab' });
+    msgTabBtn.id = msgTabId;
+    msgTabBtn.setAttribute('role', 'tab');
+    msgTabBtn.setAttribute('aria-controls', panelId);
+    msgTabBtn.dataset.ppsTab = 'classroom';
+
+    tabBar.append(portalTabBtn, msgTabBtn);
+
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const statusTitle = mk(doc, 'strong', String(data.title || 'PPS Parent & Family Digital Bridge'));
+    const countEl = mk(doc, 'span', '', 'count');
+    headRow.append(statusTitle, countEl);
+
+    const panel = mk(doc, 'div', null, 'pae-num-stage');
+    panel.id = panelId;
+    panel.setAttribute('role', 'tabpanel');
+
+    shell.append(tabBar, headRow, panel);
+    container.replaceChildren(shell);
+
+    function totalItems() {
+      return tasks.length + scenarios.length;
+    }
+
+    function getState() {
+      const answered = Object.keys(marks).length;
+      const correct = Object.values(marks).filter(Boolean).length;
+      return {
+        activeTab,
+        total: totalItems(),
+        answered,
+        correct,
+        portalTasks: tasks.length,
+        classroomScenarios: scenarios.length,
+      };
+    }
+
+    function updateCount() {
+      const st = getState();
+      countEl.textContent = st.answered + ' of ' + st.total + ' completed (' + st.correct + ' correct)';
+    }
+
+    function renderQuizList(items, prefixLabel) {
+      const listWrap = mk(doc, 'div', null, 'read-along-q-list');
+      const letters = ['A', 'B', 'C', 'D'];
+      items.forEach((item, idx) => {
+        const card = mk(doc, 'div', null, 'read-along-q-card');
+        card.dataset.ppsItemId = item.id || ('item-' + idx);
+        if (item.context) {
+          card.append(mk(doc, 'span', String(item.context), 'pae-ra-efl-badge'));
+        }
+        if (item.teacherNote) {
+          const noteBox = mk(doc, 'div', null, 'pae-pps-msg-card');
+          noteBox.append(mk(doc, 'strong', 'Sample Teacher Message:'), mk(doc, 'p', String(item.teacherNote)));
+          card.append(noteBox);
+        }
+        card.append(mk(doc, 'strong', prefixLabel + ' ' + (idx + 1) + ': ' + String(item.prompt || '')));
+        const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+        const fb = mk(doc, 'div', null, 'pae-num-fb');
+        fb.setAttribute('role', 'status');
+        fb.setAttribute('aria-live', 'polite');
+
+        function showFb(choiceIdx) {
+          if (choiceIdx === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+          const ok = choiceIdx === item.answerIndex;
+          fb.hidden = false;
+          fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          const fbHead = mk(doc, 'strong', ok ? 'Correct! ' : 'Try again · ');
+          uiText(fbHead, ok ? 'studioCorrect' : 'studioTryAgain', ok ? 'Correct!' : 'Try again', h, { suffix: ok ? ' ' : ' · ' });
+          fb.replaceChildren(fbHead);
+          const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[choiceIdx] : '';
+          const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+          if (cr) fb.append(doc.createTextNode(cr));
+          if (item.rationale) fb.append(mk(doc, 'span', String(item.rationale), 'pae-num-fb-why'));
+        }
+
+        const already = picked[item.id];
+        (item.choices || []).forEach((ch, cIdx) => {
+          const cls = ['pae-num-choice-btn'];
+          if (already === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
+          const btn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(ch), () => {
+            picked[item.id] = cIdx;
+            marks[item.id] = cIdx === item.answerIndex;
+            for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+              const i = Number(b.dataset.choiceIdx);
+              b.classList.toggle('is-correct', i === cIdx && i === item.answerIndex);
+              b.classList.toggle('is-wrong', i === cIdx && i !== item.answerIndex);
+            }
+            showFb(cIdx);
+            updateCount();
+            if (typeof h.onChange === 'function') h.onChange(getState());
+          }, { className: cls.join(' ') });
+          btn.dataset.choiceIdx = String(cIdx);
+          choicesWrap.append(btn);
+        });
+        showFb(already);
+        card.append(choicesWrap, fb);
+        listWrap.append(card);
+      });
+      return listWrap;
+    }
+
+    function renderPanel() {
+      panel.replaceChildren();
+      portalTabBtn.setAttribute('aria-selected', String(activeTab === 'portal'));
+      msgTabBtn.setAttribute('aria-selected', String(activeTab === 'classroom'));
+      panel.setAttribute('aria-labelledby', activeTab === 'portal' ? portalTabId : msgTabId);
+      updateCount();
+
+      if (data.disclaimer) {
+        panel.append(mk(doc, 'p', String(data.disclaimer), 'small'));
+      }
+
+      if (activeTab === 'portal') {
+        const banner = mk(doc, 'div', null, 'pae-pps-banner');
+        banner.append(
+          mk(doc, 'strong', String(portal.studentLabel || 'Sample Student (Grade 7 · Portland)')),
+          mk(doc, 'span', 'Mock Infinite Campus View · Fictional Sample', 'small')
+        );
+        panel.append(banner);
+
+        const info = portal.schoolInfo || {};
+        const infoGrid = mk(doc, 'div', null, 'pae-pps-info-grid');
+        if (info.busRoute) {
+          const c = mk(doc, 'div', null, 'pae-pps-info-card');
+          c.append(mk(doc, 'strong', 'School Bus Route'), mk(doc, 'span', String(info.busRoute)));
+          infoGrid.append(c);
+        }
+        if (info.nursePhone) {
+          const c = mk(doc, 'div', null, 'pae-pps-info-card');
+          c.append(mk(doc, 'strong', 'School Nurse Phone'), mk(doc, 'span', String(info.nursePhone)));
+          infoGrid.append(c);
+        }
+        if (info.officeHours) {
+          const c = mk(doc, 'div', null, 'pae-pps-info-card');
+          c.append(mk(doc, 'strong', 'Main Office Hours'), mk(doc, 'span', String(info.officeHours)));
+          infoGrid.append(c);
+        }
+        if (infoGrid.children.length) panel.append(infoGrid);
+
+        // Attendance Table
+        const attRows = Array.isArray(portal.attendance) ? portal.attendance : [];
+        if (attRows.length) {
+          panel.append(mk(doc, 'strong', 'Recent Attendance'));
+          const tw = mk(doc, 'div', null, 'table-wrap');
+          const tbl = mk(doc, 'table', null, 'log-table pae-lab-table');
+          tbl.setAttribute('aria-label', 'Sample student attendance');
+          const thead = tbl.createTHead().insertRow();
+          for (const col of ['Date', 'Status', 'Details']) {
+            const th = mk(doc, 'th', col);
+            th.scope = 'col';
+            thead.append(th);
+          }
+          const tbody = tbl.createTBody();
+          for (const r of attRows) {
+            const tr = tbody.insertRow();
+            const statusStr = String(r.status || '');
+            const isAlert = /absent|tardy|unexcused|missing/i.test(statusStr);
+            tr.append(mk(doc, 'td', String(r.date || '')));
+            const tdStatus = mk(doc, 'td');
+            tdStatus.append(mk(doc, 'span', statusStr, isAlert ? 'pae-pps-missing-badge' : 'pae-pps-ok-badge'));
+            tr.append(tdStatus, mk(doc, 'td', String(r.note || r.reason || r.detail || r.period || '—')));
+          }
+          tw.append(tbl);
+          panel.append(tw);
+        }
+
+        // Grades Table
+        const gradeRows = Array.isArray(portal.grades) ? portal.grades : [];
+        if (gradeRows.length) {
+          panel.append(mk(doc, 'strong', 'Current Classes & Assignments'));
+          const tw = mk(doc, 'div', null, 'table-wrap');
+          const tbl = mk(doc, 'table', null, 'log-table pae-lab-table');
+          tbl.setAttribute('aria-label', 'Sample student grades');
+          const thead = tbl.createTHead().insertRow();
+          for (const col of ['Class', 'Grade', 'Assignment Status']) {
+            const th = mk(doc, 'th', col);
+            th.scope = 'col';
+            thead.append(th);
+          }
+          const tbody = tbl.createTBody();
+          for (const g of gradeRows) {
+            const tr = tbody.insertRow();
+            const courseLabel = String(g.course || g.subject || g.className || '') + (g.teacher ? (' (' + g.teacher + ')') : '');
+            const gradeVal = String(g.grade || g.score || g.mark || '');
+            const assignStatus = String(g.missingAssignment || g.missing || g.status || g.note || 'Up to date');
+            const hasMissing = Boolean(g.missingAssignment) || /missing/i.test(assignStatus) || (typeof g.missingCount === 'number' && g.missingCount > 0);
+            tr.append(mk(doc, 'td', courseLabel), mk(doc, 'td', gradeVal));
+            const tdA = mk(doc, 'td');
+            tdA.append(mk(doc, 'span', assignStatus, hasMissing ? 'pae-pps-missing-badge' : 'pae-pps-ok-badge'));
+            tr.append(tdA);
+          }
+          tw.append(tbl);
+          panel.append(tw);
+        }
+
+        if (tasks.length) {
+          panel.append(mk(doc, 'strong', 'Practice Portal Tasks'), renderQuizList(tasks, 'Portal Task'));
+        }
+      } else {
+        panel.append(
+          mk(doc, 'strong', 'Practice Teacher & Google Classroom Messages'),
+          renderQuizList(scenarios, 'Scenario')
+        );
+      }
+
+      const acts = mk(doc, 'div', null, 'actions');
+      acts.append(mkBtn(doc, 'Reset', reset, { className: 'pae-pps-reset-btn', uiKey: 'studioReset', helpers: h }));
+      panel.append(acts);
+    }
+
+    function setTab(next) {
+      activeTab = next === 'classroom' ? 'classroom' : 'portal';
+      renderPanel();
+    }
+
+    function reset() {
+      activeTab = 'portal';
+      picked = Object.create(null);
+      marks = Object.create(null);
+      renderPanel();
+    }
+
+    renderPanel();
+    return { setTab, reset, cleanup() {}, getState };
+  }
+
   return {
+    setTranslator,
+    localizeDom,
+    buildDiagnosticGrowthSvg,
+    mountPpsParentBridge,
     buildWaitlistWelcomeHtml,
     buildSmsShareText,
     createVoiceSimulator,

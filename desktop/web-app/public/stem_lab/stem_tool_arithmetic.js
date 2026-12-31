@@ -3790,8 +3790,8 @@
         function digits(n) { return String(Math.abs(n)).padStart(maxDigits, '0').split(''); }
         return h('details', { className: 'rounded-xl p-2', style: { border: '1px solid ' + border } },
           h('summary', { className: 'cursor-pointer text-xs font-bold', style: { color: accentText, minHeight: 44, display: 'flex', alignItems: 'center' } }, t('stem.arithmetic.place_value_table_and_text_alternative', 'Place-value table and text alternative')),
-          h('div', { className: 'overflow-x-auto mt-2' },
-            h('table', { className: 'w-full text-center text-xs' },
+          h('div', { className: 'overflow-x-auto max-w-full mt-2' },
+            h('table', { className: 'w-full text-center text-xs', style: { tableLayout: 'fixed', wordBreak: 'break-word', maxWidth: '100%' } },
               h('caption', { className: 'sr-only' }, fill(t('stem.arithmetic.place_table_caption', 'Place-value alignment for {a} and {b}'), { a: left, b: right })),
               h('thead', null, h('tr', null, h('th', { scope: 'col', className: 'p-1' }, t('stem.arithmetic.number', 'Number')), placeIdx.map(function (p) { return h('th', { key: p, scope: 'col', className: 'p-1' }, placeName(tr, p)); }))),
               h('tbody', null,
@@ -3995,7 +3995,7 @@
         // numbers below 1000; the younger bands start on blocks, and the choice is remembered.
         var blocksOk = places <= 3;
         var view = blocksOk && (d.modelView === 'blocks' || (d.modelView !== 'disks' && (band === 'k2' || band === 'g3'))) ? 'blocks' : 'disks';
-        var viewToggle = blocksOk && h('div', { role: 'group', 'aria-label': t('stem.arithmetic.model_view_group', 'Picture style'), 'data-model-view': view, className: 'flex gap-1' },
+        var viewToggle = blocksOk && h('div', { role: 'group', 'aria-label': t('stem.arithmetic.model_view_group', 'Picture style'), 'data-model-view': view, className: 'flex flex-wrap gap-1 max-w-full' },
           [['blocks', t('stem.arithmetic.model_view_blocks', 'Blocks')], ['disks', t('stem.arithmetic.model_view_disks', 'Disks')]].map(function (item) {
             var on = view === item[0];
             return h('button', { key: item[0], type: 'button', 'aria-pressed': on, 'data-model-view-btn': item[0], className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on), onClick: function () { update({ modelView: item[0] }); } }, item[1]);
@@ -4850,7 +4850,7 @@
         var hidden = d.pathHidden !== false;
         var total = path.steps.length;
         var nextStep = path.steps.filter(function (s) { return s.id === path.next; })[0] || null;
-        return h('section', { 'data-arithmetic-path': pathBand, 'data-path-compact': hidden ? 'true' : 'false', 'aria-labelledby': 'arithmetic-path-title', className: 'rounded-xl p-3 space-y-2', style: { background: card, border: '1px solid ' + border } },
+        return h('section', { 'data-arithmetic-path': pathBand, 'data-path-compact': hidden ? 'true' : 'false', 'aria-labelledby': 'arithmetic-path-title', className: 'rounded-xl p-2.5 space-y-1.5', style: { background: card, border: '1px solid ' + border } },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
             h('h2', { id: 'arithmetic-path-title', className: 'text-sm font-black', style: { color: accentText } }, fill(t('stem.arithmetic.path_title', 'Start here: {band}'), { band: bandLabel(tr, pathBand) })),
             h('span', { className: 'text-xs font-bold', 'data-path-done': path.doneCount }, fill(t('stem.arithmetic.path_summary', '{n} of {m} done'), { n: path.doneCount, m: total })),
@@ -6924,11 +6924,11 @@
         } catch (_) {}
       };
 
-      return h('section', { className: 'space-y-4 w-full max-w-6xl mx-auto p-2 sm:p-4', style: { background: bg, color: text, minWidth: 0 }, 'data-arithmetic-studio': 'true' },
+      return h('section', { className: 'space-y-2.5 w-full max-w-6xl mx-auto p-2 sm:p-3', style: { background: bg, color: text, minWidth: 0, overflowX: 'clip', boxSizing: 'border-box' }, 'data-arithmetic-studio': 'true' },
         SpeechGuard && h(SpeechGuard, { stopTTS: ctx.stopTTS }),
         CrisisFx && h(CrisisFx, { active: crisisRes.action !== 'continue', field: crisisRes.field, profile: xpProfile, payload: crisisRes.payload, onFlag: ctx.onSafetyFlag }),
         h('header', {
-          className: 'rounded-2xl p-4 text-white',
+          className: 'rounded-2xl p-2.5 sm:p-3 text-white',
           style: {
             background: isContrast ? '#000000' : 'linear-gradient(135deg, #0f172a 0%, #172554 45%, ' + opMeta.color + ' 100%)',
             border: isContrast ? '2px solid #fbbf24' : '1px solid rgba(255,255,255,0.16)',
@@ -6982,6 +6982,109 @@
           ),
           tab === 'learn' ? renderLearn() : tab === 'practice' ? renderPractice() : tab === 'errors' ? renderErrors() : tab === 'apply' ? renderApply()
             : tab === 'mental' ? renderMental() : tab === 'bars' ? h(React.Fragment, null, renderBars(), renderAreaLab(), renderCoach('bars')) : h(React.Fragment, null, renderDecimals(), renderPlaceLab(), renderCoach('decimals'))),
+        // ── Place-Value Powers-of-10 & Distributive Area-Model Proof Bench (independent canonical examples; hidden in Practice/Errors/Apply/Mental) ──
+        (tab === 'learn' || tab === 'bars' || tab === 'decimals') && (function () {
+          var ab = (d._areaBench && typeof d._areaBench === 'object') ? d._areaBench : {};
+          var CASES = [
+            { id: 'c6x14', label: t('stem.arithmetic.ab_6x14', '6 \u00d7 14 (60 + 24)'), a: 6, tens: 10, ones: 4 },
+            { id: 'c8x25', label: t('stem.arithmetic.ab_8x25', '8 \u00d7 25 (160 + 40)'), a: 8, tens: 20, ones: 5 },
+            { id: 'c12x15', label: t('stem.arithmetic.ab_12x15', '12 \u00d7 15 (120 + 60)'), a: 12, tens: 10, ones: 5 },
+            { id: 'c7x100', label: t('stem.arithmetic.ab_7x100', '7 \u00d7 100 (700)'), a: 7, tens: 100, ones: 0 }
+          ];
+          var curC = CASES.filter(function (c) { return c.id === ab.id; })[0] || CASES[0];
+          var aVal = (typeof ab.a === 'number' && ab.a >= 1) ? ab.a : curC.a;
+          var tensVal = (typeof ab.tens === 'number' && ab.tens >= 0) ? ab.tens : curC.tens;
+          var onesVal = (typeof ab.ones === 'number' && ab.ones >= 0) ? ab.ones : curC.ones;
+          var base = (ab.baseline && typeof ab.baseline === 'object' && ab.baseline.a >= 1) ? ab.baseline : null;
+          var bVal = tensVal + onesVal;
+          var pTens = aVal * tensVal;
+          var pOnes = aVal * onesVal;
+          var total = pTens + pOnes;
+          var baseTotal = base ? (base.a * (base.tens + base.ones)) : null;
+          var maxTot = Math.max(1000, total, baseTotal || 0);
+          var barTotW = Math.max(8, Math.min(336, (total / maxTot) * 336));
+          var barTensW = total > 0 ? Math.round((pTens / total) * barTotW) : 0;
+          var barOnesW = Math.max(0, barTotW - barTensW);
+          var baseX = base ? (108 + Math.max(4, Math.min(336, (baseTotal / maxTot) * 336))) : null;
+          var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+          var cardBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+          var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+          var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+          var borderCol = isContrast ? '#fbbf24' : border;
+          var commitAb = function (patch, msg) {
+            var next = Object.assign({ id: curC.id, a: aVal, tens: tensVal, ones: onesVal, baseline: base }, patch);
+            update({ _areaBench: next });
+            if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+          };
+          return h('section', {
+            'data-arith-area-bench': 'true',
+            'aria-label': t('stem.arithmetic.ab_region_aria', 'Place-Value Powers of Ten and Distributive Area Model Proof Bench'),
+            className: 'rounded-2xl p-3',
+            style: { background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+          },
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+              h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#fbbf24' : accentText } }, t('stem.arithmetic.ab_title', 'Place-Value Powers-of-10 & Distributive Area Proof Bench')),
+              h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, aVal + ' \u00d7 (' + tensVal + ' + ' + onesVal + ') = ' + pTens.toLocaleString() + ' + ' + pOnes.toLocaleString() + ' = ' + total.toLocaleString())
+            ),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': t('stem.arithmetic.ab_controls_aria', 'Distributive area and powers of ten trials') },
+              CASES.map(function (c) {
+                var active = curC.id === c.id && aVal === c.a && tensVal === c.tens && onesVal === c.ones;
+                return h('button', {
+                  key: c.id, type: 'button', 'data-arith-area-trial': c.id, 'aria-pressed': active ? 'true' : 'false',
+                  onClick: function () { commitAb({ id: c.id, a: c.a, tens: c.tens, ones: c.ones }, t('stem.arithmetic.ab_sr_updated', 'Distributive area proof bench updated.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#fbbf24' : '#0369a1') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#fbbf24' : '#38bdf8') : borderCol) }
+                }, c.label);
+              }),
+              h('button', {
+                type: 'button', 'data-arith-area-trial': 'shift10',
+                onClick: function () { commitAb({ tens: Math.min(10000, tensVal * 10), ones: Math.min(10000, onesVal * 10) }, t('stem.arithmetic.ab_sr_shift10', 'Shifted second factor one place left (times 10).')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#fbbf24' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#fbbf24' : '#818cf8') }
+              }, t('stem.arithmetic.ab_shift10', 'Shift \u00d710 (1 Place Left)')),
+              h('button', {
+                type: 'button', 'data-arith-area-trial': 'double-a',
+                onClick: function () { commitAb({ a: Math.min(200, aVal * 2) }, t('stem.arithmetic.ab_sr_double_a', 'Doubled first factor on area bench.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#065f46', color: isContrast ? '#fbbf24' : '#ecfdf5', border: '1.5px solid ' + (isContrast ? '#fbbf24' : '#34d399') }
+              }, t('stem.arithmetic.ab_double_a', 'Double Factor (2\u00d7 a)')),
+              h('button', {
+                type: 'button', 'data-arith-area-action': 'freeze',
+                onClick: function () { commitAb({ baseline: { id: curC.id, a: aVal, tens: tensVal, ones: onesVal } }, t('stem.arithmetic.ab_sr_frozen', 'Area model baseline frozen.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+              }, t('stem.arithmetic.ab_freeze', 'Freeze Baseline')),
+              base && h('button', {
+                type: 'button', 'data-arith-area-action': 'restore',
+                onClick: function () { commitAb({ id: base.id, a: base.a, tens: base.tens, ones: base.ones }, t('stem.arithmetic.ab_sr_restored', 'Area model baseline restored.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#fbbf24' : '#78350f', border: '1.5px solid ' + (isContrast ? '#fbbf24' : '#d97706') }
+              }, t('stem.arithmetic.ab_restore', 'Restore Baseline')),
+              base && h('button', {
+                type: 'button', 'data-arith-area-action': 'clear',
+                onClick: function () { commitAb({ baseline: null }, t('stem.arithmetic.ab_sr_cleared', 'Area model baseline cleared.')); },
+                style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+              }, t('stem.arithmetic.ab_clear', 'Clear Baseline'))
+            ),
+            h('svg', { role: 'img', 'aria-label': t('stem.arithmetic.ab_svg_aria', 'Stacked partial-products area bar showing tens part plus ones part against any frozen baseline.'), 'data-arith-area-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+              h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'AREA MODEL'),
+              h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+              barTensW > 0 && h('rect', { x: 108, y: 10, width: barTensW, height: 18, rx: 4, fill: isContrast ? '#fbbf24' : '#0369a1' }),
+              barOnesW > 0 && h('rect', { x: 108 + barTensW, y: 10, width: barOnesW, height: 18, rx: 3, fill: isContrast ? '#00ff66' : '#059669' }),
+              baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#ffffff' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+              h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, aVal + ' \u00d7 ' + bVal + ' = ' + pTens.toLocaleString() + ' + ' + pOnes.toLocaleString() + ' = ' + total.toLocaleString()),
+              h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseTotal.toLocaleString() + ' \u00b7 Ratio ' + (total / baseTotal).toFixed(2) + '\u00d7') : t('stem.arithmetic.ab_hint', 'Freeze a baseline, then test Shift \u00d710 (10.00\u00d7) or Double Factor (2.00\u00d7).'))
+            ),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+              [
+                { id: 'partials', k: t('stem.arithmetic.ab_card_partials', 'Partial Products'), v: pTens.toLocaleString() + ' + ' + pOnes.toLocaleString(), sub: aVal + '\u00d7' + tensVal + ' + ' + aVal + '\u00d7' + onesVal },
+                { id: 'total', k: t('stem.arithmetic.ab_card_total', 'Total Product'), v: total.toLocaleString(), sub: aVal + ' \u00d7 ' + bVal },
+                { id: 'ratio', k: t('stem.arithmetic.ab_card_ratio', 'Scaling vs Baseline'), v: base ? ((total / baseTotal).toFixed(2) + '\u00d7 product') : '\u2014', sub: base ? ('Base ' + base.a + '\u00d7' + (base.tens + base.ones) + ' = ' + baseTotal.toLocaleString()) : t('stem.arithmetic.ab_no_base', 'No baseline frozen') }
+              ].map(function (card) {
+                return h('div', { key: card.id, 'data-arith-area-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                  h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                  h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                  h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                );
+              })
+            )
+          );
+        })(),
         renderLinks(),
         h('footer', { className: 'rounded-xl p-3 text-xs', style: { background: card, color: muted, border: '1px solid ' + border } },
           h('details', { 'data-arithmetic-about': true },

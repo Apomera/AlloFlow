@@ -88,17 +88,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
       '.swimlab-menu-shell *{box-sizing:border-box;}',
       '[data-stem-tool-shell="swimLab"] :is(button,a,input,select,summary,[tabindex]):focus-visible{outline:3px solid #38bdf8;outline-offset:2px;}',
       '@media (forced-colors:active){[data-stem-tool-shell="swimLab"] :is(button,a,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px;}}',
-      '.swimlab-command{padding:20px;border:1px solid rgba(56,189,248,.42);border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(14,165,233,.24),transparent 34%),linear-gradient(135deg,rgba(7,89,133,.72),rgba(2,6,23,.98) 66%);box-shadow:0 18px 44px rgba(2,6,23,.28);}',
-      '.swimlab-command-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}',
-      '.swimlab-eyebrow{margin:0 0 7px;color:#bae6fd;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;}',
-      '.swimlab-title{margin:0;color:#f8fafc;font-size:clamp(22px,3vw,31px);line-height:1.12;}',
+      '.swimlab-command{padding:12px 16px;border:1px solid rgba(56,189,248,.42);border-radius:18px;background:radial-gradient(circle at 90% 10%,rgba(14,165,233,.24),transparent 34%),linear-gradient(135deg,rgba(7,89,133,.72),rgba(2,6,23,.98) 66%);box-shadow:0 18px 44px rgba(2,6,23,.28);}',
+      '.swimlab-command-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}',
+      '.swimlab-eyebrow{margin:0 0 3px;color:#bae6fd;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;}',
+      '.swimlab-title{margin:0;color:#f8fafc;font-size:clamp(20px,2.5vw,26px);line-height:1.12;}',
       '.swimlab-subtitle{max-width:720px;margin:8px 0 0;color:#dbeafe;font-size:13px;line-height:1.55;}',
       '.swimlab-status{flex:0 0 auto;padding:8px 11px;border:1px solid rgba(125,211,252,.34);border-radius:999rem;background:rgba(2,6,23,.62);color:#bae6fd;font-size:12px;font-weight:800;white-space:nowrap;}',
-      '.swimlab-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:17px;}',
-      '.swimlab-metric{min-width:0;padding:10px;border:1px solid rgba(148,163,184,.18);border-radius:12px;background:rgba(15,23,42,.7);}',
-      '.swimlab-metric-label{display:block;color:#94a3b8;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;}',
+      '.swimlab-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;}',
+      '.swimlab-metric{min-width:0;padding:6px 10px;border:1px solid rgba(148,163,184,.18);border-radius:10px;background:rgba(15,23,42,.7);}',
+      '.swimlab-metric-label{display:block;color:#94a3b8;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;}',
       '.swimlab-metric-value{display:block;margin-top:3px;color:#f8fafc;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-      '.swimlab-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;}',
+      '.swimlab-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}',
       '.swimlab-primary{min-height:44px;padding:10px 16px;border:1px solid rgba(224,242,254,.4);border-radius:12px;background:linear-gradient(135deg,#0369a1,#075985);color:#fff;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(2,132,199,.23);transition:transform .18s,box-shadow .18s;}',
       '.swimlab-primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(2,132,199,.3);}',
       '.swimlab-action-note{color:#bae6fd;font-size:12px;line-height:1.4;}',
@@ -125,8 +125,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
       '.swimlab-lab{padding:20px;}',
       '.swimlab-lab *{box-sizing:border-box;}',
       '.swimlab-lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;}',
-      '.swimlab-lab-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;}',
-      '.swimlab-lab-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;height:100%;min-height:112px;padding:12px;border-radius:14px;border:1px solid rgba(125,211,252,.5);background:rgba(2,6,23,.55);color:#f8fafc;text-align:left;cursor:pointer;font:inherit;transition:transform .18s,border-color .18s;}',
+      '.swimlab-lab-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}',
+      '.swimlab-lab-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:100%;min-height:84px;padding:8px 10px;border-radius:12px;border:1px solid rgba(125,211,252,.5);background:rgba(2,6,23,.55);color:#f8fafc;text-align:left;cursor:pointer;font:inherit;transition:transform .18s,border-color .18s;}',
       '.swimlab-lab-card:hover{transform:translateY(-2px);border-color:#7dd3fc;}',
       '.swimlab-lab-card-name{font-size:14px;font-weight:900;line-height:1.25;}',
       '.swimlab-lab-card-blurb{font-size:12px;line-height:1.4;color:#dbeafe;}',
@@ -2017,8 +2017,8 @@ window.StemLab.registerTool('swimLab', {
             /* Practice labs: the first thing a student can DO, one tap from here.
                (The four "Quick Labs" pills were 29 px tall and three of them opened
                reading pages. "Stroke Physics" is still in the module list below.) */
-            h('div', { style: { marginTop: 14 } },
-              h('h3', { id: 'swimlab-labs-heading', style: { margin: '0 0 8px', fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : '#f8fafc' } },
+            h('div', { style: { marginTop: 8 } },
+              h('h3', { id: 'swimlab-labs-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 900, color: isContrast ? '#ffff00' : '#f8fafc' } },
                 __alloT('stem.swimlab.practice_labs', 'Practice labs: learn by doing')),
               h('div', { className: 'swimlab-lab-cards', role: 'list', 'aria-labelledby': 'swimlab-labs-heading' },
                 LAB_ORDER.map(function(labId) {
@@ -2139,6 +2139,107 @@ window.StemLab.registerTool('swimLab', {
                   quizPassed + ' / ' + educationalTiles.length + ' quizzes'),
                 h('text', { x: 552, y: 96, fill: isContrast ? '#ffff00' : '#fde68a', fontSize: 10, fontWeight: 700, fontFamily: 'system-ui, sans-serif' },
                   Object.keys(badges).length + ' badges earned')
+              )
+            );
+          })(),
+
+          /* Hydrodynamic Drag (v^2) & Cubic Swim Power (v^3) Proof Bench (Menu home view only) */
+          (function() {
+            var db = (d._dragBench && typeof d._dragBench === 'object') ? d._dragBench : {};
+            var MODES = [
+              { id: 'cruise', label: __alloT('stem.swimlab.db_cruise', 'Easy Cruise (1.0 m/s, Cd 0.80)'), vMs: 1.0, cd: 0.80 },
+              { id: 'race', label: __alloT('stem.swimlab.db_race', 'Race Freestyle (1.8 m/s, Cd 0.70)'), vMs: 1.8, cd: 0.70 },
+              { id: 'streamline', label: __alloT('stem.swimlab.db_streamline', 'Streamline Glide (2.0 m/s, Cd 0.40)'), vMs: 2.0, cd: 0.40 },
+              { id: 'headup', label: __alloT('stem.swimlab.db_headup', 'Head-Up Rescue (1.2 m/s, Cd 1.10)'), vMs: 1.2, cd: 1.10 }
+            ];
+            var curM = MODES.filter(function(m) { return m.id === db.id; })[0] || MODES[0];
+            var vMs = (typeof db.vMs === 'number' && db.vMs > 0) ? db.vMs : curM.vMs;
+            var cd = (typeof db.cd === 'number' && db.cd > 0) ? db.cd : curM.cd;
+            var base = (db.baseline && typeof db.baseline === 'object' && db.baseline.vMs > 0 && db.baseline.cd > 0) ? db.baseline : null;
+            var rho = 1000;
+            var area = 0.12;
+            var dragN = 0.5 * rho * cd * area * vMs * vMs;
+            var powerW = dragN * vMs;
+            var baseDrag = base ? (0.5 * rho * base.cd * area * base.vMs * base.vMs) : null;
+            var basePower = base ? (baseDrag * base.vMs) : null;
+            var maxP = Math.max(450, powerW, basePower || 0);
+            var barW = Math.max(8, Math.min(336, (powerW / maxP) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (basePower / maxP) * 336))) : null;
+            var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+            var cardBg = isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff');
+            var ink = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+            var subInk = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+            var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+            var commitDb = function(patch, msg) {
+              var next = Object.assign({ id: curM.id, vMs: vMs, cd: cd, baseline: base }, patch);
+              upd('_dragBench', next);
+              if (msg) wsAnnounce(msg);
+            };
+            return h('section', {
+              'data-swim-drag-bench': 'true',
+              'aria-label': __alloT('stem.swimlab.db_region_aria', 'Hydrodynamic Drag and Cubic Swim Power Proof Bench'),
+              className: 'swimlab-section',
+              style: { padding: 14, background: boxBg, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0c4a6e') } }, __alloT('stem.swimlab.db_title', 'Hydrodynamic Drag & Cubic Swim Power Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk } }, 'F_D = \u00bd\u03c1C_dAv\u00b2 \u00b7 P = F_D\u00b7v \u00b7 v=' + vMs.toFixed(1) + ' m/s \u00b7 Cd=' + cd.toFixed(2))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.swimlab.db_controls_aria', 'Hydrodynamic drag proof trials') },
+                MODES.map(function(m) {
+                  var active = curM.id === m.id && Math.abs(vMs - m.vMs) < 0.01 && Math.abs(cd - m.cd) < 0.01;
+                  return h('button', {
+                    key: m.id, type: 'button', 'data-swim-drag-trial': m.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitDb({ id: m.id, vMs: m.vMs, cd: m.cd }, __alloT('stem.swimlab.db_sr_updated', 'Hydrodynamic drag bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#0369a1') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#38bdf8') : borderCol) }
+                  }, m.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-swim-drag-trial': 'double-v',
+                  onClick: function() { commitDb({ vMs: Math.min(4.0, Math.round(vMs * 200) / 100) }, __alloT('stem.swimlab.db_sr_double_v', 'Swim speed doubled on drag bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.swimlab.db_double_v', 'Double Speed (2\u00d7 v)')),
+                h('button', {
+                  type: 'button', 'data-swim-drag-trial': 'half-cd',
+                  onClick: function() { commitDb({ cd: Math.max(0.20, Math.round(cd * 50) / 100) }, __alloT('stem.swimlab.db_sr_half_cd', 'Streamline drag coefficient halved on drag bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#065f46', color: isContrast ? '#ffff00' : '#ecfdf5', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#34d399') }
+                }, __alloT('stem.swimlab.db_half_cd', 'Streamline Tuck (0.5\u00d7 Cd)')),
+                h('button', {
+                  type: 'button', 'data-swim-drag-action': 'freeze',
+                  onClick: function() { commitDb({ baseline: { id: curM.id, vMs: vMs, cd: cd } }, __alloT('stem.swimlab.db_sr_frozen', 'Hydrodynamic drag baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.swimlab.db_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-swim-drag-action': 'restore',
+                  onClick: function() { commitDb({ id: base.id, vMs: base.vMs, cd: base.cd }, __alloT('stem.swimlab.db_sr_restored', 'Hydrodynamic drag baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                }, __alloT('stem.swimlab.db_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-swim-drag-action': 'clear',
+                  onClick: function() { commitDb({ baseline: null }, __alloT('stem.swimlab.db_sr_cleared', 'Hydrodynamic drag baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.swimlab.db_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.swimlab.db_svg_aria', 'Swim power bar in watts comparing current hydrodynamic speed and body posture against any frozen baseline.'), 'data-swim-drag-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'POWER (W)'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : '#0369a1' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#d97706', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'F_D = ' + dragN.toFixed(1) + ' N \u00b7 P = ' + Math.round(powerW) + ' W'),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + Math.round(basePower) + ' W \u00b7 F_D ' + (dragN / baseDrag).toFixed(2) + '\u00d7 \u00b7 P ' + (powerW / basePower).toFixed(2) + '\u00d7') : __alloT('stem.swimlab.db_hint', 'Freeze a baseline, then click Double Speed (2\u00d7 v) to prove 4.00\u00d7 drag & 8.00\u00d7 power.'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'drag', k: __alloT('stem.swimlab.db_card_drag', 'Drag Force (F_D \u221d v\u00b2)'), v: dragN.toFixed(1) + ' N', sub: 'Cd = ' + cd.toFixed(2) + ' \u00b7 A = 0.12 m\u00b2' },
+                  { id: 'power', k: __alloT('stem.swimlab.db_card_power', 'Swim Power (P \u221d v\u00b3)'), v: Math.round(powerW) + ' W', sub: 'v = ' + vMs.toFixed(1) + ' m/s' },
+                  { id: 'ratio', k: __alloT('stem.swimlab.db_card_ratio', 'Scaling vs Baseline'), v: base ? ('F ' + (dragN / baseDrag).toFixed(2) + '\u00d7 \u00b7 P ' + (powerW / basePower).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + base.vMs.toFixed(1) + ' m/s, Cd ' + base.cd.toFixed(2)) : __alloT('stem.swimlab.db_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-swim-drag-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
               )
             );
           })(),

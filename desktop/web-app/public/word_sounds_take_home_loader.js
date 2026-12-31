@@ -6142,6 +6142,17 @@
             slots = item.sequence.map(function () { return null; });
           }
         };
+        var say = function (text) { if (typeof ctx.announce === 'function') ctx.announce(text); };
+        var focusSafe = function (el) {
+          if (!el || ctx.noFocus || typeof el.focus !== 'function') return;
+          try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+        };
+        var firstAvailableTile = function () {
+          for (var i = 0; i < tileCards.length; i++) {
+            if (tileCards[i].pick && tileCards[i].pick.getAttribute('aria-disabled') !== 'true') return tileCards[i].pick;
+          }
+          return null;
+        };
         var putBackBtn = ctx.el('button', { type: 'button', 'data-sm-put-back': '', hidden: true, 'aria-label': ctx.L.sentence_match_put_back_label || 'Put back in picture pool',
           style: 'border:3px dashed var(--accent);background:var(--soft);color:var(--accent);font-weight:800',
           on: { click: function () {
@@ -6151,6 +6162,7 @@
             pickedSlot = -1;
             drawSlots(false);
             say(ctx.fmt(ctx.L.sentence_match_removed || '{word} taken out of slot {n}.', { word: 'Picture ' + (removedIdx + 1), n: outSlot + 1 }));
+            focusSafe((tileCards[removedIdx] && tileCards[removedIdx].pick) || firstAvailableTile());
           } } }, [ctx.L.sentence_match_put_back || '↩ Put back']);
         var clearBtn = ctx.el('button', { type: 'button', 'data-sm-clear': '', on: { click: function () {
           if (ctx.isDone()) return;
@@ -6159,6 +6171,7 @@
           slots = item.sequence.map(function () { return null; });
           drawSlots(false);
           say(ctx.L.sentence_match_cleared || 'All the slots are empty again.');
+          focusSafe(firstAvailableTile());
         } }, text: ctx.L.sentence_match_clear || 'Clear' });
         var drawSlots = function (right) {
           var hasLift = pickedSlot >= 0 && !ctx.isDone();
@@ -6208,9 +6221,9 @@
             if (item.sequence.length === 1) { var out = tileCards[slots[0]]; out.tried = true; out.box.classList.add('tried'); }
             retryMarks = slots.map(function (ti, i) { return ti != null && item.tiles[ti].text === item.sequence[i] ? 'ok' : 'warn'; });
             drawSlots(false);
+            focusSafe(firstAvailableTile());
           }
         };
-        var say = function (text) { if (typeof ctx.announce === 'function') ctx.announce(text); };
         item.tiles.forEach(function (tile, ti) {
           // The picture's number, the key 1-9 that chooses it.
           var number = ti < 9 ? ctx.el('span', { 'aria-hidden': 'true', 'data-key-number': '', style: 'position:absolute;top:6px;inset-inline-start:6px;min-width:28px;height:28px;line-height:26px;border-radius:14px;border:1px solid var(--accent-ink);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;text-align:center', text: String(ti + 1) }) : null;
@@ -6236,9 +6249,6 @@
           tray.appendChild(box);
         });
         item.sequence.forEach(function (_, i) {
-          if (i > 0) {
-            slotRow.appendChild(ctx.el('li', { 'aria-hidden': 'true', 'data-sm-arrow': '', style: 'display:flex;align-items:center;font-size:1.35rem;font-weight:800;color:var(--muted)' }, ['\u2192']));
-          }
           var b = ctx.el('button', { type: 'button', class: 'slot', style: 'border-style:dashed;min-width:clamp(70px,21vw,96px);min-height:clamp(70px,21vw,96px);padding:6px',
             on: { click: function () {
               if (ctx.isDone()) return;
@@ -6247,6 +6257,7 @@
                 pickedSlot = -1;
                 drawSlots(false);
                 say(ctx.L.sentence_match_cleared || 'All the slots are empty again.');
+                focusSafe(firstAvailableTile());
                 return;
               }
               if (pickedSlot >= 0) {
@@ -6273,7 +6284,11 @@
               say(ctx.fmt(ctx.L.sentence_match_selected || '{word} selected. Choose another slot to move it, or tap Put back.', { word: 'Picture ' + (slots[i] + 1) }));
             } } });
           slotButtons.push(b);
-          slotRow.appendChild(ctx.el('li', {}, [b]));
+          var liKids = [b];
+          if (i < item.sequence.length - 1) {
+            liKids.push(ctx.el('span', { 'aria-hidden': 'true', 'data-sm-arrow': '', style: 'display:inline-flex;align-items:center;font-size:1.35rem;font-weight:800;color:var(--muted)' }, ['\u2192']));
+          }
+          slotRow.appendChild(ctx.el('li', { style: 'display:inline-flex;align-items:center;gap:8px' }, liKids));
         });
         if (typeof ctx.keys === 'function') {
           ctx.keys(function (key) {
@@ -11937,7 +11952,8 @@
           buildCrawlNodes();
           applyTransform();
           var syncAmbient = function () {
-            if (!ambientOn || !crawlPlaying) {
+            var quietNow = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-sr-quiet') === '1');
+            if (!ambientOn || !crawlPlaying || quietNow) {
               if (padNodes && padNodes.gain) { try { padNodes.gain.gain.setTargetAtTime(0, padCtx.currentTime, 0.25); } catch (_) {} }
               return;
             }
@@ -14034,13 +14050,13 @@
     // choices and a check's Next key were off the screen). While a screen shows its own heading ([data-step], set by
     // screen()), the file's title is one small line and reading tools wrap below the heading. Four or
     // more sound choices go two across, Listen above the choice. Lists that set their own columns are left alone.
-    '@media (max-width:480px){main{padding-top:12px}:root{--map-sz:58px;--map-h:52px;--map-box:64px;--map-span:126px;--map-span-box:136px}[data-step] h1{font-size:1rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-step] #app>h2:first-child{margin:0 0 6px}}',
+    '@media (max-width:480px){main{padding-top:12px}:root{--map-sz:58px;--map-h:52px;--map-box:64px;--map-span:126px;--map-span-box:136px}[data-step] h1{font-size:1rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-step] #app>h2:first-child{margin:0 0 6px}:root:is([data-lt-size="2"],[data-lt-size="3"]) [data-step] h1{white-space:normal;overflow:visible;text-overflow:clip}}',
     // Keep Aa and playback speed reachable when Stop audio appears at a larger reading size.
     '@media (max-width:480px){[data-step] .lt-bar{min-height:48px;margin:0 0 8px;gap:6px;flex-wrap:wrap;justify-content:center}[data-step] .lt-bar>[data-tools-open],[data-step] .lt-bar>.lt-slow{padding-inline:6px;min-width:44px}[data-step] [data-player-stop-audio]{flex:0 1 auto;max-width:100%;padding:6px;font-size:.9rem;white-space:normal;overflow-wrap:anywhere}}',
     '.lt-bar{min-height:48px;overflow-anchor:none}.lt-bar>button{white-space:nowrap;flex-shrink:0}',
     '.lt-bar{max-width:100%;flex-wrap:wrap}.lt-bar>[data-player-stop-audio]{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
     '@media (max-width:480px){.choices:not([style]):has(>.choice:nth-child(4)){grid-template-columns:1fr 1fr;gap:10px}.choices:not([style]):has(>.choice:nth-child(4))>.choice:not([style]){flex-direction:column;padding:8px}.choices:not([style]):has(>.choice:nth-child(4))>.choice>button{flex:none;padding-inline:8px;overflow-wrap:anywhere}[data-lt-size="2"] .choices:not([style]):has(>.choice:nth-child(4)),[data-lt-size="3"] .choices:not([style]):has(>.choice:nth-child(4)){grid-template-columns:1fr}}',
-    'button[data-playing="true"]{outline:3px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--soft)}.lt-slow{min-height:44px;min-width:44px;padding:6px 10px;font-size:.92rem;font-weight:700;border-radius:999px;white-space:nowrap}.lt-slow[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}[data-ws-box]:empty::before{content:attr(data-box-n);opacity:.72;font-size:.95rem;font-weight:700}[data-lt-colors="1"] [data-ws-box]:empty::before{opacity:1}@media (forced-colors:active){button[data-playing="true"]{outline:3px solid Highlight;box-shadow:none}}',
+    'button[data-playing="true"]{outline:3px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--soft)}.lt-slow{min-height:44px;min-width:44px;padding:6px 10px;font-size:.92rem;font-weight:700;border-radius:999px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}.lt-slow[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}[data-ws-box]:empty::before{content:attr(data-box-n);opacity:.72;font-size:.95rem;font-weight:700}[data-lt-colors="1"] [data-ws-box]:empty::before{opacity:1}@media (forced-colors:active){button[data-playing="true"]{outline:3px solid Highlight;box-shadow:none}}',
     // Keep the question number beside the tools. Align short sound-building tasks with their boxes.
     '@media screen and (min-width:42rem){[data-question] #app{display:grid;grid-template-columns:minmax(0,1fr) fit-content(55%);align-items:center;column-gap:16px}[data-question] #app>*{grid-column:1/-1;min-width:0}[data-question] #app>h2:first-child{grid-column:1;margin:0 0 8px;overflow-wrap:anywhere}[data-question] #app>.lt-bar{grid-column:2;flex-wrap:wrap}}',
     '[data-sound-board]{text-align:center}[data-sound-board]>.letters:first-child{max-width:50ch;margin:0 auto .55em;text-wrap:balance;overflow-wrap:anywhere}[data-sound-board]>.muted,[data-sound-board]>.fw-how>p{max-width:62ch;margin-inline:auto;text-wrap:pretty}[data-sound-board]>.row,[data-sound-board]>.slots{justify-content:center}[data-sound-board]>.row>button{max-width:100%;overflow-wrap:anywhere}',
@@ -14202,7 +14218,7 @@
     };
     var aa = el('button', { type: 'button', class: 'lt-aa', title: L.tools_button, 'aria-expanded': 'false', 'aria-controls': 'lt-panel', 'data-tools-open': '',
       on: { click: function () { showPanel(panel.hidden); } } }, ['Aa', el('span', { class: 'sr', text: ' ' + L.tools_button })]);
-    var slowBarBtn = el('button', { type: 'button', class: 'lt-slow', 'data-bar-audio-speed': '0.75', 'aria-pressed': 'false',
+    var slowBarBtn = el('button', { type: 'button', class: 'lt-slow', dir: 'ltr', 'data-bar-audio-speed': '0.75', 'aria-pressed': 'false',
       title: L.tools_audio_speed_1 || 'Slower (0.75x)', 'aria-label': L.tools_audio_speed_1 || 'Slower (0.75x)', hidden: !o.speed,
       on: { click: function () { set('speed', p.speed === 1 ? 0 : 1); } } }, ['0.75\u00d7']);
     var more = el('details', { class: 'lt-more', 'data-lt-pane': 'look', on: { toggle: function () { panel.classList.toggle('lt-m', more.open); } } }, [
@@ -14576,6 +14592,7 @@
         queue();
       } else if (d && !d[0] && p.focus === 3 && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable))) { moveRuler(rulerY + d[1] * n); }
       else if (d && !d[0] && (p.focus === 1 || p.focus === 2) && text && e.target === text) { at += d[1]; paint(); }
+      else if (!e.repeat && /^Esc/.test(String(e.key || '')) && !panel.hidden) { back(); }
       else if (!e.repeat && /^Esc/.test(String(e.key || '')) && p.lens) { set('lens', 0); if (e.target === grip) aa.focus(); }
       else return;
       e.preventDefault();

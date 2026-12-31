@@ -5458,7 +5458,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               data-lesson-map-opt-input="dbq-focus"
               value={state.dbqFocusTopic}
               onChange={(e) => state.setDbqFocusTopic(e.target.value)}
-              placeholder="e.g., Federalists vs. Anti-Federalists"
+              placeholder={tx('lesson_map.dbq_focus_placeholder', 'e.g., Federalists vs. Anti-Federalists')}
               className={inputCls}
             />
           </label>
@@ -5628,7 +5628,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               data-lesson-map-opt-input="adventure-social-focus"
               value={state.socialStoryFocus}
               onChange={(e) => state.setSocialStoryFocus(e.target.value)}
-              placeholder="e.g., taking turns, asking for help"
+              placeholder={tx('lesson_map.social_story_focus_placeholder', 'e.g., taking turns, asking for help')}
               className={inputCls}
             />
           </label>
@@ -5790,7 +5790,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           data-lesson-map-opt-input="alignment-standards"
           value={state.standardsInput}
           onChange={(e) => state.setStandardsInput(e.target.value)}
-          placeholder="e.g., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
+          placeholder={tx('lesson_map.standards_placeholder', 'e.g., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2')}
           className={inputCls}
         />
       </label>
@@ -6650,12 +6650,6 @@ function LmTeacherGuide({ tx, actions, teacherStart, hasMaterial, hasResources, 
   const results = ['results', tx('lesson_map.packet_review', 'Add up results'), openResults];
   const dashboard = ['dashboard', tx('educator_hub.dashboard_title', 'Teacher Dashboard'), actions.dashboard];
   const tasks = [
-    teacherStart && typeof actions.quickStart === 'function'
-      ? ['wizard', 'lesson', tx('wizard.title', 'Quick Start'), null, actions.quickStart]
-      : ['create', 'lesson', tx('lesson_map.guide_create', 'Create a lesson'), [
-      ['lesson', tx('lesson_map.branch_lesson_short', 'Connected Lesson'), () => openPath('lesson')],
-      ['wizard', tx('wizard.title', 'Quick Start'), actions.quickStart]
-    ]],
     ['adapt', 'sliders', tx('lesson_map.guide_adapt', 'Adapt materials'), [
       ['source', tx('source_view.title', 'Your source'), () => openPath('lesson')],
       ...(hasMaterial ? [['tune', tx('lesson_map.step2_title', 'Step 2: Quick tune'), () => openPath('lesson', 'tune')]] : []),
@@ -7172,11 +7166,11 @@ function LessonMapView(props) {
   const hasTeacherGuide = !!teacherGuide && isTeacherMode && !homeUse && !props.isSpecialistMode;
   const lessonTitle = roleKey === 'family' ? tx('lesson_map.family_lesson_title', 'Read together')
     : roleKey === 'independent' ? tx('lesson_map.study_lesson_title', 'Study a topic')
-    : tx('lesson_map.branch_lesson_title', 'Build a Connected Lesson');
-  const practiceTitle = homeUse ? tx('lesson_map.practice_skill', 'Practice a skill') : tx('lesson_map.branch_grab_title', 'Quick Single Tool');
+    : tx('lesson_map.guide_create', 'Create a lesson');
+  const practiceTitle = homeUse ? tx('lesson_map.practice_skill', 'Practice a skill') : tx('lesson_map.use_one_tool', 'Use one tool');
   const packetsTitle = roleKey === 'family' ? tx('lesson_map.family_packets_title', 'Print an activity')
     : roleKey === 'independent' ? tx('lesson_map.study_packets_title', 'Work offline')
-    : tx('lesson_map.branch_packets_title', 'Take-Home & Offline Packets');
+    : tx('lesson_map.branch_packets_short', 'Offline packets');
   const safeUnits = Array.isArray(units) ? units.filter(u => u && u.id) : [];
   const safeHistory = React.useMemo(() => _lmFilterHistoryByUnit(history, safeUnits, activeUnitId), [history, safeUnits, activeUnitId]);
   const delivery = useLmDelivery(props, safeHistory, safeUnits, roleKey, tx);
@@ -10967,7 +10961,7 @@ function LessonMapView(props) {
         {branch === 'choose' && !teacherStart && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <p className="lm-start-prompt lm-muted text-xs font-bold uppercase tracking-wider text-slate-600">
-              {tx('lesson_map.start_here_prompt', 'Start here — pick the path that fits what you have right now:')}
+              {tx('lesson_map.guide_heading', 'What would you like to do?')}
             </p>
           </div>
         )}
@@ -10999,7 +10993,7 @@ function LessonMapView(props) {
                 className="lm-card inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-3 py-1.5 text-xs font-black text-slate-900"
               >
                 <LmPathIcon name="lesson" size={18} />{' '}
-                <span>{homeUse ? lessonTitle : tx('lesson_map.branch_lesson_short', 'Connected Lesson')}</span>{' '}
+                <span>{lessonTitle}</span>{' '}
                 <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
                 </span>
@@ -11013,7 +11007,7 @@ function LessonMapView(props) {
                 className="lm-card lm-soft-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-teal-300"
               >
                 <LmPathIcon name="grab" size={18} />{' '}
-                <span>{homeUse ? practiceTitle : tx('lesson_map.branch_grab_short', 'Single Tool')}</span>{' '}
+                <span>{practiceTitle}</span>{' '}
                 {draftResume}
               </button>
               <button
@@ -11025,7 +11019,7 @@ function LessonMapView(props) {
                 className="lm-card lm-soft-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-amber-300"
               >
                 <LmPathIcon name="packets" size={18} />{' '}
-                <span>{homeUse ? packetsTitle : tx('lesson_map.branch_packets_short', 'Offline Packets')}</span>
+                <span>{packetsTitle}</span>
               </button>
               <button
                 type="button"
@@ -11060,7 +11054,7 @@ function LessonMapView(props) {
               </p>
             </div>
             <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-600'}`}>
-              <span>{branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : homeUse ? tx('lesson_map.choose_reading', 'Choose a reading') : tx('lesson_map.start_connected_flow', 'Start connected flow →')}</span>
+              <span>{branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : homeUse ? tx('lesson_map.choose_reading', 'Choose a reading') : tx('lesson_map.add_material_cta', 'Add material →')}</span>
               {(totalBuiltBoxCount > 0 || hasMaterial) && (
                 <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
@@ -11088,7 +11082,7 @@ function LessonMapView(props) {
               </p>
             </div>
             <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
-              {draftResume || <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}</span>}
+              {draftResume || <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.choose_tool_cta', 'Choose a tool →')}</span>}
             </div>
           </button>
 
@@ -11160,6 +11154,16 @@ function LessonMapView(props) {
                     className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                   >
                     <LmPathIcon name="chat" size={18} /> {showUDLGuide ? tx('lesson_map.close_allobot_chat', 'Hide AlloBot Chat') : tx('lesson_map.open_allobot_chat', 'Chat with AlloBot')}
+                  </button>
+                )}
+                {hasTeacherGuide && typeof teacherGuide.quickStart === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-open-wizard
+                    onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); teacherGuide.quickStart(); }}
+                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:border-indigo-300 hover:bg-indigo-50"
+                  >
+                    <LmPathIcon name="lesson" size={18} /> {tx('toolbar.setup_wizard', 'Setup wizard')}
                   </button>
                 )}
                 {!teacherStart && <button
@@ -13003,6 +13007,16 @@ function LessonMapView(props) {
                     className="lm-soft-btn min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:border-indigo-400 hover:bg-indigo-50"
                   >
                     📂 {tx('lesson_map.open_saved_short', 'Open saved lesson')}
+                  </button>
+                )}
+                {(!hasMaterial || editingSource) && hasTeacherGuide && typeof teacherGuide.quickStart === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-step1-wizard
+                    onClick={() => teacherGuide.quickStart()}
+                    className="lm-soft-btn min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-400 hover:bg-indigo-50"
+                  >
+                    ✨ {tx('toolbar.setup_wizard', 'Setup wizard')}
                   </button>
                 )}
                 {hasMaterial && !editingSource && (

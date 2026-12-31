@@ -1510,19 +1510,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('section',{'data-colony-3d':'true','aria-label':t('stem.spacecolony.terraforming_engineering_observatory','Terraforming engineering observatory'),style:{background:'#0c1c2b',borderTop:'1px solid #355067',borderBottom:'1px solid #355067'}},
       h('div',{style:{position:'relative'}},
         h('canvas',{ref:canvasRef,'data-colony-3d-canvas':'true',role:'img','data-a11y-static':'true','aria-describedby':'colony3d-desc','aria-label':t('stem.spacecolony.colony_3d_aria','3D colony. Installed systems: {systems}. Scenario restoration {progress} percent.').replace('{systems}',snapshot.installed.join(', ')||t('stem.spacecolony.central_habitat_only','central habitat only')).replace('{progress}',String(snapshot.progress))+(alarmKey?' '+t('stem.spacecolony.colony_alarm_reserve_empty','Alarm: {alarms} reserve empty.').replace('{alarms}',alarmKey.split(',').join(' '+t('stem.spacecolony.and_conjunction','and')+' ')):'')+(offlineNames.length?' '+t('stem.spacecolony.colony_offline_power','Switched off last sol for lack of power: {names}.').replace('{names}',offlineNames.join(', ')):''),style:{display:status==='unavailable'?'none':'block',width:'100%',height:'clamp(300px,45vw,470px)'}}),h('p',{id:'colony3d-desc',className:'sr-only'},'This view is a picture of the colony. Use the Overview, Habitat close-up and Engineering close-up buttons below it to change the camera, and the rotate buttons to turn it. The 2D system diagram below carries the same information as text.'),
-        status!=='ready'&&h('p',{role:'status',style:{padding:20,color:'#e2e8f0'}},status==='loading'?'Preparing 3D habitat…':'3D is unavailable. Open the 2D system diagram below; planning and turn controls still work.'),
+        status!=='ready'&&h('p',{role:'status',style:{padding:'8px 12px',margin:0,color:'#e2e8f0'}},status==='loading'?'Preparing 3D habitat…':'3D is unavailable. Open the 2D system diagram below; planning and turn controls still work.'),
         status==='ready'&&h('div',{style:{position:'absolute',left:12,top:12,right:12,maxWidth:'max-content',padding:'7px 10px',border:'1px solid '+(alarmKey?'#f87171':'#547184'),borderRadius:8,background:'rgba(7,20,34,0.9)',color:'#d7f4ff',fontSize:12,pointerEvents:'none'}},'SOL '+snapshot.turn+' · '+(props.phase||'MISSION PREVIEW').toUpperCase()+' · Restoration '+snapshot.progress+'%',alarmKey&&h('span',{style:{display:'block',color:'#fecaca',fontWeight:800}},'⚠ '+alarmKey.split(',').map(function(k){return k==='energy'?'POWER':k.toUpperCase();}).join(' + ')+' EMPTY'),offlineNames.length>0&&h('span',{'data-colony-3d-offline':offlineNames.length,style:{display:'block',color:'#fde68a',fontWeight:800}},'⚡ OFF LAST SOL (NO POWER): '+offlineNames.join(', ').toUpperCase())),
         status==='ready'&&!props.playing&&h('div',{style:{position:'absolute',left:12,bottom:12,right:12,maxWidth:'max-content',padding:'6px 10px',border:'1px solid #547184',borderRadius:8,background:'rgba(7,20,34,0.9)',color:'#d7f4ff',fontSize:12,pointerEvents:'none'}},'Each empty pad is a system you can build. It appears here once it is built.')),
-      h('div',{style:{padding:12,display:'flex',flexWrap:'wrap',gap:7},role:'group','aria-label':t('stem.spacecolony.3d_colony_camera','3D colony camera')},['overview','habitat','works'].map(function(choice){return h('button',{key:choice,type:'button','aria-pressed':choice===view,onClick:function(){setView(choice);},style:button},choice==='overview'?'Overview':choice==='habitat'?'Habitat close-up':'Engineering close-up');}),
+      h('div',{style:{padding:'8px 10px',display:'flex',flexWrap:'wrap',gap:6},role:'group','aria-label':t('stem.spacecolony.3d_colony_camera','3D colony camera')},['overview','habitat','works'].map(function(choice){return h('button',{key:choice,type:'button','aria-pressed':choice===view,onClick:function(){setView(choice);},style:button},choice==='overview'?'Overview':choice==='habitat'?'Habitat close-up':'Engineering close-up');}),
         h('button',{type:'button','aria-label':t('stem.spacecolony.rotate_colony_view_left','Rotate colony view left'),onClick:function(){setAngle(angle-0.45);},style:button},'↶'),h('button',{type:'button','aria-label':t('stem.spacecolony.rotate_colony_view_right','Rotate colony view right'),onClick:function(){setAngle(angle+0.45);},style:button},'↷'),h('button',{type:'button','aria-pressed':!motion,onClick:function(){setMotion(!motion);},style:button},motion?'Pause visual motion':'Resume visual motion'),
         props.playing&&h('button',{type:'button',onClick:props.onTurn,style:button},'Go to turn controls')),
-      h('p',{style:{margin:'0 14px 10px',fontSize:12,lineHeight:1.5,color:'#cbd5e1'}},'Structures follow installed technologies. Trial plots illustrate the campaign restoration score; the scenery and animated speeds are not a climate, radiation, or breathable-air model. Camera and motion controls do not advance turns.'),
-      change&&h('p',{role:'status','data-colony-turn-change':'true',style:{margin:'0 14px 10px',fontSize:12,color:'#86efac'}},change),
-      h('div',{role:'group','aria-label':t('stem.spacecolony.inspect_engineering_technology','Inspect engineering technology'),style:{padding:'0 12px',display:'flex',flexWrap:'wrap',gap:6}},COLONY_TECH_SCIENCE.map(function(item){return h('button',{key:item.id,type:'button','aria-pressed':selected===item.id,onClick:function(){setSelected(item.id);},style:Object.assign({},button,{borderColor:selected===item.id?item.color:'#537083'})},item.name);})),
-      h('div',{'data-colony-tech-inspector':selected,style:{margin:12,padding:14,border:'1px solid '+tech.color,borderRadius:12,background:'#102333'}},
+      h('p',{style:{margin:'0 12px 6px',fontSize:12,lineHeight:1.4,color:'#cbd5e1'}},'Structures follow installed technologies. Trial plots illustrate the campaign restoration score; the scenery and animated speeds are not a climate, radiation, or breathable-air model. Camera and motion controls do not advance turns.'),
+      change&&h('p',{role:'status','data-colony-turn-change':'true',style:{margin:'0 12px 6px',fontSize:12,color:'#86efac'}},change),
+      h('div',{role:'group','aria-label':t('stem.spacecolony.inspect_engineering_technology','Inspect engineering technology'),style:{padding:'0 10px',display:'flex',flexWrap:'wrap',gap:6}},COLONY_TECH_SCIENCE.map(function(item){return h('button',{key:item.id,type:'button','aria-pressed':selected===item.id,onClick:function(){setSelected(item.id);},style:Object.assign({},button,{borderColor:selected===item.id?item.color:'#537083'})},item.name);})),
+      h('div',{'data-colony-tech-inspector':selected,style:{margin:'8px 10px',padding:'10px 12px',border:'1px solid '+tech.color,borderRadius:12,background:'#102333'}},
         h('div',{style:{fontSize:12,fontWeight:800,color:tech.color}},tech.kind+' · '+(installed?(operating?'Installed':'Installed · offline'):'Not installed')),
-        h('h4',{style:{fontSize:18,margin:'6px 0',color:'#f1f5f9'}},tech.name),h('p',{style:{fontSize:13,lineHeight:1.5,margin:'6px 0',color:'#e2e8f0'}},tech.principle),h('p',{style:{fontSize:12,lineHeight:1.5,margin:'6px 0',color:'#cbd5e1'}},tech.limit),
-        h('a',{href:tech.source,target:'_blank',rel:'noopener noreferrer',style:{display:'inline-block',padding:'10px 0',color:'#7dd3fc',fontSize:12,textDecoration:'underline'}},tech.sourceName),
+        h('h4',{style:{fontSize:16,margin:'4px 0',color:'#f1f5f9'}},tech.name),h('p',{style:{fontSize:12.5,lineHeight:1.45,margin:'4px 0',color:'#e2e8f0'}},tech.principle),h('p',{style:{fontSize:12,lineHeight:1.45,margin:'4px 0',color:'#cbd5e1'}},tech.limit),
+        h('a',{href:tech.source,target:'_blank',rel:'noopener noreferrer',style:{display:'inline-block',padding:'4px 0',color:'#7dd3fc',fontSize:12,textDecoration:'underline'}},tech.sourceName),
         props.playing&&!installed&&h('button',{type:'button',disabled:props.phase!=='day',onClick:props.onBuild,style:Object.assign({},button,{marginLeft:12})},'Open technology construction'))
     );
   }
@@ -3091,12 +3091,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var diagSummary = diagOnline + '/3 loops online · terraform ' + Math.round(terraform) + '%';
             var textStyle = {fontFamily:'system-ui',fill:'#e2e8f0',fontSize:14};
             var buttonStyle = {minHeight:44,padding:'8px 12px',border:'1px solid #64748b',borderRadius:9,background:'#12283b',color:'#e0f2fe',fontWeight:700,cursor:'pointer'};
-            return h('section', {'data-centauri-habitat':'true','aria-labelledby':'centauri-habitat-title',style:{marginBottom:22,border:'1px solid #356079',borderRadius:20,overflow:'hidden',background:'#081823',color:'#e2e8f0'}},
+            return h('section', {'data-centauri-habitat':'true','aria-labelledby':'centauri-habitat-title',style:{marginBottom:14,border:'1px solid #356079',borderRadius:18,overflow:'hidden',background:'#081823',color:'#e2e8f0'}},
               h('style',null,'@keyframes habitat-flow{to{stroke-dashoffset:32}}[data-centauri-habitat] .habitat-flow{animation:habitat-flow 3s linear infinite}@media(prefers-reduced-motion:reduce){[data-centauri-habitat] .habitat-flow{animation:none}}[data-centauri-habitat] button:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}'
                 // the 2D diagram scales with its box; under 760 px its 13-unit labels would drop below 12 px, so they move to a legend
                 + '[data-centauri-habitat] .sc-diag-wrap{container-type:inline-size}[data-centauri-habitat] .sc-diag-legend{display:none}@container (max-width:759px){[data-centauri-habitat] .sc-diag-label{display:none}[data-centauri-habitat] .sc-diag-legend{display:grid}}'),
-              h('div',{style:{padding:'18px 20px 10px',display:'flex',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:12}},
-                h('div',{style:{minWidth:0,flex:'1 1 260px'}},h('div',{style:{fontSize:12,letterSpacing:2,color:'#67e8f9',fontWeight:800}},t('stem.spacecolony.habitat_command_eyebrow','KEPLER COLONY / HABITAT COMMAND')),h('h3',{id:'centauri-habitat-title',style:{fontSize:24,margin:'6px 0',fontWeight:850,color:'#f8fafc'}},colonyWorldName),h('p',{style:{fontSize:13,color:'#cbd5e1',margin:0}},t('stem.spacecolony.habitat_command_tagline','Scout → compare → build → observe. Keep the outpost running before attempting wider environmental change.'))),
+              h('div',{style:{padding:'10px 14px 6px',display:'flex',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:10}},
+                h('div',{style:{minWidth:0,flex:'1 1 240px'}},h('div',{style:{fontSize:11,letterSpacing:2,color:'#67e8f9',fontWeight:800}},t('stem.spacecolony.habitat_command_eyebrow','KEPLER COLONY / HABITAT COMMAND')),h('h3',{id:'centauri-habitat-title',style:{fontSize:20,margin:'2px 0',fontWeight:850,color:'#f8fafc'}},colonyWorldName),h('p',{style:{fontSize:12,color:'#cbd5e1',margin:0}},t('stem.spacecolony.habitat_command_tagline','Scout → compare → build → observe. Keep the outpost running before attempting wider environmental change.'))),
                 h('div',{style:{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
                   (function () {
                     var onlineCount = loops.filter(function (lp) { return buildings.indexOf(lp.building) >= 0; }).length;
@@ -3122,7 +3122,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
               h(ColonyTerraformScene,{React:React,alarm:liveAlarms,offline:lastOffline.map(buildingName),turn:turn,progress:terraform,buildings:buildings,efficiency:sceneEff,phase:turnPhase,playing:!!colony,onTurn:function(){var target=document.querySelector('[data-colony-turn-controls]');if(target){target.focus();target.scrollIntoView({block:'start',behavior:'instant'});}},onBuild:function(){upd('showBuild',true);setTimeout(function(){var target=document.getElementById('spacecolony-construction');if(target){target.focus();target.scrollIntoView({block:'start',behavior:'instant'});}},0);}, t: t}),
-              h('details',{style:{padding:12}},h('summary',{style:{minHeight:44,cursor:'pointer',color:'#a5f3fc',fontSize:13,fontWeight:700}},t('stem.spacecolony.two_d_system_diagram','2D system diagram')),
+              h('details',{style:{padding:'6px 10px'}},h('summary',{style:{minHeight:44,cursor:'pointer',color:'#a5f3fc',fontSize:13,fontWeight:700}},t('stem.spacecolony.two_d_system_diagram','2D system diagram')),
               h('div',{className:'sc-diag-wrap'},
               h('svg',{viewBox:'0 0 780 310',role:'img','aria-label':t('stem.spacecolony.habitat_systems_aria','Habitat systems: {systems}. {summary}.').replace('{systems}',loops.map(function(loop){return loop.name+' '+(buildings.indexOf(loop.building)>=0?t('stem.spacecolony.status_online','online'):t('stem.spacecolony.status_planned','planned'));}).join(', ')).replace('{summary}',diagSummary),style:{display:'block',width:'100%',borderRadius:12,border:'1px solid #2b546b',background:'#071224'}},
                 h('defs',null,
@@ -3281,8 +3281,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             React.createElement('circle', { cx: 31, cy: 11, r: 2.8, fill: '#fde68a' }),
             React.createElement('circle', { cx: 11, cy: 12, r: 1.3, fill: '#e0f2fe' })
           );
-          return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', tabIndex: -1, style: {width:'100%',minWidth:0,boxSizing:'border-box',alignSelf:'flex-start',flex:'0 0 auto'} },
-            React.createElement('div', { className: 'sc-workbench-hero flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 p-3.5 rounded-2xl border border-cyan-500/30', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.92), rgba(14,42,68,0.88))', boxShadow: '0 8px 24px rgba(2,6,23,0.35)' } },
+          return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-3 md:p-4 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', tabIndex: -1, style: {width:'100%',minWidth:0,boxSizing:'border-box',alignSelf:'flex-start',flex:'0 0 auto'} },
+            React.createElement('div', { className: 'sc-workbench-hero flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2.5 p-2.5 rounded-2xl border border-cyan-500/30', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.92), rgba(14,42,68,0.88))', boxShadow: '0 8px 24px rgba(2,6,23,0.35)' } },
               React.createElement('div', { className: 'flex items-center gap-3 min-w-0 flex-wrap' },
                 React.createElement('button', { type: 'button', onClick: function () { upd('selectedTool', null); }, 'aria-label': t('stem.spacecolony.back_to_colony_overview', 'Back to colony overview'), title: t('stem.spacecolony.back', 'Back'), className: 'transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-600 bg-slate-800 text-slate-200 hover:border-indigo-400 hover:text-white text-lg' }, '\u2190'),
                 scDomeEmblem,
@@ -3380,6 +3380,107 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ),
             renderHabitatCommand(),
+            // ── Closed-Loop ECLSS Life-Support & Photovoltaic Solar Budget Proof Bench (hidden during science gate or event) ──
+            (!scienceGate && !d.colonyEvent) && (function () {
+              var h = React.createElement;
+              var eb = (d._eclssBench && typeof d._eclssBench === 'object') ? d._eclssBench : {};
+              var MODES = [
+                { id: 'mars80', label: t('stem.spacecolony.eb_mars80', 'Mars Outpost (6 Crew \u00b7 80% H2O)'), crew: 6, recoveryPct: 80, fluxWm2: 589 },
+                { id: 'iss98', label: t('stem.spacecolony.eb_iss98', 'ISS ECLSS (6 Crew \u00b7 98% H2O)'), crew: 6, recoveryPct: 98, fluxWm2: 1361 },
+                { id: 'lunar', label: t('stem.spacecolony.eb_lunar', 'Lunar Sunlit (6 Crew \u00b7 1361 W/m\u00b2)'), crew: 6, recoveryPct: 90, fluxWm2: 1361 },
+                { id: 'dust', label: t('stem.spacecolony.eb_dust', 'Mars Dust Storm (120 W/m\u00b2)'), crew: 6, recoveryPct: 80, fluxWm2: 120 }
+              ];
+              var curM = MODES.filter(function (m) { return m.id === eb.id; })[0] || MODES[0];
+              var crew = (typeof eb.crew === 'number' && eb.crew >= 1) ? eb.crew : curM.crew;
+              var recPct = (typeof eb.recoveryPct === 'number' && eb.recoveryPct >= 0 && eb.recoveryPct <= 99) ? eb.recoveryPct : curM.recoveryPct;
+              var flux = (typeof eb.fluxWm2 === 'number' && eb.fluxWm2 > 0) ? eb.fluxWm2 : curM.fluxWm2;
+              var base = (eb.baseline && typeof eb.baseline === 'object' && eb.baseline.crew >= 1) ? eb.baseline : null;
+              var o2KgDay = crew * 0.84;
+              var makeupH2o = crew * 3.5 * (1 - recPct / 100);
+              var pvKw = (flux * 100 * 0.22) / 1000;
+              var baseMakeup = base ? (base.crew * 3.5 * (1 - base.recoveryPct / 100)) : null;
+              var baseO2 = base ? (base.crew * 0.84) : null;
+              var maxH2o = Math.max(12, makeupH2o, baseMakeup || 0);
+              var barW = Math.max(8, Math.min(336, (makeupH2o / maxH2o) * 336));
+              var baseX = base ? (108 + Math.max(4, Math.min(336, (baseMakeup / maxH2o) * 336))) : null;
+              var isHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var boxBg = isHC ? '#000000' : '#081823';
+              var cardBg = isHC ? '#000000' : '#0c2233';
+              var ink = isHC ? '#ffff00' : '#f8fafc';
+              var subInk = isHC ? '#ffffff' : '#cbd5e1';
+              var borderCol = isHC ? '#ffff00' : '#356079';
+              var commitEb = function (patch, msg) {
+                var next = Object.assign({ id: curM.id, crew: crew, recoveryPct: recPct, fluxWm2: flux, baseline: base }, patch);
+                upd('_eclssBench', next);
+                if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+              };
+              return h('section', {
+                'data-colony-eclss-bench': 'true',
+                'aria-label': t('stem.spacecolony.eb_region_aria', 'Closed-Loop ECLSS Life-Support and Photovoltaic Power Proof Bench'),
+                style: { margin: '0 0 14px', padding: 14, borderRadius: 16, background: boxBg, border: (isHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, maxWidth: '100%', boxSizing: 'border-box' }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                  h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : '#67e8f9' } }, t('stem.spacecolony.eb_title', 'Closed-Loop ECLSS Water & Photovoltaic Power Bench')),
+                  h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk } }, 'H\u2082O_loss = 3.5\u00b7N\u00b7(1\u2212R) \u00b7 N=' + crew + ' crew \u00b7 R=' + recPct + '%')
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': t('stem.spacecolony.eb_controls_aria', 'Life-support proof trials') },
+                  MODES.map(function (m) {
+                    var active = curM.id === m.id && crew === m.crew && recPct === m.recoveryPct && flux === m.fluxWm2;
+                    return h('button', {
+                      key: m.id, type: 'button', 'data-colony-eclss-trial': m.id, 'aria-pressed': active ? 'true' : 'false',
+                      onClick: function () { commitEb({ id: m.id, crew: m.crew, recoveryPct: m.recoveryPct, fluxWm2: m.fluxWm2 }, t('stem.spacecolony.eb_sr_updated', 'Life-support proof bench updated.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isHC ? '#ffff00' : '#0369a1') : cardBg, color: active ? (isHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isHC ? '#ffff00' : '#67e8f9') : borderCol) }
+                    }, m.label);
+                  }),
+                  h('button', {
+                    type: 'button', 'data-colony-eclss-trial': 'double-crew',
+                    onClick: function () { commitEb({ crew: Math.min(48, crew * 2) }, t('stem.spacecolony.eb_sr_double_crew', 'Crew size doubled on ECLSS bench.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#4338ca', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#818cf8') }
+                  }, t('stem.spacecolony.eb_double_crew', 'Double Crew (2\u00d7 N)')),
+                  h('button', {
+                    type: 'button', 'data-colony-eclss-trial': 'eclss-98',
+                    onClick: function () { commitEb({ recoveryPct: 98 }, t('stem.spacecolony.eb_sr_eclss98', 'Water loop upgraded to 98% ISS ECLSS recovery.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#065f46', color: isHC ? '#ffff00' : '#ecfdf5', border: '1.5px solid ' + (isHC ? '#ffff00' : '#34d399') }
+                  }, t('stem.spacecolony.eb_eclss98', '98% ECLSS Recovery')),
+                  h('button', {
+                    type: 'button', 'data-colony-eclss-action': 'freeze',
+                    onClick: function () { commitEb({ baseline: { id: curM.id, crew: crew, recoveryPct: recPct, fluxWm2: flux } }, t('stem.spacecolony.eb_sr_frozen', 'Life-support baseline frozen.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                  }, t('stem.spacecolony.eb_freeze', 'Freeze Baseline')),
+                  base && h('button', {
+                    type: 'button', 'data-colony-eclss-action': 'restore',
+                    onClick: function () { commitEb({ id: base.id, crew: base.crew, recoveryPct: base.recoveryPct, fluxWm2: base.fluxWm2 }, t('stem.spacecolony.eb_sr_restored', 'Life-support baseline restored.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#451a03', color: isHC ? '#ffff00' : '#fef3c7', border: '1.5px solid ' + (isHC ? '#ffff00' : '#fbbf24') }
+                  }, t('stem.spacecolony.eb_restore', 'Restore Baseline')),
+                  base && h('button', {
+                    type: 'button', 'data-colony-eclss-action': 'clear',
+                    onClick: function () { commitEb({ baseline: null }, t('stem.spacecolony.eb_sr_cleared', 'Life-support baseline cleared.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                  }, t('stem.spacecolony.eb_clear', 'Clear Baseline'))
+                ),
+                h('svg', { role: 'img', 'aria-label': t('stem.spacecolony.eb_svg_aria', 'Daily makeup water loss bar in kilograms per day comparing current crew and recovery loop against any frozen baseline.'), 'data-colony-eclss-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                  h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'H2O LOSS (kg/d)'),
+                  h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isHC ? '#000000' : '#0f172a', stroke: borderCol, strokeWidth: 1 }),
+                  h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : '#38bdf8' }),
+                  baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isHC ? '#00ff00' : '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'H\u2082O makeup = ' + makeupH2o.toFixed(2) + ' kg/d \u00b7 O\u2082 = ' + o2KgDay.toFixed(2) + ' kg/d \u00b7 PV = ' + pvKw.toFixed(1) + ' kW'),
+                  h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseMakeup.toFixed(2) + ' kg/d \u00b7 H\u2082O ' + (makeupH2o / baseMakeup).toFixed(2) + '\u00d7 \u00b7 O\u2082 ' + (o2KgDay / baseO2).toFixed(2) + '\u00d7') : t('stem.spacecolony.eb_hint', 'Freeze 80% H2O baseline, then click 98% ECLSS Recovery to prove 0.10\u00d7 makeup water (10\u00d7 savings).'))
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                  [
+                    { id: 'water', k: t('stem.spacecolony.eb_card_water', 'Makeup Water Needed'), v: makeupH2o.toFixed(2) + ' kg/day', sub: recPct + '% closed-loop recovery' },
+                    { id: 'o2pv', k: t('stem.spacecolony.eb_card_o2pv', 'O\u2082 & 100 m\u00b2 PV Array'), v: o2KgDay.toFixed(2) + ' kg O\u2082/d', sub: pvKw.toFixed(1) + ' kW @ ' + flux + ' W/m\u00b2' },
+                    { id: 'ratio', k: t('stem.spacecolony.eb_card_ratio', 'Scaling vs Baseline'), v: base ? ('H\u2082O ' + (makeupH2o / baseMakeup).toFixed(2) + '\u00d7 \u00b7 O\u2082 ' + (o2KgDay / baseO2).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + base.crew + ' crew @ ' + base.recoveryPct + '%') : t('stem.spacecolony.eb_no_base', 'No baseline frozen') }
+                  ].map(function (card) {
+                    return h('div', { key: card.id, 'data-colony-eclss-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                      h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                      h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                      h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
             // SETUP
             colonyPhase === 'setup' && React.createElement('section', { 'data-spacecolony-life-support': 'true', 'aria-labelledby': 'spacecolony-mission-title', className: 'py-4 md:py-8 max-w-6xl mx-auto text-center' },
               React.createElement('div', { className: 'grid gap-5 lg:grid-cols-[1.25fr_.75fr] lg:items-stretch mb-6 text-left' },

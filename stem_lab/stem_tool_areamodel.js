@@ -1837,8 +1837,8 @@ window.StemLab = window.StemLab || {
         if (isContrast && active) s.boxShadow = 'inset 0 0 0 2px #ffff00';
         return s;
       }
-      var inputStyle = { background: C.inputBg, color: C.ink, border: '2px solid ' + C.ctrl, borderRadius: 8, minHeight: 40, padding: '4px 8px', fontSize: 16, fontWeight: 700 };
-      var cardStyle = { background: C.card, color: C.ink, border: '1px solid ' + C.border, borderRadius: 14, padding: 12, boxShadow: isContrast ? 'none' : (isDark ? '0 4px 16px rgba(2,6,23,0.32)' : '0 2px 10px rgba(146,64,14,0.06)') };
+      var inputStyle = { background: C.inputBg, color: C.ink, border: '2px solid ' + C.ctrl, borderRadius: 8, minHeight: 36, padding: '3px 8px', fontSize: 15, fontWeight: 700 };
+      var cardStyle = { background: C.card, color: C.ink, border: '1px solid ' + C.border, borderRadius: 12, padding: 9, boxShadow: isContrast ? 'none' : (isDark ? '0 4px 16px rgba(2,6,23,0.32)' : '0 2px 10px rgba(146,64,14,0.06)') };
       function noteStyle(kind) {
         var map = { ok: [C.ok, C.okBg], bad: [C.bad, C.badBg], info: [C.info, C.infoBg], warn: [C.warn, C.warnBg] }[kind] || [C.ink, C.card2];
         return { color: map[0], background: map[1], border: '1px solid ' + map[0], borderRadius: 10, padding: '8px 10px', fontSize: 13, fontWeight: 700, lineHeight: 1.45 };
@@ -4217,8 +4217,8 @@ window.StemLab = window.StemLab || {
         }
         var desc = fill(t('stem.areamodel.g100_desc', 'A 10 by 10 grid is one whole. {ca} of the 10 columns are shaded blue for {a}. {rb} of the 10 rows are shaded yellow for {b}. The squares shaded both ways are green with a dot.'), { ca: ga, rb: gb, a: la, b: lb });
         var cellS = { padding: 4, borderBottom: '1px solid ' + C.border, textAlign: 'left' };
-        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-          h('div', { style: Object.assign({}, cardStyle, { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }) },
+        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+          h('div', { style: Object.assign({}, cardStyle, { padding: '5px 8px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-end' }) },
             sel(t('stem.areamodel.g100_first', 'First number (columns)'), ga, function(v) { setG({ a: v }); }, 'a'),
             sel(t('stem.areamodel.g100_second', 'Second number (rows)'), gb, function(v) { setG({ b: v }); }, 'b'),
             h('div', { role: 'group', 'aria-label': t('stem.areamodel.g100_show_as', 'Show the numbers as'), style: { display: 'flex', gap: 4 } },
@@ -4265,8 +4265,8 @@ window.StemLab = window.StemLab || {
             h('select', { value: val, disabled: inCh && !solved && !revealed, 'data-fraction-control': id, onChange: function(e) { if (inCh && chOpen) return; onCh(parseInt(e.target.value, 10)); }, style: Object.assign({}, inputStyle, { minWidth: 64 }) }, opts));
         }
         function setFs(p) { var n = Object.assign({}, fs, p); n.n1 = Math.min(n.n1, 2 * n.d1); n.n2 = Math.min(n.n2, 2 * n.d2); upd(clearDone({ fsides: n })); }
-        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-          h('div', { style: Object.assign({}, cardStyle, { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }) },
+        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+          h('div', { style: Object.assign({}, cardStyle, { padding: '5px 8px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-end' }) },
             sel(t('stem.areamodel.frac_w_num', 'Width numerator'), fs.n1, 2 * fs.d1, function(v) { setFs({ n1: v }); }, 'n1'),
             sel(t('stem.areamodel.frac_w_den', 'Width denominator'), fs.d1, 12, function(v) { setFs({ d1: v }); }, 'd1'),
             sel(t('stem.areamodel.frac_h_num', 'Height numerator'), fs.n2, 2 * fs.d2, function(v) { setFs({ n2: v }); }, 'n2'),
@@ -5110,7 +5110,7 @@ window.StemLab = window.StemLab || {
             return h('button', { type: 'button', key: o[0], 'aria-pressed': on, 'data-alg-mode': o[0], disabled: lockMode && o[0] === 'factor',
               onClick: function() { if (lockMode) return; sfxClick(); upd({ algMode: o[0] }); }, style: btnStyle(on ? 'primary' : 'secondary', lockMode && o[0] === 'factor') }, o[1]);
           }));
-        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } }, toggle, algMode === 'factor' ? renderFactor() : renderAlgebraMultiply());
+        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } }, toggle, algMode === 'factor' ? renderFactor() : renderAlgebraMultiply());
       };
       var renderAlgebraMultiply = function() {
         var inCh = chHere && challenge.mode === 'algebra';
@@ -5178,8 +5178,8 @@ window.StemLab = window.StemLab || {
           return h('label', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: 12, fontWeight: 800, color: C.ink } }, label,
             h('select', { value: val, disabled: inCh && !solved && !revealed, 'data-algebra-control': id, onChange: function(ev) { if (inCh && chOpen) return; onCh(parseInt(ev.target.value, 10)); }, style: Object.assign({}, inputStyle, { minWidth: 60 }) }, opts));
         }
-        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-          h('div', { style: Object.assign({}, cardStyle, { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }) },
+        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+          h('div', { style: Object.assign({}, cardStyle, { padding: '5px 8px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-end' }) },
             numSel(t('stem.areamodel.alg_f1x', 'Left side: x count'), f1.x, 0, 3, function(v) { setAlg({ f1: { x: v, c: v === 0 ? Math.max(1, f1.c) : f1.c } }); }, 'f1x'),
             numSel(t('stem.areamodel.alg_f1c', 'Left side: number'), f1.c, f1.x ? 0 : 1, 9, function(v) { setAlg({ f1: { x: f1.x, c: v } }); }, 'f1c'),
             numSel(t('stem.areamodel.alg_f2x', 'Top side: x count'), f2.x, 1, 3, function(v) { setAlg({ f2: { x: v, c: f2.c } }); }, 'f2x'),
@@ -5220,7 +5220,98 @@ window.StemLab = window.StemLab || {
               modeOpen('multidigit') && h('button', { type: 'button', disabled: chOpen, 'data-algebra-bridge': true,
                 onClick: function() { if (chOpen) return; upd({ viewMode: 'multidigit', multiDims: { a: f1.x * algX + f1.c, b: f2.x * algX + f2.c }, multiDraft: null }); },
                 style: btnStyle('secondary', chOpen) }, fill(t('stem.areamodel.alg_open_numbers', 'Open {s1} × {s2} in Partial Products'), { s1: f1.x * algX + f1.c, s2: f2.x * algX + f2.c })),
-              linkButton('algebraCAS', t('stem.areamodel.algebra_tool', 'Algebra CAS'), t('stem.areamodel.link_algebra', 'Check expansions in the Algebra CAS')))));
+              linkButton('algebraCAS', t('stem.areamodel.algebra_tool', 'Algebra CAS'), t('stem.areamodel.link_algebra', 'Check expansions in the Algebra CAS')))),
+          // ── Track 7: Binomial Identity & Place-Value Equivalence Proof Bench (non-spoiler) ──
+          !inCh && !hideProducts && !predictOn && (function() {
+            var pb = (_a._algProofBench && typeof _a._algProofBench === 'object') ? _a._algProofBench : {};
+            var pBase = (pb.base && typeof pb.base === 'object') ? pb.base : null;
+            var pTrial = pb.trial || null;
+            var vX2 = e.A * algX * algX, vX = e.B * algX, vC = e.C;
+            var tot = Math.max(1, vX2 + vX + vC);
+            var snapNow = function() {
+              return { f1: { x: f1.x, c: f1.c }, f2: { x: f2.x, c: f2.c }, x: algX, total: atX, poly: CORE.polyStr(e.A, e.B, e.C) };
+            };
+            var freezeAlg = function() { upd({ _algProofBench: { base: snapNow(), trial: null } }); };
+            var runAlgTrial = function(kind) {
+              var base = pBase || snapNow();
+              var nextAlg = { f1: f1, f2: f2, x: algX };
+              if (kind === 'base10') nextAlg.x = 10;
+              else if (kind === 'coefSum') nextAlg.x = 1;
+              else if (kind === 'swap') {
+                var s1 = { x: f2.x, c: f2.c }, s2 = { x: f1.x || 1, c: f1.x ? f1.c : f1.c };
+                nextAlg.f1 = s1; nextAlg.f2 = s2;
+              } else if (kind === 'doubleTop') {
+                var nx = Math.min(3, Math.max(1, f2.x * 2));
+                var scale = nx / Math.max(1, f2.x);
+                nextAlg.f2 = { x: nx, c: Math.min(9, Math.round(f2.c * scale)) };
+              }
+              sfxClick();
+              upd({ alg: Object.assign({}, alg, nextAlg), _algProofBench: { base: base, trial: kind } });
+            };
+            var restoreAlg = function() {
+              if (!pBase) return;
+              sfxClick();
+              upd({ alg: Object.assign({}, alg, { f1: pBase.f1, f2: pBase.f2, x: pBase.x }), _algProofBench: { base: pBase, trial: null } });
+            };
+            var clearAlg = function() { upd({ _algProofBench: null }); };
+            var ratio = (pBase && pBase.total > 0) ? (atX / pBase.total) : null;
+            var w1 = (vX2 / tot) * 320, w2 = (vX / tot) * 320, w3 = Math.max(0, 320 - w1 - w2);
+            var lawCopy = !pBase ? t('stem.areamodel.proof_law_idle', 'Test x = 10 (place-value multiplication), x = 1 (coefficient sum), or Swap Factors to verify algebraic equivalence.')
+              : pTrial === 'base10' ? fill(t('stem.areamodel.proof_law_base10', 'Base-10 link: at x = 10, {f1}{f2} equals {s1} × {s2} = {p} = {a} + {b} + {c}.'), { f1: CORE.factorStr(f1), f2: CORE.factorStr(f2), s1: f1.x * 10 + f1.c, s2: f2.x * 10 + f2.c, p: atX, a: vX2, b: vX, c: vC })
+              : pTrial === 'coefSum' ? fill(t('stem.areamodel.proof_law_coef', 'Coefficient sum: at x = 1, the product equals A + B + C = {a} + {b} + {c} = {p}.'), { a: e.A, b: e.B, c: e.C, p: atX })
+              : pTrial === 'swap' ? t('stem.areamodel.proof_law_swap', 'Commutative invariance: swapping left and top factors keeps the exact same expanded area (1.00×).')
+              : t('stem.areamodel.proof_law_custom', 'Comparing live polynomial area against your frozen baseline.');
+            return h('section', {
+              'data-areamodel-proof-bench': 'true',
+              'aria-label': t('stem.areamodel.proof_bench_title', 'Binomial identity & place-value equivalence proof'),
+              style: Object.assign({}, cardStyle, { display: 'flex', flexDirection: 'column', gap: 8, background: C.bg })
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 } },
+                h('strong', { style: { fontSize: 13, fontWeight: 900, color: C.accent } }, '📐 ' + t('stem.areamodel.proof_bench_title', 'Binomial identity & place-value equivalence proof')),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                  h('button', { type: 'button', 'data-am-proof-freeze': 'true', onClick: freezeAlg, style: Object.assign(btnStyle('primary'), { minHeight: 36, fontSize: 12 }) }, '📌 ' + t('stem.areamodel.proof_freeze', 'Freeze model')),
+                  pBase && h('button', { type: 'button', 'data-am-proof-restore': 'true', onClick: restoreAlg, style: Object.assign(btnStyle('secondary'), { minHeight: 36, fontSize: 12 }) }, '↺ ' + t('stem.areamodel.proof_restore', 'Restore baseline')),
+                  pBase && h('button', { type: 'button', 'data-am-proof-clear': 'true', onClick: clearAlg, style: Object.assign(btnStyle('secondary'), { minHeight: 36, fontSize: 12 }) }, t('stem.areamodel.proof_clear', 'Clear'))
+                )
+              ),
+              h('div', { role: 'group', 'aria-label': t('stem.areamodel.proof_trials_group', 'Algebraic equivalence tests'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                h('button', { type: 'button', 'data-am-proof-trial': 'base10', 'aria-pressed': pTrial === 'base10' ? 'true' : 'false', onClick: function() { runAlgTrial('base10'); }, style: Object.assign(btnStyle(pTrial === 'base10' ? 'primary' : 'secondary'), { minHeight: 36, fontSize: 12 }) }, t('stem.areamodel.proof_trial_base10', 'Base-10 Check (x = 10)')),
+                h('button', { type: 'button', 'data-am-proof-trial': 'coefSum', 'aria-pressed': pTrial === 'coefSum' ? 'true' : 'false', onClick: function() { runAlgTrial('coefSum'); }, style: Object.assign(btnStyle(pTrial === 'coefSum' ? 'primary' : 'secondary'), { minHeight: 36, fontSize: 12 }) }, t('stem.areamodel.proof_trial_coef', 'Coefficient Sum (x = 1)')),
+                h('button', { type: 'button', 'data-am-proof-trial': 'swap', 'aria-pressed': pTrial === 'swap' ? 'true' : 'false', onClick: function() { runAlgTrial('swap'); }, style: Object.assign(btnStyle(pTrial === 'swap' ? 'primary' : 'secondary'), { minHeight: 36, fontSize: 12 }) }, t('stem.areamodel.proof_trial_swap', 'Swap Factors')),
+                h('button', { type: 'button', 'data-am-proof-trial': 'doubleTop', 'aria-pressed': pTrial === 'doubleTop' ? 'true' : 'false', onClick: function() { runAlgTrial('doubleTop'); }, style: Object.assign(btnStyle(pTrial === 'doubleTop' ? 'primary' : 'secondary'), { minHeight: 36, fontSize: 12 }) }, t('stem.areamodel.proof_trial_double', 'Scale Top Side'))
+              ),
+              h('svg', {
+                'data-am-proof-svg': 'true',
+                viewBox: '0 0 360 64',
+                role: 'img',
+                'aria-label': fill(t('stem.areamodel.proof_svg_aria', 'Area shares at x equals {x}: x squared part {a}, x part {b}, unit part {c}, total {tot}'), { x: algX, a: vX2, b: vX, c: vC, tot: atX }),
+                style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 8, border: '1px solid #334155' }
+              },
+                h('text', { x: 20, y: 15, fontSize: 9.5, fontWeight: 700, fill: '#cbd5e1' }, fill(t('stem.areamodel.proof_svg_head', 'Area shares at x = {x}: total {tot}'), { x: algX, tot: atX })),
+                h('rect', { x: 20, y: 22, width: w1, height: 18, rx: 3, fill: '#60a5fa' }),
+                h('rect', { x: 20 + w1, y: 22, width: w2, height: 18, fill: '#4ade80' }),
+                h('rect', { x: 20 + w1 + w2, y: 22, width: w3, height: 18, rx: 3, fill: '#fbbf24' }),
+                h('text', { x: 20, y: 55, fontSize: 9.5, fontWeight: 700, fill: '#93c5fd' }, fill(t('stem.areamodel.proof_leg_x2', 'x²: {v}'), { v: vX2 })),
+                h('text', { x: 135, y: 55, fontSize: 9.5, fontWeight: 700, fill: '#86efac' }, fill(t('stem.areamodel.proof_leg_x', 'x: {v}'), { v: vX })),
+                h('text', { x: 245, y: 55, fontSize: 9.5, fontWeight: 700, fill: '#fde68a' }, fill(t('stem.areamodel.proof_leg_c', '1s: {v}'), { v: vC }))
+              ),
+              h('div', { 'data-am-proof-delta': 'true', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 6, fontSize: 12 } },
+                h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + C.border, background: C.card } },
+                  h('div', { style: { fontSize: 10, fontWeight: 800, color: C.sub, textTransform: 'uppercase' } }, t('stem.areamodel.proof_card_poly', 'Identity')),
+                  h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, CORE.factorStr(f1) + CORE.factorStr(f2) + ' = ' + CORE.polyStr(e.A, e.B, e.C))
+                ),
+                h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + C.border, background: C.card } },
+                  h('div', { style: { fontSize: 10, fontWeight: 800, color: C.sub, textTransform: 'uppercase' } }, t('stem.areamodel.proof_card_val', 'Numeric value')),
+                  h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, pBase ? (pBase.total + ' → ' + atX) : String(atX)),
+                  ratio !== null && h('div', { style: { fontFamily: 'monospace', fontSize: 11, color: C.sub } }, (ratio > 1.005 ? '▲ ' : ratio < 0.995 ? '▼ ' : '= ') + ratio.toFixed(2) + '×')
+                ),
+                h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + C.border, background: C.card } },
+                  h('div', { style: { fontSize: 10, fontWeight: 800, color: C.sub, textTransform: 'uppercase' } }, t('stem.areamodel.proof_card_law', 'Equivalence check')),
+                  h('div', { style: { fontSize: 11.5, lineHeight: 1.35 } }, lawCopy)
+                )
+              )
+            );
+          })());
       };
 
       // ═══ VIEW: WORD PROBLEMS ═══
@@ -5921,7 +6012,7 @@ window.StemLab = window.StemLab || {
         // Folded by default to one "Next" line so the model sits near the top; the full list opens on request.
         var closed = _a.pathOpen !== true;
         var nx = nextIx >= 0 ? steps[nextIx] : null;
-        return h('section', { 'aria-labelledby': 'am-path-h', 'data-areamodel-path': band, 'data-path-compact': closed ? 'true' : 'false', style: Object.assign({}, cardStyle, { display: 'flex', flexDirection: 'column', gap: 8, padding: closed ? '6px 12px' : cardStyle.padding }) },
+        return h('section', { 'aria-labelledby': 'am-path-h', 'data-areamodel-path': band, 'data-path-compact': closed ? 'true' : 'false', style: Object.assign({}, cardStyle, { display: 'flex', flexDirection: 'column', gap: 6, padding: closed ? '4px 10px' : cardStyle.padding }) },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
             h('h3', { id: 'am-path-h', style: { fontSize: 15, fontWeight: 900, color: C.accent, margin: 0, flex: closed ? '0 0 auto' : '1 1 200px' } }, closed ? t('stem.areamodel.path_title_short', 'Start here') : fill(t('stem.areamodel.path_title', 'Start here: {band}'), { band: BAND_NAMES[band] })),
             closed && nx && h('p', { 'data-path-next': nx.id, style: { flex: '1 1 220px', minWidth: 0, margin: 0, fontSize: 14, fontWeight: 800, color: C.ink } },
@@ -6069,14 +6160,14 @@ window.StemLab = window.StemLab || {
         } catch (_) {}
       };
       return h('div', { 'data-areamodel-root': 'true', 'data-areamodel-theme': _amThemeName, 'data-areamodel-reduce-motion': reduceMotion ? 'true' : undefined, className: 'w-full max-w-7xl mx-auto',
-          style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, background: C.bg, color: C.ink, borderRadius: 16, minWidth: 0 } },
+          style: { display: 'flex', flexDirection: 'column', gap: 6, padding: 6, background: C.bg, color: C.ink, borderRadius: 14, minWidth: 0, maxWidth: '100%', overflowX: 'hidden' } },
         // Bespoke Area Model Studio Workbench Hero Header
         h('div', {
           style: {
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap',
-            padding: '12px 14px', borderRadius: 16,
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap',
+            padding: '6px 10px', borderRadius: 12,
             background: C.heroBg, border: (isContrast ? '2px solid ' : '1px solid ') + C.heroBorder,
-            boxShadow: isContrast ? 'none' : (isDark ? '0 8px 24px rgba(2,6,23,0.45)' : '0 8px 24px rgba(120,53,15,0.22)'),
+            boxShadow: isContrast ? 'none' : (isDark ? '0 6px 18px rgba(2,6,23,0.42)' : '0 6px 18px rgba(120,53,15,0.18)'),
             color: C.heroInk, minWidth: 0
           }
         },
@@ -6124,9 +6215,9 @@ window.StemLab = window.StemLab || {
             }))),
 
         // Settings (level, predict first) wait behind one disclosure; related tools sit beside it.
-        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' } },
-          h('details', { 'data-areamodel-settings': true, style: Object.assign({}, cardStyle, { padding: '2px 10px', flex: '1 1 200px', minWidth: 0 }) },
-            h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: C.ink, padding: '11px 0', lineHeight: '18px' } },
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-start' } },
+          h('details', { 'data-areamodel-settings': true, style: Object.assign({}, cardStyle, { padding: '1px 10px', flex: '1 1 200px', minWidth: 0 }) },
+            h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: C.ink, padding: '6px 0', lineHeight: '18px' } },
               fill(t('stem.areamodel.settings_summary', 'Settings: {level}'), { level: BAND_NAMES[band] })),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', padding: '4px 0 8px' } },
               h('label', { htmlFor: 'am-band', style: { fontSize: 13, fontWeight: 800, color: C.ink } }, t('stem.areamodel.level_label', 'Level')),
@@ -6144,7 +6235,7 @@ window.StemLab = window.StemLab || {
         renderPath(),
 
         // Mode tabs: the level's core activities first, then "More"
-        h('div', { role: 'tablist', 'aria-label': t('stem.areamodel.area_model_modes', 'Area Model modes'), 'data-tab-order': tabIds.join(','), style: { display: 'flex', flexWrap: 'wrap', gap: 5, padding: 6, borderRadius: 14, background: C.card, border: '1px solid ' + C.border, boxShadow: isContrast ? 'none' : (isDark ? '0 3px 12px rgba(2,6,23,0.3)' : '0 2px 8px rgba(146,64,14,0.06)') } },
+        h('div', { role: 'tablist', 'aria-label': t('stem.areamodel.area_model_modes', 'Area Model modes'), 'data-tab-order': tabIds.join(','), style: { display: 'flex', flexWrap: 'wrap', gap: 4, padding: 4, borderRadius: 12, background: C.card, border: '1px solid ' + C.border, boxShadow: isContrast ? 'none' : (isDark ? '0 3px 12px rgba(2,6,23,0.3)' : '0 2px 8px rgba(146,64,14,0.06)') } },
           tabOrder.map(function(id) { return { id: id }; }).map(function(m, tabIndex) {
             // Teacher-hidden tabs drop out; arrow keys move among the visible ones.
             var pos = tabIds.indexOf(m.id);
@@ -6154,7 +6245,7 @@ window.StemLab = window.StemLab || {
             var n = tabIds.length;
             var firstMore = coreModes.indexOf(m.id) < 0 && (pos === 0 || coreModes.indexOf(tabIds[pos - 1]) >= 0);
             return h(React.Fragment, { key: m.id },
-              firstMore && pos > 0 && h('span', { 'aria-hidden': 'true', 'data-tab-more': true, style: { flexBasis: '100%', fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', color: C.sub, padding: '6px 6px 2px', borderTop: '1px dashed ' + C.border, marginTop: 2 } }, t('stem.areamodel.tabs_more', 'More activities')),
+              firstMore && pos > 0 && h('span', { 'aria-hidden': 'true', 'data-tab-more': true, style: { flexBasis: '100%', fontSize: 10.5, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', color: C.sub, padding: '3px 6px 1px', borderTop: '1px dashed ' + C.border, marginTop: 1 } }, t('stem.areamodel.tabs_more', 'More activities')),
               h('button', { id: 'stem-areamodel-tab-' + m.id, type: 'button',
               role: 'tab', 'aria-selected': active,
               'aria-controls': 'stem-areamodel-panel-' + m.id,
@@ -6173,7 +6264,7 @@ window.StemLab = window.StemLab || {
                 upd({ viewMode: tabIds[next] });
               },
               onClick: function() { sfxClick(); upd({ viewMode: m.id }); },
-              style: { flex: '1 1 112px', minWidth: 0, minHeight: 42, padding: '6px 10px', borderRadius: 10, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+              style: { flex: '1 1 104px', minWidth: 0, minHeight: 36, padding: '4px 8px', borderRadius: 9, fontSize: 12.5, fontWeight: 800, cursor: 'pointer',
                 background: active ? (isContrast ? '#000000' : C.bg) : 'transparent',
                 color: active ? C.accent : C.ink,
                 border: active ? '2px solid ' + C.accent : '2px solid transparent',
@@ -6189,20 +6280,20 @@ window.StemLab = window.StemLab || {
           'aria-labelledby': 'stem-areamodel-tab-' + viewMode,
           tabIndex: 0,
           'data-areamodel-focus': 'true',
-          style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderRadius: 16, background: C.card2, border: '1px solid ' + C.border, minWidth: 0 }
+          style: { display: 'flex', flexDirection: 'column', gap: 8, padding: 9, borderRadius: 14, background: C.card2, border: '1px solid ' + C.border, minWidth: 0 }
         },
-          h('p', { style: { fontSize: 15, fontWeight: 800, color: C.ink, margin: 0 } }, heroText),
+          h('p', { style: { fontSize: 14.5, fontWeight: 800, color: C.ink, margin: 0 } }, heroText),
           // The question sits above the model (Partial Products and Word Problems place it inside their model card).
           viewMode !== 'multidigit' && viewMode !== 'word' && promptBlock(),
-          h('div', { style: { padding: '11px 13px', borderRadius: 12, border: '1px solid ' + C.border, borderLeft: '4px solid ' + C.accent, background: C.bg, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', boxShadow: isContrast ? 'none' : (isDark ? '0 2px 10px rgba(2,6,23,0.28)' : '0 2px 8px rgba(146,64,14,0.05)') } },
-            h('div', { 'aria-hidden': 'true', style: { fontSize: 24, width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.card, border: '1px solid ' + C.border, flexShrink: 0 } }, MODE_ICONS[viewMode]),
+          h('div', { style: { padding: '7px 10px', borderRadius: 10, border: '1px solid ' + C.border, borderLeft: '4px solid ' + C.accent, background: C.bg, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', boxShadow: isContrast ? 'none' : (isDark ? '0 2px 10px rgba(2,6,23,0.28)' : '0 2px 8px rgba(146,64,14,0.05)') } },
+            h('div', { 'aria-hidden': 'true', style: { fontSize: 20, width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.card, border: '1px solid ' + C.border, flexShrink: 0 } }, MODE_ICONS[viewMode]),
             h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
-              h('h3', { style: { color: C.accent, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.25 } }, meta.title),
-              h('p', { style: { marginTop: 6, fontSize: 14, color: C.ink } }, meta.start),
-              canSpeak && h('div', { style: { marginTop: 6 } },
+              h('h3', { style: { color: C.accent, fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+              h('p', { style: { marginTop: 2, marginBottom: 0, fontSize: 13, color: C.ink, lineHeight: 1.35 } }, meta.start),
+              canSpeak && h('div', { style: { marginTop: 4 } },
                 h('button', { type: 'button', 'data-areamodel-tts': 'intro', onClick: function() { speakAreaModel(meta.title + '. ' + meta.start); }, 'aria-label': t('stem.areamodel.read_aloud_intro_aria', 'Read activity instructions aloud'), style: btnStyle('secondary') }, t('stem.areamodel.read_aloud', '🔊 Read aloud'))),
-              h('details', { className: 'math-learning-note', style: { marginTop: 4 } },
-                h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 700, color: C.ink, minHeight: 28 } }, t('stem.areamodel.about_model', 'About this activity')),
+              h('details', { className: 'math-learning-note', style: { marginTop: 2 } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 12.5, fontWeight: 700, color: C.ink, minHeight: 24 } }, t('stem.areamodel.about_model', 'About this activity')),
                 h('p', { style: { margin: '4px 0 0', color: C.sub, fontSize: 13, lineHeight: 1.45 } }, meta.hint)))),
           chOpen && !chHere && h('p', { style: noteStyle('warn') }, t('stem.areamodel.hidden_note', 'Products are hidden while a challenge is open.')),
 

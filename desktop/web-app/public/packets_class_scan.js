@@ -42,7 +42,7 @@
     }
     const aria = label ? (' aria-label="' + escHtml(label) + '"') : '';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + tiles + ' ' + tiles +
-      '" width="136" height="136" shape-rendering="crispEdges" role="img"' + aria + '>' +
+      '" width="136" height="136" shape-rendering="crispEdges" role="img" focusable="false"' + aria + '>' +
       '<rect width="' + tiles + '" height="' + tiles + '" fill="#ffffff"/>' +
       '<path fill="#000000" d="' + parts.join('') + '"/></svg>';
   }
@@ -89,6 +89,8 @@
       '.tip{margin:0 0 4px}',
       '.home{margin:5px 0 0;padding:4px 6px;border-left:2.5px solid #333;background:#fafafa;font-size:.86em}',
       '.home[dir=rtl]{border-left:0;border-right:2.5px solid #333;text-align:right}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.head,.slip,.qr,.home{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}',
       '@media print{body{padding:0}.head{margin-bottom:4mm}}',
       '@media (max-width:640px){.grid{grid-template-columns:1fr}}'
     ].join('\n');

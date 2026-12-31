@@ -874,8 +874,29 @@ html[data-udl-hc="1"] [data-heatmap-band="gray"] { border-style: dotted; color: 
 .rap-kpi.is-good, .rap-pill.is-good { background: #dcfce7; color: #14532d; border-color: #15803d; }
 .rap-strand-line { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .trend-spark-wrap svg[data-bucket-sparkline="1"] { vertical-align: middle; margin-inline-end: 6px; }
+
+/* 300-500% Screen Magnification & Blind-Teacher Parity: inline contextual feedback, heading scroll offset, focusable table regions */
+.results h1, .results h2, .results h3, .results h4 { scroll-margin-top: 5rem; }
+.inline-action-status {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.inline-action-status:empty { display: none; }
+.table-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 @media (forced-colors: active) {
   .reteach-launch-link { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
   .reteach-quiz-link { border-color: CanvasText; }
   .rap-kpi, .rap-pill { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .inline-action-status { background: Canvas; color: CanvasText; border: 2px solid CanvasText; }
+  .table-scroll:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 }

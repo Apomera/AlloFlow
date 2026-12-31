@@ -259,12 +259,18 @@
   display: none;
 }
 
+.tp-host-more:not([open]) > .tp-host-more-panel {
+  display: none;
+}
+
 .tp-host-more-panel {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
+  inset-inline-start: auto;
   top: calc(100% + 6px);
   z-index: 60;
   min-width: 190px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   border-radius: 12px;
   border: 1px solid var(--line, #cbd5e1);
@@ -345,6 +351,12 @@ html[data-packets-theme="dark"] .tp-standalone-stage {
   margin-top: 18px;
   font-size: 0.875rem;
   color: var(--muted, #475569);
+}
+
+@media screen {
+  .tp-standalone-footer-note a {
+    padding-block: 0.3rem;
+  }
 }
 
 .tp-builder-batch {
@@ -601,7 +613,17 @@ html[data-packets-theme="dark"] .tp-standalone-stage {
 
 @media (max-width: 640px) {
   .tp-host-bar {
+    position: relative;
     padding: 10px 12px;
+  }
+  .tp-host-more {
+    position: static;
+  }
+  .tp-host-more-panel {
+    inset-inline: 12px;
+    top: calc(100% + 6px);
+    min-width: 0;
+    max-width: none;
   }
 }
 
@@ -798,4 +820,20 @@ html.theme-contrast .tp-teacher-builder {
     background-color: transparent !important;
     color: #0f172a !important;
   }
+}
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:root[data-udl-warm="1"] .tp-standalone-stage,
+:root[data-udl-warm="1"] .tp-teacher-builder,
+:root[data-udl-warm="1"] .tp-host-bar {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+:root[data-udl-hc="1"] .tp-standalone-stage,
+:root[data-udl-hc="1"] .tp-teacher-builder,
+:root[data-udl-hc="1"] .tp-host-bar {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
 }

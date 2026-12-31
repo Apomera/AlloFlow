@@ -558,6 +558,15 @@
     renderTimerDisplay();
   }
 
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function quiet() {
     spk++;
     if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
@@ -778,7 +787,7 @@
       });
     }
     resetTimerForItem();
-    if (currentMode === 'student' || (currentMode === 'adult' && autoPlayVoice)) sayPrompt(cur.item.prompt);
+    if (!isSrQuiet() && (currentMode === 'student' || (currentMode === 'adult' && autoPlayVoice))) sayPrompt(cur.item.prompt);
   }
 
   var SC_STATUS_SYMBOLS = {
@@ -1770,6 +1779,15 @@
         announce('Page choices reset.');
       });
     }
+    var onUdlSrQuiet = function () {
+      if (isSrQuiet()) {
+        quiet();
+        speechPlaying = false;
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    };
+    window.addEventListener('alloflow:udl-change', onUdlSrQuiet);
+    window.addEventListener('alloflow-udl-change', onUdlSrQuiet);
     function formatScExaminerDirections() {
       var modeRadio = document.querySelector('input[name="sc-mode"]:checked');
       var modeVal = modeRadio ? modeRadio.value : 'adult';

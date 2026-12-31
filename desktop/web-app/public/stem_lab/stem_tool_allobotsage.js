@@ -7263,6 +7263,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
   });
 
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-alloBotSage-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-alloBotSage-reflow-css';
+    st.textContent = '[data-stem-tool-shell="alloBotSage"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="alloBotSage"] *{box-sizing:border-box;min-width:0;max-width:100%}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(.flex,.inline-flex){flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend){white-space:normal!important;overflow-wrap:anywhere!important}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="alloBotSage"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
+
   console.log('[StemLab Plugin] Loaded: stem_lab/stem_tool_allobotsage.js');
 })();
 

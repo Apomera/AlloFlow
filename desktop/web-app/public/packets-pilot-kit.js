@@ -378,12 +378,12 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>6-Week Pilot Evaluation Scorecard — ' + escHtml(p.district) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 10px;color:#475569}.verdict{padding:10px 12px;border:2px solid #1d4ed8;border-radius:8px;background:#eff6ff;margin:10px 0 12px}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:10px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media print{body{margin:0;padding:10px}}</style>\n' +
-      '</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 10px;color:#475569}.verdict{padding:10px 12px;border:2px solid #1d4ed8;border-radius:8px;background:#eff6ff;margin:10px 0 12px}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:10px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,.verdict,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}}</style>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>6-Week Zero-AI District Pilot Evaluation &amp; Board Report-Back</h1>\n' +
       '<p class="sub"><strong>District:</strong> ' + escHtml(p.district) + ' (' + p.students.toLocaleString('en-US') + ' students) &middot; <strong>Cohort:</strong> ' + kpi.schools + ' schools, ' + kpi.classrooms + ' classrooms, ' + kpi.spedCaseloads + ' SPED/OT caseloads &middot; <strong>ADA Deadline:</strong> ' + escHtml(tierInfo.deadlineLabel) + ' &middot; <strong>Date:</strong> ' + escHtml(today) + '</p>\n' +
       '<div class="verdict"><strong>Auto-Computed Decision Gate:</strong> ' + escHtml(kpi.verdict) + ' &middot; <strong>Year-1 Net Relief:</strong> ' + escHtml(formatUsd(p.netYear1)) + ' (3-Yr Net: ' + escHtml(formatUsd(p.netThreeYear)) + ', ' + escHtml(p.staffLabel) + ')</div>\n' +
-      '<table><thead><tr><th>Evaluation Metric</th><th>Week 1 Baseline</th><th>Week 6 Post-Pilot</th><th>Target / Decision Criterion</th></tr></thead><tbody>' +
+      '<table aria-label="6-week pilot evaluation scorecard"><thead><tr><th scope="col">Evaluation Metric</th><th scope="col">Week 1 Baseline</th><th scope="col">Week 6 Post-Pilot</th><th scope="col">Target / Decision Criterion</th></tr></thead><tbody>' +
       '<tr><td><strong>Average Net WPM &amp; Accuracy (Grades 3–12)</strong></td><td>' + kpi.wpmW1 + ' WPM</td><td>' + kpi.wpmW6 + ' WPM (' + kpi.accW6 + '% acc; ' + (kpi.wpmDelta >= 0 ? '+' : '') + kpi.wpmDelta + ' WPM)</td><td>+4 WPM or &ge; 92% accuracy</td></tr>' +
       '<tr><td><strong>SPED / IEP SETT AT Trial Delta (Lexend / Ruler / Motor)</strong></td><td>Baseline logged</td><td>' + kpi.settGainPct + '% of AT trials showed gain</td><td>&ge; 70% positive gain documented</td></tr>' +
       '<tr><td><strong>Teacher Setup Time &amp; Student Login Friction</strong></td><td>Legacy SSO / login</td><td>' + kpi.launchMin.toFixed(1) + ' min launch via QR desk cards</td><td>&le; 2.0 min launch via QR desk cards</td></tr>' +
@@ -393,7 +393,7 @@
       '</tbody></table>\n' +
       '<p><strong>Pilot Recommendation:</strong> ' + chkExpand + ' Expand District-Wide &nbsp;&nbsp; ' + chkExtend + ' Extend Pilot &nbsp;&nbsp; ' + chkDefer + ' Hold / Defer</p>\n' +
       '<div class="sigs"><div class="sig">Pilot Principal / Teacher Lead</div><div class="sig">SPED / AT Coordinator</div><div class="sig">CTO / Superintendent</div></div>\n' +
-      '</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   function buildBoardDeckHtml(p, kpi) {
@@ -410,7 +410,7 @@
         kpi: kpi
       });
     }
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>School Board 5-Slide Deck — ' + escHtml(p.district) + '</title></head><body><h1>School Board Executive Deck — ' + escHtml(p.district) + '</h1><p>3-Year Net Savings: ' + escHtml(formatUsd(p.netThreeYear)) + ' | Gate: ' + escHtml(kpi.verdict) + '</p></body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>School Board 5-Slide Deck — ' + escHtml(p.district) + '</title><style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style></head><body><main><h1>School Board Executive Deck — ' + escHtml(p.district) + '</h1><p>3-Year Net Savings: ' + escHtml(formatUsd(p.netThreeYear)) + ' | Gate: ' + escHtml(kpi.verdict) + '</p></main></body></html>';
   }
 
   function buildSdpcExhibitHtml(p, audit) {
@@ -419,7 +419,7 @@
     if (VDATA && typeof VDATA.buildSdpcExhibitHtml === 'function') {
       return VDATA.buildSdpcExhibitHtml({ district: p.district, stateKey: 'federal', audit: audit });
     }
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SDPC NDPA Exhibit B — ' + escHtml(p.district) + '</title></head><body><h1>SDPC NDPA v2.2 Zero-PII Exhibit B &amp; AGPL-3.0 Counsel Brief</h1><p>Prepared for ' + escHtml(p.district) + '.</p></body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SDPC NDPA Exhibit B — ' + escHtml(p.district) + '</title><style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style></head><body><main><h1>SDPC NDPA v2.2 Zero-PII Exhibit B &amp; AGPL-3.0 Counsel Brief</h1><p>Prepared for ' + escHtml(p.district) + '.</p></main></body></html>';
   }
 
   function buildVendorMigrationHtml(p) {
@@ -427,7 +427,7 @@
     if (VDATA && typeof VDATA.buildVendorMigrationHtml === 'function') {
       return VDATA.buildVendorMigrationHtml(p.district);
     }
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Switch in 1 Week Vendor Migration Playbook — ' + escHtml(p.district) + '</title></head><body><h1>Switch in 1 Week: Vendor Migration Playbook</h1><p>Prepared for ' + escHtml(p.district) + '.</p></body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Switch in 1 Week Vendor Migration Playbook — ' + escHtml(p.district) + '</title><style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style></head><body><main><h1>Switch in 1 Week: Vendor Migration Playbook</h1><p>Prepared for ' + escHtml(p.district) + '.</p></main></body></html>';
   }
 
   function buildProofCertificateHtml(p, audit) {
@@ -438,8 +438,8 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>Live Browser Zero-Network &amp; Zero-AI Proof Certificate</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:20px auto;padding:24px;color:#0f172a;background:#fff;line-height:1.5}.frame{border:4px double #1d4ed8;border-radius:12px;padding:24px}h1{margin:0 0 6px;font-size:1.35rem;color:#1e3a8a}ul{padding-left:20px}li{margin:6px 0}.meta{font-size:.86rem;color:#475569}@media print{body{margin:0;padding:12px}}</style>\n' +
-      '</head>\n<body>\n<div class="frame">\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:20px auto;padding:24px;color:#0f172a;background:#fff;line-height:1.5}.frame{border:4px double #1d4ed8;border-radius:12px;padding:24px}h1{margin:0 0 6px;font-size:1.35rem;color:#1e3a8a}ul{padding-left:20px}li{margin:6px 0}.meta{font-size:.86rem;color:#475569}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.frame{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:12px}}</style>\n' +
+      '</head>\n<body>\n<main class="frame">\n' +
       '<h1>Live Browser Zero-Network &amp; Zero-AI Verification Receipt</h1>\n' +
       '<p class="meta"><strong>District:</strong> ' + escHtml(p.district) + ' &middot; <strong>Verified Page:</strong> <code>' + escHtml(verifiedPage) + '</code> (current tab scope; verify additional routes via DevTools or <code>packets-verify.html</code>) &middot; <strong>Verified Timestamp (UTC):</strong> ' + escHtml(audit.checkedAt) + '</p>\n' +
       '<ul>' +
@@ -450,7 +450,7 @@
       '<li><strong>Fail-Closed Zero-AI Runtime Lock:</strong> ' + (audit.aiDisabled ? 'PASS (AI hard-disabled)' : 'Check') + '</li>' +
       '</ul>\n' +
       '<p class="meta">Generated locally inside the reviewer&#39;s browser by AlloFlow Packets (AGPL-3.0). Attach to district IT security or ADA Title II procurement tickets.</p>\n' +
-      '</div>\n</body>\n</html>';
+      '</main>\n</body>\n</html>';
   }
 
   var FALLBACK_DOC_CSP = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">';
@@ -461,7 +461,7 @@
     if (/<head\b[^>]*>/i.test(src)) {
       return src.replace(/<head\b[^>]*>/i, function (m) { return m + '\n' + FALLBACK_DOC_CSP; });
     }
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' + FALLBACK_DOC_CSP + '\n</head>\n<body>\n' + src + '\n</body>\n</html>';
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + FALLBACK_DOC_CSP + '\n<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body{background:Canvas;color:CanvasText}}</style>\n</head>\n<body>\n' + (/<main\b/i.test(src) ? src : ('<main>\n' + src + '\n</main>')) + '\n</body>\n</html>';
   }
 
   function triggerDownload(filename, content, mime) {
@@ -756,10 +756,10 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>15-Min ChromeVox &amp; AT Manual QA Checklist</title>\n' +
-      '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:18px auto;padding:20px;line-height:1.45;font-size:.88rem;color:#0f172a;background:#fff}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px}@media print{body{margin:0;padding:10px}}</style>\n</head>\n<body>\n' +
+      '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:18px auto;padding:20px;line-height:1.45;font-size:.88rem;color:#0f172a;background:#fff}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){body,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}@media print{body{margin:0;padding:10px}}</style>\n</head>\n<body>\n<main>\n' +
       '<h1>15-Minute District Assistive Technology &amp; ChromeVox QA Checklist</h1>' +
       '<p><strong>District:</strong> ' + escHtml(p.district) + ' &middot; <strong>Date:</strong> ' + escHtml(today) + '</p>' +
-      '<table><thead><tr><th>Check</th><th>Protocol</th><th>Pass / Notes</th></tr></thead><tbody>' +
+      '<table aria-label="15-minute assistive technology QA checklist"><thead><tr><th scope="col">Check</th><th scope="col">Protocol</th><th scope="col">Pass / Notes</th></tr></thead><tbody>' +
       '<tr><td>1. Chromebook ChromeVox (Skip &amp; Landmarks)</td><td>Open packets-typing.html#preset=screen-reader; Tab to Skip link -> #main.</td><td>[ ] Pass</td></tr>' +
       '<tr><td>2. Eyes-Free Live Typing Drill</td><td>Confirm next-key cues, error feedback without focus loss, F2 repeat, and Escape dialog.</td><td>[ ] Pass</td></tr>' +
       '<tr><td>3. NVDA / JAWS / VoiceOver Tables</td><td>Inspect packets-vpat.html &amp; packets-results.html captions, scope="col", and live status regions.</td><td>[ ] Pass</td></tr>' +
@@ -767,7 +767,7 @@
       '<tr><td>5. Motor &amp; Row-Column Switch Scanning</td><td>Open packets-typing.html#switchScan=1; press Space to lock Row then Key.</td><td>[ ] Pass</td></tr>' +
       '<tr><td>6. Low-Vision, 320px Reflow &amp; Forced-Colors</td><td>Test 200% zoom, 320px width, local Lexend/Atkinson, 3-line Reading Ruler, Forced-Colors.</td><td>[ ] Pass</td></tr>' +
       '<tr><td>7. Network, CSP &amp; Privacy Spot-Check</td><td>DevTools Network tab: confirm 0 external hosts, 0 cookies, strict connect-src none.</td><td>[ ] Pass</td></tr>' +
-      '</tbody></table><div class="sigs"><div class="sig">AT Specialist &amp; Date</div><div class="sig">SPED / IT Approver &amp; Date</div></div></body></html>';
+      '</tbody></table><div class="sigs"><div class="sig">AT Specialist &amp; Date</div><div class="sig">SPED / IT Approver &amp; Date</div></div></main></body></html>';
   }
 
   function buildPilotBinderZip(p) {
@@ -847,7 +847,9 @@
       '.box{border:2.5px solid #1d4ed8;border-radius:14px;padding:18px;margin:16px 0;background:#eff6ff}' +
       '.cues{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin-top:16px}' +
       '.cue{border:1.5px solid #64748b;border-radius:10px;padding:10px 12px;font-size:.9rem}.cue strong{display:block;color:#1e3a8a;margin-bottom:4px}' +
-      '@media print{body{margin:0;padding:12px}.box,.cue{break-inside:avoid}}</style>\n</head>\n<body>\n' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.box,.cue{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
+      '@media print{body{margin:0;padding:12px}.box,.cue{break-inside:avoid}}</style>\n</head>\n<body>\n<main>\n' +
       '<h1>Zero-AI Typing Practice Station</h1>' +
       '<p><strong>' + escHtml(p.district) + '</strong> &middot; No Login &middot; No Account &middot; WCAG 2.1 Level AA</p>' +
       '<div class="box"><strong>How to Start in 10 Seconds:</strong><br>Scan your Desk Card QR code or open <code>/typing</code> on your Chromebook or iPad.<br>When finished, click <strong>Turn-in QR</strong> or <strong>Turn in (.json)</strong>.</div>' +
@@ -855,7 +857,7 @@
       '<div class="cue"><strong>1. Feet Flat &amp; Wrists Floating</strong>Sit tall with curved fingers resting lightly on F &amp; J bumps.</div>' +
       '<div class="cue"><strong>2. Eyes on the Screen</strong>Feel for the F &amp; J home bumps instead of looking down.</div>' +
       '<div class="cue"><strong>3. Accuracy First</strong>Calm, steady rhythm builds real speed without stress.</div>' +
-      '</div></body></html>'
+      '</div></main></body></html>'
     );
     zip.add('02_Classroom_Rollout/05_Switch_In_1_Week_Vendor_Migration_Playbook.html', buildVendorMigrationHtml(p));
 

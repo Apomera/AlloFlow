@@ -191,7 +191,11 @@
     "landscape_view": "3D landscape",
     "stress_chart": "Stress chart",
     "how_to_read_the_model": "How to read the model",
-    "landscape_key": "The terrain follows the biome. Population changes the size of the settlement. Technology shapes the buildings, and conflict and government stability influence the outposts. These are story cues. Use the stress chart and readings for the model values."
+    "landscape_key": "The terrain follows the biome. Population changes the size of the settlement. Technology shapes the buildings, and conflict and government stability influence the outposts. These are story cues. Use the stress chart and readings for the model values.",
+    "export_atlas_aria": "Export World Atlas and Lore Sheet as printable HTML",
+    "atlas_exported_sr": "Downloaded printable World Atlas and Lore Sheet (.html).",
+    "atlas_exported_toast": "World Atlas & Lore Sheet (.html) downloaded",
+    "export_atlas_btn": "Export World Atlas (.html)"
   },
   "worldBuilder": {
     "rubric_title": "5-Signal Prose Craft Rubric",

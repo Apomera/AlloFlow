@@ -1581,4 +1581,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
     DiagnosisEligibilityPanel: DiagnosisEligibilityPanel,
     buildMeetingPrepText: exportedMeetingPrepText
   };
+
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-diagnosisEligibility-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-diagnosisEligibility-reflow-css';
+    st.textContent = '[data-stem-tool-shell="diagnosisEligibility"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="diagnosisEligibility"] *{box-sizing:border-box;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="diagnosisEligibility"] > *{overflow-x:clip!important}' +
+      '[data-stem-tool-shell="diagnosisEligibility"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend,li,summary,div){white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}' +
+      '[data-stem-tool-shell="diagnosisEligibility"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="diagnosisEligibility"] :is(.grid,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)!important}' +
+      '[data-stem-tool-shell="diagnosisEligibility"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){width:100%!important;max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
 })();

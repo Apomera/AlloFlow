@@ -1651,6 +1651,25 @@
     "portfolio_downloaded": "Downloaded bridge-lab-portfolio.txt",
     "download_failed": "Could not download file",
     "copy_portfolio": "📋 Copy portfolio",
-    "download_portfolio": "⬇ Download .txt"
+    "download_portfolio": "⬇ Download .txt",
+    "scale_bench_title": "Truss mechanics & Euler buckling scaling proof",
+    "scale_bench_aria": "Truss mechanics and Euler buckling scaling proof bench",
+    "scale_freeze": "Freeze design",
+    "scale_restore": "Restore baseline",
+    "scale_clear": "Clear",
+    "scale_trials_group": "Single-variable structural scaling tests",
+    "scale_deeper": "Deeper Truss (H × 1.5)",
+    "scale_shorter": "Shorter Span (L × 0.75)",
+    "scale_thicker": "Thicker Chords (A × 2)",
+    "scale_brace1": "Brace Every Joint (N=1)",
+    "scale_unbrace": "Unbrace Top Chord (N=2)",
+    "scale_svg_aria": "Safety factor comparison: current safety factor {sf} versus 2.0 classroom target",
+    "scale_svg_legend": "Solid: live SF · Dashed gold: baseline · Amber tick: 2.0 target",
+    "scale_card_sf": "Governing safety factor",
+    "scale_card_force": "Peak member force",
+    "scale_card_law": "Structural law",
+    "scale_law_buckling": "Euler buckling scales as P_cr ∝ E·I / L_eff²: halving unbraced length (N = 2 → 1) multiplies buckling load by 4×, and doubling square area A multiplies I ∝ A² by 4×.",
+    "scale_law_moment": "Truss chord force scales as F ∝ M / H ∝ w·L² / H: deepening truss height H or shortening span L cuts member demand directly.",
+    "scale_law_default": "Freeze this design, then run a single-variable test (Deeper Truss, Thicker Chords, or Brace Every Joint) to verify exact buckling and force scaling."
   }
 }

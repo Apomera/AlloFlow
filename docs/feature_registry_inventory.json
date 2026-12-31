@@ -1,19 +1,19 @@
 {
   "schema": "feature-registry-inventory/v1",
   "counts": {
-    "commands": 416,
+    "commands": 419,
     "panels": 34,
     "resourceTypes": 26,
     "sidebarControls": 18,
     "stemTools": 152,
     "selTools": 72,
     "alloPacks": 101,
-    "hubCards": 86,
+    "hubCards": 91,
     "appsScripts": 8,
     "modules": 246,
     "langPacks": 63,
-    "unitTestFiles": 11086,
-    "e2eSpecs": 1973
+    "unitTestFiles": 11525,
+    "e2eSpecs": 2006
   },
   "commands": [
     {
@@ -587,6 +587,13 @@
       "id": "generate_glossary",
       "label": "Make a vocabulary glossary",
       "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "generate_math",
+      "label": "Make math practice",
+      "roles": "teacher",
       "opensPanel": "",
       "gated": false
     },
@@ -2112,6 +2119,20 @@
     {
       "id": "suggest_contextual_next_steps",
       "label": "Suggest 3 next steps",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "suggest_lesson_adjustments",
+      "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "suggest_resource_adjustments",
+      "label": "",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -5172,6 +5193,14 @@
           "title": "Learning Web: Unit Path"
         },
         {
+          "id": "text-adaptation",
+          "title": "Text Adaptation"
+        },
+        {
+          "id": "rubrics",
+          "title": "Rubrics"
+        },
+        {
           "id": "page-designer",
           "title": "Page Designer"
         },
@@ -5204,6 +5233,10 @@
           "title": "Teacher Dashboard"
         },
         {
+          "id": "gradebook",
+          "title": "Gradebook"
+        },
+        {
           "id": "assessment-center",
           "title": "Assessment Center"
         },
@@ -5216,8 +5249,16 @@
           "title": "BehaviorLens"
         },
         {
+          "id": "iep-planning",
+          "title": "IEP planning"
+        },
+        {
           "id": "report-writer",
           "title": "Report Writer"
+        },
+        {
+          "id": "reading-supports",
+          "title": "Reading supports"
         },
         {
           "id": "pdf-accessibility",
@@ -5980,7 +6021,7 @@
     "yoruba"
   ],
   "tests": {
-    "unit": 11086,
-    "e2e": 1973
+    "unit": 11525,
+    "e2e": 2006
   }
 }

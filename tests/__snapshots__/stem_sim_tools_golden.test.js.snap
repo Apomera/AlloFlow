@@ -15,14 +15,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for a11yA
 
 exports[`science-sim + studio render goldens > renders + pins a digest for anatomy [ssr] 1`] = `
 {
-  "buttons": 90,
+  "buttons": 98,
   "canvases": 1,
   "inputs": 1,
-  "lengthBucket": 306,
+  "lengthBucket": 323,
   "paths": 1,
   "selects": 4,
-  "sha": "5555f6a04545e47e",
-  "svgs": 2,
+  "sha": "5c3271dc8f4b9b5a",
+  "svgs": 3,
 }
 `;
 
@@ -54,14 +54,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for artSt
 
 exports[`science-sim + studio render goldens > renders + pins a digest for astronomy [mount] 1`] = `
 {
-  "buttons": 40,
+  "buttons": 46,
   "canvases": 0,
   "inputs": 3,
-  "lengthBucket": 209,
+  "lengthBucket": 237,
   "paths": 12,
   "selects": 1,
-  "sha": "e6a6e3606a255c27",
-  "svgs": 5,
+  "sha": "a490a594b434ec0b",
+  "svgs": 6,
 }
 `;
 
@@ -80,53 +80,53 @@ exports[`science-sim + studio render goldens > renders + pins a digest for bakin
 
 exports[`science-sim + studio render goldens > renders + pins a digest for bridgeLab [mount] 1`] = `
 {
-  "buttons": 48,
+  "buttons": 54,
   "canvases": 0,
   "inputs": 9,
-  "lengthBucket": 471,
-  "paths": 13,
+  "lengthBucket": 531,
+  "paths": 65,
   "selects": 1,
-  "sha": "353d123e00dbc3db",
-  "svgs": 3,
+  "sha": "642203868bbfc97a",
+  "svgs": 6,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for cell [ssr] 1`] = `
 {
-  "buttons": 51,
+  "buttons": 60,
   "canvases": 12,
   "inputs": 3,
-  "lengthBucket": 503,
+  "lengthBucket": 529,
   "paths": 3,
   "selects": 0,
-  "sha": "bd8b10f1b38a4bfc",
-  "svgs": 4,
+  "sha": "409ac6dc3f1960c6",
+  "svgs": 5,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for chemBalance [ssr] 1`] = `
 {
-  "buttons": 15,
+  "buttons": 16,
   "canvases": 0,
   "inputs": 1,
-  "lengthBucket": 119,
+  "lengthBucket": 121,
   "paths": 5,
   "selects": 0,
-  "sha": "561ac65ae1a46845",
+  "sha": "c5cf1cd364afcb6e",
   "svgs": 2,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for cyberDefense [ssr] 1`] = `
 {
-  "buttons": 19,
+  "buttons": 25,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 144,
+  "lengthBucket": 168,
   "paths": 6,
   "selects": 0,
-  "sha": "25290fb9daa57fae",
-  "svgs": 1,
+  "sha": "0027a3cd37f6a8d6",
+  "svgs": 2,
 }
 `;
 
@@ -145,26 +145,26 @@ exports[`science-sim + studio render goldens > renders + pins a digest for echoT
 
 exports[`science-sim + studio render goldens > renders + pins a digest for echolocation [ssr] 1`] = `
 {
-  "buttons": 20,
+  "buttons": 26,
   "canvases": 1,
   "inputs": 0,
-  "lengthBucket": 140,
+  "lengthBucket": 165,
   "paths": 3,
   "selects": 0,
-  "sha": "bb9d4e9ad3bcbd7d",
-  "svgs": 1,
+  "sha": "aa3b58dabfd38f2d",
+  "svgs": 2,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for epidemicSim [ssr] 1`] = `
 {
-  "buttons": 34,
+  "buttons": 39,
   "canvases": 1,
   "inputs": 14,
-  "lengthBucket": 718,
+  "lengthBucket": 730,
   "paths": 14,
   "selects": 2,
-  "sha": "8b595ae11883fe88",
+  "sha": "28f147866e6d7927",
   "svgs": 12,
 }
 `;
@@ -197,14 +197,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for fligh
 
 exports[`science-sim + studio render goldens > renders + pins a digest for galaxy [ssr] 1`] = `
 {
-  "buttons": 87,
+  "buttons": 95,
   "canvases": 1,
   "inputs": 7,
-  "lengthBucket": 407,
+  "lengthBucket": 435,
   "paths": 11,
   "selects": 0,
-  "sha": "9742f0f4324d55e6",
-  "svgs": 18,
+  "sha": "615875640adc4628",
+  "svgs": 19,
 }
 `;
 
@@ -236,65 +236,65 @@ exports[`science-sim + studio render goldens > renders + pins a digest for kitch
 
 exports[`science-sim + studio render goldens > renders + pins a digest for microbiology [mount] 1`] = `
 {
-  "buttons": 23,
+  "buttons": 30,
   "canvases": 0,
   "inputs": 6,
-  "lengthBucket": 158,
+  "lengthBucket": 186,
   "paths": 0,
   "selects": 1,
-  "sha": "44882c70f97efcca",
-  "svgs": 2,
+  "sha": "36c3524ac2577964",
+  "svgs": 3,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for molecule [ssr] 1`] = `
 {
-  "buttons": 60,
+  "buttons": 65,
   "canvases": 0,
   "inputs": 1,
-  "lengthBucket": 368,
+  "lengthBucket": 373,
   "paths": 1,
   "selects": 0,
-  "sha": "85e9d5b479761eb8",
+  "sha": "efa6efbedfbcfc55",
   "svgs": 38,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for moonMission [ssr] 1`] = `
 {
-  "buttons": 19,
+  "buttons": 25,
   "canvases": 1,
   "inputs": 4,
-  "lengthBucket": 165,
+  "lengthBucket": 190,
   "paths": 3,
   "selects": 0,
-  "sha": "586d066ff7b8e384",
-  "svgs": 2,
+  "sha": "90fb6f0eeece8212",
+  "svgs": 3,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for physics [mount] 1`] = `
 {
-  "buttons": 57,
+  "buttons": 62,
   "canvases": 1,
   "inputs": 6,
-  "lengthBucket": 591,
+  "lengthBucket": 598,
   "paths": 10,
   "selects": 1,
-  "sha": "ad019d79f295ec63",
+  "sha": "c7490f4fbe61f9a3",
   "svgs": 10,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for punnett [ssr] 1`] = `
 {
-  "buttons": 34,
+  "buttons": 39,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 255,
+  "lengthBucket": 267,
   "paths": 4,
   "selects": 2,
-  "sha": "aa48043b62901716",
+  "sha": "4d568766a1bbdaea",
   "svgs": 2,
 }
 `;
@@ -314,27 +314,27 @@ exports[`science-sim + studio render goldens > renders + pins a digest for rockC
 
 exports[`science-sim + studio render goldens > renders + pins a digest for rocks [ssr] 1`] = `
 {
-  "buttons": 33,
+  "buttons": 42,
   "canvases": 1,
   "inputs": 0,
-  "lengthBucket": 400,
+  "lengthBucket": 431,
   "paths": 51,
   "selects": 1,
-  "sha": "65c5ebf485b15f8c",
-  "svgs": 17,
+  "sha": "3d3bbaf07ce6a51e",
+  "svgs": 18,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for semiconductor [mount] 1`] = `
 {
-  "buttons": 31,
+  "buttons": 38,
   "canvases": 1,
   "inputs": 4,
-  "lengthBucket": 181,
+  "lengthBucket": 197,
   "paths": 0,
   "selects": 4,
-  "sha": "54bbf4937b5a5296",
-  "svgs": 3,
+  "sha": "2284604fad3077ea",
+  "svgs": 4,
 }
 `;
 
@@ -353,53 +353,53 @@ exports[`science-sim + studio render goldens > renders + pins a digest for space
 
 exports[`science-sim + studio render goldens > renders + pins a digest for swimLab [ssr] 1`] = `
 {
-  "buttons": 19,
+  "buttons": 26,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 124,
+  "lengthBucket": 150,
   "paths": 4,
   "selects": 0,
-  "sha": "ef7f7747f82dc246",
-  "svgs": 3,
+  "sha": "baeaca25a365abcf",
+  "svgs": 4,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for throwlab [ssr] 1`] = `
 {
-  "buttons": 60,
+  "buttons": 66,
   "canvases": 1,
   "inputs": 7,
-  "lengthBucket": 317,
+  "lengthBucket": 341,
   "paths": 2,
   "selects": 0,
-  "sha": "9429b61e79484f22",
-  "svgs": 2,
+  "sha": "a27254e5304f7ea1",
+  "svgs": 3,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for titrationLab [ssr] 1`] = `
 {
-  "buttons": 9,
+  "buttons": 10,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 156,
+  "lengthBucket": 159,
   "paths": 37,
   "selects": 0,
-  "sha": "41fb0a54e2c25eb3",
+  "sha": "81a581c55bb25db3",
   "svgs": 5,
 }
 `;
 
 exports[`science-sim + studio render goldens > renders + pins a digest for waterCycle [ssr] 1`] = `
 {
-  "buttons": 57,
+  "buttons": 62,
   "canvases": 1,
   "inputs": 5,
-  "lengthBucket": 445,
+  "lengthBucket": 492,
   "paths": 64,
   "selects": 1,
-  "sha": "771a830719ca9faa",
-  "svgs": 14,
+  "sha": "a183b26a9296682c",
+  "svgs": 15,
 }
 `;
 

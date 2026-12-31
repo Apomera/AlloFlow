@@ -412,4 +412,28 @@ describe('speech and dictation in a different language from the recording', () =
     expect(query('[data-testid="dictation-draft-textarea"]').value).toBe(props.value);
     expect(onChange).not.toHaveBeenCalled();
   });
+  it('suppresses missing-key warnings before UI_STRINGS hydrates and warns once hydrated', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(['localhost', '127.0.0.1']).toContain(window.location.hostname);
+      hookAPI = getHook(React, {
+        storageDB: { get: readPack, set: async (key, value) => cache.set(key, value) },
+        _translationFetchWithTimeout: fetchPack, _alloRefreshCachedLanguagePack: refresh,
+        UI_STRINGS: {}, translateChunk: generate, fetchStem
+      });
+      await render('English', { key: 'pre-hydrate' });
+      expect(active.t('header.pii_warning_plain', 'Fallback PII notice')).toBe('Fallback PII notice');
+      expect(warnSpy).not.toHaveBeenCalledWith('[i18n] missing key:', 'header.pii_warning_plain');
+      hookAPI = getHook(React, {
+        storageDB: { get: readPack, set: async (key, value) => cache.set(key, value) },
+        _translationFetchWithTimeout: fetchPack, _alloRefreshCachedLanguagePack: refresh,
+        UI_STRINGS: strings, translateChunk: generate, fetchStem
+      });
+      await render('English', { key: 'hydrated' });
+      expect(active.t('nonexistent.definitely_missing_key', 'Fallback')).toBe('Fallback');
+      expect(warnSpy).toHaveBeenCalledWith('[i18n] missing key:', 'nonexistent.definitely_missing_key');
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
 });

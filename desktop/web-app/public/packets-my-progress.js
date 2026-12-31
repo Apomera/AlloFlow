@@ -5917,6 +5917,7 @@
       host.textContent = '';
 
       var table = el('table', 'data data-cards');
+      table.setAttribute('aria-label', 'Practice session history');
       var thead = el('thead');
       var headRow = el('tr');
       ['Date', 'Packet', 'Strand', 'First-try %', 'Minutes', 'Action'].forEach(function (label, idx) {
@@ -7077,9 +7078,9 @@
           builder: 'packets_gram_audio_shards/builder.js',
           advanced: 'packets_gram_audio_shards/advanced.js',
         };
-        var gramAudioScript = own(recordings, gramZone) ? recordings[gramZone] : 'packets_gram_model_audio.js';
+        var gramAudioScript = own(recordings, gramZone) ? recordings[gramZone] : '';
         return Promise.all([
-          loadPackScriptOnce(gramAudioScript).catch(function () {}),
+          gramAudioScript ? loadPackScriptOnce(gramAudioScript).catch(function () {}) : Promise.resolve(),
           loadPackScriptOnce('packets_morph_context_audio.js').catch(function () {}),
         ]).then(function () {
           return {
@@ -7899,12 +7900,15 @@
       + '.prompt{margin:6px 0 4px;font-size:12px;color:#334155}'
       + '.line{height:22px;border-bottom:1px solid #94a3b8;margin-bottom:4px}'
       + '.foot{margin-top:16px;font-size:11px;color:#4b5563}'
-      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.card,.tag,.line{background:Canvas;color:CanvasText;border-color:CanvasText}}'
+      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><main class="wrap">'
       + '<h1>My Math Skills to Own &mdash; Printable Study Flashcards</h1>'
       + '<p class="sub">' + esc(who) + ' &middot; Cut along the dashed lines and fold each card to review key math steps offline.</p>'
       + '<div class="grid">' + cardsHtml + '</div>'
       + '<p class="foot">Informal self-paced math study sheet generated locally in your browser (zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function collectGrowthWins(summary) {
@@ -7998,13 +8002,13 @@
       + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
       + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none;transition:none;scroll-behavior:auto}}'
       + '@media (forced-colors:active){.card,.focus,.wins,.pill,.bar,blockquote{border-color:CanvasText}.fill{background:Highlight}}'
-      + '@media print{body{padding:0;color:#000;background:#fff}.sub,.meta,.foot{color:#000}.card,.focus,.wins,.pill,blockquote{background:#fff;border-color:#000;break-inside:avoid}.bar{border:1px solid #000;background:#fff}.fill{background:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><div class="wrap">'
+      + '@media print{body{padding:0;color:#000;background:#fff}.sub,.meta,.foot{color:#000}.card,.focus,.wins,.pill,blockquote{background:#fff;border-color:#000;break-inside:avoid}.bar{border:1px solid #000;background:#fff}.fill{background:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><main class="wrap">'
       + '<h1>My Reading Study Plan &mdash; ' + esc(who) + '</h1>'
       + '<p class="sub">' + esc(countWord(snap.sessionCount, 'session')) + ' &middot; ' + esc(snap.totalMinutesLabel) + ' active reading time &middot; ' + esc(countWord(snap.distinctDays, 'practice day')) + '</p>'
       + '<div class="grid">' + strandRows + '</div>'
       + winsHtml + focusHtml + wordsHtml + toolsHtml + cerHtml
       + '<p class="foot">Informal self-paced practice summary generated locally in your browser (zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildMyWordsFlashcardsHtml(summary, opts) {
@@ -8045,12 +8049,12 @@
       + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
       + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none;transition:none;scroll-behavior:auto}}'
       + '@media (forced-colors:active){.card,.tag,.line{border-color:CanvasText}}'
-      + '@media print{body{padding:0;color:#000;background:#fff}.sub,.prompt,.foot{color:#000}.card,.tag,.tag.done,.line{background:#fff;color:#000;border-color:#000}.grid{grid-template-columns:1fr 1fr}}</style></head><body><div class="wrap">'
+      + '@media print{body{padding:0;color:#000;background:#fff}.sub,.prompt,.foot{color:#000}.card,.tag,.tag.done,.line{background:#fff;color:#000;border-color:#000}.grid{grid-template-columns:1fr 1fr}}</style></head><body><main class="wrap">'
       + '<h1>My Words to Own &mdash; Printable Study Flashcards</h1>'
       + '<p class="sub">' + esc(who) + ' &middot; Cut along the dashed lines and practice peeling each word into prefix + root + suffix.</p>'
       + '<div class="grid">' + cardsHtml + '</div>'
       + '<p class="foot">Offline study sheet generated locally in your browser (zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildMathStudyPlanHtml(summary, opts) {
@@ -8108,14 +8112,17 @@
       + '.focus{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;border-top:1.5px solid #93c5fd}'
       + '.wins{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;border-top:1.5px solid #6ee7b7}'
       + 'h2{margin:0 0 6px;font-size:15px}.foot{margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
-      + '@media print{body{padding:0}.card,.sec{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.card,.focus,.wins,.bar{background:Canvas;color:CanvasText;border-color:CanvasText}.fill{background:Highlight}}'
+      + '@media print{body{padding:0}.card,.sec{break-inside:avoid}}</style></head><body><main class="wrap">'
       + '<h1>My Math Study Plan &mdash; ' + esc(who) + '</h1>'
       + '<p class="sub">' + esc(countWord(snap.mathSessionCount || 0, 'math session')) + ' &middot; ' + esc(countWord(snap.sessionCount || 0, 'total session')) + ' &middot; ' + esc(snap.totalMinutesLabel || '0 min') + ' active study time</p>'
       + placeHtml
       + '<div class="grid">' + cardsHtml + '</div>'
       + focusHtml
       + '<p class="foot">Informal self-paced math practice summary generated locally in your browser (not a standardized test or school grade; zero accounts, no AI, no uploads).</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   function buildWrittenPortfolioHtml(summary, opts) {
@@ -8169,13 +8176,16 @@
       + '.e-head h2{margin:0;font-size:15px;color:#124e45}.e-meta{font-size:12px;color:#4b5563;font-weight:600}'
       + '.e-body{margin:0;font-size:14px;white-space:pre-wrap}.empty{color:#4b5563;font-style:italic}'
       + '.foot{margin-top:16px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
-      + '@media print{body{padding:0}.entry{border-color:#000}}</style></head><body><div class="wrap">'
+      + ':focus-visible{outline:3px solid #000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.entry,.e-head,.foot{background:Canvas;color:CanvasText;border-color:CanvasText}}'
+      + '@media print{body{padding:0}.entry{border-color:#000}}</style></head><body><main class="wrap">'
       + '<h1>My Reading &amp; Writing Showcase &mdash; ' + esc(who) + '</h1>'
       + '<p class="sub">' + esc(entries.length + (entries.length === 1 ? ' saved writing piece' : ' saved writing pieces')) + ' &middot; ' + esc(sum.sessionCount || (sum.snapshot && sum.snapshot.sessionCount) || 0) + ' total practice sessions</p>'
       + fluencyHtml
       + cardsHtml
       + '<p class="foot">Student Reading &amp; Writing Showcase · Zero scripts · Zero accounts · Runs without AI.</p>'
-      + '</div></body></html>';
+      + '</main></body></html>';
   }
 
   var api = {

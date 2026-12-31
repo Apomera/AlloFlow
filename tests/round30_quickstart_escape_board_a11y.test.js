@@ -95,7 +95,7 @@ describe('Round 30: QuickStartWizard, ConnectedEscapeRoom, and LessonBoard a11y 
     const headerActions = container.querySelector('[data-quickstart-header-actions="true"]');
     const headerBtns = Array.from(headerActions.querySelectorAll('button:not([disabled])'));
     expect(headerBtns[0].textContent.trim()).toBe('Skip');
-    expect(headerBtns[headerBtns.length - 1].getAttribute('aria-label')).toBe('Close Quick Start');
+    expect(headerBtns[headerBtns.length - 1].getAttribute('aria-label')).toBe('Close Setup wizard');
 
     // RTL roving on header actions
     headerBtns[0].focus();

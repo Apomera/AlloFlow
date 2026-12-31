@@ -25,12 +25,21 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const AXE_PATH = path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js');
-const ACE_PATH = path.join(ROOT, 'node_modules', 'accessibility-checker-engine', 'ace.js');
+function resolvePkgPath(pkgSubpath) {
+  const local = path.join(ROOT, 'node_modules', ...pkgSubpath.split('/'));
+  if (fs.existsSync(local)) return local;
+  try { return require.resolve(pkgSubpath); } catch (_) {}
+  const webApp = path.join(ROOT, 'desktop', 'web-app', 'node_modules', ...pkgSubpath.split('/'));
+  if (fs.existsSync(webApp)) return webApp;
+  return local;
+}
+const AXE_PATH = resolvePkgPath('axe-core/axe.min.js');
+const ACE_PATH = resolvePkgPath('accessibility-checker-engine/ace.js');
 
 let chromium;
 try {
-  chromium = require(path.join(ROOT, 'node_modules', 'playwright')).chromium;
+  try { chromium = require(path.join(ROOT, 'node_modules', 'playwright')).chromium; }
+  catch (_) { chromium = require('playwright').chromium; }
 } catch (err) {
   console.error('[check_multi_engine_a11y] playwright not installed:', err.message);
   process.exit(2);

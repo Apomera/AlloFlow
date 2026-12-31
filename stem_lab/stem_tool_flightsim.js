@@ -34368,6 +34368,111 @@ function getFlightCityLayout(city) {
           // on a ~2,000 px scroll, i.e. after every launch button on the page.
           // Arrow keys still work as aliases for W/S and A/D, and the flight
           // display names them on its own bottom strip.
+          // Aerodynamic Lift Equation Proof Bench (non-spoiler, menu only, hidden on quiz/lock)
+          !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked)) && !d._teacherLocked && (function() {
+            var lbV = Number.isFinite(d._fsLbV) && d._fsLbV >= 25 ? d._fsLbV : 35;
+            var lbRhoPct = Number.isFinite(d._fsLbRho) && d._fsLbRho >= 50 ? d._fsLbRho : 100;
+            var lbCl = Number.isFinite(d._fsLbCl) && d._fsLbCl >= 0.4 ? d._fsLbCl : 0.6;
+            var lbBase = (d._fsLbBase && Number.isFinite(d._fsLbBase.lift) && d._fsLbBase.lift > 0 && Number.isFinite(d._fsLbBase.q) && d._fsLbBase.q > 0) ? d._fsLbBase : null;
+            var rho = 1.225 * (lbRhoPct / 100);
+            var qDyn = 0.5 * rho * lbV * lbV;
+            var liftN = qDyn * 16.2 * lbCl;
+            var liftRatio = lbBase ? (liftN / lbBase.lift) : null;
+            var qRatio = lbBase ? (qDyn / lbBase.q) : null;
+            var liftBarW = Math.max(8, Math.min(300, Math.round((liftN / 35000) * 300)));
+            var qBarW = Math.max(8, Math.min(300, Math.round((qDyn / 4000) * 300)));
+            var presets = [
+              { id: 'climb', label: __alloT('stem.flightsim.lb_preset_climb', 'Climb (35 m/s · 100% ρ · C_L 0.6)'), v: 35, rho: 100, cl: 0.6 },
+              { id: '2x_v', label: __alloT('stem.flightsim.lb_preset_2x_v', '2× Airspeed (70 m/s)'), v: 70, rho: 100, cl: 0.6 },
+              { id: 'high_alt', label: __alloT('stem.flightsim.lb_preset_alt', 'High Alt (50% ρ)'), v: 35, rho: 50, cl: 0.6 },
+              { id: 'flaps', label: __alloT('stem.flightsim.lb_preset_flaps', '2× C_L Flaps (1.2)'), v: 35, rho: 100, cl: 1.2 }
+            ];
+            return h('section', {
+              'data-fs-lift-bench': 'true',
+              'aria-label': __alloT('stem.flightsim.lb_region_aria', 'Aerodynamic Lift Equation Proof Bench'),
+              style: { margin: '0 clamp(12px,4%,24px) 16px', padding: '14px 16px', borderRadius: '14px', border: '1px solid #38bdf8', background: 'rgba(15, 23, 42, 0.88)', color: '#f8fafc' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' } },
+                h('div', null,
+                  h('h3', { style: { margin: 0, fontSize: '15px', fontWeight: 900, color: '#e0f2fe' } },
+                    __alloT('stem.flightsim.lb_title', '✈️ Aerodynamic Lift Equation Proof Bench')),
+                  h('p', { style: { margin: '2px 0 0', fontSize: '12px', color: '#bae6fd' } },
+                    __alloT('stem.flightsim.lb_formula', 'L = ½·ρ·v²·S·C_L (Cessna 172 wing S = 16.2 m²) · Dynamic pressure q = ½·ρ·v²'))
+                ),
+                h('button', {
+                  type: 'button',
+                  'data-fs-lb-pin': 'true',
+                  onClick: function() {
+                    if (lbBase) upd('_fsLbBase', null);
+                    else upd('_fsLbBase', { v: lbV, rho: lbRhoPct, cl: lbCl, lift: liftN, q: qDyn });
+                  },
+                  style: { minHeight: '44px', padding: '6px 12px', borderRadius: '10px', border: '1.5px solid #7dd3fc', background: lbBase ? '#0284c7' : '#0f172a', color: '#ffffff', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }
+                }, lbBase ? __alloT('stem.flightsim.lb_clear_base', '✕ Clear Baseline') : __alloT('stem.flightsim.lb_pin_base', '📌 Pin Baseline'))
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.flightsim.lb_presets_aria', 'Aerodynamic lift scaling presets'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' } },
+                presets.map(function(pr) {
+                  var on = lbV === pr.v && lbRhoPct === pr.rho && Math.abs(lbCl - pr.cl) < 0.01;
+                  return h('button', {
+                    key: pr.id,
+                    type: 'button',
+                    'data-fs-lb-preset': pr.id,
+                    'aria-pressed': on ? 'true' : 'false',
+                    onClick: function() { updMulti({ _fsLbV: pr.v, _fsLbRho: pr.rho, _fsLbCl: pr.cl }); },
+                    style: { minHeight: '44px', padding: '6px 11px', borderRadius: '9px', border: '1px solid ' + (on ? '#7dd3fc' : '#334155'), background: on ? '#0369a1' : '#1e293b', color: '#f8fafc', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
+                  }, pr.label);
+                })
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: '10px', marginBottom: '10px' } },
+                h('div', null,
+                  h('label', { htmlFor: 'fs-lb-v', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: '#e2e8f0' } },
+                    h('span', null, __alloT('stem.flightsim.lb_v_label', 'Airspeed v (m/s)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, lbV + ' m/s')
+                  ),
+                  h('input', { id: 'fs-lb-v', 'data-fs-lb-slider': 'v', type: 'range', min: 25, max: 90, step: 5, value: lbV, 'aria-valuetext': __alloT('stem.flightsim.lb_v_valuetext', '{val} meters per second').replace('{val}', lbV), onChange: function(e) { upd('_fsLbV', Number(e.target.value)); }, style: { width: '100%', accentColor: '#38bdf8' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'fs-lb-rho', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: '#e2e8f0' } },
+                    h('span', null, __alloT('stem.flightsim.lb_rho_label', 'Air density ρ (% sea level)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, lbRhoPct + '% (' + rho.toFixed(2) + ')')
+                  ),
+                  h('input', { id: 'fs-lb-rho', 'data-fs-lb-slider': 'rho', type: 'range', min: 50, max: 100, step: 10, value: lbRhoPct, 'aria-valuetext': __alloT('stem.flightsim.lb_rho_valuetext', '{val} percent sea level density').replace('{val}', lbRhoPct), onChange: function(e) { upd('_fsLbRho', Number(e.target.value)); }, style: { width: '100%', accentColor: '#22c55e' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'fs-lb-cl', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: '#e2e8f0' } },
+                    h('span', null, __alloT('stem.flightsim.lb_cl_label', 'Lift coefficient C_L')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, lbCl.toFixed(1))
+                  ),
+                  h('input', { id: 'fs-lb-cl', 'data-fs-lb-slider': 'cl', type: 'range', min: 0.4, max: 1.6, step: 0.1, value: lbCl, 'aria-valuetext': __alloT('stem.flightsim.lb_cl_valuetext', 'lift coefficient {val}').replace('{val}', lbCl.toFixed(1)), onChange: function(e) { upd('_fsLbCl', Number(e.target.value)); }, style: { width: '100%', accentColor: '#f59e0b' } })
+                )
+              ),
+              h('svg', {
+                'data-fs-lb-svg': 'true',
+                viewBox: '0 0 460 66',
+                role: 'img',
+                'aria-label': __alloT('stem.flightsim.lb_svg_aria', 'Aerodynamic lift force and dynamic pressure bar chart'),
+                style: { width: '100%', height: 'auto', display: 'block', borderRadius: '10px', background: '#071321', border: '1px solid #1e3a5f', marginBottom: '8px' }
+              },
+                h('text', { x: 12, y: 20, fontSize: 11, fontWeight: 700, fill: '#e0f2fe' }, __alloT('stem.flightsim.lb_svg_lift', 'Lift L')),
+                h('rect', { x: 84, y: 10, width: 300, height: 14, rx: 4, fill: '#172554' }),
+                h('rect', { x: 84, y: 10, width: liftBarW, height: 14, rx: 4, fill: '#38bdf8' }),
+                h('text', { x: 390, y: 21, fontSize: 11, fontWeight: 800, fill: '#7dd3fc' }, (liftN / 1000).toFixed(2) + ' kN'),
+                h('text', { x: 12, y: 45, fontSize: 11, fontWeight: 700, fill: '#e0f2fe' }, __alloT('stem.flightsim.lb_svg_q', 'Dyn Press')),
+                h('rect', { x: 84, y: 35, width: 300, height: 14, rx: 4, fill: '#172554' }),
+                h('rect', { x: 84, y: 35, width: qBarW, height: 14, rx: 4, fill: '#34d399' }),
+                h('text', { x: 390, y: 46, fontSize: 11, fontWeight: 800, fill: '#6ee7b7' }, qDyn.toFixed(0) + ' Pa'),
+                h('text', { x: 84, y: 61, fontSize: 10, fill: '#cbd5e1' }, __alloT('stem.flightsim.lb_svg_hint', '2× airspeed → 4.00× lift · 0.5× density → 0.50× lift · 2× C_L → 2.00× lift'))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', fontSize: '12px', fontWeight: 700 } },
+                h('span', { 'data-fs-lb-lift': 'true' }, __alloT('stem.flightsim.lb_lift_readout', 'Lift:') + ' ' + Math.round(liftN).toLocaleString() + ' N (' + (liftN / 1000).toFixed(2) + ' kN)'),
+                h('span', { 'data-fs-lb-q': 'true' }, __alloT('stem.flightsim.lb_q_readout', 'Dynamic q:') + ' ' + qDyn.toFixed(0) + ' Pa'),
+                lbBase && h('span', {
+                  'data-fs-lb-ratio': 'true',
+                  role: 'status',
+                  style: { marginLeft: 'auto', padding: '2px 9px', borderRadius: '999px', background: '#0c4a6e', border: '1px solid #38bdf8', color: '#e0f2fe', fontSize: '12px', fontWeight: 800 }
+                }, __alloT('stem.flightsim.lb_vs_base', 'vs Baseline:') + ' Lift ' + liftRatio.toFixed(2) + '× · q ' + qRatio.toFixed(2) + '×')
+              )
+            );
+          })(),
           h('p', { 'data-flightsim-map-credit': 'true', style: { margin: '16px 24px', color: '#cbd5e1', fontSize: '12px', lineHeight: 1.6 } },
             __alloT('stem.flightsim.city_data_credit', 'Street and building data: '),
             h('a', { href: 'https://openfreemap.org/', target: '_blank', rel: 'noopener noreferrer', style: { color: '#7dd3fc' } }, 'OpenFreeMap'), ' · ',

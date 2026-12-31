@@ -744,9 +744,10 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       '.wc-canvas-shell:fullscreen{border-radius:0!important;border:0!important;margin:0!important}',
       '.wc-canvas-shell:-webkit-full-screen{border-radius:0!important;border:0!important;margin:0!important}',
       '@media(max-width:560px){.wc-viewport-actions::before{flex-basis:100%;margin-bottom:-1px}.wc-reset-control{flex-basis:100%;margin-top:2px}}',
-      '.wc-preset-control{display:flex;align-items:center;gap:5px;margin-left:auto;font-size:10px;font-weight:900;color:#6d28d9}.wc-preset-control select{min-height:28px;max-width:190px;padding:4px 24px 4px 7px;border:1px solid rgba(124,58,237,.25);border-radius:8px;background:rgba(255,255,255,.76);color:#4338ca;font-size:10px;font-weight:900}.wc-preset-control select:focus-visible{outline:3px solid #facc15;outline-offset:2px}',
+      '.wc-explorer-root{max-width:100%;overflow-x:hidden}',
+      '.wc-preset-control{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-left:auto;max-width:100%;min-width:0;font-size:10px;font-weight:900;color:#6d28d9}.wc-preset-control select{min-height:28px;max-width:100%;min-width:0;padding:4px 24px 4px 7px;border:1px solid rgba(124,58,237,.25);border-radius:8px;background:rgba(255,255,255,.76);color:#4338ca;font-size:10px;font-weight:900}.wc-preset-control select:focus-visible{outline:3px solid #facc15;outline-offset:2px}',
       '.wc-preset-lesson{flex:1 0 100%;margin:0 0 8px;padding:6px 8px;border-left:2px solid #8b5cf6;border-radius:5px;background:rgba(245,243,255,.72);color:#4c1d95;font-size:10px;line-height:1.35}.wc-preset-lesson-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#6d28d9}.wc-preset-lesson-copy{display:block;margin-top:2px}.dark .wc-preset-lesson{background:rgba(49,46,129,.26);border-left-color:#a78bfa;color:#ddd6fe}.dark .wc-preset-lesson-kicker{color:#c4b5fd}@media(forced-colors:active){.wc-preset-lesson{border-color:Highlight;background:Canvas;color:CanvasText}.wc-preset-lesson-kicker{color:CanvasText}}',
-      '@media(max-width:620px){.wc-preset-control{flex:1 1 100%;margin-left:0}.wc-preset-control select{flex:1;max-width:none;min-width:0}}',
+      '@media(max-width:620px){.wc-preset-control{flex:1 1 100%;margin-left:0}.wc-preset-control select{flex:1 1 140px;max-width:100%;min-width:0}}',
       '.dark .wc-preset-control{color:#c4b5fd}.dark .wc-preset-control select{background:rgba(15,23,42,.72);border-color:rgba(167,139,250,.35);color:#ddd6fe}',
       '.dark .wc-reset-control{background:rgba(8,47,73,.7);border-color:rgba(56,189,248,.32);color:#bae6fd}.dark .wc-reset-control:hover{background:#075985}.dark .wc-viewport-actions::before{color:#7dd3fc}',
 '.wc-stage-focus{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(14,165,233,.24);border-left:3px solid #0ea5e9;border-radius:12px;background:rgba(224,242,254,.55)}',
@@ -43911,6 +43912,111 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 )
               )
             ),
+            // ── Track 6: Watershed Surface & Energy Contrast Bench (independent teaching indices) ──
+            (function() {
+              var cb = (d._wcContrastBench && typeof d._wcContrastBench === 'object') ? d._wcContrastBench : {};
+              var cBase = (cb.base && typeof cb.base === 'object') ? cb.base : null;
+              var cTrial = cb.trial || null;
+              var snapNow = function() {
+                return {
+                  climSolar: currentSolar, climTemp: currentTemp, climWind: currentWind,
+                  landCover: landCover, landPermeability: landPermeability,
+                  evap: evaporationIndex, runoff: runoffTendency, infil: infiltrationOpportunity
+                };
+              };
+              var freezeContrast = function() {
+                updMulti({ _wcContrastBench: { base: snapNow(), trial: null } });
+              };
+              var runContrastTrial = function(id) {
+                var base = cBase || snapNow();
+                var patch = id === 'heatwave'
+                  ? { climSolar: 1.8, climTemp: 34, landCover: base.landCover, landPermeability: base.landPermeability }
+                  : id === 'urban'
+                    ? { climSolar: base.climSolar, climTemp: base.climTemp, landCover: 'urban', landPermeability: 'low' }
+                    : { climSolar: base.climSolar, climTemp: base.climTemp, landCover: 'forest', landPermeability: 'high' };
+                updMulti(Object.assign({}, patch, { _wcContrastBench: { base: base, trial: id } }));
+              };
+              var restoreContrast = function() {
+                if (!cBase) return;
+                updMulti({
+                  climSolar: cBase.climSolar, climTemp: cBase.climTemp, climWind: cBase.climWind,
+                  landCover: cBase.landCover, landPermeability: cBase.landPermeability,
+                  _wcContrastBench: { base: cBase, trial: null }
+                });
+              };
+              var clearContrast = function() { updMulti({ _wcContrastBench: null }); };
+              var dEvap = cBase ? (evaporationIndex - cBase.evap) : null;
+              var dRunoff = cBase ? (runoffTendency - cBase.runoff) : null;
+              var dInfil = cBase ? (infiltrationOpportunity - cBase.infil) : null;
+              var fmtD = function(v, suf, dec) {
+                return (v > 0.005 ? '▲ +' : v < -0.005 ? '▼ ' : '= ') + v.toFixed(dec) + suf;
+              };
+              var bx = 88, bw = 192;
+              var btnS = { minHeight: 36, padding: '5px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + _w45Theme.borderStrong, background: _w45Theme.cardAlt, color: _w45Theme.text };
+              var actS = { minHeight: 36, padding: '5px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', border: '1px solid ' + _w45Theme.accent, background: _w45Theme.accent, color: _w45Theme.onAccent };
+              return h('section', {
+                'data-wc-contrast-bench': 'true',
+                'data-wc-focus-secondary': 'true',
+                'aria-label': tr('stem.watercycle.contrast_bench_title', 'Watershed energy & surface contrast proof'),
+                style: { marginTop: 12, padding: 12, borderRadius: 12, border: '1px solid ' + _w45Theme.border, background: _w45Theme.cardBg, color: _w45Theme.text, display: 'flex', flexDirection: 'column', gap: 8 }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+                  h('strong', { style: { fontSize: 12.5, fontWeight: 800, color: _w45Theme.info } }, '💧 ' + tr('stem.watercycle.contrast_bench_title', 'Watershed energy & surface contrast proof')),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                    h('button', { type: 'button', 'data-wc-contrast-freeze': 'true', onClick: freezeContrast, style: actS }, '📌 ' + tr('stem.watercycle.contrast_freeze', 'Freeze baseline')),
+                    cBase && h('button', { type: 'button', 'data-wc-contrast-restore': 'true', onClick: restoreContrast, style: btnS }, '↺ ' + tr('stem.watercycle.contrast_restore', 'Restore baseline')),
+                    cBase && h('button', { type: 'button', 'data-wc-contrast-clear': 'true', onClick: clearContrast, style: btnS }, tr('stem.watercycle.contrast_clear', 'Clear'))
+                  )
+                ),
+                h('div', { role: 'group', 'aria-label': tr('stem.watercycle.contrast_trials_group', 'Controlled watershed comparison scenarios'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                  h('button', { type: 'button', 'data-wc-contrast-trial': 'heatwave', 'aria-pressed': cTrial === 'heatwave', onClick: function() { runContrastTrial('heatwave'); }, style: cTrial === 'heatwave' ? actS : btnS }, '☀️ ' + tr('stem.watercycle.contrast_trial_heat', 'Heat Wave (+Sun/Temp)')),
+                  h('button', { type: 'button', 'data-wc-contrast-trial': 'urban', 'aria-pressed': cTrial === 'urban', onClick: function() { runContrastTrial('urban'); }, style: cTrial === 'urban' ? actS : btnS }, '🏙️ ' + tr('stem.watercycle.contrast_trial_urban', 'Urban Pavement')),
+                  h('button', { type: 'button', 'data-wc-contrast-trial': 'forest', 'aria-pressed': cTrial === 'forest', onClick: function() { runContrastTrial('forest'); }, style: cTrial === 'forest' ? actS : btnS }, '🌲 ' + tr('stem.watercycle.contrast_trial_forest', 'Forest Permeable Soil'))
+                ),
+                h('svg', {
+                  'data-wc-contrast-svg': 'true',
+                  viewBox: '0 0 360 100',
+                  role: 'img',
+                  'aria-label': 'Independent teaching indices: Evaporation ' + evaporationIndex.toFixed(2) + 'x, Runoff tendency ' + Math.round(runoffTendency) + ' out of 100, Infiltration opportunity ' + Math.round(infiltrationOpportunity) + ' out of 100.',
+                  style: { width: '100%', maxWidth: 540, height: 'auto', display: 'block', background: _w45Theme.svgBg, borderRadius: 8, border: '1px solid ' + _w45Theme.border }
+                },
+                  h('text', { x: 6, y: 22, fontSize: 10.5, fontWeight: 700, fill: _w45Theme.svgEvap }, 'Evaporation'),
+                  h('rect', { x: bx, y: 10, width: bw, height: 14, rx: 4, fill: 'none', stroke: _w45Theme.svgGrid, strokeWidth: 1 }),
+                  cBase && h('rect', { x: bx, y: 10, width: Math.min(bw, Math.max(0, cBase.evap / 2) * bw), height: 14, rx: 4, fill: 'none', stroke: _w45Theme.svgEvap, strokeWidth: 1.6, strokeDasharray: '4 2' }),
+                  h('rect', { x: bx, y: 12, width: Math.min(bw, Math.max(0, evaporationIndex / 2) * bw), height: 10, rx: 3, fill: _w45Theme.svgEvap }),
+                  h('text', { x: bx + bw + 8, y: 22, fontSize: 10.5, fontWeight: 800, fill: _w45Theme.svgText }, evaporationIndex.toFixed(2) + '×'),
+                  h('text', { x: 6, y: 48, fontSize: 10.5, fontWeight: 700, fill: _w45Theme.svgRunoff }, 'Runoff'),
+                  h('rect', { x: bx, y: 36, width: bw, height: 14, rx: 4, fill: 'none', stroke: _w45Theme.svgGrid, strokeWidth: 1 }),
+                  cBase && h('rect', { x: bx, y: 36, width: Math.min(bw, Math.max(0, cBase.runoff / 100) * bw), height: 14, rx: 4, fill: 'none', stroke: _w45Theme.svgRunoff, strokeWidth: 1.6, strokeDasharray: '4 2' }),
+                  h('rect', { x: bx, y: 38, width: Math.min(bw, Math.max(0, runoffTendency / 100) * bw), height: 10, rx: 3, fill: _w45Theme.svgRunoff }),
+                  h('text', { x: bx + bw + 8, y: 48, fontSize: 10.5, fontWeight: 800, fill: _w45Theme.svgText }, Math.round(runoffTendency) + '/100'),
+                  h('text', { x: 6, y: 74, fontSize: 10.5, fontWeight: 700, fill: _w45Theme.svgInfil }, 'Infiltration'),
+                  h('rect', { x: bx, y: 62, width: bw, height: 14, rx: 4, fill: 'none', stroke: _w45Theme.svgGrid, strokeWidth: 1 }),
+                  cBase && h('rect', { x: bx, y: 62, width: Math.min(bw, Math.max(0, cBase.infil / 100) * bw), height: 14, rx: 4, fill: 'none', stroke: _w45Theme.svgInfil, strokeWidth: 1.6, strokeDasharray: '4 2' }),
+                  h('rect', { x: bx, y: 64, width: Math.min(bw, Math.max(0, infiltrationOpportunity / 100) * bw), height: 10, rx: 3, fill: _w45Theme.svgInfil }),
+                  h('text', { x: bx + bw + 8, y: 74, fontSize: 10.5, fontWeight: 800, fill: _w45Theme.svgText }, Math.round(infiltrationOpportunity) + '/100'),
+                  h('text', { x: 6, y: 94, fontSize: 9.5, fontWeight: 600, fill: _w45Theme.muted }, 'Solid: current · Dashed: frozen baseline (independent indices)')
+                ),
+                h('div', { 'data-wc-contrast-delta': 'true', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 6, fontSize: 11.5 } },
+                  h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + _w45Theme.border, background: _w45Theme.cardAlt } },
+                    h('div', { style: { fontSize: 10, fontWeight: 800, color: _w45Theme.muted, textTransform: 'uppercase' } }, tr('stem.watercycle.contrast_card_evap', 'Evaporation index')),
+                    h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, cBase ? (cBase.evap.toFixed(2) + '× → ' + evaporationIndex.toFixed(2) + '×') : (evaporationIndex.toFixed(2) + '×')),
+                    dEvap !== null && h('div', { style: { fontFamily: 'monospace', fontSize: 10.5 } }, fmtD(dEvap, '×', 2))
+                  ),
+                  h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + _w45Theme.border, background: _w45Theme.cardAlt } },
+                    h('div', { style: { fontSize: 10, fontWeight: 800, color: _w45Theme.muted, textTransform: 'uppercase' } }, tr('stem.watercycle.contrast_card_runoff', 'Runoff tendency')),
+                    h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, cBase ? (Math.round(cBase.runoff) + ' → ' + Math.round(runoffTendency) + '/100') : (Math.round(runoffTendency) + '/100')),
+                    dRunoff !== null && h('div', { style: { fontFamily: 'monospace', fontSize: 10.5 } }, fmtD(dRunoff, ' pts', 0))
+                  ),
+                  h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + _w45Theme.border, background: _w45Theme.cardAlt } },
+                    h('div', { style: { fontSize: 10, fontWeight: 800, color: _w45Theme.muted, textTransform: 'uppercase' } }, tr('stem.watercycle.contrast_card_infil', 'Infiltration opportunity')),
+                    h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, cBase ? (Math.round(cBase.infil) + ' → ' + Math.round(infiltrationOpportunity) + '/100') : (Math.round(infiltrationOpportunity) + '/100')),
+                    dInfil !== null && h('div', { style: { fontFamily: 'monospace', fontSize: 10.5 } }, fmtD(dInfil, ' pts', 0))
+                  )
+                ),
+                h('p', { style: { margin: 0, fontSize: 11, color: _w45Theme.muted } }, tr('stem.watercycle.contrast_scope_note', 'Independent qualitative teaching indices (not measured percentages). Compare surface cover or solar energy one shift at a time.'))
+              );
+            })(),
             wcScenarioBaseline && React.createElement("div", {
               className: "wc-compare-strip",
               "data-watercycle-comparison": "true",
@@ -44749,10 +44855,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   React.createElement("strong", { id: "wcSignalDashboardTitle" }, "What the model is showing"),
                   React.createElement("span", null, "Current condition cues")
                 ),
-                React.createElement("span", { className: "wc-signal-focus-chip", "aria-label": journeyReplayIsScrubbed ? "Replay focus: " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focused stage: " + currentStageLabel }, journeyReplayIsScrubbed ? "Replay focus · " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focus · " + currentStageLabel)
+                React.createElement("span", { className: "wc-signal-focus-chip", "aria-label": journeyReplayIsScrubbed ? __alloT('stem.watercycle.replay_focus_aria', 'Replay focus: {stage}').replace('{stage}', wcSignalChartLabels[wcSignalChartStageIndex]) : __alloT('stem.watercycle.focused_stage_aria', 'Focused stage: {stage}').replace('{stage}', currentStageLabel) }, journeyReplayIsScrubbed ? "Replay focus · " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focus · " + currentStageLabel)
               ),
               React.createElement("p", { className: "wc-signal-dashboard-copy" }, "Bars and lines are independent 0–100 teaching cues. Read how a cue changes when you adjust conditions; they are not measured water amounts or a forecast."),
-              React.createElement("div", { className: "wc-signal-driver", role: "note", "data-wc-signal-driver": wcSignalDriver.key, "aria-label": "Current modeled driver: " + wcSignalDriver.label + ". Teaching comparison " + wcSignalDriver.value + " out of 100. " + wcSignalDriver.detail },
+              React.createElement("div", { className: "wc-signal-driver", role: "note", "data-wc-signal-driver": wcSignalDriver.key, "aria-label": __alloT('stem.watercycle.modeled_driver_aria', 'Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}').replace('{label}', wcSignalDriver.label).replace('{val}', wcSignalDriver.value).replace('{detail}', wcSignalDriver.detail) },
                 React.createElement("span", { className: "wc-signal-driver-kicker" }, "What matters most now"),
                 React.createElement("strong", null, wcSignalDriver.label),
                 React.createElement("span", { className: "wc-signal-driver-value" }, wcSignalDriver.value + "/100"),

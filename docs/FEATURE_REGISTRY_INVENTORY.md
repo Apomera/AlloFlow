@@ -9,19 +9,19 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 
 | Registry | Count |
 | --- | ---: |
-| commands | 416 |
+| commands | 419 |
 | panels | 34 |
 | resourceTypes | 26 |
 | sidebarControls | 18 |
 | stemTools | 152 |
 | selTools | 72 |
 | alloPacks | 101 |
-| hubCards | 86 |
+| hubCards | 91 |
 | appsScripts | 8 |
 | modules | 246 |
 | langPacks | 63 |
-| unitTestFiles | 11086 |
-| e2eSpecs | 1973 |
+| unitTestFiles | 11525 |
+| e2eSpecs | 2006 |
 
 ## Command palette
 
@@ -111,6 +111,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | generate_analysis | Analyze this source | student |  |  |
 | generate_full_pack | Generate the Full Pack |  |  |  |
 | generate_glossary | Make a vocabulary glossary |  |  |  |
+| generate_math | Make math practice | teacher |  |  |
 | generate_outline | Make a concept outline |  |  |  |
 | generate_quiz | Make a quiz from this |  |  |  |
 | generate_sentence_frames | Make writing supports |  |  |  |
@@ -329,6 +330,8 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | storybook_export_run | Export Adventure Storybook |  |  |  |
 | submit_work | Submit my work | student |  |  |
 | suggest_contextual_next_steps | Suggest 3 next steps |  |  |  |
+| suggest_lesson_adjustments |  |  |  |  |
+| suggest_resource_adjustments |  |  |  |  |
 | surprise_me_contextually | Surprise me with a useful next step |  |  |  |
 | switch_theme | Switch the theme (light / dark / high contrast) | all |  |  |
 | test_prep_hands_free_status | Check Test Prep voice status | all | researchHub |  |
@@ -854,9 +857,9 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 
 ## Hub cards
 
-### Educator Hub (26)
+### Educator Hub (31)
 
-lesson (Help me build a lesson), lumen (Lumen), document (Document Hub), whiteboard (Whiteboard), throughline (Learning Web: Unit Path), page-designer (Page Designer), video-studio (Video Studio), symbol-studio (Symbol Studio), allosheet (AlloSheet), directions (Lesson Directions), teaching-workspace (Teaching Workspace), polls-signups (Polls &amp; Sign-ups), teacher-dashboard (Teacher Dashboard), assessment-center (Assessment Center), dynamic-assessment (Dynamic Assessment), behavior-lens (BehaviorLens), report-writer (Report Writer), pdf-accessibility (PDF Accessibility), accessibility-lab (Accessibility Lab), community-catalog (Community Catalog), research-suite (Research Suite), professional-development (Professional Development), leadership-hub (Leadership Hub), school-rewards (School Rewards & Store), communications-studio (Communications Studio), family-bridge (Family Bridge)
+lesson (Help me build a lesson), lumen (Lumen), document (Document Hub), whiteboard (Whiteboard), throughline (Learning Web: Unit Path), text-adaptation (Text Adaptation), rubrics (Rubrics), page-designer (Page Designer), video-studio (Video Studio), symbol-studio (Symbol Studio), allosheet (AlloSheet), directions (Lesson Directions), teaching-workspace (Teaching Workspace), polls-signups (Polls &amp; Sign-ups), teacher-dashboard (Teacher Dashboard), gradebook (Gradebook), assessment-center (Assessment Center), dynamic-assessment (Dynamic Assessment), behavior-lens (BehaviorLens), iep-planning (IEP planning), report-writer (Report Writer), reading-supports (Reading supports), pdf-accessibility (PDF Accessibility), accessibility-lab (Accessibility Lab), community-catalog (Community Catalog), research-suite (Research Suite), professional-development (Professional Development), leadership-hub (Leadership Hub), school-rewards (School Rewards & Store), communications-studio (Communications Studio), family-bridge (Family Bridge)
 
 ### Learning Hub (16)
 
@@ -904,5 +907,5 @@ accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controll
 
 ## Tests
 
-- Unit test files: 11086
-- End-to-end specs: 1973
+- Unit test files: 11525
+- End-to-end specs: 2006

@@ -4128,13 +4128,13 @@
     var letters = 'ABCD';
 
     var makeTableHtml = function (act) {
-      var ths = act.tableHeaders.map(function (h) { return '<th>' + escHtml(h) + '</th>'; }).join('');
+      var ths = act.tableHeaders.map(function (h) { return '<th scope="col">' + escHtml(h) + '</th>'; }).join('');
       var rows = act.tableRows.map(function (r) {
         var tds = '<td><strong>' + escHtml(r) + '</strong></td>';
         for (var c = 1; c < act.tableHeaders.length; c++) tds += '<td class="fill">&nbsp;</td>';
         return '<tr>' + tds + '</tr>';
       }).join('\n');
-      return '<table><thead><tr>' + ths + '</tr></thead><tbody>' + rows + '</tbody></table>';
+      return '<table aria-label="' + escHtml(act.title || 'Exploration data table') + '"><thead><tr>' + ths + '</tr></thead><tbody>' + rows + '</tbody></table>';
     };
 
     var vocabRows = (s.vocabDefinitions || []).map(function (v) {
@@ -4165,7 +4165,7 @@
       '<p class="meta"><strong>Standard:</strong> ' + escHtml(s.standardLabel) + ' (' + escHtml(s.standardTitle) + ') · <strong>Simulation:</strong> ' + escHtml(s.simName) + ' (<code>' + escHtml(s.simFile) + '</code>)</p>\n' +
       '<div class="box"><strong>Expected Lab Trends &amp; Facilitation Note:</strong> ' + escHtml(s.teacherNotes) + '</div>\n' +
       '<h3>5-Question Assessment Check Key</h3>\n' +
-      '<table><thead><tr><th>#</th><th>Correct Answer</th><th>Rationale</th></tr></thead><tbody>\n' +
+      '<table aria-label="Assessment teacher answer key"><thead><tr><th scope="col">#</th><th scope="col">Correct Answer</th><th scope="col">Rationale</th></tr></thead><tbody>\n' +
       s.assessment.map(function (it, i) {
         return '<tr><td><strong>' + (i + 1) + '</strong></td><td><strong>' + letters.charAt(it.a) + '.</strong> ' + escHtml(it.choices[it.a]) + '</td><td>' + escHtml(it.exp) + '</td></tr>';
       }).join('\n') +
@@ -4186,12 +4186,12 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors: active){body,.box,table,th,td,.badge{background:Canvas;color:CanvasText;border-color:CanvasText}h2{color:CanvasText;border-bottom-color:CanvasText}.line{border-bottom-color:CanvasText}}' +
       '@media print{body{margin:0;padding:0}.key-page{border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<p class="meta"><span class="badge">' + escHtml(s.standardLabel) + '</span><span class="badge">Grades ' + escHtml(s.gradeBand) + '</span><span class="badge">' + escHtml(s.domain) + '</span></p>\n' +
       '<h1>Student Exploration: ' + escHtml(s.title) + '</h1>\n' +
       '<p class="meta"><strong>Code Name:</strong> _______________________ &nbsp; <strong>Date:</strong> _____________ &nbsp; <strong>AlloFlow Lab:</strong> ' + escHtml(s.simName) + '</p>\n' +
       '<h2>Vocabulary Sheet</h2>\n' +
-      '<table><thead><tr><th>Term</th><th>Student-Friendly Definition</th></tr></thead><tbody>\n' + vocabRows + '\n</tbody></table>\n' +
+      '<table aria-label="Exploration vocabulary definitions"><thead><tr><th scope="col">Term</th><th scope="col">Student-Friendly Definition</th></tr></thead><tbody>\n' + vocabRows + '\n</tbody></table>\n' +
       '<h2>Part 1: Prior Knowledge Questions (Before Opening the Simulation)</h2>\n<ol>' + priorHtml + '</ol>\n' +
       warmUpHtml +
       '<h2>Part 3: ' + escHtml(s.activityA.title) + '</h2>\n<p>' + escHtml(s.activityA.setup) + '</p>\n' +
@@ -4205,7 +4205,7 @@
       '<div class="box"><strong>Claim–Evidence–Reasoning (CER) Synthesis:</strong> ' + escHtml(s.cerPrompt) + '<div class="line"></div><div class="line"></div><div class="line"></div></div>\n' +
       '<h2>Part 5: 5-Question Assessment Check</h2>\n<ol class="q-list">' + assessHtml + '</ol>\n' +
       keyHtml +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildInteractiveExplorationSheetHtml(sheetId, opts) {
@@ -4391,7 +4391,7 @@
       return '<tr><td><strong>' + escHtml(v.term) + '</strong></td><td>' + escHtml(v.def) + '</td></tr>';
     }).join('\n');
 
-    var evHeaders = c.evidenceLog.tableHeaders.map(function (h) { return '<th>' + escHtml(h) + '</th>'; }).join('');
+    var evHeaders = c.evidenceLog.tableHeaders.map(function (h) { return '<th scope="col">' + escHtml(h) + '</th>'; }).join('');
     var evRows = c.evidenceLog.tableRows.map(function (r) {
       var tds = '<td><strong>' + escHtml(r) + '</strong></td>';
       for (var ci = 1; ci < c.evidenceLog.tableHeaders.length; ci++) tds += '<td class="fill">&nbsp;</td>';
@@ -4421,21 +4421,21 @@
       '<p class="meta"><strong>Role:</strong> ' + escHtml(c.role) + ' · <strong>Standard:</strong> ' + escHtml(c.standardLabel) + ' · <strong>Simulation:</strong> ' + escHtml(c.simName) + ' (<code>' + escHtml(c.simFile) + '</code>)</p>\n' +
       '<div class="box"><strong>Facilitation &amp; Maine Context:</strong> ' + escHtml(c.teacherNotes) + '</div>\n' +
       '<h3>Hypothesis Evaluation Key</h3>\n' +
-      '<table><thead><tr><th>Hypothesis</th><th>Verdict</th><th>Scientific Rationale</th></tr></thead><tbody>\n' +
+      '<table aria-label="Case hypothesis evaluation key"><thead><tr><th scope="col">Hypothesis</th><th scope="col">Verdict</th><th scope="col">Scientific Rationale</th></tr></thead><tbody>\n' +
       c.hypotheses.map(function (h) {
         return '<tr><td><strong>' + escHtml(h.label) + '</strong></td><td><strong>' + (h.supported ? 'SUPPORTED' : 'REFUTED') + '</strong></td><td>' + escHtml(h.rationale) + '</td></tr>';
       }).join('\n') +
       '\n</tbody></table>\n' +
       '<div class="box"><strong>CER Report Scoring Rubric:</strong> ' + escHtml(c.cerReport.rubricNotes) + '</div>\n' +
       '<h3>5-Question Case Mastery Check Key</h3>\n' +
-      '<table><thead><tr><th>#</th><th>Correct Answer</th><th>Rationale</th></tr></thead><tbody>\n' +
+      '<table aria-label="Assessment teacher answer key"><thead><tr><th scope="col">#</th><th scope="col">Correct Answer</th><th scope="col">Rationale</th></tr></thead><tbody>\n' +
       c.assessment.map(function (it, i) {
         return '<tr><td><strong>' + (i + 1) + '</strong></td><td><strong>' + letters.charAt(it.a) + '.</strong> ' + escHtml(it.choices[it.a]) + '</td><td>' + escHtml(it.exp) + '</td></tr>';
       }).join('\n') +
       '\n</tbody></table>\n</section>\n'
     );
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(c.title) + ' — Maine STEM Investigation Case</title>\n' +
@@ -4449,17 +4449,17 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors: active){body,.box,table,th,td,.badge{background:Canvas;color:CanvasText;border-color:CanvasText}h2{color:CanvasText;border-bottom-color:CanvasText}.line{border-bottom-color:CanvasText}}' +
       '@media print{body{margin:0}.key-page{border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<p class="meta"><span class="badge">STEM Case</span><span class="badge">Role: ' + escHtml(c.role) + '</span><span class="badge">' + escHtml(c.standardLabel) + '</span><span class="badge">Grades ' + escHtml(c.gradeBand) + '</span></p>\n' +
       '<h1>' + escHtml(c.title) + '</h1>\n' +
       '<p class="meta"><strong>Code Name:</strong> _______________________ &nbsp; <strong>Site:</strong> ' + escHtml(c.location) + ' &nbsp; <strong>Paired Lab:</strong> ' + escHtml(c.simName) + '</p>\n' +
       '<div class="box"><strong>Mission Briefing — ' + escHtml(c.briefing.headline) + '</strong><p>' + escHtml(c.briefing.phenomenon) + ' ' + escHtml(c.briefing.scenario) + '</p><p><strong>Mission Objective:</strong> ' + escHtml(c.briefing.missionObjective) + '</p><p><strong>Key Metrics Tracked:</strong> ' + escHtml(c.briefing.keyMetrics.join(' · ')) + '</p></div>\n' +
-      '<h2>Case Vocabulary</h2>\n<table><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody>\n' + vocabRows + '\n</tbody></table>\n' +
+      '<h2>Case Vocabulary</h2>\n<table aria-label="Case vocabulary definitions"><thead><tr><th scope="col">Term</th><th scope="col">Definition</th></tr></thead><tbody>\n' + vocabRows + '\n</tbody></table>\n' +
       '<h2>Step 1: ' + escHtml(c.evidenceLog.title) + '</h2>\n<p>' + escHtml(c.evidenceLog.setup) + '</p>\n' +
-      '<table><thead><tr>' + evHeaders + '</tr></thead><tbody>\n' + evRows + '\n</tbody></table>\n' +
+      '<table aria-label="' + escHtml(c.evidenceLog.title || 'Evidence log') + '"><thead><tr>' + evHeaders + '</tr></thead><tbody>\n' + evRows + '\n</tbody></table>\n' +
       '<ol>' + c.evidenceLog.guidingQuestions.map(function (q) { return '<li>' + escHtml(q) + '<div class="line"></div><div class="line"></div></li>'; }).join('') + '</ol>\n' +
       '<h2>Step 2: Hypothesis Testing Matrix</h2>\n<p>Compare the three competing claims below against your recorded simulation evidence:</p>\n' +
-      '<table><thead><tr><th>Competing Claim</th><th>What Evidence Would Show If True</th><th>Verdict</th></tr></thead><tbody>\n' + hypRows + '\n</tbody></table>\n' +
+      '<table aria-label="Hypothesis testing matrix"><thead><tr><th scope="col">Competing Claim</th><th scope="col">What Evidence Would Show If True</th><th scope="col">Verdict</th></tr></thead><tbody>\n' + hypRows + '\n</tbody></table>\n' +
       '<h2>Step 3: Guided CER Scientific Report</h2>\n' +
       '<div class="box"><p><strong>Report Prompt:</strong> ' + escHtml(c.cerReport.prompt) + '</p>' +
       '<p><strong>Claim Starter:</strong> <em>' + escHtml(c.cerReport.claimStarter) + '</em></p><div class="line"></div><div class="line"></div>' +
@@ -4467,7 +4467,7 @@
       '<p><strong>Scientific Reasoning:</strong> ' + escHtml(c.cerReport.reasoningPrompt) + '</p><div class="line"></div><div class="line"></div><div class="line"></div></div>\n' +
       '<h2>Step 4: 5-Question Case Mastery Check</h2>\n<ol class="q-list">' + assessHtml + '</ol>\n' +
       keyHtml +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildInteractiveStemCaseHtml(caseId, opts) {

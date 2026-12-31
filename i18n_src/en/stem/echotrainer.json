@@ -952,6 +952,10 @@
     "sea_limits": "The three sea floors are made up. Everyone starts with the same ones, so you can compare maps with your class.",
     "sea_title": "Map the sea floor",
     "sea_xp_calc": "Depth worked out: 5 XP.",
-    "sea_xp": "Found it: 10 XP."
+    "sea_xp": "Found it: 10 XP.",
+    "sr_sheet_exported": "Exported printable zero-PII EchoTrainer Lab Sheet (.html).",
+    "toast_sheet_exported": "EchoTrainer Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII EchoTrainer Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)"
   }
 }

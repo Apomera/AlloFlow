@@ -6295,7 +6295,8 @@ function buildWorld(T,kit) {
       }else{
         var dest=journey.next?journey.next.id:'report';
         step='continue';action=function(){jumpTo(dest);};
-        label=stations.find(function(row){return row[0]===dest;})[1];
+        var _st=stations.find(function(row){return row[0]===dest;});
+        label=_st?_st[1]:'';
         caption=__alloT('stem.butterfly.ux_all_sites','All three reference patches recorded.');
       }
       return h('div',{className:'bf-route','data-bf-action':step},

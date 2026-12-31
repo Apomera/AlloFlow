@@ -7609,7 +7609,7 @@
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             if (typeof announceToSR === 'function') announceToSR(__alloT('stem.chembalance.sr_sheet_exported', 'Exported printable zero-PII Chemistry Lab Sheet HTML.'));
           } catch (_) {}
         };
@@ -7617,7 +7617,7 @@
         // ════════════════════════════════════════
         // RENDER
         // ════════════════════════════════════════
-        return h('div', { className: (prefersReducedMotion ? 'max-w-4xl mx-auto chem-reduce-motion' : 'max-w-4xl mx-auto animate-in fade-in duration-200') + (isDarkMode ? ' chem-dark-mode' : (ctx.isContrast ? ' chem-hc-mode' : '')) },
+        return h('div', { style: { maxWidth: '100%', overflowX: 'hidden' }, className: (prefersReducedMotion ? 'max-w-4xl mx-auto chem-reduce-motion' : 'max-w-4xl mx-auto animate-in fade-in duration-200') + (isDarkMode ? ' chem-dark-mode' : (ctx.isContrast ? ' chem-hc-mode' : '')) },
 
           // ── Header — Bespoke Chemistry Workbench Bar ──
           h('div', {
@@ -7844,7 +7844,7 @@
 
             // Hub view
             if (atHub) {
-              elements.push(h('div', { key: 'hub-cards', className: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-3' },
+              elements.push(h('div', { key: 'hub-cards', className: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-2.5' },
                 CHEM_CATEGORIES.map(function(c) {
                   var pal = catStyle(c.color);
                   return h('button', {
@@ -7853,12 +7853,12 @@
                     onClick: function() { setCategory(c.id); goSection(c.sections[0]); },
                     title: c.desc,
                     'aria-label': t('stem.chembalance.open_category_aria', 'Open {label}').replace('{label}', c.label),
-                    className: 'text-left p-3 rounded-xl bg-white border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                    style: { borderColor: pal.border, background: pal.soft, boxShadow: '0 10px 22px rgba(15, 23, 42, 0.07)' }
+                    className: 'text-left p-2.5 rounded-xl bg-white border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                    style: { borderColor: pal.border, background: pal.soft, boxShadow: '0 6px 16px rgba(15, 23, 42, 0.06)' }
                   },
-                    h('div', { className: 'text-2xl mb-1' }, c.icon),
-                    h('div', { className: 'text-sm font-bold mb-1', style: { color: pal.ink } }, c.label),
-                    h('div', { className: 'text-xs text-slate-600 italic mb-1 leading-snug' }, __alloT('stem.chembalance.' + (c.id) + '_desc', c.desc)),
+                    h('div', { className: 'text-xl mb-0.5' }, c.icon),
+                    h('div', { className: 'text-sm font-bold mb-0.5', style: { color: pal.ink } }, c.label),
+                    h('div', { className: 'text-xs text-slate-600 italic mb-0.5 leading-snug' }, __alloT('stem.chembalance.' + (c.id) + '_desc', c.desc)),
                     h('div', { className: 'text-xs font-mono font-bold', style: { color: pal.count } }, c.sections.length + ' sub-tools')
                   );
                 })
@@ -8365,7 +8365,7 @@
                 })
               ),
               // Atom counts (with delta indicator showing which side needs how many more)
-              h('div', { className: 'flex justify-center gap-4 mb-4' },
+              h('div', { className: 'flex flex-wrap justify-center gap-3 mb-4' },
                 Object.keys(preset.atoms).map(function(atom) {
                   var left = leftAtoms[atom] || 0;
                   var right = rightAtoms[atom] || 0;
@@ -8503,6 +8503,98 @@
                 h('details', { className: 'mt-2 text-xs text-slate-700' },
                   h('summary', { className: 'cursor-pointer font-bold text-indigo-700' }, __alloT('stem.chembalance.subscript_why_summary', 'Why can’t I just change the small numbers?')),
                   h('p', { className: 'mt-1 leading-relaxed' }, __alloT('stem.chembalance.subscript_why_body', 'A subscript is part of what the substance IS: H₂O is water, H₂O₂ is hydrogen peroxide — a bleach. Change a subscript and you have changed the chemical, not balanced it. A coefficient only says how many copies of that molecule take part, so coefficients are the only numbers balancing is allowed to touch.'))
+                )
+              );
+            })(),
+            // ── Track 7: Stoichiometric Scaling & Conservation-of-Mass Proof Bench (non-spoiler) ──
+            (function() {
+              var mb = (d._massBench && typeof d._massBench === 'object') ? d._massBench : {};
+              var mBase = (mb.base && typeof mb.base === 'object' && mb.base.preset === preset.name && Array.isArray(mb.base.coeffs) && mb.base.coeffs.length === numSlots) ? mb.base : null;
+              var curGcd = coeffs.reduce(function(acc, v) { return _chemGcd(acc, v); }, coeffs[0] || 1);
+              var curDiff = Math.abs(massLeft - massRight);
+              var canDouble = coeffs.every(function(c) { return c * 2 <= 12; });
+              var snapNow = function() {
+                return { preset: preset.name, coeffs: coeffs.slice(), massLeft: massLeft, massRight: massRight, diff: curDiff, balanced: isBalanced };
+              };
+              var freezeMass = function() { upd('_massBench', { base: snapNow(), trial: null }); };
+              var runMassTrial = function(kind) {
+                var base = mBase || snapNow();
+                var nextC = coeffs.slice();
+                if (kind === 'double') {
+                  if (!canDouble) return;
+                  nextC = coeffs.map(function(c) { return c * 2; });
+                } else if (kind === 'reduce') {
+                  if (curGcd <= 1) return;
+                  nextC = coeffs.map(function(c) { return Math.max(1, Math.round(c / curGcd)); });
+                } else {
+                  nextC = coeffs.map(function() { return 1; });
+                }
+                updMulti({ coefficients: nextC, feedback: null, _massBench: { base: base, trial: kind } });
+              };
+              var restoreMass = function() {
+                if (!mBase) return;
+                updMulti({ coefficients: mBase.coeffs.slice(), feedback: null, _massBench: { base: mBase, trial: null } });
+              };
+              var clearMass = function() { upd('_massBench', null); };
+              var massRatio = (mBase && mBase.massLeft > 0.01) ? (massLeft / mBase.massLeft) : null;
+              var maxM = Math.max(1, massLeft, massRight, mBase ? Math.max(mBase.massLeft, mBase.massRight) : 0);
+              var bg = ctx.isContrast ? '#000000' : isDarkMode ? '#0f172a' : '#f7fee7';
+              var bd = ctx.isContrast ? '#ffff00' : isDarkMode ? '#4d7c0f' : '#a3e635';
+              var cardBg = ctx.isContrast ? '#000000' : isDarkMode ? '#1e293b' : '#ffffff';
+              var ink = ctx.isContrast ? '#ffffff' : isDarkMode ? '#f1f5f9' : '#0f172a';
+              var soft = ctx.isContrast ? '#ffff00' : isDarkMode ? '#cbd5e1' : '#334155';
+              var lawNote = isBalanced && curGcd > 1
+                ? __alloT('stem.chembalance.mass_bench_reducible', 'Mass is conserved (Δ = 0.00 g), and all coefficients share factor ÷{g}. Use Reduce ÷GCD for simplest whole-number stoichiometry.').replace('{g}', String(curGcd))
+                : isBalanced
+                  ? __alloT('stem.chembalance.mass_bench_simplest', 'Simplest balanced ratio (GCD = 1, Δ = 0.00 g). Try Scale ×2 to prove Lavoisier mass conservation holds under whole-number scaling.')
+                  : __alloT('stem.chembalance.mass_bench_unbalanced', 'Not conserved yet (Δ = {d} g). Scaling an unbalanced equation ×2 doubles the deficit — adjust individual coefficients first.').replace('{d}', curDiff.toFixed(2));
+              return h('section', {
+                'data-chem-mass-bench': 'true',
+                'aria-label': __alloT('stem.chembalance.mass_bench_title', 'Stoichiometric scaling & mass-conservation proof'),
+                className: 'rounded-xl p-3 mt-3 space-y-2',
+                style: { background: bg, border: '1px solid ' + bd, color: ink }
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('strong', { className: 'text-xs font-black', style: { color: ctx.isContrast ? '#ffff00' : isDarkMode ? '#bef264' : '#3f6212' } }, '⚖️ ' + __alloT('stem.chembalance.mass_bench_title', 'Stoichiometric scaling & mass-conservation proof')),
+                  h('div', { className: 'flex flex-wrap gap-1.5' },
+                    h('button', { type: 'button', 'data-chem-mass-freeze': 'true', onClick: freezeMass, className: 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-lime-700 text-white hover:bg-lime-800' }, '📌 ' + __alloT('stem.chembalance.mass_freeze', 'Freeze ratios')),
+                    mBase && h('button', { type: 'button', 'data-chem-mass-restore': 'true', onClick: restoreMass, style: { background: cardBg, color: ink, borderColor: bd }, className: 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border' }, '↺ ' + __alloT('stem.chembalance.mass_restore', 'Restore baseline')),
+                    mBase && h('button', { type: 'button', 'data-chem-mass-clear': 'true', onClick: clearMass, style: { background: cardBg, color: ink, borderColor: bd }, className: 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border' }, __alloT('stem.chembalance.mass_clear', 'Clear'))
+                  )
+                ),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.chembalance.mass_trials_group', 'Coefficient scaling tests'), className: 'flex flex-wrap gap-1.5' },
+                  h('button', { type: 'button', 'data-chem-mass-trial': 'double', disabled: !canDouble, onClick: function() { runMassTrial('double'); }, style: { background: cardBg, color: ink, borderColor: bd }, className: 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border disabled:opacity-40' }, '×2 ' + __alloT('stem.chembalance.mass_scale_2x', 'Scale All ×2')),
+                  h('button', { type: 'button', 'data-chem-mass-trial': 'reduce', disabled: curGcd <= 1, onClick: function() { runMassTrial('reduce'); }, style: { background: cardBg, color: ink, borderColor: bd }, className: 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border disabled:opacity-40' }, '÷ ' + __alloT('stem.chembalance.mass_reduce_gcd', 'Reduce ÷GCD') + (curGcd > 1 ? ' (÷' + curGcd + ')' : '')),
+                  h('button', { type: 'button', 'data-chem-mass-trial': 'ones', onClick: function() { runMassTrial('ones'); }, style: { background: cardBg, color: ink, borderColor: bd }, className: 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border' }, '1:1 ' + __alloT('stem.chembalance.mass_reset_ones', 'All 1s'))
+                ),
+                h('svg', { 'data-chem-mass-svg': 'true', viewBox: '0 0 360 72', role: 'img', 'aria-label': __alloT('stem.chembalance.mass_svg_aria', 'Mass comparison: reactants {l} grams, products {r} grams, difference {d} grams').replace('{l}', massLeft.toFixed(2)).replace('{r}', massRight.toFixed(2)).replace('{d}', curDiff.toFixed(2)), style: { width: '100%', maxWidth: 500, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 8, border: '1px solid #334155' } },
+                  h('text', { x: 8, y: 21, fontSize: 10.5, fontWeight: 700, fill: '#7dd3fc' }, __alloT('stem.chembalance.reactants', 'Reactants')),
+                  h('rect', { x: 82, y: 10, width: 190, height: 13, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#475569', strokeWidth: 1 }),
+                  mBase && h('rect', { x: 82, y: 10, width: Math.min(190, (mBase.massLeft / maxM) * 190), height: 13, rx: 4, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.5, strokeDasharray: '4 2' }),
+                  h('rect', { x: 82, y: 12, width: Math.min(190, (massLeft / maxM) * 190), height: 9, rx: 3, fill: '#38bdf8' }),
+                  h('text', { x: 278, y: 20, fontSize: 10.5, fontWeight: 800, fill: '#f8fafc' }, massLeft.toFixed(1) + ' g'),
+                  h('text', { x: 8, y: 45, fontSize: 10.5, fontWeight: 700, fill: '#6ee7b7' }, __alloT('stem.chembalance.products', 'Products')),
+                  h('rect', { x: 82, y: 34, width: 190, height: 13, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#475569', strokeWidth: 1 }),
+                  mBase && h('rect', { x: 82, y: 34, width: Math.min(190, (mBase.massRight / maxM) * 190), height: 13, rx: 4, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.5, strokeDasharray: '4 2' }),
+                  h('rect', { x: 82, y: 36, width: Math.min(190, (massRight / maxM) * 190), height: 9, rx: 3, fill: isBalanced ? '#34d399' : '#f59e0b' }),
+                  h('text', { x: 278, y: 44, fontSize: 10.5, fontWeight: 800, fill: '#f8fafc' }, massRight.toFixed(1) + ' g'),
+                  h('text', { x: 8, y: 64, fontSize: 9.5, fontWeight: 600, fill: '#cbd5e1' }, __alloT('stem.chembalance.mass_svg_legend', 'Solid: current molar mass · Dashed gold: frozen baseline'))
+                ),
+                h('div', { 'data-chem-mass-delta': 'true', className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                  h('div', { className: 'rounded-lg p-2', style: { background: cardBg, border: '1px solid ' + bd } },
+                    h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: soft } }, __alloT('stem.chembalance.mass_card_ratio', 'Coefficient ratio')),
+                    h('div', { className: 'font-mono font-black' }, coeffs.join(' : ')),
+                    h('div', { className: 'font-mono text-[0.6875rem]', style: { color: soft } }, 'GCD = ' + curGcd + (massRatio !== null ? (' · ' + massRatio.toFixed(2) + '×') : ''))
+                  ),
+                  h('div', { className: 'rounded-lg p-2', style: { background: cardBg, border: '1px solid ' + bd } },
+                    h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: soft } }, __alloT('stem.chembalance.mass_card_diff', 'Mass imbalance |Δm|')),
+                    h('div', { className: 'font-mono font-black' }, curDiff.toFixed(2) + ' g'),
+                    mBase && h('div', { className: 'font-mono text-[0.6875rem]', style: { color: soft } }, __alloT('stem.chembalance.mass_base_diff', 'Base Δ ') + mBase.diff.toFixed(2) + ' g')
+                  ),
+                  h('div', { className: 'rounded-lg p-2', style: { background: cardBg, border: '1px solid ' + bd } },
+                    h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: soft } }, __alloT('stem.chembalance.mass_card_law', 'Stoichiometry status')),
+                    h('div', { className: 'text-[0.6875rem] leading-snug' }, lawNote)
+                  )
                 )
               );
             })(),

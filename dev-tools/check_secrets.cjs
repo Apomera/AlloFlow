@@ -98,6 +98,9 @@ const reviewedAudio = new Map([
   ['packets_read_aloud_life_skills.js', [
     'c9747b8460a7f81b13260a1d9b3abb6eb4599ad03e1fe2493e2997bbf800556a',
   ]],
+  ['packets_read_aloud_math_secondary.js', [
+    '797c824d61577d5082d690a1b99a5511f4192d8f7fbc099e3a75358664f55986',
+  ]],
   ['packets_story_trail_bram.js', [
     '43698238b90119c84cc2b55afbe31458f8acb60d900f21adef36ed60c35d890b',
   ]],

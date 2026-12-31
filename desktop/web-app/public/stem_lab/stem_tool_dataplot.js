@@ -1118,7 +1118,7 @@ window.StemLab = window.StemLab || {
       'bg-emerald-50': '#06281d', 'bg-emerald-100': '#0a3a2a', 'bg-amber-50': '#2b1e07', 'bg-amber-100': '#3b2a08', 'bg-red-50': '#2d1215', 'bg-red-100': '#3f1519',
       'bg-violet-50': '#1e1638', 'bg-indigo-50': '#1a1d3d', 'bg-sky-50': '#0b2236', 'bg-sky-100': '#0c2a44', 'bg-pink-200': '#4a1530',
       'bg-teal-700': '#0f766e', 'bg-amber-700': '#92400e', 'bg-violet-700': '#6d28d9', 'bg-indigo-700': '#4338ca', 'bg-red-700': '#b91c1c', 'bg-pink-700': '#be185d', 'bg-sky-800': '#075985' },
-    color: { 'text-slate-700': '#e2e8f0', 'text-slate-800': '#e2e8f0', 'text-slate-900': '#f8fafc', 'text-teal-800': '#5eead4', 'text-teal-900': '#99f6e4', 'text-cyan-900': '#a5f3fc',
+    color: { 'text-slate-700': '#e2e8f0', 'text-slate-800': '#e2e8f0', 'text-slate-900': '#f8fafc', 'text-teal-800': '#5eead4', 'text-teal-900': '#99f6e4', 'text-cyan-900': '#a5f3fc', 'text-cyan-950': '#cffafe',
       'text-emerald-700': '#6ee7b7', 'text-emerald-800': '#6ee7b7', 'text-emerald-900': '#a7f3d0', 'text-amber-800': '#fcd34d', 'text-amber-900': '#fde68a',
       'text-red-700': '#fca5a5', 'text-red-800': '#fca5a5', 'text-red-900': '#fecaca', 'text-violet-800': '#c4b5fd', 'text-violet-900': '#ddd6fe', 'text-purple-800': '#d8b4fe',
       'text-indigo-800': '#a5b4fc', 'text-indigo-900': '#c7d2fe', 'text-sky-800': '#7dd3fc', 'text-sky-900': '#bae6fd', 'text-pink-800': '#f9a8d4', 'text-pink-900': '#fbcfe8', 'text-rose-800': '#fda4af' },
@@ -1127,7 +1127,7 @@ window.StemLab = window.StemLab || {
       'border-amber-200': '#78350f', 'border-amber-300': '#92400e', 'border-amber-400': '#d97706', 'border-amber-700': '#f59e0b', 'border-red-200': '#7f1d1d', 'border-red-300': '#b91c1c', 'border-red-400': '#ef4444', 'border-red-700': '#f87171',
       'border-violet-200': '#5b21b6', 'border-violet-300': '#6d28d9', 'border-violet-700': '#a78bfa', 'border-indigo-100': '#312e81', 'border-indigo-200': '#3730a3', 'border-indigo-300': '#4338ca', 'border-indigo-400': '#6366f1', 'border-indigo-500': '#818cf8', 'border-indigo-700': '#a5b4fc',
       'border-sky-300': '#0369a1', 'border-sky-700': '#38bdf8', 'border-sky-800': '#38bdf8', 'border-pink-200': '#9d174d' },
-    hoverBg: { 'hover\\:bg-teal-50': '#134e4a', 'hover\\:bg-teal-100': '#134e4a', 'hover\\:bg-slate-100': '#334155', 'hover\\:bg-slate-200': '#334155', 'hover\\:bg-indigo-50': '#272b5c',
+    hoverBg: { 'hover\\:bg-teal-50': '#134e4a', 'hover\\:bg-teal-100': '#134e4a', 'hover\\:bg-cyan-100': '#164e63', 'hover\\:bg-slate-100': '#334155', 'hover\\:bg-slate-200': '#334155', 'hover\\:bg-indigo-50': '#272b5c',
       'hover\\:bg-red-50': '#3f1519', 'hover\\:bg-amber-100': '#4a3510', 'hover\\:bg-violet-100': '#3b2a6b' },
     hoverColor: { 'hover\\:text-teal-800': '#99f6e4' }
   };
@@ -3161,6 +3161,130 @@ window.StemLab = window.StemLab || {
           // The model sits right under the chart (6-8: the student's line comes first).
           renderMyLineResult(),
           renderRegressionBox(),
+          // ── Track 6: Outlier Sensitivity & Robustness Proof Bench (non-spoiler: respects modelHidden) ──
+          !stepMode && !isK5 && (function () {
+            var ob = obj(d._outlierBench);
+            var obBase = ob.base && typeof ob.base === 'object' ? ob.base : null;
+            var obTrial = ob.trial || null;
+            var loadStarter = function () {
+              if (datasetLibrary.length > 0) {
+                upd('dsPick', datasetLibrary[0].id);
+                loadDataset(datasetLibrary[0]);
+              }
+            };
+            var makeBaseSnap = function () {
+              return {
+                pts: points.map(function (p) { return { x: p.x, y: p.y }; }),
+                meanY: meanY, medY: yMedian, iqr: iqr, sd: stdDev, r: pearsonR
+              };
+            };
+            var freezeOutlierBase = function () {
+              if (n < 3) return;
+              upd('_outlierBench', { base: makeBaseSnap(), trial: null });
+              say(t('stem.dataplot.sr_outlier_frozen', 'Dataset frozen as baseline for outlier comparison.'));
+            };
+            var runOutlierTrial = function (kind) {
+              if (n < 3) return;
+              var base = obBase || makeBaseSnap();
+              var srcPts = base.pts.map(function (p) { return { x: p.x, y: p.y }; });
+              var nextPts;
+              if (kind === 'highOutlier') {
+                var xs0 = srcPts.map(function (p) { return p.x; });
+                var ys0 = srcPts.map(function (p) { return p.y; });
+                var maxX0 = Math.max.apply(null, xs0), minX0 = Math.min.apply(null, xs0);
+                var maxY0 = Math.max.apply(null, ys0), minY0 = Math.min.apply(null, ys0);
+                var spanY = Math.max(10, (maxY0 - minY0) * 2.5);
+                var spanX = Math.max(1, (maxX0 - minX0) * 0.15);
+                nextPts = srcPts.concat([{ x: Math.round((maxX0 + spanX) * 10) / 10, y: Math.round((maxY0 + spanY) * 10) / 10 }]);
+              } else {
+                nextPts = srcPts.map(function (p) { return { x: p.x, y: Math.round((p.y + 5) * 100) / 100 }; });
+              }
+              updMulti({ points: nextPts, undoStack: pushUndo(), view: null, viewPrev: null, exploreIdx: -1, _outlierBench: { base: base, trial: kind } });
+              say(kind === 'highOutlier' ? t('stem.dataplot.sr_outlier_injected', 'High outlier injected. Compare how much the mean moved versus the median.') : t('stem.dataplot.sr_shift_applied', 'Added 5 to every y value. Compare how center shifted while spread stayed invariant.'));
+            };
+            var restoreOutlierBase = function () {
+              if (!obBase || !Array.isArray(obBase.pts)) return;
+              updMulti({ points: obBase.pts.map(function (p) { return { x: p.x, y: p.y }; }), undoStack: pushUndo(), view: null, viewPrev: null, exploreIdx: -1, _outlierBench: { base: obBase, trial: null } });
+              say(t('stem.dataplot.sr_outlier_restored', 'Baseline dataset restored.'));
+            };
+            var clearOutlierBench = function () { upd('_outlierBench', null); };
+            var dMean = obBase && n >= 3 ? (meanY - obBase.meanY) : null;
+            var dMed = obBase && n >= 3 ? (yMedian - obBase.medY) : null;
+            var dIqr = obBase && n >= 3 ? (iqr - obBase.iqr) : null;
+            var dSd = obBase && n >= 3 ? (stdDev - obBase.sd) : null;
+            var fmtSigned = function (v) { return (v > 0.005 ? '▲ +' : v < -0.005 ? '▼ ' : '= ') + fmtNum(v, 2); };
+            var ruleNote = !obBase ? t('stem.dataplot.outlier_idle_note', 'Freeze your dataset, then inject an outlier or shift every y by +5 to test mean vs. median robustness.')
+              : obTrial === 'highOutlier' ? t('stem.dataplot.outlier_rule_pull', 'Outlier pull: the mean shifts sharply toward extreme values while the median resists.')
+              : obTrial === 'shift5' ? t('stem.dataplot.outlier_rule_shift', 'Translation invariance: shifting all y by +5 moves mean & median by +5 while IQR and σ stay unchanged (Δ = 0).')
+              : t('stem.dataplot.outlier_rule_custom', 'Compare live center and spread against your frozen baseline.');
+            var benchBg = isContrast ? '#000000' : isDarkUI ? '#1e293b' : '#f0fdfa';
+            var benchBd = isContrast ? '#ffff00' : isDarkUI ? '#0d9488' : '#5eead4';
+            var cardBg = isContrast ? '#000000' : isDarkUI ? '#0f172a' : '#ffffff';
+            var cardInk = isContrast ? '#ffffff' : isDarkUI ? '#e2e8f0' : '#0f172a';
+            return h('section', {
+              'data-dataplot-outlier-bench': 'true',
+              'aria-label': t('stem.dataplot.outlier_bench_title', 'Outlier sensitivity & robustness proof'),
+              className: 'rounded-xl p-3 space-y-2',
+              style: { backgroundColor: benchBg, border: '1px solid ' + benchBd, color: cardInk }
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('strong', { className: 'text-xs font-black', style: { color: isContrast ? '#ffff00' : isDarkUI ? '#5eead4' : '#0f766e' } }, '⚖️ ' + t('stem.dataplot.outlier_bench_title', 'Outlier sensitivity & robustness proof')),
+                n < 3
+                  ? h('button', { type: 'button', 'data-dp-outlier-load': 'true', onClick: loadStarter, style: Object.assign({ minHeight: 36 }, chipStyle), className: 'px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white hover:bg-teal-800' }, '📊 ' + t('stem.dataplot.outlier_load_starter', 'Load starter dataset'))
+                  : h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                      h('button', { type: 'button', 'data-dp-outlier-freeze': 'true', onClick: freezeOutlierBase, style: Object.assign({ minHeight: 36 }, chipStyle), className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white hover:bg-teal-800' }, '📌 ' + t('stem.dataplot.outlier_freeze', 'Freeze baseline')),
+                      obBase && h('button', { type: 'button', 'data-dp-outlier-restore': 'true', onClick: restoreOutlierBase, style: Object.assign({ minHeight: 36 }, chipStyle), className: 'px-2.5 py-1 rounded-lg text-xs font-bold border border-teal-700 bg-white text-teal-900 hover:bg-teal-50' }, '↺ ' + t('stem.dataplot.outlier_restore', 'Restore baseline')),
+                      obBase && h('button', { type: 'button', 'data-dp-outlier-clear': 'true', onClick: clearOutlierBench, style: Object.assign({ minHeight: 36 }, chipStyle), className: 'px-2 py-1 rounded-lg text-xs font-bold border border-slate-400 bg-white text-slate-800 hover:bg-slate-100' }, t('stem.dataplot.outlier_clear', 'Clear'))
+                    )
+              ),
+              n >= 3 && h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.dataplot.outlier_trials_group', 'Single-variable dataset tests') },
+                h('span', { className: 'text-xs font-bold', style: { color: INK.muted } }, t('stem.dataplot.outlier_test_label', 'Test robustness:')),
+                h('button', { type: 'button', 'data-dp-outlier-trial': 'highOutlier', 'aria-pressed': obTrial === 'highOutlier', onClick: function () { runOutlierTrial('highOutlier'); }, style: Object.assign({ minHeight: 36 }, chipStyle), className: 'px-2.5 py-1 rounded-lg text-xs font-bold border ' + (obTrial === 'highOutlier' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-amber-900 border-amber-600 hover:bg-amber-50') }, '⚡ ' + t('stem.dataplot.outlier_inject_btn', 'Inject High Outlier')),
+                h('button', { type: 'button', 'data-dp-outlier-trial': 'shift5', 'aria-pressed': obTrial === 'shift5', onClick: function () { runOutlierTrial('shift5'); }, style: Object.assign({ minHeight: 36 }, chipStyle), className: 'px-2.5 py-1 rounded-lg text-xs font-bold border ' + (obTrial === 'shift5' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-indigo-900 border-indigo-600 hover:bg-indigo-50') }, '⚖️ ' + t('stem.dataplot.outlier_shift_btn', 'Shift All y + 5'))
+              ),
+              n >= 3 && obBase && (function () {
+                var vals = [obBase.meanY, obBase.medY, meanY, yMedian];
+                var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+                var padV = Math.max(1, (hi - lo) * 0.25);
+                var sMin = lo - padV, sMax = hi + padV;
+                var mapX = function (v) { return 24 + ((v - sMin) / (sMax - sMin || 1)) * 312; };
+                return h('svg', {
+                  'data-dp-outlier-svg': 'true',
+                  viewBox: '0 0 360 72',
+                  role: 'img',
+                  'aria-label': t('stem.dataplot.mean_median_shift_aria', 'Mean moved from {baseMean} to {curMean}; median moved from {baseMed} to {curMed}').replace('{baseMean}', fmtNum(obBase.meanY, 2)).replace('{curMean}', fmtNum(meanY, 2)).replace('{baseMed}', fmtNum(obBase.medY, 2)).replace('{curMed}', fmtNum(yMedian, 2)),
+                  style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', background: cardBg, borderRadius: 8, border: '1px solid ' + benchBd }
+                },
+                  h('text', { x: 10, y: 15, fontSize: 10, fontWeight: 700, fill: INK.muted }, 'Baseline (dashed) vs. Current (solid)'),
+                  h('line', { x1: 24, y1: 38, x2: 336, y2: 38, stroke: INK.axis, strokeWidth: 1.5 }),
+                  h('line', { x1: mapX(obBase.medY), y1: 24, x2: mapX(obBase.medY), y2: 52, stroke: isContrast ? '#00ffff' : '#0284c7', strokeWidth: 2, strokeDasharray: '3 2' }),
+                  h('circle', { cx: mapX(obBase.meanY), cy: 38, r: 5, fill: 'none', stroke: isContrast ? '#ffff00' : '#d97706', strokeWidth: 2, strokeDasharray: '2 2' }),
+                  h('line', { x1: mapX(yMedian), y1: 22, x2: mapX(yMedian), y2: 54, stroke: isContrast ? '#00ffff' : '#0f766e', strokeWidth: 3 }),
+                  h('polygon', { points: mapX(meanY) + ',26 ' + (mapX(meanY) - 6) + ',38 ' + (mapX(meanY) + 6) + ',38', fill: isContrast ? '#ff8080' : '#dc2626' }),
+                  h('text', { x: 24, y: 66, fontSize: 10, fontWeight: 700, fill: isContrast ? '#00ffff' : '#0f766e' }, '| Median ' + fmtNum(yMedian, 2)),
+                  h('text', { x: 336, y: 66, fontSize: 10, fontWeight: 700, textAnchor: 'end', fill: isContrast ? '#ff8080' : '#dc2626' }, '▲ Mean ' + fmtNum(meanY, 2))
+                );
+              })(),
+              n >= 3 && h('div', { 'data-dp-outlier-delta': 'true', className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                h('div', { className: 'rounded-lg p-2 border', style: { backgroundColor: cardBg, borderColor: benchBd } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: INK.muted } }, t('stem.dataplot.outlier_mean_card', 'Mean y')),
+                  h('div', { className: 'font-mono font-black' }, obBase ? (fmtNum(obBase.meanY, 2) + ' → ' + fmtNum(meanY, 2)) : fmtNum(meanY, 2)),
+                  dMean !== null && h('div', { className: 'font-mono text-[0.6875rem]' }, fmtSigned(dMean))
+                ),
+                h('div', { className: 'rounded-lg p-2 border', style: { backgroundColor: cardBg, borderColor: benchBd } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: INK.muted } }, t('stem.dataplot.outlier_med_card', 'Median y')),
+                  h('div', { className: 'font-mono font-black' }, obBase ? (fmtNum(obBase.medY, 2) + ' → ' + fmtNum(yMedian, 2)) : fmtNum(yMedian, 2)),
+                  dMed !== null && h('div', { className: 'font-mono text-[0.6875rem]' }, fmtSigned(dMed))
+                ),
+                h('div', { className: 'rounded-lg p-2 border', style: { backgroundColor: cardBg, borderColor: benchBd } },
+                  h('div', { className: 'text-[0.6875rem] font-bold uppercase', style: { color: INK.muted } }, t('stem.dataplot.outlier_spread_card', 'Spread (IQR / σ)')),
+                  h('div', { className: 'font-mono font-black' }, 'IQR ' + fmtNum(iqr, 2) + ' · σ ' + fmtNum(stdDev, 2)),
+                  dIqr !== null && h('div', { className: 'font-mono text-[0.6875rem]' }, 'ΔIQR ' + fmtSigned(dIqr) + ' · Δσ ' + fmtSigned(dSd))
+                )
+              ),
+              h('p', { className: 'text-xs leading-snug', style: { color: INK.muted } }, ruleNote)
+            );
+          })(),
           // Hear + explore
           n > 0 && h('div', { className: 'flex gap-2 flex-wrap items-center' },
             h('button', { type: 'button', style: bigStyle, 'data-dataplot-read': true, onClick: readDescription, 'aria-describedby': 'dp-chart-desc', className: 'px-3 py-1 rounded-lg text-xs font-bold border border-indigo-700 text-indigo-800 bg-white hover:bg-indigo-50' }, '🔊 ' + t('stem.graph_access.read_aloud', 'Read aloud')),
@@ -5169,7 +5293,7 @@ window.StemLab = window.StemLab || {
       var renderStartHere = function () {
         var doneCount = pathDoneFlags.filter(Boolean).length, nextIdx = pathDoneFlags.indexOf(false), open = d.pathOpen === true;
         var nextStep = nextIdx >= 0 ? pathSteps[nextIdx] : null;
-        return h('section', { 'data-dataplot-path': pathLevel, 'aria-labelledby': 'dp-path-title', className: 'rounded-xl border border-cyan-300 bg-cyan-50 px-3 py-2 text-slate-900' },
+        return h('section', { 'data-dataplot-path': pathLevel, 'aria-labelledby': 'dp-path-title', className: 'rounded-xl border border-cyan-300 bg-cyan-50 px-2.5 py-1.5 text-slate-900' },
           h('div', { className: 'flex flex-wrap items-center gap-2' },
             h('h3', { id: 'dp-path-title', className: 'text-sm font-black text-cyan-900' }, fillT(t('stem.dataplot.path_title', 'Start here: {band}'), { band: levelName(pathLevel) })),
             h('span', { className: 'text-xs font-bold text-cyan-900', 'data-dataplot-path-progress': doneCount }, fillT(t('stem.dataplot.path_progress', '{n} of {total} done'), { n: doneCount, total: pathSteps.length })),
@@ -5223,7 +5347,7 @@ window.StemLab = window.StemLab || {
         var onPath = !!pathTabs[id];
         return h('button', { key: id, type: 'button', id: 'data-plot-tab-' + id, 'aria-controls': 'data-plot-panel-' + id, tabIndex: active ? 0 : -1, 'data-dataplot-on-path': onPath ? 'true' : undefined,
           'aria-describedby': onPath && d.pathOpen === true ? 'dp-path-note' : undefined,
-          style: { minHeight: 44, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', boxShadow: onPath && !active ? 'inset 0 4px 0 ' + (isContrast ? '#ffff00' : isDarkUI ? '#22d3ee' : '#0e7490') : undefined }, onKeyDown: function(e) {
+          style: { minHeight: 38, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', boxShadow: onPath && !active ? 'inset 0 4px 0 ' + (isContrast ? '#ffff00' : isDarkUI ? '#22d3ee' : '#0e7490') : undefined }, onKeyDown: function(e) {
           if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
           var index = dataPlotTabOrder.indexOf(id), next = index;
           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % dataPlotTabOrder.length;
@@ -5235,7 +5359,7 @@ window.StemLab = window.StemLab || {
           var buttons = e.currentTarget.parentNode.querySelectorAll('[role="tab"]');
           if (buttons[next]) buttons[next].focus();
           selectTab(dataPlotTabOrder[next]);
-        }, onClick: function() { selectTab(id); }, role: 'tab', 'aria-selected': active, className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active ? 'bg-teal-700 text-white shadow-md' : 'bg-white text-teal-800 hover:bg-teal-50 border border-teal-600') },
+        }, onClick: function() { selectTab(id); }, role: 'tab', 'aria-selected': active, className: 'px-2 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none ' + (active ? 'bg-teal-700 text-white shadow-md' : 'bg-white text-teal-800 hover:bg-teal-50 border border-teal-600') },
           h('span', { 'aria-hidden': 'true' }, TAB_ICON[id] + ' '), tabLabel(id));
       };
       var TAB_META = {
@@ -5321,26 +5445,26 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
           if (typeof announceToSR === 'function') announceToSR(t('stem.dataplot.sr_sheet_exported', 'Exported printable zero-PII Data Plotter Lab Sheet HTML.'));
           else say(t('stem.dataplot.sr_sheet_exported', 'Exported printable zero-PII Data Plotter Lab Sheet HTML.'));
         } catch (_) {}
       };
 
-      return h('div', { className: 'max-w-4xl mx-auto space-y-3', onKeyDown: handleKey, 'data-dataplot-level': level, 'data-dataplot-root': true, 'data-dp-theme': isDarkUI ? 'dark' : undefined,
-          style: isContrast ? { backgroundColor: '#000000', color: '#ffffff', borderRadius: 14, padding: 10 } : isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 14, padding: 10 } : undefined },
+      return h('div', { className: 'max-w-4xl mx-auto space-y-2', onKeyDown: handleKey, 'data-dataplot-level': level, 'data-dataplot-root': true, 'data-dp-theme': isDarkUI ? 'dark' : undefined,
+          style: Object.assign({ overflowX: 'hidden', maxWidth: '100%' }, isContrast ? { backgroundColor: '#000000', color: '#ffffff', borderRadius: 14, padding: 10 } : isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 14, padding: 10 } : {}) },
         isDarkUI && h('style', null, dataPlotDarkCss()),
         // ── Hero Workbench Header ──
         h('section', {
           'data-dataplot-hero': 'true',
-          className: 'rounded-2xl p-3.5 sm:p-4 shadow-md',
+          className: 'rounded-2xl p-2.5 sm:p-3 shadow-md',
           style: isContrast
             ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
             : { backgroundColor: '#0f2942', backgroundImage: 'linear-gradient(135deg, #0b192c 0%, #114155 55%, #0f4c5c 100%)', color: '#ffffff', border: '1px solid rgba(94, 234, 212, 0.32)' }
         },
-          h('div', { className: 'flex items-center gap-3 flex-wrap' },
-            !embedded && !(ctx && ctx.hostOwnsBack) && typeof setStemLabTool === 'function' && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition', style: { minHeight: 44, minWidth: 44, backgroundColor: isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)'), color: '#ffffff' }, 'aria-label': t('stem.dataplot.back', 'Back') }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←'),
-            h('svg', { width: 42, height: 42, viewBox: '0 0 44 44', 'aria-hidden': 'true', style: { flexShrink: 0 } },
+          h('div', { className: 'flex items-center gap-2.5 flex-wrap' },
+            !embedded && !(ctx && ctx.hostOwnsBack) && typeof setStemLabTool === 'function' && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition', style: { minHeight: 40, minWidth: 40, backgroundColor: isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)'), color: '#ffffff' }, 'aria-label': t('stem.dataplot.back', 'Back') }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←'),
+            h('svg', { width: 36, height: 36, viewBox: '0 0 44 44', 'aria-hidden': 'true', style: { flexShrink: 0 } },
               h('rect', { x: 2, y: 2, width: 40, height: 40, rx: 10, fill: isContrast ? '#000000' : '#0b2538', stroke: isContrast ? '#ffff00' : '#5eead4', strokeWidth: 1.5 }),
               h('line', { x1: 9, y1: 35, x2: 37, y2: 35, stroke: isContrast ? '#ffffff' : '#94a3b8', strokeWidth: 1.5 }),
               h('line', { x1: 9, y1: 9, x2: 9, y2: 35, stroke: isContrast ? '#ffffff' : '#94a3b8', strokeWidth: 1.5 }),
@@ -5401,7 +5525,7 @@ window.StemLab = window.StemLab || {
         // ── Start here (stage C) ──
         renderStartHere(),
         // ── Tab nav ──
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }, className: 'gap-2', role: 'tablist', 'aria-label': t('stem.dataplot.data_plot_sections', 'Data Plot sections') },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))' }, className: 'gap-1.5', role: 'tablist', 'aria-label': t('stem.dataplot.data_plot_sections', 'Data Plot sections') },
           dataPlotTabOrder.map(tabBtn)),
         activeTab === 'chart' && renderChartTab(),
         activeTab === 'stats' && renderStatsTab(),

@@ -19740,9 +19740,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       return h('aside', {
         className: 'fl-accessibility-controls',
         'aria-label': __alloT('stem.fisherlab.a11y_accessibility_preferences', 'Accessibility preferences'),
-        style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 12, padding: '8px 10px', borderRadius: 9, border: '1px solid rgba(148,163,184,0.28)', background: 'rgba(2,6,23,0.56)', color: '#cbd5e1' }
+        style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap', marginBottom: 6, padding: '5px 8px', borderRadius: 9, border: '1px solid rgba(148,163,184,0.28)', background: 'rgba(2,6,23,0.56)', color: '#cbd5e1' }
       },
-        h('div', { style: { display: 'grid', gap: 2 } },
+        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
           h('strong', { style: { color: '#e0f2fe', fontSize: 11 } }, 'Display & motion'),
           h('span', { style: { color: '#94a3b8', fontSize: 9.5 } }, sim.active ? 'Scene-motion preference locks during an active voyage.' : 'Preferences are saved on this device.')),
         h('div', { role: 'group', 'aria-label': __alloT('stem.fisherlab.a11y_display_and_motion_options', 'Display and motion options'), style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
@@ -19926,9 +19926,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         flAnnounce(tabEntry.label + ' section open');
       }
 
-      return h('nav', { 'aria-label': __alloT('stem.fisherlab.a11y_fisherlab_learning_sections', 'FisherLab learning sections'), style: { display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 } },
-        h('div', { role: 'search', style: { display: 'grid', gridTemplateColumns: 'minmax(180px, 1fr) auto', gap: 7, alignItems: 'end' } },
-          h('label', { htmlFor: 'fl-section-search', style: { display: 'grid', gap: 4, fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text, #cbd5e1)' } },
+      return h('nav', { 'aria-label': __alloT('stem.fisherlab.a11y_fisherlab_learning_sections', 'FisherLab learning sections'), style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 } },
+        h('div', { role: 'search', style: { display: 'grid', gridTemplateColumns: 'minmax(180px, 1fr) auto', gap: 6, alignItems: 'end' } },
+          h('label', { htmlFor: 'fl-section-search', style: { display: 'grid', gap: 2, fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text, #cbd5e1)' } },
             h('span', null, 'Find a FisherLab section'),
             h('input', {
               id: 'fl-section-search',
@@ -19937,7 +19937,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               placeholder: 'Try tides, species, safety, careers…',
               onChange: function(e) { setTabSearch(e.target.value); },
               'aria-describedby': 'fl-section-search-status',
-              style: { width: '100%', minWidth: 0, padding: '9px 11px', borderRadius: 7, border: '1px solid rgba(56,189,248,0.42)', background: '#071827', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 12 }
+              style: { width: '100%', minWidth: 0, padding: '6px 10px', borderRadius: 7, border: '1px solid rgba(56,189,248,0.42)', background: '#071827', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 12 }
             })
           ),
           tabSearch ? h('button', {
@@ -19966,7 +19966,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 flAnnounce(cat.label + ' category open');
               },
               style: {
-                padding: '10px 8px',
+                padding: '6px 8px',
                 background: isSelected ? 'linear-gradient(135deg, #0369a1, #075985)' : 'linear-gradient(135deg, #0f172a, #1e293b)',
                 color: isSelected ? '#ffffff' : '#94a3b8',
                 border: '1px solid ' + (isSelected ? '#38bdf8' : 'rgba(100,116,139,0.3)'),
@@ -21055,6 +21055,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ].map(function(objective, index) { return h('li', { key: index }, objective); })),
               h('p', { style: { margin: 0, color: '#fde68a' } }, 'The full expedition roadmap is Maine-specific. This regional profile records one core voyage and does not mark the Maine curriculum complete.'))
           ),
+        !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked)) && h(FisherMsyBench, { React: React, t: __alloT }),
         h('details', { style: cardStyle },
           h('summary', { style: Object.assign({}, headerStyle, { marginBottom: 0 }) }, 'How to play'),
           h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6 } },
@@ -21063,6 +21064,115 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('p', null, h('b', null, 'Buoyage: '), buoyageCheck.explanation),
             h('p', null, h('b', null, 'Accessibility: '), 'Reduced-motion mode removes wave bobbing and animated water. Fishing offers guided timing, labeled gauges, and button-based input; the 3D scene also has a 2D Chart fallback if WebGL is unavailable.'),
             h('p', { style: { color: '#fbbf24' } }, h('b', null, 'No mouse needed. '), 'Everything works from keyboard. Buoy shape (nun = cone, can = cylinder) doubles for color when colorblind.'))));
+    }
+
+    function FisherMsyBench(props) {
+      var R = props.React, ch = R.createElement, tt = props.t;
+      var sState = R.useState(50), stockPct = sState[0], setStockPct = sState[1];
+      var kState = R.useState(400), capK = kState[0], setCapK = kState[1];
+      var rState = R.useState(40), rPct = rState[0], setRPct = rState[1];
+      var baseState = R.useState(null), base = baseState[0], setBase = baseState[1];
+      var r = rPct / 100;
+      var stockN = capK * (stockPct / 100);
+      var yieldY = r * stockN * (1 - stockN / capK);
+      var msy = (r * capK) / 4;
+      var yRatio = base && base.y > 0 ? (yieldY / base.y) : null;
+      var msyRatio = base && base.msy > 0 ? (msy / base.msy) : null;
+      var yBarW = Math.max(8, Math.min(300, Math.round((yieldY / Math.max(100, msy)) * 300)));
+      var msyBarW = Math.max(8, Math.min(300, Math.round((msy / Math.max(100, msy)) * 300)));
+      var presets = [
+        { id: 'msy', label: tt('stem.fisherlab.msy_preset_peak', 'MSY Peak (50% K · 400 t)'), s: 50, k: 400, r: 40 },
+        { id: 'overfished', label: tt('stem.fisherlab.msy_preset_overfished', 'Overfished (20% K)'), s: 20, k: 400, r: 40 },
+        { id: '2x_k', label: tt('stem.fisherlab.msy_preset_2x_k', '2× Habitat K (800 t)'), s: 50, k: 800, r: 40 },
+        { id: 'crowded', label: tt('stem.fisherlab.msy_preset_crowded', 'Near Capacity (90% K)'), s: 90, k: 400, r: 40 }
+      ];
+      return ch('section', {
+        'data-fl-msy-bench': 'true',
+        'aria-label': tt('stem.fisherlab.msy_region_aria', 'Schaefer Logistic Growth and Maximum Sustainable Yield Proof Bench'),
+        style: Object.assign({}, cardStyle, { border: '1px solid rgba(56,189,248,0.45)', background: 'rgba(7, 24, 39, 0.92)' })
+      },
+        ch('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+          ch('div', null,
+            ch('h3', { style: { margin: 0, fontSize: 15, fontWeight: 900, color: '#e0f2fe' } },
+              tt('stem.fisherlab.msy_title', '🐟 Schaefer Logistic Growth & MSY Proof Bench')),
+            ch('p', { style: { margin: '2px 0 0', fontSize: 12, color: '#bae6fd' } },
+              tt('stem.fisherlab.msy_formula', 'dN/dt = r·N·(1 − N/K) · Peak sustainable yield MSY = rK/4 occurs at N = 50% K'))
+          ),
+          ch('button', {
+            type: 'button',
+            className: 'fl-btn',
+            'data-fl-msy-pin': 'true',
+            onClick: function() {
+              if (base) setBase(null);
+              else setBase({ s: stockPct, k: capK, r: rPct, y: yieldY, msy: msy });
+            },
+            style: { minHeight: 44, padding: '6px 12px', borderRadius: 9, border: '1.5px solid #38bdf8', background: base ? '#0284c7' : '#0f172a', color: '#ffffff', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
+          }, base ? tt('stem.fisherlab.msy_clear_base', '✕ Clear Baseline') : tt('stem.fisherlab.msy_pin_base', '📌 Pin Baseline'))
+        ),
+        ch('div', { role: 'group', 'aria-label': tt('stem.fisherlab.msy_presets_aria', 'Fisheries sustainable yield presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+          presets.map(function(pr) {
+            var on = stockPct === pr.s && capK === pr.k && rPct === pr.r;
+            return ch('button', {
+              key: pr.id,
+              type: 'button',
+              className: 'fl-btn',
+              'data-fl-msy-preset': pr.id,
+              'aria-pressed': on ? 'true' : 'false',
+              onClick: function() { setStockPct(pr.s); setCapK(pr.k); setRPct(pr.r); },
+              style: { minHeight: 44, padding: '6px 11px', borderRadius: 8, border: '1px solid ' + (on ? '#38bdf8' : 'rgba(148,163,184,0.38)'), background: on ? '#0369a1' : '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+            }, pr.label);
+          })
+        ),
+        ch('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10, marginBottom: 10 } },
+          ch('div', null,
+            ch('label', { htmlFor: 'fl-msy-stock', style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4, color: '#e2e8f0' } },
+              ch('span', null, tt('stem.fisherlab.msy_stock_label', 'Stock biomass N (% of K)')),
+              ch('span', { style: { fontFamily: 'ui-monospace, monospace' } }, stockPct + '% (' + Math.round(stockN) + ' t)')
+            ),
+            ch('input', { id: 'fl-msy-stock', 'data-fl-msy-slider': 'stock', type: 'range', min: 10, max: 95, step: 5, value: stockPct, 'aria-valuetext': stockPct + ' percent of carrying capacity', onChange: function(e) { setStockPct(Number(e.target.value)); }, style: { width: '100%', accentColor: '#38bdf8' } })
+          ),
+          ch('div', null,
+            ch('label', { htmlFor: 'fl-msy-k', style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4, color: '#e2e8f0' } },
+              ch('span', null, tt('stem.fisherlab.msy_k_label', 'Carrying capacity K (t)')),
+              ch('span', { style: { fontFamily: 'ui-monospace, monospace' } }, capK + ' t')
+            ),
+            ch('input', { id: 'fl-msy-k', 'data-fl-msy-slider': 'k', type: 'range', min: 200, max: 1200, step: 100, value: capK, 'aria-valuetext': capK + ' tonnes carrying capacity', onChange: function(e) { setCapK(Number(e.target.value)); }, style: { width: '100%', accentColor: '#22c55e' } })
+          ),
+          ch('div', null,
+            ch('label', { htmlFor: 'fl-msy-r', style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4, color: '#e2e8f0' } },
+              ch('span', null, tt('stem.fisherlab.msy_r_label', 'Growth rate r (/yr)')),
+              ch('span', { style: { fontFamily: 'ui-monospace, monospace' } }, r.toFixed(2))
+            ),
+            ch('input', { id: 'fl-msy-r', 'data-fl-msy-slider': 'r', type: 'range', min: 20, max: 80, step: 10, value: rPct, 'aria-valuetext': 'growth rate ' + r.toFixed(2), onChange: function(e) { setRPct(Number(e.target.value)); }, style: { width: '100%', accentColor: '#f59e0b' } })
+          )
+        ),
+        ch('svg', {
+          'data-fl-msy-svg': 'true',
+          viewBox: '0 0 460 66',
+          role: 'img',
+          'aria-label': tt('stem.fisherlab.msy_svg_aria', 'Sustainable harvest yield compared with maximum sustainable yield MSY'),
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: '#020617', border: '1px solid #1e3a5f', marginBottom: 8 }
+        },
+          ch('text', { x: 10, y: 20, fontSize: 11, fontWeight: 700, fill: '#e0f2fe' }, tt('stem.fisherlab.msy_svg_yield', 'Yield dN/dt')),
+          ch('rect', { x: 88, y: 10, width: 296, height: 14, rx: 4, fill: '#172554' }),
+          ch('rect', { x: 88, y: 10, width: Math.min(296, yBarW), height: 14, rx: 4, fill: '#38bdf8' }),
+          ch('text', { x: 390, y: 21, fontSize: 11, fontWeight: 800, fill: '#7dd3fc' }, yieldY.toFixed(1) + ' t/yr'),
+          ch('text', { x: 10, y: 45, fontSize: 11, fontWeight: 700, fill: '#e0f2fe' }, tt('stem.fisherlab.msy_svg_peak', 'MSY (rK/4)')),
+          ch('rect', { x: 88, y: 35, width: 296, height: 14, rx: 4, fill: '#172554' }),
+          ch('rect', { x: 88, y: 35, width: Math.min(296, msyBarW), height: 14, rx: 4, fill: '#22c55e' }),
+          ch('text', { x: 390, y: 46, fontSize: 11, fontWeight: 800, fill: '#86efac' }, msy.toFixed(1) + ' t/yr'),
+          ch('text', { x: 88, y: 61, fontSize: 10, fill: '#cbd5e1' }, tt('stem.fisherlab.msy_svg_hint', 'Overfishing to 20% K → 0.64× MSY · 2× habitat K → 2.00× MSY'))
+        ),
+        ch('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', fontSize: 12, fontWeight: 700, color: '#e2e8f0' } },
+          ch('span', { 'data-fl-msy-yield': 'true' }, tt('stem.fisherlab.msy_yield_readout', 'Surplus yield:') + ' ' + yieldY.toFixed(1) + ' t/yr (' + Math.round((yieldY / Math.max(0.01, msy)) * 100) + '% MSY)'),
+          ch('span', { 'data-fl-msy-peak': 'true' }, tt('stem.fisherlab.msy_peak_readout', 'MSY:') + ' ' + msy.toFixed(1) + ' t/yr'),
+          base && ch('span', {
+            'data-fl-msy-ratio': 'true',
+            role: 'status',
+            style: { marginLeft: 'auto', padding: '2px 9px', borderRadius: 999, background: '#0c4a6e', border: '1px solid #38bdf8', color: '#e0f2fe', fontSize: 12, fontWeight: 800 }
+          }, tt('stem.fisherlab.msy_vs_base', 'vs Baseline:') + ' Yield ' + yRatio.toFixed(2) + '× · MSY ' + msyRatio.toFixed(2) + '×')
+        )
+      );
     }
 
     // --- FIELD JOURNAL tab
@@ -25323,6 +25433,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       tab === 'quiz' ? quizTab() :
       h('div', null, 'Unknown tab')));
   }
+
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-fisherLab-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-fisherLab-reflow-css';
+    st.textContent = '[data-stem-tool-shell="fisherLab"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:360px){[data-stem-tool-shell="fisherLab"] *{box-sizing:border-box;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="fisherLab"] > *{overflow-x:clip!important}' +
+      '[data-stem-tool-shell="fisherLab"] :is(button,a,label,span,strong,h1,h2,h3,h4,p,legend,li,summary,div){white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}' +
+      '[data-stem-tool-shell="fisherLab"] :is(.grid,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)!important}' +
+      '[data-stem-tool-shell="fisherLab"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea){width:100%!important;max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
 
 })();
 

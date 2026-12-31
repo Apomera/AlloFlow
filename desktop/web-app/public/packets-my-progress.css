@@ -1810,7 +1810,7 @@ html[class~="theme-contrast"] .growth-wins-label {
 
 .device-launchpad-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
   gap: 0.85rem;
   margin-top: 0.75rem;
 }

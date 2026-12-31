@@ -457,7 +457,7 @@
         '<td>' + escHtml(s.note || '') + '</td><td class="chk">&#9744;</td></tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(p.title) + '</title>\n' +
@@ -466,16 +466,16 @@
       '.box{border:1px solid #124e45;border-radius:8px;padding:10px 12px;background:#eef6f3;margin-bottom:14px}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}' +
       'th{background:#eef3f1}.num,.chk{width:2.5rem;text-align:center;font-weight:700}.min{width:4.5rem;font-weight:700;white-space:nowrap}' +
-      '.sub{font-size:.86rem;color:#333}@media (forced-colors:active){.box,th,td{border-color:CanvasText}}' +
+      '.sub{font-size:.86rem;color:#333}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media (forced-colors:active){body,.box,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}.meta,.sub{color:#000}.box,th{background:#fff;color:#000}.box,th,td{border-color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(p.title) + '</h1>\n' +
       '<p class="meta"><strong>Total time:</strong> ' + totalMin + ' min &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(p.learners.join(', ')) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(o.now)) + '</p>\n' +
       (p.words.length ? '<div class="box"><strong>Focus words for this block:</strong> ' + escHtml(p.words.join(', ')) + '</div>\n' : '') +
-      '<table><thead><tr><th scope="col" class="num">#</th><th scope="col" class="min">Time</th><th scope="col">Routine &amp; Studio</th><th scope="col">Teaching Focus / Notes</th><th scope="col" class="chk">Done</th></tr></thead><tbody>\n' +
+      '<table aria-label="Small-group lesson block plan"><thead><tr><th scope="col" class="num">#</th><th scope="col" class="min">Time</th><th scope="col">Routine &amp; Studio</th><th scope="col">Teaching Focus / Notes</th><th scope="col" class="chk">Done</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Offline sub-ready small-group plan · Zero scripts · Zero AI · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildBlockReceiptHtml(summary) {
@@ -496,7 +496,7 @@
         '<td class="chk">' + (s.completed ? 'Completed' : 'Skipped') + '</td></tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>MTSS Intervention Log Receipt — ' + escHtml(title) + '</title>\n' +
@@ -505,17 +505,18 @@
       '.box{border:1px solid #124e45;border-radius:8px;padding:9px 12px;background:#eef6f3;margin-bottom:12px;font-size:.92rem}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}' +
       'th{background:#eef3f1}.num,.min,.chk{text-align:center;font-weight:700;white-space:nowrap}.sub{font-size:.84rem;color:#333}' +
-      '@media (forced-colors:active){.box,th,td{border-color:CanvasText}}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.box,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}.meta,.sub{color:#000}.box,th{background:#fff;color:#000}.box,th,td{border-color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>MTSS / RTI Small-Group Intervention Log</h1>\n' +
       '<p class="meta"><strong>Block:</strong> ' + escHtml(title) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(sum.finishedAt)) + ' &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(learners.join(', ')) + '</p>\n' +
       '<div class="box"><strong>Steps completed:</strong> ' + completed + ' of ' + steps.length + ' &nbsp;|&nbsp; <strong>Planned time:</strong> ' + plannedMin + ' min &nbsp;|&nbsp; <strong>Recorded timer:</strong> ' + escHtml(formatMmSs(actualSec)) + (words.length ? (' &nbsp;|&nbsp; <strong>Focus words:</strong> ' + escHtml(words.join(', '))) : '') + '</div>\n' +
-      '<table><thead><tr><th scope="col" class="num">#</th><th scope="col">Routine &amp; Studio</th><th scope="col" class="min">Planned</th><th scope="col" class="min">Actual</th><th scope="col" class="chk">Status</th></tr></thead><tbody>\n' +
+      '<table aria-label="MTSS small-group intervention log"><thead><tr><th scope="col" class="num">#</th><th scope="col">Routine &amp; Studio</th><th scope="col" class="min">Planned</th><th scope="col" class="min">Actual</th><th scope="col" class="chk">Status</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">Facilitator initials: _________ &nbsp;&nbsp; Follow-up notes: ____________________________________________________</p>\n' +
       '<p class="meta">AlloFlow Packets · Offline MTSS Intervention Log Receipt · Zero scripts · Zero AI · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function buildBlockSummaryText(summary) {
@@ -782,7 +783,7 @@
       return '<tr><td class="band">' + escHtml(r[0]) + '</td><td><strong>' + escHtml(r[1]) + '</strong><br><code>' + escHtml(r[2]) + '</code></td><td>' + escHtml(r[3]) + '</td></tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>AlloFlow Packets — K–8 On-Screen Teaching Studios Directory</title>\n' +
@@ -791,21 +792,33 @@
       '.keys{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#eef6f3;margin-bottom:12px;font-size:.88rem}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top;font-size:.88rem}' +
       'th{background:#eef3f1}.band{white-space:nowrap;font-weight:700}code{font-family:ui-monospace,Consolas,monospace;font-size:.82rem}' +
-      '@media (forced-colors:active){.keys,th,td{border-color:CanvasText}}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.keys,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:8px;color:#000;background:#fff}.meta{color:#000}.keys,th{background:#fff;color:#000}.keys,th,td{border-color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>AlloFlow Packets — K–8 On-Screen Teaching Studios Directory</h1>\n' +
       '<p class="meta">Zero AI · Zero student accounts · Offline strict CSP · Code names only · Generated ' + escHtml(todayIso(o.now)) + '</p>\n' +
       '<div class="keys"><strong>Universal Studio Keyboard Shortcuts:</strong> <code>Space</code> next step &nbsp;|&nbsp; <code>V</code> toggle visual scaffold &nbsp;|&nbsp; <code>R</code> reveal answer &nbsp;|&nbsp; <code>G</code> Got it · <code>N</code> Not yet &nbsp;|&nbsp; <code>Z</code> undo last mark &nbsp;|&nbsp; <code>B</code>/<code>Esc</code> Board mode</div>\n' +
-      '<table><thead><tr><th scope="col">Band</th><th scope="col">Studio &amp; Page</th><th scope="col">Explicit Visual Routine</th></tr></thead><tbody>\n' +
+      '<table aria-label="K-8 on-screen teaching studios directory"><thead><tr><th scope="col">Band</th><th scope="col">Studio &amp; Page</th><th scope="col">Explicit Visual Routine</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">All 14 studios connect to <code>packets-lesson-block.html</code> (14-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
       '<p class="meta">Companion visual math hub: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) — worked steps, small-group checks, blank group records, and large-print extra practice.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
+  }
+
+  function isSrQuiet(win) {
+    try {
+      var w = win || (typeof window !== 'undefined' ? window : null);
+      if (w && w.AlloPacketUdl && typeof w.AlloPacketUdl.isScreenReaderQuiet === 'function' && w.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = w && w.document && w.document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
   }
 
   function playSoftChime(win) {
     try {
+      if (isSrQuiet(win)) return false;
       var Ctx = win && (win.AudioContext || win.webkitAudioContext);
       if (typeof Ctx !== 'function') return false;
       var ctx = new Ctx();
@@ -960,6 +973,7 @@
     }).join('\n');
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>Small-Group 1-Minute Firm-Up Clipboard Sheet</title>\n' +
@@ -967,14 +981,16 @@
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 12px}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}' +
       'th{background:#eef3f1}.num,.cnt,.chk{width:3.2rem;text-align:center;font-weight:700}.sub{font-size:.84rem;color:#333}' +
+      '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}' +
+      '@media(forced-colors:active){body,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{body{margin:10px}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>Small-Group 1-Minute Firm-Up Clipboard Sheet</h1>\n' +
       '<p class="meta"><strong>Waiting items:</strong> ' + totalWaiting + ' across ' + items.length + ' studio(s) &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(o.now)) + '</p>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Teaching Studio</th><th class="cnt">Waiting</th><th>Sample Waiting Items</th><th class="chk">Day 1</th><th class="chk">Day 2</th></tr></thead><tbody>\n' +
+      '<table aria-label="Small-group firm-up clipboard queue"><thead><tr><th scope="col" class="num">#</th><th scope="col">Teaching Studio</th><th scope="col" class="cnt">Waiting</th><th scope="col">Sample Waiting Items</th><th scope="col" class="chk">Day 1</th><th scope="col" class="chk">Day 2</th></tr></thead><tbody>\n' +
       (rows || '<tr><td colspan="6">No waiting firm-up items recorded on this device.</td></tr>') + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Offline Small-Group Firm-Up Clipboard · Zero scripts · Zero AI · Code names only.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) {
@@ -2033,6 +2049,7 @@
     buildExitTicketDraft: buildExitTicketDraft,
     buildExitTicketHref: buildExitTicketHref,
     buildStudioDirectoryHtml: buildStudioDirectoryHtml,
+    playSoftChime: playSoftChime,
     mount: mount
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

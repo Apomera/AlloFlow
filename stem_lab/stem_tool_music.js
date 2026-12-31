@@ -152,7 +152,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var st = document.createElement('style');
     st.id = 'allo-music-compact-css';
     st.textContent = [
-      '.allo-music-tool{container-type:inline-size}',
+      '.allo-music-tool{container-type:inline-size;overflow-x:clip}',
     // At large text sizes let each group reflow. Keep the value next to its
     // label, with the full track available for the slider on the next line.
     '@container (max-width:25rem){' +
@@ -162,14 +162,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       '.allo-music-tool .mus-waves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.allo-music-tool .mus-waves button{overflow-wrap:anywhere}' +
       '.allo-music-tool .mus-clap{padding-inline:min(.75rem,10px)}' +
       '.allo-music-tool select:not([multiple]):not([size]){max-width:100%;padding-right:24px;background-size:16px;background-position:right 4px center}}',
-      '.mus-launcher-fold{margin-bottom:6px;border-radius:12px;border:1px solid rgba(192,132,252,0.42);background:linear-gradient(135deg,#130a2b 0%,#28124d 58%,#3a134e 100%);color:#f5f3ff;overflow:hidden}',
-      '.mus-launcher-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;min-height:40px;font-size:12px;font-weight:700}',
+      '.mus-launcher-fold{margin-bottom:4px;border-radius:12px;border:1px solid rgba(192,132,252,0.42);background:linear-gradient(135deg,#130a2b 0%,#28124d 58%,#3a134e 100%);color:#f5f3ff;overflow:hidden}',
+      '.mus-launcher-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 10px;min-height:36px;font-size:12px;font-weight:700}',
       '.mus-launcher-fold>summary::-webkit-details-marker{display:none}',
       '.mus-launcher-fold>summary .mus-fold-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(15,10,34,0.82);border:1px solid rgba(216,180,254,0.34);color:#f3e8ff;font-size:11px;font-weight:700;white-space:nowrap}',
       '.mus-launcher-fold>summary .mus-fold-cta{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;background:rgba(147,51,234,0.36);border:1px solid rgba(240,171,252,0.52);color:#faf5ff;font-size:11px;font-weight:800;white-space:nowrap}',
       '.mus-launcher-fold[open]>summary{border-bottom:1px solid rgba(216,180,254,0.22)}',
       '.mus-launcher-fold>.mus-studio-hero{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px!important}',
-      '.allo-music-tool [data-study-stage]{margin-bottom:8px}',
+      '.allo-music-tool [data-study-stage]{margin-bottom:6px}',
+      '@media(forced-colors:active){.allo-music-tool [data-music-dsp-bench]{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}.allo-music-tool [data-music-dsp-bench] button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.allo-music-tool [data-music-dsp-bench] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}}',
+      '@media(prefers-reduced-motion:reduce){.allo-music-tool [data-music-dsp-bench] *{transition:none!important;animation:none!important}}',
       '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold{background:#000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold>summary .mus-fold-pill,.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold>summary .mus-fold-cta{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}',
       '@container(max-width:520px){.allo-music-tool [data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.allo-music-tool [data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}.mus-launcher-fold>summary .mus-fold-hide-sm{display:none!important}.mus-launcher-fold>summary .mus-fold-cta{margin-left:0}}'
@@ -2675,18 +2677,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
   // A physical keyboard layout always runs low to high from left to right.
   // Split at the octave on narrow containers so the high notes stay reachable.
   var MUSIC_KEYS_CSS = [
-    '.mus-piano{container-type:inline-size;margin:10px 0 14px;min-width:0}',
-    '.mus-piano .mus-instrument{background:linear-gradient(120deg,#241943,#332063 50%,#1a2548);color:#fff;border:1px solid #675395;border-radius:18px;padding:14px;box-shadow:0 6px 16px #19174421}',
-    '.mus-piano .mus-echo{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1.08fr) auto;gap:12px 20px;align-items:center;margin:0 2px 14px}',
+    '.mus-piano{container-type:inline-size;margin:6px 0 8px;min-width:0}',
+    '.mus-piano .mus-instrument{background:linear-gradient(120deg,#241943,#332063 50%,#1a2548);color:#fff;border:1px solid #675395;border-radius:16px;padding:10px 12px;box-shadow:0 6px 16px #19174421}',
+    '.mus-piano .mus-echo{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1.08fr) auto;gap:8px 16px;align-items:center;margin:0 2px 8px}',
     '.mus-piano .mus-echo h4{display:flex;align-items:center;gap:8px;font-size:1.05rem;line-height:1.3;font-weight:800;color:#fff;margin:0 0 5px}',
     '.mus-piano .mus-echo-copy{font-size:.84rem;line-height:1.45;color:#ebe5ff;overflow-wrap:anywhere}',
-    '.mus-piano .mus-echo-tempo{margin-top:9px;font-size:.8rem;font-weight:750;line-height:1.35;color:#f1eeff;font-variant-numeric:tabular-nums}',
+    '.mus-piano .mus-echo-tempo{margin-top:5px;font-size:.8rem;font-weight:750;line-height:1.35;color:#f1eeff;font-variant-numeric:tabular-nums}',
     '.mus-piano .mus-echo-tempo label,.mus-piano .mus-echo-tempo div{display:flex;gap:9px;align-items:center;min-width:0;overflow-wrap:anywhere}',
     '.mus-piano .mus-echo-tempo label{flex-wrap:wrap}.mus-piano .mus-echo-tempo input{accent-color:#91f1da;flex:1 1 64px;width:64px;min-width:48px;min-height:32px;margin:0;cursor:pointer}.mus-piano .mus-echo-tempo input:focus-visible{outline:2px solid #ffeb91;outline-offset:1px;border-radius:4px}',
     '.mus-piano .mus-echo-tempo .mus-beatline{display:flex;flex:1;align-items:center;min-width:0;height:14px;gap:3px}.mus-piano .mus-beatline i{height:7px;background:#aa99de;border-radius:3px}.mus-piano .mus-beatline i[data-hit]{background:#91f1da}.mus-piano .mus-beatline i[data-current]{height:13px;background:#ffeb91;outline:1px solid #fff;outline-offset:1px}',
     '@media(forced-colors:active){.mus-piano .mus-beatline i{forced-color-adjust:none;background:CanvasText!important}.mus-piano .mus-beatline i[data-current]{background:Highlight!important;outline-color:Highlight}}',
     '.mus-piano .mus-echo-track{padding:7px 4px 3px;border-radius:12px;background:#110e2a80;box-shadow:inset 0 0 0 1px #cac4ff35}',
-    '.mus-piano .mus-echo-track svg{display:block;width:100%;height:50px}',
+    '.mus-piano .mus-echo-track svg{display:block;width:100%;height:40px}',
     '.mus-piano .mus-contour{position:relative}.mus-piano .mus-contour i{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#eee9ff;border:1.5px solid #251d44;text-align:center;font:900 10px/11px system-ui}',
     '.mus-piano .mus-contour i[data-hit]{background:#81f8dc;color:#124838!important}.mus-piano .mus-contour i[data-current]{background:#ffeb91;outline:2px solid #ffeb91;outline-offset:2px}',
     '.mus-piano .mus-echo-track ol{display:flex;list-style:none;padding:0;margin:1px 0 0;color:#ddd6fe;font-variant-numeric:tabular-nums}',
@@ -2704,8 +2706,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     '.mus-piano .mus-pulse{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;color:#eeeaff;font-size:.8rem;line-height:1.4;padding:0 2px 3px}.mus-piano .mus-pulse strong{text-align:center;overflow-wrap:anywhere}.mus-piano .mus-pulse button{min-width:42px;min-height:40px;background:#392f5f;color:#fff;cursor:pointer;font-weight:800;border-radius:9px;border:1px solid #b9adec;padding:3px 7px;font-size:.9rem}',
     '@media(forced-colors:active){.mus-piano .mus-lengths i{background:CanvasText!important;forced-color-adjust:none}.mus-piano .mus-pulse button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}',
     '.mus-piano .mus-keybed,.mus-piano .mus-octave{display:flex;position:relative;min-width:0;gap:2px}',
-    '.mus-piano .mus-keybed{background:#110d25;box-shadow:0 1px 0 #ffffff40;border-radius:10px;padding:6px}',
-    '.mus-piano .mus-octave{flex:1 1 0;height:164px}',
+    '.mus-piano .mus-keybed{background:#110d25;box-shadow:0 1px 0 #ffffff40;border-radius:10px;padding:5px}',
+    '.mus-piano .mus-octave{flex:1 1 0;height:110px}',
     '.mus-piano .mus-note{box-sizing:border-box;flex:1 1 0;align-items:center;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;line-height:1.1;background:linear-gradient(#e1dff0,#fff 56%,#f9faff);color:#272240;border-radius:3px 3px 8px 8px;padding:0 0 12px;box-shadow:inset 0 -5px #c6c8df;cursor:pointer;touch-action:none;user-select:none;font-size:.81rem;font-weight:800;position:relative}',
     '.mus-piano .mus-sharp{position:absolute;top:0;z-index:2;height:55%;width:9.5%;background:linear-gradient(#0d1023,#393655 72%,#1b1a32);box-shadow:inset 0 -5px #080718,0 3px 4px #0a0c2455;color:#fff;font-size:.72rem}',
     '.mus-piano .mus-note kbd{font:700 .7rem/1.35 system-ui;text-transform:uppercase;min-width:18px;border-radius:4px;text-align:center;background:#e5e4f2;color:#45405e}',
@@ -2732,8 +2734,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     '.mus-piano[data-mus-contrast] .mus-keybed .mus-note:is([aria-pressed=true],[data-demo]){background:#0f0!important}',
     '.mus-piano[data-mus-contrast] .mus-keybed .mus-note:is([data-mus-next],[data-demo],[aria-pressed=true])>*{color:#000!important}',
     '.mus-piano[data-mus-contrast] .mus-keybed .mus-note[aria-disabled=true]>span{text-decoration:line-through}',
-    '.mus-piano .mus-tuning,.mus-piano .mus-presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}',
-    '.mus-piano .mus-tuning button,.mus-piano .mus-tuning select,.mus-piano .mus-presets button{min-height:36px;min-width:32px;font-size:.78rem;max-width:100%}',
+    '.mus-piano .mus-tuning,.mus-piano .mus-presets{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px}',
+    '.mus-piano .mus-tuning button,.mus-piano .mus-tuning select,.mus-piano .mus-presets button{min-height:32px;min-width:32px;font-size:.78rem;max-width:100%}',
     '.mus-piano .mus-presets button{flex:1 0 auto}',
     '@media(hover:hover){.mus-piano .mus-note:not([aria-disabled=true]):hover{outline:2px solid #9263ff;outline-offset:-3px}}',
     '@media(pointer:coarse){.mus-piano .mus-keybed kbd{display:none}.mus-piano .mus-note{gap:6px;padding-bottom:14px}.mus-piano .mus-sharp{padding-bottom:11px}}',
@@ -3287,7 +3289,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     return el('div', {
       className: 'cvd-bar music-cvd-bar',
       'data-music-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 8px', padding: '6px 10px', borderRadius: 10, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 6px', padding: '4px 10px', borderRadius: 10, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
     },
       el('button', {
         type: 'button',
@@ -6680,6 +6682,177 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   { label: __alloT('stem.music.study_compare', 'Compare'), paired: true, description: hCap, caption: hCap, legend: hLegend, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } }
                 ]
               }, oscCard);
+            })(),
+
+            // ── Nyquist & Decibel Acoustics Proof Bench (non-spoiler, explore-only) ──
+            ((synthTab === 'play' || synthTab === 'scales' || synthTab === 'chords') && !isMusicAssess && !isStudioLocked) && (function () {
+              var DSP_PRESETS = [
+                { id: 'phone', label: __alloT('stem.music.db_p_phone', 'Phone 8 kHz · 60 dB'), fs: 8, db: 60 },
+                { id: 'cd', label: __alloT('stem.music.db_p_cd', 'CD 44.1 kHz · 70 dB'), fs: 44.1, db: 70 },
+                { id: 'master', label: __alloT('stem.music.db_p_master', 'Studio 96 kHz · 80 dB'), fs: 96, db: 80 },
+                { id: 'concert', label: __alloT('stem.music.db_p_concert', 'Hall 48 kHz · 90 dB'), fs: 48, db: 90 }
+              ];
+              var rawB = (d._dspBench && typeof d._dspBench === 'object') ? d._dspBench : {};
+              var fsKHz = (typeof rawB.fs === 'number' && isFinite(rawB.fs) && rawB.fs >= 4 && rawB.fs <= 192) ? rawB.fs : 44.1;
+              var splDb = (typeof rawB.db === 'number' && isFinite(rawB.db) && rawB.db >= 40 && rawB.db <= 110) ? rawB.db : 70;
+              var activePresetId = typeof rawB.preset === 'string' ? rawB.preset : 'cd';
+              var baseObj = (rawB.baseline && typeof rawB.baseline === 'object' && typeof rawB.baseline.fs === 'number' && typeof rawB.baseline.db === 'number') ? rawB.baseline : null;
+              var nyqKHz = fsKHz / 2;
+              var relI = Math.pow(10, (splDb - 60) / 10);
+              var baseNyq = baseObj ? (baseObj.fs / 2) : null;
+              var baseRelI = baseObj ? Math.pow(10, (baseObj.db - 60) / 10) : null;
+              var iRatio = baseRelI ? (relI / baseRelI) : null;
+              var nyqRatio = baseNyq ? (nyqKHz / baseNyq) : null;
+              var setBench = function (nextObj) { upd('_dspBench', nextObj); };
+              var fmtRelI = function (v) { return v >= 100 ? Math.round(v) + '\u00D7' : (v >= 10 ? v.toFixed(1) + '\u00D7' : v.toFixed(2) + '\u00D7'); };
+              var fmtKHz = function (v) { return (Math.abs(v - Math.round(v)) < 0.01 ? String(Math.round(v)) : v.toFixed(2).replace(/0$/, '')) + ' kHz'; };
+              var nyqFrac = Math.min(1, nyqKHz / 96);
+              var dbFrac = Math.max(0.04, Math.min(1, (splDb - 40) / 70));
+              var baseNyqFrac = baseNyq != null ? Math.min(1, baseNyq / 96) : null;
+              var baseDbFrac = baseObj != null ? Math.max(0.04, Math.min(1, (baseObj.db - 40) / 70)) : null;
+              var barW = 336;
+              var benchBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+              var benchBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+              var benchText = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+              var benchMuted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+              var activeBg = isContrast ? '#ffff00' : (isDark ? '#38bdf8' : '#0369a1');
+              var activeFg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+              var idleBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+              var idleFg = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+              var nyqColor = isContrast ? '#ffff00' : (isDark ? '#c084fc' : '#6d28d9');
+              var markColor = isContrast ? '#00ff00' : (isDark ? '#fbbf24' : '#b45309');
+              var trackBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0');
+              var cardBg = isContrast ? '#000000' : (isDark ? '#0b1220' : '#ffffff');
+              var svgNyqFillW = Math.max(4, Math.round(barW * nyqFrac));
+              var svgBaseX = baseNyqFrac != null ? (108 + Math.round(barW * baseNyqFrac)) : null;
+              var svgHearX = 108 + Math.round(barW * (20 / 96));
+              return React.createElement('section', {
+                'data-music-dsp-bench': '1',
+                'aria-label': __alloT('stem.music.db_aria', 'Digital audio Nyquist and decibel scaling proof bench'),
+                style: {
+                  margin: '0 0 10px',
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  background: benchBg,
+                  border: '1px solid ' + benchBorder,
+                  color: benchText,
+                  overflowX: 'clip',
+                  overflowWrap: 'anywhere'
+                }
+              },
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 } },
+                  React.createElement('div', { style: { fontSize: 13, fontWeight: 800, color: benchText } },
+                    __alloT('stem.music.db_title', 'Nyquist & Decibel Scaling Proof Bench')
+                  ),
+                  React.createElement('span', {
+                    style: {
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0'),
+                      border: isContrast ? '1px solid #ffff00' : 'none',
+                      color: benchText,
+                      overflowWrap: 'anywhere'
+                    }
+                  }, __alloT('stem.music.db_formula', 'f_Nyq = fs / 2 · \u0394I = 10^(\u0394dB/10)'))
+                ),
+                React.createElement('p', { style: { margin: '0 0 8px', fontSize: 12, lineHeight: 1.4, color: benchMuted } },
+                  __alloT('stem.music.db_desc', 'Compare digital sample-rate ceilings against logarithmic loudness: +10 dB multiplies acoustic power 10\u00D7 while doubling fs doubles the alias-free Nyquist limit.')
+                ),
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                  DSP_PRESETS.map(function (p) {
+                    var isSel = activePresetId === p.id && Math.abs(fsKHz - p.fs) < 0.01 && Math.abs(splDb - p.db) < 0.01;
+                    return React.createElement('button', {
+                      key: p.id,
+                      type: 'button',
+                      'data-dsp-preset': p.id,
+                      'aria-pressed': isSel ? 'true' : 'false',
+                      onClick: function () { setBench({ preset: p.id, fs: p.fs, db: p.db, baseline: baseObj }); },
+                      style: {
+                        minHeight: 44,
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        border: '1.5px solid ' + (isSel ? activeBg : benchBorder),
+                        background: isSel ? activeBg : idleBg,
+                        color: isSel ? activeFg : idleFg,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere'
+                      }
+                    }, p.label);
+                  })
+                ),
+                React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                  React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'plus10db',
+                    onClick: function () {
+                      var b = baseObj || { fs: fsKHz, db: splDb, preset: activePresetId };
+                      setBench({ preset: 'custom', fs: fsKHz, db: Math.min(110, splDb + 10), baseline: b });
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_plus10db', '+10 dB Level (10\u00D7 I)')),
+                  React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'double-fs',
+                    onClick: function () {
+                      var b = baseObj || { fs: fsKHz, db: splDb, preset: activePresetId };
+                      setBench({ preset: 'custom', fs: Math.min(192, Math.round(fsKHz * 20) / 10), db: splDb, baseline: b });
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_double_fs', '2\u00D7 Sample Rate (2\u00D7 f_Nyq)')),
+                  React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'freeze',
+                    onClick: function () { setBench({ preset: activePresetId, fs: fsKHz, db: splDb, baseline: { fs: fsKHz, db: splDb, preset: activePresetId } }); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_freeze', 'Freeze Baseline')),
+                  baseObj && React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'restore',
+                    onClick: function () { setBench({ preset: baseObj.preset || 'custom', fs: baseObj.fs, db: baseObj.db, baseline: baseObj }); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_restore', 'Restore Baseline')),
+                  baseObj && React.createElement('button', {
+                    type: 'button',
+                    'data-dsp-action': 'clear',
+                    onClick: function () { setBench({ preset: activePresetId, fs: fsKHz, db: splDb, baseline: null }); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid ' + benchBorder, background: idleBg, color: idleFg, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                  }, __alloT('stem.music.db_act_clear', 'Clear'))
+                ),
+                React.createElement('div', {
+                  'data-dsp-readout': '1',
+                  style: { display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 6, fontSize: 12, fontWeight: 700, color: benchText }
+                },
+                  React.createElement('span', null, __alloT('stem.music.db_lbl_fs', 'Sample rate:') + ' ' + fmtKHz(fsKHz)),
+                  React.createElement('span', null, __alloT('stem.music.db_lbl_nyq', 'Nyquist ceiling:') + ' ' + fmtKHz(nyqKHz)),
+                  React.createElement('span', null, __alloT('stem.music.db_lbl_spl', 'Level:') + ' ' + splDb + ' dB (' + fmtRelI(relI) + ' vs 60 dB)'),
+                  (iRatio != null && nyqRatio != null) && React.createElement('span', {
+                    'data-dsp-delta': '1',
+                    style: { color: markColor, fontWeight: 800 }
+                  }, __alloT('stem.music.db_lbl_ratio', 'vs Baseline:') + ' I ' + iRatio.toFixed(2) + '\u00D7 \u00B7 Nyq ' + nyqRatio.toFixed(2) + '\u00D7')
+                ),
+                React.createElement('svg', {
+                  viewBox: '0 0 460 66',
+                  role: 'img',
+                  'aria-label': __alloT('stem.music.db_svg_aria', 'Nyquist frequency ceiling and decibel loudness comparison bar'),
+                  style: { display: 'block', width: '100%', maxWidth: '100%', height: 'auto', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + benchBorder }
+                },
+                  React.createElement('text', { x: 10, y: 20, fill: benchText, fontSize: 10, fontWeight: 800 }, __alloT('stem.music.db_svg_nyq', 'NYQUIST (kHz)')),
+                  React.createElement('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: trackBg, stroke: benchBorder, strokeWidth: 1 }),
+                  React.createElement('rect', { x: 108, y: 10, width: svgNyqFillW, height: 18, rx: 4, fill: nyqColor }),
+                  React.createElement('line', { x1: svgHearX, y1: 8, x2: svgHearX, y2: 30, stroke: benchMuted, strokeWidth: 1, strokeDasharray: '2 2' }),
+                  svgBaseX !== null && React.createElement('line', { x1: svgBaseX, y1: 6, x2: svgBaseX, y2: 34, stroke: markColor, strokeWidth: 2, strokeDasharray: '3 2' }),
+                  React.createElement('text', { x: 108, y: 46, fill: benchText, fontSize: 10, fontWeight: 800 }, 'f_Nyq = ' + fmtKHz(nyqKHz) + ' (fs ' + fmtKHz(fsKHz) + ') \u00B7 ' + splDb + ' dB (' + fmtRelI(relI) + ' vs 60 dB)'),
+                  React.createElement('text', { x: 108, y: 60, fill: benchMuted, fontSize: 10, fontWeight: 700 }, (iRatio != null && nyqRatio != null)
+                    ? ('Baseline: ' + fmtKHz(baseObj.fs) + ' · ' + baseObj.db + ' dB \u00B7 I ' + iRatio.toFixed(2) + '\u00D7 \u00B7 Nyq ' + nyqRatio.toFixed(2) + '\u00D7')
+                    : __alloT('stem.music.db_svg_hint', 'Dashed 20 kHz tick = human hearing limit; freeze a baseline to compare ratios.'))
+                )
+              );
             })(),
 
             // ── Topic-accent hero band per synth tab ──
@@ -10207,7 +10380,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     return h('div', { key: s.key },
                       h('label', { htmlFor: 'th-' + s.key, className: 'block text-[0.6875rem] font-bold text-slate-700' },
                         s.label + ': ', h('span', { className: 'font-mono text-purple-700' }, s.val)),
-                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': (s.val + ' percent'), min: 0, max: 100, step: 1, value: s.val,
+                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': __alloT('stem.music.percent_valuetext', '{val} percent').replace('{val}', s.val), min: 0, max: 100, step: 1, value: s.val,
                         onChange: function(e) { var p = {}; p[s.key] = parseInt(e.target.value, 10); setIQ(p); },
                         className: 'w-full', 'aria-label': s.label }));
                   })

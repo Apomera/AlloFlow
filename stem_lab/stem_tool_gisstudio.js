@@ -92,20 +92,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var st = document.createElement('style');
     st.id = 'allo-gisstudio-studio-css';
     st.textContent = [
-      '.gis-hero-deck { max-width: 1180px; margin: 0 auto 16px; background: linear-gradient(135deg, #071e2b 0%, #0d3240 52%, #0c2638 100%); border: 1px solid rgba(94,234,212,0.34); border-radius: 18px; padding: 18px 20px; box-shadow: 0 16px 36px -22px rgba(2,18,28,0.85); min-width: 0; }',
-      '.gis-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; min-width: 0; }',
-      '.gis-hero-identity { display: flex; align-items: flex-start; gap: 14px; flex: 1 1 320px; min-width: 0; }',
-      '.gis-emblem-box { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(20,184,166,0.28), rgba(7,30,43,0.92)); border: 1.5px solid rgba(94,234,212,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 18px rgba(4,24,36,0.55); }',
-      '.gis-subject-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba(20,184,166,0.2); border: 1px solid rgba(94,234,212,0.48); color: #99f6e4; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }',
-      '.gis-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(94,234,212,0.22); }',
-      '.gis-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(6,24,36,0.72); border: 1px solid rgba(94,234,212,0.34); color: #e6fffb; font-size: 11px; font-weight: 700; white-space: nowrap; }',
-      '.gis-pipeline-strip { margin-top: 12px; padding: 8px 10px; border-radius: 12px; background: rgba(6,22,34,0.68); border: 1px solid rgba(94,234,212,0.26); }',
-      '.gis-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(94,234,212,0.22); }',
+      '.gis-hero-deck { max-width: 1180px; margin: 0 auto 4px; background: linear-gradient(135deg, #071e2b 0%, #0d3240 52%, #0c2638 100%); border: 1px solid rgba(94,234,212,0.34); border-radius: 14px; padding: 8px 12px; box-shadow: 0 16px 36px -22px rgba(2,18,28,0.85); min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: clip; }',
+      '.gis-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; min-width: 0; }',
+      '.gis-hero-identity { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 240px; min-width: 0; }',
+      '.gis-emblem-box { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(20,184,166,0.28), rgba(7,30,43,0.92)); border: 1.5px solid rgba(94,234,212,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 18px rgba(4,24,36,0.55); }',
+      '.gis-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(20,184,166,0.2); border: 1px solid rgba(94,234,212,0.48); color: #99f6e4; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }',
+      '.gis-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(94,234,212,0.22); }',
+      '.gis-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(6,24,36,0.72); border: 1px solid rgba(94,234,212,0.34); color: #e6fffb; font-size: 11px; font-weight: 700; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }',
+      '.gis-pipeline-strip { margin-top: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(6,22,34,0.68); border: 1px solid rgba(94,234,212,0.26); }',
+      '.gis-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(94,234,212,0.22); }',
       '.gis-starter-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #99f6e4; }',
       '.gis-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(6,24,36,0.78); border: 1px solid rgba(94,234,212,0.36); color: #e6fffb; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
       '.gis-starter-chip:hover:not(:disabled) { background: rgba(20,184,166,0.28); border-color: #5eead4; color: #ffffff; }',
       '.gis-starter-chip[data-active="true"] { background: #0f766e; border-color: #5eead4; color: #ffffff; }',
-      '.gis-nav-btn { min-height: 44px; transition: background 140ms ease, border-color 140ms ease; }',
+      '.gis-nav-btn { min-height: 36px; transition: background 140ms ease, border-color 140ms ease; }',
       '.gis-nav-btn:hover:not(:disabled) { border-color: #5eead4 !important; background: #133548 !important; }',
       '.gis-map-frame { position: relative; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(94,234,212,0.34); box-shadow: inset 0 0 0 1px rgba(15,48,64,0.75), 0 12px 28px -18px rgba(2,14,24,0.85); }',
       '.gis-legend-ramp { display: inline-block; width: 92px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #0e7490 0%, #14b8a6 28%, #84cc16 55%, #f59e0b 78%, #be123c 100%); border: 1px solid rgba(255,255,255,0.42); box-shadow: inset 0 1px 0 rgba(255,255,255,0.32); vertical-align: middle; margin-right: 7px; }',
@@ -117,10 +117,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-label { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn[aria-current="page"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
-      '.gis-workflow-details { margin-top: 8px; border-top: 1px solid rgba(94,234,212,0.22); padding-top: 6px; }',
-      '.gis-workflow-details > summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #99f6e4; list-style-position: inside; min-height: 32px; display: list-item; padding: 3px 0; }',
-      '.gis-nav-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(94,234,212,0.18); }',
-      '@media (max-width: 640px) { .gis-hero-deck { padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; } .gis-hero-top { gap: 8px; } .gis-hero-identity { gap: 10px; flex: 1 1 200px; } .gis-emblem-box { width: 40px; height: 40px; border-radius: 10px; } .gis-emblem-box svg { width: 28px; height: 28px; } .gis-hero-deck h1 { font-size: 20px !important; margin: 1px 0 2px !important; } .gis-hero-tagline { font-size: 11.5px !important; } .gis-telemetry-strip { margin-top: 6px; padding-top: 6px; gap: 5px; } .gis-pipeline-strip { margin-top: 6px; padding: 5px 6px; } .gis-starter-bar { margin-top: 6px; padding-top: 6px; } .gis-nav-strip { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: thin; } .gis-nav-strip .gis-nav-btn { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px !important; font-size: 12px; } }',
+      '.gis-workflow-details { margin-top: 3px; border-top: 1px solid rgba(94,234,212,0.22); padding-top: 2px; }',
+      '.gis-workflow-details > summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #99f6e4; list-style-position: inside; min-height: 24px; display: list-item; padding: 1px 0; }',
+      '.gis-nav-strip { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(94,234,212,0.18); max-width: 100%; }',
+      '@media (max-width: 640px) { .gis-hero-deck { padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; } .gis-hero-top { gap: 8px; } .gis-hero-identity { gap: 10px; flex: 1 1 200px; } .gis-emblem-box { width: 40px; height: 40px; border-radius: 10px; } .gis-emblem-box svg { width: 28px; height: 28px; } .gis-hero-deck h1 { font-size: 20px !important; margin: 1px 0 2px !important; } .gis-hero-tagline { font-size: 11.5px !important; } .gis-telemetry-strip { margin-top: 6px; padding-top: 6px; gap: 5px; } .gis-pipeline-strip { margin-top: 6px; padding: 5px 6px; } .gis-starter-bar { margin-top: 6px; padding-top: 6px; } .gis-nav-strip { flex-wrap: wrap; overflow-x: visible; padding-bottom: 2px; } .gis-nav-strip .gis-nav-btn { min-height: 44px; flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; max-width: 100%; padding: 6px 9px !important; font-size: 12px; } }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-workflow-details > summary { color: #ffff00 !important; }'
     ].join('\n');
     document.head.appendChild(st);
@@ -4365,6 +4365,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var initial = rawTd;
         var safeStr = function (v, fb) { return (typeof v === 'string' && v.trim()) ? v : fb; };
         var s1 = React.useState(safeStr(initial.gisTab, 'map')), tab = s1[0], setTab = s1[1];
+        var scaleBenchState = React.useState(initial._scaleBench && typeof initial._scaleBench === 'object' ? initial._scaleBench : {}), scaleBench = scaleBenchState[0], setScaleBench = scaleBenchState[1];
         var s2 = React.useState(safeStr(initial.gisMetric, 'density')), metric = s2[0], setMetric = s2[1];
         var s3 = React.useState('sample'), source = s3[0], setSource = s3[1];
         var regionPackState = React.useState(safeStr(initial.gisRegionPack, 'maine')), regionPackId = regionPackState[0], setRegionPackId = regionPackState[1];
@@ -9271,7 +9272,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var basemapBadge = offlineMap
           ? __alloT('stem.gisstudio.telemetry_basemap_offline', 'Offline Schematic')
           : (basemap === 'satellite' ? __alloT('stem.gisstudio.telemetry_basemap_sat', 'Satellite Imagery') : __alloT('stem.gisstudio.telemetry_basemap_street', 'Street Basemap'));
-        return h('div', { 'data-gis-studio': 'true', lang: localeInfo.lang, dir: localeInfo.dir, style: { minHeight: '100%', background: 'linear-gradient(155deg,#06131f,#0b2531 52%,#102332)', color: '#e2e8f0', padding: 16, boxSizing: 'border-box', fontFamily: 'Inter,system-ui,sans-serif' } },
+        return h('div', { 'data-gis-studio': 'true', lang: localeInfo.lang, dir: localeInfo.dir, style: { minHeight: '100%', background: 'linear-gradient(155deg,#06131f,#0b2531 52%,#102332)', color: '#e2e8f0', padding: 10, boxSizing: 'border-box', fontFamily: 'Inter,system-ui,sans-serif', overflowX: 'clip', maxWidth: '100%' } },
           h('header', { className: 'gis-hero-deck' },
             h('div', { className: 'gis-hero-top' },
               h('div', { className: 'gis-hero-identity' },
@@ -9343,36 +9344,137 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   h('text', { x: 489, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_analyze_title', '3. Analyze & Compose')),
                   h('text', { x: 489, y: 43, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_analyze_sub', 'Missions · Story · Evidence'))
                 )
-              )
-            ),
-            // One-click GIS starter workflow chips (44px touch targets, hidden when teacher-locked)
-            !gisLocked && h('div', { className: 'gis-starter-bar', role: 'group', 'aria-label': __alloT('stem.gisstudio.quick_starters_label', 'Quick GIS workflow starters') },
-              h('details', { 'data-gis-quick-starters': 'true', style: { width: '100%' } },
-                h('summary', { className: 'gis-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.gisstudio.quick_launch', 'Quick launch:') + ' (6)'),
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
-                  [
-                    { id: 'map', icon: '🗺️', label: __alloT('stem.gisstudio.starter_map', 'Interactive Map') },
-                    { id: 'compare', icon: '⚖️', label: __alloT('stem.gisstudio.starter_compare', 'Compare Maps') },
-                    { id: 'remote', icon: '🛰️', label: __alloT('stem.gisstudio.starter_remote', 'Remote Sensing') },
-                    { id: 'timeline', icon: '📈', label: __alloT('stem.gisstudio.starter_timeline', 'Time-Series') },
-                    { id: 'projection', icon: '🌐', label: __alloT('stem.gisstudio.starter_projection', 'Projection Lab') },
-                    { id: 'missions', icon: '🧭', label: __alloT('stem.gisstudio.starter_missions', 'Inquiry Missions') }
-                  ].map(function (st) {
-                    return h('button', {
-                      key: 'gis-st-' + st.id, type: 'button', className: 'gis-starter-chip',
-                      'data-active': tab === st.id ? 'true' : 'false',
-                      onClick: function () { go(st.id); }
-                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-                  })
-                )
+              ),
+              // One-click GIS starter workflow chips (44px touch targets, hidden when teacher-locked)
+              !gisLocked && h('div', { className: 'gis-starter-bar', 'data-gis-quick-starters': 'true', role: 'group', 'aria-label': __alloT('stem.gisstudio.quick_starters_label', 'Quick GIS workflow starters') },
+                h('span', { className: 'gis-starter-label' }, __alloT('stem.gisstudio.quick_launch', 'Quick launch:')),
+                [
+                  { id: 'map', icon: '🗺️', label: __alloT('stem.gisstudio.starter_map', 'Interactive Map') },
+                  { id: 'compare', icon: '⚖️', label: __alloT('stem.gisstudio.starter_compare', 'Compare Maps') },
+                  { id: 'remote', icon: '🛰️', label: __alloT('stem.gisstudio.starter_remote', 'Remote Sensing') },
+                  { id: 'timeline', icon: '📈', label: __alloT('stem.gisstudio.starter_timeline', 'Time-Series') },
+                  { id: 'projection', icon: '🌐', label: __alloT('stem.gisstudio.starter_projection', 'Projection Lab') },
+                  { id: 'missions', icon: '🧭', label: __alloT('stem.gisstudio.starter_missions', 'Inquiry Missions') }
+                ].map(function (st) {
+                  return h('button', {
+                    key: 'gis-st-' + st.id, type: 'button', className: 'gis-starter-chip',
+                    'data-active': tab === st.id ? 'true' : 'false',
+                    onClick: function () { go(st.id); }
+                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                })
               )
             ),
             h('nav', { className: 'gis-nav-strip', 'aria-label': gisText.sections },
               tabs.map(function (item) {
                 var active = tab === item[0];
-                return h('button', { key: item[0], type: 'button', className: 'gis-nav-btn', onClick: function () { go(item[0]); }, 'aria-current': active ? 'page' : undefined, style: { padding: '9px 12px', borderRadius: 9, border: '1px solid ' + (active ? '#5eead4' : '#36586b'), background: active ? '#0f766e' : '#102536', color: '#fff', fontWeight: 800, cursor: 'pointer' } }, item[1]);
+                return h('button', { key: item[0], type: 'button', className: 'gis-nav-btn', onClick: function () { go(item[0]); }, 'aria-current': active ? 'page' : undefined, style: { padding: '5px 9px', fontSize: 12, borderRadius: 9, border: '1px solid ' + (active ? '#5eead4' : '#36586b'), background: active ? '#0f766e' : '#102536', color: '#fff', fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', maxWidth: '100%' } }, item[1]);
               }))),
           h('main', { style: { maxWidth: 1180, margin: '0 auto' } }, tab === 'project' ? projectView() : tab === 'composer' ? composerView() : tab === 'remote' ? remoteSensingView() : tab === 'story' ? storyMapView() : tab === 'quality' ? qualityReviewView() : tab === 'planner' ? investigationPlannerView() : tab === 'review' ? teacherReviewView() : tab === 'packet' ? investigationPacketView() : tab === 'missions' ? missionView() : tab === 'timeline' ? timelineView() : tab === 'map' ? mapView() : tab === 'compare' ? comparisonView() : tab === 'import' ? importView() : projectionView()),
+          // ── Mercator Latitude Scale Distortion & NDVI Vegetation Index Proof Bench (hidden during Missions/Quality/Review/Planner) ──
+          (tab === 'map' || tab === 'projection' || tab === 'remote') && (function () {
+            var sb = (scaleBench && typeof scaleBench === 'object') ? scaleBench : {};
+            var LOCS = [
+              { id: 'equator', label: __alloT('stem.gisstudio.sb_equator', 'Equator (0\u00b0 \u00b7 1.00\u00d7)'), latDeg: 0, nir: 0.55, red: 0.09 },
+              { id: 'maine', label: __alloT('stem.gisstudio.sb_maine', 'Maine (45\u00b0N \u00b7 1.41\u00d7)'), latDeg: 45, nir: 0.52, red: 0.10 },
+              { id: 'arctic', label: __alloT('stem.gisstudio.sb_arctic', 'Arctic Circle (60\u00b0N \u00b7 2.00\u00d7)'), latDeg: 60, nir: 0.30, red: 0.18 },
+              { id: 'desert', label: __alloT('stem.gisstudio.sb_desert', 'Bare Soil (30\u00b0N \u00b7 NDVI 0.00)'), latDeg: 30, nir: 0.25, red: 0.25 }
+            ];
+            var curL = LOCS.filter(function (l) { return l.id === sb.id; })[0] || LOCS[0];
+            var latDeg = (typeof sb.latDeg === 'number' && sb.latDeg >= 0 && sb.latDeg <= 75) ? sb.latDeg : curL.latDeg;
+            var nir = (typeof sb.nir === 'number' && sb.nir >= 0 && sb.nir <= 1) ? sb.nir : curL.nir;
+            var red = (typeof sb.red === 'number' && sb.red >= 0 && sb.red <= 1) ? sb.red : curL.red;
+            var base = (sb.baseline && typeof sb.baseline === 'object' && typeof sb.baseline.latDeg === 'number') ? sb.baseline : null;
+            var secLat = 1 / Math.cos((latDeg * Math.PI) / 180);
+            var areaScale = secLat * secLat;
+            var ndvi = (nir + red) > 0 ? ((nir - red) / (nir + red)) : 0;
+            var baseSec = base ? (1 / Math.cos((base.latDeg * Math.PI) / 180)) : null;
+            var baseArea = base ? (baseSec * baseSec) : null;
+            var maxArea = Math.max(8, areaScale, baseArea || 0);
+            var barW = Math.max(8, Math.min(336, (areaScale / maxArea) * 336));
+            var baseX = base ? (108 + Math.max(4, Math.min(336, (baseArea / maxArea) * 336))) : null;
+            var isHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+            var boxBg = isHC ? '#000000' : '#071e2b';
+            var cardBg = isHC ? '#000000' : '#0c2638';
+            var ink = isHC ? '#ffff00' : '#f0fdfa';
+            var subInk = isHC ? '#ffffff' : '#bae6fd';
+            var borderCol = isHC ? '#ffff00' : '#36586b';
+            var commitSb = function (patch, msg) {
+              var next = Object.assign({ id: curL.id, latDeg: latDeg, nir: nir, red: red, baseline: base }, patch);
+              setScaleBench(next);
+              setToolData(function (prev) {
+                var p = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+                var cur = (p.gisStudio && typeof p.gisStudio === 'object') ? p.gisStudio : {};
+                return Object.assign({}, p, { gisStudio: Object.assign({}, cur, { _scaleBench: next }) });
+              });
+              if (msg && typeof announce === 'function') announce(msg);
+            };
+            return h('section', {
+              'data-gis-scale-bench': 'true',
+              'aria-label': __alloT('stem.gisstudio.sb_region_aria', 'Mercator Latitude Distortion and NDVI Vegetation Index Proof Bench'),
+              style: { maxWidth: 1180, margin: '12px auto 0', padding: 14, borderRadius: 14, background: boxBg, border: (isHC ? '2px solid ' : '1px solid ') + borderCol, color: ink, boxSizing: 'border-box', overflowX: 'clip', overflowWrap: 'anywhere' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : '#5eead4' } }, __alloT('stem.gisstudio.sb_title', 'Mercator Latitude Distortion & NDVI Spectral Proof Bench')),
+                h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: subInk, overflowWrap: 'anywhere' } }, 'Area = sec\u00b2(\u03c6) \u00b7 NDVI = (NIR\u2212Red)/(NIR+Red) \u00b7 \u03c6 = ' + latDeg + '\u00b0')
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.gisstudio.sb_controls_aria', 'Projection distortion and NDVI proof trials') },
+                LOCS.map(function (loc) {
+                  var active = curL.id === loc.id && latDeg === loc.latDeg && Math.abs(nir - loc.nir) < 0.01 && Math.abs(red - loc.red) < 0.01;
+                  return h('button', {
+                    key: loc.id, type: 'button', 'data-gis-scale-trial': loc.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function () { commitSb({ id: loc.id, latDeg: loc.latDeg, nir: loc.nir, red: loc.red }, __alloT('stem.gisstudio.sb_sr_updated', 'Mercator and NDVI proof bench updated.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isHC ? '#ffff00' : '#0f766e') : cardBg, color: active ? (isHC ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isHC ? '#ffff00' : '#5eead4') : borderCol) }
+                  }, loc.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-gis-scale-trial': 'lat60',
+                  onClick: function () { commitSb({ latDeg: 60 }, __alloT('stem.gisstudio.sb_sr_lat60', 'Moved to 60 degrees latitude on distortion bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#4338ca', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#818cf8') }
+                }, __alloT('stem.gisstudio.sb_lat60', 'Jump to 60\u00b0N (2\u00d7 Linear)')),
+                h('button', {
+                  type: 'button', 'data-gis-scale-trial': 'drought',
+                  onClick: function () { commitSb({ nir: 0.25, red: 0.25 }, __alloT('stem.gisstudio.sb_sr_drought', 'Set NIR equal to Red for zero NDVI.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#0369a1', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#38bdf8') }
+                }, __alloT('stem.gisstudio.sb_drought', 'Dry Soil (NIR = Red)')),
+                h('button', {
+                  type: 'button', 'data-gis-scale-action': 'freeze',
+                  onClick: function () { commitSb({ baseline: { id: curL.id, latDeg: latDeg, nir: nir, red: red } }, __alloT('stem.gisstudio.sb_sr_frozen', 'GIS distortion baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                }, __alloT('stem.gisstudio.sb_freeze', 'Freeze Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-gis-scale-action': 'restore',
+                  onClick: function () { commitSb({ id: base.id, latDeg: base.latDeg, nir: base.nir, red: base.red }, __alloT('stem.gisstudio.sb_sr_restored', 'GIS distortion baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#451a03', color: isHC ? '#ffff00' : '#fef3c7', border: '1.5px solid ' + (isHC ? '#ffff00' : '#fbbf24') }
+                }, __alloT('stem.gisstudio.sb_restore', 'Restore Baseline')),
+                base && h('button', {
+                  type: 'button', 'data-gis-scale-action': 'clear',
+                  onClick: function () { commitSb({ baseline: null }, __alloT('stem.gisstudio.sb_sr_cleared', 'GIS distortion baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                }, __alloT('stem.gisstudio.sb_clear', 'Clear Baseline'))
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.gisstudio.sb_svg_aria', 'Mercator area distortion factor bar comparing current latitude against any frozen baseline.'), 'data-gis-scale-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', overflow: 'hidden', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                h('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'AREA SCALE'),
+                h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: isHC ? '#000000' : '#06131f', stroke: borderCol, strokeWidth: 1 }),
+                h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : '#14b8a6' }),
+                baseX !== null && h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isHC ? '#00ff00' : '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 108, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, 'Linear ' + secLat.toFixed(2) + '\u00d7 \u00b7 Area ' + areaScale.toFixed(2) + '\u00d7 \u00b7 NDVI = ' + ndvi.toFixed(2)),
+                h('text', { x: 108, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + base.latDeg + '\u00b0 (' + baseArea.toFixed(2) + '\u00d7) \u00b7 Lin ' + (secLat / baseSec).toFixed(2) + '\u00d7 \u00b7 Area ' + (areaScale / baseArea).toFixed(2) + '\u00d7') : __alloT('stem.gisstudio.sb_hint', 'Freeze Equator (0\u00b0), then Jump to 60\u00b0N to prove 2.00\u00d7 linear & 4.00\u00d7 area inflation.'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                [
+                  { id: 'mercator', k: __alloT('stem.gisstudio.sb_card_mercator', 'Mercator Distortion'), v: areaScale.toFixed(2) + '\u00d7 area', sub: 'Linear sec(' + latDeg + '\u00b0) = ' + secLat.toFixed(2) + '\u00d7' },
+                  { id: 'ndvi', k: __alloT('stem.gisstudio.sb_card_ndvi', 'Spectral NDVI'), v: ndvi.toFixed(2), sub: 'NIR ' + nir.toFixed(2) + ' \u00b7 Red ' + red.toFixed(2) },
+                  { id: 'ratio', k: __alloT('stem.gisstudio.sb_card_ratio', 'Inflation vs Baseline'), v: base ? ('Lin ' + (secLat / baseSec).toFixed(2) + '\u00d7 \u00b7 Area ' + (areaScale / baseArea).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base \u03c6 = ' + base.latDeg + '\u00b0') : __alloT('stem.gisstudio.sb_no_base', 'No baseline frozen') }
+                ].map(function (card) {
+                  return h('div', { key: card.id, 'data-gis-scale-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                    h('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
           h('footer', { style: { maxWidth: 1180, margin: '14px auto 0', color: '#8ba7b7', fontSize: 10, lineHeight: 1.5 } },
             __alloT('stem.gisstudio.ui_learning_data_density_values_are_rounded_appro', 'Learning data: density values are rounded approximations; the access index, practice polygons, coastal guide, and remote-sensing raster are illustrative. Basemaps © OpenStreetMap, Esri, and contributors. Official ecoregions © Maine Natural Areas Program. Verify claims with authoritative data before making decisions.')));
       }

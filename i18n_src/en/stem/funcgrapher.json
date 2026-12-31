@@ -430,6 +430,22 @@
     "study_views": "Function graph views",
     "study_3d_ribbon": "3D ribbon",
     "study_3d_revolve": "Revolve 3D",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "xform_bench_label": "Transform vs. Parent g(x):",
+    "xform_compare_parent": "👻 Compare with Parent",
+    "xform_hide_parent": "Hide Parent g(x)",
+    "xform_shift_up": "⬆️ Shift +2",
+    "xform_shift_down": "⬇️ Shift −2",
+    "xform_stretch": "↕️ Stretch ×2",
+    "xform_reflect": "🪞 Reflect −f(x)",
+    "xform_reset_parent": "↺ Reset to Parent",
+    "xform_diff_trace": "At x = {x}",
+    "xform_diff_yint": "y-intercept Δ",
+    "xform_diff_rule": "Active Transform",
+    "sr_sheet_exported": "Exported printable zero-PII Function Grapher Lab Sheet (.html).",
+    "toast_sheet_exported": "Function Grapher Lab Sheet (.html) downloaded",
+    "export_lab_sheet_aria": "Export printable zero-PII Function Grapher Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "cvd_legend_aria": "Okabe-Ito multi-function curve key with dash and marker styles"
   }
 }

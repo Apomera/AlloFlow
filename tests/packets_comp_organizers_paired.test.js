@@ -396,7 +396,7 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
     expect(rd.querySelector('[data-cp-ra-play]')).toBeTruthy();
     runDom.window.close();
 
-    // 2. packets-comprehension.html maker UI: 78 passages, Paired Texts filter, #file-count === eighteen, organizer checkbox, audio shard graceful fallback
+    // 2. packets-comprehension.html maker UI: 78 passages, Paired Texts filter, #file-count === twenty, organizer checkbox, audio shard graceful fallback
     const pageHtml = read('packets-comprehension.html');
     const dom = new JSDOM(pageHtml, {
       url: 'https://packets.test/packets-comprehension.html',
@@ -409,8 +409,8 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
       vm.runInContext(read(sc.getAttribute('src')), dom.getInternalVMContext());
     }
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
-    expect(assetCount).toBe(18);
-    expect(d.getElementById('file-count').textContent.trim()).toBe('eighteen');
+    expect(assetCount).toBe(20);
+    expect(d.getElementById('file-count').textContent.trim()).toBe('twenty');
     expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(78);
     expect(d.getElementById('f-include-organizer').checked).toBe(true);
     expect(d.body.textContent).not.toContain('!');

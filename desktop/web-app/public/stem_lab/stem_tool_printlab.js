@@ -4146,4 +4146,18 @@
       );
     }
   });
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-printLab-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-printLab-reflow-css';
+    st.textContent = '[data-stem-tool-shell="printLab"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="printLab"] *{box-sizing:border-box;min-width:0;max-width:100%}' +
+      '[data-stem-tool-shell="printLab"] :is(.flex,.inline-flex){flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="printLab"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend){white-space:normal!important;overflow-wrap:anywhere!important}' +
+      '[data-stem-tool-shell="printLab"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="printLab"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){max-width:100%!important;min-width:0!important}' +
+      '[data-stem-tool-shell="printLab"] .grid{grid-template-columns:minmax(0,1fr)!important}}';
+    document.head.appendChild(st);
+  })();
 })();

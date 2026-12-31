@@ -716,11 +716,11 @@
     var useCvd = !!o.cvdPalette;
 
     var cards = list.map(function (p, i) {
-      var cols = p.hasHundreds ? '<th>Hundreds (100)</th><th>Tens (10)</th><th>Ones (1)</th>' : '<th>Tens (10)</th><th>Ones (1)</th>';
+      var cols = p.hasHundreds ? '<th scope="col">Hundreds (100)</th><th scope="col">Tens (10)</th><th scope="col">Ones (1)</th>' : '<th scope="col">Tens (10)</th><th scope="col">Ones (1)</th>';
       var cells = p.hasHundreds ? '<td class="mat"></td><td class="mat"></td><td class="mat"></td>' : '<td class="mat"></td><td class="mat"></td>';
       return '<div class="card">' +
         '<p class="prob"><strong>' + (i + 1) + '.</strong> &nbsp; <span class="eq">' + escHtml(p.expr) + ' = ______</span> &nbsp; <span class="exp">(' + escHtml(p.expandedA) + ' &nbsp;' + escHtml(p.opSym) + '&nbsp; ' + escHtml(p.expandedB) + ')</span></p>' +
-        '<table><thead><tr>' + cols + '</tr></thead><tbody><tr>' + cells + '</tr></tbody></table>' +
+        '<table aria-label="Base-10 place value mat"><thead><tr>' + cols + '</tr></thead><tbody><tr>' + cells + '</tr></tbody></table>' +
         '<p class="q">Did you make a 10-for-1 trade? &nbsp; &#9744; Yes &nbsp;&nbsp; &#9744; No &nbsp;&nbsp; Explain: ______________________________________</p>' +
         '</div>';
     }).join('\n');
@@ -738,7 +738,7 @@
         ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
       : '';
 
-    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
@@ -754,13 +754,13 @@
       '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
       '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
       '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
-      '</head>\n<body>\n' +
+      '</head>\n<body>\n<main>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Draw squares (100), rods (10), and dots (1). Circle any group of 10 you trade!</p>\n' +
       cards + '\n' +
       '<div class="key"><h2>Teacher Key &amp; Regrouping Script</h2><ol>\n' + keys + '\n</ol></div>\n' +
       '<p class="meta">AlloFlow Packets · Printable Base-10 Place-Value Mat · Zero scripts · Zero AI.</p>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
   }
 
   function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
@@ -1093,10 +1093,35 @@
       $('pv-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
       var visWrap = $('pv-visual');
+      var pvWasOpen = !!visWrap.querySelector('details.math-model-table-disclosure[open]');
       visWrap.replaceChildren();
       if (ph === 'model' || (ph === 'check' && !independent) || ph === 'fix') {
         visWrap.hidden = false;
         visWrap.appendChild(buildPlaceValueChartSvg(doc, prob, showTrade ? 'trade' : 'setup', { revealAnswer: rev }));
+        if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+          var pvShowAns = rev || ph === 'fix';
+          var pvHeaders = prob.hasHundreds ? ['Quantity', 'Hundreds', 'Tens', 'Ones'] : ['Quantity', 'Tens', 'Ones'];
+          var pvRow = function (lbl, dObj) {
+            return prob.hasHundreds ? [lbl, String(dObj.h), String(dObj.t), String(dObj.o)] : [lbl, String(dObj.t), String(dObj.o)];
+          };
+          var pvRows = [
+            pvRow('First number (' + prob.a + ')', prob.ad),
+            pvRow('Second number (' + prob.b + ')', prob.bd)
+          ];
+          if (showTrade && prob.work) {
+            pvRows.push(pvRow('After 10-for-1 trade', prob.work));
+          }
+          pvRows.push(pvShowAns
+            ? pvRow('Result (' + prob.answer + ')', prob.rd)
+            : (prob.hasHundreds ? ['Result', 'Hidden until Reveal', '—', '—'] : ['Result', 'Hidden until Reveal', '—']));
+          CORE.mountVisualModelDisclosure(doc, visWrap, {
+            kind: 'place-value-base10',
+            caption: 'Base-10 place-value blocks for ' + String(prob.expr || ''),
+            summary: 'Base-10 chart for ' + String(prob.expr || '') + ' (' + (showTrade ? 'showing 10-for-1 trade' : 'starting blocks') + '). ' + (pvShowAns ? ('Result: ' + prob.answer + '.') : 'Result hidden until Reveal.'),
+            headers: pvHeaders,
+            rows: pvRows
+          }, pvWasOpen);
+        }
       } else {
         visWrap.hidden = true;
       }

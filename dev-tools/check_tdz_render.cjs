@@ -25,8 +25,9 @@ const QUIET = process.argv.includes('--quiet');
 
 let parser, traverse;
 try {
-  parser = require(path.join(ROOT, 'node_modules', '@babel', 'parser'));
-  traverse = require(path.join(ROOT, 'node_modules', '@babel', 'traverse')).default;
+  const reqPkg = (name) => { for (const p of [path.join(ROOT, 'node_modules', ...name.split('/')), name, path.join(ROOT, 'desktop', 'web-app', 'node_modules', ...name.split('/'))]) { try { return require(p); } catch (_) {} } return require(name); };
+  parser = reqPkg('@babel/parser');
+  traverse = reqPkg('@babel/traverse').default;
 } catch (e) {
   console.error('check_tdz_render: @babel/parser/traverse not available — skipping (run npm install).');
   process.exit(0);

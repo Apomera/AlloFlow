@@ -2502,8 +2502,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     st.id = 'birdlab-field-studio-css';
     st.textContent = [
       ".birdlab-shell, .birdlab-ispy { color: #243b32; background: #f5f4ed; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }",
-      ".birdlab-shell { padding: clamp(14px, 3vw, 32px); max-width: 1200px; }",
-      ".birdlab-shell *, .birdlab-ispy * { box-sizing: border-box; }",
+      ".birdlab-shell { padding: clamp(14px, 3vw, 32px); max-width: 1200px; overflow-x: clip; }",
+      ".birdlab-shell *, .birdlab-ispy * { box-sizing: border-box; min-width: 0; }",
+      ".birdlab-shell :is(button, a, label, select, input) { max-width: 100%; overflow-wrap: anywhere; }",
+      ".birdlab-shell svg { max-width: 100%; }",
       ".birdlab-shell button:focus-visible, .birdlab-ispy button:focus-visible, .birdlab-shell input:focus-visible, .birdlab-ispy select:focus-visible { outline: 3px solid #b36e21; outline-offset: 3px; }",
       `
       .birdlab-shell {container-type:inline-size;}
@@ -2522,8 +2524,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       .birdlab-hero-actions button:hover{background:#315d51;}
       .birdlab-hero-actions button.birdlab-hero-action:hover{background:#ffecbd;}
       .birdlab-hero-actions [aria-hidden]{font-size:19px;line-height:1;}
-      .birdlab-shell .birdlab-hero-specimen{display:block;position:absolute;right:0;top:0;bottom:0;width:53%;opacity:1;pointer-events:none;}
-      .birdlab-hero-specimen svg{display:block;width:100%;height:100%;overflow:visible;}
+      .birdlab-shell .birdlab-hero-specimen{display:block;position:absolute;right:0;top:0;bottom:0;width:53%;opacity:1;pointer-events:none;overflow:hidden;}
+      .birdlab-hero-specimen svg{display:block;width:100%;height:100%;overflow:hidden;}
       .birdlab-hero-caption{position:absolute;left:52%;bottom:18px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#fffbee;font:600 13px/1.4 system-ui;background:#0d2c27e8;border-radius:8px;padding:7px 11px;max-width:calc(48% - 175px);}
       .birdlab-hero-caption em{color:#f9deb0;font:italic 14px/1.15 Georgia,serif;}
       .birdlab-shell .birdlab-atmosphere-toggle{min-height:44px;font-size:12px;border-color:#adc4b1;bottom:14px;right:16px;}
@@ -27464,6 +27466,121 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.birdlab.show_all_modules', 'Show all modules'))
             )
           ),
+          // ── Interactive Avian Wing Loading & Glide Ratio Proof Bench (non-spoiler, hidden on lock/quiz) ──
+          !(ctx.quizMode || ctx.teacherLock || d._teacherLocked) && (function() {
+            var wbMass = typeof d._birdWbMass === 'number' ? d._birdWbMass : 500;
+            var wbArea = typeof d._birdWbArea === 'number' ? d._birdWbArea : 1000;
+            var wbLd = typeof d._birdWbLd === 'number' ? d._birdWbLd : 12;
+            var wbBase = d._birdWbBase || null;
+            var wbWL = (wbMass * 98.1) / Math.max(1, wbArea);
+            var wbV = Math.sqrt((2 * wbWL) / 1.225);
+            var wbRange = 100 * wbLd;
+            var wbWlRatio = wbBase && wbBase.wl > 0 ? (wbWL / wbBase.wl) : null;
+            var wbVRatio = wbBase && wbBase.v > 0 ? (wbV / wbBase.v) : null;
+            var wbRangeRatio = wbBase && wbBase.range > 0 ? (wbRange / wbBase.range) : null;
+            var wbVBarW = Math.max(8, Math.min(300, Math.round((wbV / 25) * 300)));
+            var wbRBarW = Math.max(8, Math.min(300, Math.round((wbRange / 2400) * 300)));
+            var wbPresets = [
+              { id: 'hawk', label: __alloT('stem.birdlab.wb_preset_hawk', 'Hawk (500 g · 1000 cm²)'), m: 500, s: 1000, ld: 12 },
+              { id: '4x_wl', label: __alloT('stem.birdlab.wb_preset_4x_wl', '4× Wing Loading (2000 g)'), m: 2000, s: 1000, ld: 12 },
+              { id: '2x_area', label: __alloT('stem.birdlab.wb_preset_2x_area', '2× Wing Area (2000 cm²)'), m: 500, s: 2000, ld: 12 },
+              { id: 'albatross', label: __alloT('stem.birdlab.wb_preset_albatross', '2× Glide L/D (24:1)'), m: 500, s: 1000, ld: 24 }
+            ];
+            return h('section', {
+              'data-bird-wing-bench': 'true',
+              'aria-label': __alloT('stem.birdlab.wb_region_aria', 'Avian Wing Loading and Glide Ratio Proof Bench'),
+              className: 'mt-6 rounded-2xl border-2 p-4 shadow-sm',
+              style: isContrast
+                ? { backgroundColor: '#000000', color: '#ffffff', borderColor: '#ffff00' }
+                : { background: 'linear-gradient(135deg, #fffef7 0%, #f0f7f1 60%, #ecfeff 100%)', borderColor: '#86a98e', color: '#1b352c' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+                h('div', null,
+                  h('h3', { style: { margin: 0, fontSize: '0.96rem', fontWeight: 800, color: isContrast ? '#ffff00' : '#184534' } },
+                    __alloT('stem.birdlab.wb_title', '🦅 Avian Wing Loading & Glide Ratio Proof Bench')),
+                  h('p', { style: { margin: '2px 0 0', fontSize: '0.75rem', color: isContrast ? '#ffffff' : '#355245' } },
+                    __alloT('stem.birdlab.wb_formula', 'WL = mg / S · Airspeed v = √(2·WL / ρC_L) · Still-air glide from 100 m: D = 100·(L/D)'))
+                ),
+                h('button', {
+                  type: 'button',
+                  'data-bird-wb-pin': 'true',
+                  onClick: function() {
+                    if (wbBase) upd('_birdWbBase', null);
+                    else upd('_birdWbBase', { m: wbMass, s: wbArea, ld: wbLd, wl: wbWL, v: wbV, range: wbRange });
+                  },
+                  style: isContrast
+                    ? { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '2px solid #ffff00', background: wbBase ? '#ffff00' : '#000', color: wbBase ? '#000' : '#ffff00', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer' }
+                    : { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '1px solid #1f5c43', background: wbBase ? '#1f5c43' : '#ffffff', color: wbBase ? '#ffffff' : '#184534', fontWeight: 750, fontSize: '0.75rem', cursor: 'pointer' }
+                }, wbBase ? __alloT('stem.birdlab.wb_clear_base', '✕ Clear Baseline') : __alloT('stem.birdlab.wb_pin_base', '📌 Pin Baseline'))
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.wb_presets_aria', 'Avian wing loading presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                wbPresets.map(function(pr) {
+                  var on = wbMass === pr.m && wbArea === pr.s && wbLd === pr.ld;
+                  return h('button', {
+                    key: pr.id,
+                    type: 'button',
+                    'data-bird-wb-preset': pr.id,
+                    'aria-pressed': on ? 'true' : 'false',
+                    onClick: function() { upd('_birdWbMass', pr.m); upd('_birdWbArea', pr.s); upd('_birdWbLd', pr.ld); },
+                    style: isContrast
+                      ? { minHeight: 44, padding: '6px 11px', borderRadius: 9, border: '1.5px solid #ffff00', background: on ? '#ffff00' : '#000', color: on ? '#000' : '#ffff00', fontWeight: 750, fontSize: '0.75rem', cursor: 'pointer' }
+                      : { minHeight: 44, padding: '6px 11px', borderRadius: 9, border: '1px solid ' + (on ? '#1f5c43' : '#a7bfa9'), background: on ? '#1f5c43' : '#ffffff', color: on ? '#ffffff' : '#1b352c', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
+                  }, pr.label);
+                })
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10, marginBottom: 10 } },
+                h('div', null,
+                  h('label', { htmlFor: 'bird-wb-mass', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 750, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.birdlab.wb_mass_label', 'Body mass m (g)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, wbMass + ' g')
+                  ),
+                  h('input', { id: 'bird-wb-mass', 'data-bird-wb-slider': 'mass', type: 'range', min: 100, max: 4000, step: 50, value: wbMass, 'aria-valuetext': __alloT('stem.birdlab.wb_mass_valuetext', '{val} grams').replace('{val}', wbMass), onChange: function(e) { upd('_birdWbMass', Number(e.target.value)); }, style: { width: '100%', accentColor: '#1f5c43' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'bird-wb-area', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 750, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.birdlab.wb_area_label', 'Wing area S (cm²)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, wbArea + ' cm²')
+                  ),
+                  h('input', { id: 'bird-wb-area', 'data-bird-wb-slider': 'area', type: 'range', min: 200, max: 4000, step: 50, value: wbArea, 'aria-valuetext': __alloT('stem.birdlab.wb_area_valuetext', '{val} square centimeters').replace('{val}', wbArea), onChange: function(e) { upd('_birdWbArea', Number(e.target.value)); }, style: { width: '100%', accentColor: '#0e7490' } })
+                ),
+                h('div', null,
+                  h('label', { htmlFor: 'bird-wb-ld', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 750, marginBottom: 4 } },
+                    h('span', null, __alloT('stem.birdlab.wb_ld_label', 'Glide ratio (L/D)')),
+                    h('span', { style: { fontFamily: 'ui-monospace, monospace' } }, wbLd + ':1')
+                  ),
+                  h('input', { id: 'bird-wb-ld', 'data-bird-wb-slider': 'ld', type: 'range', min: 6, max: 24, step: 1, value: wbLd, 'aria-valuetext': __alloT('stem.birdlab.wb_ld_valuetext', '{val} to 1 glide ratio').replace('{val}', wbLd), onChange: function(e) { upd('_birdWbLd', Number(e.target.value)); }, style: { width: '100%', accentColor: '#b45309' } })
+                )
+              ),
+              h('svg', {
+                'data-bird-wb-svg': 'true',
+                viewBox: '0 0 460 66',
+                role: 'img',
+                'aria-label': __alloT('stem.birdlab.wb_svg_aria', 'Avian glide speed and glide range bar chart'),
+                style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: isContrast ? '#000' : '#ffffff', border: '1px solid ' + (isContrast ? '#ffff00' : '#bfd1c0'), marginBottom: 8 }
+              },
+                h('text', { x: 12, y: 20, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : '#1b352c' }, __alloT('stem.birdlab.wb_svg_speed', 'Airspeed v')),
+                h('rect', { x: 92, y: 10, width: 300, height: 14, rx: 4, fill: isContrast ? '#222' : '#eef4ee' }),
+                h('rect', { x: 92, y: 10, width: wbVBarW, height: 14, rx: 4, fill: isContrast ? '#ffff00' : '#1f5c43' }),
+                h('text', { x: 398, y: 21, fontSize: 11, fontWeight: 800, fill: isContrast ? '#ffff00' : '#184534' }, wbV.toFixed(1) + ' m/s'),
+                h('text', { x: 12, y: 45, fontSize: 11, fontWeight: 700, fill: isContrast ? '#ffffff' : '#1b352c' }, __alloT('stem.birdlab.wb_svg_range', 'Glide D')),
+                h('rect', { x: 92, y: 35, width: 300, height: 14, rx: 4, fill: isContrast ? '#222' : '#eef4ee' }),
+                h('rect', { x: 92, y: 35, width: wbRBarW, height: 14, rx: 4, fill: isContrast ? '#00ffff' : '#0e7490' }),
+                h('text', { x: 398, y: 46, fontSize: 11, fontWeight: 800, fill: isContrast ? '#00ffff' : '#0e7490' }, wbRange + ' m'),
+                h('text', { x: 92, y: 61, fontSize: 10, fill: isContrast ? '#ffffff' : '#475f52' },
+                  __alloT('stem.birdlab.wb_svg_hint', '4× wing loading → 2.00× glide speed · 2× L/D → 2.00× glide range'))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', fontSize: '0.78rem', fontWeight: 700 } },
+                h('span', { 'data-bird-wb-wl': 'true' }, __alloT('stem.birdlab.wb_wl_readout', 'WL:') + ' ' + wbWL.toFixed(1) + ' N/m²'),
+                h('span', { 'data-bird-wb-v': 'true' }, __alloT('stem.birdlab.wb_v_readout', 'v_min:') + ' ' + wbV.toFixed(2) + ' m/s'),
+                h('span', { 'data-bird-wb-range': 'true' }, __alloT('stem.birdlab.wb_range_readout', 'Range (100 m):') + ' ' + wbRange + ' m'),
+                wbBase && h('span', {
+                  'data-bird-wb-ratio': 'true',
+                  role: 'status',
+                  style: { marginLeft: 'auto', padding: '2px 8px', borderRadius: 999, background: isContrast ? '#000' : '#dcfce7', border: '1px solid ' + (isContrast ? '#ffff00' : '#15803d'), color: isContrast ? '#ffff00' : '#14532d', fontSize: '0.75rem', fontWeight: 800 }
+                }, __alloT('stem.birdlab.wb_vs_base', 'vs Baseline:') + ' WL ' + wbWlRatio.toFixed(2) + '× · v ' + wbVRatio.toFixed(2) + '× · Range ' + wbRangeRatio.toFixed(2) + '×')
+              )
+            );
+          })(),
           h('div', { className: 'mt-8 text-center text-xs text-slate-700 italic' + onHostInk },
             __alloT('stem.birdlab.birdlab_v1_complete_all_modules_live_f', 'BirdLab v1 complete — all modules live. From I-Spy across 5 habitats to Maine Birds, Migration, Citizen Science, and Conservation & Careers. Pair with Cornell\'s free Merlin Bird ID for real audio + photos.'))
         );

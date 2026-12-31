@@ -35,7 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const acorn = require(path.join(ROOT, 'node_modules', 'acorn'));
+const acorn = (() => { for (const p of [path.join(ROOT, 'node_modules', 'acorn'), 'acorn', path.join(ROOT, 'desktop', 'web-app', 'node_modules', 'acorn')]) { try { return require(p); } catch (_) {} } return require('acorn'); })();
 const BASELINE = path.join(__dirname, 'hardcoded_toast_text_baseline.json');
 
 const QUIET = process.argv.includes('--quiet');
@@ -50,9 +50,11 @@ const argFiles = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const TOAST_FN = /^(addToast|showToast|toast)$/;
 const SKIP_KEYS = new Set(['type', 'start', 'end', 'loc']);
 // tt: Behavior Lens / School Rewards. Reviewed wrappers with English fallbacks:
-// _gxText: Export live host translator + params; printTr: Word Sounds wsPresentTr(ts);
-// screenerLabel: Student Analytics host translator, with key-echo fallback.
-const T_FN = /^(__alloT|t|tt|tr|__t|translate|_gxText|printTr|screenerLabel)$/;
+// _gxText/_alloW2T: Export live host translator + params; printTr: Word Sounds wsPresentTr(ts);
+// screenerLabel: Student Analytics host translator; tx: Applied Challenge; _ceTx: Content Engine;
+// wt: QuickStart wizard; _alloE2T: Story Forge; _chatText: UDL Chat; _lmTx: Lesson Map;
+// _mathT: Math Studio; L: DBQ; viewText/_simplifiedSafeT: Simplified; _alloS2T: Submission Inbox; _alloF2T: Poet Tree.
+const T_FN = /^(__alloT|t|tt|tr|__t|translate|_gxText|printTr|screenerLabel|tx|_ceTx|wt|_alloE2T|_alloW2T|_alloS2T|_alloF2T|_chatText|_lmTx|_mathT|L|viewText|_simplifiedSafeT|analysisLabel)$/;
 
 function defaultFiles() {
   const files = [];
@@ -111,12 +113,15 @@ function unkeyedLiterals(node) {
     const n = stack.pop();
     if (!n || typeof n.type !== 'string') continue;
     // Do not descend into a translator call: everything inside it is reachable.
-    if (n.type === 'CallExpression') {
-      const c = n.callee;
-      const isT = (c.type === 'Identifier' && T_FN.test(c.name))
+    const isTranslatorCall = (expr) => {
+      if (!expr || expr.type !== 'CallExpression') return false;
+      const c = expr.callee;
+      return (c.type === 'Identifier' && T_FN.test(c.name))
         || (c.type === 'MemberExpression' && c.property && T_FN.test(c.property.name || ''));
-      if (isT) continue;
-    }
+    };
+    if (isTranslatorCall(n)) continue;
+    // t('key') || 'English fallback' keeps the translated key on the left; only the fallback is on the right.
+    if (n.type === 'LogicalExpression' && n.operator === '||' && isTranslatorCall(n.left)) continue;
     if (n.type === 'Literal' && typeof n.value === 'string') {
       if (isVisibleProse(n.value)) found.push({ line: n.loc.start.line, text: n.value });
     } else if (n.type === 'TemplateLiteral') {

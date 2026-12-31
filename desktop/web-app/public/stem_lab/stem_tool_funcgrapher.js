@@ -2357,14 +2357,14 @@ window.StemLab = window.StemLab || {
               onKeyDown: onFgKey
             },
 
-            React.createElement("section", { "data-funcgrapher-command": "true", className: "mb-4 overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 text-white shadow-xl" },
-              React.createElement("div", { className: "p-4 sm:p-5" },
-                React.createElement("div", { className: "flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between" },
+            React.createElement("section", { "data-funcgrapher-command": "true", className: "mb-2 overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 text-white shadow-xl" },
+              React.createElement("div", { className: "p-2.5 sm:p-3" },
+                React.createElement("div", { className: "flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between" },
                   React.createElement("div", { className: "min-w-0" },
-                    React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
+                    React.createElement("div", { className: "flex items-center gap-1.5 flex-wrap" },
                       !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300", 'aria-label': __alloT('stem.funcgrapher.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 }))) : null),
-                      React.createElement("span", { className: "rounded-full bg-cyan-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-cyan-100 ring-1 ring-cyan-200/30" }, __alloT('stem.funcgrapher.subject_badge', 'Mathematics · Graph Exploration Console')),
-                      !hideFamilyAnswer && React.createElement("span", { className: "rounded-full bg-white/10 px-2.5 py-1 text-xs font-mono font-bold text-cyan-100 ring-1 ring-white/20" }, eqStr),
+                      React.createElement("span", { className: "rounded-full bg-cyan-300/15 px-2.5 py-0.5 text-[0.625rem] font-black uppercase tracking-[0.16em] text-cyan-100 ring-1 ring-cyan-200/30" }, __alloT('stem.funcgrapher.subject_badge', 'Mathematics · Graph Exploration Console')),
+                      !hideFamilyAnswer && React.createElement("span", { className: "rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-mono font-bold text-cyan-100 ring-1 ring-white/20" }, eqStr),
                       React.createElement("button", {
                         type: "button",
                         "data-cvd-toggle": "1",
@@ -2379,14 +2379,14 @@ window.StemLab = window.StemLab || {
                               : 'Standard function grapher curve palette restored.');
                           }
                         },
-                        className: "rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
+                        className: "rounded-lg border px-2.5 py-0.5 text-xs font-bold transition-colors",
                         style: fgCvdSafe
-                          ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 32 }
-                          : { background: '#0f172a', color: '#f8fafc', borderColor: '#94a3b8', minHeight: 32 }
+                          ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 30 }
+                          : { background: '#0f172a', color: '#f8fafc', borderColor: '#94a3b8', minHeight: 30 }
                       }, (fgCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
                     ),
-                    React.createElement("div", { className: "mt-3 flex items-center gap-3" },
-                      React.createElement("svg", { width: 44, height: 44, viewBox: "0 0 44 44", "aria-hidden": "true", style: { flexShrink: 0, display: 'block' } },
+                    React.createElement("div", { className: "mt-1.5 flex items-center gap-2.5" },
+                      React.createElement("svg", { width: 34, height: 34, viewBox: "0 0 44 44", "aria-hidden": "true", style: { flexShrink: 0, display: 'block' } },
                         React.createElement("rect", { x: 1.5, y: 1.5, width: 41, height: 41, rx: 11, fill: "#0f172a", stroke: fgCvdSafe ? "#56B4E9" : "#67e8f9", strokeWidth: 1.4 }),
                         React.createElement("line", { x1: 7, y1: 22, x2: 37, y2: 22, stroke: "#64748b", strokeWidth: 1.2 }),
                         React.createElement("line", { x1: 22, y1: 7, x2: 22, y2: 37, stroke: "#64748b", strokeWidth: 1.2 }),
@@ -2396,43 +2396,43 @@ window.StemLab = window.StemLab || {
                       ),
                       React.createElement("div", { className: "min-w-0" },
                         React.createElement("h2", { className: "mt-3 text-xl font-black tracking-tight sm:text-2xl" }, __alloT('stem.funcgrapher.function_grapher', "\uD83D\uDCC8 Function Grapher")),
-                        React.createElement("p", { className: "mt-1 max-w-2xl text-sm leading-6 text-indigo-100" }, __alloT('stem.funcgrapher.hero_subtitle', "Change a rule, observe its shape, then use values and rates to explain the pattern."))
+                        React.createElement("p", { className: "mt-0.5 max-w-2xl text-xs leading-snug text-indigo-100" }, __alloT('stem.funcgrapher.hero_subtitle', "Change a rule, observe its shape, then use values and rates to explain the pattern."))
                       )
                     ),
-                    React.createElement("div", { className: "mt-3 rounded-xl border border-white/15 bg-white/10 p-3" },
-                      React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-[0.16em] text-cyan-200" }, __alloT('stem.funcgrapher.next_move_label', "Recommended next move")),
-                      React.createElement("p", { className: "mt-1 text-sm font-semibold text-white" }, nextMove)
+                    React.createElement("div", { className: "mt-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 flex flex-wrap items-center gap-x-2 gap-y-0.5" },
+                      React.createElement("span", { className: "text-[0.625rem] font-black uppercase tracking-[0.14em] text-cyan-200" }, __alloT('stem.funcgrapher.next_move_label', "Recommended next move") + ":"),
+                      React.createElement("span", { className: "text-xs font-semibold text-white" }, nextMove)
                     )
                   ),
-                  React.createElement("div", { className: "grid grid-cols-3 gap-2 lg:w-[22rem]" },
+                  React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-1.5 lg:w-[20rem]" },
                     [
                       { label: 'Family', value: hideFamilyAnswer ? __alloT('stem.funcgrapher.challenge_family_hidden', '? Answer the challenge') : activeType.emoji + ' ' + activeType.label },
                       { label: 'Evidence', value: String(evidenceCount) },
                       { label: 'Tools on', value: String(overlayCount) }
                     ].map(function(metric) {
-                      return React.createElement("div", { key: metric.label, className: "min-w-0 rounded-xl border border-white/15 bg-white/10 px-2 py-3 text-center" },
-                        React.createElement("div", { className: "truncate text-sm font-black text-white", title: metric.value }, metric.value),
-                        React.createElement("div", { className: "mt-1 text-[0.625rem] leading-snug font-bold uppercase tracking-wider text-indigo-200" }, metric.label)
+                      return React.createElement("div", { key: metric.label, className: "min-w-0 rounded-lg border border-white/15 bg-white/10 px-2 py-1.5 text-center" },
+                        React.createElement("div", { className: "truncate text-xs font-black text-white", title: metric.value }, metric.value),
+                        React.createElement("div", { className: "mt-0.5 text-[0.625rem] leading-tight font-bold uppercase tracking-wider text-indigo-200" }, metric.label)
                       );
                     })
                   )
                 ),
-                React.createElement("ol", { className: "mt-4 grid gap-2 text-xs sm:grid-cols-3", "aria-label": __alloT('stem.funcgrapher.a11y_function_investigation_pathway', 'Function investigation pathway') },
+                React.createElement("ol", { className: "mt-1.5 grid gap-1.5 text-[0.6875rem] grid-cols-1 sm:grid-cols-3", "aria-label": __alloT('stem.funcgrapher.a11y_function_investigation_pathway', 'Function investigation pathway') },
                   [
                     { n: '1', title: 'Choose', detail: 'Pick a function family.' },
                     { n: '2', title: 'Transform', detail: 'Adjust coefficients and trace.' },
                     { n: '3', title: 'Explain', detail: 'Use intercepts, slope, or a table.' }
                   ].map(function(step) {
-                    return React.createElement("li", { key: step.n, className: "flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5" },
-                      React.createElement("span", { className: "allo-fg-step-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-300 font-black text-slate-950" }, step.n),
-                      React.createElement("span", null, React.createElement("strong", { className: "block text-white" }, step.title), React.createElement("span", { className: "text-indigo-200" }, step.detail))
+                    return React.createElement("li", { key: step.n, className: "flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/15 px-2 py-1" },
+                      React.createElement("span", { className: "allo-fg-step-num flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-[0.625rem] font-black text-slate-950" }, step.n),
+                      React.createElement("span", { className: "min-w-0 truncate" }, React.createElement("strong", { className: "text-white" }, step.title), React.createElement("span", { className: "hidden md:inline text-indigo-200 ml-1" }, step.detail))
                     );
                   })
                 ),
                 fgCvdSafe && React.createElement("div", {
                   "data-funcgrapher-cvd-legend": "1",
                   role: "note",
-                  "aria-label": 'Okabe-Ito multi-function curve key with dash and marker styles',
+                  "aria-label": __alloT('stem.funcgrapher.cvd_legend_aria', 'Okabe-Ito multi-function curve key with dash and marker styles'),
                   style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 12, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
                 },
                   [
@@ -2452,14 +2452,14 @@ window.StemLab = window.StemLab || {
 
             // Function type buttons + Curated Starter Presets
 
-            React.createElement("div", { className: "mb-3 rounded-xl border p-2.5 shadow-sm " + (isContrast ? "border-yellow-400 bg-black text-white" : isDark ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white") },
-              React.createElement("p", { className: "mb-2 px-1 text-[0.625rem] font-black uppercase tracking-[0.16em] " + (isContrast ? "text-yellow-300" : isDark ? "text-slate-300" : "text-slate-600") }, __alloT('stem.funcgrapher.choose_family', "Choose a function family")),
-              React.createElement("div", { className: "grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5", role: "group", "aria-label": __alloT('stem.funcgrapher.a11y_function_families', 'Function families') },
+            React.createElement("div", { className: "mb-2 rounded-xl border p-2 shadow-sm " + (isContrast ? "border-yellow-400 bg-black text-white" : isDark ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white") },
+              React.createElement("p", { className: "mb-1 px-1 text-[0.625rem] font-black uppercase tracking-[0.16em] " + (isContrast ? "text-yellow-300" : isDark ? "text-slate-300" : "text-slate-600") }, __alloT('stem.funcgrapher.choose_family', "Choose a function family")),
+              React.createElement("div", { className: "grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5", role: "group", "aria-label": __alloT('stem.funcgrapher.a11y_function_families', 'Function families') },
                 TYPES.map(function(tp) { return React.createElement("button", { type: 'button', key: tp.id, onClick: function() { setFnType(tp.id); },
-                  className: "min-h-[2.5rem] min-w-0 whitespace-normal break-words px-2 py-2 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 " + (d.type === tp.id && !hideFamilyAnswer ? 'bg-indigo-600 text-white shadow-md' : (isContrast ? 'bg-black text-white border border-yellow-400 hover:bg-neutral-900' : isDark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50'))
+                  className: "min-h-[2.25rem] min-w-0 whitespace-normal break-words px-2 py-1 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 " + (d.type === tp.id && !hideFamilyAnswer ? 'bg-indigo-600 text-white shadow-md' : (isContrast ? 'bg-black text-white border border-yellow-400 hover:bg-neutral-900' : isDark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50'))
                 }, tp.emoji + " " + tp.label); })
               ),
-              !fgQuizLeaks && React.createElement("details", { 'data-funcgrapher-presets': 'true', className: "mt-2.5 pt-2 border-t " + (isContrast ? "border-yellow-400" : isDark ? "border-slate-700" : "border-slate-200") },
+              !fgQuizLeaks && React.createElement("details", { 'data-funcgrapher-presets': 'true', className: "mt-1.5 pt-1.5 border-t " + (isContrast ? "border-yellow-400" : isDark ? "border-slate-700" : "border-slate-200") },
                 React.createElement("summary", { className: "cursor-pointer select-none text-[0.6875rem] font-bold uppercase tracking-wider " + (isContrast ? "text-yellow-300" : isDark ? "text-slate-300" : "text-slate-600") }, __alloT('stem.funcgrapher.presets_label', 'Presets:') + ' (7)'),
                 React.createElement("div", { className: "mt-2 flex items-center gap-1.5 flex-wrap", role: "group", "aria-label": __alloT('stem.funcgrapher.starter_presets_aria', 'Curated function presets') },
                   [
@@ -2923,6 +2923,100 @@ window.StemLab = window.StemLab || {
               React.createElement("span", { className: "text-[0.6875rem] text-slate-600 ml-1" + onHostInk }, "x:[" + xR.xMin.toFixed(0) + "," + xR.xMax.toFixed(0) + "] y:[" + yR.yMin.toFixed(0) + "," + yR.yMax.toFixed(0) + "]")
             ),
 
+            // ── Ghost Parent & One-Click Transformation Lab ──
+            !fgQuizLeaks && (function() {
+              var parentFor = function(tp) {
+                return { type: tp, a: 1, b: (tp === 'trig' || tp === 'exponential') ? 1 : 0, c: 0 };
+              };
+              var pBase = parentFor(d.type);
+              var isComparingParent = !!d.compare && (d.compareType || 'linear') === d.type && d.compareA === pBase.a && d.compareB === pBase.b && d.compareC === pBase.c;
+              var applyTransform = function(kind) {
+                setLabToolData(function(prev) {
+                  var cur = Object.assign({}, DEFAULT_FG, prev && prev.funcGrapher);
+                  var pb = parentFor(cur.type || 'linear');
+                  var next = Object.assign({}, cur, {
+                    compare: true, compareType: pb.type, compareA: pb.a, compareB: pb.b, compareC: pb.c
+                  });
+                  if (kind === 'resetParent') {
+                    next.a = pb.a; next.b = pb.b; next.c = pb.c;
+                  } else if (kind === 'shiftUp' || kind === 'shiftDown') {
+                    var delta = kind === 'shiftUp' ? 2 : -2;
+                    if (cur.type === 'linear') next.b = Math.round(((cur.b || 0) + delta) * 100) / 100;
+                    else next.c = Math.round(((cur.c || 0) + delta) * 100) / 100;
+                  } else if (kind === 'stretch2') {
+                    var baseA = (typeof cur.a === 'number' && cur.a !== 0) ? cur.a : 1;
+                    next.a = Math.max(-10, Math.min(10, Math.round(baseA * 2 * 100) / 100));
+                  } else if (kind === 'reflect') {
+                    var rA = (typeof cur.a === 'number' && cur.a !== 0) ? cur.a : 1;
+                    next.a = Math.round(-rA * 100) / 100;
+                  }
+                  return Object.assign({}, prev, { funcGrapher: next });
+                });
+              };
+              var tx = Number.isFinite(d.traceX) ? d.traceX : 0;
+              var fAtTx = evalF(tx);
+              var gAtTx = evalF2 ? evalF2(tx) : NaN;
+              var fAt0 = evalF(0);
+              var gAt0 = evalF2 ? evalF2(0) : NaN;
+              var fmtVal = function(v) { return Number.isFinite(v) ? String(Math.round(v * 100) / 100) : '—'; };
+              var ruleParts = [];
+              if (d.a < 0) ruleParts.push('Reflected across x-axis');
+              if (Math.abs(Math.abs(d.a) - 1) > 0.01) ruleParts.push(Math.abs(d.a) > 1 ? ('Vertical stretch ×' + fmtVal(Math.abs(d.a))) : ('Vertical shrink ×' + fmtVal(Math.abs(d.a))));
+              var vShift = d.type === 'linear' ? (d.b || 0) : (d.c || 0);
+              if (Math.abs(vShift) > 0.01) ruleParts.push('Vertical shift ' + (vShift > 0 ? '+' : '') + fmtVal(vShift));
+              var xformSummary = ruleParts.length ? ruleParts.join(' · ') : 'Matches parent curve';
+              var btnCls = isContrast
+                ? 'min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-bold border border-yellow-400 bg-black text-yellow-300'
+                : isDark
+                  ? 'min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-bold border border-indigo-500/50 bg-slate-800 text-indigo-100 hover:bg-slate-700'
+                  : 'min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-bold border border-indigo-300 bg-white text-indigo-900 hover:bg-indigo-50';
+              return React.createElement('section', {
+                'data-fg-transform-lab': 'true',
+                'aria-label': __alloT('stem.funcgrapher.xform_bench_label', 'Transform vs. Parent g(x):'),
+                className: 'mt-2 mb-2 rounded-xl border p-2.5 space-y-2 ' + (isContrast ? 'border-yellow-400 bg-black text-white' : isDark ? 'border-indigo-700/60 bg-slate-900/90 text-slate-100' : 'border-indigo-200 bg-indigo-50/60 text-slate-900')
+              },
+                React.createElement('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                  React.createElement('span', { className: 'text-xs font-black mr-1 ' + (isContrast ? 'text-yellow-300' : isDark ? 'text-indigo-200' : 'text-indigo-900') }, __alloT('stem.funcgrapher.xform_bench_label', 'Transform vs. Parent g(x):')),
+                  React.createElement('button', {
+                    type: 'button', 'data-fg-parent-compare': 'true', 'aria-pressed': isComparingParent,
+                    onClick: function() {
+                      if (isComparingParent) upd('compare', false);
+                      else setLabToolData(function(prev) {
+                        var cur = Object.assign({}, DEFAULT_FG, prev && prev.funcGrapher);
+                        return Object.assign({}, prev, { funcGrapher: Object.assign({}, cur, { compare: true, compareType: pBase.type, compareA: pBase.a, compareB: pBase.b, compareC: pBase.c }) });
+                      });
+                    },
+                    className: 'min-h-[44px] px-2.5 py-1 rounded-lg text-xs font-bold border ' + (isComparingParent ? (isContrast ? 'bg-yellow-300 text-black border-yellow-300' : 'bg-indigo-700 text-white border-indigo-700') : (isContrast ? 'bg-black text-yellow-300 border-yellow-400' : 'bg-white text-indigo-800 border-indigo-400 hover:bg-indigo-50'))
+                  }, isComparingParent ? __alloT('stem.funcgrapher.xform_hide_parent', 'Hide Parent g(x)') : __alloT('stem.funcgrapher.xform_compare_parent', '👻 Compare with Parent')),
+                  React.createElement('button', { type: 'button', 'data-fg-xform': 'shiftUp', onClick: function() { applyTransform('shiftUp'); }, className: btnCls }, __alloT('stem.funcgrapher.xform_shift_up', '⬆️ Shift +2')),
+                  React.createElement('button', { type: 'button', 'data-fg-xform': 'shiftDown', onClick: function() { applyTransform('shiftDown'); }, className: btnCls }, __alloT('stem.funcgrapher.xform_shift_down', '⬇️ Shift −2')),
+                  React.createElement('button', { type: 'button', 'data-fg-xform': 'stretch2', onClick: function() { applyTransform('stretch2'); }, className: btnCls }, __alloT('stem.funcgrapher.xform_stretch', '↕️ Stretch ×2')),
+                  React.createElement('button', { type: 'button', 'data-fg-xform': 'reflect', onClick: function() { applyTransform('reflect'); }, className: btnCls }, __alloT('stem.funcgrapher.xform_reflect', '🪞 Reflect −f(x)')),
+                  React.createElement('button', { type: 'button', 'data-fg-xform': 'resetParent', onClick: function() { applyTransform('resetParent'); }, className: btnCls }, __alloT('stem.funcgrapher.xform_reset_parent', '↺ Reset to Parent'))
+                ),
+                d.compare && evalF2 && React.createElement('div', {
+                  'data-fg-transform-diff': 'true',
+                  className: 'grid gap-1.5 text-xs',
+                  style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))' }
+                },
+                  [
+                    { label: __alloT('stem.funcgrapher.xform_diff_trace', 'At x = {x}').replace('{x}', fmtVal(tx)), val: 'f=' + fmtVal(fAtTx) + ' · g=' + fmtVal(gAtTx), sub: (Number.isFinite(fAtTx) && Number.isFinite(gAtTx)) ? ('Δy = ' + (fAtTx - gAtTx >= 0 ? '+' : '') + fmtVal(fAtTx - gAtTx)) : 'Outside domain' },
+                    { label: __alloT('stem.funcgrapher.xform_diff_yint', 'y-intercept Δ'), val: fmtVal(gAt0) + ' → ' + fmtVal(fAt0), sub: (Number.isFinite(fAt0) && Number.isFinite(gAt0)) ? ('Δ = ' + (fAt0 - gAt0 >= 0 ? '+' : '') + fmtVal(fAt0 - gAt0)) : 'No y-intercept' },
+                    { label: __alloT('stem.funcgrapher.xform_diff_rule', 'Active Transform'), val: xformSummary, sub: eqStr + ' vs ' + (eqStr2 || 'g(x)') }
+                  ].map(function(card) {
+                    return React.createElement('div', {
+                      key: card.label,
+                      className: 'min-w-0 break-words rounded-lg border px-2.5 py-1.5 ' + (isContrast ? 'border-yellow-400 bg-black text-white' : isDark ? 'border-slate-700 bg-slate-800 text-slate-100' : 'border-indigo-200 bg-white text-slate-900')
+                    },
+                      React.createElement('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider ' + (isContrast ? 'text-yellow-300' : isDark ? 'text-indigo-300' : 'text-indigo-700') }, card.label),
+                      React.createElement('div', { className: 'font-mono font-black text-xs mt-0.5' }, card.val),
+                      React.createElement('div', { className: 'text-[0.6875rem] opacity-80 mt-0.5' }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
+
             // ── Transformation Labels ──
             // Hidden during an open Name That Graph (chips such as "Slope" or "Vertex" name the
             // family) and Y-Intercept question ("y-intercept = b", "Shifted up c").
@@ -2955,7 +3049,7 @@ window.StemLab = window.StemLab || {
 
             // Legend
 
-            React.createElement("div", { className: "mt-2 flex items-center gap-4 text-[0.6875rem] text-slate-600" + onHostInk },
+            React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] text-slate-600" + onHostInk },
 
               React.createElement("span", null, __alloT('stem.funcgrapher.f_x', "\u2014\u2014 f(x)")),
 
@@ -3060,7 +3154,7 @@ window.StemLab = window.StemLab || {
             // Sliders (f(x)). In Find the Root and Y-Intercept their values give the answer away
             // (b is the linear y-intercept, -b/a its root), so they wait for the answer.
 
-            (hideRootAnswer || hideYIntAnswer) ? React.createElement("p", { "data-funcgrapher-sliders-hidden": true, className: "mt-2 rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs font-semibold text-slate-700" }, __alloT('stem.funcgrapher.sliders_hidden_quiz', 'The a, b and c sliders are hidden until you answer: their values would give the answer away.')) : React.createElement("div", { className: "grid grid-cols-3 gap-3 mt-2" },
+            (hideRootAnswer || hideYIntAnswer) ? React.createElement("p", { "data-funcgrapher-sliders-hidden": true, className: "mt-2 rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs font-semibold text-slate-700" }, __alloT('stem.funcgrapher.sliders_hidden_quiz', 'The a, b and c sliders are hidden until you answer: their values would give the answer away.')) : React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2" },
 
               [{ k: 'a', label: 'a', min: -5, max: 5, step: 0.1 }, { k: 'b', label: 'b', min: -5, max: 5, step: 0.1 }, { k: 'c', label: 'c', min: -5, max: 5, step: 0.1 }].map(s =>
 
@@ -3091,7 +3185,7 @@ window.StemLab = window.StemLab || {
                 })
               )
             ),
-            fgStage === 'explore' && d.compare && React.createElement("div", { className: "grid grid-cols-3 gap-3 mt-1" },
+            fgStage === 'explore' && d.compare && React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1" },
               [{ k: 'compareA', label: 'a\u2082', min: -5, max: 5, step: 0.1 }, { k: 'compareB', label: 'b\u2082', min: -5, max: 5, step: 0.1 }, { k: 'compareC', label: 'c\u2082', min: -5, max: 5, step: 0.1 }].map(function(s) {
                 return React.createElement("div", { key: s.k, className: "text-center bg-orange-50 rounded-lg p-2 border border-orange-200" },
                   React.createElement("label", { className: "text-xs font-bold text-orange-700" }, s.label + ' = ' + (d[s.k] || 0)),

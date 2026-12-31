@@ -955,7 +955,14 @@ window.StemLab = window.StemLab || {
       '.aq-starter-chip:hover:not(:disabled) { background: rgba(34,211,238,0.24); border-color: #67e8f9; color: #ffffff; }',
       '.aq-starter-chip[data-active="true"] { background: #0e7490; border-color: #67e8f9; color: #ffffff; }',
       '.aq-studio-deck button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }',
+      '.aq-studio-deck [data-aquarium-status-strip] > div { background: rgba(4, 24, 38, 0.84) !important; border: 1px solid rgba(103, 232, 249, 0.36) !important; color: #f8fafc !important; }',
+      '.aq-studio-deck [data-aquarium-status-strip] > div > div:first-child { color: #bae6fd !important; }',
+      '.aq-studio-deck [data-aquarium-status-strip] > div > div:last-child { color: #f8fafc !important; }',
+      '.aq-studio-deck [data-aq-routes-details] { background: rgba(4, 24, 38, 0.78) !important; border-color: rgba(103, 232, 249, 0.36) !important; }',
+      '.aq-studio-deck [data-aq-routes-details] > summary { color: #e0f2fe !important; }',
       '.theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
+      '.theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-deck [data-aquarium-status-strip] > div, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-deck [data-aq-routes-details] { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-deck [data-aquarium-status-strip] > div > div, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-deck [data-aq-routes-details] > summary { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-emblem, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-badge, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-pill, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-cycle { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="aquarium"] .aq-starter-label { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-back, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-studio-snap, .theme-contrast [data-stem-tool-shell="aquarium"] .aq-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
@@ -23730,7 +23737,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
               'data-aquarium-focus-panel': 'true'
             },
 
-              React.createElement("div", { className: "p-4 sm:p-5 flex flex-col gap-3" },
+              React.createElement("div", { className: "p-3 sm:p-4 flex flex-col gap-2" },
 
                 React.createElement("div", { className: "flex flex-wrap items-start gap-3" },
 
@@ -23829,24 +23836,28 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                   React.createElement("span", { className: "aq-studio-pill" }, "\u23F1\uFE0F " + (selectedTank ? ('Day ' + (simDay || 0)) : __alloT('stem.aquarium.ready', 'Ready')))
                 ),
 
-                // Nitrogen Cycle & Ecosystem Stability Schematic (inline SVG, >=10.5px labels, non-spoiler)
-                React.createElement("div", { className: "aq-studio-cycle" },
-                  React.createElement("svg", {
-                    viewBox: "0 0 580 58", role: "img",
-                    "aria-label": __alloT('stem.aquarium.a11y_nitrogen_cycle_diagram', 'Aquatic nitrogen and oxygen cycle: fish feed and waste produce ammonia, nitrifying biofilter bacteria convert ammonia to nitrite and nitrate, and aquatic plants absorb nitrate while balancing dissolved oxygen'),
-                    style: { width: '100%', maxHeight: 60, height: 'auto', display: 'block' }
-                  },
-                    React.createElement("line", { x1: 174, y1: 29, x2: 208, y2: 29, stroke: "#38bdf8", strokeWidth: 2 }),
-                    React.createElement("line", { x1: 372, y1: 29, x2: 406, y2: 29, stroke: "#34d399", strokeWidth: 2 }),
-                    React.createElement("rect", { x: 8, y: 7, width: 166, height: 44, rx: 10, fill: (mode === 'tank' || mode === 'designer') ? 'rgba(14,165,233,0.34)' : 'rgba(6,40,61,0.72)', stroke: (mode === 'tank' || mode === 'designer') ? '#38bdf8' : '#33658a', strokeWidth: (mode === 'tank' || mode === 'designer') ? 2 : 1.3 }),
-                    React.createElement("text", { x: 91, y: 25, textAnchor: "middle", fill: "#f0f9ff", fontSize: 11.5, fontWeight: 800 }, "1. Living Stock & Feed"),
-                    React.createElement("text", { x: 91, y: 41, textAnchor: "middle", fill: "#bae6fd", fontSize: 10.5 }, "Fish · Habitat · NH\u2083 Waste"),
-                    React.createElement("rect", { x: 208, y: 7, width: 164, height: 44, rx: 10, fill: (mode === 'waterlab' || mode === 'stressHunt') ? 'rgba(139,92,246,0.32)' : 'rgba(6,40,61,0.72)', stroke: (mode === 'waterlab' || mode === 'stressHunt') ? '#a78bfa' : '#33658a', strokeWidth: (mode === 'waterlab' || mode === 'stressHunt') ? 2 : 1.3 }),
-                    React.createElement("text", { x: 290, y: 25, textAnchor: "middle", fill: "#f0f9ff", fontSize: 11.5, fontWeight: 800 }, "2. Biofilter & Chemistry"),
-                    React.createElement("text", { x: 290, y: 41, textAnchor: "middle", fill: "#ddd6fe", fontSize: 10.5 }, "NO\u2082\u207B \u2192 NO\u2083\u207B · pH · O\u2082"),
-                    React.createElement("rect", { x: 406, y: 7, width: 166, height: 44, rx: 10, fill: (mode === 'ocean' || mode === 'marine') ? 'rgba(16,185,129,0.3)' : 'rgba(6,40,61,0.72)', stroke: (mode === 'ocean' || mode === 'marine') ? '#34d399' : '#33658a', strokeWidth: (mode === 'ocean' || mode === 'marine') ? 2 : 1.3 }),
-                    React.createElement("text", { x: 489, y: 25, textAnchor: "middle", fill: "#f0f9ff", fontSize: 11.5, fontWeight: 800 }, "3. Plants & Ocean Scale"),
-                    React.createElement("text", { x: 489, y: 41, textAnchor: "middle", fill: "#a7f3d0", fontSize: 10.5 }, "Uptake · Carbon · Reefs")
+                // Nitrogen Cycle & Ecosystem Stability Schematic (inline SVG in compact disclosure to lift tank above fold)
+                React.createElement("details", { className: "aq-studio-cycle", 'data-aq-cycle-details': 'true' },
+                  React.createElement("summary", { className: "aq-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } },
+                    __alloT('stem.aquarium.cycle_schematic_summary', 'Nitrogen & oxygen cycle schematic (3 stages)')),
+                  React.createElement("div", { style: { marginTop: 8 } },
+                    React.createElement("svg", {
+                      viewBox: "0 0 580 58", role: "img",
+                      "aria-label": __alloT('stem.aquarium.a11y_nitrogen_cycle_diagram', 'Aquatic nitrogen and oxygen cycle: fish feed and waste produce ammonia, nitrifying biofilter bacteria convert ammonia to nitrite and nitrate, and aquatic plants absorb nitrate while balancing dissolved oxygen'),
+                      style: { width: '100%', maxHeight: 60, height: 'auto', display: 'block' }
+                    },
+                      React.createElement("line", { x1: 174, y1: 29, x2: 208, y2: 29, stroke: "#38bdf8", strokeWidth: 2 }),
+                      React.createElement("line", { x1: 372, y1: 29, x2: 406, y2: 29, stroke: "#34d399", strokeWidth: 2 }),
+                      React.createElement("rect", { x: 8, y: 7, width: 166, height: 44, rx: 10, fill: (mode === 'tank' || mode === 'designer') ? 'rgba(14,165,233,0.34)' : 'rgba(6,40,61,0.72)', stroke: (mode === 'tank' || mode === 'designer') ? '#38bdf8' : '#33658a', strokeWidth: (mode === 'tank' || mode === 'designer') ? 2 : 1.3 }),
+                      React.createElement("text", { x: 91, y: 25, textAnchor: "middle", fill: "#f0f9ff", fontSize: 11.5, fontWeight: 800 }, "1. Living Stock & Feed"),
+                      React.createElement("text", { x: 91, y: 41, textAnchor: "middle", fill: "#bae6fd", fontSize: 10.5 }, "Fish · Habitat · NH\u2083 Waste"),
+                      React.createElement("rect", { x: 208, y: 7, width: 164, height: 44, rx: 10, fill: (mode === 'waterlab' || mode === 'stressHunt') ? 'rgba(139,92,246,0.32)' : 'rgba(6,40,61,0.72)', stroke: (mode === 'waterlab' || mode === 'stressHunt') ? '#a78bfa' : '#33658a', strokeWidth: (mode === 'waterlab' || mode === 'stressHunt') ? 2 : 1.3 }),
+                      React.createElement("text", { x: 290, y: 25, textAnchor: "middle", fill: "#f0f9ff", fontSize: 11.5, fontWeight: 800 }, "2. Biofilter & Chemistry"),
+                      React.createElement("text", { x: 290, y: 41, textAnchor: "middle", fill: "#ddd6fe", fontSize: 10.5 }, "NO\u2082\u207B \u2192 NO\u2083\u207B · pH · O\u2082"),
+                      React.createElement("rect", { x: 406, y: 7, width: 166, height: 44, rx: 10, fill: (mode === 'ocean' || mode === 'marine') ? 'rgba(16,185,129,0.3)' : 'rgba(6,40,61,0.72)', stroke: (mode === 'ocean' || mode === 'marine') ? '#34d399' : '#33658a', strokeWidth: (mode === 'ocean' || mode === 'marine') ? 2 : 1.3 }),
+                      React.createElement("text", { x: 489, y: 25, textAnchor: "middle", fill: "#f0f9ff", fontSize: 11.5, fontWeight: 800 }, "3. Plants & Ocean Scale"),
+                      React.createElement("text", { x: 489, y: 41, textAnchor: "middle", fill: "#a7f3d0", fontSize: 10.5 }, "Uptake · Carbon · Reefs")
+                    )
                   )
                 ),
 
@@ -23879,15 +23890,15 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                     { k: 'fish', label: __alloT('stem.aquarium.living_stock', 'Living stock'), value: (tankFish || []).length + ' organisms' },
                     { k: 'day', label: __alloT('stem.aquarium.sim_day', 'Sim day'), value: selectedTank ? ('Day ' + (simDay || 0)) : __alloT('stem.aquarium.ready', 'Ready') }
                   ].map(function (stat) {
-                    return React.createElement("div", { key: stat.k, className: "rounded-xl bg-white/80 border border-white/80 px-3 py-2 shadow-sm" },
-                      React.createElement("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-500" }, stat.label),
-                      React.createElement("div", { className: "text-[0.75rem] font-black text-slate-900 truncate" }, stat.value)
+                    return React.createElement("div", { key: stat.k, className: "rounded-xl px-3 py-1.5 shadow-sm", style: { background: 'rgba(4,24,38,0.84)', border: '1px solid rgba(103,232,249,0.36)', color: '#f8fafc' } },
+                      React.createElement("div", { className: "text-[0.625rem] font-black uppercase tracking-wide", style: { color: '#bae6fd' } }, stat.label),
+                      React.createElement("div", { className: "text-[0.75rem] font-black truncate", style: { color: '#f8fafc' } }, stat.value)
                     );
                   })
                 ),
 
-                React.createElement("details", { className: "rounded-xl border border-cyan-200 bg-white/70 p-2" },
-                  React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-cyan-900 p-1" }, __alloT('stem.aquarium.explore_investigations', 'Explore the four investigation routes')),
+                React.createElement("details", { 'data-aq-routes-details': 'true', className: "rounded-xl border p-2", style: { background: 'rgba(4,24,38,0.78)', borderColor: 'rgba(103,232,249,0.36)' } },
+                  React.createElement("summary", { className: "cursor-pointer text-xs font-bold p-1", style: { color: '#e0f2fe' } }, __alloT('stem.aquarium.explore_investigations', 'Explore the four investigation routes')),
                   React.createElement("div", { className: "mt-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2" },
                   missionRoutes.map(function (route) {
                     var selectedRoute = mode === route.mode;
@@ -30132,6 +30143,120 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                   h('textarea', { id: designerA11yId + '-explanation', 'data-aquarium-stress-field': 'explanation', value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, placeholder: __alloT('stem.aquarium.explain_why_nitrogen_cycle_balance_is_', 'Explain why nitrogen cycle balance is critical for fish health.'),
                     className: 'w-full text-[0.75rem] border border-emerald-300 rounded p-2 font-mono leading-snug', rows: 4 })),
                 h('div', { className: 'text-[0.625rem] italic text-slate-500' }, __alloT('stem.aquarium.design_note_discrete_3_state_stress_ma', 'Design note: discrete 3-state stress marker; no toxicity score; no reveal — by design.'))
+              );
+            })(),
+
+            // === Dissolved Oxygen (Henry's Law) & Hydrostatic Pressure Proof Bench (non-spoiler, hidden on Quiz & Stress Lab) ===
+            (mode !== 'quiz' && mode !== 'stressHunt' && !(ctx && (ctx.quizMode || ctx.teacherLock || ctx.lockMode || ctx.locked))) && (function() {
+              var h = React.createElement;
+              var isHC = !!(ctx && ctx.isContrast);
+              var doT = typeof d._aqDoTemp === 'number' ? d._aqDoTemp : 20;
+              var doH = typeof d._aqDoDepth === 'number' ? d._aqDoDepth : 10;
+              var doBase = d._aqDoBase || null;
+              var doSat = 14.62 - 0.3898 * doT + 0.006969 * doT * doT - 0.00005897 * doT * doT * doT;
+              var doGauge = 0.1 * doH;
+              var doAbs = 1 + doGauge;
+              var doPRatio = doBase && doBase.gauge > 0 ? (doGauge / doBase.gauge) : null;
+              var doORatio = doBase && doBase.doSat > 0 ? (doSat / doBase.doSat) : null;
+              var doBarW = Math.max(8, Math.min(300, Math.round((doSat / 14) * 300)));
+              var doPBarW = Math.max(8, Math.min(300, Math.round((doAbs / 5) * 300)));
+              var doPresets = [
+                { id: 'temperate', label: __alloT('stem.aquarium.do_preset_temperate', 'Temperate 20°C · 10 m'), t: 20, h: 10 },
+                { id: '2x_depth', label: __alloT('stem.aquarium.do_preset_2x_depth', '2× Depth (20°C · 20 m)'), t: 20, h: 20 },
+                { id: 'cold_stream', label: __alloT('stem.aquarium.do_preset_cold', 'Cold Stream (10°C · 10 m)'), t: 10, h: 10 },
+                { id: 'warm_reef', label: __alloT('stem.aquarium.do_preset_warm', 'Warm Reef (30°C · 10 m)'), t: 30, h: 10 }
+              ];
+              return h('section', {
+                'data-aq-do-bench': 'true',
+                'aria-label': __alloT('stem.aquarium.do_region_aria', 'Dissolved Oxygen and Hydrostatic Pressure Proof Bench'),
+                className: 'rounded-2xl border p-4 shadow-sm space-y-2.5',
+                style: isHC
+                  ? { background: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
+                  : { background: 'linear-gradient(135deg, #ecfeff 0%, #f0f9ff 55%, #f0fdfa 100%)', borderColor: '#67e8f9', color: '#0f172a' }
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('div', null,
+                    h('h3', { className: 'text-sm font-black m-0', style: { color: isHC ? '#ffff00' : '#0e7490' } },
+                      __alloT('stem.aquarium.do_title', '🫧 Dissolved O₂ & Hydrostatic Pressure Proof Bench')),
+                    h('p', { className: 'text-xs mt-0.5 mb-0', style: { color: isHC ? '#ffffff' : '#334155' } },
+                      __alloT('stem.aquarium.do_formula', 'ΔP = ρgh ≈ 0.10 atm/m · Henry’s Law freshwater O₂ saturation falls as water warms'))
+                  ),
+                  h('button', {
+                    type: 'button',
+                    'data-aq-do-pin': 'true',
+                    onClick: function() {
+                      if (doBase) upd('_aqDoBase', null);
+                      else upd('_aqDoBase', { t: doT, h: doH, doSat: doSat, gauge: doGauge, abs: doAbs });
+                    },
+                    className: 'min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold border',
+                    style: isHC
+                      ? { background: doBase ? '#ffff00' : '#000000', color: doBase ? '#000000' : '#ffff00', borderColor: '#ffff00' }
+                      : { background: doBase ? '#0e7490' : '#ffffff', color: doBase ? '#ffffff' : '#0e7490', borderColor: '#0e7490' }
+                  }, doBase ? __alloT('stem.aquarium.do_clear_base', '✕ Clear Baseline') : __alloT('stem.aquarium.do_pin_base', '📌 Pin Baseline'))
+                ),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.aquarium.do_presets_aria', 'Aquatic physics presets'), className: 'flex flex-wrap gap-1.5' },
+                  doPresets.map(function(pr) {
+                    var on = doT === pr.t && doH === pr.h;
+                    return h('button', {
+                      key: pr.id,
+                      type: 'button',
+                      'data-aq-do-preset': pr.id,
+                      'aria-pressed': on ? 'true' : 'false',
+                      onClick: function() { updMulti({ _aqDoTemp: pr.t, _aqDoDepth: pr.h }); },
+                      className: 'min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border',
+                      style: isHC
+                        ? { background: on ? '#ffff00' : '#000000', color: on ? '#000000' : '#ffff00', borderColor: '#ffff00' }
+                        : { background: on ? '#0e7490' : '#ffffff', color: on ? '#ffffff' : '#0f172a', borderColor: on ? '#0e7490' : '#bae6fd' }
+                    }, pr.label);
+                  })
+                ),
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                  h('div', null,
+                    h('label', { htmlFor: 'aq-do-temp', className: 'flex justify-between text-xs font-bold mb-1' },
+                      h('span', null, __alloT('stem.aquarium.do_temp_label', 'Water temperature T (°C)')),
+                      h('span', { className: 'font-mono' }, doT + ' °C')
+                    ),
+                    h('input', { id: 'aq-do-temp', 'data-aq-do-slider': 'temp', type: 'range', min: 5, max: 35, step: 1, value: doT, 'aria-valuetext': __alloT('stem.aquarium.do_temp_valuetext', '{val} degrees Celsius').replace('{val}', doT), onChange: function(e) { upd('_aqDoTemp', Number(e.target.value)); }, className: 'w-full', style: { accentColor: '#0e7490' } })
+                  ),
+                  h('div', null,
+                    h('label', { htmlFor: 'aq-do-depth', className: 'flex justify-between text-xs font-bold mb-1' },
+                      h('span', null, __alloT('stem.aquarium.do_depth_label', 'Water depth h (m)')),
+                      h('span', { className: 'font-mono' }, doH + ' m')
+                    ),
+                    h('input', { id: 'aq-do-depth', 'data-aq-do-slider': 'depth', type: 'range', min: 0, max: 40, step: 2, value: doH, 'aria-valuetext': __alloT('stem.aquarium.do_depth_valuetext', '{val} meters depth').replace('{val}', doH), onChange: function(e) { upd('_aqDoDepth', Number(e.target.value)); }, className: 'w-full', style: { accentColor: '#1d4ed8' } })
+                  )
+                ),
+                h('svg', {
+                  'data-aq-do-svg': 'true',
+                  viewBox: '0 0 460 66',
+                  role: 'img',
+                  'aria-label': __alloT('stem.aquarium.do_svg_aria', 'Dissolved oxygen saturation and absolute hydrostatic pressure bars'),
+                  style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: isHC ? '#000000' : '#ffffff', border: '1px solid ' + (isHC ? '#ffff00' : '#bae6fd') }
+                },
+                  h('text', { x: 12, y: 20, fontSize: 11, fontWeight: 700, fill: isHC ? '#ffffff' : '#0f172a' }, __alloT('stem.aquarium.do_svg_o2', 'O₂ sat')),
+                  h('rect', { x: 84, y: 10, width: 300, height: 14, rx: 4, fill: isHC ? '#222222' : '#e0f2fe' }),
+                  h('rect', { x: 84, y: 10, width: doBarW, height: 14, rx: 4, fill: isHC ? '#ffff00' : '#0891b2' }),
+                  h('text', { x: 390, y: 21, fontSize: 11, fontWeight: 800, fill: isHC ? '#ffff00' : '#0e7490' }, doSat.toFixed(2) + ' mg/L'),
+                  h('text', { x: 12, y: 45, fontSize: 11, fontWeight: 700, fill: isHC ? '#ffffff' : '#0f172a' }, __alloT('stem.aquarium.do_svg_press', 'Pressure')),
+                  h('rect', { x: 84, y: 35, width: 300, height: 14, rx: 4, fill: isHC ? '#222222' : '#e0f2fe' }),
+                  h('rect', { x: 84, y: 35, width: doPBarW, height: 14, rx: 4, fill: isHC ? '#00ffff' : '#1d4ed8' }),
+                  h('text', { x: 390, y: 46, fontSize: 11, fontWeight: 800, fill: isHC ? '#00ffff' : '#1d4ed8' }, doAbs.toFixed(2) + ' atm'),
+                  h('text', { x: 84, y: 61, fontSize: 10, fill: isHC ? '#ffffff' : '#475569' },
+                    __alloT('stem.aquarium.do_svg_hint', '2× depth → 2.00× gauge ΔP · 10°C holds 1.49× more O₂ than 30°C'))
+                ),
+                h('div', { className: 'flex flex-wrap items-center gap-3 text-xs font-bold' },
+                  h('span', { 'data-aq-do-sat': 'true' }, __alloT('stem.aquarium.do_sat_readout', 'DO_sat:') + ' ' + doSat.toFixed(2) + ' mg/L'),
+                  h('span', { 'data-aq-do-gauge': 'true' }, __alloT('stem.aquarium.do_gauge_readout', 'Gauge ΔP:') + ' ' + doGauge.toFixed(2) + ' atm'),
+                  h('span', { 'data-aq-do-abs': 'true' }, __alloT('stem.aquarium.do_abs_readout', 'Absolute P:') + ' ' + doAbs.toFixed(2) + ' atm'),
+                  doBase && h('span', {
+                    'data-aq-do-ratio': 'true',
+                    role: 'status',
+                    className: 'ml-auto px-2.5 py-0.5 rounded-full text-xs font-black border',
+                    style: isHC
+                      ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
+                      : { background: '#cffafe', color: '#155e75', borderColor: '#22d3ee' }
+                  }, __alloT('stem.aquarium.do_vs_base', 'vs Baseline:') + ' ΔP ' + (doPRatio != null ? doPRatio.toFixed(2) + '×' : '—') + ' · DO ' + doORatio.toFixed(2) + '×')
+                )
               );
             })()
 

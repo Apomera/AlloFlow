@@ -1172,7 +1172,7 @@
       'var lesson=' + safeJsonEmbed(lessonObj) + ';',
       'var labels=' + safeJsonEmbed(toolsLabels) + ';',
       'var CFG=' + safeJsonEmbed(cfg) + ';',
-      controls ? 'var syncLabels=(' + String(bridge.takeHomeBilingual) + ')({doc:document,controlsOnly:true,data:' + safeJsonEmbed(controls) + '});' : 'var syncLabels=null;',
+      controls ? 'var syncLabels=(' + String(bridge.takeHomeBilingual) + ')({doc:document,el:mk,controlsOnly:true,data:' + safeJsonEmbed(controls) + '});' : 'var syncLabels=null;',
       '/*afqr-start*/var qrLib=' + (qrPubKey ? qrCrypto.studentEmbedSource() : 'null') + ';/*afqr-end*/',
       'var win=window;',
       "var storageKey = 'alloflow-take-home:' + lesson.lessonId + ':' + lesson.revision + ':' + CFG.poolId;",

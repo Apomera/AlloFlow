@@ -22,11 +22,11 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for aquarium 1`] = `
 {
-  "buttons": 42,
-  "inputs": 0,
-  "lengthBucket": 219,
-  "sha": "fc8b9ce142f6bc63",
-  "svgs": 2,
+  "buttons": 48,
+  "inputs": 2,
+  "lengthBucket": 243,
+  "sha": "55982fbef0213d6a",
+  "svgs": 3,
 }
 `;
 
@@ -62,21 +62,21 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for ecosystem 1`] = `
 {
-  "buttons": 49,
+  "buttons": 54,
   "inputs": 11,
-  "lengthBucket": 247,
-  "sha": "f330d8f15cca2b3a",
+  "lengthBucket": 258,
+  "sha": "38d09a20584501ef",
   "svgs": 1,
 }
 `;
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for evoLab 1`] = `
 {
-  "buttons": 49,
-  "inputs": 6,
-  "lengthBucket": 810,
-  "sha": "da6e512c1cd5e326",
-  "svgs": 1,
+  "buttons": 55,
+  "inputs": 8,
+  "lengthBucket": 829,
+  "sha": "2c4a383b8446cf76",
+  "svgs": 2,
 }
 `;
 
@@ -102,20 +102,20 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for musicSynth 1`] = `
 {
-  "buttons": 131,
+  "buttons": 138,
   "inputs": 15,
-  "lengthBucket": 418,
-  "sha": "c11f1fd937b2ad90",
-  "svgs": 8,
+  "lengthBucket": 440,
+  "sha": "03a82b0b8a6aad51",
+  "svgs": 9,
 }
 `;
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for opticsLab 1`] = `
 {
-  "buttons": 41,
+  "buttons": 131,
   "inputs": 0,
-  "lengthBucket": 136,
-  "sha": "9225f9e1a2a28aa0",
+  "lengthBucket": 427,
+  "sha": "ee5682842a35211a",
   "svgs": 2,
 }
 `;

@@ -104,7 +104,7 @@ window.StemLab = window.StemLab || {
       '[data-volume-root]{container-type:inline-size;container-name:vol;min-width:0}',
       '[data-volume-root] .vol-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 22rem;max-width:29rem;gap:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}',
       '[data-volume-root] .vol-metrics>div+div{border-inline-start:1px solid #ffffff36}',
-      '[data-volume-root] .vol-toolbar{margin-top:10px;gap:6px}',
+      '[data-volume-root] .vol-toolbar{margin-top:6px;gap:6px}',
       '[data-volume-root] #volume-predictor-hypothesis{color:var(--allo-stem-text,#0f172a);background:var(--allo-stem-canvas,#fff);font-size:13px;padding:8px}',
       '[data-volume-root] #volume-predictor-hypothesis::placeholder{color:var(--allo-stem-text-soft,#475569);opacity:1}',
       '[data-volume-root] .vol-tap{min-height:36px;padding:6px 10px;font-size:12px}',
@@ -120,7 +120,7 @@ window.StemLab = window.StemLab || {
       '@media(pointer:coarse){[data-volume-root] .vol-extras :is(button,select,label){min-height:44px}}',
       '[data-volume-root] .vol-extras>summary{display:list-item;list-style:revert;min-height:44px;cursor:pointer;line-height:20px;padding:12px 0;font-weight:800}',
       '[data-volume-root] .vol-shortcuts>span{display:inline-block;padding:5px 9px;margin:3px;border:1px solid #cbd5e1;border-radius:6px}',
-      '[data-volume-root] #volume-3d-workspace{margin-top:10px;min-width:0;background:#0a192b;border:1px solid #28445c}',
+      '[data-volume-root] #volume-3d-workspace{margin-top:6px;min-width:0;background:#0a192b;border:1px solid #28445c}',
       '[data-volume-root] #volume-3d-viewport{background:radial-gradient(ellipse at 50% 66%,#214258 0%,#112a40 49%,#081827 95%);border:0;border-radius:15px 15px 0 0}',
       '[data-volume-root] #volume-3d-viewport:focus-visible{outline:3px solid #5eead4;outline-offset:-4px}',
       '#volume-3d-workspace .vol-camera{order:1;padding:7px;flex-shrink:0;background:#091a2b;border-top:1px solid #29465d;border-radius:0 0 15px 15px}',
@@ -134,7 +134,7 @@ window.StemLab = window.StemLab || {
       '#volume-3d-workspace .vol-order-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#volume-3d-workspace .vol-next{background:#94f9de;color:#092f37;border-color:#94f9de}.vol-order-actions button{flex:auto}.vol-order .vol-help{padding:8px 10px;background:#071f33;border-radius:8px}',
       '#volume-3d-workspace .vol-axis label{font-size:.9rem}.vol-order-stage #volume-3d-viewport:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#7dd3fc14 1px,transparent 1px),linear-gradient(90deg,#7dd3fc14 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,#000,transparent 85%)}',
       '.vol-order-stage .vol-camera{border-radius:0!important}.vol-order-stage .vol-rotate-note{position:absolute;inset-inline:12px;top:12px;display:flex;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:650;color:#bce0f1;pointer-events:none;z-index:7}.vol-rotate-note>span{background:#071d30df;padding:4px 8px;border-radius:6px}',
-      '@container vol (min-width:760px){#volume-3d-workspace.vol-order-stage{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(305px,1fr);grid-template-rows:1fr auto auto}#volume-3d-workspace.vol-order-stage .vol-order{grid-column:2;grid-row:1/3;border:0;border-inline-start:1px solid #426173;border-start-end-radius:15px}#volume-3d-workspace.vol-order-stage #volume-3d-viewport{grid-column:1;grid-row:1;min-height:clamp(328px,39vh,430px)!important;border-start-end-radius:0}#volume-3d-workspace.vol-order-stage .vol-camera{grid-row:2;grid-column:1}#volume-3d-workspace.vol-order-stage fieldset{grid-column:1/-1;grid-row:3}}',
+      '@container vol (min-width:760px){#volume-3d-workspace.vol-order-stage{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(305px,1fr);grid-template-rows:1fr auto auto}#volume-3d-workspace.vol-order-stage .vol-order{grid-column:2;grid-row:1/3;border:0;border-inline-start:1px solid #426173;border-start-end-radius:15px}#volume-3d-workspace.vol-order-stage #volume-3d-viewport{grid-column:1;grid-row:1;min-height:clamp(280px,33vh,350px)!important;border-start-end-radius:0}#volume-3d-workspace.vol-order-stage .vol-camera{grid-row:2;grid-column:1}#volume-3d-workspace.vol-order-stage fieldset{grid-column:1/-1;grid-row:3}}',
       // In a tall comparison the sliders belong under the model they edit.
       // Let the order, drawing and evidence share the full height on the right.
       '@container vol (min-width:760px){' +
@@ -5963,7 +5963,7 @@ window.StemLab = window.StemLab || {
           nextTab.click();
         }
       };
-      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200 ' + bgClass, 'data-volume-root': 'true' },
+      return h('div', { className: 'space-y-2.5 max-w-5xl mx-auto max-w-full overflow-x-hidden animate-in fade-in duration-200 ' + bgClass, 'data-volume-root': 'true' },
         h(VolumeLifecycleGuard, {
           React: React,
           activeProfileId: activeProfileId,
@@ -5977,7 +5977,7 @@ window.StemLab = window.StemLab || {
           onClearCrisis: _volOnClearCrisis
         }),
         renderW43CrisisBanner(),
-        h('section', { 'data-volume-command': 'true', className: 'rounded-2xl text-white', style: { background: 'linear-gradient(115deg,#082637,#073c3c)', padding: '12px 16px' } },
+        h('section', { 'data-volume-command': 'true', className: 'rounded-2xl text-white', style: { background: 'linear-gradient(115deg,#082637,#073c3c)', padding: '9px 14px' } },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-3' },
             h('div', { className: 'flex items-center gap-2.5 min-w-0' },
               !(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', style: { minWidth: 38, minHeight: 38 }, onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300', 'aria-label': __alloT('stem.volume.back', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
@@ -6001,10 +6001,10 @@ window.StemLab = window.StemLab || {
                 })
             )
           ),
-          h('p', { className: 'text-sm text-emerald-100 mt-2', style: { lineHeight: 1.45 } },
+          h('p', { className: 'text-sm text-emerald-100 mt-1', style: { lineHeight: 1.4 } },
             h('strong', { className: 'sr-only' }, 'Recommended next move '), volumeNext)
         ),
-        h('div', { className: 'vol-toolbar flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-white/80 p-2' },
+        h('div', { className: 'vol-toolbar flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-white/80 p-1.5' },
           ((_v.attemptHist && _v.attemptHist.length > 1) || streak >= 2 || earnedCount > 0 || _aiOn) &&
           h('div', { className: 'flex flex-wrap items-center gap-2' },
             (_v.attemptHist && _v.attemptHist.length > 1) && h('div', { className: 'flex items-center gap-px', title: __alloT('stem.volume.recent_attempts_newest_at_right', 'Recent attempts (newest at right)'), role: 'img', 'aria-label': _v.attemptHist.slice(-12).filter(function (x) { return x; }).length + ' correct of your last ' + Math.min(12, _v.attemptHist.length) + ' attempts' },
@@ -6166,10 +6166,10 @@ window.StemLab = window.StemLab || {
             id: 'stem-volume-panel-' + modeKey,
             'aria-labelledby': 'stem-volume-tab-' + modeKey,
             tabIndex: 0,
-            style: { margin: '6px 0 10px', padding: '0 12px', borderRadius: 10, background: w43HC ? '#000' : w43Dark ? 'var(--allo-stem-canvas, #0f172a)' : meta.soft, borderInlineStart: '3px solid ' + (w43HC ? '#ff0' : meta.accent) }
+            style: { margin: '4px 0 6px', padding: '0 12px', borderRadius: 10, background: w43HC ? '#000' : w43Dark ? 'var(--allo-stem-canvas, #0f172a)' : meta.soft, borderInlineStart: '3px solid ' + (w43HC ? '#ff0' : meta.accent) }
           },
             h('details', { 'data-volume-guide': 'true' },
-              h('summary', { className: 'cursor-pointer text-sm font-bold', style: { padding: '10px 0', color: w43HC ? '#ff0' : w43Dark ? 'var(--allo-stem-text, #e2e8f0)' : meta.accent } },
+              h('summary', { className: 'cursor-pointer text-sm font-bold', style: { padding: '7px 0', color: w43HC ? '#ff0' : w43Dark ? 'var(--allo-stem-text, #e2e8f0)' : meta.accent } },
                 h('span', { className: 'mr-2' }, isDisplacement ? 'Measurement lab' : 'Volume design brief'),
                 h('span', { style: { fontWeight: 500 } }, meta.title)
               ),
@@ -6624,6 +6624,120 @@ window.StemLab = window.StemLab || {
 
         // Layer slider (slider mode) with the count-by-layers picture.
         isSlider && renderLayerStack(),
+
+        // ── Track 8: Square-Cube Law (V ∝ k³, SA ∝ k²) & Commutativity Proof Bench ──
+        isSlider && !answerMasked && !challenge && !builderChallenge && (function () {
+          var vs = (_v._scaleBench && typeof _v._scaleBench === 'object') ? _v._scaleBench : {};
+          var vBase = (vs.base && typeof vs.base === 'object') ? vs.base : null;
+          var curV = volumeShown;
+          var curSA = surfaceShown;
+          var vRatio = (vBase && vBase.vol > 0) ? (curV / vBase.vol) : 1;
+          var saRatio = (vBase && vBase.sa > 0) ? (curSA / vBase.sa) : 1;
+          var maxR = Math.max(8, vRatio, saRatio, 1);
+          var baseTickX = 76 + Math.round((1 / maxR) * 290);
+          var vBarW = Math.max(8, Math.min(290, Math.round((vRatio / maxR) * 290)));
+          var saBarW = Math.max(8, Math.min(290, Math.round((saRatio / maxR) * 290)));
+          var freezeVol = function () {
+            upd({ _scaleBench: Object.assign({}, vs, { base: { l: dims.l, w: dims.w, h: dims.h, vol: curV, sa: curSA, shape: shape } }) });
+            announceToSR('Baseline solid frozen at ' + dims.l + ' by ' + dims.w + ' by ' + dims.h + ', volume ' + curV + ', surface area ' + curSA + '.');
+          };
+          var restoreVol = function () {
+            if (!vBase) return;
+            upd({ dims: { l: vBase.l, w: vBase.w, h: vBase.h }, shape: vBase.shape || shape, showLayers: null, _scaleBench: Object.assign({}, vs, { trial: null }) });
+            announceToSR('Baseline solid restored.');
+          };
+          var clearVol = function () { upd({ _scaleBench: {} }); };
+          var runVolTrial = function (id) {
+            var nextDims = { l: dims.l, w: dims.w, h: dims.h };
+            var nextBase = vBase;
+            if (id === 'base2') {
+              nextDims = { l: 2, w: 2, h: 2 };
+            } else if (id === 'doubleAll') {
+              if (dims.l * 2 <= VOLUME_DIM_MAX && dims.w * 2 <= VOLUME_DIM_MAX && dims.h * 2 <= VOLUME_DIM_MAX) {
+                nextDims = { l: dims.l * 2, w: dims.w * 2, h: dims.h * 2 };
+              } else {
+                nextDims = { l: 4, w: 4, h: 4 };
+                if (!nextBase) nextBase = { l: 2, w: 2, h: 2, vol: 8, sa: 24, shape: 'prism' };
+              }
+            } else if (id === 'doubleH') {
+              nextDims = { l: dims.l, w: dims.w, h: dims.h * 2 <= VOLUME_DIM_MAX ? dims.h * 2 : Math.max(1, Math.round(dims.h / 2)) };
+            } else if (id === 'swapLW') {
+              nextDims = { l: dims.w, w: dims.l, h: dims.h };
+            }
+            upd({ dims: nextDims, showLayers: null, _scaleBench: Object.assign({}, vs, { base: nextBase, trial: id }) });
+            announceToSR('Dimensions set to ' + nextDims.l + ' by ' + nextDims.w + ' by ' + nextDims.h + '.');
+          };
+          var lawMsg = vs.trial === 'doubleAll'
+            ? __alloT('stem.volume.scale_law_cube', 'Doubling every edge (k = 2) multiplies surface area by 2² = 4× and volume by 2³ = 8× — volume outpaces surface area.')
+            : vs.trial === 'swapLW'
+              ? __alloT('stem.volume.scale_law_swap', 'Commutative invariance: swapping length and width keeps both volume (1.00×) and surface area (1.00×) identical.')
+              : vs.trial === 'doubleH'
+                ? __alloT('stem.volume.scale_law_height', 'Scaling only one dimension (height) scales volume linearly by the same factor while end-face area stays constant.')
+                : __alloT('stem.volume.scale_law_default', 'Freeze the current solid, then test Scale All ×2 (8× volume, 4× surface area) or Swap L ↔ W to verify 3D scaling laws.');
+          var cardBg = w43HC ? '#000000' : (w43Dark ? '#0f172a' : '#f0fdf4');
+          var cardBd = w43HC ? '#ffff00' : (w43Dark ? '#334155' : '#86efac');
+          var tileBg = w43HC ? '#000000' : (w43Dark ? '#020617' : '#ffffff');
+          var ink = w43HC ? '#ffffff' : (w43Dark ? '#f8fafc' : '#0f172a');
+          var muted = w43HC ? '#ffff00' : (w43Dark ? '#cbd5e1' : '#475569');
+          var pBtn = function (active) {
+            return 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-emerald-400 ' +
+              (active ? 'bg-emerald-700 text-white border-emerald-700' : (w43Dark ? 'bg-slate-900 text-slate-100 border-slate-600 hover:bg-slate-800' : 'bg-white text-emerald-950 border-emerald-300 hover:bg-emerald-50'));
+          };
+          return h('section', {
+            'data-vol-scale-bench': 'true',
+            'aria-label': __alloT('stem.volume.scale_bench_aria', 'Square-cube law and volume scaling proof bench'),
+            className: 'rounded-2xl p-3.5 border space-y-2.5 max-w-full min-w-0',
+            style: { background: cardBg, borderColor: cardBd, color: ink }
+          },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('div', { className: 'text-sm font-black', style: { color: w43HC ? '#ffff00' : (w43Dark ? '#6ee7b7' : '#065f46') } }, '\uD83D\uDCE6 ' + __alloT('stem.volume.scale_bench_title', 'Square-cube law (V ∝ k³, SA ∝ k²) & commutativity proof')),
+              h('div', { className: 'flex flex-wrap gap-1.5' },
+                h('button', { type: 'button', 'data-vol-scale-freeze': 'true', onClick: freezeVol, className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-400' }, '\uD83D\uDCCC ' + __alloT('stem.volume.scale_freeze', 'Freeze solid')),
+                vBase && h('button', { type: 'button', 'data-vol-scale-restore': 'true', onClick: restoreVol, className: pBtn(false) }, '\u21BA ' + __alloT('stem.volume.scale_restore', 'Restore baseline')),
+                vBase && h('button', { type: 'button', 'data-vol-scale-clear': 'true', onClick: clearVol, className: pBtn(false) }, __alloT('stem.volume.scale_clear', 'Clear'))
+              )
+            ),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.volume.scale_trials_group', '3D dimension scaling tests'), className: 'flex flex-wrap gap-1.5' },
+              h('button', { type: 'button', 'data-vol-scale-trial': 'base2', 'aria-pressed': dims.l === 2 && dims.w === 2 && dims.h === 2 ? 'true' : 'false', onClick: function () { runVolTrial('base2'); }, className: pBtn(dims.l === 2 && dims.w === 2 && dims.h === 2) }, __alloT('stem.volume.scale_base2', '2×2×2 Base Cube')),
+              h('button', { type: 'button', 'data-vol-scale-trial': 'doubleAll', 'aria-pressed': vs.trial === 'doubleAll' ? 'true' : 'false', onClick: function () { runVolTrial('doubleAll'); }, className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-800 text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-emerald-400' }, __alloT('stem.volume.scale_double_all', 'Scale All ×2 (k=2)')),
+              h('button', { type: 'button', 'data-vol-scale-trial': 'doubleH', 'aria-pressed': vs.trial === 'doubleH' ? 'true' : 'false', onClick: function () { runVolTrial('doubleH'); }, className: pBtn(vs.trial === 'doubleH') }, __alloT('stem.volume.scale_double_h', 'Double Height (2× h)')),
+              h('button', { type: 'button', 'data-vol-scale-trial': 'swapLW', 'aria-pressed': vs.trial === 'swapLW' ? 'true' : 'false', onClick: function () { runVolTrial('swapLW'); }, className: pBtn(vs.trial === 'swapLW') }, __alloT('stem.volume.scale_swap_lw', 'Swap L ↔ W'))
+            ),
+            h('svg', {
+              'data-vol-scale-svg': 'true',
+              viewBox: '0 0 460 72',
+              role: 'img',
+              'aria-label': __alloT('stem.volume.scale_svg_aria', 'Scaling ratios compared to baseline: volume ratio {vr} times, surface area ratio {sr} times').replace('{vr}', vRatio.toFixed(2)).replace('{sr}', saRatio.toFixed(2)),
+              style: { width: '100%', maxWidth: 580, height: 'auto', display: 'block', background: '#071a2b', borderRadius: 10, border: '1px solid #28445c', forcedColorAdjust: 'none' }
+            },
+              h('text', { x: 10, y: 21, fontSize: 11, fontWeight: 700, fill: '#6ee7b7' }, 'Volume'),
+              h('rect', { x: 76, y: 10, width: 290, height: 13, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#475569', strokeWidth: 1 }),
+              h('rect', { x: 76, y: 12, width: vBarW, height: 9, rx: 3, fill: '#10b981' }),
+              h('text', { x: 374, y: 20, fontSize: 11, fontWeight: 800, fill: '#f8fafc' }, vRatio.toFixed(2) + '\u00D7'),
+              h('text', { x: 10, y: 44, fontSize: 11, fontWeight: 700, fill: '#7dd3fc' }, 'Surface'),
+              h('rect', { x: 76, y: 33, width: 290, height: 13, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#475569', strokeWidth: 1 }),
+              h('rect', { x: 76, y: 35, width: saBarW, height: 9, rx: 3, fill: '#38bdf8' }),
+              h('text', { x: 374, y: 43, fontSize: 11, fontWeight: 800, fill: '#f8fafc' }, saRatio.toFixed(2) + '\u00D7'),
+              h('line', { x1: baseTickX, y1: 8, x2: baseTickX, y2: 49, stroke: '#fbbf24', strokeWidth: 1.6, strokeDasharray: '4 2' }),
+              h('text', { x: 10, y: 64, fontSize: 10, fontWeight: 600, fill: '#cbd5e1' }, __alloT('stem.volume.scale_svg_legend', 'Emerald: Volume (k³) · Sky: Surface Area (k²) · Gold: 1.00× base'))
+            ),
+            h('div', { 'data-vol-scale-delta': 'true', className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+              h('div', { className: 'rounded-lg p-2.5 border', style: { background: tileBg, borderColor: cardBd } },
+                h('div', { className: 'text-[10.5px] font-bold uppercase', style: { color: muted } }, __alloT('stem.volume.scale_card_dims', 'Dimensions (L × W × H)')),
+                h('div', { className: 'font-black font-mono mt-0.5', style: { color: ink } }, vBase ? (vBase.l + '\u00D7' + vBase.w + '\u00D7' + vBase.h + ' \u2192 ' + dims.l + '\u00D7' + dims.w + '\u00D7' + dims.h) : (dims.l + ' \u00D7 ' + dims.w + ' \u00D7 ' + dims.h))
+              ),
+              h('div', { className: 'rounded-lg p-2.5 border', style: { background: tileBg, borderColor: cardBd } },
+                h('div', { className: 'text-[10.5px] font-bold uppercase', style: { color: muted } }, __alloT('stem.volume.scale_card_ratios', 'Volume vs Surface Area')),
+                h('div', { className: 'font-black font-mono mt-0.5', style: { color: ink } }, vBase ? ('V ' + vBase.vol + ' \u2192 ' + curV + ' (' + vRatio.toFixed(2) + '\u00D7)') : ('V = ' + curV + ' \u00B7 SA = ' + curSA)),
+                vBase && h('div', { className: 'text-[11px] font-mono mt-0.5', style: { color: muted } }, 'SA ' + vBase.sa + ' \u2192 ' + curSA + ' (' + saRatio.toFixed(2) + '\u00D7)')
+              ),
+              h('div', { className: 'rounded-lg p-2.5 border', style: { background: tileBg, borderColor: cardBd } },
+                h('div', { className: 'text-[10.5px] font-bold uppercase', style: { color: muted } }, __alloT('stem.volume.scale_card_law', '3D scaling law')),
+                h('div', { className: 'leading-snug mt-0.5', style: { color: ink } }, lawMsg)
+              )
+            )
+          );
+        })(),
 
         // Shape selector (slider mode only) — prism / cylinder / cone / pyramid with isometric SVG solid cards
         isSlider && h('div', { className: 'bg-white rounded-xl p-3 border border-emerald-200 shadow-sm space-y-2.5' },

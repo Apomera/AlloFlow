@@ -8515,7 +8515,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var diagram = topic.moduleId ? props.blueprint(topic.moduleId) : issComponentSketch(h, topic);
     return h('section', { ref: guideRef, className: 'iss-component-guide', 'data-iss-component-guide': topic.id, 'aria-label': __alloT('stem.iss.stationComponentGuide', 'Station component field guide') },
       h('style', null,
-        '.iss-component-guide{margin:14px 0;padding:16px;border:1px solid #3f5c76;border-radius:16px;background:linear-gradient(145deg,#0c1e32,#07111f 70%);color:#e2e8f0;min-width:0}.iss-guide-nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.iss-guide-select{flex:1;min-width:180px}.iss-guide-select label{display:block;font:800 10px ui-monospace,monospace;letter-spacing:1.2px;color:#7dd3fc;margin-bottom:7px}.iss-guide-select select{width:100%;max-width:100%;padding:10px;border:1px solid #56738e;border-radius:8px;background:#0a1728;color:#f1f5f9;font-size:13px}.iss-guide-pages{display:flex;align-items:center;gap:7px}.iss-guide-pages span{font:11px ui-monospace,monospace;color:#cbd5e1;min-width:42px;text-align:center}.iss-component-guide button{min-height:40px;padding:8px 12px;border:1px solid #56738e;border-radius:8px;color:#e0f2fe;background:#132b43;cursor:pointer;font-weight:750}.iss-component-guide button:disabled{opacity:.4;cursor:default}.iss-component-guide :is(button,select,a):focus-visible{outline:3px solid #fbbf24;outline-offset:3px}.iss-guide-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 12px}.iss-guide-hero small{font:800 10px ui-monospace,monospace;color:#7dd3fc;letter-spacing:.8px;text-transform:uppercase}.iss-guide-hero h3{font-size:21px;line-height:1.25;margin:5px 0 10px;color:#f8fafc}.iss-guide-metric{flex:0 0 124px;text-align:right;border-left:1px solid #3b536c;padding-left:14px}.iss-guide-metric strong{display:block;color:#fbbf24;font-size:27px;line-height:1.2}.iss-guide-metric span{display:block;font-size:10px;color:#cbd5e1;margin-top:4px;line-height:1.4}.iss-component-guide p{font-size:13px;line-height:1.7;margin:0}.iss-guide-milestone{display:flex;gap:13px;align-items:baseline;padding:13px 0;margin:12px 0;border-top:1px solid #334b62;border-bottom:1px solid #334b62}.iss-guide-milestone time{flex:0 0 150px;font:800 12px ui-monospace,monospace;color:#fde68a}.iss-guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.iss-component-guide h4{font:800 10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#7dd3fc;margin:0 0 7px}.iss-guide-model{padding:11px 13px;border-left:3px solid #8197b0;background:#142237;border-radius:0 8px 8px 0}.iss-guide-model p{font-size:12px;color:#cbd5e1}.iss-guide-sources{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:9px 0 0;padding:0}.iss-guide-sources a{display:block;border:1px solid #3f5c76;border-radius:7px;padding:8px 10px;color:#bae6fd;font-size:11px;line-height:1.45;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.iss-guide-source-block{margin-top:16px}.iss-guide-sketch{margin:10px 0;border:1px solid #334b62;border-radius:10px;background:#06101e;overflow:hidden}.iss-guide-sketch svg{display:block;width:100%;height:auto}.iss-guide-sketch figcaption{padding:6px 12px;color:#a7bbcf;font:10px ui-monospace,monospace;border-top:1px solid #23394f}.iss-component-guide .iss-blueprint{margin:8px 0}.iss-guide-scope{margin-top:12px!important;font-size:11px!important;color:#a7bbcf}.iss-guide-frame{white-space:nowrap}@media(max-width:600px){.iss-component-guide{padding:12px}.iss-guide-columns{grid-template-columns:1fr;gap:15px}.iss-guide-hero{gap:10px}.iss-guide-hero h3{font-size:18px}.iss-guide-metric{flex-basis:94px;padding-left:10px}.iss-guide-metric strong{font-size:23px}.iss-guide-milestone{display:block}.iss-guide-milestone time{display:block;margin-bottom:6px}.iss-guide-select{flex-basis:100%}.iss-guide-pages{margin-left:auto}.iss-guide-sources li{width:100%}}@media(forced-colors:active){.iss-component-guide,.iss-guide-model,.iss-guide-sketch{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-component-guide :is(p,h3,h4,small,strong,span,time,a){color:CanvasText}.iss-guide-sketch svg{forced-color-adjust:none}}'),
+        '.iss-component-guide{box-sizing:border-box;max-width:100%;overflow-x:clip;margin:14px 0;padding:16px;border:1px solid #3f5c76;border-radius:16px;background:linear-gradient(145deg,#0c1e32,#07111f 70%);color:#e2e8f0;min-width:0}.iss-guide-nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.iss-guide-select{flex:1;min-width:min(100%,180px)}.iss-guide-select label{display:block;font:800 10px ui-monospace,monospace;letter-spacing:1.2px;color:#7dd3fc;margin-bottom:7px}.iss-guide-select select{width:100%;max-width:100%;padding:10px;border:1px solid #56738e;border-radius:8px;background:#0a1728;color:#f1f5f9;font-size:13px}.iss-guide-pages{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.iss-guide-pages span{font:11px ui-monospace,monospace;color:#cbd5e1;min-width:42px;text-align:center}.iss-component-guide button{min-height:40px;padding:8px 12px;border:1px solid #56738e;border-radius:8px;color:#e0f2fe;background:#132b43;cursor:pointer;font-weight:750;max-width:100%;white-space:normal;overflow-wrap:anywhere}.iss-component-guide button:disabled{opacity:.4;cursor:default}.iss-component-guide :is(button,select,a):focus-visible{outline:3px solid #fbbf24;outline-offset:3px}.iss-guide-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 10px}.iss-guide-hero>div{min-width:0;max-width:100%}.iss-guide-hero small{font:800 10px ui-monospace,monospace;color:#7dd3fc;letter-spacing:.8px;text-transform:uppercase}.iss-guide-hero h3{font-size:21px;line-height:1.25;margin:5px 0 10px;color:#f8fafc;overflow-wrap:anywhere}.iss-guide-metric{flex:0 1 auto;min-width:0;max-width:100%;text-align:right;border-left:1px solid #3b536c;padding-left:14px}.iss-guide-metric strong{display:block;color:#fbbf24;font-size:27px;line-height:1.2;overflow-wrap:anywhere}.iss-guide-metric span{display:block;font-size:10px;color:#cbd5e1;margin-top:4px;line-height:1.4;overflow-wrap:anywhere}.iss-component-guide p{font-size:13px;line-height:1.7;margin:0}.iss-guide-milestone{display:flex;gap:13px;align-items:baseline;padding:13px 0;margin:12px 0;border-top:1px solid #334b62;border-bottom:1px solid #334b62}.iss-guide-milestone time{flex:0 0 150px;font:800 12px ui-monospace,monospace;color:#fde68a}.iss-guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.iss-component-guide h4{font:800 10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#7dd3fc;margin:0 0 7px}.iss-guide-model{padding:11px 13px;border-left:3px solid #8197b0;background:#142237;border-radius:0 8px 8px 0}.iss-guide-model p{font-size:12px;color:#cbd5e1}.iss-guide-sources{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:9px 0 0;padding:0}.iss-guide-sources a{display:block;border:1px solid #3f5c76;border-radius:7px;padding:8px 10px;color:#bae6fd;font-size:11px;line-height:1.45;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.iss-guide-source-block{margin-top:16px}.iss-guide-sketch{margin:10px 0;border:1px solid #334b62;border-radius:10px;background:#06101e;overflow:hidden}.iss-guide-sketch svg{display:block;width:100%;height:auto}.iss-guide-sketch figcaption{padding:6px 12px;color:#a7bbcf;font:10px ui-monospace,monospace;border-top:1px solid #23394f}.iss-component-guide .iss-blueprint{margin:8px 0}.iss-guide-scope{margin-top:12px!important;font-size:11px!important;color:#a7bbcf}.iss-guide-frame{white-space:normal;overflow-wrap:anywhere;max-width:100%}@media(max-width:600px){.iss-component-guide{padding:12px}.iss-guide-columns{grid-template-columns:1fr;gap:15px}.iss-guide-hero{gap:10px}.iss-guide-hero h3{font-size:18px}.iss-guide-metric{flex:1 1 100%;text-align:left;border-left:0;border-top:1px solid #3b536c;padding-left:0;padding-top:8px}.iss-guide-metric strong{font-size:22px}.iss-guide-milestone{display:block}.iss-guide-milestone time{display:block;margin-bottom:6px}.iss-guide-select{flex-basis:100%}.iss-guide-pages{margin-left:auto}.iss-guide-sources li{width:100%}}@media(forced-colors:active){.iss-component-guide,.iss-guide-model,.iss-guide-sketch{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-component-guide :is(p,h3,h4,small,strong,span,time,a){color:CanvasText}.iss-guide-sketch svg{forced-color-adjust:none}}'),
       h('div', { className: 'iss-guide-nav' },
         h('div', { className: 'iss-guide-select' }, h('label', { htmlFor: 'iss-component-topic' }, 'COMPONENT FIELD GUIDE'),
           h('select', { id: 'iss-component-topic', value: topic.id, onChange: function (event) { choose(event.target.value); } },
@@ -11262,6 +11262,38 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var React = ctx.React;
       var h = React.createElement;
       var guideRequestState = React.useState(null), guideReadRequest = guideRequestState[0], setGuideReadRequest = guideRequestState[1];
+      var issRootRef = React.useRef(null);
+      var _hasIssBucket = Boolean(ctx.toolData && typeof ctx.toolData === 'object' && !Array.isArray(ctx.toolData) && ctx.toolData.spaceStation && typeof ctx.toolData.spaceStation === 'object' && !Array.isArray(ctx.toolData.spaceStation));
+      React.useEffect(function () {
+        var el = issRootRef.current;
+        if (!el || typeof window === 'undefined') return;
+        function syncIssInset() {
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            el.removeAttribute('data-iss-inset');
+            el.style.paddingBottom = '';
+            el.style.removeProperty('--iss-stage-room');
+            return;
+          }
+          var noteRect = note.getBoundingClientRect();
+          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+          var stageEl = el.querySelector('.iss-spin-scene,[data-dock-canvas]');
+          var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
+          var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
+          el.style.paddingBottom = hPx + 'px';
+          el.style.setProperty('--iss-stage-room', room + 'px');
+          el.setAttribute('data-iss-inset', 'true');
+        }
+        syncIssInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncIssInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncIssInset);
+        return function () {
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncIssInset);
+        };
+      }, [_hasIssBucket]);
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
@@ -29031,20 +29063,20 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           '@media(max-width:760px){.iss-root .iss-map-find{padding:9px}.iss-part-head{gap:7px}.iss-part-head .iss-part-choice{flex:1 0 100%;justify-content:space-between}.iss-part-choice select{flex:1 1 auto;max-width:63%}.iss-part-tag{flex:1 0 100%;font-size:12px}.iss-part-head .iss-part-actions{width:100%;flex-wrap:nowrap}.iss-part-head .iss-part-actions button{flex:auto;padding:7px 4px;min-height:44px}.iss-part-jobs{display:grid;grid-template-columns:1fr 1fr}.iss-part-jobs button{padding:5px;min-height:44px}.iss-part-problem{padding:10px;gap:3px}.iss-part-problem h4{font-size:14px}}',
           '@media(forced-colors:active){.iss-map-find button[aria-pressed=true]{outline:2px solid Highlight;text-decoration:underline}}',
           '.iss-root:before{opacity:.26}',
-          '.iss-root .iss-hero{grid-template-columns:auto minmax(245px,.8fr) minmax(0,1.25fr);gap:clamp(8px,1.35vw,19px);padding:0 9px 12px;margin-bottom:0}',
-          '.iss-root .iss-hero-emblem{width:clamp(78px,8.5vw,122px);height:auto;grid-row:1;grid-column:1;display:block;filter:drop-shadow(0 3px 12px #26c2ff33)}',
+          '.iss-root .iss-hero{grid-template-columns:auto minmax(245px,.8fr) minmax(0,1.25fr);gap:clamp(6px,1.1vw,14px);padding:0 9px 6px;margin-bottom:0}',
+          '.iss-root .iss-hero-emblem{width:clamp(64px,7vw,96px);height:auto;grid-row:1;grid-column:1;display:block;filter:drop-shadow(0 3px 12px #26c2ff33)}',
           '.iss-hero-copy{min-width:0}',
-          '.iss-root .iss-hero .iss-title{font-size:clamp(24px,2.5vw,35px)!important;font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0;color:#f5fbff}',
-          '.iss-hero .iss-eyebrow{margin:0 0 4px;font-weight:750;color:#9ee7fc;letter-spacing:.15em}',
-          '.iss-hero .iss-hero-pills{margin-top:5px;gap:3px 13px}',
+          '.iss-root .iss-hero .iss-title{font-size:clamp(22px,2.2vw,30px)!important;font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0;color:#f5fbff}',
+          '.iss-hero .iss-eyebrow{margin:0 0 2px;font-weight:750;color:#9ee7fc;letter-spacing:.15em}',
+          '.iss-hero .iss-hero-pills{margin-top:3px;gap:3px 11px}',
           '.iss-hero .iss-telemetry-pill{padding:0;border:0;background:none;color:#b6cce2;font-size:12px;font-weight:550}',
           '.iss-hero .iss-telemetry-pill strong{color:#f0e1b1;font-weight:750}',
-          '.iss-root .iss-status-strip{grid-row:1;grid-column:3;gap:0;border:1px solid #314b63;border-radius:13px;padding:13px 0;background:#08182cbd}',
+          '.iss-root .iss-status-strip{grid-row:1;grid-column:3;gap:0;border:1px solid #314b63;border-radius:13px;padding:8px 0;background:#08182cbd}',
           '.iss-root .iss-status-item{text-align:center;padding:0 5px;min-width:0;background:none;border:0;box-shadow:none;border-radius:0;overflow-wrap:anywhere}',
           '.iss-root .iss-status-item+.iss-status-item{border-inline-start:1px solid #30506e}',
           '.iss-root .iss-status-label{font-size:10px;letter-spacing:.085em;font-weight:760;color:#a7c2d8}',
-          '.iss-root .iss-status-value{font:700 clamp(12px,1.12vw,17px)/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#edfbff;margin-top:3px}',
-          '.iss-root .iss-tablist{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px!important;margin-bottom:10px!important;padding:5px;background:#061223cf;border-color:#34516d;border-radius:14px;backdrop-filter:none}',
+          '.iss-root .iss-status-value{font:700 clamp(12px,1.12vw,16px)/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;color:#edfbff;margin-top:2px}',
+          '.iss-root .iss-tablist{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px!important;margin-bottom:6px!important;padding:4px;background:#061223cf;border-color:#34516d;border-radius:14px;backdrop-filter:none}',
           '.iss-root .iss-tab{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:48px;min-width:0;padding:8px 2px!important;border-radius:9px!important;font-size:12px!important;line-height:1.2;font-weight:680;cursor:pointer;color:#c5daed;background:transparent;border:1px solid transparent;overflow-wrap:anywhere}',
           '.iss-root .iss-tab-icon{height:20px;width:20px;flex-shrink:0;color:#99c7e2;filter:none;margin:0}',
           '.iss-root .iss-tab:hover{background:#162e49;color:#fff;border-color:#375c7c}',
@@ -29113,39 +29145,7 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
         selectTab(next, true);
       }
 
-      var issRootRef = React.useRef(null);
-      React.useEffect(function () {
-        var el = issRootRef.current;
-        if (!el || typeof window === 'undefined') return;
-        function syncIssInset() {
-          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
-          var note = link && link.parentElement;
-          if (!note) {
-            el.removeAttribute('data-iss-inset');
-            el.style.paddingBottom = '';
-            el.style.removeProperty('--iss-stage-room');
-            return;
-          }
-          var noteRect = note.getBoundingClientRect();
-          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
-          var stageEl = el.querySelector('.iss-spin-scene,[data-dock-canvas]');
-          var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
-          var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
-          el.style.paddingBottom = hPx + 'px';
-          el.style.setProperty('--iss-stage-room', room + 'px');
-          el.setAttribute('data-iss-inset', 'true');
-        }
-        syncIssInset();
-        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncIssInset) : null;
-        if (mo) mo.observe(document.body, { childList: true, subtree: true });
-        window.addEventListener('resize', syncIssInset);
-        return function () {
-          if (mo) mo.disconnect();
-          window.removeEventListener('resize', syncIssInset);
-        };
-      }, []);
-
-      return h('div', { ref: issRootRef, className: 'iss-root', style: { maxWidth: 1440, margin: '0 auto' } },
+      return h('div', { ref: issRootRef, className: 'iss-root', style: { maxWidth: 1440, width: '100%', margin: '0 auto', overflowX: 'clip', boxSizing: 'border-box' } },
         h('style', null, '.iss-root[data-iss-inset="true"] :is(.iss-spin-scene,[data-dock-canvas]):not(:fullscreen){min-height:0!important;height:clamp(220px,calc(var(--iss-stage-room,360px) - 24px),360px)!important}'),
         wcagStyles(),
         enhancementStyles(),
@@ -29193,7 +29193,99 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
         h('div', { className: 'iss-panel', id: 'iss-panel', role: 'tabpanel', 'aria-labelledby': 'iss-tab-' + tab, tabIndex: 0 },
           tab === 'interior' ? renderInterior() :
           tab === 'operations' ? renderOperations() :
-          tab === 'map' ? h('div', null, renderMap(), renderLaunchRoutes()) :
+          tab === 'map' ? h('div', null,
+            renderMap(),
+            (function () {
+              var ob = (d._orbitBench && typeof d._orbitBench === 'object') ? d._orbitBench : {};
+              var MU = ISS_GM;
+              var RE = ISS_R_EARTH;
+              var ORBITS = [
+                { id: 'iss', label: __alloT('stem.spacestation.ob_iss', 'ISS LEO (420 km)'), altKm: 420 },
+                { id: 'hubble', label: __alloT('stem.spacestation.ob_hubble', 'Hubble (540 km)'), altKm: 540 },
+                { id: 'gps', label: __alloT('stem.spacestation.ob_gps', 'GPS MEO (20,200 km)'), altKm: 20200 },
+                { id: 'geo', label: __alloT('stem.spacestation.ob_geo', 'Geostationary (35,786 km)'), altKm: 35786 }
+              ];
+              var curO = ORBITS.filter(function (x) { return x.id === ob.id; })[0] || ORBITS[0];
+              var altKm = (typeof ob.altKm === 'number' && ob.altKm >= 160) ? ob.altKm : curO.altKm;
+              var rKm = RE + altKm;
+              var base = (ob.baseline && typeof ob.baseline === 'object' && ob.baseline.altKm >= 160) ? ob.baseline : null;
+              var vKms = Math.sqrt(MU / rKm);
+              var tMin = (2 * Math.PI * Math.sqrt((rKm * rKm * rKm) / MU)) / 60;
+              var gPct = Math.pow(RE / rKm, 2) * 100;
+              var baseR = base ? (RE + base.altKm) : null;
+              var baseV = base ? Math.sqrt(MU / baseR) : null;
+              var baseT = base ? ((2 * Math.PI * Math.sqrt((baseR * baseR * baseR) / MU)) / 60) : null;
+              var barW = Math.max(8, Math.min(336, (vKms / 8.0) * 336));
+              var baseX = base ? (108 + Math.max(4, Math.min(336, (baseV / 8.0) * 336))) : null;
+              var commitOb = function (patch, msg) {
+                var next = Object.assign({ id: curO.id, altKm: altKm, baseline: base }, patch);
+                upd({ _orbitBench: next });
+                if (msg && typeof announceToSR === 'function') announceToSR(msg);
+              };
+              return h('section', {
+                'data-iss-orbit-bench': 'true',
+                'aria-label': __alloT('stem.spacestation.ob_region_aria', 'Circular Orbital Velocity, Period, and Gravity Proof Bench'),
+                style: { margin: '12px 0', padding: 14, borderRadius: 14, border: '1px solid #3f5c76', background: 'linear-gradient(145deg,#0c1e32,#07111f 70%)', color: '#e2e8f0', maxWidth: '100%', boxSizing: 'border-box' }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                  h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: '#7dd3fc' } }, __alloT('stem.spacestation.ob_title', 'Orbital Velocity, Period & Gravity Proof Bench')),
+                  h('span', { style: { fontSize: 12, fontFamily: 'monospace', color: '#cbd5e1' } }, 'v = \u221a(\u03bc/r) \u00b7 r = ' + Math.round(rKm).toLocaleString() + ' km (h = ' + Math.round(altKm).toLocaleString() + ' km)')
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.spacestation.ob_controls_aria', 'Orbital altitude proof trials') },
+                  ORBITS.map(function (o) {
+                    var active = curO.id === o.id && Math.abs(altKm - o.altKm) < 1;
+                    return h('button', {
+                      key: o.id, type: 'button', 'data-iss-orbit-trial': o.id, 'aria-pressed': active ? 'true' : 'false',
+                      onClick: function () { commitOb({ id: o.id, altKm: o.altKm }, __alloT('stem.spacestation.ob_sr_updated', 'Orbital velocity bench updated.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? '#0369a1' : '#132b43', color: '#ffffff', border: '1.5px solid ' + (active ? '#7dd3fc' : '#56738e') }
+                    }, o.label);
+                  }),
+                  h('button', {
+                    type: 'button', 'data-iss-orbit-trial': 'double-r',
+                    onClick: function () { commitOb({ altKm: Math.min(80000, Math.round(rKm * 2 - RE)) }, __alloT('stem.spacestation.ob_sr_doubled', 'Orbital radius doubled on Space Station proof bench.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#4338ca', color: '#ffffff', border: '1.5px solid #818cf8' }
+                  }, __alloT('stem.spacestation.ob_double_r', 'Double Radius (2\u00d7 r)')),
+                  h('button', {
+                    type: 'button', 'data-iss-orbit-action': 'freeze',
+                    onClick: function () { commitOb({ baseline: { id: curO.id, altKm: altKm } }, __alloT('stem.spacestation.ob_sr_frozen', 'Orbital baseline frozen.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#1e293b', color: '#f8fafc', border: '1px solid #64748b' }
+                  }, __alloT('stem.spacestation.ob_freeze', 'Freeze Baseline')),
+                  base ? h('button', {
+                    type: 'button', 'data-iss-orbit-action': 'restore',
+                    onClick: function () { commitOb({ id: base.id, altKm: base.altKm }, __alloT('stem.spacestation.ob_sr_restored', 'Orbital baseline restored.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#451a03', color: '#fef3c7', border: '1.5px solid #fbbf24' }
+                  }, __alloT('stem.spacestation.ob_restore', 'Restore Baseline')) : null,
+                  base ? h('button', {
+                    type: 'button', 'data-iss-orbit-action': 'clear',
+                    onClick: function () { commitOb({ baseline: null }, __alloT('stem.spacestation.ob_sr_cleared', 'Orbital baseline cleared.')); },
+                    style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#0f172a', color: '#cbd5e1', border: '1px solid #475569' }
+                  }, __alloT('stem.spacestation.ob_clear', 'Clear Baseline')) : null
+                ),
+                h('svg', { role: 'img', 'aria-label': __alloT('stem.spacestation.ob_svg_aria', 'Orbital speed bar comparing current altitude against any frozen baseline.'), 'data-iss-orbit-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: '#06101e', border: '1px solid #334b62', marginBottom: 8 } },
+                  h('text', { x: 10, y: 20, fill: '#cbd5e1', fontSize: 10, fontWeight: 800 }, 'SPEED (km/s)'),
+                  h('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: '#0f172a', stroke: '#334b62', strokeWidth: 1 }),
+                  h('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: '#38bdf8' }),
+                  baseX !== null ? h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }) : null,
+                  h('text', { x: 108, y: 46, fill: '#bae6fd', fontSize: 10, fontWeight: 800 }, 'v = ' + vKms.toFixed(2) + ' km/s \u00b7 T = ' + Math.round(tMin).toLocaleString() + ' min \u00b7 g = ' + gPct.toFixed(1) + '% g\u2080'),
+                  h('text', { x: 108, y: 60, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseV.toFixed(2) + ' km/s \u00b7 v ' + (vKms / baseV).toFixed(2) + '\u00d7 \u00b7 T ' + (tMin / baseT).toFixed(2) + '\u00d7') : __alloT('stem.spacestation.ob_hint', 'Freeze ISS (88% g\u2080!), then click Double Radius (2\u00d7 r) to prove v \u2192 0.71\u00d7 & T \u2192 2.83\u00d7.'))
+                ),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                  [
+                    { id: 'vel', k: __alloT('stem.spacestation.ob_card_vel', 'Orbital Speed (v)'), v: vKms.toFixed(2) + ' km/s', sub: 'h = ' + Math.round(altKm).toLocaleString() + ' km' },
+                    { id: 'period', k: __alloT('stem.spacestation.ob_card_period', 'Period & Gravity'), v: Math.round(tMin).toLocaleString() + ' min', sub: 'g = ' + gPct.toFixed(1) + '% of surface g\u2080' },
+                    { id: 'ratio', k: __alloT('stem.spacestation.ob_card_ratio', 'Scaling vs Baseline'), v: base ? ('v ' + (vKms / baseV).toFixed(2) + '\u00d7 \u00b7 T ' + (tMin / baseT).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base h = ' + Math.round(base.altKm).toLocaleString() + ' km') : __alloT('stem.spacestation.ob_no_base', 'No baseline frozen') }
+                  ].map(function (card) {
+                    return h('div', { key: card.id, 'data-iss-orbit-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: '#06101e', border: '1px solid #334b62', minWidth: 0 } },
+                      h('div', { style: { fontSize: 11, fontWeight: 700, color: '#94a3b8' } }, card.k),
+                      h('div', { style: { fontSize: 15, fontWeight: 900, color: '#7dd3fc', fontVariantNumeric: 'tabular-nums' } }, card.v),
+                      h('div', { style: { fontSize: 11, color: '#cbd5e1' } }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
+            renderLaunchRoutes()
+          ) :
           tab === 'day' ? renderDay() :
           tab === 'systems' ? renderSystems() :
           tab === 'orbit' ? renderOrbit() :

@@ -53,6 +53,7 @@ const DIRECTION_ALIASES = {
 const directionKeys = unique(
   [...directionsSource.matchAll(/\btext\('([^']+)'/g)]
     .map((match) => DIRECTION_ALIASES[match[1]] || match[1])
+    .filter((key) => !key.includes('.') || key.startsWith('directions.'))
     .map((key) => key.startsWith('directions.') ? key : `directions.${key}`),
 );
 
@@ -115,6 +116,13 @@ const directionEnglish = {
   listen_directions: 'Listen to directions',
   stop_listening: 'Stop listening',
 };
+
+for (const key of directionKeys) {
+  const localKey = key.slice('directions.'.length);
+  if (!directionEnglish[localKey] && typeof uiStrings.directions?.[localKey] === 'string' && uiStrings.directions[localKey].trim()) {
+    directionEnglish[localKey] = uiStrings.directions[localKey];
+  }
+}
 
 const directionEnglishKeys = Object.keys(directionEnglish).map((key) => `directions.${key}`);
 const missingDirections = directionKeys.filter((key) => !directionEnglishKeys.includes(key));

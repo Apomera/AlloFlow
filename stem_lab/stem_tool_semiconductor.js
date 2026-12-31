@@ -308,43 +308,57 @@ window.StemLab = window.StemLab || {
       '@media(prefers-reduced-motion:reduce){.semi-brand-mark,.semi-live-dot{animation:none!important}.semiconductor-lab button:not(:disabled):hover,.semi-guided-step[data-state="active"]{transform:none}}',
       '@media(forced-colors:active){.semiconductor-lab,.semi-lab-header,.semi-guided-card,.semi-workspace{border:2px solid CanvasText}.semi-live-dot{background:Highlight}.semi-progress-fill{background:Highlight}.semiconductor-lab :is(button,select,input,textarea,summary):focus-visible{outline:3px solid Highlight!important}}',
       '.semiconductor-lab{container-type:inline-size;padding:clamp(8px,1.5vw,14px)}',
-      '.semi-lab-header.semi-compact{padding:8px 12px;margin-bottom:6px;gap:6px 10px}',
-      '.semi-compact .semi-brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;box-shadow:0 0 12px rgba(34,211,238,.2)}',
-      '.semi-compact .semi-header-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}',
+      '.semi-lab-header.semi-compact{padding:6px 10px;margin-bottom:4px;gap:4px 8px}',
+      '.semi-compact .semi-brand-mark{width:30px;height:30px;flex:0 0 30px;border-radius:8px;box-shadow:0 0 10px rgba(34,211,238,.2)}',
+      '.semi-compact .semi-header-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}',
       '.semi-compact .semi-back-inline{min-height:36px;padding:4px 9px;margin:0!important;flex:0 0 auto}',
       '.semi-compact .semi-header-title-wrap{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1 1 150px}',
-      '.semi-compact .semi-header-title-wrap h2{font-size:18px;line-height:1.15;margin:0}',
-      '.semi-compact .semi-meta-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;width:100%;font-size:11px}',
-      '.semi-compact .semi-progress-card{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:4px 8px;flex:1 1 200px}',
+      '.semi-compact .semi-header-title-wrap h2{font-size:17px;line-height:1.15;margin:0}',
+      '.semi-compact .semi-meta-row{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;width:100%;font-size:11px}',
+      '.semi-compact .semi-progress-card{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:3px 8px;flex:1 1 200px}',
       '.semi-compact .semi-progress-track{height:5px;margin-top:0;flex:1 1 80px;min-width:60px}',
-      '.semi-compact .semi-live-badge{min-height:24px;padding:2px 7px;font-size:11px}',
-      '.semi-mode-tabs.semi-compact-tabs{padding:4px!important;gap:4px!important;margin-bottom:6px!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}',
-      '.semi-mode-tabs.semi-compact-tabs .semi-mode-tab{padding:5px 6px!important;min-height:40px;font-size:13px;text-align:center;justify-content:center;overflow-wrap:anywhere}',
-      '.semi-tab-hero-fold{margin:0 0 6px;border-radius:10px;padding:0 10px}',
-      '.semi-tab-hero-fold>summary{cursor:pointer;min-height:38px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;list-style:none;padding:4px 0}',
+      '.semi-compact .semi-live-badge{min-height:22px;padding:2px 7px;font-size:11px}',
+      '.semi-mode-tabs.semi-compact-tabs{padding:3px!important;gap:4px!important;margin-bottom:4px!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}',
+      '.semi-mode-tabs.semi-compact-tabs .semi-mode-tab{padding:4px 6px!important;min-height:38px;font-size:13px;text-align:center;justify-content:center;overflow-wrap:anywhere}',
+      '.semi-tab-hero-fold{margin:0 0 4px;border-radius:10px;padding:0 10px}',
+      '.semi-tab-hero-fold>summary{cursor:pointer;min-height:34px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;list-style:none;padding:2px 0}',
       '.semi-tab-hero-fold>summary::-webkit-details-marker{display:none}',
-      '.semi-tab-hero-fold>p{margin:0 0 8px;font-size:12px;line-height:1.45;color:#cbd5e1}',
-      '.semi-subtool-nav.semi-compact-nav{padding:5px 8px!important;margin-bottom:6px!important;gap:6px!important;flex-wrap:wrap}',
-      '.semi-subtool-nav.semi-compact-nav .semi-nav-step{width:38px;height:38px;min-height:38px;font-size:16px}',
-      '.semi-subtool-nav.semi-compact-nav .semi-simulation-select{min-height:38px!important;padding:4px 8px!important;min-width:0!important;flex:1 1 160px}',
-      '.semi-toolbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0!important;margin-bottom:6px}',
-      '.semi-toolbar-row button{min-height:36px!important;padding:4px 10px!important;font-size:12px}',
-      '.semi-routes-fold{margin:0 0 6px!important;padding:0 10px!important;border-radius:10px}',
-      '.semi-routes-fold>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:12px;font-weight:750;color:#e2e8f0;padding:4px 0}',
-      '.semi-routes-fold[open]{padding-bottom:10px!important}',
-      '.semi-guided-card.semi-compact-guided{padding:6px 10px!important;margin-bottom:6px!important}',
+      '.semi-tab-hero-fold>p{margin:0 0 6px;font-size:12px;line-height:1.45;color:#cbd5e1}',
+      '.semi-subtool-nav.semi-compact-nav{padding:4px 8px!important;margin-bottom:4px!important;gap:6px!important;flex-wrap:wrap}',
+      '.semi-subtool-nav.semi-compact-nav .semi-nav-step{width:36px;height:36px;min-height:36px;font-size:16px}',
+      '.semi-subtool-nav.semi-compact-nav .semi-simulation-select{min-height:36px!important;padding:3px 8px!important;min-width:0!important;flex:1 1 160px}',
+      '.semi-toolbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0!important;margin-bottom:4px}',
+      '.semi-toolbar-row button{min-height:36px!important;padding:3px 10px!important;font-size:12px}',
+      '.semi-study-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:6px;align-items:start;margin-bottom:4px}',
+      '.semi-study-strip>.semi-routes-fold,.semi-study-strip>.semi-guided-card{margin-bottom:0!important}',
+      '.semi-routes-fold{margin:0 0 4px!important;padding:0 10px!important;border-radius:10px}',
+      '.semi-routes-fold>summary{cursor:pointer;min-height:34px;display:flex;align-items:center;font-size:12px;font-weight:750;color:#e2e8f0;padding:2px 0}',
+      '.semi-routes-fold[open]{padding-bottom:8px!important}',
+      '.semi-guided-card.semi-compact-guided{padding:4px 8px!important;margin-bottom:4px!important}',
       '.semi-compact-guided .semi-guided-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}',
-      '.semi-compact-guided .semi-guided-fold{flex:1 1 160px;min-width:0}',
-      '.semi-compact-guided .semi-guided-fold>summary{cursor:pointer;min-height:36px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none}',
+      '.semi-compact-guided .semi-guided-fold{flex:1 1 150px;min-width:0}',
+      '.semi-compact-guided .semi-guided-fold>summary{cursor:pointer;min-height:34px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none}',
       '.semi-compact-guided .semi-guided-fold>summary::-webkit-details-marker{display:none}',
-      '.semi-compact-guided .semi-guided-step{min-height:0;padding:7px 9px;font-size:12px}',
-      '.semi-compact-guided .semi-action{min-height:36px;padding:4px 10px;font-size:12px}',
-      '.semi-material-bar{padding:5px 8px!important;margin-bottom:6px!important;gap:4px 8px!important}',
-      '.semi-material-bar select{min-height:38px!important;padding:4px 8px!important;min-width:0!important;flex:1 1 160px}',
+      '.semi-compact-guided .semi-guided-step{min-height:0;padding:6px 8px;font-size:12px}',
+      '.semi-compact-guided .semi-action{min-height:34px;padding:3px 9px;font-size:12px}',
+      '.semi-material-bar{padding:4px 8px!important;margin-bottom:4px!important;gap:3px 8px!important}',
+      '.semi-material-bar select{min-height:36px!important;padding:3px 8px!important;min-width:0!important;flex:1 1 160px}',
+      '.semi-gap-bench{margin-top:10px;padding:12px;border:1px solid #475569;border-radius:12px;background:#0b1729;color:#f8fafc;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}',
+      '.semi-gap-bench h4{margin:0;font-size:14px;font-weight:800;color:#67e8f9}',
+      '.semi-gap-bench p{margin:0;font-size:12px;line-height:1.45;color:#cbd5e1}',
+      '.semi-gap-actions{display:flex;flex-wrap:wrap;gap:6px}',
+      '.semi-gap-btn{min-height:44px;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #64748b;background:#13263d;color:#f8fafc;cursor:pointer}',
+      '.semi-gap-btn[data-active="true"]{background:#0e7490;border-color:#67e8f9;color:#ffffff}',
+      '.semi-gap-btn:disabled{opacity:.55;cursor:not-allowed}',
+      '.semi-gap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}',
+      '.semi-gap-delta{padding:8px 10px;border-radius:9px;border:1px solid #334155;background:#020617;min-width:0}',
+      '.theme-contrast .semi-gap-bench,.theme-contrast .semi-gap-delta,.theme-contrast .semi-gap-btn{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}',
+      '.theme-contrast .semi-gap-btn[data-active="true"]{background:#ffff00!important;color:#000!important}',
+      '@media(forced-colors:active){.semi-gap-bench,.semi-gap-delta{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.semi-gap-btn{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}.semi-gap-btn[data-active="true"]{outline:2px solid Highlight;outline-offset:1px}}',
       '.semi-workspace{padding:6px!important}',
       '.semi-workspace [data-study-stage]{margin-bottom:6px}',
       '.theme-contrast .semi-tab-hero-fold>summary,.theme-contrast .semi-routes-fold>summary,.theme-contrast .semi-guided-fold>summary{color:#ffff00!important}',
-      '@container(max-width:600px){.semi-compact .semi-brand-mark{width:28px;height:28px;flex-basis:28px}.semi-compact .semi-brand-mark svg{width:22px;height:22px}.semi-compact .semi-header-title-wrap h2{font-size:16px}.semi-compact .semi-eg-svg{display:none!important}.semi-compact .semi-progress-card{padding:3px 6px;gap:6px}.semi-mode-tabs.semi-compact-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.semi-mode-tabs.semi-compact-tabs .semi-mode-tab{min-height:36px;font-size:12px;padding:4px!important}.semi-subtool-nav.semi-compact-nav{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:5px!important}.semi-subtool-nav.semi-compact-nav>label,.semi-subtool-nav.semi-compact-nav .semi-live-badge{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.semi-subtool-nav.semi-compact-nav .semi-live-badge{display:none}.semi-subtool-nav.semi-compact-nav .semi-simulation-select{grid-column:2;order:0!important;min-width:0!important;width:100%}.semi-subtool-nav.semi-compact-nav .semi-nav-step:first-of-type{grid-column:1;grid-row:1}.semi-subtool-nav.semi-compact-nav .semi-nav-step:last-of-type{grid-column:3;grid-row:1}.semi-subtool-nav.semi-compact-nav .semi-simulation-select{grid-row:1}.semi-subtool-nav.semi-compact-nav>label{grid-row:2;font-size:11px;display:none}.semi-material-bar #semiconductor-material-help{display:none}}',
+      '@container(max-width:600px){.semi-compact .semi-brand-mark{width:28px;height:28px;flex-basis:28px}.semi-compact .semi-brand-mark svg{width:22px;height:22px}.semi-compact .semi-header-title-wrap h2{font-size:16px}.semi-compact .semi-eg-svg{display:none!important}.semi-compact .semi-progress-card{padding:3px 6px;gap:6px}.semi-mode-tabs.semi-compact-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.semi-mode-tabs.semi-compact-tabs .semi-mode-tab{min-height:36px;font-size:12px;padding:4px!important}.semi-subtool-nav.semi-compact-nav{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:5px!important}.semi-subtool-nav.semi-compact-nav>label,.semi-subtool-nav.semi-compact-nav .semi-live-badge{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.semi-subtool-nav.semi-compact-nav .semi-live-badge{display:none}.semi-subtool-nav.semi-compact-nav .semi-subtool-actions{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:6px}.semi-subtool-nav.semi-compact-nav .semi-simulation-select{grid-column:2;order:0!important;min-width:0!important;width:100%}.semi-subtool-nav.semi-compact-nav .semi-nav-step:first-of-type{grid-column:1;grid-row:1}.semi-subtool-nav.semi-compact-nav .semi-nav-step:last-of-type{grid-column:3;grid-row:1}.semi-subtool-nav.semi-compact-nav .semi-simulation-select{grid-row:1}.semi-subtool-nav.semi-compact-nav>label{grid-row:2;font-size:11px;display:none}.semi-material-bar #semiconductor-material-help{display:none}}',
       '@container(max-width:360px){.semi-compact .semi-header-title-wrap h2{font-size:15px}.semi-compact .semi-progress-summary{font-size:11px}}'
     ].join('');
     document.head.appendChild(semiUiStyle);
@@ -3718,6 +3732,97 @@ window.StemLab = window.StemLab || {
             statBadge('Mobility at 300 K', mat.mobility + ' cm\u00B2/Vs'),
             intrinsicN != null && statBadge('Intrinsic carriers at ' + tempK + ' K', intrinsicN.toExponential(2) + ' /cm\u00B3')
           ),
+          // Non-Spoiler Thermal Band-Gap & Optical Cutoff Proof Bench (Explore mode only)
+          (function() {
+            var cutoffNm = Eg > 0.02 ? (1239.84 / Eg) : null;
+            var bandZone = cutoffNm == null
+              ? t('stem.semiconductor.gap_zone_metal', 'Metallic (no gap)')
+              : cutoffNm < 380 ? t('stem.semiconductor.gap_zone_uv', 'Ultraviolet (UV)')
+              : cutoffNm <= 750 ? t('stem.semiconductor.gap_zone_vis', 'Visible spectrum')
+              : t('stem.semiconductor.gap_zone_ir', 'Infrared (IR)');
+            var gb = (d.gapBenchBase && typeof d.gapBenchBase === 'object' && typeof d.gapBenchBase.material === 'string') ? d.gapBenchBase : null;
+            var baseEg = gb && Number.isFinite(Number(gb.Eg)) ? Number(gb.Eg) : null;
+            var baseNi = gb && gb.intrinsicN != null && Number.isFinite(Number(gb.intrinsicN)) && Number(gb.intrinsicN) > 0 ? Number(gb.intrinsicN) : null;
+            var deltaEg = baseEg != null ? (Eg - baseEg) : null;
+            var niRatio = (baseNi != null && intrinsicN != null && intrinsicN > 0) ? (intrinsicN / baseNi) : null;
+            var egBarW = Math.max(6, Math.min(230, Math.round((Math.min(6, Eg) / 6) * 230)));
+            var baseEgX = baseEg != null ? (98 + Math.max(6, Math.min(230, Math.round((Math.min(6, baseEg) / 6) * 230)))) : null;
+            var trials = [
+              { id: 'si-300', label: t('stem.semiconductor.gap_trial_si300', 'Si · 300 K'), mat: 'silicon', temp: 300 },
+              { id: 'si-600', label: t('stem.semiconductor.gap_trial_si600', 'Heat Si → 600 K'), mat: 'silicon', temp: 600 },
+              { id: 'si-150', label: t('stem.semiconductor.gap_trial_si150', 'Cool Si → 150 K'), mat: 'silicon', temp: 150 },
+              { id: 'gaas-300', label: t('stem.semiconductor.gap_trial_gaas', 'GaAs · 300 K'), mat: 'gaas', temp: 300 },
+              { id: 'gan-300', label: t('stem.semiconductor.gap_trial_gan', 'GaN · 300 K'), mat: 'gan', temp: 300 }
+            ];
+            var applyGapTrial = function(mKey, tK, label) {
+              var mObj = MATERIALS[mKey] || MATERIALS.silicon;
+              var nextEg = semiBandGap(mObj, tK, mKey);
+              updMulti({ material: mKey, temperature: tK });
+              if (announceToSR) announceToSR(t('stem.semiconductor.gap_trial_sr', '{label}: band gap {eg} electron volts at {temp} kelvin.').replace('{label}', label).replace('{eg}', nextEg.toFixed(2)).replace('{temp}', String(tK)));
+            };
+            var svgInk = isContrast ? '#ffff00' : '#f8fafc';
+            var svgSub = isContrast ? '#ffff00' : '#cbd5e1';
+            var svgTrack = isContrast ? '#000000' : '#020617';
+            var svgBorder = isContrast ? '#ffff00' : '#475569';
+            return h('section', { className: 'semi-gap-bench', 'data-semi-gap-bench': 'true', 'aria-labelledby': 'semi-gap-bench-title' },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('h4', { id: 'semi-gap-bench-title' }, t('stem.semiconductor.gap_bench_title', '⚡ Thermal Band-Gap & Photon Cutoff Proof Bench')),
+                h('span', { className: 'text-xs font-mono font-bold text-amber-300' }, mat.name + ' · ' + Eg.toFixed(3) + ' eV · ' + tempK + ' K')
+              ),
+              h('p', null, t('stem.semiconductor.gap_bench_desc', 'Freeze a baseline material and temperature, then heat, cool, or swap semiconductors to verify how thermal gap narrowing surges intrinsic carriers and shifts the optical absorption cutoff.')),
+              h('div', { className: 'semi-gap-actions', role: 'group', 'aria-label': t('stem.semiconductor.gap_trials_group', 'Band gap thermal and material trials') },
+                trials.map(function(tr) {
+                  var isActive = matKeySafe === tr.mat && Math.abs(tempK - tr.temp) <= 5;
+                  return h('button', {
+                    key: tr.id, type: 'button', className: 'semi-gap-btn', 'data-semi-gap-trial': tr.id, 'data-active': isActive ? 'true' : 'false',
+                    onClick: function() { applyGapTrial(tr.mat, tr.temp, tr.label); }
+                  }, tr.label);
+                }),
+                h('button', {
+                  type: 'button', className: 'semi-gap-btn', 'data-semi-gap-freeze': 'true',
+                  onClick: function() {
+                    upd('gapBenchBase', { material: matKeySafe, temperature: tempK, Eg: Eg, intrinsicN: intrinsicN, cutoffNm: cutoffNm });
+                    if (announceToSR) announceToSR(t('stem.semiconductor.gap_frozen_sr', 'Semiconductor band-gap baseline frozen for comparison.'));
+                  }
+                }, t('stem.semiconductor.gap_freeze_btn', 'Freeze Baseline')),
+                h('button', {
+                  type: 'button', className: 'semi-gap-btn', 'data-semi-gap-restore': 'true', disabled: !gb,
+                  onClick: function() { if (gb) applyGapTrial(gb.material, Number(gb.temperature) || 300, t('stem.semiconductor.gap_restore_btn', 'Restore Baseline')); }
+                }, t('stem.semiconductor.gap_restore_btn', 'Restore Baseline')),
+                gb && h('button', {
+                  type: 'button', className: 'semi-gap-btn', 'data-semi-gap-clear': 'true',
+                  onClick: function() { upd('gapBenchBase', null); }
+                }, t('stem.semiconductor.gap_clear_btn', 'Clear'))
+              ),
+              h('svg', { role: 'img', 'aria-label': t('stem.semiconductor.gap_svg_aria', 'Band gap meter showing {eg} eV for {mat} at {temp} K with optical cutoff {nm}').replace('{eg}', Eg.toFixed(2)).replace('{mat}', mat.name).replace('{temp}', String(tempK)).replace('{nm}', cutoffNm ? (Math.round(cutoffNm) + ' nm') : 'none'), 'data-semi-gap-svg': 'true', viewBox: '0 0 460 66', width: '100%', style: { display: 'block', maxHeight: 74, borderRadius: 10, border: '1px solid ' + svgBorder, background: svgTrack } },
+                h('text', { x: 8, y: 24, fontSize: 10, fontWeight: 700, fill: svgInk }, t('stem.semiconductor.gap_svg_eg', 'Band Gap Eg')),
+                h('rect', { x: 98, y: 12, width: 230, height: 15, rx: 4, fill: 'none', stroke: svgBorder, strokeWidth: 1 }),
+                h('rect', { x: 98, y: 12, width: egBarW, height: 15, rx: 4, fill: isConductor ? '#10b981' : isInsulator ? '#ef4444' : '#f59e0b' }),
+                baseEgX !== null && h('line', { x1: baseEgX, y1: 8, x2: baseEgX, y2: 31, stroke: '#67e8f9', strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { x: 336, y: 24, fontSize: 10, fontWeight: 800, fill: svgInk }, Eg.toFixed(3) + ' eV'),
+                h('text', { x: 8, y: 50, fontSize: 10, fontWeight: 700, fill: svgSub },
+                  cutoffNm != null
+                    ? (t('stem.semiconductor.gap_svg_cutoff', 'Optical cutoff \u03BBc = 1240/Eg: ') + Math.round(cutoffNm) + ' nm (' + bandZone + ')')
+                    : t('stem.semiconductor.gap_svg_metal', 'Overlapping bands — free metallic conduction at all wavelengths')
+                )
+              ),
+              h('div', { className: 'semi-gap-grid' },
+                h('div', { className: 'semi-gap-delta', 'data-semi-gap-delta': 'eg' },
+                  h('div', { className: 'text-[0.6875rem] font-bold text-cyan-200' }, t('stem.semiconductor.gap_card_eg', 'Thermal Band Gap')),
+                  h('strong', { className: 'text-sm font-black tabular-nums text-white' }, Eg.toFixed(3) + ' eV' + (deltaEg != null ? (' (' + (deltaEg >= 0 ? '+' : '') + deltaEg.toFixed(3) + ')') : ''))
+                ),
+                h('div', { className: 'semi-gap-delta', 'data-semi-gap-delta': 'carriers' },
+                  h('div', { className: 'text-[0.6875rem] font-bold text-cyan-200' }, t('stem.semiconductor.gap_card_ni', 'Intrinsic Carriers (n\u1D62)')),
+                  h('strong', { className: 'text-sm font-black tabular-nums text-white' }, intrinsicN != null ? (intrinsicN.toExponential(2) + ' /cm\u00B3') : 'N/A'),
+                  niRatio != null && h('div', { className: 'text-[0.6875rem] font-bold text-amber-300' }, '×' + (niRatio >= 1000 || niRatio < 0.01 ? niRatio.toExponential(1) : niRatio.toFixed(2)) + ' vs base')
+                ),
+                h('div', { className: 'semi-gap-delta', 'data-semi-gap-delta': 'cutoff' },
+                  h('div', { className: 'text-[0.6875rem] font-bold text-cyan-200' }, t('stem.semiconductor.gap_card_cutoff', 'Photon Cutoff (\u03BBc)')),
+                  h('strong', { className: 'text-sm font-black tabular-nums text-white' }, cutoffNm != null ? (Math.round(cutoffNm) + ' nm · ' + bandZone) : bandZone)
+                )
+              )
+            );
+          })(),
           h('div', { className: 'semi-study', 'aria-label': t('stem.semiconductor.energy_and_carrier_guide','Energy and carrier guide') },
             h('h4', null, t('stem.semiconductor.read_energy','Read this as energy, not distance')),
             h('p', null, t('stem.semiconductor.energy_axis_help','Higher on the diagram means higher electron energy. The gap is an energy range without allowed bulk states, not an empty space between atoms. Particle counts and motion are illustrative.')),
@@ -6901,27 +7006,6 @@ window.StemLab = window.StemLab || {
             )
           );
 
-      var subtoolNav = tab === 'explore' ? h('div', {
-        className: 'semi-subtool-nav semi-compact-nav flex items-center gap-3 mb-3 p-3 rounded-xl bg-slate-800/70 border border-slate-600 flex-wrap',
-        role: 'navigation', 'aria-label': t('stem.semiconductor.semiconductor_sub_tools', 'Semiconductor simulations')
-      },
-        h('label', { htmlFor: 'semiconductor-simulation-select', className: 'text-xs font-bold text-slate-200' }, t('stem.semiconductor.simulation', 'Simulation')),
-        h('button', { type: 'button', className: 'semi-nav-step', onClick: function() { moveSubtool(-1); }, 'aria-label': t('stem.semiconductor.previous_simulation','Previous simulation'), title: t('stem.semiconductor.previous_simulation_2','Previous simulation') }, '\u2190'),
-        h('select', {
-          id: 'semiconductor-simulation-select', value: subtool,
-          onChange: function(e) { selectSubtool(e.target.value); },
-          className: 'semi-simulation-select min-h-11 flex-1 min-w-[220px] rounded-lg bg-slate-950 text-slate-100 border border-slate-500 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-cyan-400',
-          'aria-label': t('stem.semiconductor.choose_simulation', 'Choose a semiconductor simulation')
-        }, SUBTOOLS.map(function(st) {
-          return h('option', { key: st.id, value: st.id }, st.label);
-        })),
-        h('button', { type: 'button', className: 'semi-nav-step', onClick: function() { moveSubtool(1); }, 'aria-label': t('stem.semiconductor.next_simulation','Next simulation'), title: t('stem.semiconductor.next_simulation_2','Next simulation') }, '\u2192'),
-        h('span', { className: 'semi-live-badge', role: 'status' },
-          h('span', { className: 'semi-live-dot', 'aria-hidden': 'true' }),
-          t('stem.semiconductor.live_model', 'Live model')
-        )
-      ) : null;
-
       // Render every mode/subtool in one stable order so hooks inside canvas
       // renderers never change position when a learner switches modes. Only the
       // selected tree is attached below; unmounted canvas effects exit immediately.
@@ -7550,12 +7634,36 @@ window.StemLab = window.StemLab || {
               h(SemiSavedSweep,{React:React,entry:entry, t: t}),
               entry.gateComparison&&h('p',null,'Restore experiment reopens the 3D curve with both gate settings and your explanation. Live readings use the current model; this saved evidence stays unchanged.'),
               h('div',{className:'semi-inspector-controls'},
-                h('label',null,h('input',{type:'checkbox',checked:checked,disabled:!entry.workspace||!checked&&comparisonEntries.length>=2,onChange:function(){toggleComparison(entry);},'aria-label':'Compare '+entry.label}),' Compare this entry'),
-                h('button',{type:'button',disabled:!entry.workspace,onClick:function(){restoreNotebook(entry);},'aria-label':'Restore '+entry.label},'Restore experiment'))
+                h('label',null,h('input',{type:'checkbox',checked:checked,disabled:!entry.workspace||!checked&&comparisonEntries.length>=2,onChange:function(){toggleComparison(entry);},'aria-label':t('stem.semiconductor.compare_entry_aria','Compare {label}').replace('{label}',entry.label)}),' Compare this entry'),
+                h('button',{type:'button',disabled:!entry.workspace,onClick:function(){restoreNotebook(entry);},'aria-label':t('stem.semiconductor.restore_entry_aria','Restore {label}').replace('{label}',entry.label)},'Restore experiment'))
             ));
         })),
         filteredEntries.length>notebookLimit&&btn('Show more entries',function(){upd('notebookLimit',notebookLimit+20);})
       );
+      var subtoolNav = tab === 'explore' ? h('div', {
+        className: 'semi-subtool-nav semi-compact-nav flex items-center gap-3 mb-3 p-3 rounded-xl bg-slate-800/70 border border-slate-600 flex-wrap',
+        role: 'navigation', 'aria-label': t('stem.semiconductor.semiconductor_sub_tools', 'Semiconductor simulations')
+      },
+        h('label', { htmlFor: 'semiconductor-simulation-select', className: 'text-xs font-bold text-slate-200' }, t('stem.semiconductor.simulation', 'Simulation')),
+        h('button', { type: 'button', className: 'semi-nav-step', onClick: function() { moveSubtool(-1); }, 'aria-label': t('stem.semiconductor.previous_simulation','Previous simulation'), title: t('stem.semiconductor.previous_simulation_2','Previous simulation') }, '\u2190'),
+        h('select', {
+          id: 'semiconductor-simulation-select', value: subtool,
+          onChange: function(e) { selectSubtool(e.target.value); },
+          className: 'semi-simulation-select min-h-11 flex-1 min-w-[220px] rounded-lg bg-slate-950 text-slate-100 border border-slate-500 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-cyan-400',
+          'aria-label': t('stem.semiconductor.choose_simulation', 'Choose a semiconductor simulation')
+        }, SUBTOOLS.map(function(st) {
+          return h('option', { key: st.id, value: st.id }, st.label);
+        })),
+        h('button', { type: 'button', className: 'semi-nav-step', onClick: function() { moveSubtool(1); }, 'aria-label': t('stem.semiconductor.next_simulation','Next simulation'), title: t('stem.semiconductor.next_simulation_2','Next simulation') }, '\u2192'),
+        h('div', { className: 'semi-subtool-actions flex flex-wrap items-center gap-1.5' },
+          h('button', { type: 'button', className: 'semi-action rounded-lg bg-slate-900 text-slate-100 px-2.5 py-1 text-xs font-bold', 'aria-pressed': !!d.motionPaused, onClick: function() { upd('motionPaused', !d.motionPaused); } }, d.motionPaused ? t('stem.semiconductor.resume_motion', 'Resume particle motion') : t('stem.semiconductor.pause_motion', 'Pause particle motion')),
+          btn('Open notebook (' + notebookCount + ')', openNotebook)
+        ),
+        h('span', { className: 'semi-live-badge', role: 'status' },
+          h('span', { className: 'semi-live-dot', 'aria-hidden': 'true' }),
+          t('stem.semiconductor.live_model', 'Live model')
+        )
+      ) : null;
       var activeMatKey = (typeof d.material === 'string' && _semiHasOwn.call(MATERIALS, d.material)) ? d.material : 'silicon';
       var activeMat = MATERIALS[activeMatKey] || MATERIALS.silicon;
       var activeTempK = Math.round(semiNumber(d.temperature, 300, 50, 800));
@@ -7604,7 +7712,7 @@ window.StemLab = window.StemLab || {
               tab === 'explore' ? t('stem.semiconductor.simulation_live', 'Simulation live') : tab.charAt(0).toUpperCase() + tab.slice(1) + ' mode'
             ),
             h('span', { id: 'semiconductor-progress-summary', className: 'semi-progress-summary text-xs font-black text-cyan-50', 'aria-label': 'Progress: ' + progressText + ' Notebook: ' + notebookCount }, '\u2B50 ' + (getStemXP ? getStemXP() : 0) + ' XP · Notebook ' + notebookCount),
-            tab === 'explore' && h('div', { className: 'semi-progress-track', role: 'progressbar', 'aria-label': t('stem.semiconductor.experiment_progress','Experiment progress'), 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': guidedProgressStep, 'aria-valuetext': guidedProgressStep + ' of 3 steps complete' },
+            tab === 'explore' && h('div', { className: 'semi-progress-track', role: 'progressbar', 'aria-label': t('stem.semiconductor.experiment_progress','Experiment progress'), 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': guidedProgressStep, 'aria-valuetext': t('stem.semiconductor.steps_complete_valuetext','{step} of 3 steps complete').replace('{step}', guidedProgressStep) },
               h('span', { className: 'semi-progress-fill', style: { width: guidedProgressPercent + '%' } })
             )
           )
@@ -7618,12 +7726,10 @@ window.StemLab = window.StemLab || {
           'aria-labelledby': 'semiconductor-tab-' + tab, tabIndex: 0 },
           tabHero,
           subtoolNav,
-          h('div', { className: 'semi-inspector-controls semi-toolbar-row' },
-            tab === 'explore' && h('button', { type: 'button', 'aria-pressed': !!d.motionPaused, onClick: function() { upd('motionPaused', !d.motionPaused); } }, d.motionPaused ? t('stem.semiconductor.resume_motion', 'Resume particle motion') : t('stem.semiconductor.pause_motion', 'Pause particle motion')),
+          tab !== 'explore' && h('div', { className: 'semi-inspector-controls semi-toolbar-row' },
             btn('Open notebook (' + notebookCount + ')', openNotebook)
           ),
-          learningRoutes,
-          quickStart,
+          tab === 'explore' && (learningRoutes || quickStart) && h('div', { className: 'semi-study-strip' }, learningRoutes, quickStart),
           tab === 'explore' && guidedReady && baselineEvidence && h('div',{className:'semi-study'},
             h('label',{htmlFor:'semi-prediction'},t('stem.semiconductor.predict_prompt','Before changing a setting: what do you predict? (optional)')),
             h('textarea',{id:'semi-prediction',rows:2,maxLength:500,value:prediction,style:{display:'block',width:'100%',boxSizing:'border-box',marginTop:8,padding:10,border:'1px solid #64748b',borderRadius:8,background:'#020617',color:'#f8fafc'},

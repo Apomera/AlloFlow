@@ -1134,7 +1134,7 @@ const QuickStartWizard = React.memo(({
     if (isQsGlobalMuted()) return;
     // Privacy-safe static wizard guidance only — never read pastedText, fetchedContent, topic, URLs, or file titles.
     const helpEntry = wizardStepHelp[step];
-    const parts = [wt('wizard.title', 'Quick Start') + '.', wt('wizard.step_status', 'Step') + ' ' + step + ' ' + wt('wizard.step_of', 'of') + ' 4.', helpEntry ? helpEntry.title + '. ' + helpEntry.text : ''];
+    const parts = [wt('toolbar.setup_wizard', 'Setup wizard') + '.', wt('wizard.step_status', 'Step') + ' ' + step + ' ' + wt('wizard.step_of', 'of') + ' 4.', helpEntry ? helpEntry.title + '. ' + helpEntry.text : ''];
     const text = parts.filter(Boolean).join(' ').trim();
     if (!text) return;
     qsSpeakingRef.current = true;
@@ -1605,7 +1605,7 @@ const QuickStartWizard = React.memo(({
     className: "text-yellow-500 fill-current",
     size: 20,
     "aria-hidden": "true"
-  }), " ", t('wizard.title')), /*#__PURE__*/React.createElement("p", {
+  }), " ", t('toolbar.setup_wizard') || 'Setup wizard'), /*#__PURE__*/React.createElement("p", {
     id: "quickstart-step-status",
     role: "status",
     "aria-live": "polite",
@@ -1614,7 +1614,7 @@ const QuickStartWizard = React.memo(({
   }, wt('wizard.step_status', 'Step'), " ", step, " ", wt('wizard.step_of', 'of'), " 4"), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-1 mt-2",
     role: "progressbar",
-    "aria-label": wt('wizard.progress', 'Quick Start progress'),
+    "aria-label": wt('wizard.progress', 'Setup wizard progress'),
     "aria-valuemin": 1,
     "aria-valuemax": 4,
     "aria-valuenow": step,
@@ -1654,7 +1654,7 @@ const QuickStartWizard = React.memo(({
     "data-help-ignore": "true",
     onClick: handleClose,
     className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none",
-    "aria-label": t('common.close_wizard') || 'Close Quick Start'
+    "aria-label": t('common.close_wizard') || 'Close Setup wizard'
   }, /*#__PURE__*/React.createElement(X, {
     size: 24,
     "aria-hidden": "true"

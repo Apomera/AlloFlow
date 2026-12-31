@@ -4471,7 +4471,9 @@
           h('canvas', {
             ref: canvasRef,
             role: 'img',
-            'aria-labelledby': 'ratios-prop-vis-heading ratios-prop-vis-caption',
+            'data-a11y-static': 'true',
+            'aria-labelledby': 'ratios-prop-vis-heading',
+            'aria-describedby': 'ratios-prop-vis-caption',
             'data-ratios-prop-canvas': 'true',
             'data-ratios-dpr': String(dpr),
             style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
@@ -5897,15 +5899,38 @@
           announce(isProportional ? t('stem.ratios.example_loaded_proportional', 'Proportional example loaded.') : t('stem.ratios.example_loaded_non_proportional', 'Non-proportional example loaded.'));
         }
 
-        return h('div', { className: 'space-y-4' },
+        function applyFeeTest(feeAmount) {
+          var baseXs = String(propExample[0] || '1, 2, 4').split(',').map(function(s) { return Number(s.trim()); }).filter(function(n) { return Number.isFinite(n); });
+          var baseYs = String(propExample[1] || '3, 6, 12').split(',').map(function(s) { return Number(s.trim()); }).filter(function(n) { return Number.isFinite(n); });
+          if (baseXs.length !== baseYs.length || baseXs.length < 2) { baseXs = [1, 2, 4]; baseYs = [3, 6, 12]; }
+          update({ propX: baseXs.join(', '), propY: baseYs.map(function(v) { return formatSignificantNumber(v + feeAmount, 6); }).join(', ') });
+          announce(feeAmount === 0 ? t('stem.ratios.example_loaded_proportional', 'Proportional example loaded.') : t('stem.ratios.example_loaded_non_proportional', 'Non-proportional example loaded.'));
+        }
+
+        return h('div', { className: 'space-y-3' },
           predictFirstToggle(),
-          h('div', { className: 'rounded-xl p-4', style: cardStyle },
-            h('div', { className: 'flex flex-wrap justify-between items-center gap-2 mb-3' },
+          h('div', { className: 'rounded-xl p-3', style: cardStyle },
+            h('div', { className: 'flex flex-wrap justify-between items-center gap-2 mb-2' },
               h('h3', { className: 'font-bold' }, t('stem.ratios.test_a_relationship', "Test a relationship")),
               h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.ratios.load_table_example', "Load table example") },
                 h('button', { type: 'button', onClick: function() { setExample(true); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: { border: '1px solid ' + border, background: soft, color: text, minHeight: 44 } }, t('stem.ratios.load_proportional', "Load proportional")),
                 h('button', { type: 'button', onClick: function() { setExample(false); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: { border: '1px solid ' + border, background: soft, color: text, minHeight: 44 } }, t('stem.ratios.load_non_proportional', "Load non-proportional"))
               )
+            ),
+            h('div', { 'data-ratio-fee-lab': 'true', role: 'group', 'aria-label': t('stem.ratios.fee_lab_group', 'Compare pure proportional versus starting fee'), className: 'flex flex-wrap items-center gap-1.5 mb-2.5 p-2 rounded-lg', style: { background: soft, border: '1px solid ' + border } },
+              h('span', { className: 'text-xs font-bold', style: { color: muted } }, t('stem.ratios.fee_lab_label', 'Test adding a starting fee (+b):')),
+              [
+                { fee: 0, label: t('stem.ratios.fee_btn_0', 'Pure proportional (no fee)') },
+                { fee: 3, label: t('stem.ratios.fee_btn_3', 'Add small starting fee') },
+                { fee: 6, label: t('stem.ratios.fee_btn_6', 'Add larger starting fee') }
+              ].map(function(opt) {
+                return h('button', {
+                  key: 'fee-' + opt.fee, type: 'button', 'data-ratio-fee-btn': String(opt.fee),
+                  onClick: function() { applyFeeTest(opt.fee); },
+                  className: 'rounded-lg px-2.5 py-1.5 text-xs font-bold',
+                  style: { border: '1px solid ' + accent, background: panel, color: text, minHeight: 44 }
+                }, opt.label);
+              })
             ),
             h('div', { className: 'grid sm:grid-cols-2 gap-3' },
               h('label', { className: 'text-xs font-semibold' },
@@ -5947,9 +5972,35 @@
               graphNote && h('p', { className: 'text-sm font-semibold', 'data-graph-note': showStep ? 'step' : 'miss' }, graphNote)
             )
           ),
-          revealed ? h('div', { className: 'rounded-xl p-4', role: 'status', 'aria-live': 'polite', style: { background: soft, border: '1px solid ' + border } },
+          revealed ? h('div', { className: 'rounded-xl p-3 space-y-2', role: 'status', 'aria-live': 'polite', style: { background: soft, border: '1px solid ' + border } },
             h('div', { className: 'font-bold', style: { color: validForDecision ? (proportional ? success : warning) : muted } }, verdict),
-            validForDecision && h('p', { className: 'text-xs mt-1', style: { color: muted } }, evidenceText)
+            validForDecision && h('p', { className: 'text-xs mt-1', style: { color: muted } }, evidenceText),
+            validForDecision && nonzeroPairs.length >= 2 && (function() {
+              var kVals = nonzeroPairs.map(function(pr, idx) { return { x: pr.x, y: pr.y, k: pr.y / pr.x, disp: rateEvidence.displays[idx] }; });
+              var maxK = Math.max.apply(null, kVals.map(function(item) { return Math.abs(item.k); }).concat([1]));
+              var firstK = kVals[0].k;
+              var barH = Math.max(76, kVals.length * 24 + 22);
+              return h('div', { 'data-ratio-k-bars': 'true', className: 'rounded-lg p-2.5', style: { background: panel, border: '1px solid ' + border } },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-1 text-xs font-bold mb-1' },
+                  h('span', null, t('stem.ratios.fee_k_bars_title', 'Unit-rate check across rows (y ÷ x)')),
+                  h('span', { style: { color: proportional ? success : warning } }, proportional
+                    ? fill(t('stem.ratios.fee_k_bars_const', 'Every row reaches the same constant rate k = {k}.'), { k: rateEvidence.displays[0] })
+                    : t('stem.ratios.fee_k_bars_shift', 'Adding a starting fee shifts y ÷ x from row to row — breaking proportionality.'))
+                ),
+                h('svg', { viewBox: '0 0 360 ' + barH, role: 'img', 'aria-label': kVals.map(function(kv) { return 'x=' + kv.x + ': y/x=' + kv.disp; }).join('; '), style: { width: '100%', maxWidth: 480, display: 'block' } },
+                  kVals.map(function(kv, idx) {
+                    var yPos = 10 + idx * 24;
+                    var wBar = Math.max(6, (Math.abs(kv.k) / (maxK * 1.15)) * 220);
+                    return h('g', { key: 'kbar-' + idx },
+                      h('text', { x: 4, y: yPos + 13, fontSize: 11, fontWeight: 700, fill: muted }, 'x = ' + formatSignificantNumber(kv.x, 4) + ' '),
+                      h('rect', { x: 64, y: yPos, width: wBar, height: 16, rx: 4, fill: proportional ? success : (idx === 0 ? accentStrong : warning) }),
+                      h('text', { x: 70 + wBar, y: yPos + 12, fontSize: 11, fontWeight: 800, fill: text }, ' ' + kv.disp + ' ')
+                    );
+                  }),
+                  h('line', { x1: 64 + (Math.abs(firstK) / (maxK * 1.15)) * 220, y1: 4, x2: 64 + (Math.abs(firstK) / (maxK * 1.15)) * 220, y2: barH - 6, stroke: proportional ? success : warning, strokeWidth: 1.5, strokeDasharray: '4 3' })
+                )
+              );
+            })()
           ) : h('p', { className: 'rounded-xl p-4 text-sm font-semibold', role: 'status', style: { background: soft, border: '1px solid ' + border } }, t('stem.ratios.prop_hidden_until_prediction', 'The y ÷ x evidence and the verdict appear after you check your prediction.'))
         );
       }
@@ -6359,18 +6410,18 @@
         var expanded = d.pathExpanded === true;
         function lockedOutOf(step) { return step.mission ? !!teacher.lockMission && teacher.lockMission !== step.mission : !!teacher.lockMode && teacher.lockMode !== step.mode; }
         var nextIndex = nextStep ? learningPath.indexOf(nextStep) : -1;
-        return h('section', { className: 'rounded-2xl p-4 space-y-3', 'aria-labelledby': 'ratio-path-heading', 'data-ratio-path': band, style: { background: panel, border: '2px solid ' + accent } },
+        return h('section', { className: 'rounded-2xl p-2.5 space-y-1.5', 'aria-labelledby': 'ratio-path-heading', 'data-ratio-path': band, style: { background: panel, border: '2px solid ' + accent } },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-            h('div', null,
-              h('h2', { id: 'ratio-path-heading', className: 'font-black' }, fill(t('stem.ratios.path_heading', 'Start here: your path for {band}'), { band: bandLabel(band) })),
+            h('div', { className: 'flex flex-wrap items-baseline gap-x-2' },
+              h('h2', { id: 'ratio-path-heading', className: 'text-sm font-black' }, fill(t('stem.ratios.path_heading', 'Start here: your path for {band}'), { band: bandLabel(band) })),
               h('p', { className: 'text-xs', style: { color: muted }, 'data-ratio-path-progress': doneCount }, fill(t('stem.ratios.path_progress', '{n} of {total} steps done'), { n: doneCount, total: learningPath.length }))),
-            h('button', { type: 'button', 'aria-expanded': expanded, 'aria-controls': 'ratio-path-steps', 'data-ratio-path-toggle': true, onClick: function() { update({ pathExpanded: !expanded }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: buttonStyle },
+            h('button', { type: 'button', 'aria-expanded': expanded, 'aria-controls': 'ratio-path-steps', 'data-ratio-path-toggle': true, onClick: function() { update({ pathExpanded: !expanded }); }, className: 'rounded-lg px-2.5 py-1.5 text-xs font-bold', style: buttonStyle },
               expanded ? t('stem.ratios.path_hide_steps', 'Hide the steps') : fill(t('stem.ratios.path_show_steps', 'Show all {n} steps'), { n: learningPath.length }))),
-          !expanded && nextStep && h('div', { className: 'flex flex-wrap items-center gap-3 rounded-lg p-3', 'data-ratio-path-next': nextStep.id, style: { background: soft, border: '1px solid ' + accent } },
-            h('p', { className: 'text-sm font-bold flex-1', style: { minWidth: 160 } }, fill(t('stem.ratios.path_next_line', 'Next: {title}'), { title: nextStep.title })),
+          !expanded && nextStep && h('div', { className: 'flex flex-wrap items-center gap-2 rounded-lg px-2.5 py-1.5', 'data-ratio-path-next': nextStep.id, style: { background: soft, border: '1px solid ' + accent } },
+            h('p', { className: 'text-xs sm:text-sm font-bold flex-1', style: { minWidth: 160 } }, fill(t('stem.ratios.path_next_line', 'Next: {title}'), { title: nextStep.title })),
             lockedOutOf(nextStep) && h('p', { className: 'text-xs font-semibold', role: 'note' }, nextStep.mission ? t('stem.ratios.ms_locked', 'Your teacher has set the mission for this lesson.') : t('stem.ratios.mode_locked_note', 'Your teacher has set the mode for this lesson.')),
             h('button', { type: 'button', disabled: lockedOutOf(nextStep), 'data-ratio-path-go': nextStep.id, 'aria-label': fill(t('stem.ratios.path_go_label', 'Start step {n}: {title}'), { n: nextIndex + 1, title: nextStep.title }),
-              onClick: function() { goToPathStep(nextStep); }, className: 'rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-60', style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44, minWidth: 88 } },
+              onClick: function() { goToPathStep(nextStep); }, className: 'rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold disabled:opacity-60', style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44, minWidth: 80 } },
               t('stem.ratios.path_go', 'Start'))),
           !expanded && !nextStep && h('p', { role: 'status', className: 'text-sm font-bold', style: { color: success }, 'data-ratio-path-complete': true }, t('stem.ratios.path_complete', 'Path complete! Keep practising, or explore the other tabs and missions.')),
           expanded && h('div', { id: 'ratio-path-steps', className: 'space-y-2' },
@@ -8293,7 +8344,7 @@
       }
       function renderViewTabs() {
         var labels = { practice: t('stem.ratios.view_practice', 'Practice problems'), missions: t('stem.ratios.view_missions', 'Missions') };
-        return h('div', { className: 'grid grid-cols-2 gap-2 rounded-xl p-2', role: 'tablist', 'aria-label': t('stem.ratios.view_tablist', 'Ratio Lab sections'), style: cardStyle }, VIEW_IDS.map(function(id, index) {
+        return h('div', { className: 'grid grid-cols-2 gap-1.5 rounded-xl p-1', role: 'tablist', 'aria-label': t('stem.ratios.view_tablist', 'Ratio Lab sections'), style: cardStyle }, VIEW_IDS.map(function(id, index) {
           var selected = id === labView;
           return h('button', { key: id, id: 'ratio-view-tab-' + id, type: 'button', role: 'tab', 'aria-selected': selected, 'aria-controls': 'ratio-view-panel', tabIndex: selected ? 0 : -1, 'data-ratio-view-tab': id,
             onClick: function() { chooseView(id, false); },
@@ -8304,7 +8355,7 @@
               event.preventDefault();
               chooseView(next, true);
             },
-            className: 'rounded-lg px-3 py-2 text-sm font-bold', style: { minHeight: 44, background: selected ? accentStrong : soft, color: selected ? accentText : text, border: '1px solid ' + (selected ? accentStrong : border) } },
+            className: 'rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold', style: { minHeight: 44, background: selected ? accentStrong : soft, color: selected ? accentText : text, border: '1px solid ' + (selected ? accentStrong : border) } },
             labels[id]);
         }));
       }
@@ -8345,9 +8396,9 @@
         ? { background: '#000000', color: '#ffff00', border: '1px solid #ffff00', fontVariantNumeric: 'tabular-nums' }
         : { background: 'rgba(15,23,42,0.44)', color: '#eef2ff', border: '1px solid rgba(199,210,254,0.34)', fontVariantNumeric: 'tabular-nums' };
 
-      return h('div', { className: 'p-3 sm:p-5 space-y-4', style: { color: text, background: isContrast ? '#000000' : (isDark ? '#0c1322' : '#f8fafc'), minWidth: 0 } },
+      return h('div', { className: 'p-2 sm:p-3 space-y-2', style: { color: text, background: isContrast ? '#000000' : (isDark ? '#0c1322' : '#f8fafc'), minWidth: 0 } },
         h('header', {
-          className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl p-4',
+          className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl p-2.5 sm:p-3',
           style: {
             background: isContrast ? '#000000' : 'linear-gradient(135deg, #1e1b4b 0%, #312e81 52%, #4338ca 100%)',
             border: isContrast ? '2px solid #ffff00' : '1px solid rgba(165,180,252,0.3)',
@@ -8355,7 +8406,7 @@
             minWidth: 0
           }
         },
-          h('div', { className: 'flex items-start gap-3', style: { minWidth: 0, flex: '1 1 200px' } },
+          h('div', { className: 'flex items-center gap-2.5', style: { minWidth: 0, flex: '1 1 200px' } },
             (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function() {
@@ -8370,11 +8421,11 @@
             }, t('stem.ratios.back', "← Back"))) : null),
             ratioEmblem,
             h('div', { style: { minWidth: 0 } },
-              h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-1' },
-                h('span', { className: 'rounded-full px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider', style: heroPillStyle }, t('stem.ratios.subject_badge', 'Mathematics · Proportions')),
-                h('span', { className: 'rounded-full px-2.5 py-0.5 text-xs font-bold', style: heroPillStyle }, bandLabel(band))),
-              h('h2', { className: 'text-xl sm:text-2xl font-black tracking-tight', style: { color: isContrast ? '#ffff00' : '#ffffff', overflowWrap: 'anywhere' } }, t('stem.ratios.ratios_rates_proportions_lab', "📊 Ratios, Rates & Proportions Lab")),
-              h('p', { className: 'text-xs sm:text-sm mt-1', style: { color: isContrast ? '#ffffff' : '#e0e7ff' } }, t('stem.ratios.move_between_representations_and_expla', "Move between representations and explain the multiplicative relationship."))
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-0.5' },
+                h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-extrabold uppercase tracking-wider', style: heroPillStyle }, t('stem.ratios.subject_badge', 'Mathematics · Proportions')),
+                h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-bold', style: heroPillStyle }, bandLabel(band))),
+              h('h2', { className: 'text-lg sm:text-xl font-black tracking-tight leading-tight', style: { color: isContrast ? '#ffff00' : '#ffffff', overflowWrap: 'anywhere' } }, t('stem.ratios.ratios_rates_proportions_lab', "📊 Ratios, Rates & Proportions Lab")),
+              h('p', { className: 'text-xs mt-0.5', style: { color: isContrast ? '#ffffff' : '#e0e7ff' } }, t('stem.ratios.move_between_representations_and_expla', "Move between representations and explain the multiplicative relationship."))
             )
           ),
           h('div', { className: 'flex flex-wrap gap-2 text-xs', role: 'group', 'aria-label': t('stem.ratios.lab_progress', "Lab progress"), style: { minWidth: 0, alignItems: 'center' } },
@@ -8453,9 +8504,9 @@
 
         renderViewTabs(),
 
-        h('div', { id: 'ratio-view-panel', role: 'tabpanel', 'aria-labelledby': 'ratio-view-tab-' + labView, className: 'space-y-4', 'data-ratio-view': labView },
-        labView === 'practice' && h('nav', { className: 'rounded-2xl p-2', style: cardStyle, 'aria-label': t('stem.ratios.ratio_lab_learning_modes', "Ratio Lab learning modes") },
-          h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2', role: 'tablist', 'aria-label': t('stem.ratios.learning_mode', "Learning mode") }, modeOrder.map(function(id) { return MODES_L.filter(function(item) { return item.id === id; })[0]; }).map(function(item, index) {
+        h('div', { id: 'ratio-view-panel', role: 'tabpanel', 'aria-labelledby': 'ratio-view-tab-' + labView, className: 'space-y-2', 'data-ratio-view': labView },
+        labView === 'practice' && h('nav', { className: 'rounded-2xl p-1.5', style: cardStyle, 'aria-label': t('stem.ratios.ratio_lab_learning_modes', "Ratio Lab learning modes") },
+          h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5', role: 'tablist', 'aria-label': t('stem.ratios.learning_mode', "Learning mode") }, modeOrder.map(function(id) { return MODES_L.filter(function(item) { return item.id === id; })[0]; }).map(function(item, index) {
             var selected = item.id === mode;
             var locked = !!teacher.lockMode && !selected;
             return h('button', {
@@ -8469,9 +8520,9 @@
               tabIndex: selected ? 0 : -1,
               onKeyDown: function(event) { moveMode(event, index); },
               onClick: function() { chooseMode(item.id); },
-              className: 'rounded-xl px-2 py-3 text-xs font-bold min-h-[54px] transition',
+              className: 'inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold min-h-[44px] transition',
               style: { background: selected ? accentStrong : soft, color: selected ? accentText : text, border: '1px solid ' + (selected ? accentStrong : border), opacity: locked ? 0.6 : 1, boxShadow: selected && !isContrast ? '0 3px 10px rgba(67,56,202,0.22)' : 'none', minWidth: 0 }
-            }, h('span', { className: 'block text-base mb-1', 'aria-hidden': 'true' }, item.icon), item.short);
+            }, h('span', { className: 'text-sm', 'aria-hidden': 'true' }, item.icon), h('span', { className: 'min-w-0 break-words' }, item.short));
           }))
         ),
 
@@ -8479,23 +8530,23 @@
           id: 'ratio-mode-panel',
           role: 'tabpanel',
           'aria-labelledby': 'ratio-tab-' + mode,
-          className: 'space-y-4'
+          className: 'space-y-2'
         },
-          h('div', { className: 'flex flex-wrap items-center gap-3 rounded-xl p-3', style: Object.assign({}, cardStyle, { borderLeft: '4px solid ' + accent }) },
-            h('span', { 'aria-hidden': 'true', className: 'inline-flex items-center justify-center rounded-xl text-xl shrink-0', style: { width: 40, height: 40, background: soft, border: '1px solid ' + border } }, modeInfo.icon),
+          h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl px-2.5 py-1.5', style: Object.assign({}, cardStyle, { borderLeft: '4px solid ' + accent }) },
+            h('span', { 'aria-hidden': 'true', className: 'inline-flex items-center justify-center rounded-lg text-base shrink-0', style: { width: 30, height: 30, background: soft, border: '1px solid ' + border } }, modeInfo.icon),
             h('div', { style: { minWidth: 0, flex: '1 1 180px' } },
-              h('h2', { className: 'text-lg font-black', style: { color: accent } }, modeInfo.title),
-              h('p', { className: 'text-sm', style: { color: muted } }, modeInfo.desc)
+              h('h2', { className: 'text-sm sm:text-base font-black leading-tight', style: { color: accent } }, modeInfo.title),
+              h('p', { className: 'text-xs leading-snug', style: { color: muted } }, modeInfo.desc)
             )
           ),
           teacher.lockMode && h('p', { className: 'text-sm font-semibold', role: 'note', 'data-ratio-mode-locked': true }, t('stem.ratios.mode_locked_note', 'Your teacher has set the mode for this lesson.')),
-          h('details', { key: mode, className: 'rounded-xl border p-3', 'data-ratio-exploration': true, style: Object.assign({}, cardStyle, { borderColor: border }) },
-            h('summary', { className: 'cursor-pointer text-sm font-bold', style: { minHeight: 24 } }, t('stem.ratios.free_exploration', 'Free exploration — choose your own quantities')),
+          h('details', { key: mode, className: 'rounded-xl border px-2.5 py-2', 'data-ratio-exploration': true, style: Object.assign({}, cardStyle, { borderColor: border }) },
+            h('summary', { className: 'cursor-pointer text-xs sm:text-sm font-bold', style: { minHeight: 24 } }, t('stem.ratios.free_exploration', 'Free exploration — choose your own quantities')),
             h('p', { className: 'text-sm my-2' }, t('stem.ratios.independent_workspace_v2', 'This workspace is separate from the problem below. Build the problem itself in “Model this problem”.')),
             renderModeContent()
           ),
 
-          h('section', { id: 'ratio-challenge-section', className: 'rounded-2xl p-4 sm:p-5 space-y-4', 'aria-labelledby': 'ratio-challenge-heading', style: { background: isContrast ? '#000000' : (isDark ? '#191d36' : '#eef2ff'), border: '2px solid ' + accent, scrollMarginTop: 12, boxShadow: cardShadow } },
+          h('section', { id: 'ratio-challenge-section', className: 'rounded-2xl p-3 sm:p-3.5 space-y-2', 'aria-labelledby': 'ratio-challenge-heading', style: { background: isContrast ? '#000000' : (isDark ? '#191d36' : '#eef2ff'), border: '2px solid ' + accent, scrollMarginTop: 12, boxShadow: cardShadow } },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('div', null,
                 h('h2', { id: 'ratio-challenge-heading', tabIndex: -1, className: 'font-black' }, t('stem.ratios.try_problem', "🎯 Try a problem")),

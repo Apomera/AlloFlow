@@ -4,6 +4,32 @@
   window.AlloModules = window.AlloModules || {};
   if (window.AlloModules.PacketExports) return;
 
+  const TVI_EXPORT_OPTIONS = Object.freeze([
+    Object.freeze({
+      id: 'largePrintAPH',
+      density: 'largePrintAPH',
+      format: 'docx',
+      label: 'APH Large Print (20pt .docx)',
+      description: '20pt Atkinson Hyperlegible, 1.5x line spacing, 1-inch margins, single-column, zero italics, high-contrast black ink.'
+    }),
+    Object.freeze({
+      id: 'braillePrepDocx',
+      density: 'braillePrep',
+      format: 'docx',
+      groupLabel: 'Braille-Prep Linear (.docx / .txt)',
+      label: 'Braille-Prep Linear (.docx)',
+      description: 'Linear single-column unboxed semantic styles (Heading 1, Heading 2, Normal) with [Graphic description: ...] placeholders for Duxbury DBT and BrailleBlaster.'
+    }),
+    Object.freeze({
+      id: 'braillePrepTxt',
+      density: 'braillePrep',
+      format: 'txt',
+      groupLabel: 'Braille-Prep Linear (.docx / .txt)',
+      label: 'Braille-Prep Linear (.txt)',
+      description: 'Clean linear plain text with [Graphic description: ...] placeholders for Duxbury DBT and BrailleBlaster.'
+    })
+  ]);
+
   function createHandlers({
       inputText, sourceTopic, leveledTextLanguage, currentUiLanguage, history,
       stickers, stickersMapRef, generatedContent, _isCanvasEnv, resolvePacketsPageUrl,
@@ -473,8 +499,114 @@
         return false;
       }
     };
-    return { handleSendToReadAlongPacket, handleSendToVocabPacket, handleSendToWordSoundsPacket };
+    const buildTviPayload = (opts = {}) => {
+      const text = String((opts && typeof opts.text === 'string' ? opts.text : inputText) || '').trim();
+      const rawTitle = (opts && typeof opts.title === 'string' && opts.title.trim())
+        || (generatedContent && typeof generatedContent.title === 'string' && generatedContent.title.trim())
+        || (typeof sourceTopic === 'string' && sourceTopic.trim())
+        || 'Accessible Packet';
+      const title = rawTitle.slice(0, 140);
+      const payload = Object.assign({ title }, opts && typeof opts === 'object' ? opts : {});
+      if (!payload.passage && !payload.text && text) payload.passage = text;
+      if (!Array.isArray(payload.entries) && generatedContent && generatedContent.type === 'glossary' && Array.isArray(generatedContent.data)) {
+        payload.entries = generatedContent.data;
+      }
+      if (!Array.isArray(payload.words) && generatedContent && Array.isArray(generatedContent.wsPreloadedWords) && generatedContent.wsPreloadedWords.length) {
+        payload.words = generatedContent.wsPreloadedWords;
+      }
+      return payload;
+    };
+
+    const resolveDocxApi = (opts = {}) => (opts && opts.docxApi) || window.AlloPacketDocx || null;
+
+    const buildTviDocxWithDensity = (densityKey, opts = {}) => {
+      const docxApi = resolveDocxApi(opts);
+      if (!docxApi) {
+        if (typeof addToast === 'function') {
+          addToast(t('toasts.tvi_docx_unavailable') || 'Word export module is not loaded yet.', 'warning');
+        }
+        return { ok: false, reason: 'docx_unavailable' };
+      }
+      const payload = buildTviPayload(opts);
+      const builderOpts = Object.assign({}, opts, {
+        density: densityKey,
+        fontFamily: densityKey === 'largePrintAPH' ? (opts.fontFamily || 'Atkinson Hyperlegible') : (opts.fontFamily || 'Arial'),
+        pageSize: opts.pageSize || 'letter'
+      });
+      let result = null;
+      if (Array.isArray(payload.facts) && payload.facts.length && typeof docxApi.buildMathWorksheetDocx === 'function') {
+        result = docxApi.buildMathWorksheetDocx(payload, builderOpts);
+      } else if (Array.isArray(payload.entries) && payload.entries.length && typeof docxApi.buildVocabDocx === 'function') {
+        result = docxApi.buildVocabDocx(payload, builderOpts);
+      } else if ((payload.passage || payload.text) && typeof docxApi.buildReadAlongDocx === 'function') {
+        result = docxApi.buildReadAlongDocx(payload, builderOpts);
+      } else if (typeof docxApi.buildGeneralHandoutDocx === 'function') {
+        result = docxApi.buildGeneralHandoutDocx(payload, builderOpts);
+      }
+      if (!result) return { ok: false, reason: 'build_failed' };
+      if (opts.download !== false && typeof docxApi.downloadDocx === 'function') {
+        docxApi.downloadDocx(result);
+      }
+      if (typeof addToast === 'function') {
+        const msg = densityKey === 'largePrintAPH'
+          ? (t('toasts.tvi_aph_large_print_saved') || 'Exported APH Large Print (20pt .docx).')
+          : (t('toasts.tvi_braille_prep_docx_saved') || 'Exported Braille-Prep Linear (.docx).');
+        addToast(msg, 'success');
+      }
+      return { ok: true, density: densityKey, format: 'docx', result };
+    };
+
+    const handleExportAphLargePrintDocx = async (opts = {}) => buildTviDocxWithDensity('largePrintAPH', opts);
+
+    const handleExportBraillePrepDocx = async (opts = {}) => buildTviDocxWithDensity('braillePrep', opts);
+
+    const handleExportBraillePrepText = async (opts = {}) => {
+      const payload = buildTviPayload(opts);
+      const docxApi = resolveDocxApi(opts);
+      let text = '';
+      if (docxApi && typeof docxApi.exportBraillePrepText === 'function') {
+        text = docxApi.exportBraillePrepText(payload);
+      } else {
+        const parts = ['# ' + (payload.title || 'Braille-Prep Document')];
+        if (payload.directions) parts.push('Directions: ' + String(payload.directions).trim());
+        if (payload.passage || payload.text) parts.push(String(payload.passage || payload.text).trim());
+        text = parts.filter(Boolean).join('\n\n') + '\n';
+      }
+      const baseSlug = String(payload.title || 'braille-prep').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'braille-prep';
+      const filename = (opts && opts.filename) ? String(opts.filename) : (baseSlug + '-braille-prep.txt');
+      if (opts.download !== false) {
+        if (docxApi && typeof docxApi.downloadText === 'function') {
+          docxApi.downloadText(text, filename);
+        } else if (typeof window.Blob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+          const url = window.URL.createObjectURL(new window.Blob([text], { type: 'text/plain;charset=utf-8' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.hidden = true;
+          (document.body || document.documentElement).appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+          if (typeof window.setTimeout === 'function') window.setTimeout(() => { try { window.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+        }
+      }
+      if (typeof addToast === 'function') {
+        addToast(t('toasts.tvi_braille_prep_txt_saved') || 'Exported Braille-Prep Linear (.txt).', 'success');
+      }
+      return { ok: true, density: 'braillePrep', format: 'txt', text, filename };
+    };
+
+    const getTviExportOptions = () => TVI_EXPORT_OPTIONS;
+
+    return {
+      handleSendToReadAlongPacket,
+      handleSendToVocabPacket,
+      handleSendToWordSoundsPacket,
+      handleExportAphLargePrintDocx,
+      handleExportBraillePrepDocx,
+      handleExportBraillePrepText,
+      getTviExportOptions
+    };
   }
 
-  window.AlloModules.PacketExports = Object.freeze({ createHandlers });
+  window.AlloModules.PacketExports = Object.freeze({ createHandlers, TVI_EXPORT_OPTIONS });
 })();

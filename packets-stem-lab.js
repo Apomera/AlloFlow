@@ -1423,9 +1423,10 @@
 
       sheet.appendChild(el('p', 'paper-stem-sub', 'Circuit Trial Observation Log'));
       var cTbl = el('table', 'paper-stem-table');
+      cTbl.setAttribute('aria-label', 'Circuit trial observation log');
       var cHead = el('thead');
       var chr = el('tr');
-      ['Trial', 'Switches Closed', 'Bulbs Lit', 'Total R (ohms)', 'Current I (A)'].forEach(function (h) { chr.appendChild(el('th', '', h)); });
+      ['Trial', 'Switches Closed', 'Bulbs Lit', 'Total R (ohms)', 'Current I (A)'].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; chr.appendChild(th); });
       cHead.appendChild(chr);
       cTbl.appendChild(cHead);
       var cBody = el('tbody');
@@ -1460,9 +1461,10 @@
       sheet.appendChild(el('p', 'paper-stem-sub', 'Dataset: ' + prep.datasetTitle + (unit ? ' (' + unit + ')' : '')));
       if (parsed.rows.length) {
         var dTbl = el('table', 'paper-stem-table');
+        dTbl.setAttribute('aria-label', 'Dataset table: ' + (prep.datasetTitle || 'STEM observations'));
         var dHead = el('thead');
         var dhr = el('tr');
-        ['Label', 'Group', 'Value' + (unit ? ' (' + unit + ')' : '')].forEach(function (h) { dhr.appendChild(el('th', '', h)); });
+        ['Label', 'Group', 'Value' + (unit ? ' (' + unit + ')' : '')].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; dhr.appendChild(th); });
         dHead.appendChild(dhr);
         dTbl.appendChild(dHead);
         var dBody = el('tbody');
@@ -1505,9 +1507,10 @@
       }
       sheet.appendChild(el('p', 'paper-stem-sub', 'Forces & Simple Machines Trial Log'));
       var fTbl = el('table', 'paper-stem-table');
+      fTbl.setAttribute('aria-label', 'Forces and simple machines trial log');
       var fHead = el('thead');
       var fhr = el('tr');
-      ['Task', 'Left (Force x Dist) or Ramp L/H', 'Right (Force x Dist) or IMA', 'Balanced / Effort Force'].forEach(function (h) { fhr.appendChild(el('th', '', h)); });
+      ['Task', 'Left (Force x Dist) or Ramp L/H', 'Right (Force x Dist) or IMA', 'Balanced / Effort Force'].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; fhr.appendChild(th); });
       fHead.appendChild(fhr);
       fTbl.appendChild(fHead);
       var fBody = el('tbody');
@@ -1573,6 +1576,7 @@
         svg.setAttribute('height', '98');
         svg.setAttribute('class', 'paper-stem-angle-svg');
         svg.setAttribute('role', 'img');
+        svg.setAttribute('focusable', 'false');
         svg.setAttribute('aria-label', 'Angle diagram with horizontal base ray and dashed vertical 90-degree reference corner.');
         var addNode = function (tag, attrs) {
           var n = document.createElementNS(svgNs, tag);
@@ -1840,7 +1844,7 @@
       });
       body.push('<div class="ws-spec">' + wsEsc('Circuit Setup: ' + topo + ' circuit | Battery: ' + volts + ' V | Bulb 1: ' + r1 + ' ohms | Bulb 2: ' + r2 + ' ohms.' + (opts.isCheck ? '' : ' Reference: I = V / R; Series R = R1 + R2; Parallel 1/R = 1/R1 + 1/R2.')) + '</div>');
       body.push('<p class="ws-sub">Circuit Trial Observation Log</p>');
-      body.push('<table class="ws-table"><thead><tr><th>Trial</th><th>Switches Closed</th><th>Bulbs Lit</th><th>Total R (ohms)</th><th>Current I (A)</th></tr></thead><tbody>');
+      body.push('<table class="ws-table" aria-label="Circuit trial observation log"><thead><tr><th scope="col">Trial</th><th scope="col">Switches Closed</th><th scope="col">Bulbs Lit</th><th scope="col">Total R (ohms)</th><th scope="col">Current I (A)</th></tr></thead><tbody>');
       ['1. All open', '2. One closed', '3. All closed'].forEach(function (lbl) {
         body.push('<tr><td>' + wsEsc(lbl) + '</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>');
       });
@@ -1864,7 +1868,7 @@
       var unit = prep.unit;
       body.push('<p class="ws-sub">' + wsEsc('Dataset: ' + prep.datasetTitle + (unit ? ' (' + unit + ')' : '')) + '</p>');
       if (parsed.rows.length) {
-        body.push('<table class="ws-table"><thead><tr><th>Label</th><th>Group</th><th>' + wsEsc('Value' + (unit ? ' (' + unit + ')' : '')) + '</th></tr></thead><tbody>');
+        body.push('<table class="ws-table" aria-label="Dataset values table"><thead><tr><th scope="col">Label</th><th scope="col">Group</th><th scope="col">' + wsEsc('Value' + (unit ? ' (' + unit + ')' : '')) + '</th></tr></thead><tbody>');
         parsed.rows.slice(0, 24).forEach(function (r) {
           body.push('<tr><td>' + wsEsc(r.label || '') + '</td><td>' + wsEsc(r.group || '') + '</td><td>' + wsEsc(r.value) + '</td></tr>');
         });
@@ -1893,7 +1897,7 @@
         body.push('<div class="ws-spec">Simple Machines Reference: Lever Balance =&gt; Left Force x Left Distance = Right Force x Right Distance | Inclined Plane IMA = Ramp Length / Ramp Height | Effort Force = Load / IMA.</div>');
       }
       body.push('<p class="ws-sub">Forces &amp; Simple Machines Trial Log</p>');
-      body.push('<table class="ws-table"><thead><tr><th>Task</th><th>Setup</th><th>Torque or IMA</th><th>Balanced / Effort</th></tr></thead><tbody>');
+      body.push('<table class="ws-table" aria-label="Forces and simple machines trial log"><thead><tr><th scope="col">Task</th><th scope="col">Setup</th><th scope="col">Torque or IMA</th><th scope="col">Balanced / Effort</th></tr></thead><tbody>');
       items.forEach(function (it, idx) {
         var setup = it.machineMode === 'ramp'
           ? ('Ramp (Load: ' + (it.loadForce || 24) + ' N)')
@@ -1938,7 +1942,7 @@
         var ax = (vx + rArc * Math.cos(rad)).toFixed(1);
         var ay = (vy - rArc * Math.sin(rad)).toFixed(1);
         var svgNs = ['http:', '', 'www.w3' + '.org', '2000', 'svg'].join('/');
-        return '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="160" height="98" class="ws-angle-svg" role="img" aria-label="Angle diagram with horizontal base ray and dashed vertical 90-degree reference corner.">'
+        return '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="160" height="98" class="ws-angle-svg" role="img" focusable="false" aria-label="Angle diagram with horizontal base ray and dashed vertical 90-degree reference corner.">'
           + '<rect x="1" y="1" width="178" height="108" rx="6" fill="#ffffff" stroke="#808080" stroke-width="1"/>'
           + '<line x1="' + vx + '" y1="' + vy + '" x2="' + vx + '" y2="20" stroke="#808080" stroke-width="1.5" stroke-dasharray="4 3"/>'
           + '<rect x="' + vx + '" y="' + (vy - 10) + '" width="10" height="10" fill="none" stroke="#808080" stroke-width="1"/>'
@@ -2290,7 +2294,14 @@
               var aax = (avx + arArc * Math.cos(arad)).toFixed(1);
               var aay = (avy - arArc * Math.sin(arad)).toFixed(1);
               var svgNs = ['http:', '', 'www.w3' + '.org', '2000', 'svg'].join('/');
-              var angSvg = '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="180" height="110">'
+              var angDesc = ad === 180
+                ? 'Base ray points toward 3 o\u2019clock; upper ray points toward 9 o\u2019clock in a flat line opposite the base ray.'
+                : ad === 90
+                  ? 'Base ray points toward 3 o\u2019clock; upper ray points directly upward (12 o\u2019clock) aligned with the dashed 90-degree reference corner.'
+                  : ad < 90
+                    ? 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 1\u20132 o\u2019clock, narrower than the dashed vertical 90-degree reference corner.'
+                    : 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 10\u201311 o\u2019clock, wider than the dashed vertical 90-degree reference corner.';
+              var angSvg = '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="180" height="110" role="img" focusable="false" aria-label="' + escHtml(angDesc) + '">'
                 + '<rect x="1" y="1" width="178" height="108" rx="6" fill="#ffffff" stroke="#808080" stroke-width="1"/>'
                 + '<line x1="' + avx + '" y1="' + avy + '" x2="' + avx + '" y2="20" stroke="#808080" stroke-width="1.5" stroke-dasharray="4 3"/>'
                 + '<rect x="' + avx + '" y="' + (avy - 10) + '" width="10" height="10" fill="none" stroke="#808080" stroke-width="1"/>'
@@ -2299,13 +2310,6 @@
                 + '<path d="M ' + (avx + arArc) + ' ' + avy + ' A ' + arArc + ' ' + arArc + ' 0 0 0 ' + aax + ' ' + aay + '" fill="none" stroke="#000000" stroke-width="1.5"/>'
                 + '<circle cx="' + avx + '" cy="' + avy + '" r="3.5" fill="#000000"/>'
                 + '</svg>';
-              var angDesc = ad === 180
-                ? 'Base ray points toward 3 o\u2019clock; upper ray points toward 9 o\u2019clock in a flat line opposite the base ray.'
-                : ad === 90
-                  ? 'Base ray points toward 3 o\u2019clock; upper ray points directly upward (12 o\u2019clock) aligned with the dashed 90-degree reference corner.'
-                  : ad < 90
-                    ? 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 1\u20132 o\u2019clock, narrower than the dashed vertical 90-degree reference corner.'
-                    : 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 10\u201311 o\u2019clock, wider than the dashed vertical 90-degree reference corner.';
               keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
               return {
                 prompt: (it.prompt || '') + ' [' + angDesc + ']',
@@ -2809,14 +2813,14 @@
       + '<div class="cer-line"></div><div class="cer-line"></div>'
       + '</section>');
 
-    var thHtml = p.dataColumns.map(function (col) { return '<th>' + wsEsc(col) + '</th>'; }).join('');
+    var thHtml = p.dataColumns.map(function (col) { return '<th scope="col">' + wsEsc(col) + '</th>'; }).join('');
     var trHtml = p.dataRows.map(function (row) {
       return '<tr>' + row.map(function (cell) { return '<td>' + (cell ? wsEsc(cell) : '&nbsp;') + '</td>'; }).join('') + '</tr>';
     }).join('');
     body.push('<section class="cer-section" data-cer-part="data">'
       + '<h2 class="cer-section-title">2. Data &amp; Observations</h2>'
       + '<p class="cer-hint">Record what you measure, count, or observe. Include exact numbers and units.</p>'
-      + '<table class="cer-table"><thead><tr>' + thHtml + '</tr></thead><tbody>' + trHtml + '</tbody></table>'
+      + '<table class="cer-table" aria-label="CER data and observations"><thead><tr>' + thHtml + '</tr></thead><tbody>' + trHtml + '</tbody></table>'
       + '</section>');
 
     body.push('<section class="cer-section" data-cer-part="claim">'
@@ -3692,6 +3696,7 @@
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
     svg.setAttribute('role', 'img');
+    svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', ariaLabel || 'Offline vector QR code for STEM assignment link');
     svg.setAttribute('shape-rendering', 'crispEdges');
     svg.setAttribute('class', 'stem-assign-qr-svg');

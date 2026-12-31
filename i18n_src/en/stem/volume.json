@@ -411,6 +411,25 @@
     "slice_smooth": "smooth shape",
     "a_fish_tank_with_5_3_4_60_cubes_of_wat_v2": "A fish tank, a lunchbox, a sandbox: each is a box with a length, a width and a height. Every multiplication of three dimensions is a real container with a real capacity. CCSS 5.MD.5b: solve real-world problems involving volume.",
     "gl_alt_freeform_lblock": "Solid 3D view of the L-shaped block. Count its cubes layer by layer.",
-    "show_dimensions": "Show dimensions"
+    "show_dimensions": "Show dimensions",
+    "scale_bench_title": "Square-cube law (V ∝ k³, SA ∝ k²) & commutativity proof",
+    "scale_bench_aria": "Square-cube law and volume scaling proof bench",
+    "scale_freeze": "Freeze solid",
+    "scale_restore": "Restore baseline",
+    "scale_clear": "Clear",
+    "scale_trials_group": "3D dimension scaling tests",
+    "scale_base2": "2×2×2 Base Cube",
+    "scale_double_all": "Scale All ×2 (k=2)",
+    "scale_double_h": "Double Height (2× h)",
+    "scale_swap_lw": "Swap L ↔ W",
+    "scale_svg_aria": "Scaling ratios compared to baseline: volume ratio {vr} times, surface area ratio {sr} times",
+    "scale_svg_legend": "Emerald: Volume (k³) · Sky: Surface Area (k²) · Gold: 1.00× base",
+    "scale_card_dims": "Dimensions (L × W × H)",
+    "scale_card_ratios": "Volume vs Surface Area",
+    "scale_card_law": "3D scaling law",
+    "scale_law_cube": "Doubling every edge (k = 2) multiplies surface area by 2² = 4× and volume by 2³ = 8× — volume outpaces surface area.",
+    "scale_law_swap": "Commutative invariance: swapping length and width keeps both volume (1.00×) and surface area (1.00×) identical.",
+    "scale_law_height": "Scaling only one dimension (height) scales volume linearly by the same factor while end-face area stays constant.",
+    "scale_law_default": "Freeze the current solid, then test Scale All ×2 (8× volume, 4× surface area) or Swap L ↔ W to verify 3D scaling laws."
   }
 }

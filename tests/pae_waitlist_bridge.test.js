@@ -70,7 +70,7 @@ describe('PAE Waitlist Bridge public release', () => {
     const { desiredBridgeClips } = require('../dev-tools/pae-study/bridge/build.cjs');
     const clips = Object.values(JSON.parse(read('pae_bridge_audio/manifest.json')).clips);
     expect(clips).toHaveLength(desiredBridgeClips().length);
-    expect(clips.length).toBeGreaterThanOrEqual(2731);
+    expect(clips.length).toBeGreaterThanOrEqual(3234);
     expect(clips.filter(entry => entry.category === 'library-uscis-civics' && entry.core === 0)).toHaveLength(100);
     expect(clips.filter(entry => entry.category === 'library-uscis-n400' && entry.core === 0)).toHaveLength(18);
     expect(clips.filter(entry => entry.category === 'library-extra-pb' && entry.core === 0)).toHaveLength(96);
@@ -106,6 +106,9 @@ describe('PAE Waitlist Bridge public release', () => {
     expect(clips.filter(entry => entry.category === 'library-vocab-card' && entry.core === 0)).toHaveLength(60);
     expect(clips.filter(entry => entry.category === 'library-casas-listening' && entry.core === 0)).toHaveLength(24);
     expect(clips.filter(entry => entry.category === 'library-hiset-lab' && entry.core === 0)).toHaveLength(12);
+    expect(clips.filter(entry => entry.category === 'library-guide-en' && entry.core === 0)).toHaveLength(8);
+    expect(clips.filter(entry => entry.category === 'library-guide-local' && entry.core === 0)).toHaveLength(120);
+    expect(clips.filter(entry => entry.category === 'library-leslla-local' && entry.core === 0)).toHaveLength(375);
     expect(clips.filter(entry => entry.core === 1)).toHaveLength(1111);
     const replies = [...new Set(Object.values(course.sets).flatMap(s => s.options.filter(v => !v.startsWith('@'))))];
     const captions = JSON.parse(read('dev-tools/pae-study/bridge/answer-clips.json'));

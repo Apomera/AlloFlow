@@ -184,7 +184,8 @@ describe('RoadReady SVG alternatives', () => {
     }
 
     // 1f75aef80a added two decorative icons (aria-hidden, focusable false): 39 -> 41.
-    expect(declarationLines).toHaveLength(41);
+    // Track 16 added Stopping Distance & Braking Physics Proof Bench SVG (role="img", aria-label): 41 -> 42.
+    expect(declarationLines).toHaveLength(42);
     expect(readFileSync(DEPLOY, 'utf8')).toBe(source);
   });
 });

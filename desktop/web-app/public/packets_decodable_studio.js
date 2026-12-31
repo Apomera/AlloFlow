@@ -370,6 +370,8 @@
       '.mb-text{margin:4px 0 0;font-size:1.12rem;line-height:1.5}' +
       '.mb-check{margin:0;font-size:.86rem}.mb-line{height:24px;border-bottom:1.5px solid #64748b;margin-bottom:4px}' +
       '.mb-foot{margin:auto 0 0;font-size:.72rem;color:#444}.muted{color:#555;font-size:.8rem}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.mb-top,.mb-panel,.mb-box,.pill,.mb-draw{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{@page{margin:8mm}body{margin:0;padding:0;max-width:none}.mb-top{display:none}.mb-grid{grid-template-columns:1fr 1fr}.mb-panel{border-color:#000}h1,h2,.mb-kicker{color:#000}}' +
       '</style>\n</head>\n<body>\n' +
       '<div class="mb-top"><strong>&#9986; Cut along dashed lines &amp; staple on the left to build a take-home paper mini-book.</strong><span>' + escHtml(book.title) + ' (' + book.pages.length + ' story pages)</span></div>\n' +

@@ -4500,7 +4500,7 @@
           '.mag-root .mag-range-input:focus-visible{outline:3px solid #fbbf24;outline-offset:1px;border-radius:999px}' +
           '.mag-root .mag-range-scale{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:-2px;color:' + SOFT + ';font-size:8.5px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}' +
           '.mag-root .mag-range-scale>span:last-child{text-align:right}.mag-root .mag-range-hint{color:color-mix(in srgb,var(--mag-range-tone) 68%,' + SOFT + ');font-size:7.5px;font-weight:900;letter-spacing:.075em;text-transform:uppercase}' +
-          '.mag-root .mag-range[data-disabled=true]{--mag-range-tone:#94a3b8;border-style:dashed;background:rgba(148,163,184,.035)}.mag-root .mag-range[data-disabled=true] .mag-range-input{cursor:not-allowed;opacity:.55}.mag-root .mag-range[data-disabled=true] .mag-range-value{opacity:.72}' +
+          '.mag-root .mag-range[data-disabled=true]{--mag-range-tone:#94a3b8;border-style:dashed;background:rgba(148,163,184,.035)}.mag-root .mag-range[data-disabled=true] .mag-range-input{cursor:not-allowed;opacity:.55}.mag-root .mag-range[data-disabled=true] .mag-range-value{opacity:.72}.mag-root .mag-range[data-disabled=true] .mag-range-hint{color:' + TEXT + '}' +
           '@media(pointer:coarse){.mag-root .mag-range-input{height:38px}.mag-root .mag-range-input::-webkit-slider-runnable-track{height:9px}.mag-root .mag-range-input::-webkit-slider-thumb{width:25px;height:25px;margin-top:-8px}.mag-root .mag-range-input::-moz-range-track,.mag-root .mag-range-input::-moz-range-progress{height:9px}.mag-root .mag-range-input::-moz-range-thumb{width:22px;height:22px}}' +
           '@media(max-width:420px){.mag-root .mag-range{padding:8px 9px 6px}.mag-root .mag-range-head{gap:7px}.mag-root .mag-range-label{font-size:11px}.mag-root .mag-range-value{min-width:43px;padding:3px 6px;font-size:10.5px}.mag-root .mag-range-hint{font-size:7px}}' +
           '@media(forced-colors:active){.mag-root .mag-range{box-shadow:none}.mag-root .mag-range-input::-webkit-slider-runnable-track{background:Canvas;border-color:CanvasText}.mag-root .mag-range-input::-webkit-slider-thumb{background:Highlight;border-color:Canvas}.mag-root .mag-range-input::-moz-range-track{background:Canvas;border-color:CanvasText}.mag-root .mag-range-input::-moz-range-progress,.mag-root .mag-range-input::-moz-range-thumb{background:Highlight}.mag-root .mag-range-value:before{background:Highlight}}' +
@@ -4905,10 +4905,10 @@
           '.mag-root .mag-shell-panel-frame[hidden]{display:none!important}.mag-root .mag-shell-panel-frame{margin:0 0 10px;padding:10px;border:1px solid ' + BORDER + ';border-radius:14px;background:' + PANEL + ';box-shadow:0 8px 20px rgba(2,6,23,.14);scroll-margin-top:72px}.mag-root .mag-shell-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid ' + BORDER + '}.mag-root .mag-shell-panel-icon{font-size:17px}.mag-root .mag-shell-panel-head small,.mag-root .mag-shell-panel-head b{display:block}.mag-root .mag-shell-panel-head small{color:var(--mag-muted);font-size:12px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-panel-head b{color:' + TEXT + ';font-size:14px}.mag-root .mag-shell-panel-frame>:last-child{margin-bottom:0}.mag-root .mag-passport.is-shell-passport{margin-bottom:9px;box-shadow:0 6px 16px rgba(2,6,23,.15)}.mag-root .mag-passport.is-shell-passport .mag-passport-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mag-root .mag-passport.is-shell-passport .mag-tabs{padding:6px}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:112px;min-height:45px;padding:5px 7px 8px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:12px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy small{display:none}.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{font-size:10px}' +
           '.mag-root .mag-lab-toolbar.is-signal-only{display:block;padding:0;margin:0 0 8px;border:0;background:transparent}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-strip{padding:8px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-head{margin-bottom:5px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node b{font-size:11px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node span{font-size:9.5px}.mag-root .mag-active-panel{scroll-margin-top:72px}.mag-root .mag-card-title{font-size:15px}.mag-root .mag-range-label{font-size:13px}.mag-root .mag-range-value{font-size:12px}.mag-root .mag-range-scale{font-size:10px}.mag-root .mag-range-hint{font-size:9px}.mag-root .mag-scene-text{font-size:12.5px}.mag-root .mag-model-badge{font-size:11px}.mag-root .mag-kicker{font-size:10.5px}' +
           `.mag-root{container:magnetism / inline-size;box-sizing:border-box;width:100%;--mag-ui:var(--allo-stem-panel,#1e293b);--mag-ink:var(--allo-stem-text,#e2e8f0);--mag-muted:var(--allo-stem-text-soft,#94a3b8);--mag-line:var(--allo-stem-border,#334155)}
-.mag-root .mag-adaptive-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,43%);align-items:center;gap:10px 16px;margin-bottom:7px;padding:10px 12px;background:var(--mag-ui);border:1px solid var(--mag-line);border-radius:13px}
-.mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
-.mag-root .mag-shell-emblem{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#0b2344}
-.mag-root .mag-shell-emblem svg{width:45px;height:45px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);stroke-width:1.8}.mag-root .orbit-b{stroke:#fbbf24}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}
+.mag-root .mag-adaptive-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,43%);align-items:center;gap:8px 14px;margin-bottom:5px;padding:7px 10px;background:var(--mag-ui);border:1px solid var(--mag-line);border-radius:13px}
+.mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.mag-root .mag-shell-emblem{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#0b2344}
+.mag-root .mag-shell-emblem svg{width:38px;height:38px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);stroke-width:1.8}.mag-root .orbit-b{stroke:#fbbf24}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}
 .mag-root .mag-shell-copy h2{font-size:19px;font-weight:800;line-height:1.2;margin:0;color:var(--mag-ink)}
 .mag-root .mag-shell-copy p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mag-muted)}
 .mag-root .mag-shell-status{min-width:96px;color:var(--mag-muted)}
@@ -4918,6 +4918,7 @@
 .mag-root .mag-shell-status progress::-webkit-progress-value{background:var(--mag-shell-ink,var(--mag-shell-tone))}
 .mag-root .mag-shell-status progress::-moz-progress-bar{background:var(--mag-shell-ink,var(--mag-shell-tone))}
 .mag-root .mag-shell-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px;min-width:0}
+@container magnetism (min-width:936px){.mag-root .mag-adaptive-shell{grid-template-columns:minmax(0,1fr) auto}.mag-root .mag-shell-actions{grid-template-columns:repeat(4,auto);gap:6px}.mag-root .mag-shell-actions>button{padding:6px 10px!important;min-height:40px;white-space:nowrap}}
 .mag-root .mag-shell-actions>button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;min-height:44px;padding:7px 5px!important;line-height:1.3;overflow-wrap:anywhere}
 .mag-root .mag-shell-actions b{min-width:0;font-size:13px}.mag-root .mag-shell-actions .mag-shell-next{box-shadow:none!important}
 .mag-root .mag-shell-menu{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px}
@@ -4928,18 +4929,18 @@
 .mag-root .mag-starter-bar .mag-starter-label{padding-block:10px;font-size:12px;text-transform:none;letter-spacing:normal;color:var(--mag-ink)}
 .mag-root .mag-station-overview .mag-studio-telemetry{padding-inline:0}.mag-root .mag-station-overview .mag-studio-pill{white-space:normal;color:var(--mag-ink)}
 .mag-root .mag-station-overview .mag-studio-schematic{margin-inline:0;overflow-x:auto}.mag-root .mag-studio-schematic svg{min-width:530px}
-.mag-root .mag-passport.is-shell-passport{margin:0 0 5px;border-radius:11px;box-shadow:none}
+.mag-root .mag-passport.is-shell-passport{margin:0 0 4px;border-radius:11px;box-shadow:none}
 .mag-root .mag-passport.is-shell-passport:before{display:none}
-.mag-root .mag-passport.is-shell-passport .mag-tabs{gap:4px;padding:6px}
-.mag-root .mag-passport.is-shell-passport .mag-station-tab{display:flex;justify-content:center;flex:1 0 auto;min-width:auto;min-height:44px;padding:6px 8px 8px;border-radius:7px;background:transparent;border-color:transparent;box-shadow:none}
+.mag-root .mag-passport.is-shell-passport .mag-tabs{gap:4px;padding:4px 6px}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab{display:flex;justify-content:center;flex:1 0 auto;min-width:auto;min-height:40px;padding:4px 8px 6px;border-radius:7px;background:transparent;border-color:transparent;box-shadow:none}
 .mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:13px}
 .mag-root .mag-passport.is-shell-passport .mag-station-tab[data-selected=true]{color:var(--mag-ink);border-color:currentColor;background:color-mix(in srgb,var(--mag-passport-tone) 15%,var(--mag-ui))}
 .mag-root .mag-passport.is-shell-passport .mag-station-tab-icon,.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{display:none}
 .mag-root .mag-passport.is-shell-passport .mag-station-tab[data-evidence-status=complete] .mag-station-tab-count{display:inline;color:inherit}
 .mag-root .mag-station-picker{display:none;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:4px 6px 4px 10px;color:var(--mag-ink);font-size:13px;font-weight:750}
 .mag-root .mag-station-picker select{width:100%;min-width:0;min-height:44px;max-width:100%;font-size:16px;font-weight:650;border:1px solid var(--mag-line);border-radius:8px;background:var(--mag-ui);color:var(--mag-ink);padding:6px}
-.mag-root .mag-field-station>.mag-mode-rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch!important;overflow:visible;padding:5px 6px 6px;margin:0 0 3px!important}
-.mag-root .mag-field-station>.mag-mode-rail button{min-width:0;min-height:44px;padding:6px!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.mag-root .mag-field-station>.mag-mode-rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch!important;overflow:visible;padding:4px 6px;margin:0 0 3px!important}
+.mag-root .mag-field-station>.mag-mode-rail button{min-width:0;min-height:40px;padding:5px 6px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .mag-root .mag-mode-short{display:none}
 .mag-root .mag-field-station>.mag-card{background:var(--mag-ui);border-left:1px solid var(--mag-line);box-shadow:none}
 .mag-root .mag-field-station>.mag-card:before,.mag-root .mag-field-station>.mag-card>.mag-card-head:after,.mag-root .mag-field-station .mag-card-signal{display:none}
@@ -7122,6 +7123,101 @@
             h('button', { type: 'button', 'aria-pressed': fieldMode === 'map' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'map', fieldMapUsed: true }); announceToSR(__alloT('stem.magnetism.sr_quantitative_hall_probe_field_mapping_lab_selecte', 'Quantitative Hall-probe field mapping lab selected.')); }, style: btn(fieldMode === 'map') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.map_mode', 'Measurement lab')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.map_mode_short', 'Measure'))),
             h('button', { type: 'button', 'aria-pressed': fieldMode === 'hunt' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'hunt', fieldHuntUsed: true }); announceToSR(__alloT('stem.magnetism.sr_magnetometer_hunt_inverse_investigation_selected', 'Magnetometer Hunt inverse investigation selected.')); }, style: btn(fieldMode === 'hunt') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.hunt_mode', 'Magnetometer Hunt')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.hunt_mode_short', 'Hunt')))),
           fieldMode === 'hunt' ? fieldHuntCard() : fieldMode === '3d' ? field3DCard() : fieldMode === 'map' ? fieldMapperCard() : fieldWorkbench(),
+          // ── Track 7: Dipole Field Scaling (1/r³) & Symmetry Proof Bench ──
+          fieldMode === '2d' ? (function () {
+            var db = (d._dipoleBench && typeof d._dipoleBench === 'object') ? d._dipoleBench : {};
+            var dBase = (db.base && typeof db.base === 'object') ? db.base : null;
+            var dTrial = db.trial || null;
+            var curR = fieldProbeReading(d.compass.x, d.compass.y, d.magnets, 0);
+            var curDial = fieldDial(curR);
+            var snapNow = function () {
+              return {
+                compass: { x: d.compass.x, y: d.compass.y },
+                magnets: d.magnets.map(function (m) { return { x: m.x, y: m.y, angle: m.angle, polarity: m.polarity, strength: m.strength || 1 }; }),
+                mag: curR.magnitude,
+                deg: Math.round(((curR.angle * 180 / Math.PI) + 360) % 360),
+                dir: curDial.direction
+              };
+            };
+            var runDipoleTrial = function (id) {
+              var m0 = { x: 0, y: 0, angle: 0, polarity: 1, strength: id === 'doubleM' ? 2 : 1 };
+              var pos = id === 'axial1' ? { x: 72, y: 0 }
+                : id === 'axial2' ? { x: 144, y: 0 }
+                : id === 'equatorial' ? { x: 0, y: -72 }
+                : { x: 72, y: 0 };
+              var base = dBase;
+              if (!base) {
+                var refR = fieldProbeReading(72, 0, [{ x: 0, y: 0, angle: 0, polarity: 1, strength: 1 }], 0);
+                var refD = fieldDial(refR);
+                base = { compass: { x: 72, y: 0 }, magnets: [{ x: 0, y: 0, angle: 0, polarity: 1, strength: 1 }], mag: refR.magnitude, deg: Math.round(((refR.angle * 180 / Math.PI) + 360) % 360), dir: refD.direction };
+              }
+              upd({ magnets: [m0], fieldSelected: 0, compass: pos, _dipoleBench: { base: base, trial: id } });
+            };
+            var freezeDipole = function () { upd({ _dipoleBench: { base: snapNow(), trial: null } }); };
+            var restoreDipole = function () {
+              if (!dBase) return;
+              upd({ magnets: dBase.magnets, fieldSelected: 0, compass: dBase.compass, _dipoleBench: { base: dBase, trial: null } });
+            };
+            var clearDipole = function () { upd({ _dipoleBench: null }); };
+            var ratio = dBase && dBase.mag > 1e-9 ? (curR.magnitude / dBase.mag) : null;
+            var curDeg = Math.round(((curR.angle * 180 / Math.PI) + 360) % 360);
+            var maxB = Math.max(0.1, curR.magnitude, dBase ? dBase.mag : 0);
+            var lawCopy = !dBase ? __alloT('stem.magnetism.dipole_law_idle', 'Compare Axial 1× vs. Axial 2× (distance doubled), Equatorial 90°, or 2× dipole moment to prove B ∝ m / r³.')
+              : dTrial === 'axial2' ? __alloT('stem.magnetism.dipole_law_axial2', 'Inverse-cube law: doubling distance (r → 2r) drops dipole strength to 1/8 = 0.125× while keeping field direction.')
+              : dTrial === 'equatorial' ? __alloT('stem.magnetism.dipole_law_eq', 'Dipole 2:1 geometry: at equal distance perpendicular to the axis, |B| is 0.50× axial strength and points 180° opposite.')
+              : dTrial === 'doubleM' ? __alloT('stem.magnetism.dipole_law_doublem', 'Linear moment law: doubling dipole strength (m → 2m) doubles |B| (2.00×) with identical needle angle.')
+              : __alloT('stem.magnetism.dipole_law_custom', 'Comparing live compass reading against your frozen dipole baseline.');
+            return h('section', {
+              'data-mag-dipole-bench': 'true',
+              'aria-label': __alloT('stem.magnetism.dipole_bench_title', 'Dipole field scaling (1/r³) & symmetry proof'),
+              style: { margin: '0 0 10px', padding: 12, borderRadius: 12, border: '1px solid var(--mag-line)', background: 'var(--mag-ui)', color: 'var(--mag-ink)', display: 'flex', flexDirection: 'column', gap: 8 }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+                h('strong', { style: { fontSize: 13, fontWeight: 800, color: 'var(--mag-ink)' } }, '🧲 ' + __alloT('stem.magnetism.dipole_bench_title', 'Dipole field scaling (1/r³) & symmetry proof')),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                  h('button', { type: 'button', 'data-mag-dipole-freeze': 'true', onClick: freezeDipole, style: btn(true) }, '📌 ' + __alloT('stem.magnetism.dipole_freeze', 'Freeze reading')),
+                  dBase && h('button', { type: 'button', 'data-mag-dipole-restore': 'true', onClick: restoreDipole, style: btn(false) }, '↺ ' + __alloT('stem.magnetism.dipole_restore', 'Restore baseline')),
+                  dBase && h('button', { type: 'button', 'data-mag-dipole-clear': 'true', onClick: clearDipole, style: btn(false) }, __alloT('stem.magnetism.dipole_clear', 'Clear'))
+                )
+              ),
+              h('div', { role: 'group', 'aria-label': __alloT('stem.magnetism.dipole_trials_group', 'Controlled dipole scaling trials'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                h('button', { type: 'button', 'data-mag-dipole-trial': 'axial1', 'aria-pressed': dTrial === 'axial1' ? 'true' : 'false', onClick: function () { runDipoleTrial('axial1'); }, style: btn(dTrial === 'axial1') }, __alloT('stem.magnetism.dipole_trial_axial1', 'Axial 1× (d=72)')),
+                h('button', { type: 'button', 'data-mag-dipole-trial': 'axial2', 'aria-pressed': dTrial === 'axial2' ? 'true' : 'false', onClick: function () { runDipoleTrial('axial2'); }, style: btn(dTrial === 'axial2') }, __alloT('stem.magnetism.dipole_trial_axial2', 'Axial 2× (d=144 → 1/8)')),
+                h('button', { type: 'button', 'data-mag-dipole-trial': 'equatorial', 'aria-pressed': dTrial === 'equatorial' ? 'true' : 'false', onClick: function () { runDipoleTrial('equatorial'); }, style: btn(dTrial === 'equatorial') }, __alloT('stem.magnetism.dipole_trial_eq', 'Equatorial 90° (0.5×)')),
+                h('button', { type: 'button', 'data-mag-dipole-trial': 'doubleM', 'aria-pressed': dTrial === 'doubleM' ? 'true' : 'false', onClick: function () { runDipoleTrial('doubleM'); }, style: btn(dTrial === 'doubleM') }, __alloT('stem.magnetism.dipole_trial_doublem', 'Double Moment (2× m)'))
+              ),
+              h('svg', {
+                'data-mag-dipole-svg': 'true',
+                viewBox: '0 0 360 64',
+                role: 'img',
+                'aria-label': __alloFill(__alloT('stem.magnetism.dipole_svg_aria', 'Dipole field strength comparison: current {cur} relative units, needle {dir}'), { cur: curR.magnitude.toFixed(2), dir: curDial.direction }),
+                style: { width: '100%', maxWidth: 500, height: 'auto', display: 'block', background: '#081930', borderRadius: 8, border: '1px solid #294664' }
+              },
+                h('text', { x: 8, y: 22, fontSize: 10.5, fontWeight: 700, fill: '#7dd3fc' }, __alloT('stem.magnetism.dipole_svg_cur', 'Live |B|')),
+                h('rect', { x: 74, y: 11, width: 204, height: 14, rx: 4, fill: 'rgba(148,163,184,0.16)', stroke: '#334155', strokeWidth: 1 }),
+                dBase && h('rect', { x: 74, y: 11, width: Math.min(204, (dBase.mag / maxB) * 204), height: 14, rx: 4, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.6, strokeDasharray: '4 2' }),
+                h('rect', { x: 74, y: 13, width: Math.min(204, (curR.magnitude / maxB) * 204), height: 10, rx: 3, fill: '#38bdf8' }),
+                h('text', { x: 284, y: 22, fontSize: 10.5, fontWeight: 800, fill: '#f8fafc' }, curR.magnitude.toFixed(2)),
+                h('text', { x: 8, y: 50, fontSize: 9.5, fontWeight: 600, fill: '#cbd5e1' }, __alloT('stem.magnetism.dipole_svg_legend', 'Solid cyan: live field |B| · Dashed gold: frozen baseline (B ∝ m / r³)'))
+              ),
+              h('div', { 'data-mag-dipole-delta': 'true', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))', gap: 6, fontSize: 12 } },
+                h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid var(--mag-line)', background: 'var(--allo-stem-canvas, #0f172a)' } },
+                  h('div', { style: { fontSize: 10, fontWeight: 800, color: 'var(--mag-muted)', textTransform: 'uppercase' } }, __alloT('stem.magnetism.dipole_card_b', 'Relative |B|')),
+                  h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, dBase ? (dBase.mag.toFixed(2) + ' → ' + curR.magnitude.toFixed(2)) : curR.magnitude.toFixed(2)),
+                  ratio !== null && h('div', { style: { fontFamily: 'monospace', fontSize: 11, color: 'var(--mag-muted)' } }, (ratio > 1.005 ? '▲ ' : ratio < 0.995 ? '▼ ' : '= ') + ratio.toFixed(3) + '×')
+                ),
+                h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid var(--mag-line)', background: 'var(--allo-stem-canvas, #0f172a)' } },
+                  h('div', { style: { fontSize: 10, fontWeight: 800, color: 'var(--mag-muted)', textTransform: 'uppercase' } }, __alloT('stem.magnetism.dipole_card_dir', 'Needle direction')),
+                  h('div', { style: { fontFamily: 'monospace', fontWeight: 800 } }, curDial.glyph + ' ' + curDial.direction + ' (' + curDeg + '°)'),
+                  dBase && h('div', { style: { fontFamily: 'monospace', fontSize: 11, color: 'var(--mag-muted)' } }, __alloFill(__alloT('stem.magnetism.dipole_base_dir', 'Base {dir} ({deg}°)'), { dir: dBase.dir, deg: dBase.deg }))
+                ),
+                h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid var(--mag-line)', background: 'var(--allo-stem-canvas, #0f172a)' } },
+                  h('div', { style: { fontSize: 10, fontWeight: 800, color: 'var(--mag-muted)', textTransform: 'uppercase' } }, __alloT('stem.magnetism.dipole_card_law', 'Dipole law')),
+                  h('div', { style: { fontSize: 11.5, lineHeight: 1.35 } }, lawCopy)
+                )
+              )
+            );
+          })() : null,
           fieldMode === '2d' && (d.magLastChange === 'magnets' || d.magLastChange === 'compass') ? labToolbar('signal') : null,
           fieldMode === '2d' ? forceBenchCard() : null,
           disclosure('The field explorer, 3D studio, and Hall-probe lab share ideal dipole physics. Field lines show topology rather than exact laboratory calibration. The mapper preserves vector superposition and the far-field B ∝ 1/r³ relationship; its relative field-unit scale, deterministic uncertainty, point-dipole source, and near-body limitations are stated inside the investigation.')
@@ -12473,79 +12569,97 @@
       }
       function earthSVG() {
         var tilt = 11;
+        var tiltRad = tilt * Math.PI / 180;
         var decLabel = (d.declination > 0 ? '+' : '') + d.declination + '°';
         var windLevel = Math.max(1, Math.min(10, Number(d.earthSolarWind) || 5));
         var spaceState = magnetosphereTeachingState(windLevel);
-        var daysideX = 60 + spaceState.compressionPercent * 0.4;
-        var tailX = 250 + spaceState.compressionPercent * 0.6;
-        var quietDaysideX = 60, quietTailX = 250;
-        var windAlpha = (0.34 + windLevel * 0.045).toFixed(2);
-        var auroraShift = (69 - spaceState.auroralLatitude) * 0.48;
-        var northAuroraY = 79 + auroraShift, southAuroraY = 121 - auroraShift;
+        var cx = 166, cy = 138;
+        var daysideX = 76 + spaceState.compressionPercent * 0.38;
+        var tailX = 276 + spaceState.compressionPercent * 0.62;
+        var quietDaysideX = 76, quietTailX = 276;
+        var windAlpha = (0.38 + windLevel * 0.045).toFixed(2);
+        var auroraShift = (69 - spaceState.auroralLatitude) * 0.46;
+        var northAuroraY = 118 + auroraShift, southAuroraY = 158 - auroraShift;
         function boundaryAt(dayX, tailEnd) {
-          return 'M 137 24 C ' + (dayX + 14) + ' 38 ' + dayX + ' 70 ' + dayX + ' 100 C ' + dayX + ' 130 ' + (dayX + 14) + ' 162 137 176 C 205 170 ' + (tailEnd - 42) + ' 143 ' + tailEnd + ' 100 C ' + (tailEnd - 42) + ' 57 205 30 137 24 Z';
+          return 'M 154 68 C ' + (dayX + 14) + ' 82 ' + dayX + ' 110 ' + dayX + ' 138 C ' + dayX + ' 166 ' + (dayX + 14) + ' 194 154 208 C 218 202 ' + (tailEnd - 44) + ' 176 ' + tailEnd + ' 138 C ' + (tailEnd - 44) + ' 100 218 74 154 68 Z';
         }
         var boundaryPath = boundaryAt(daysideX, tailX);
         var quietBoundaryPath = boundaryAt(quietDaysideX, quietTailX);
-        var shockPath = 'M 127 15 C ' + (daysideX - 18) + ' 31 ' + (daysideX - 28) + ' 67 ' + (daysideX - 28) + ' 100 C ' + (daysideX - 28) + ' 133 ' + (daysideX - 18) + ' 169 127 185';
-        return h('svg', { viewBox: '0 0 320 220', width: '100%', style: { maxWidth: 470 }, role: 'img',
+        var shockPath = 'M 142 60 C ' + (daysideX - 16) + ' 76 ' + (daysideX - 24) + ' 108 ' + (daysideX - 24) + ' 138 C ' + (daysideX - 24) + ' 168 ' + (daysideX - 16) + ' 200 142 216';
+        var st = 0.28, su = 1 - st;
+        var shockAnchorX = su * su * su * 142 + 3 * su * su * st * (daysideX - 16) + 3 * su * st * st * (daysideX - 24) + st * st * st * (daysideX - 24);
+        var shockAnchorY = su * su * su * 60 + 3 * su * su * st * 76 + 3 * su * st * st * 108 + st * st * st * 138;
+        var axisLen = 86;
+        var magTipX = cx + axisLen * Math.sin(tiltRad);
+        var magTipY = cy - axisLen * Math.cos(tiltRad);
+        var tailLabelX = Math.min(308, tailX - 8);
+        return h('svg', { viewBox: '0 0 456 284', width: '100%', style: { maxWidth: 600, display: 'block' }, role: 'img',
           'aria-label': __alloFill(__alloT('stem.magnetism.a11y_schematic_magnetosphere_at_solar_wind_pressure', 'Schematic magnetosphere at solar-wind pressure {value1} of 10; solar wind arrives from the left. The dayside boundary is {value2} Earth radii, the tail reaches {value3} Earth radii, and the auroral oval is near {value4} degrees magnetic latitude. A dashed outline preserves the quiet reference, and a compass shows declination {value5}'), { value1: windLevel, value2: spaceState.daysideRadiusRE.toFixed(1), value3: spaceState.tailReachRE.toFixed(0), value4: spaceState.auroralLatitude.toFixed(0), value5: decLabel })},
           h('title', null, 'Two-dimensional Earth magnetosphere comparison'),
           h('desc', null, 'A solid green boundary shows the current pressure state and a dashed white boundary shows quiet conditions. Field loops include direction arrowheads. One white pole ring marks magnetic north and two mark magnetic south.'),
-          h('rect', { x: 0, y: 0, width: 320, height: 220, fill: INSTRUMENT, rx: 10 }),
-          h('text', { x: 12, y: 18, fill: TEXT, fontSize: 11 }, 'SUN → solar wind · pressure ' + windLevel + '/10'),
-          h('path', { d: quietBoundaryPath, fill: 'none', stroke: 'rgba(226,232,240,.46)', strokeWidth: 1.2, strokeDasharray: '3 4' }),
+          h('rect', { x: 0, y: 0, width: 456, height: 284, fill: INSTRUMENT, rx: 10 }),
+          h('text', { x: 12, y: 19, fill: TEXT, fontSize: 11.5, fontWeight: 700 }, 'SUN → solar wind · pressure ' + windLevel + '/10'),
+          h('path', { d: quietBoundaryPath, fill: 'none', stroke: SOFT, strokeOpacity: 0.62, strokeWidth: 1.2, strokeDasharray: '3 4' }),
           h('path', { d: shockPath, fill: 'none', stroke: 'rgba(251,191,36,' + windAlpha + ')', strokeWidth: 1.5, strokeDasharray: '5 4' }),
-          h('text', { x: Math.max(12, daysideX - 42), y: 35, fill: TEXT, fontSize: 11 }, 'bow shock'),
-          [48, 74, 100, 126, 152].map(function (yy, i) {
+          h('line', { x1: 68, y1: 49, x2: (shockAnchorX - 3).toFixed(1), y2: (shockAnchorY - 2).toFixed(1), stroke: 'rgba(251,191,36,0.68)', strokeWidth: 1, strokeDasharray: '2 2', 'aria-hidden': 'true' }),
+          h('text', { x: 12, y: 52, fill: TEXT, fontSize: 11 }, 'bow shock'),
+          [90, 114, 138, 162, 186].map(function (yy, i) {
             return h('g', { key: 'wind' + i },
-              h('line', { x1: 10, y1: yy, x2: daysideX - 7, y2: yy, stroke: 'rgba(251,191,36,' + windAlpha + ')', strokeWidth: 1 + windLevel * 0.09 }),
-              h('polygon', { points: (daysideX - 7) + ',' + yy + ' ' + (daysideX - 15) + ',' + (yy - 4) + ' ' + (daysideX - 15) + ',' + (yy + 4), fill: 'rgba(251,191,36,' + windAlpha + ')' }));
+              h('line', { x1: 12, y1: yy, x2: daysideX - 8, y2: yy, stroke: 'rgba(251,191,36,' + windAlpha + ')', strokeWidth: 1 + windLevel * 0.09 }),
+              h('polygon', { points: (daysideX - 8) + ',' + yy + ' ' + (daysideX - 16) + ',' + (yy - 4) + ' ' + (daysideX - 16) + ',' + (yy + 4), fill: 'rgba(251,191,36,' + windAlpha + ')' }));
           }),
-          h('path', { d: boundaryPath, fill: 'rgba(34,197,94,0.05)', stroke: 'rgba(34,197,94,0.72)', strokeWidth: 1.8 }),
-          h('text', { x: daysideX + 8, y: 172, fill: TEXT, fontSize: 10.5 }, 'magnetopause'),
-          h('path', { d: 'M ' + (daysideX - 3) + ' 64 Q ' + (daysideX + 25) + ' 42 120 42', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
-          h('path', { d: 'M ' + (daysideX - 3) + ' 136 Q ' + (daysideX + 25) + ' 158 120 158', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
-          h('line', { x1: 215, y1: 100, x2: tailX - 9, y2: 100, stroke: 'rgba(52,211,153,.45)', strokeWidth: 1.5 }),
-          h('polygon', { points: tailX + ',100 ' + (tailX - 10) + ',95 ' + (tailX - 10) + ',105', fill: 'rgba(52,211,153,.65)' }),
-          h('text', { x: Math.min(270, tailX - 40), y: 34, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'magnetotail'),
-          h('text', { x: daysideX + 12, y: 187, fill: SOFT, fontSize: 10.5 }, 'compressed dayside'),
-          [32, 52, 72].map(function (rr, i) {
-            var rx = rr + 13, arrowOpacity = 0.72 - i * 0.10;
-            return h('g', { key: 'field-loop-' + i, transform: 'rotate(' + tilt + ' 150 100)' },
-              h('ellipse', { cx: 150, cy: 100, rx: rx, ry: rr, fill: 'none', stroke: 'rgba(56,189,248,' + (0.58 - i * 0.09) + ')', strokeWidth: 1.25 }),
-              h('polygon', { points: (150 + rx) + ',106 ' + (146 + rx) + ',98 ' + (154 + rx) + ',98', fill: 'rgba(125,211,252,' + arrowOpacity + ')' }),
-              h('polygon', { points: (150 - rx) + ',106 ' + (146 - rx) + ',98 ' + (154 - rx) + ',98', fill: 'rgba(125,211,252,' + arrowOpacity + ')' }));
+          h('path', { d: boundaryPath, fill: 'rgba(34,197,94,0.05)', stroke: 'rgba(34,197,94,0.78)', strokeWidth: 1.8 }),
+          h('path', { d: 'M ' + (daysideX - 2) + ' 104 Q ' + (daysideX + 24) + ' 84 138 84', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
+          h('path', { d: 'M ' + (daysideX - 2) + ' 172 Q ' + (daysideX + 24) + ' 192 138 192', fill: 'none', stroke: 'rgba(251,191,36,.46)', strokeWidth: 1.3 }),
+          h('line', { x1: 236, y1: cy, x2: tailX - 10, y2: cy, stroke: 'rgba(52,211,153,.52)', strokeWidth: 1.5 }),
+          h('polygon', { points: tailX + ',' + cy + ' ' + (tailX - 10) + ',' + (cy - 5) + ' ' + (tailX - 10) + ',' + (cy + 5), fill: 'rgba(52,211,153,.72)' }),
+          h('text', { x: tailLabelX, y: 84, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'magnetotail'),
+          [31, 47, 63].map(function (rr, i) {
+            var rx = rr + 11, arrowOpacity = 0.72 - i * 0.10;
+            return h('g', { key: 'field-loop-' + i, transform: 'rotate(' + tilt + ' ' + cx + ' ' + cy + ')' },
+              h('ellipse', { cx: cx, cy: cy, rx: rx, ry: rr, fill: 'none', stroke: 'rgba(56,189,248,' + (0.58 - i * 0.09) + ')', strokeWidth: 1.25 }),
+              h('polygon', { points: (cx + rx) + ',' + (cy + 6) + ' ' + (cx + rx - 4) + ',' + (cy - 2) + ' ' + (cx + rx + 4) + ',' + (cy - 2), fill: 'rgba(125,211,252,' + arrowOpacity + ')' }),
+              h('polygon', { points: (cx - rx) + ',' + (cy + 6) + ' ' + (cx - rx - 4) + ',' + (cy - 2) + ' ' + (cx - rx + 4) + ',' + (cy - 2), fill: 'rgba(125,211,252,' + arrowOpacity + ')' }));
           }),
-          h('circle', { cx: 150, cy: 100, r: 31, fill: '#1e3a5f', stroke: '#38bdf8', strokeWidth: 1.5 }),
-          h('path', { d: 'M 125 97 Q 141 84 154 92 Q 164 100 176 91 L 180 106 Q 162 119 142 112 Z', fill: 'rgba(52,211,153,0.5)' }),
-          h('path', { d: 'M 150 69 A 31 31 0 0 1 150 131 L 150 69 Z', fill: 'rgba(2,6,23,.34)' }),
-          h('path', { d: 'M 130 ' + northAuroraY.toFixed(1) + ' Q 150 ' + (northAuroraY - 11).toFixed(1) + ' 170 ' + northAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
-          h('path', { d: 'M 130 ' + southAuroraY.toFixed(1) + ' Q 150 ' + (southAuroraY + 11).toFixed(1) + ' 170 ' + southAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
-          h('text', { x: 150, y: 65, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'auroral oval ≈' + spaceState.auroralLatitude.toFixed(0) + '°'),
-          h('line', { x1: 150, y1: 55, x2: 150, y2: 145, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
-          h('line', { x1: 150, y1: 55, x2: 150, y2: 145, stroke: '#f43f5e', strokeWidth: 1.6, transform: 'rotate(' + tilt + ' 150 100)' }),
-          h('g', { transform: 'rotate(' + tilt + ' 150 100)', 'aria-hidden': 'true' },
-            h('circle', { cx: 150, cy: 70, r: 3.4, fill: INSTRUMENT, stroke: '#f8fafc', strokeWidth: 1.4 }),
-            h('circle', { cx: 150, cy: 127, r: 3.1, fill: INSTRUMENT, stroke: '#f8fafc', strokeWidth: 1.3 }),
-            h('circle', { cx: 150, cy: 134, r: 3.1, fill: INSTRUMENT, stroke: '#f8fafc', strokeWidth: 1.3 })),
-          h('text', { x: 150, y: 49, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
-          h('text', { x: 166, y: 61, fill: TEXT, fontSize: 10.5 }, 'magnetic axis ≈11°'),
-          h('g', { transform: 'translate(265,112)' },
-            h('circle', { r: 25, fill: 'rgba(15,23,42,0.82)', stroke: '#64748b', strokeWidth: 1 }),
-            h('line', { x1: 0, y1: -20, x2: 0, y2: 20, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
-            h('text', { x: 0, y: -29, fill: '#94a3b8', fontSize: 11, textAnchor: 'middle' }, 'true N'),
-            h('g', { transform: 'rotate(' + d.declination + ')' },
-              h('polygon', { points: '0,-20 -4,5 4,5', fill: '#ef4444' }),
-              h('polygon', { points: '0,20 -4,-5 4,-5', fill: '#e2e8f0' }))),
-          h('text', { x: 265, y: 150, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'declination ' + decLabel),
+          h('circle', { cx: cx, cy: cy, r: 29, fill: '#1e3a5f', stroke: '#38bdf8', strokeWidth: 1.5 }),
+          h('path', { d: 'M 143 135 Q 158 123 170 130 Q 179 138 190 129 L 194 143 Q 177 156 158 149 Z', fill: 'rgba(52,211,153,0.5)' }),
+          h('path', { d: 'M 166 109 A 29 29 0 0 1 166 167 L 166 109 Z', fill: 'rgba(2,6,23,.34)' }),
+          h('path', { d: 'M 147 ' + northAuroraY.toFixed(1) + ' Q 166 ' + (northAuroraY - 10).toFixed(1) + ' 185 ' + northAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
+          h('path', { d: 'M 147 ' + southAuroraY.toFixed(1) + ' Q 166 ' + (southAuroraY + 10).toFixed(1) + ' 185 ' + southAuroraY.toFixed(1), fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
+          h('line', { x1: cx, y1: 50, x2: cx, y2: 196, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
+          h('line', { x1: cx, y1: 52, x2: cx, y2: 196, stroke: '#f43f5e', strokeWidth: 1.6, transform: 'rotate(' + tilt + ' ' + cx + ' ' + cy + ')' }),
+          h('g', { transform: 'rotate(' + tilt + ' ' + cx + ' ' + cy + ')', 'aria-hidden': 'true' },
+            h('circle', { cx: cx, cy: 109, r: 3.4, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.4 }),
+            h('circle', { cx: cx, cy: 164, r: 3.1, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.3 }),
+            h('circle', { cx: cx, cy: 171, r: 3.1, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.3 })),
+          h('text', { x: cx, y: 42, fill: TEXT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
+          h('line', { x1: (magTipX + 2).toFixed(1), y1: magTipY.toFixed(1), x2: 191, y2: 52, stroke: '#f43f5e', strokeWidth: 1.1, 'aria-hidden': 'true' }),
+          h('text', { x: 194, y: 55, fill: TEXT, fontSize: 10.5 }, 'magnetic axis ≈11°'),
+          h('text', { x: 12, y: 230, fill: SOFT, fontSize: 10.5 }, 'compressed dayside'),
+          h('line', { x1: 154, y1: 209, x2: 154, y2: 217, stroke: 'rgba(34,197,94,0.82)', strokeWidth: 1.2, 'aria-hidden': 'true' }),
+          h('text', { x: 158, y: 230, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'magnetopause'),
+          h('line', { x1: 185, y1: southAuroraY.toFixed(1), x2: 240, y2: 217, stroke: '#34d399', strokeWidth: 1.1, strokeDasharray: '2 2', 'aria-hidden': 'true' }),
+          h('circle', { cx: 185, cy: southAuroraY.toFixed(1), r: 2.2, fill: '#34d399', 'aria-hidden': 'true' }),
+          h('text', { x: 232, y: 230, fill: TEXT, fontSize: 10.5 }, 'auroral oval ≈' + spaceState.auroralLatitude.toFixed(0) + '°'),
+          h('g', { transform: 'translate(350,64)' },
+            h('rect', { x: 0, y: 0, width: 96, height: 134, rx: 9, fill: 'rgba(148,163,184,0.06)', stroke: BORDER, strokeWidth: 1 }),
+            h('text', { x: 48, y: 20, fill: SOFT, fontSize: 11, textAnchor: 'middle' }, 'true N'),
+            h('g', { transform: 'translate(48,64)' },
+              h('circle', { r: 28, fill: '#0f172a', stroke: '#64748b', strokeWidth: 1.2 }),
+              h('line', { x1: 0, y1: -22, x2: 0, y2: 22, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }),
+              h('g', { transform: 'rotate(' + d.declination + ')' },
+                h('polygon', { points: '0,-22 -4.5,5.5 4.5,5.5', fill: '#ef4444' }),
+                h('polygon', { points: '0,22 -4.5,-5.5 4.5,-5.5', fill: '#e2e8f0' })),
+              h('circle', { r: 2.2, fill: '#0f172a', stroke: '#e2e8f0', strokeWidth: 1 })),
+            h('text', { x: 48, y: 118, fill: TEXT, fontSize: 10.5, textAnchor: 'middle' }, 'declination ' + decLabel)),
+          h('line', { x1: 12, y1: 242, x2: 444, y2: 242, stroke: BORDER, strokeWidth: 1, strokeOpacity: 0.65, 'aria-hidden': 'true' }),
           h('g', { 'aria-hidden': 'true' },
-            h('line', { x1: 12, y1: 199, x2: 29, y2: 199, stroke: 'rgba(226,232,240,.65)', strokeWidth: 1.3, strokeDasharray: '3 3' }),
-            h('text', { x: 34, y: 203, fill: SOFT, fontSize: 10.5 }, 'quiet reference'),
-            h('line', { x1: 12, y1: 213, x2: 29, y2: 213, stroke: 'rgba(34,197,94,.82)', strokeWidth: 1.8 }),
-            h('text', { x: 34, y: 217, fill: SOFT, fontSize: 10.5 }, 'current boundary')),
-          h('text', { x: 308, y: 203, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'dayside ' + spaceState.daysideRadiusRE.toFixed(1) + ' R⊕'),
-          h('text', { x: 308, y: 217, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'tail ' + spaceState.tailReachRE.toFixed(0) + ' R⊕')
+            h('line', { x1: 12, y1: 255, x2: 30, y2: 255, stroke: SOFT, strokeOpacity: 0.85, strokeWidth: 1.3, strokeDasharray: '3 3' }),
+            h('text', { x: 36, y: 259, fill: SOFT, fontSize: 10.5 }, 'quiet reference'),
+            h('line', { x1: 12, y1: 272, x2: 30, y2: 272, stroke: 'rgba(34,197,94,.85)', strokeWidth: 1.8 }),
+            h('text', { x: 36, y: 276, fill: SOFT, fontSize: 10.5 }, 'current boundary')),
+          h('text', { x: 444, y: 259, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'dayside ' + spaceState.daysideRadiusRE.toFixed(1) + ' R⊕'),
+          h('text', { x: 444, y: 276, fill: TEXT, fontSize: 10.5, textAnchor: 'end' }, 'tail ' + spaceState.tailReachRE.toFixed(0) + ' R⊕')
         );
       }      // ── Quiz ──────────────────────────────────────────────────────────
       function quizTab() {
@@ -13139,7 +13253,7 @@
           magCvdSafe ? h('div', {
             'data-magnetism-cvd-legend': '1',
             role: 'note',
-            'aria-label': 'Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues',
+            'aria-label': __alloT('stem.magnetism.cvd_legend_aria', 'Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues'),
             style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
           },
             [

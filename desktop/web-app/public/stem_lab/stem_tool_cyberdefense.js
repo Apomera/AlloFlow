@@ -4811,7 +4811,7 @@
               '.theme-contrast #cyber-defense-region .cyberd-learning-brief,.theme-contrast #cyber-defense-region .cyberd-reflection-card{background:#000000!important;border:2px solid #ffffff!important;}' +
               '.theme-contrast #cyber-defense-region .cyberd-xp{background:#000!important;border:1px solid #ffff00;color:#ffff00!important;box-shadow:none!important;}'),
             // Header
-            el('div', { className: 'cyberd-shell-header', style: { padding: '20px 24px 16px', borderBottom: '1px solid rgba(99,102,241,0.2)', display: 'flex', alignItems: 'center', gap: 12 } },
+            el('div', { className: 'cyberd-shell-header', style: { padding: '12px 18px 10px', borderBottom: '1px solid rgba(99,102,241,0.2)', display: 'flex', alignItems: 'center', gap: 10 } },
               (!(ctx && ctx.hostOwnsBack) ? (el('button', { type: 'button', onClick: function() { if (cyberTab === 'password') { _cyberPasswordSample = ''; upd({ pwInput: '', pwShowPassword: false, pwBruteAnim: null, pwBreachResult: null }); } ctx.setStemLabTool(null); }, 'aria-label': tr('stem.cyberdefense.back_to_stem_tools', 'Back to STEM tools'), title: tr('stem.cyberdefense.back', 'Back'), style: { background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 8, padding: '8px 12px', minWidth: 44, minHeight: 44, cursor: 'pointer', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 16 } }, '\u2190')) : null),
               el('div', { className: 'cyberd-header-icon', 'aria-hidden': true },
                 el('svg', { viewBox: '0 0 64 64', width: 38, height: 38, 'aria-hidden': 'true', focusable: 'false' },
@@ -4886,7 +4886,7 @@
                 var progressState = moduleProgress.complete ? 'complete' : (isActive ? 'active' : (moduleProgress.started ? 'started' : 'idle'));
                 var progressLabel = moduleProgress.complete ? 'module ready' : (moduleProgress.started ? 'module in progress' : 'module not started');
                 return el('button', { key: tab.id, type: 'button', id: 'cyber-tab-' + tab.id, className: 'cyberd-tab', 'data-progress': progressState, role: 'tab', 'aria-label': tab.label + ', ' + progressLabel, 'aria-selected': isActive, 'aria-controls': 'cyber-panel-' + tab.id, tabIndex: isActive ? 0 : -1, onClick: function() { selectCyberTab(tab.id); }, onKeyDown: function(event) { handleCyberTabKeyDown(event, tabIndex); },
-                  style: { padding: '12px 20px', borderTop: 'none', borderRight: 'none', borderLeft: 'none', borderBottom: isActive ? '2px solid #6366f1' : '2px solid transparent', background: 'none', color: isActive ? '#a5b4fc' : '#94a3b8', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all 0.2s' } },
+                  style: { padding: '9px 14px', borderTop: 'none', borderRight: 'none', borderLeft: 'none', borderBottom: isActive ? '2px solid #6366f1' : '2px solid transparent', background: 'none', color: isActive ? '#a5b4fc' : '#94a3b8', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all 0.2s' } },
                   el('span', { className: 'cyberd-tab-icon', 'aria-hidden': true }, tab.icon), el('span', { className: 'cyberd-tab-label' }, tab.label), el('span', { className: 'cyberd-tab-progress', 'aria-hidden': true, title: moduleProgress.complete ? 'Module ready' : moduleProgress.started ? 'Module in progress' : 'Module not started' }));
               })
             ),
@@ -4916,7 +4916,7 @@
             ),
 
             // Content Area
-            el('div', { id: 'cyber-panel-' + cyberTab, className: 'cyberd-content', role: 'tabpanel', 'aria-labelledby': 'cyber-tab-' + cyberTab, 'aria-describedby': 'cyberd-learning-brief-title cyberd-learning-brief-start cyberd-learning-brief-decision', tabIndex: 0, style: { padding: 24 } },
+            el('div', { id: 'cyber-panel-' + cyberTab, className: 'cyberd-content', role: 'tabpanel', 'aria-labelledby': 'cyber-tab-' + cyberTab, 'aria-describedby': 'cyberd-learning-brief-title cyberd-learning-brief-start cyberd-learning-brief-decision', tabIndex: 0, style: { padding: '14px 18px' } },
 
               // Shared instructional spine: every mode opens with a clear
               // objective and a transfer cue before the interactive controls.
@@ -4948,7 +4948,7 @@
               cyberTab === 'phish' && el('div', { style: { maxWidth: 680, margin: '0 auto' } },
 
                 // Detective Header Bar
-                el('div', { style: { marginBottom: 16, padding: '12px 16px', borderRadius: 12, background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(168,85,247,0.12))', border: '1px solid rgba(99,102,241,0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 } },
+                el('div', { style: { marginBottom: 10, padding: '8px 12px', borderRadius: 12, background: 'linear-gradient(135deg, rgba(99,102,241,0.12), rgba(168,85,247,0.12))', border: '1px solid rgba(99,102,241,0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 } },
                   // Rank badge
                   el('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
                     el('span', { style: { fontSize: 22, filter: 'drop-shadow(0 0 6px ' + currentRank.color + ')' } }, currentRank.icon),
@@ -4969,7 +4969,7 @@
                 ),
 
                 // Mode Toggle
-                el('div', { style: { display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' } },
+                el('div', { style: { display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' } },
                   el('button', { type: 'button', onClick: function() { upd({ phishMode: 'investigate', triageActive: false, cluesFound: [], phishAnswer: null, showHeaders: false, triageTimeLeft: TRIAGE_SECONDS }); }, 'aria-pressed': phishMode === 'investigate',
                     style: { flex: 1, minWidth: 130, padding: '10px 16px', borderRadius: 10, border: phishMode === 'investigate' ? '2px solid #6366f1' : '2px solid rgba(255,255,255,0.1)', background: phishMode === 'investigate' ? 'rgba(99,102,241,0.15)' : 'rgba(255,255,255,0.04)', color: phishMode === 'investigate' ? '#a5b4fc' : '#94a3b8', fontSize: 12, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'all 0.2s' } },
                     el('span', null, '\uD83D\uDD0D'), 'Investigation Mode'),
@@ -8624,6 +8624,98 @@
                         style: { width: '100%', minHeight: 60, padding: 6, background: '#1e293b', color: '#e2e8f0', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 4, fontSize: 12, fontFamily: 'monospace' }, rows: 3 })),
                     el('div', { style: { marginTop: 8, fontSize: 10, fontStyle: 'italic', color: '#94a3b8' } }, 'Four transparent outcome bands based on the weakest capability; no hidden weighted score and no single “correct” slider setting.')
                     )
+                  )
+                );
+              })(),
+              // ── Cryptographic Keyspace & Entropy Scaling Proof Bench (pure math; hidden in timed Triage / War Room / Social quiz) ──
+              ((cyberTab === 'phish' && !triageActive) || cyberTab === 'password' || cyberTab === 'cipher') && (function() {
+                var eb = (d._entropyBench && typeof d._entropyBench === 'object') ? d._entropyBench : {};
+                var SCHEMES = [
+                  { id: 'pin4', label: tr('stem.cyberdefense.eb_pin4', '4-Digit PIN (10\u2074)'), len: 4, pool: 10 },
+                  { id: 'lower8', label: tr('stem.cyberdefense.eb_lower8', '8-Char Lower (26\u2078)'), len: 8, pool: 26 },
+                  { id: 'mixed12', label: tr('stem.cyberdefense.eb_mixed12', '12-Char Mixed (94\u00b9\u00b2)'), len: 12, pool: 94 },
+                  { id: 'dice4', label: tr('stem.cyberdefense.eb_dice4', '4-Word Diceware (7776\u2074)'), len: 4, pool: 7776 }
+                ];
+                var curS = SCHEMES.filter(function(s) { return s.id === eb.id; })[0] || SCHEMES[1];
+                var len = (typeof eb.len === 'number' && eb.len >= 1) ? eb.len : curS.len;
+                var pool = (typeof eb.pool === 'number' && eb.pool >= 2) ? eb.pool : curS.pool;
+                var base = (eb.baseline && typeof eb.baseline === 'object' && eb.baseline.len >= 1 && eb.baseline.pool >= 2) ? eb.baseline : null;
+                var bits = len * Math.log2(pool);
+                var log10Space = len * Math.log10(pool);
+                var baseBits = base ? (base.len * Math.log2(base.pool)) : null;
+                var deltaBits = base ? (bits - baseBits) : null;
+                var fmtSpace = function(lg10) {
+                  if (lg10 < 6) return Math.round(Math.pow(10, lg10)).toLocaleString();
+                  return '10^' + lg10.toFixed(1);
+                };
+                var maxBits = Math.max(128, bits, baseBits || 0);
+                var barW = Math.max(8, Math.min(336, (bits / maxBits) * 336));
+                var baseX = base ? (108 + Math.max(4, Math.min(336, (baseBits / maxBits) * 336))) : null;
+                var isHC = !!(ctx && ctx.isContrast);
+                var commitEb = function(patch, msg) {
+                  var next = Object.assign({ id: curS.id, len: len, pool: pool, baseline: base }, patch);
+                  upd({ _entropyBench: next });
+                  if (msg && typeof announceToSR === 'function') announceToSR(msg);
+                };
+                return el('section', {
+                  'data-cyber-entropy-bench': 'true',
+                  'aria-label': tr('stem.cyberdefense.eb_region_aria', 'Cryptographic Keyspace and Password Entropy Scaling Proof Bench'),
+                  style: { marginTop: 14, padding: 14, borderRadius: 14, background: isHC ? '#000000' : 'rgba(15,23,42,0.85)', border: (isHC ? '2px solid #ffff00' : '1px solid rgba(129,140,248,0.4)'), color: isHC ? '#ffff00' : '#f8fafc', maxWidth: '100%', boxSizing: 'border-box' }
+                },
+                  el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                    el('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isHC ? '#ffff00' : '#a5b4fc' } }, tr('stem.cyberdefense.eb_title', 'Cryptographic Keyspace & Entropy Proof Bench')),
+                    el('span', { style: { fontSize: 12, fontFamily: 'monospace', color: isHC ? '#ffffff' : '#cbd5e1' } }, 'H = L \u00b7 log\u2082(N) \u00b7 L = ' + len + ' \u00b7 N = ' + pool.toLocaleString())
+                  ),
+                  el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': tr('stem.cyberdefense.eb_controls_aria', 'Password entropy scaling trials') },
+                    SCHEMES.map(function(sc) {
+                      var active = curS.id === sc.id && len === sc.len && pool === sc.pool;
+                      return el('button', {
+                        key: sc.id, type: 'button', 'data-cyber-entropy-trial': sc.id, 'aria-pressed': active ? 'true' : 'false',
+                        onClick: function() { commitEb({ id: sc.id, len: sc.len, pool: sc.pool }, tr('stem.cyberdefense.eb_sr_updated', 'Cryptographic entropy bench updated.')); },
+                        style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isHC ? '#ffff00' : '#4338ca') : '#1e293b', color: active ? (isHC ? '#000000' : '#ffffff') : (isHC ? '#ffff00' : '#e2e8f0'), border: '1.5px solid ' + (active ? (isHC ? '#ffff00' : '#818cf8') : '#475569') }
+                      }, sc.label);
+                    }),
+                    el('button', {
+                      type: 'button', 'data-cyber-entropy-trial': 'plus4',
+                      onClick: function() { commitEb({ len: Math.min(32, len + 4) }, tr('stem.cyberdefense.eb_sr_plus4', 'Added 4 symbols to length on entropy proof bench.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#0369a1', color: isHC ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isHC ? '#ffff00' : '#38bdf8') }
+                    }, tr('stem.cyberdefense.eb_plus4', 'Add +4 Length')),
+                    el('button', {
+                      type: 'button', 'data-cyber-entropy-action': 'freeze',
+                      onClick: function() { commitEb({ baseline: { id: curS.id, len: len, pool: pool } }, tr('stem.cyberdefense.eb_sr_frozen', 'Entropy baseline frozen.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#1e293b', color: isHC ? '#ffff00' : '#f8fafc', border: '1px solid #64748b' }
+                    }, tr('stem.cyberdefense.eb_freeze', 'Freeze Baseline')),
+                    base && el('button', {
+                      type: 'button', 'data-cyber-entropy-action': 'restore',
+                      onClick: function() { commitEb({ id: base.id, len: base.len, pool: base.pool }, tr('stem.cyberdefense.eb_sr_restored', 'Entropy baseline restored.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isHC ? '#000000' : '#451a03', color: isHC ? '#ffff00' : '#fef3c7', border: '1.5px solid #fbbf24' }
+                    }, tr('stem.cyberdefense.eb_restore', 'Restore Baseline')),
+                    base && el('button', {
+                      type: 'button', 'data-cyber-entropy-action': 'clear',
+                      onClick: function() { commitEb({ baseline: null }, tr('stem.cyberdefense.eb_sr_cleared', 'Entropy baseline cleared.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#0f172a', color: '#cbd5e1', border: '1px solid #475569' }
+                    }, tr('stem.cyberdefense.eb_clear', 'Clear Baseline'))
+                  ),
+                  el('svg', { role: 'img', 'aria-label': tr('stem.cyberdefense.eb_svg_aria', 'Cryptographic entropy bar in bits comparing current password scheme against any frozen baseline.'), 'data-cyber-entropy-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: isHC ? '#000000' : '#020617', border: '1px solid ' + (isHC ? '#ffff00' : '#334155'), marginBottom: 8 } },
+                    el('text', { x: 10, y: 20, fill: isHC ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 800 }, 'ENTROPY (bits)'),
+                    el('rect', { x: 108, y: 10, width: 336, height: 18, rx: 4, fill: '#0f172a', stroke: '#334155', strokeWidth: 1 }),
+                    el('rect', { x: 108, y: 10, width: barW, height: 18, rx: 4, fill: isHC ? '#ffff00' : '#34d399' }),
+                    baseX !== null && el('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }),
+                    el('text', { x: 108, y: 46, fill: isHC ? '#ffff00' : '#6ee7b7', fontSize: 10, fontWeight: 800 }, 'H = ' + bits.toFixed(1) + ' bits \u00b7 Keyspace \u2248 ' + fmtSpace(log10Space)),
+                    el('text', { x: 108, y: 60, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseBits.toFixed(1) + ' bits \u00b7 ' + (deltaBits >= 0 ? '+' : '') + deltaBits.toFixed(1) + ' bits (2^' + (deltaBits >= 0 ? '+' : '') + deltaBits.toFixed(1) + '\u00d7)') : tr('stem.cyberdefense.eb_hint', 'Freeze a baseline, then click Add +4 Length to prove exponential keyspace growth.'))
+                  ),
+                  el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                    [
+                      { id: 'bits', k: tr('stem.cyberdefense.eb_card_bits', 'Entropy (H = L\u00b7log\u2082N)'), v: bits.toFixed(1) + ' bits', sub: 'L=' + len + ' \u00b7 N=' + pool.toLocaleString() },
+                      { id: 'space', k: tr('stem.cyberdefense.eb_card_space', 'Keyspace (N^L)'), v: fmtSpace(log10Space), sub: '10^' + log10Space.toFixed(2) + ' states' },
+                      { id: 'gain', k: tr('stem.cyberdefense.eb_card_gain', 'Gain vs Baseline'), v: base ? ((deltaBits >= 0 ? '+' : '') + deltaBits.toFixed(1) + ' bits') : '\u2014', sub: base ? ('2^' + (deltaBits >= 0 ? '+' : '') + deltaBits.toFixed(1) + '\u00d7 harder') : tr('stem.cyberdefense.eb_no_base', 'No baseline frozen') }
+                    ].map(function(card) {
+                      return el('div', { key: card.id, 'data-cyber-entropy-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: isHC ? '#000000' : '#020617', border: '1px solid ' + (isHC ? '#ffff00' : '#334155'), minWidth: 0 } },
+                        el('div', { style: { fontSize: 11, fontWeight: 700, color: '#94a3b8' } }, card.k),
+                        el('div', { style: { fontSize: 15, fontWeight: 900, color: isHC ? '#ffff00' : '#6ee7b7', fontVariantNumeric: 'tabular-nums' } }, card.v),
+                        el('div', { style: { fontSize: 11, color: '#cbd5e1' } }, card.sub)
+                      );
+                    })
                   )
                 );
               })(),

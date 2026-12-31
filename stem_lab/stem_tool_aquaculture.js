@@ -9240,17 +9240,20 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
   }
   function aqHcSieveResult(item, mesh) { return item.best.indexOf(mesh) >= 0 ? 'right' : aqHcHole(mesh) > item.size * .9 ? 'lost' : 'fine'; }
 
+  function aqLabButtonStyle(primary, off) { return { minHeight: 44, padding: '9px 14px', borderRadius: 8, cursor: off ? 'not-allowed' : 'pointer', opacity: off ? .55 : 1, fontSize: 13, fontWeight: 800, background: primary ? '#99f6e4' : '#123a36', color: primary ? '#032522' : '#f8fafc', border: '1px solid ' + (primary ? '#ccfbf1' : '#789b97') }; }
+  function aqLabChipStyle(on) { return { minHeight: 44, minWidth: 44, padding: '8px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 800, background: on ? '#0f4c46' : '#031714', color: '#f8fafc', border: on ? '2px solid #5eead4' : '1px solid #789b97' }; }
   function aqLabStyles() {
     var ink = '#f8fafc', soft = '#cbd5e1';
-    return { ink: ink, soft: soft, card: { padding: 16, borderRadius: 12, background: '#062b29', border: '1px solid #527a75', color: ink },
+    var styles = { ink: ink, soft: soft, card: { padding: 16, borderRadius: 12, background: '#062b29', border: '1px solid #527a75', color: ink },
       panel: { marginTop: 12, padding: 14, borderRadius: 10, background: '#071f1d', border: '1px solid #527a75', color: ink, minWidth: 0 },
       kicker: { color: '#a7f3d0', fontSize: 13, fontWeight: 900, marginBottom: 6 }, heading: { margin: '0 0 8px', color: ink, fontSize: 16, lineHeight: 1.3 },
       text: { margin: '0 0 10px', color: ink, fontSize: 14, lineHeight: 1.55 }, note: { margin: '0 0 10px', color: soft, fontSize: 13, lineHeight: 1.5 },
       label: { display: 'block', marginBottom: 6, color: ink, fontSize: 14, fontWeight: 800 }, cell: { padding: '6px 8px', borderBottom: '1px solid #28504b', textAlign: 'start' },
       input: { width: 130, minHeight: 44, boxSizing: 'border-box', padding: '8px 10px', borderRadius: 8, background: '#031714', color: ink, border: '1px solid #789b97', fontSize: 16 },
-      area: { width: '100%', boxSizing: 'border-box', minHeight: 80, padding: 10, borderRadius: 8, resize: 'vertical', background: '#031714', color: ink, border: '1px solid #789b97', fontSize: 14, lineHeight: 1.5 },
-      button: function(primary, off) { return { minHeight: 44, padding: '9px 14px', borderRadius: 8, cursor: off ? 'not-allowed' : 'pointer', opacity: off ? .55 : 1, fontSize: 13, fontWeight: 800, background: primary ? '#99f6e4' : '#123a36', color: primary ? '#032522' : ink, border: '1px solid ' + (primary ? '#ccfbf1' : '#789b97') }; },
-      chip: function(on) { return { minHeight: 44, minWidth: 44, padding: '8px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 800, background: on ? '#0f4c46' : '#031714', color: ink, border: on ? '2px solid #5eead4' : '1px solid #789b97' }; } };
+      area: { width: '100%', boxSizing: 'border-box', minHeight: 80, padding: 10, borderRadius: 8, resize: 'vertical', background: '#031714', color: ink, border: '1px solid #789b97', fontSize: 14, lineHeight: 1.5 } };
+    styles.button = aqLabButtonStyle;
+    styles.chip = aqLabChipStyle;
+    return styles;
   }
 
   function aqSanitizeHatcheryCount(raw) {
@@ -13504,7 +13507,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     function adaptiveNextAction(profile, model, workspace, missions, progress, musselWorkspace, growWorkspace, record, drafts) {
       if (drafts && drafts.guided) return { route: 'sim', label: __alloT('stem.aquaculture.next_boat', 'Carry on with your boat mission'), reason: aqFill(__alloT('stem.aquaculture.next_boat_reason', 'You stopped at step {step} of 7. Your samples and writing were kept.'), { step: Math.min(7, drafts.guided.step + 1) }), tone: '#5eead4' };
       var openQuiz = drafts && Object.keys(drafts.quiz)[0], openDecision = drafts && Object.keys(drafts.decisions)[0];
-      if (openQuiz) return { route: 'quiz', label: __alloT('stem.aquaculture.next_quiz', 'Carry on with your quiz'), reason: aqFill(__alloT('stem.aquaculture.next_quiz_reason', 'You stopped at question {number} of 10 in “{title}”.'), { number: drafts.quiz[openQuiz].idx + 1, title: QUIZ_CHECKPOINTS.find(function(item) { return item.id === openQuiz; }).title }), tone: '#5eead4' };
+      if (openQuiz) return { route: 'quiz', label: __alloT('stem.aquaculture.next_quiz', 'Carry on with your quiz'), reason: aqFill(__alloT('stem.aquaculture.next_quiz_reason', 'You stopped at question {number} of 10 in “{title}”.'), { number: drafts.quiz[openQuiz].idx + 1, title: (QUIZ_CHECKPOINTS.find(function(item) { return item.id === openQuiz; }) || {}).title || '' }), tone: '#5eead4' };
       if (openDecision) return { route: 'home', mission: openDecision, label: __alloT('stem.aquaculture.next_decision', 'Finish your decision'), reason: aqFill(__alloT('stem.aquaculture.next_decision_reason', 'Your draft for “{title}” was kept.'), { title: (MISSIONS.find(function(item) { return item.id === openDecision; }) || {}).title }), tone: '#c4b5fd' };
       var growTrials = ((growWorkspace || {}).trials || []).length, growRunning = !!(growWorkspace && growWorkspace.run);
       if (growRunning) return { route: 'growout', label: __alloT('stem.aquaculture.next_growout_continue', 'Go back to your farm'), reason: __alloT('stem.aquaculture.next_growout_continue_reason', 'You have a crop in the water. Take it to harvest and explain what held it back.'), tone: '#fde68a' };

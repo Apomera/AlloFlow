@@ -348,3 +348,25 @@
     color: #334155 !important;
   }
 }
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:root[data-udl-warm="1"] .suite-hero,
+:root[data-udl-warm="1"] .suite-card,
+:root[data-udl-warm="1"] .suite-builder {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+:root[data-udl-hc="1"] .suite-hero,
+:root[data-udl-hc="1"] .suite-card,
+:root[data-udl-hc="1"] .suite-builder,
+:root[data-udl-hc="1"] .suite-filter-btn,
+:root[data-udl-hc="1"] .suite-badge {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
+}
+.suite-filter-btn:focus-visible {
+  outline: 3px solid var(--accent, #1d4ed8);
+  outline-offset: 2px;
+}

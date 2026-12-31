@@ -390,11 +390,18 @@ window.StemLab = window.StemLab || {
     _s.id = 'ep-a11y-css';
     _s.textContent = [
       '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
-      '.epi-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:18px 20px;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 54%,#115e59 100%);border:1px solid rgba(129,140,248,0.45);box-shadow:0 14px 32px rgba(15,23,42,0.22);color:#f8fafc}',
+      '.epi-hero-deck{position:relative;overflow:hidden;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 54%,#115e59 100%);border:1px solid rgba(129,140,248,0.45);box-shadow:0 12px 26px rgba(15,23,42,0.20);color:#f8fafc}',
       '.epi-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(15,23,42,0.58);border:1px solid rgba(148,163,184,0.36);color:#e2e8f0;white-space:nowrap}',
       '.epi-preset-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;background:#f8fafc;border:1px solid #94a3b8;color:#0f172a;cursor:pointer;transition:background-color .15s,border-color .15s}',
       '.epi-preset-chip:hover{background:#e0e7ff;border-color:#4f46e5;color:#312e81}',
-      '.epi-triage-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,0.85fr);gap:12px}',
+      '.epi-triage-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(min(100%,240px),0.75fr);gap:10px;align-items:center}',
+      '[data-epidemic-tool]{min-width:0;overflow-wrap:anywhere}',
+      '.epi-exp-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 11px;border-radius:10px;font-size:11.5px;font-weight:800;border:1.5px solid #818cf8;background:#ffffff;color:#312e81;cursor:pointer}',
+      '.epi-exp-btn:hover{background:#eef2ff;border-color:#4f46e5}',
+      '.epi-exp-btn-primary{background:#4338ca;color:#ffffff;border-color:#4338ca}',
+      '.epi-exp-btn-primary:hover{background:#3730a3}',
+      '.theme-contrast .epi-exp-btn{background:#000000!important;color:#ffff00!important;border:2px solid #ffff00!important}',
+      '.theme-contrast .epi-exp-btn-primary{background:#ffff00!important;color:#000000!important;border:2px solid #00ff00!important}',
       '[data-epidemic-tool] button,[data-epidemic-tool] input,[data-epidemic-tool] select,[data-epidemic-tool] summary{touch-action:manipulation;box-sizing:border-box}',
       '[data-epidemic-tool] button:not([data-epi-map-cell]),[data-epidemic-tool] summary{min-height:44px}',
       '[data-epidemic-tool] summary{display:flex;align-items:center}',
@@ -4718,16 +4725,26 @@ window.StemLab = window.StemLab || {
         // interactive hover overlay with smooth glowing SIR/SEIR tracking beacons
         var hoverDay = d.hoverDay;
         var hoverElements = [];
+        var hoverComparePt = null;
         if (hoverDay != null && data.length > 0) {
           var closest = data[0];
           for (var hi = 0; hi < data.length; hi++) {
             if (Math.abs(data[hi].day - hoverDay) < Math.abs(closest.day - hoverDay)) closest = data[hi];
+          }
+          if (comparisonData && comparisonData.length > 0 && compartments.indexOf('I') !== -1) {
+            hoverComparePt = comparisonData[0];
+            for (var hci = 1; hci < comparisonData.length; hci++) {
+              if (Math.abs(comparisonData[hci].day - closest.day) < Math.abs(hoverComparePt.day - closest.day)) hoverComparePt = comparisonData[hci];
+            }
           }
           var hx = xPos(closest.day);
           if (!ctx.isContrast) {
             hoverElements.push(h('line', { key: 'hline-glow', x1: hx, x2: hx, y1: padT, y2: padT + plotH, stroke: '#6366f1', strokeWidth: 5, opacity: 0.14 }));
           }
           hoverElements.push(h('line', { key: 'hline', x1: hx, x2: hx, y1: padT, y2: padT + plotH, stroke: ctx.isContrast ? '#ffff00' : '#94a3b8', strokeWidth: ctx.isContrast ? 1.5 : 1, strokeDasharray: '3,2' }));
+          if (hoverComparePt) {
+            hoverElements.push(h('circle', { key: 'hcmp', cx: hx, cy: yPos(hoverComparePt.I), r: 4.5, fill: ctx.isContrast ? '#000000' : '#ffffff', stroke: chartPrevInk, strokeWidth: 2 }));
+          }
           compartments.forEach(function(comp, ci) {
             var hy = yPos(closest[comp]);
             if (!ctx.isContrast) {
@@ -4737,12 +4754,17 @@ window.StemLab = window.StemLab || {
             hoverElements.push(h('circle', { key: 'hc' + comp, cx: hx, cy: hy, r: comp === 'I' ? 4.4 : 4, fill: compColors[comp], stroke: 'white', strokeWidth: 1.6 }));
           });
           // tooltip
-          hoverElements.push(h('rect', { key: 'ttbg', x: Math.min(hx + 8, w - (ttW + 10)), y: padT, width: ttW, height: 18 + compartments.length * 15, rx: 5, fill: 'rgba(15,23,42,0.92)' }));
+          var ttRows = compartments.length + (hoverComparePt ? 1 : 0);
+          hoverElements.push(h('rect', { key: 'ttbg', x: Math.min(hx + 8, w - (ttW + 10)), y: padT, width: ttW, height: 18 + ttRows * 15, rx: 5, fill: 'rgba(15,23,42,0.92)' }));
           hoverElements.push(h('text', { key: 'ttd', x: Math.min(hx + 14, w - (ttW + 4)), y: padT + 13, fill: 'white', fontSize: chartFs + 1, fontWeight: 'bold' }, 'Day ' + closest.day));
           compartments.forEach(function(comp, ci) {
             hoverElements.push(h('text', { key: 'tt' + comp, x: Math.min(hx + 14, w - (ttW + 4)), y: padT + 28 + ci * 15, fill: compColors[comp], fontSize: chartFs },
               compLabels[comp] + ': ' + closest[comp].toFixed(1) + '%'));
           });
+          if (hoverComparePt) {
+            hoverElements.push(h('text', { key: 'ttbase', x: Math.min(hx + 14, w - (ttW + 4)), y: padT + 28 + compartments.length * 15, fill: '#cbd5e1', fontSize: chartFs },
+              'Base I: ' + hoverComparePt.I.toFixed(1) + '%'));
+          }
         }
 
         // legend
@@ -4773,11 +4795,18 @@ window.StemLab = window.StemLab || {
 
         var scrubValue = hoverDay == null ? 0 : Math.max(0, Math.min(maxDay, Number(hoverDay) || 0));
         var scrubPoint = null;
+        var scrubCompare = null;
         var scrubUncertainty = null;
         if (data.length > 0) {
           scrubPoint = data[0];
           for (var sp = 1; sp < data.length; sp++) {
             if (Math.abs(data[sp].day - scrubValue) < Math.abs(scrubPoint.day - scrubValue)) scrubPoint = data[sp];
+          }
+        }
+        if (comparisonData && comparisonData.length > 0 && scrubPoint) {
+          scrubCompare = comparisonData[0];
+          for (var sc = 1; sc < comparisonData.length; sc++) {
+            if (Math.abs(comparisonData[sc].day - scrubPoint.day) < Math.abs(scrubCompare.day - scrubPoint.day)) scrubCompare = comparisonData[sc];
           }
         }
         if (uncertaintyData && uncertaintyData.length > 0) {
@@ -4834,7 +4863,9 @@ window.StemLab = window.StemLab || {
           ),          h('p', { className: 'text-[0.6875rem] text-slate-600', role: 'status', 'aria-live': chartPlaybackActive ? 'off' : 'polite' },
             hoverDay == null || !scrubPoint
               ? 'Hover the curve or move the day slider to inspect the compartments.'
-              : 'Day ' + scrubPoint.day + ': ' + compartments.map(function(comp) { return compLabels[comp] + ' ' + scrubPoint[comp].toFixed(1) + '%'; }).join(' · ') + (scrubUncertainty ? ' · stochastic infected range ' + scrubUncertainty.lower.toFixed(1) + '–' + scrubUncertainty.upper.toFixed(1) + '%' : '')
+              : 'Day ' + scrubPoint.day + ': ' + compartments.map(function(comp) { return compLabels[comp] + ' ' + scrubPoint[comp].toFixed(1) + '%'; }).join(' · ')
+                + (scrubCompare && compartments.indexOf('I') !== -1 ? ' · Baseline Infected ' + scrubCompare.I.toFixed(1) + '% (Δ ' + ((scrubPoint.I - scrubCompare.I) >= 0 ? '+' : '') + (scrubPoint.I - scrubCompare.I).toFixed(1) + ' pts)' : '')
+                + (scrubUncertainty ? ' · stochastic infected range ' + scrubUncertainty.lower.toFixed(1) + '–' + scrubUncertainty.upper.toFixed(1) + '%' : '')
           )
         );
       }
@@ -6052,12 +6083,12 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
           announceToSR(__alloT('stem.epidemic.sr_sheet_exported', 'Exported printable zero-PII Epidemic Modeling Lab Sheet HTML.'));
         } catch (_) {}
       };
 
-      return h('div', { className: 'space-y-4', 'data-epidemic-tool': 'true' },
+      return h('div', { className: 'space-y-2.5', 'data-epidemic-tool': 'true' },
         h(EpiLifecycleGuard, {
           key: 'epi-lc',
           React: React,
@@ -6155,46 +6186,46 @@ window.StemLab = window.StemLab || {
         // ── Sub-tool tabs ──
         h('section', { 'data-epidemic-triage': 'true', 'aria-label': __alloT('stem.epidemic.outbreak_desk', 'Outbreak desk'),
           style: {
-            padding: 14, borderRadius: 16,
+            padding: '10px 12px', borderRadius: 14,
             background: 'linear-gradient(135deg, rgba(49,46,129,0.92), rgba(15,23,42,0.96))',
             border: '1px solid rgba(129,140,248,0.34)',
             color: '#eef2ff',
-            boxShadow: '0 16px 36px rgba(30,41,59,0.20)'
+            boxShadow: '0 10px 24px rgba(30,41,59,0.18)'
           } },
           h('div', { className: 'epi-triage-grid' },
             h('div', null,
-              h('div', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: '#c4b5fd', letterSpacing: 0, marginBottom: 4 } }, 'Outbreak desk'),
-              h('div', { style: { fontSize: 20, fontWeight: 900, lineHeight: 1.15, marginBottom: 6 } }, currentSubtool.label),
-              h('p', { style: { margin: '0 0 10px', fontSize: 12, lineHeight: 1.5, color: '#cbd5e1' } },
-                'Choose a modeling route first. Expand the full library when you need maps, tracing, history, scenarios, battle, or reference material.'),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: 8 } },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 10px', marginBottom: 6 } },
+                h('span', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: '#c4b5fd' } }, 'Outbreak desk'),
+                h('span', { style: { fontSize: 14, fontWeight: 900, color: '#fff' } }, currentSubtool.label)
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(108px,1fr))', gap: 6 } },
                 epiRoutes.map(function(route) {
                   var active = tab === route.id;
                   return h('button', { key: route.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
                     onClick: function() { updMulti({ tab: route.id, hoverDay: null, chartPlaybackRunning: false }); announceToSR('Switched to ' + route.label); },
                     style: {
-                      minHeight: 72, padding: 9, borderRadius: 10, textAlign: 'left',
-                      border: '1px solid ' + (active ? 'rgba(199,210,254,0.72)' : 'rgba(199,210,254,0.24)'),
-                      background: active ? 'rgba(99,102,241,0.26)' : 'rgba(15,23,42,0.55)',
+                      minHeight: 44, padding: '6px 9px', borderRadius: 10, textAlign: 'left',
+                      border: '1px solid ' + (active ? 'rgba(199,210,254,0.82)' : 'rgba(199,210,254,0.26)'),
+                      background: active ? 'rgba(99,102,241,0.30)' : 'rgba(15,23,42,0.55)',
                       color: '#eef2ff', cursor: 'pointer'
                     } },
-                    h('div', { style: { fontSize: 12, fontWeight: 900, marginBottom: 3 } }, route.label),
-                    h('div', { style: { fontSize: 10, lineHeight: 1.35, color: '#c7d2fe' } }, route.hint)
+                    h('div', { style: { fontSize: 12, fontWeight: 900, lineHeight: 1.2 } }, route.label),
+                    h('div', { style: { fontSize: 10, lineHeight: 1.25, color: '#c7d2fe', marginTop: 1 } }, route.hint)
                   );
                 })
               )
             ),
-            h('div', null,
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 } },
+            h('div', { style: { display: 'grid', gap: 6 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6 } },
                 [
                   { label: 'R0', value: r0.toFixed(1) },
                   { label: 'Vaccinated', value: Math.round(vaccRate) + '%' },
                   { label: 'Peak day', value: activeData.length > 0 ? String(peakDay || 0) : '—' },
                   { label: 'Library', value: showFullEpiNav ? 'Expanded' : 'Core' }
                 ].map(function(card) {
-                  return h('div', { key: card.label, style: { padding: 9, borderRadius: 10, background: 'rgba(15,23,42,0.42)', border: '1px solid rgba(199,210,254,0.16)' } },
-                    h('div', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: '#a5b4fc', marginBottom: 4 } }, card.label),
-                    h('div', { style: { fontSize: 15, fontWeight: 900, color: '#fff' } }, card.value)
+                  return h('div', { key: card.label, style: { padding: '6px 7px', borderRadius: 9, background: 'rgba(15,23,42,0.44)', border: '1px solid rgba(199,210,254,0.18)', textAlign: 'center' } },
+                    h('div', { style: { fontSize: 9.5, fontWeight: 900, textTransform: 'uppercase', color: '#a5b4fc', lineHeight: 1.15 } }, card.label),
+                    h('div', { style: { fontSize: 13, fontWeight: 900, color: '#fff', marginTop: 2 } }, card.value)
                   );
                 })
               ),
@@ -6204,7 +6235,7 @@ window.StemLab = window.StemLab || {
                   upd('showEpiLibrary', nextExpanded);
                   announceToSR(nextExpanded ? 'Full Epidemic tool library shown' : 'Full Epidemic tool library hidden');
                 },
-                style: { width: '100%', minHeight: 44, marginTop: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(199,210,254,0.32)', background: 'rgba(99,102,241,0.16)', color: '#c7d2fe', fontSize: 11, fontWeight: 900, cursor: 'pointer' } },
+                style: { width: '100%', minHeight: 44, padding: '6px 10px', borderRadius: 10, border: '1px solid rgba(199,210,254,0.34)', background: 'rgba(99,102,241,0.18)', color: '#c7d2fe', fontSize: 11, fontWeight: 900, cursor: 'pointer' } },
                 showFullEpiNav ? 'Hide full tool library' : 'Show full tool library')
             )
           )
@@ -6255,18 +6286,18 @@ window.StemLab = window.StemLab || {
             role: 'tabpanel', id: 'stem-epidemic-panel-' + tab,
             'aria-labelledby': 'stem-epidemic-tab-' + tab, tabIndex: 0,
             style: {
-              padding: '12px 14px',
+              padding: '8px 12px',
               borderRadius: 12,
               background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
               border: '1px solid ' + meta.accent + '55',
               borderLeft: '4px solid ' + meta.accent,
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
             }
           },
-            h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('h3', { style: { color: heroInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+            h('div', { style: { fontSize: 22, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+            h('div', { style: { flex: 1, minWidth: 200 } },
+              h('h3', { style: { color: heroInk, fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+              h('p', { style: { margin: '2px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.4, fontStyle: 'italic' } }, meta.hint)
             )
           );
         })(),
@@ -6409,15 +6440,105 @@ window.StemLab = window.StemLab || {
             h('p', { style: { margin: '6px 0 0' } }, 'This deterministic, closed-population SIR model assumes homogeneous mixing, lasting recovery, no births or deaths, and immediate complete immunity for the vaccinated percentage. Presets are teaching estimates, not forecasts or medical guidance.')
           ),
           historySimulationNote && h('div', { role: 'note', className: glassCard + ' text-xs text-slate-700' }, historySimulationNote),
-          // Chart
-          h('div', { className: glassCard },
-            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+          // Chart + Controlled Experiment Baseline Comparison Bar
+          h('div', { className: glassCard + ' space-y-2.5' },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide m-0' }, __alloT('stem.epidemic.sir_curves', 'SIR Curves')),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('button', { type: 'button', onClick: runStochasticEnsemble, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-rose-100 text-rose-800' }, stochasticSummary ? '↻ Re-run stochastic ensemble' : '🎲 Run 24 stochastic runs'),
                 stochasticSummary && h('span', { className: 'text-xs text-slate-600' }, epiFill(__alloT('stem.epidemic.ensemble_note', 'Thin lines: {k} runs with chance. Shaded band: the middle 80% of them. In a big population they nearly overlap, because luck evens out. Try a Population of 1,000 (More settings).'), { k: stochasticSummary.runs }))
               )
             ),
+            (function() {
+              var hasBase = !!(lastRunData && lastRunData.length > 1 && lastRunParams && lastRunParams.tab === 'sir');
+              var snapshotCur = function() {
+                return { tab: 'sir', r0: r0, vaccRate: vaccRate, infectPeriod: infectPeriod, latentPeriod: latentPeriod, popSize: popSize, simDays: simDays, initialInfectedPct: initialInfectedPct };
+              };
+              var freezeBase = function() {
+                var snap = snapshotCur();
+                updMulti({ lastRunParams: snap, hoverDay: null, chartPlaybackRunning: false });
+                announceToSR(epiFill(__alloT('stem.epidemic.exp_frozen_sr', 'Baseline frozen at R0 {r0}, {v}% vaccinated, peak infected {pk}%. Change one slider to compare against this dashed baseline.'), { r0: r0.toFixed(1), v: Math.round(vaccRate), pk: peakI.toFixed(1) }));
+              };
+              var tryChange = function(label, patch) {
+                var next = Object.assign({ hoverDay: null, sirRunNote: null, stochasticSummary: null }, patch);
+                if (!hasBase) next.lastRunParams = snapshotCur();
+                updMulti(next);
+                announceToSR(epiFill(__alloT('stem.epidemic.exp_tried_sr', 'Applied single-variable trial: {label}. Comparing solid curve against dashed baseline.'), { label: label }));
+              };
+              var baseM = hasBase ? summarizeEpidemicRun(lastRunData, lastRunParams.vaccRate, lastRunParams.r0) : null;
+              var peakDiff = baseM ? (peakI - baseM.peakInfected) : 0;
+              var dayDiff = baseM ? (peakDay - baseM.peakDay) : 0;
+              var attackDiff = baseM ? (totalInf - baseM.attackRate) : 0;
+              var casesDiff = baseM ? Math.round(((baseM.attackRate - totalInf) / 100) * popSize) : 0;
+              var targetHit = herdApplies && herdThresh > 0 ? Math.min(95, Math.ceil(herdThresh)) : null;
+              return h('div', {
+                'data-epi-experiment-bar': 'true',
+                className: 'rounded-xl border p-2.5 space-y-2',
+                style: ctx.isContrast
+                  ? { background: '#000000', borderColor: '#ffff00', color: '#ffffff' }
+                  : { background: '#eef2ff', borderColor: '#c7d2fe', color: '#1e293b' }
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('span', { className: 'text-xs font-black', style: { color: ctx.isContrast ? '#ffff00' : '#312e81' } },
+                    hasBase
+                      ? epiFill(__alloT('stem.epidemic.exp_active_hdr', '⚖️ Comparing against dashed baseline (R₀={r0}, Vax={v}%)'), { r0: Number(lastRunParams.r0).toFixed(1), v: Math.round(Number(lastRunParams.vaccRate) || 0) })
+                      : __alloT('stem.epidemic.exp_idle_hdr', '🧪 Controlled Experiment: Freeze a baseline, then change one variable')),
+                  h('div', { className: 'flex flex-wrap gap-1.5' },
+                    h('button', { type: 'button', 'data-epi-freeze-btn': 'true', className: 'epi-exp-btn epi-exp-btn-primary', onClick: freezeBase },
+                      hasBase ? __alloT('stem.epidemic.exp_refreeze', '📌 Update baseline') : __alloT('stem.epidemic.exp_freeze', '📌 Freeze baseline')),
+                    hasBase && h('button', { type: 'button', className: 'epi-exp-btn', onClick: function() { updMulti({ r0: lastRunParams.r0, vaccRate: lastRunParams.vaccRate, infectPeriod: lastRunParams.infectPeriod, hoverDay: null, sirRunNote: null }); announceToSR(__alloT('stem.epidemic.exp_restored_sr', 'Restored baseline settings.')); } },
+                      __alloT('stem.epidemic.exp_restore', '↺ Restore baseline')),
+                    hasBase && h('button', { type: 'button', className: 'epi-exp-btn', onClick: function() { upd('lastRunParams', null); announceToSR(__alloT('stem.epidemic.exp_cleared_sr', 'Cleared dashed baseline comparison.')); } },
+                      __alloT('stem.epidemic.exp_clear', 'Clear'))
+                  )
+                ),
+                h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.epidemic.exp_trials_group', 'One-variable trial shortcuts') },
+                  h('span', { className: 'text-[0.6875rem] font-bold', style: { color: ctx.isContrast ? '#ffffff' : '#4338ca' } }, __alloT('stem.epidemic.exp_try_one', 'Try one change:')),
+                  h('button', { type: 'button', 'data-epi-trial': 'vacc25', className: 'epi-exp-btn', onClick: function() { tryChange('+25% Vaccination', { vaccRate: Math.min(95, Math.round(vaccRate + 25)) }); } },
+                    __alloT('stem.epidemic.exp_trial_vacc25', '💉 +25% Vaccination')),
+                  targetHit != null && h('button', { type: 'button', 'data-epi-trial': 'herd', className: 'epi-exp-btn', onClick: function() { tryChange('Herd Threshold (' + targetHit + '%)', { vaccRate: targetHit }); } },
+                    epiFill(__alloT('stem.epidemic.exp_trial_herd', '🛡️ Hit Herd Threshold ({pct}%)'), { pct: targetHit })),
+                  h('button', { type: 'button', 'data-epi-trial': 'halveR0', className: 'epi-exp-btn', onClick: function() { tryChange('Halve R₀', { r0: Math.max(0.5, Math.round(r0 * 5) / 10) }); } },
+                    __alloT('stem.epidemic.exp_trial_halve_r0', '✂️ Halve R₀'))
+                ),
+                hasBase && baseM && h('div', { 'data-epi-baseline-delta': 'true', className: 'grid gap-1.5 text-[0.6875rem]', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))' } },
+                  [
+                    {
+                      label: __alloT('stem.epidemic.exp_delta_peak', 'Peak Infected Δ'),
+                      val: baseM.peakInfected.toFixed(1) + '% → ' + peakI.toFixed(1) + '%',
+                      sub: (Math.abs(peakDiff) < 0.05 ? '= Unchanged' : (peakDiff < 0 ? '▼ ' + peakDiff.toFixed(1) + ' pts' : '▲ +' + peakDiff.toFixed(1) + ' pts')) + (peakI <= HOSP_CAPACITY_PCT ? ' · ✓ Under cap' : ' · Over 5% cap')
+                    },
+                    {
+                      label: __alloT('stem.epidemic.exp_delta_day', 'Peak Timing Δ'),
+                      val: 'd' + baseM.peakDay + ' → d' + peakDay,
+                      sub: dayDiff === 0 ? '= Same day' : (dayDiff > 0 ? '→ +' + dayDiff + 'd delayed' : '← ' + dayDiff + 'd earlier')
+                    },
+                    {
+                      label: __alloT('stem.epidemic.exp_delta_attack', 'Total Infected Δ'),
+                      val: baseM.attackRate.toFixed(1) + '% → ' + totalInf.toFixed(1) + '%',
+                      sub: casesDiff === 0 ? '= Same total' : (casesDiff > 0 ? '▼ ~' + fmtNum(casesDiff) + ' avoided' : '▲ ~' + fmtNum(Math.abs(casesDiff)) + ' more')
+                    },
+                    {
+                      label: __alloT('stem.epidemic.exp_delta_reff', 'Initial R_eff'),
+                      val: baseM.initialEffectiveR.toFixed(2) + ' → ' + effR0.toFixed(2),
+                      sub: effR0 < 1 ? '✓ Contained (< 1)' : '▲ Spreading (≥ 1)'
+                    }
+                  ].map(function(card) {
+                    return h('div', {
+                      key: card.label,
+                      className: 'min-w-0 break-words rounded-lg border px-2 py-1.5',
+                      style: ctx.isContrast
+                        ? { background: '#000000', borderColor: '#ffffff', color: '#ffffff' }
+                        : { background: '#ffffff', borderColor: '#c7d2fe', color: '#1e293b' }
+                    },
+                      h('div', { className: 'font-bold uppercase text-[0.625rem]', style: { color: ctx.isContrast ? '#ffff00' : '#4338ca' } }, card.label),
+                      h('div', { className: 'font-mono font-black text-xs mt-0.5' }, card.val),
+                      h('div', { className: 'font-semibold mt-0.5', style: { color: ctx.isContrast ? '#ffffff' : '#475569' } }, card.sub)
+                    );
+                  })
+                )
+              );
+            })(),
             (function () {
               var sir2d = renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null);
               if (!window.StemLab || !window.StemLab.StudyStage || !Array.isArray(sirData) || sirData.length < 2) return sir2d;
@@ -8588,12 +8709,12 @@ window.StemLab = window.StemLab || {
         // ── Badges panel (collapsed) ──
         h('details', { className: glassCard },
           h('summary', { className: 'text-xs font-bold text-slate-600 cursor-pointer' }, '\uD83C\uDFC6 Badges (' + Object.keys(_safePlainCopy(d.badges)).length + '/' + EPI_BADGES.length + ')'),
-          h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3' },
+          h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3' },
             EPI_BADGES.map(function(b) {
               var earned = _safeOwnGet(d.badges, b.id, false);
-              return h('div', { key: b.id, className: 'flex items-center gap-2 p-2 rounded-lg ' + (earned ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-400') },
-                h('span', { 'aria-hidden': 'true', className: 'text-lg' + (earned ? '' : ' grayscale') }, b.icon),
-                h('div', null,
+              return h('div', { key: b.id, className: 'min-w-0 flex items-center gap-2 p-2 rounded-lg ' + (earned ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-400') },
+                h('span', { 'aria-hidden': 'true', className: 'shrink-0 text-lg' + (earned ? '' : ' grayscale') }, b.icon),
+                h('div', { className: 'min-w-0 break-words' },
                   h('p', { className: 'text-[0.6875rem] font-bold ' + (earned ? 'text-amber-700' : 'text-slate-600') }, b.name),
                   h('p', { className: 'text-[0.6875rem] text-slate-600' }, __alloT('stem.epidemic.' + (b.id) + '_desc', b.desc))
                 )

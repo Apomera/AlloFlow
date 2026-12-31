@@ -942,6 +942,9 @@
     "mol_solid_hint": "Particles vibrate near fixed positions. To see a solid melt, open Molecular.",
     "mol_apart": "apart",
     "mol_average": "average",
-    "mol_tab": "Molecular"
+    "mol_tab": "Molecular",
+    "print_sheet_btn": "🖨️ Printable Lab Sheet",
+    "print_sheet_aria": "Download printable Particle Lab 3D lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Particle Lab 3D lab sheet."
   }
 }

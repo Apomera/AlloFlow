@@ -7632,5 +7632,20 @@
     }
   });
 
+  // Scoped WCAG 1.4.10 / 1.4.12 narrow-viewport reflow guard (<=420px)
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-bakingScience-reflow-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-bakingScience-reflow-css';
+    st.textContent = '[data-stem-tool-shell="bakingScience"]{overflow-x:clip;max-width:100%}' +
+      '@media(max-width:420px){[data-stem-tool-shell="bakingScience"] *{box-sizing:border-box;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important}' +
+      '[data-stem-tool-shell="bakingScience"] > *{overflow-x:clip!important}' +
+      '[data-stem-tool-shell="bakingScience"] :is(.whitespace-nowrap,button,a,label,span,strong,h1,h2,h3,h4,p,legend,li,summary,div){white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}' +
+      '[data-stem-tool-shell="bakingScience"] :is(.shrink-0,.flex-shrink-0){flex-shrink:1!important}' +
+      '[data-stem-tool-shell="bakingScience"] :is(.grid,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)!important}' +
+      '[data-stem-tool-shell="bakingScience"] :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea,fieldset){width:100%!important;max-width:100%!important;min-width:0!important}}';
+    document.head.appendChild(st);
+  })();
+
   console.log('[StemLab] bakingScience tool registered');
 })();

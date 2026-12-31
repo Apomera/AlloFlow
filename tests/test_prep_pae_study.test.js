@@ -1922,6 +1922,89 @@ describe('Adult education offline study file', () => {
     expect(page).toContain('Save for Offline Home Use (~87 MB)');
     expect($('pae-offline-save-btn').textContent).not.toContain('~80 MB');
   });
+
+  it('supports Phase 18+19 16-language studio chrome, 8 spoken tab orientation guides, PPS Parent Bridge, Pre->Post Growth Chart SVG, Bilingual LESLLA audio, and Point-Tap-Speak cards', () => {
+    const audioCalls = [];
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        w.Audio = class FakeAudio {
+          constructor(src) { this.src = src || ''; this.playbackRate = 1; }
+          canPlayType() { return 'probably'; }
+          play() { audioCalls.push({ src: this.src, rate: this.playbackRate }); return Promise.resolve(); }
+          pause() {}
+          removeAttribute() {}
+        };
+      },
+    });
+    const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+
+    // 1. All 8 spoken home-language orientation buttons present & route EN -> lib-guide-<k>.mp3
+    const guideKeys = ['welcome', 'esol', 'hiset', 'casas', 'uscis', 'diglit', 'career', 'hours'];
+    for (const k of guideKeys) {
+      const btn = win.document.querySelector('button.pae-home-guide-btn[data-guide-key="' + k + '"]');
+      expect(btn, 'home-guide ' + k).not.toBeNull();
+      btn.click();
+      expect(audioCalls.at(-1).src).toBe('./pae_bridge_audio/lib-guide-' + k + '.mp3');
+    }
+
+    // 2. Switch across ar, so, km, fa -> spoken orientation URLs, live studio chrome, and Bilingual LESLLA audio
+    const setLang = code => {
+      $('ui-lang').value = code;
+      $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+    for (const code of ['ar', 'so', 'km', 'fa']) {
+      setLang(code);
+      const s = rawI18n.languages[code].strings;
+      win.document.querySelector('button.pae-home-guide-btn[data-guide-key="esol"]').click();
+      expect(audioCalls.at(-1).src).toBe('./pae_bridge_audio/' + code + '/lib-guide-esol.mp3');
+      expect($('read-along-lab-mount').querySelector('.pae-ra-listen-btn').textContent).toBe(s.studioListen);
+      expect($('vocab-flashcard-mount').querySelector('.pae-vocab-flip-btn').textContent).toBe(s.studioFlipCard);
+      expect($('casas-listening-mount').querySelector('.pae-casas-listen-play').textContent).toBe(s.studioListen);
+      expect($('career-resume-mount').querySelector('.pae-resume-print-btn').textContent).toBe(s.studioPrint);
+      const numHomeBtn = $('prelit-numeracy-mount').querySelector('.pae-num-home-btn');
+      expect(numHomeBtn.hidden).toBe(false);
+      numHomeBtn.click();
+      expect(audioCalls.at(-1).src).toBe('./pae_bridge_audio/' + code + '/leslla-num-money-01.mp3');
+    }
+
+    // 3. Point, Tap & Speak Communication Cards (5 settings, bilingual EN + AR RTL playback)
+    setLang('ar');
+    click('studio-tab-esol');
+    expect($('tap-speak-cats').querySelectorAll('button')).toHaveLength(5);
+    const firstCard = $('tap-speak-grid').querySelector('.tap-speak-card');
+    expect(firstCard).not.toBeNull();
+    expect(firstCard.querySelector('.tap-speak-half.is-home').getAttribute('dir')).toBe('rtl');
+    firstCard.querySelector('.tap-speak-half.is-en .tap-speak-play-btn').click();
+    expect(audioCalls.at(-1).src).toContain('/en/');
+    firstCard.querySelector('.tap-speak-half.is-home .tap-speak-play-btn').click();
+    expect(audioCalls.at(-1).src).toContain('/ar/');
+
+    // 4. PPS Parent & Family Digital Bridge + Quick-Find jump + Clear All wipe
+    setLang('en');
+    click('studio-tab-dashboard');
+    const qf = $('pae-quick-find-input');
+    qf.value = 'infinite campus';
+    qf.dispatchEvent(new win.Event('input', { bubbles: true }));
+    const ppsHit = $('pae-quick-find-list').querySelector('button.quick-find-hit');
+    expect(ppsHit.dataset.quickFindId).toBe('pps-parent-bridge');
+    ppsHit.click();
+    expect($('tab-diglit').hidden).toBe(false);
+    expect($('pps-parent-bridge-mount').textContent).toContain('Sample Student');
+    $('pps-parent-bridge-mount').querySelector('[data-pps-item-id="pps-campus-01"] [data-choice-idx="0"]').click();
+    expect($('pps-parent-bridge-mount').textContent).toContain('1 of 7 completed');
+    click('pae-next-student-btn');
+    expect($('pps-parent-bridge-mount').textContent).toContain('0 of 7 completed');
+
+    // 5. Pre -> Post Diagnostic Growth SVG Chart inside Diagnostic summary AND Waitlist Study Summary Slip (screen + print)
+    click('diag-start-a');
+    click('diag-submit');
+    expect($('diag-growth-chart-mount').hidden).toBe(false);
+    expect($('diag-growth-chart-mount').querySelector('svg[data-diag-growth-svg="strands"]')).not.toBeNull();
+    expect($('waitlist-slip-preview').querySelector('svg[data-diag-growth-svg="strands"]')).not.toBeNull();
+    click('waitlist-slip-print-btn');
+    expect($('printed').querySelector('svg[data-diag-growth-svg="strands"]')).not.toBeNull();
+  });
 });
 
 describe('Test Prep Hub study download', () => {

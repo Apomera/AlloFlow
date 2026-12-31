@@ -1030,6 +1030,23 @@
     "storybook_failed": "Storybook export could not be completed.",
     "storybook_segments": "{completed} of {total} segments",
     "storybook_progress_aria": "Narration export progress",
-    "storybook_progress_valuetext": "{completed} of {total} segments ({percent}%)"
+    "storybook_progress_valuetext": "{completed} of {total} segments ({percent}%)",
+    "class_vote_ai_disabled_toast": "Class Vote stays ON while Student AI is disabled (enable Student AI in session settings for individual student adventures).",
+    "teacher_key_panel_aria": "Private teacher answer key and misconceptions",
+    "filter_source_paragraphs_aria": "Filter source reading paragraphs",
+    "filter_source_placeholder": "Find a keyword or ¶ number...",
+    "clear_source_filter_aria": "Clear source paragraph filter",
+    "rationale_placeholder": "Optional: In ¶__, the text explains..., so this choice avoids...",
+    "live_rationale_check_aria": "Live rationale check",
+    "live_draft_check_aria": "Live draft check",
+    "class_vote_ballot_aria": "Class vote ballot",
+    "send_idea_teacher_aria": "Send written idea to teacher",
+    "write_idea_placeholder": "Write your idea for the next move...",
+    "write_idea_aria": "Write your idea for the next move",
+    "class_ideas_voting_aria": "Class ideas and ranked choice voting",
+    "voting_method_aria": "Voting method",
+    "voting_timer_aria": "Voting timer",
+    "vote_timer_aria": "Vote timer",
+    "rubric_criterion_placeholder": "e.g., Textual Evidence"
   }
 }

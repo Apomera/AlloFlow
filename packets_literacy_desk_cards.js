@@ -135,9 +135,11 @@
       '.unit-strip{border:1px dashed #124e45;border-radius:6px;padding:4px 7px;background:#eef6f3;font-size:.75rem;margin-bottom:5px}' +
       '.card-foot{font-size:.69rem;color:#444;margin-top:4px}' +
       '.cut{border:0;border-top:2px dashed #555;margin:13px 0 4px}.cut-lbl{margin:0 0 9px;text-align:center;font-size:.73rem;color:#444}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.desk-card,.box,.pill,.unit-strip,.cb{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{@page{margin:8mm}body{margin:0;padding:0;max-width:none}.desk-card{border-color:#000}.box h2,.pill strong{color:#000}}' +
-      '</style>\n</head>\n<body>\n' +
-      cardsHtml + '\n</body>\n</html>\n';
+      '</style>\n</head>\n<body>\n<main>\n' +
+      cardsHtml + '\n</main>\n</body>\n</html>\n';
   }
 
   function buildMorphologySyllableDeskCardHtml(opts) {
@@ -880,14 +882,16 @@
       '.ca-ff{border-color:#b45309;background:#fffbeb}.ca-ff h2{color:#78350f}' +
       '.ff-tag{display:inline-block;padding:0 4px;border:1px solid #78350f;border-radius:4px;font-size:.7rem;font-weight:800;color:#78350f;margin-right:3px}' +
       '.ca-foot{margin-top:8px;font-size:.74rem;color:#444}' +
+      '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}' +
+      '@media(forced-colors:active){body,.ca-sec,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{@page{margin:8mm}body{margin:0;padding:0;max-width:none}.ca-sec{border-color:#000}h1,.ca-sec h2,th{color:#000}}' +
-      '</style>\n</head>\n<body>\n' +
+      '</style>\n</head>\n<body>\n<main>\n' +
       '<header class="ca-head"><h1>' + escHtml(title) + '</h1><p class="ca-sub">Use home-language strengths to unlock academic English words across Science, ELA, Social Studies &amp; Math.</p></header>\n' +
       '<section class="ca-sec" data-section="patterns"><h2>1. Five High-Utility Cognate Ending Shortcuts</h2><ul class="ca-list">' + patHtml + '</ul></section>\n' +
-      '<section class="ca-sec" data-section="cognates"><h2>2. High-Frequency Academic Cognates (EN / ES / FR / PT)</h2><div class="ca-table-wrap"><table><thead><tr><th>English</th><th>Espa\u00f1ol</th><th>Fran\u00e7ais</th><th>Portugu\u00eas</th></tr></thead><tbody>' + cogRows + '</tbody></table></div></section>\n' +
+      '<section class="ca-sec" data-section="cognates"><h2>2. High-Frequency Academic Cognates (EN / ES / FR / PT)</h2><div class="ca-table-wrap"><table aria-label="High-frequency academic cognates across English, Spanish, French, and Portuguese"><thead><tr><th scope="col">English</th><th scope="col">Espa\u00f1ol</th><th scope="col">Fran\u00e7ais</th><th scope="col">Portugu\u00eas</th></tr></thead><tbody>' + cogRows + '</tbody></table></div></section>\n' +
       '<section class="ca-sec ca-ff" data-section="false-friends"><h2>3. Watch-Out False Friends (Look Similar, Different Meanings)</h2><ul class="ca-list">' + ffHtml + '</ul></section>\n' +
       '<footer class="ca-foot">AlloFlow Packets · Printable Bilingual Cognate Anchor Chart · Zero scripts · Zero accounts · Runs without AI.</footer>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
 
     return {
       html: html,
@@ -926,13 +930,15 @@
       'th,td{border:1px solid #94a3b8;padding:6px 8px;text-align:left}th{background:#eef6f3;color:#124e45}' +
       'td{height:28px}.rl-day{width:82px;font-weight:700}.rl-min{width:76px}' +
       '.rl-foot{margin-top:10px;font-size:.74rem;color:#444}' +
+      '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}' +
+      '@media(forced-colors:active){body,.rl-tips,table,th,td{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}' +
       '@media print{@page{margin:8mm}body{margin:0;padding:0;max-width:none}th{color:#000}td{height:24px}}' +
-      '</style>\n</head>\n<body>\n' +
+      '</style>\n</head>\n<body>\n<main>\n' +
       '<header class="rl-head"><div><h1>' + escHtml(title) + '</h1><p class="rl-sub">Read for 15&ndash;20 minutes a day (book, magazine, or offline AlloFlow Packet), then share 1 detail aloud with a partner or family member.</p></div><div class="rl-who">Reader Name / Code: ___________________</div></header>\n' +
       '<div class="rl-tips"><strong>4-Point Reading Reminder:</strong> Expression (match feeling) &middot; Phrasing (scoop words smoothly) &middot; Smoothness (fix tricky words) &middot; Pace (clear, steady speed).</div>\n' +
-      '<div class="rl-wrap"><table><thead><tr><th>Session</th><th>Book / Passage Title &amp; One Favorite Word</th><th>Minutes</th><th>Quick Check-Off</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>\n' +
+      '<div class="rl-wrap"><table aria-label="Independent and family reading log"><thead><tr><th scope="col">Session</th><th scope="col">Book / Passage Title &amp; One Favorite Word</th><th scope="col">Minutes</th><th scope="col">Quick Check-Off</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>\n' +
       '<footer class="rl-foot">AlloFlow Packets · Printable K–12 Independent &amp; Family Reading Log · Zero scripts · Zero accounts · Runs without AI.</footer>\n' +
-      '</body>\n</html>\n';
+      '</main>\n</body>\n</html>\n';
 
     return {
       html: html,

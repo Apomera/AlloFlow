@@ -126,6 +126,9 @@ function validateI18n(i18n) {
     'offlineHomeTitle', 'offlineHomeSaveBtn', 'offlineHomeClearBtn',
     'offlineHomeHint', 'offlineHomeDownloading', 'offlineHomeReady',
     'offlineHomeCleared', 'offlineHomeUnsupported', 'offlineHomeError',
+    'listenInHomeLang',
+    'libGuideWelcome', 'libGuideEsol', 'libGuideHiset', 'libGuideCasas',
+    'libGuideUscis', 'libGuideDiglit', 'libGuideCareer', 'libGuideHours',
   ];
   for (const key of requiredV3Keys) {
     if (!enKeys.includes(key)) throw Error('Missing required v3 i18n key: ' + key);
@@ -403,6 +406,14 @@ function validatePrelitPhonics(pl) {
       throw Error('Invalid LESLLA survivalNumeracy item ' + String(item && item.id));
     }
     validateChoiceRationales(item.choiceRationales, 4, 'LESLLA numeracy ' + item.id);
+    if (!item.localizedAudioText || typeof item.localizedAudioText !== 'object') {
+      throw Error('Missing localizedAudioText for LESLLA numeracy ' + item.id);
+    }
+    for (const lang of requiredLangs) {
+      if (typeof item.localizedAudioText[lang] !== 'string' || !item.localizedAudioText[lang].trim()) {
+        throw Error('Missing localizedAudioText ' + lang + ' for LESLLA numeracy ' + item.id);
+      }
+    }
     numIds.add(item.id);
     numCatCounts[item.category] += 1;
   }
@@ -1074,6 +1085,60 @@ function validateHisetLabs(hl) {
   return hl;
 }
 
+function validatePpsParentBridge(pb) {
+  if (!pb || typeof pb.title !== 'string' || !pb.title.trim() ||
+      typeof pb.disclaimer !== 'string' || !pb.disclaimer.trim() ||
+      !pb.campusPortal || !pb.classroomMessaging) {
+    throw Error('Invalid root structure in pps_parent_bridge.json.');
+  }
+  const serialized = JSON.stringify(pb);
+  if (/https?:\/\/|<\/script|\beval\s*\(|\bFunction\s*\(|\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b|SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|\bfetch\(/i.test(serialized)) {
+    throw Error('pps_parent_bridge.json violated security/privacy/offline invariant.');
+  }
+  const cp = pb.campusPortal;
+  if (typeof cp.studentLabel !== 'string' || !cp.studentLabel.trim() ||
+      !Array.isArray(cp.attendance) || cp.attendance.length !== 4 ||
+      !Array.isArray(cp.grades) || cp.grades.length !== 4 ||
+      !cp.schoolInfo || typeof cp.schoolInfo.busRoute !== 'string' || !cp.schoolInfo.busRoute.trim() ||
+      typeof cp.schoolInfo.nursePhone !== 'string' || !cp.schoolInfo.nursePhone.trim() ||
+      typeof cp.schoolInfo.officeHours !== 'string' || !cp.schoolInfo.officeHours.trim() ||
+      !Array.isArray(cp.tasks) || cp.tasks.length !== 4) {
+    throw Error('Invalid campusPortal structure in pps_parent_bridge.json.');
+  }
+  const cm = pb.classroomMessaging;
+  if (!Array.isArray(cm.scenarios) || cm.scenarios.length !== 3) {
+    throw Error('Expected 3 classroomMessaging scenarios in pps_parent_bridge.json.');
+  }
+  const ids = new Set();
+  for (const t of cp.tasks) {
+    if (!t || typeof t.id !== 'string' || !t.id.trim() || ids.has(t.id) ||
+        typeof t.prompt !== 'string' || !t.prompt.trim() ||
+        !Array.isArray(t.choices) || t.choices.length !== 4 || new Set(t.choices).size !== 4 ||
+        t.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+        !Number.isInteger(t.answerIndex) || t.answerIndex < 0 || t.answerIndex > 3 ||
+        typeof t.rationale !== 'string' || !t.rationale.trim()) {
+      throw Error('Invalid PPS campusPortal task ' + String(t && t.id));
+    }
+    validateChoiceRationales(t.choiceRationales, 4, 'PPS campus task ' + t.id);
+    ids.add(t.id);
+  }
+  for (const s of cm.scenarios) {
+    if (!s || typeof s.id !== 'string' || !s.id.trim() || ids.has(s.id) ||
+        typeof s.context !== 'string' || !s.context.trim() ||
+        typeof s.teacherNote !== 'string' || !s.teacherNote.trim() ||
+        typeof s.prompt !== 'string' || !s.prompt.trim() ||
+        !Array.isArray(s.choices) || s.choices.length !== 4 || new Set(s.choices).size !== 4 ||
+        s.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+        !Number.isInteger(s.answerIndex) || s.answerIndex < 0 || s.answerIndex > 3 ||
+        typeof s.rationale !== 'string' || !s.rationale.trim()) {
+      throw Error('Invalid PPS classroomMessaging scenario ' + String(s && s.id));
+    }
+    validateChoiceRationales(s.choiceRationales, 4, 'PPS classroom scenario ' + s.id);
+    ids.add(s.id);
+  }
+  return pb;
+}
+
 // Keep the reader and reflow controls inside the one-file, hash-pinned page.
 // Only the browser preference fallback is omitted. The page provides a
 // session-only quiet toggle and listens for the host's UDL events.
@@ -1127,6 +1192,7 @@ function buildPaeStudy() {
   const careerResumeTemplates = validateCareerResumeTemplates(JSON.parse(source('career_resume_templates.json')));
   const casasListening = validateCasasListening(JSON.parse(source('casas_listening_steps.json')));
   const hisetLabs = validateHisetLabs(JSON.parse(source('hiset_science_social_lab.json')));
+  const ppsParentBridge = validatePpsParentBridge(JSON.parse(source('pps_parent_bridge.json')));
   // Use the bundled Kazuhiko Arase encoder (MIT), excluding its HTML/image
   // renderers. The study library draws its own accessible SVG from the matrix.
   const qr = fs.readFileSync(path.join(root, 'qrcode.js'), 'utf8').replace(/\r\n/g, '\n')
@@ -1175,6 +1241,7 @@ function buildPaeStudy() {
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
     domainLessons, esolLab, readAlongStories, l1Bridge,
     vocabFlashcards, careerResumeTemplates, casasListening, hisetLabs,
+    ppsParentBridge,
   };
   content.extraBridgeAudio = buildExtraLibraryAudioMap(content);
   const data = JSON.stringify(content).replace(/</g, '\\u003c');

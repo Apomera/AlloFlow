@@ -5862,7 +5862,7 @@
             action: ht('open_quiz', 'Open quiz and practice') }
         ];
         return h('section', { className: 'micro-workspace-home', 'data-microbiology-focus': 'true', 'aria-labelledby': 'micro-workspace-title' },
-          h('style', null, '.micro-workspace-home{box-sizing:border-box;max-width:1200px;width:100%;margin:0 auto;padding:28px 24px;color:var(--allo-stem-text,#e2e8f0);font-size:14px;line-height:1.6}.micro-workspace-home *{box-sizing:border-box}.micro-workspace-home h3{font-size:30px;line-height:1.2;margin:5px 0 12px}.micro-workspace-home h4{font-size:18px;margin:0}.micro-workspace-home p{margin:8px 0 14px}.micro-workspace-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#7dd3fc}.micro-workspace-intro{max-width:780px}.micro-workspace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0 18px}.micro-workspace-card{min-width:0;display:flex;flex-direction:column;padding:20px;border:1px solid #475569;border-radius:14px;background:var(--allo-stem-panel,#1e293b)}.micro-workspace-card header{display:flex;align-items:center;gap:10px}.micro-workspace-card header>span{font-size:24px}.micro-workspace-status{font-size:11px;letter-spacing:.4px;color:#94a3b8}.micro-workspace-status[data-started=true]{color:#7dd3fc}.micro-workspace-metric{border-bottom:1px solid #475569;padding-bottom:14px}.micro-workspace-metric strong{font-size:30px;font-variant-numeric:tabular-nums;color:#6ee7b7;display:block}.micro-workspace-metric span{font-size:12px;color:#cbd5e1}.micro-workspace-detail{font-size:12px;color:#cbd5e1;margin-top:auto!important;min-height:40px}.micro-workspace-home button{min-height:44px;border:1px solid #64748b;border-radius:8px;padding:10px 12px;background:#0f172a;color:#e2e8f0;font:inherit;font-size:13px;cursor:pointer}.micro-workspace-card button{width:100%;margin-top:10px}.micro-workspace-home button:hover{border-color:#6ee7b7}.micro-workspace-home button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.micro-workspace-footer{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#cbd5e1}.micro-workspace-footer p{max-width:700px;margin:0}.theme-contrast .micro-workspace-home :is(h3,h4,p,span,strong){color:#ffff00}.theme-contrast .micro-workspace-home :is(button,.micro-workspace-card){background:#000;color:#ffff00;border-color:#ffff00}@media(max-width:600px){.micro-workspace-home{padding:20px 12px}.micro-workspace-home h3{font-size:26px}.micro-workspace-card{padding:18px}.micro-workspace-footer button{width:100%}}'),
+          h('style', null, '.micro-workspace-home{box-sizing:border-box;max-width:1200px;width:100%;margin:0 auto;padding:14px 18px;color:var(--allo-stem-text,#e2e8f0);font-size:14px;line-height:1.55}.micro-workspace-home *{box-sizing:border-box}.micro-workspace-home h3{font-size:24px;line-height:1.2;margin:3px 0 8px}.micro-workspace-home h4{font-size:17px;margin:0}.micro-workspace-home p{margin:5px 0 10px}.micro-workspace-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#7dd3fc}.micro-workspace-intro{max-width:780px}.micro-workspace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:14px 0 12px}.micro-workspace-card{min-width:0;display:flex;flex-direction:column;padding:14px;border:1px solid #475569;border-radius:14px;background:var(--allo-stem-panel,#1e293b)}.micro-workspace-card header{display:flex;align-items:center;gap:10px}.micro-workspace-card header>span{font-size:22px}.micro-workspace-status{font-size:11px;letter-spacing:.4px;color:#94a3b8}.micro-workspace-status[data-started=true]{color:#7dd3fc}.micro-workspace-metric{border-bottom:1px solid #475569;padding-bottom:10px}.micro-workspace-metric strong{font-size:26px;font-variant-numeric:tabular-nums;color:#6ee7b7;display:block}.micro-workspace-metric span{font-size:12px;color:#cbd5e1}.micro-workspace-detail{font-size:12px;color:#cbd5e1;margin-top:auto!important;min-height:36px}.micro-workspace-home button{min-height:44px;border:1px solid #64748b;border-radius:8px;padding:8px 12px;background:#0f172a;color:#e2e8f0;font:inherit;font-size:13px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}.micro-workspace-card button{width:100%;margin-top:8px}.micro-workspace-home button:hover{border-color:#6ee7b7}.micro-workspace-home button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.micro-workspace-footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#cbd5e1}.micro-workspace-footer p{max-width:700px;margin:0}.theme-contrast .micro-workspace-home :is(h3,h4,p,span,strong){color:#ffff00}.theme-contrast .micro-workspace-home :is(button,.micro-workspace-card,.micro-growth-bench){background:#000!important;color:#ffff00!important;border-color:#ffff00!important}@media(max-width:600px){.micro-workspace-home{padding:12px 10px}.micro-workspace-home h3{font-size:22px}.micro-workspace-card{padding:12px}.micro-workspace-footer button{width:100%}}'),
           h('style', null, '.micro-workspace-home .micro-workspace-next{background:#064e3b;border-color:#6ee7b7;color:#ecfdf5;font-weight:750;overflow-wrap:anywhere}.theme-contrast .micro-workspace-home .micro-workspace-next{background:#000;border-color:#ffff00;color:#ffff00}'),
           h('header', { className: 'micro-workspace-intro' },
             h('p', { className: 'micro-workspace-kicker' }, ht('kicker', 'OBSERVE · TEST · EXPLAIN · REVISIT')),
@@ -5881,6 +5881,113 @@
                 onClick: function() { openActivity(card.tab, destination.anchor, destination, card.id); } }, destination.label) : null,
               h('button', { type: 'button', onClick: function() { openActivity(card.tab, card.anchor, null, card.id); } }, card.action));
           })),
+          (function() {
+            var gb = (d._growthBench && typeof d._growthBench === 'object') ? d._growthBench : {};
+            var SPECIES = [
+              { id: 'ecoli', label: __alloT('stem.microbiology.gb_ecoli', 'E. coli (20 min)'), gMin: 20, tMin: 180 },
+              { id: 'saureus', label: __alloT('stem.microbiology.gb_saureus', 'S. aureus (30 min)'), gMin: 30, tMin: 180 },
+              { id: 'yeast', label: __alloT('stem.microbiology.gb_yeast', 'Yeast (90 min)'), gMin: 90, tMin: 180 },
+              { id: 'mtb', label: __alloT('stem.microbiology.gb_mtb', 'M. tuberculosis (900 min)'), gMin: 900, tMin: 180 }
+            ];
+            var curSp = SPECIES.filter(function(s) { return s.id === gb.species; })[0] || SPECIES[0];
+            var gMin = (typeof gb.gMin === 'number' && gb.gMin > 0) ? gb.gMin : curSp.gMin;
+            var tMin = (typeof gb.tMin === 'number' && gb.tMin > 0) ? gb.tMin : 180;
+            var base = (gb.baseline && typeof gb.baseline === 'object' && gb.baseline.gMin > 0 && gb.baseline.tMin > 0) ? gb.baseline : null;
+            var nGen = tMin / gMin;
+            var log10Mult = nGen * 0.3010299956639812;
+            var fmtMult = function(gen, lg) {
+              if (gen <= 18) {
+                var v = Math.pow(2, gen);
+                return (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString()) + '\u00d7';
+              }
+              return '10^' + lg.toFixed(2) + '\u00d7';
+            };
+            var baseGen = base ? (base.tMin / base.gMin) : null;
+            var baseLog10 = base ? (baseGen * 0.3010299956639812) : null;
+            var deltaGen = base ? (nGen - baseGen) : null;
+            var deltaLog10 = base ? (log10Mult - baseLog10) : null;
+            var fmtRatio = function() {
+              if (!base) return '\u2014';
+              var sign = deltaGen >= 0 ? '+' : '';
+              var foldStr = Math.abs(deltaGen) <= 18
+                ? (Math.pow(2, deltaGen) < 10 ? Math.pow(2, deltaGen).toFixed(2) : Math.round(Math.pow(2, deltaGen)).toLocaleString()) + '\u00d7'
+                : '10^' + (deltaLog10 >= 0 ? '+' : '') + deltaLog10.toFixed(2) + '\u00d7';
+              return sign + deltaGen.toFixed(2) + ' gen (' + foldStr + ')';
+            };
+            var maxLog = Math.max(6, log10Mult, baseLog10 || 0);
+            var curBarW = Math.max(6, Math.min(340, (log10Mult / maxLog) * 340));
+            var baseX = base ? (104 + Math.max(4, Math.min(340, (baseLog10 / maxLog) * 340))) : null;
+            var commitGb = function(patch, msg) {
+              var next = Object.assign({ species: curSp.id, gMin: gMin, tMin: tMin, baseline: base }, patch);
+              upd({ _growthBench: next });
+              if (msg && typeof announceToSR === 'function') announceToSR(msg);
+            };
+            return h('div', {
+              className: 'micro-growth-bench',
+              'data-micro-growth-bench': 'true',
+              role: 'region',
+              'aria-label': __alloT('stem.microbiology.gb_region_aria', 'Binary Fission and Doubling-Time Proof Bench'),
+              style: { margin: '12px 0', padding: '14px', borderRadius: 14, border: '1px solid #475569', background: 'var(--allo-stem-panel, #0f172a)' }
+            },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                h('h4', { style: { margin: 0, fontSize: 15, fontWeight: 800, color: '#6ee7b7' } }, __alloT('stem.microbiology.gb_title', 'Binary Fission & Doubling-Time Proof Bench')),
+                h('span', { style: { fontSize: 12, color: '#cbd5e1', fontFamily: 'monospace' } }, 'N(t) = N\u2080 \u00b7 2^(t / g) \u00b7 t = ' + tMin + ' min \u00b7 g = ' + gMin + ' min')
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }, role: 'group', 'aria-label': __alloT('stem.microbiology.gb_controls_aria', 'Doubling-time comparison trials') },
+                SPECIES.map(function(sp) {
+                  var active = curSp.id === sp.id && gMin === sp.gMin;
+                  return h('button', {
+                    key: sp.id, type: 'button', 'data-micro-growth-trial': sp.id, 'aria-pressed': active ? 'true' : 'false',
+                    onClick: function() { commitGb({ species: sp.id, gMin: sp.gMin, tMin: sp.tMin }, __alloT('stem.microbiology.gb_sr_updated', 'Doubling-time bench updated.')); },
+                    style: active
+                      ? { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid #6ee7b7', background: '#064e3b', color: '#ecfdf5', fontSize: 12, fontWeight: 800 }
+                      : { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1px solid #64748b', background: '#020617', color: '#e2e8f0', fontSize: 12, fontWeight: 700 }
+                  }, sp.label);
+                }),
+                h('button', {
+                  type: 'button', 'data-micro-growth-trial': 'double-time',
+                  onClick: function() { commitGb({ tMin: Math.min(1440, Math.round(tMin * 2)) }, __alloT('stem.microbiology.gb_sr_doubled', 'Incubation time doubled on growth bench.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1.5px solid #38bdf8', background: '#0c4a6e', color: '#e0f2fe', fontSize: 12, fontWeight: 800 }
+                }, __alloT('stem.microbiology.gb_double_time', 'Double Time (2\u00d7 t)')),
+                h('button', {
+                  type: 'button', 'data-micro-growth-action': 'freeze',
+                  onClick: function() { commitGb({ baseline: { species: curSp.id, gMin: gMin, tMin: tMin } }, __alloT('stem.microbiology.gb_sr_frozen', 'Growth baseline frozen.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1px solid #94a3b8', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700 }
+                }, __alloT('stem.microbiology.gb_freeze', 'Freeze Baseline')),
+                base ? h('button', {
+                  type: 'button', 'data-micro-growth-action': 'restore',
+                  onClick: function() { commitGb({ species: base.species, gMin: base.gMin, tMin: base.tMin }, __alloT('stem.microbiology.gb_sr_restored', 'Growth baseline restored.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1px solid #fbbf24', background: '#451a03', color: '#fef3c7', fontSize: 12, fontWeight: 700 }
+                }, __alloT('stem.microbiology.gb_restore', 'Restore Baseline')) : null,
+                base ? h('button', {
+                  type: 'button', 'data-micro-growth-action': 'clear',
+                  onClick: function() { commitGb({ baseline: null }, __alloT('stem.microbiology.gb_sr_cleared', 'Growth baseline cleared.')); },
+                  style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, border: '1px solid #64748b', background: '#0f172a', color: '#cbd5e1', fontSize: 12, fontWeight: 700 }
+                }, __alloT('stem.microbiology.gb_clear', 'Clear Baseline')) : null
+              ),
+              h('svg', { role: 'img', 'aria-label': __alloT('stem.microbiology.gb_svg_aria', 'Log-scale binary fission population multiplier bar comparing current growth state against any frozen baseline.'), 'data-micro-growth-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: '#020617', border: '1px solid #334155', marginBottom: 10 } },
+                h('text', { x: 10, y: 20, fill: '#cbd5e1', fontSize: 10, fontWeight: 800 }, 'LOG10 GROWTH'),
+                h('rect', { x: 104, y: 10, width: 340, height: 18, rx: 4, fill: '#0f172a', stroke: '#334155', strokeWidth: 1 }),
+                h('rect', { x: 104, y: 10, width: curBarW, height: 18, rx: 4, fill: microCvdSafe ? '#009E73' : '#10b981' }),
+                baseX !== null ? h('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '3 2' }) : null,
+                h('text', { x: 104, y: 46, fill: '#6ee7b7', fontSize: 10, fontWeight: 800 }, 'n = ' + nGen.toFixed(2) + ' gen \u00b7 2^n = ' + fmtMult(nGen, log10Mult)),
+                h('text', { x: 104, y: 60, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + baseGen.toFixed(2) + ' gen \u00b7 ' + fmtRatio()) : __alloT('stem.microbiology.gb_hint', 'Freeze a baseline, then click Double Time (2\u00d7 t) to prove 2^(2n) = (2^n)\u00b2.'))
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 8 } },
+                [
+                  { id: 'gen', k: __alloT('stem.microbiology.gb_card_gen', 'Generations (n = t/g)'), v: nGen.toFixed(2) + ' gen', sub: 't=' + tMin + 'm / g=' + gMin + 'm' },
+                  { id: 'mult', k: __alloT('stem.microbiology.gb_card_mult', 'Population Factor (2^n)'), v: fmtMult(nGen, log10Mult), sub: 'log10 = ' + log10Mult.toFixed(2) },
+                  { id: 'delta', k: __alloT('stem.microbiology.gb_card_delta', 'Scaling vs Baseline'), v: fmtRatio(), sub: base ? ('Base g=' + base.gMin + 'm, t=' + base.tMin + 'm') : __alloT('stem.microbiology.gb_no_base', 'No baseline frozen') }
+                ].map(function(card) {
+                  return h('div', { key: card.id, 'data-micro-growth-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: '#020617', border: '1px solid #334155', minWidth: 0 } },
+                    h('div', { style: { fontSize: 11, color: '#94a3b8', fontWeight: 700 } }, card.k),
+                    h('div', { style: { fontSize: 15, color: '#6ee7b7', fontWeight: 900, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                    h('div', { style: { fontSize: 11, color: '#cbd5e1' } }, card.sub)
+                  );
+                })
+              )
+            );
+          })(),
           h('footer', { className: 'micro-workspace-footer' },
             h('p', null, ht('footer', 'Counts describe the work currently in this lab. Open an activity to review its evidence or download an available notebook.')))
         );
@@ -10497,14 +10604,14 @@
           '.quiz-choice-card:hover { background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.4); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.05); }\n' +
           '.quiz-choice-card.selected { background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #6ee7b7; font-weight: 600; box-shadow: 0 0 12px rgba(16, 185, 129, 0.1); }\n' +
           '.quiz-choice-card:focus-visible { outline: 2px solid #10b981 !important; outline-offset: 2px !important; }\n' +
-          '.micro-header-shell { padding: 14px 16px; border-bottom: 1px solid var(--allo-stem-border, #1e293b); background: linear-gradient(135deg, #064e3b, #082f49 52%, var(--allo-stem-canvas, #0f172a)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }\n' +
-          '.micro-header-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 280px; }\n' +
-          '.micro-header-emblem { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 13px; display: grid; place-items: center; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(110, 231, 183, 0.35); }\n' +
+          '.micro-header-shell { padding: 10px 14px; border-bottom: 1px solid var(--allo-stem-border, #1e293b); background: linear-gradient(135deg, #064e3b, #082f49 52%, var(--allo-stem-canvas, #0f172a)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }\n' +
+          '.micro-header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 280px; }\n' +
+          '.micro-header-emblem { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(110, 231, 183, 0.35); }\n' +
           '.micro-subject-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(6, 78, 59, 0.72); border: 1px solid rgba(110, 231, 183, 0.38); color: #a7f3d0; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }\n' +
-          '.micro-header-telemetry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }\n' +
-          '.micro-telemetry-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(2, 6, 23, 0.52); border: 1px solid rgba(148, 163, 184, 0.28); color: #e2e8f0; font-size: 11px; font-weight: 700; }\n' +
+          '.micro-header-telemetry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }\n' +
+          '.micro-telemetry-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(2, 6, 23, 0.52); border: 1px solid rgba(148, 163, 184, 0.28); color: #e2e8f0; font-size: 11px; font-weight: 700; }\n' +
           '.micro-telemetry-pill strong { color: #6ee7b7; font-weight: 900; }\n' +
-          '.micro-scale-svg { display: block; width: 258px; max-width: 100%; height: 68px; border-radius: 10px; border: 1px solid rgba(110, 231, 183, 0.28); background: rgba(2, 6, 23, 0.56); flex-shrink: 0; }\n' +
+          '.micro-scale-svg { display: block; width: 258px; max-width: 100%; height: 60px; border-radius: 10px; border: 1px solid rgba(110, 231, 183, 0.28); background: rgba(2, 6, 23, 0.56); flex-shrink: 0; }\n' +
           '.theme-contrast .selh-microbiology { background: #000 !important; color: #fff !important; }\n' +
           '.theme-contrast .micro-header-shell, .theme-contrast .micro-focus-panel, .theme-contrast .micro-tab-list { background: #000 !important; border-color: #fff !important; box-shadow: none !important; }\n' +
           '.theme-contrast .micro-header-emblem, .theme-contrast .micro-subject-badge, .theme-contrast .micro-telemetry-pill, .theme-contrast .micro-scale-svg { background: #000 !important; border: 2px solid #fff !important; color: #fff !important; }\n' +
@@ -10543,9 +10650,10 @@
                     }
                   },
                   style: microCvdSafe
-                    ? { background: '#0072B2', color: '#ffffff', border: '1.5px solid #56B4E9', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
-                    : { background: '#0f172a', color: '#e2e8f0', border: '1.5px solid #64748b', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
-                }, (microCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
+                    ? { minHeight: 44, background: '#0072B2', color: '#ffffff', border: '1.5px solid #56B4E9', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                    : { minHeight: 44, background: '#0f172a', color: '#e2e8f0', border: '1.5px solid #64748b', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                }, (microCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
+                h('button', { type: 'button', className: 'micro-library-toggle', style: { minHeight: 44, width: 'auto', margin: 0, padding: '6px 10px', fontSize: 12, whiteSpace: 'normal', overflowWrap: 'anywhere' }, 'aria-expanded': showFullMicroNav, onClick: function() { upd({ showMicroLibrary: !showFullMicroNav, tab: showFullMicroNav && MICRO_CORE_TABS.indexOf(d.tab) === -1 ? 'home' : d.tab }); } }, showFullMicroNav ? __alloT('stem.microbiology.hide_topic_library', 'Hide topic library') : __alloT('stem.microbiology.show_topic_library', 'Show topic library'))
               ),
               h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #cbd5e1)', marginTop: 2 } }, __alloT('stem.microbiology.ngss_ms_ls1_hs_ls1_hs_ls3_hs_ls4_2', 'NGSS MS-LS1 · HS-LS1 · HS-LS3 · HS-LS4')),
               h('div', { className: 'micro-header-telemetry' },
@@ -10577,7 +10685,7 @@
         microCvdSafe && h('div', {
           'data-microbiology-cvd-legend': '1',
           role: 'note',
-          'aria-label': 'Okabe-Ito Gram stain and bacterial colony key with shape and label cues',
+          'aria-label': __alloT('stem.microbiology.cvd_legend_aria', 'Okabe-Ito Gram stain and bacterial colony key with shape and label cues'),
           style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '8px 16px 0', padding: '6px 10px', borderRadius: 10, background: '#020617', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
         },
           [
@@ -10592,7 +10700,6 @@
             }, item.txt);
           })
         ),
-        h('button', { type: 'button', className: 'micro-library-toggle', style: { alignSelf: 'flex-end', width: 'auto', margin: '8px 16px' }, 'aria-expanded': showFullMicroNav, onClick: function() { upd({ showMicroLibrary: !showFullMicroNav, tab: showFullMicroNav && MICRO_CORE_TABS.indexOf(d.tab) === -1 ? 'home' : d.tab }); } }, showFullMicroNav ? __alloT('stem.microbiology.hide_topic_library', 'Hide topic library') : __alloT('stem.microbiology.show_topic_library', 'Show topic library')),
         tabBar,
         h('section', { id: 'micro-content', role: 'tabpanel', 'aria-labelledby': 'micro-tab-' + d.tab, tabIndex: 0, className: 'micro-content-region', 'aria-label': __alloT('stem.microbiology.tab_panel_content_aria', '{label} content').replace('{label}', currentMicroTab.label), style: { flex: 1, overflow: 'auto', minWidth: 0 } }, d.tab === 'home' ? renderWorkspaceHome() : body)
       );

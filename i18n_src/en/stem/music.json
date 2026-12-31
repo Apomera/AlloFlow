@@ -748,6 +748,27 @@
     "leg_adsr": "ADSR curtain",
     "leg_mod_wave": "Modulated wave",
     "leg_env_guide": "Amplitude guide",
-    "jump_3d_harmonics": "View 3D harmonics ↑"
+    "jump_3d_harmonics": "View 3D harmonics ↑",
+    "db_p_phone": "Phone 8 kHz · 60 dB",
+    "db_p_cd": "CD 44.1 kHz · 70 dB",
+    "db_p_master": "Studio 96 kHz · 80 dB",
+    "db_p_concert": "Hall 48 kHz · 90 dB",
+    "db_aria": "Digital audio Nyquist and decibel scaling proof bench",
+    "db_title": "Nyquist & Decibel Scaling Proof Bench",
+    "db_formula": "f_Nyq = fs / 2 · ΔI = 10^(ΔdB/10)",
+    "db_desc": "Compare digital sample-rate ceilings against logarithmic loudness: +10 dB multiplies acoustic power 10× while doubling fs doubles the alias-free Nyquist limit.",
+    "db_act_plus10db": "+10 dB Level (10× I)",
+    "db_act_double_fs": "2× Sample Rate (2× f_Nyq)",
+    "db_act_freeze": "Freeze Baseline",
+    "db_act_restore": "Restore Baseline",
+    "db_act_clear": "Clear",
+    "db_lbl_fs": "Sample rate:",
+    "db_lbl_nyq": "Nyquist ceiling:",
+    "db_lbl_spl": "Level:",
+    "db_lbl_ratio": "vs Baseline:",
+    "db_svg_aria": "Nyquist frequency ceiling and decibel loudness comparison bar",
+    "db_svg_nyq": "NYQUIST (kHz)",
+    "db_svg_hint": "Dashed 20 kHz tick = human hearing limit; freeze a baseline to compare ratios.",
+    "percent_valuetext": "{val} percent"
   }
 }

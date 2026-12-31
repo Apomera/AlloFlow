@@ -23688,6 +23688,140 @@ function CircuitActiveLessonLab(props) {
             names,labels,goal,applyMask,chooseGoal,openIdea,tracePaths,worked:data.worked,time:e=>showTools('time',e),sweep:e=>showTools('sweep',e),tests:e=>showTools('tests',e),selected:part,probes:ui.probes,fresh,schematic:ui.schematic,placeBlock:beginBlock,kit:chooseKit,guided:ui.drawer==='files'?cfGuideCopies(ctx,owner):null,incoming:ui.incoming,backToGuided,
             focus:id=>{const target=parts.find(p=>p.id===id);if(!target)return;patch({...reset,selection:[id],drawer:false,scrollX:target.x-viewW/2,scrollY:target.y-viewH/2});svg.current.focus();},
             close:dismiss,load:(b,options={})=>{focusGrid();commit(options.example?cfProjectCopy({board:b},fresh).board:b,{drawer:false,probes:options.probes||[],zoom:1,scrollX:0,scrollY:0,notice:'Design opened. Undo restores your last board.'},{replace:true,study:options.study,preserveStudy:options.preserveStudy,target:options.target,timing:options.timing||options.study?.timing,goal:'goal' in options?options.goal:learning.goal});}}))),
+      !goal&&!wide&&(function(){
+        const [mint,gold,blue,red]=CF_COLORS;
+        const makeProofBoard=kind=>{
+          const ps=[],ws=[];
+          const add=(id,type,x,y,rotation=0,value=CF_PARTS[type][1],closed=false)=>ps.push({id,type,x,y,rotation,value,closed});
+          const lead=(from,to,color,...bends)=>ws.push({id:'pw'+ws.length,from,to,color,bends:bends.map(([x,y])=>({x,y}))});
+          add('cell','battery',155,300,90,kind==='doubleV'?18:9);
+          if(kind==='series'){
+            add('b1','bulb',470,130,0,50);
+            add('b2','bulb',800,300,90,50);
+            lead('cell:a','b1:a',red,[155,130]);
+            lead('b1:b','b2:a',gold,[800,130]);
+            lead('b2:b','cell:b',blue,[800,475],[155,475]);
+          }else if(kind==='parallel'){
+            add('jt','junction',480,110);add('jb','junction',480,490);
+            add('b1','bulb',480,300,90,50);add('b2','bulb',790,300,90,50);
+            lead('cell:a','jt:a',red,[155,110]);
+            lead('jt:a','b1:a',gold);lead('b1:b','jb:a',blue);
+            lead('jt:a','b2:a',mint,[790,110]);lead('b2:b','jb:a',blue,[790,490]);
+            lead('jb:a','cell:b',blue,[155,490]);
+          }else{
+            add('b1','bulb',790,300,90,50);
+            lead('cell:a','b1:a',red,[155,130],[790,130]);
+            lead('b1:b','cell:b',blue,[790,475],[155,475]);
+          }
+          return {parts:ps,wires:ws};
+        };
+        const summarizeBoard=(b,res)=>{
+          const bats=(b.parts||[]).filter(p=>p.type==='battery');
+          const loads=(b.parts||[]).filter(p=>['bulb','resistor','led','motor','rheostat'].includes(p.type));
+          const rows=res&&res.rows||{};
+          const vTot=bats.reduce((s,p)=>s+Math.abs(p.value||0),0);
+          const iTot=bats.reduce((s,p)=>s+Math.abs(rows[p.id]?.current||0),0);
+          const pTot=loads.reduce((s,p)=>s+Math.abs(rows[p.id]?.power||0),0);
+          const rEq=iTot>1e-6&&vTot>0?vTot/iTot:null;
+          return {v:vTot,i:iTot,p:pTot,rEq,bulbs:loads.length};
+        };
+        const curMetrics=summarizeBoard(board,steady);
+        const pBase=ui.proofBase||null;
+        const pTrial=ui.proofTrial||null;
+        const runProof=kind=>{
+          const nextBoard=cfProjectCopy({board:makeProofBoard(kind),probes:[]},fresh).board;
+          let baseObj=pBase;
+          if(!baseObj){
+            if(curMetrics.i>1e-6){
+              baseObj={board:cfProjectCopy({board,probes:[]},fresh).board,metrics:curMetrics,label:__alloT('stem.circuit.ohms_prev_lbl','Previous circuit')};
+            }else{
+              const refB=makeProofBoard('single');
+              baseObj={board:cfProjectCopy({board:refB,probes:[]},fresh).board,metrics:summarizeBoard(refB,circuitFreeSolve(refB)),label:__alloT('stem.circuit.ohms_single_lbl','1 Bulb (9V, 50Ω)')};
+            }
+          }
+          commit(nextBoard,{probes:[],drawer:false,zoom:1,scrollX:0,scrollY:0,proofBase:baseObj,proofTrial:kind,notice:__alloT('stem.circuit.ohms_loaded_notice','Comparison circuit loaded. Undo restores your previous board.')},{replace:true});
+        };
+        const freezeCircuit=()=>{
+          if(curMetrics.i<=1e-6)return;
+          patch({proofBase:{board:cfProjectCopy({board,probes:[]},fresh).board,metrics:curMetrics,label:__alloT('stem.circuit.ohms_frozen_lbl','Frozen circuit')},proofTrial:null});
+        };
+        const restoreCircuit=()=>{
+          if(!pBase||!pBase.board)return;
+          const copy=cfProjectCopy({board:pBase.board,probes:[]},fresh).board;
+          commit(copy,{probes:[],drawer:false,zoom:1,scrollX:0,scrollY:0,proofBase:pBase,proofTrial:null,notice:__alloT('stem.circuit.ohms_restored_notice','Baseline circuit restored.')},{replace:true});
+        };
+        const clearProof=()=>patch({proofBase:null,proofTrial:null});
+        const maxI=Math.max(0.05,curMetrics.i,pBase?pBase.metrics.i:0);
+        const maxP=Math.max(0.5,curMetrics.p,pBase?pBase.metrics.p:0);
+        const iRatio=pBase&&pBase.metrics.i>1e-6?(curMetrics.i/pBase.metrics.i):null;
+        const pRatio=pBase&&pBase.metrics.p>1e-6?(curMetrics.p/pBase.metrics.p):null;
+        const lawText=!pBase?__alloT('stem.circuit.ohms_law_idle','Compare 1 bulb vs. 2 in series, 2 in parallel, or double voltage (18 V) to prove I = V / R and P = V² / R.')
+          :pTrial==='series'?__alloT('stem.circuit.ohms_law_series','Series rule: two 50 Ω bulbs double total R (100 Ω), halving current (0.50×) and total power (0.50×).')
+          :pTrial==='parallel'?__alloT('stem.circuit.ohms_law_parallel','Parallel rule: two 50 Ω branches halve equivalent R (25 Ω), doubling total current (2.00×) while each bulb keeps full 9 V.')
+          :pTrial==='doubleV'?__alloT('stem.circuit.ohms_law_doublev','Quadratic power law: doubling V (9 V → 18 V) doubles current (2.00×) and quadruples power (4.00×, P = V² / R).')
+          :__alloT('stem.circuit.ohms_law_custom','Comparing live circuit solver readings against your frozen baseline.');
+        return h('section',{
+          className:'cf-ohms-bench',
+          'data-circuit-ohms-bench':'true',
+          'aria-label':__alloT('stem.circuit.ohms_bench_title',"Ohm's Law & Series vs. Parallel Proof")
+        },
+          h('div',{className:'cf-ohms-head'},
+            h('strong',null,'⚡ '+__alloT('stem.circuit.ohms_bench_title',"Ohm's Law & Series vs. Parallel Proof")),
+            h('div',{className:'cf-ohms-actions'},
+              curMetrics.i>1e-6&&button('📌 '+__alloT('stem.circuit.ohms_freeze','Freeze circuit'),freezeCircuit,{'data-circuit-proof-freeze':'true',className:'cf-primary'}),
+              pBase&&button('↺ '+__alloT('stem.circuit.ohms_restore','Restore baseline'),restoreCircuit,{'data-circuit-proof-restore':'true'}),
+              pBase&&button(__alloT('stem.circuit.ohms_clear','Clear'),clearProof,{'data-circuit-proof-clear':'true'})
+            )
+          ),
+          h('div',{className:'cf-ohms-trials',role:'group','aria-label':__alloT('stem.circuit.ohms_trials_group','Controlled circuit comparison trials')},
+            button('💡 '+__alloT('stem.circuit.ohms_btn_single','1 Bulb (9V, 50Ω)'),()=>runProof('single'),{'data-circuit-proof-trial':'single','aria-pressed':pTrial==='single'}),
+            button('⛓️ '+__alloT('stem.circuit.ohms_btn_series','2 Bulbs Series'),()=>runProof('series'),{'data-circuit-proof-trial':'series','aria-pressed':pTrial==='series'}),
+            button('🔀 '+__alloT('stem.circuit.ohms_btn_parallel','2 Bulbs Parallel'),()=>runProof('parallel'),{'data-circuit-proof-trial':'parallel','aria-pressed':pTrial==='parallel'}),
+            button('🔋 '+__alloT('stem.circuit.ohms_btn_doublev','Double Voltage (18V)'),()=>runProof('doubleV'),{'data-circuit-proof-trial':'doubleV','aria-pressed':pTrial==='doubleV'})
+          ),
+          (curMetrics.i>1e-6||pBase)&&h('div',{className:'cf-ohms-grid','data-circuit-proof-delta':'true'},
+            h('div',{className:'cf-ohms-card'},
+              h('small',null,__alloT('stem.circuit.ohms_card_i','Total Current I')),
+              h('b',null,pBase?(cfFormat(pBase.metrics.i,'A')+' → '+cfFormat(curMetrics.i,'A')):cfFormat(curMetrics.i,'A')),
+              iRatio!==null&&h('span',null,(iRatio>1.01?'▲ ':iRatio<0.99?'▼ ':'= ')+iRatio.toFixed(2)+'×')
+            ),
+            h('div',{className:'cf-ohms-card'},
+              h('small',null,__alloT('stem.circuit.ohms_card_p','Total Power P')),
+              h('b',null,pBase?(cfFormat(pBase.metrics.p,'W')+' → '+cfFormat(curMetrics.p,'W')):cfFormat(curMetrics.p,'W')),
+              pRatio!==null&&h('span',null,(pRatio>1.01?'▲ ':pRatio<0.99?'▼ ':'= ')+pRatio.toFixed(2)+'×')
+            ),
+            h('div',{className:'cf-ohms-card'},
+              h('small',null,__alloT('stem.circuit.ohms_card_r','Equivalent R')),
+              h('b',null,curMetrics.rEq!=null?(curMetrics.rEq.toFixed(1)+' Ω'):'∞ (Open)'),
+              pBase&&pBase.metrics.rEq!=null&&h('span',null,'Base '+pBase.metrics.rEq.toFixed(1)+' Ω')
+            ),
+            h('div',{className:'cf-ohms-card'},
+              h('small',null,__alloT('stem.circuit.ohms_card_rule','Circuit Law')),
+              h('span',null,lawText)
+            )
+          ),
+          (curMetrics.i>1e-6||pBase)&&h('svg',{
+            'data-circuit-proof-svg':'true',
+            viewBox:'0 0 360 70',
+            role:'img',
+            'aria-label':'Current '+cfFormat(curMetrics.i,'A')+', Power '+cfFormat(curMetrics.p,'W')+(pBase?(' compared with baseline '+cfFormat(pBase.metrics.i,'A')+', '+cfFormat(pBase.metrics.p,'W')):''),
+            style:{width:'100%',maxWidth:540,height:'auto',display:'block'}
+          },
+            h('text',{x:4,y:20,fontSize:10.5,fontWeight:700,fill:'#9df6d9'},'Current I'),
+            h('rect',{x:68,y:8,width:200,height:14,rx:4,fill:'#081926',stroke:'#36586c',strokeWidth:1}),
+            pBase&&h('rect',{x:68,y:8,width:Math.min(200,(pBase.metrics.i/maxI)*200),height:14,rx:4,fill:'none',stroke:'#ffda93',strokeWidth:1.6,strokeDasharray:'4 2'}),
+            h('rect',{x:68,y:10,width:Math.min(200,(curMetrics.i/maxI)*200),height:10,rx:3,fill:'#66e1c6'}),
+            h('text',{x:274,y:20,fontSize:10.5,fontWeight:800,fill:'#ebf6ff'},cfFormat(curMetrics.i,'A')),
+            h('text',{x:4,y:48,fontSize:10.5,fontWeight:700,fill:'#ffe1a1'},'Power P'),
+            h('rect',{x:68,y:36,width:200,height:14,rx:4,fill:'#081926',stroke:'#36586c',strokeWidth:1}),
+            pBase&&h('rect',{x:68,y:36,width:Math.min(200,(pBase.metrics.p/maxP)*200),height:14,rx:4,fill:'none',stroke:'#9df6d9',strokeWidth:1.6,strokeDasharray:'4 2'}),
+            h('rect',{x:68,y:38,width:Math.min(200,(curMetrics.p/maxP)*200),height:10,rx:3,fill:'#fbbf24'}),
+            h('text',{x:274,y:48,fontSize:10.5,fontWeight:800,fill:'#ebf6ff'},cfFormat(curMetrics.p,'W')),
+            h('text',{x:68,y:65,fontSize:10,fontWeight:600,fill:'#a8c4d5'},'Solid: live circuit · Dashed: frozen baseline')
+          ),
+          !(curMetrics.i>1e-6||pBase)&&h('p',{className:'cf-ohms-note'},lawText)
+        );
+      })(),
       focusFooter,
       !studio&&supportLists);
   }
@@ -23705,7 +23839,7 @@ function CircuitActiveLessonLab(props) {
      one row for the workspace switch and the editor on larger screens. */
   .stem-lab-scroll-region .cf-studio{
     position:relative;container-name:cf-space;container-type:inline-size;
-    margin:-15px max(-14px,calc(50% - 800px)) 0;
+    margin:-12px 0 0;max-width:100%;overflow-x:hidden;
   }
   .stem-lab-scroll-region .cf-studio:has(.cf-wide){container-type:normal}
   @container cf-space (min-width:352px){
@@ -23781,8 +23915,16 @@ function CircuitActiveLessonLab(props) {
     }
   }
   @media(max-width:570px){
-    .stem-lab-scroll-region .cf-studio{margin:-16px -18px 0}
+    .stem-lab-scroll-region .cf-studio{margin:-10px 0 0}
   }
+  .cf-ohms-bench{border-top:1px solid var(--cf-edge);background:#0c2030;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:100%;overflow-x:hidden}
+  .cf-ohms-head,.cf-ohms-actions,.cf-ohms-trials{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .cf-ohms-head{justify-content:space-between}
+  .cf-ohms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px}
+  .cf-ohms-card{background:#091826;border:1px solid #325064;border-radius:9px;padding:7px 9px;display:flex;flex-direction:column;gap:2px}
+  .cf-ohms-card small{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#a8c4d5;font-weight:700}
+  .cf-ohms-card b{font:700 13px ui-monospace,monospace;color:#ffe1a1}
+  .cf-ohms-card span,.cf-ohms-note{font-size:11.5px;line-height:1.35;color:#cbe0ec;margin:0}
   `;
   const CF_STYLE=`
   .cf-lab{
@@ -27161,7 +27303,7 @@ function CircuitActiveLessonLab(props) {
               return h('div', { className: 'mt-3 bg-slate-900/40 border border-blue-500/20 rounded-xl p-3' },
                 h('p', { className: 'text-[0.6875rem] font-bold text-blue-400 uppercase tracking-wider mb-1' }, "⚡ " + __alloT('stem.circuit.response_curve_title', 'Circuit response: current vs voltage')),
                 h('p', { className: 'text-[0.625rem] text-slate-300 mb-2' }, (solved.hasLED ? __alloT('stem.circuit.led_curve_desc', 'LED turn-on creates a bend. This curve uses the same LED model as your live measurements.') : __alloT('stem.circuit.ohm_iv_desc', 'For a fixed resistance, current rises in a straight line with voltage (slope = 1/R). Steeper = lower resistance.'))),
-                h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': (solved.hasLED ? 'Current versus voltage includes an LED turn-on threshold; at ' : 'Current versus voltage is a straight line through the origin; at ') + voltage + ' volts the current is ' + current.toFixed(3) + ' amps.' },
+                h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': (solved.hasLED ? __alloT('stem.circuit.iv_curve_led_aria', 'Current versus voltage includes an LED turn-on threshold; at {volts} volts the current is {amps} amps.') : __alloT('stem.circuit.iv_curve_linear_aria', 'Current versus voltage is a straight line through the origin; at {volts} volts the current is {amps} amps.')).replace('{volts}', voltage).replace('{amps}', current.toFixed(3)) },
                   h('line', { x1: pl, y1: pt, x2: pl, y2: H - pb, stroke: '#334155', strokeWidth: 1 }),
                   h('line', { x1: pl, y1: H - pb, x2: W - pr, y2: H - pb, stroke: '#334155', strokeWidth: 1 }),
                   h('polyline', { points:sweep.map(function(p) {return sx(p.v)+','+sy(p.i);}).join(' '), fill:'none', stroke: '#38bdf8', strokeWidth: 2 }),

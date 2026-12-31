@@ -118,6 +118,12 @@
     "study_views": "Timeline views",
     "study_leg_rail": "Time axis",
     "study_leg_evt": "Events",
-    "study_leg_span": "Selected span"
+    "study_leg_span": "Selected span",
+    "export_sr": "Downloaded offline timeline chronology (.txt).",
+    "export_aria": "Download offline chronology notes as text",
+    "export_btn": "⬇ Export .txt",
+    "print_sheet_btn": "🖨️ Lab Sheet",
+    "print_sheet_aria": "Download printable Timeline Studio chronology lab sheet (.html)",
+    "print_sheet_sr": "Downloaded printable Timeline Studio lab sheet."
   }
 }

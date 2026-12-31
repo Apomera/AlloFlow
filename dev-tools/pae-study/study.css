@@ -3174,6 +3174,285 @@ html[data-theme="contrast"] .quick-find-hit-badge {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Phase 18: 1-Tap 16-Language Spoken Home-Language Orientation Bar */
+.pae-home-guide-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .7rem;
+  margin: .65rem 0;
+}
+.pae-home-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  max-width: 100%;
+  padding: .5rem .95rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--teal);
+  background: var(--pale);
+  color: #0b3c39;
+  font-weight: 700;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pae-home-guide-btn:hover {
+  background: #d7efe9;
+  text-decoration: none;
+}
+.pae-home-guide-ico {
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.pae-home-guide-stop {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.pae-home-guide-note {
+  margin-top: 0;
+  color: var(--muted);
+}
+html[data-theme="warm"] .pae-home-guide-btn {
+  background: var(--pale);
+  color: #0b3c39;
+  border-color: var(--teal);
+}
+html[data-theme="night"] .pae-home-guide-btn {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-home-guide-btn:hover {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-home-guide-note {
+  color: #d1d5db;
+}
+html[data-theme="contrast"] .pae-home-guide-btn {
+  background: #e6f4f2;
+  color: #000000;
+  border: 2px solid #000000;
+}
+/* Phase 19: PPS Parent Bridge, Pre->Post Diagnostic Growth Chart, Bilingual LESLLA & Point-Tap-Speak Cards */
+.pae-num-home-btn {
+  background: var(--pale);
+  color: #0b3c39;
+  border-color: var(--teal);
+  font-weight: 700;
+}
+html[data-theme="night"] .pae-num-home-btn {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+.pae-diag-growth-wrap {
+  margin: .85rem 0;
+  padding: .85rem;
+  border-radius: .75rem;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #162f39;
+}
+.pae-diag-growth-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+.pae-diag-growth-title {
+  margin: 0 0 .45rem;
+  font-size: 1rem;
+  font-weight: 750;
+  color: #162f39;
+}
+html[data-theme="night"] .pae-diag-growth-wrap {
+  background: #ffffff;
+  color: #162f39;
+  border-color: #475569;
+}
+.tap-speak-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-top: .6rem;
+}
+.tap-speak-lang-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 650;
+  font-size: .92rem;
+}
+.tap-speak-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+  gap: .75rem;
+  margin-top: .75rem;
+}
+.tap-speak-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: .85rem;
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  background: var(--paper);
+}
+.tap-speak-half {
+  padding: .85rem .95rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+.tap-speak-half.is-en {
+  background: #f4faf8;
+  border-bottom: 1.5px dashed var(--line);
+}
+.tap-speak-half.is-home {
+  background: var(--paper);
+}
+.tap-speak-phrase-en {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.tap-speak-phrase-home {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.tap-speak-play-btn {
+  justify-self: start;
+  min-height: 2.75rem;
+}
+.pae-pps-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem;
+}
+.pae-pps-banner {
+  padding: .75rem .95rem;
+  border-radius: .75rem;
+  border: 1.5px solid var(--teal);
+  background: var(--pale);
+  color: #0b3c39;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem .85rem;
+}
+.pae-pps-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: .55rem;
+}
+.pae-pps-info-card {
+  padding: .65rem .8rem;
+  border-radius: .65rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  gap: .15rem;
+}
+.pae-pps-missing-badge {
+  display: inline-block;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 750;
+  background: #fff5f5;
+  color: #8c1d18;
+  border: 1px solid #b83227;
+}
+.pae-pps-ok-badge {
+  display: inline-block;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 750;
+  background: #effaf2;
+  color: #144d30;
+  border: 1px solid #226b46;
+}
+.pae-pps-msg-card {
+  padding: .8rem .95rem;
+  border-radius: .75rem;
+  border: 1.5px solid var(--line);
+  background: #f8fbfb;
+  color: var(--ink);
+  display: grid;
+  gap: .45rem;
+}
+html[data-theme="warm"] .tap-speak-card,
+html[data-theme="warm"] .tap-speak-half.is-home,
+html[data-theme="warm"] .pae-pps-info-card,
+html[data-theme="warm"] .pae-pps-msg-card {
+  background: var(--paper);
+}
+html[data-theme="warm"] .tap-speak-half.is-en {
+  background: var(--pale);
+}
+html[data-theme="night"] .tap-speak-card,
+html[data-theme="night"] .tap-speak-half.is-home,
+html[data-theme="night"] .pae-pps-info-card,
+html[data-theme="night"] .pae-pps-msg-card {
+  background: #1e293b;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+html[data-theme="night"] .tap-speak-half.is-en {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .tap-speak-phrase-en,
+html[data-theme="night"] .tap-speak-phrase-home {
+  color: #ffffff;
+}
+html[data-theme="night"] .pae-pps-banner {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #5eead4;
+}
+html[data-theme="night"] .pae-pps-missing-badge {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #f87171;
+}
+html[data-theme="night"] .pae-pps-ok-badge {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+html[data-theme="contrast"] .tap-speak-card,
+html[data-theme="contrast"] .pae-pps-info-card,
+html[data-theme="contrast"] .pae-pps-msg-card {
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+html[data-theme="contrast"] .pae-pps-banner,
+html[data-theme="contrast"] .tap-speak-half.is-en {
+  background: #e6f4f2;
+  color: #000000;
+  border-color: #000000;
+}
+@media (max-width: 30rem) {
+  .tap-speak-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 25rem) {
   .row .row-actions { grid-area: auto; justify-content: flex-start }
 }

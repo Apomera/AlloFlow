@@ -2135,7 +2135,9 @@
         ref: canvasRef,
         'data-organism-entropy-canvas': 'true',
         role: 'img',
-        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        'data-a11y-static': 'true',
+        'aria-labelledby': uid + '-heading',
+        'aria-describedby': uid + '-caption',
         style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
       }),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },

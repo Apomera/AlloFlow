@@ -9094,7 +9094,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return el('div', {
       className: 'cvd-bar rocks-cvd-bar',
       'data-rocks-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 6px', padding: '5px 8px', borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }
     },
       el('button', {
         type: 'button',
@@ -11579,7 +11579,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             // Header
 
             React.createElement("div", {
-              className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3",
+              className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-2.5 mb-1.5",
               "data-rocks-header": "responsive",
               onKeyDown: function (e) {
                 if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -11628,8 +11628,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 upd('_cvdPalette', next);
                 if (typeof ctx.announceToSR === 'function') {
                   ctx.announceToSR(next
-                    ? 'Okabe-Ito colorblind-safe igneous, sedimentary, and metamorphic texture symbols enabled.'
-                    : 'Standard Rocks & Minerals palette restored.');
+                    ? __alloT('stem.rocks.cvd_enabled_sr', 'Okabe-Ito colorblind-safe igneous, sedimentary, and metamorphic texture symbols enabled.')
+                    : __alloT('stem.rocks.cvd_restored_sr', 'Standard Rocks & Minerals palette restored.'));
                 }
               },
               onExportSheet: function(isCvd) {
@@ -11640,14 +11640,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   cvdSafe: isCvd
                 });
                 if (typeof ctx.announceToSR === 'function') {
-                  ctx.announceToSR('Rocks & Minerals printable lab sheet downloaded as HTML.');
+                  ctx.announceToSR(__alloT('stem.rocks.export_sheet_sr', 'Rocks & Minerals printable lab sheet downloaded as HTML.'));
                 }
               }
             }),
 
             // Challenges Progress Card
             React.createElement("details", {
-              className: "rk-progress mb-3 rounded-xl border border-slate-200", "data-rk-progress-panel": true, "data-rk-deck": d.deckOpen === true ? "open" : "closed",
+              className: "rk-progress mb-1.5 rounded-xl border border-slate-200", "data-rk-progress-panel": true, "data-rk-deck": d.deckOpen === true ? "open" : "closed",
               open: d.deckOpen === true,
               onToggle: function (e) { var o = !!(e.currentTarget && e.currentTarget.open); if (o !== (d.deckOpen === true)) upd('deckOpen', o); }
             },
@@ -11814,7 +11814,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               var longHintModes = ['mystery', 'workbench', 'weathHunt'];
               return React.createElement('div', {
                 className: 'rk-mode-hero', 'data-rk-mode-hero': mode,
-                style: { '--rk-accent': meta.accent, '--rk-soft': meta.soft }
+                style: { '--rk-accent': meta.accent, '--rk-soft': meta.soft, padding: '8px 12px', marginBottom: 8 }
               },
                 React.createElement('div', { className:'rk-hero-symbol', 'aria-hidden': 'true' }, rkActivityIcon(h, mode, 28)),
                 React.createElement('div', { className: 'rk-hero-copy' },
@@ -12217,6 +12217,97 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         React.createElement("p", { className: "text-xs text-slate-700 leading-snug mb-2" },
                           __alloT('stem.rocks.env_takeaway', "The same place makes the same kind of rock, which is why geologists can read an old beach in a sandstone or a vanished volcano in a basalt.")),
                         React.createElement("button", { type: "button", onClick: start, className: "px-3 py-1 rounded-lg text-xs font-black bg-emerald-800 text-white hover:bg-emerald-900" }, "↻ " + __alloT('stem.rocks.env_again', "Play another round")))))
+                );
+              })(),
+              (function () {
+                var rb = (d._rockBench && typeof d._rockBench === 'object') ? d._rockBench : {};
+                var SPECIMENS = [
+                  { id: 'quartz', label: __alloT('stem.rocks.db_quartz', 'Quartz (2.65)'), rho: 2.65 },
+                  { id: 'calcite', label: __alloT('stem.rocks.db_calcite', 'Calcite (2.71)'), rho: 2.71 },
+                  { id: 'pyrite', label: __alloT('stem.rocks.db_pyrite', 'Pyrite (5.01)'), rho: 5.01 },
+                  { id: 'galena', label: __alloT('stem.rocks.db_galena', 'Galena (7.58)'), rho: 7.58 },
+                  { id: 'gold', label: __alloT('stem.rocks.db_gold', 'Gold (19.32)'), rho: 19.32 }
+                ];
+                var cur = SPECIMENS.filter(function (s) { return s.id === rb.id; })[0] || SPECIMENS[0];
+                var massG = (typeof rb.massG === 'number' && rb.massG > 0) ? rb.massG : 100;
+                var rho = cur.rho;
+                var volCm3 = massG / rho;
+                var base = (rb.baseline && typeof rb.baseline === 'object' && rb.baseline.rho > 0 && rb.baseline.massG > 0) ? rb.baseline : null;
+                var baseVol = base ? (base.massG / base.rho) : null;
+                var maxRho = 20;
+                var barW = Math.max(8, Math.min(340, (rho / maxRho) * 340));
+                var baseX = base ? (96 + Math.max(4, Math.min(340, (base.rho / maxRho) * 340))) : null;
+                var surfaceBg = isContrast ? '#000000' : '#ffffff';
+                var cardBg = isContrast ? '#000000' : '#f8fafc';
+                var ink = isContrast ? '#ffff00' : '#0f172a';
+                var subInk = isContrast ? '#ffffff' : '#334155';
+                var borderCol = isContrast ? '#ffff00' : '#cbd5e1';
+                var accentFill = isContrast ? '#ffff00' : (d._cvdPalette ? '#0072B2' : '#b45309');
+                var commitRb = function (patch, srKey, srFb) {
+                  var next = Object.assign({ id: cur.id, massG: massG, baseline: base }, patch);
+                  upd('_rockBench', next);
+                  if (typeof announceToSR === 'function') announceToSR(__alloT(srKey, srFb));
+                };
+                return React.createElement('section', {
+                  'data-rocks-density-bench': 'true',
+                  'aria-label': __alloT('stem.rocks.db_region_aria', 'Mineral Specific Gravity and Intensive Density Proof Bench'),
+                  style: { marginTop: 12, padding: 12, borderRadius: 12, border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, background: surfaceBg, color: ink, maxWidth: '100%', boxSizing: 'border-box' }
+                },
+                  React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                    React.createElement('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: ink } }, __alloT('stem.rocks.db_title', 'Mineral Specific Gravity & Intensive Density Bench')),
+                    React.createElement('span', { style: { fontSize: 12, fontWeight: 700, color: subInk, fontFamily: 'monospace' } }, '\u03c1 = m / V \u00b7 m = ' + massG + ' g')
+                  ),
+                  React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.rocks.db_controls_aria', 'Mineral density trials') },
+                    SPECIMENS.map(function (sp) {
+                      var active = sp.id === cur.id;
+                      return React.createElement('button', {
+                        key: sp.id, type: 'button', 'data-rocks-density-trial': sp.id, 'aria-pressed': active ? 'true' : 'false',
+                        onClick: function () { commitRb({ id: sp.id }, 'stem.rocks.db_sr_specimen', 'Mineral density bench specimen updated.'); },
+                        style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#92400e') : cardBg, color: active ? (isContrast ? '#000000' : '#ffffff') : ink, border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#78350f') : borderCol) }
+                      }, sp.label);
+                    }),
+                    React.createElement('button', {
+                      type: 'button', 'data-rocks-density-trial': 'double-mass',
+                      onClick: function () { commitRb({ massG: Math.min(800, Math.round(massG * 2)) }, 'stem.rocks.db_sr_doubled', 'Sample mass doubled while specific gravity stays constant.'); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#075985') }
+                    }, __alloT('stem.rocks.db_double_mass', 'Double Mass (2\u00d7 m)')),
+                    React.createElement('button', {
+                      type: 'button', 'data-rocks-density-action': 'freeze',
+                      onClick: function () { commitRb({ baseline: { id: cur.id, rho: rho, massG: massG } }, 'stem.rocks.db_sr_frozen', 'Mineral density baseline frozen.'); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: ink, border: '1.5px solid ' + borderCol }
+                    }, __alloT('stem.rocks.db_freeze', 'Freeze Baseline')),
+                    base ? React.createElement('button', {
+                      type: 'button', 'data-rocks-density-action': 'restore',
+                      onClick: function () { commitRb({ id: base.id, massG: base.massG }, 'stem.rocks.db_sr_restored', 'Mineral density baseline restored.'); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#78350f', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#d97706') }
+                    }, __alloT('stem.rocks.db_restore', 'Restore Baseline')) : null,
+                    base ? React.createElement('button', {
+                      type: 'button', 'data-rocks-density-action': 'clear',
+                      onClick: function () { commitRb({ baseline: null }, 'stem.rocks.db_sr_cleared', 'Mineral density baseline cleared.'); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: cardBg, color: subInk, border: '1px solid ' + borderCol }
+                    }, __alloT('stem.rocks.db_clear', 'Clear Baseline')) : null
+                  ),
+                  React.createElement('svg', { role: 'img', 'aria-label': __alloT('stem.rocks.db_svg_aria', 'Specific gravity bar comparing selected mineral density in grams per cubic centimeter against any frozen baseline.'), 'data-rocks-density-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: cardBg, border: '1px solid ' + borderCol, marginBottom: 8 } },
+                    React.createElement('text', { x: 10, y: 20, fill: ink, fontSize: 10, fontWeight: 800 }, 'DENSITY g/cm\u00b3'),
+                    React.createElement('rect', { x: 96, y: 10, width: 340, height: 18, rx: 4, fill: isContrast ? '#000000' : '#e2e8f0', stroke: borderCol, strokeWidth: 1 }),
+                    React.createElement('rect', { x: 96, y: 10, width: barW, height: 18, rx: 4, fill: accentFill }),
+                    baseX !== null ? React.createElement('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: isContrast ? '#00ff00' : '#0f172a', strokeWidth: 2, strokeDasharray: '3 2' }) : null,
+                    React.createElement('text', { x: 96, y: 46, fill: ink, fontSize: 10, fontWeight: 800 }, cur.label + ' \u00b7 m = ' + massG + ' g \u2192 V = ' + volCm3.toFixed(2) + ' cm\u00b3'),
+                    React.createElement('text', { x: 96, y: 60, fill: subInk, fontSize: 10, fontWeight: 700 }, base ? ('Baseline \u03c1 = ' + base.rho.toFixed(2) + ' \u00b7 \u03c1 ' + (rho / base.rho).toFixed(2) + '\u00d7 \u00b7 V ' + (volCm3 / baseVol).toFixed(2) + '\u00d7') : __alloT('stem.rocks.db_hint', 'Freeze a baseline, then click Double Mass (2\u00d7 m) to verify \u03c1 is intensive.'))
+                  ),
+                  React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                    [
+                      { id: 'rho', k: __alloT('stem.rocks.db_card_rho', 'Specific Gravity (\u03c1)'), v: rho.toFixed(2) + ' g/cm\u00b3', sub: __alloT('stem.rocks.db_intensive', 'Intensive property') },
+                      { id: 'vol', k: __alloT('stem.rocks.db_card_vol', 'Displaced Volume (V)'), v: volCm3.toFixed(2) + ' cm\u00b3', sub: 'm = ' + massG + ' g' },
+                      { id: 'ratio', k: __alloT('stem.rocks.db_card_ratio', 'Ratio vs Baseline'), v: base ? ('\u03c1 ' + (rho / base.rho).toFixed(2) + '\u00d7 \u00b7 V ' + (volCm3 / baseVol).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ('Base ' + base.massG + 'g @ ' + base.rho.toFixed(2)) : __alloT('stem.rocks.db_no_base', 'No baseline frozen') }
+                    ].map(function (card) {
+                      return React.createElement('div', { key: card.id, 'data-rocks-density-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: cardBg, border: '1px solid ' + borderCol, minWidth: 0 } },
+                        React.createElement('div', { style: { fontSize: 11, fontWeight: 700, color: subInk } }, card.k),
+                        React.createElement('div', { style: { fontSize: 15, fontWeight: 900, color: ink, fontVariantNumeric: 'tabular-nums' } }, card.v),
+                        React.createElement('div', { style: { fontSize: 11, color: subInk } }, card.sub)
+                      );
+                    })
+                  )
                 );
               })()
 

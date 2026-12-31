@@ -4129,7 +4129,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 120,
       dir: "auto",
       value: course,
-      placeholder: "e.g. Grade 4 Math",
+      placeholder: tr("educator_hub.ph_course", "e.g. Grade 4 Math"),
       onChange: (e) => {
         changed();
         setCourse(e.target.value);
@@ -4143,7 +4143,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 80,
       dir: "auto",
       value: sender,
-      placeholder: "e.g. Mr. Alvarez",
+      placeholder: tr("educator_hub.ph_sender", "e.g. Mr. Alvarez"),
       onChange: (e) => {
         changed();
         setSender(e.target.value);
@@ -4157,7 +4157,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 600,
       dir: "auto",
       value: strength,
-      placeholder: "e.g. [Student] contributed thoughtful ideas during our partner discussion.",
+      placeholder: tr("educator_hub.ph_student_note", "e.g. [Student] contributed thoughtful ideas during our partner discussion."),
       onChange: (e) => {
         changed();
         setStrength(e.target.value);
@@ -4171,7 +4171,7 @@ function EducatorFamilyEmail({ tr, changed, onComms, onBridge, open, toolId = "f
       maxLength: 600,
       dir: "auto",
       value: nextStep,
-      placeholder: "e.g. Please sign and return the reading log by Friday, or let me know if you prefer a phone call.",
+      placeholder: tr("educator_hub.ph_family_action", "e.g. Please sign and return the reading log by Friday, or let me know if you prefer a phone call."),
       onChange: (e) => {
         changed();
         setNextStep(e.target.value);
@@ -4290,7 +4290,7 @@ function EducatorAccommodations504({ tr, changed, onOpenIep, toolId = "accommoda
       maxLength: 500,
       dir: "auto",
       value: taskNote,
-      placeholder: "e.g. Multi-step fractions practice and exit check",
+      placeholder: tr("educator_hub.ph_lesson_topic", "e.g. Multi-step fractions practice and exit check"),
       onChange: (e) => {
         changed();
         setTaskNote(e.target.value);
@@ -4388,7 +4388,7 @@ function EducatorTranscriptQuiz({ tr, changed, toolId = "transcript-quiz", toolL
       maxLength: 140,
       dir: "auto",
       value: title,
-      placeholder: "e.g. How the Water Cycle Moves",
+      placeholder: tr("educator_hub.ph_video_title", "e.g. How the Water Cycle Moves"),
       onChange: (e) => {
         changed();
         setTitle(e.target.value);
@@ -4414,7 +4414,7 @@ function EducatorTranscriptQuiz({ tr, changed, toolId = "transcript-quiz", toolL
       maxLength: 12e3,
       dir: "auto",
       value: transcript,
-      placeholder: "Paste transcript sentences here to generate questions and an answer key...",
+      placeholder: tr("educator_hub.ph_transcript", "Paste transcript sentences here to generate questions and an answer key..."),
       onChange: (e) => {
         changed();
         setTranscript(e.target.value);
@@ -4464,7 +4464,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = "real-world-hook", toolLa
       maxLength: 140,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Equivalent fractions, gravity, persuasive evidence",
+      placeholder: tr("educator_hub.ph_concepts", "e.g. Equivalent fractions, gravity, persuasive evidence"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -4481,7 +4481,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = "real-world-hook", toolLa
       maxLength: 200,
       dir: "auto",
       value: interests,
-      placeholder: "e.g. Soccer, baking, video games, Casco Bay tides",
+      placeholder: tr("educator_hub.ph_interests", "e.g. Soccer, baking, video games, Casco Bay tides"),
       onChange: (e) => {
         changed();
         setInterests(e.target.value);
@@ -4495,7 +4495,7 @@ function EducatorRealWorldHook({ tr, changed, toolId = "real-world-hook", toolLa
       maxLength: 240,
       dir: "auto",
       value: goal,
-      placeholder: "e.g. Explain cause and effect with one example",
+      placeholder: tr("educator_hub.ph_objective", "e.g. Explain cause and effect with one example"),
       onChange: (e) => {
         changed();
         setGoal(e.target.value);
@@ -4633,7 +4633,7 @@ function EducatorWritingFeedback({ tr, changed, toolId = "writing-feedback", too
       maxLength: 240,
       dir: "auto",
       value: customCriteria,
-      placeholder: "e.g. Thesis clarity, Primary source evidence, Counterclaim, Mechanics",
+      placeholder: tr("educator_hub.ph_criteria", "e.g. Thesis clarity, Primary source evidence, Counterclaim, Mechanics"),
       onChange: (e) => {
         changed();
         setCustomCriteria(e.target.value);
@@ -4647,7 +4647,7 @@ function EducatorWritingFeedback({ tr, changed, toolId = "writing-feedback", too
       maxLength: 8e3,
       dir: "auto",
       value: writing,
-      placeholder: "Paste de-identified student writing here to draft Glow, Grow, and Concrete Next Steps...",
+      placeholder: tr("educator_hub.ph_writing_sample", "Paste de-identified student writing here to draft Glow, Grow, and Concrete Next Steps..."),
       onChange: (e) => {
         changed();
         setWriting(e.target.value);
@@ -4739,7 +4739,7 @@ function EducatorStandardsUnpacker({ tr, changed, toolId = "standards-unpacker",
       maxLength: 2500,
       dir: "auto",
       value: standard,
-      placeholder: "e.g. MS-PS1-4: Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance...",
+      placeholder: tr("educator_hub.ph_standard", "e.g. MS-PS1-4: Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance..."),
       onChange: (e) => {
         changed();
         setStandard(e.target.value);
@@ -4822,7 +4822,7 @@ function EducatorDokSpiraler({ tr, changed, toolId = "dok-spiraler", toolLabel =
       maxLength: 160,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Civil Rights primary sources, Linear slopes, Water cycle",
+      placeholder: tr("educator_hub.ph_dok_topic", "e.g. Civil Rights primary sources, Linear slopes, Water cycle"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -4842,7 +4842,7 @@ function EducatorDokSpiraler({ tr, changed, toolId = "dok-spiraler", toolLabel =
       maxLength: 6e3,
       dir: "auto",
       value: passage,
-      placeholder: "Paste a short excerpt or key class facts to anchor the DOK 1\u20134 questions...",
+      placeholder: tr("educator_hub.ph_dok_excerpt", "Paste a short excerpt or key class facts to anchor the DOK 1\u20134 questions..."),
       onChange: (e) => {
         changed();
         setPassage(e.target.value);
@@ -4973,7 +4973,7 @@ function EducatorBellRingerReview({ tr, changed, toolId = "bell-ringer-review", 
       maxLength: 140,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Fractions, Ecosystems, American Revolution",
+      placeholder: tr("educator_hub.ph_unit_topics", "e.g. Fractions, Ecosystems, American Revolution"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -4990,7 +4990,7 @@ function EducatorBellRingerReview({ tr, changed, toolId = "bell-ringer-review", 
       maxLength: 200,
       dir: "auto",
       value: terms,
-      placeholder: "e.g. numerator, denominator, equivalent, benchmark",
+      placeholder: tr("educator_hub.ph_vocab_words", "e.g. numerator, denominator, equivalent, benchmark"),
       onChange: (e) => {
         changed();
         setTerms(e.target.value);
@@ -5210,7 +5210,7 @@ function EducatorMathSpiralLocal({ tr, changed, toolId = "math-spiral-local", to
       maxLength: 120,
       dir: "auto",
       value: customTopic,
-      placeholder: "e.g. Unit 4 Equivalent Fractions",
+      placeholder: tr("educator_hub.ph_unit_title", "e.g. Unit 4 Equivalent Fractions"),
       onChange: (e) => {
         changed();
         setCustomTopic(e.target.value);
@@ -5406,7 +5406,7 @@ Verification Code: ${_ehReceiptChecksum(receiptBody)}` : "";
       maxLength: 160,
       dir: "auto",
       value: topic,
-      placeholder: "e.g. Equivalent fractions, Harriet Tubman, Persuasive essay revision",
+      placeholder: tr("educator_hub.ph_coach_topic", "e.g. Equivalent fractions, Harriet Tubman, Persuasive essay revision"),
       onChange: (e) => {
         changed();
         setTopic(e.target.value);
@@ -5454,7 +5454,7 @@ Verification Code: ${_ehReceiptChecksum(receiptBody)}` : "";
       maxLength: 80,
       dir: "auto",
       value: seatAlias,
-      placeholder: "e.g. Seat 14 or Learner A",
+      placeholder: tr("educator_hub.ph_learner_seat", "e.g. Seat 14 or Learner A"),
       onChange: (e) => {
         changed();
         setSeatAlias(e.target.value);

@@ -2453,6 +2453,21 @@
     "preset_cold_front": "Cold Front Storm",
     "preset_forested": "Forested Watershed",
     "preset_urban": "Urban Runoff",
-    "preset_balanced": "Balanced Baseline"
+    "preset_balanced": "Balanced Baseline",
+    "contrast_bench_title": "Watershed energy & surface contrast proof",
+    "contrast_freeze": "Freeze baseline",
+    "contrast_restore": "Restore baseline",
+    "contrast_clear": "Clear",
+    "contrast_trials_group": "Controlled watershed comparison scenarios",
+    "contrast_trial_heat": "Heat Wave (+Sun/Temp)",
+    "contrast_trial_urban": "Urban Pavement",
+    "contrast_trial_forest": "Forest Permeable Soil",
+    "contrast_card_evap": "Evaporation index",
+    "contrast_card_runoff": "Runoff tendency",
+    "contrast_card_infil": "Infiltration opportunity",
+    "contrast_scope_note": "Independent qualitative teaching indices (not measured percentages). Compare surface cover or solar energy one shift at a time.",
+    "replay_focus_aria": "Replay focus: {stage}",
+    "focused_stage_aria": "Focused stage: {stage}",
+    "modeled_driver_aria": "Current modeled driver: {label}. Teaching comparison {val} out of 100. {detail}"
   }
 }

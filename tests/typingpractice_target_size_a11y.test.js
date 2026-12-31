@@ -84,4 +84,16 @@ describe('Typing Practice target-size accessibility', () => {
     expect(source).toContain("'  .tp-root button:not(.tp-session-bar),'");
     expect(source).toContain("'  .tp-root .tp-session-bar { min-width: 32px !important; }'");
   });
+
+  it('keeps the standalone host More menu hidden when closed, Escape-dismissible, and inside narrow mobile viewports', () => {
+    const hostCss = fs.readFileSync(path.join(root, 'packets-typing.css'), 'utf8');
+    expect(hostCss).toMatch(/\.tp-host-more:not\(\[open\]\)\s*>\s*\.tp-host-more-panel\s*\{\s*display:\s*none\b/);
+    expect(hostCss).toContain('inset-inline: 12px;');
+    expect(hostCss).toMatch(/\.tp-standalone-footer-note\s+a\s*\{[^}]*padding-block:/);
+    const hostJs = fs.readFileSync(path.join(root, 'packets-typing.js'), 'utf8');
+    expect(hostJs).toContain("ev.key === 'Escape' && hostMoreMenu.open");
+    expect(hostJs).toContain('!hostMoreMenu.contains(ev.target)');
+    expect(hostJs).toContain('(prefers-color-scheme: dark)');
+    expect(hostJs).toContain("getAttribute('data-udl-hc') === '1'");
+  });
 });

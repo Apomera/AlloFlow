@@ -19373,7 +19373,7 @@
               e('strong', null, 'Visual Supports & Task Analysis (SpEd / Beach ACE)'),
               e('p', { className: 'st-sub', style: { margin: '2px 0 0' } }, 'Printable First-Then (6 languages), Daily Schedule, 5/10-Token Board & Functional Life-Skills Task-Analysis Data Sheets.')
             ),
-            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': 'Open Visual Supports & Task Analysis', onClick: function () { setTab('visualsupports'); } }, 'Visual Supports & Task Analysis →')
+            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': t('symbol_studio.vs_open_aria', 'Open Visual Supports & Task Analysis'), onClick: function () { setTab('visualsupports'); } }, 'Visual Supports & Task Analysis →')
           ),
           e('input', { type: 'file', accept: 'image/*', ref: qbUploadRef, style: { display: 'none' }, onChange: handleQbUpload })));
     }
@@ -19403,7 +19403,7 @@
       function exportVsHtml(html, stem) {
         var fname = _ssSafeFileName(stem + '_' + vsSanitizeCode(vsCode), 'visual_support') + '.html';
         _ssDownloadHtmlFallback(html, fname);
-        addToast && addToast('Exported zero-script printable HTML (' + fname + ')', 'success');
+        addToast && addToast(__alloT('symbol_studio.vs_exported_html_toast', 'Exported zero-script printable HTML ({file})', { file: fname }), 'success');
       }
 
       return e('div', { className: 'ss-teach', 'data-skin': ssTheme, 'data-visual-supports-panel': 'true', style: { padding: '16px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' } },
@@ -19412,9 +19412,9 @@
             e('h3', { id: 'ss-visual-supports-heading', className: 'st-section', style: { margin: 0 } }, 'Visual Supports & Task Analysis'),
             e('p', { className: 'st-sub', style: { margin: '2px 0 0' } }, 'Offline classroom printables (zero scripts, zero PII, pseudonym/code only) ready for laminating or clipboards.')
           ),
-          e('button', { type: 'button', className: 'st-btn', 'aria-label': 'Back to Quick Boards', onClick: function () { setTab('quickboards'); } }, '← Back to Quick Boards')
+          e('button', { type: 'button', className: 'st-btn', 'aria-label': t('symbol_studio.vs_back_quick_boards_aria', 'Back to Quick Boards'), onClick: function () { setTab('quickboards'); } }, '← Back to Quick Boards')
         ),
-        e('div', { className: 'st-row', role: 'group', 'aria-label': 'Visual support tools', style: { flexWrap: 'wrap', gap: '8px' } },
+        e('div', { className: 'st-row', role: 'group', 'aria-label': t('symbol_studio.vs_tools_group_aria', 'Visual support tools'), style: { flexWrap: 'wrap', gap: '8px' } },
           vsToolButtons.map(function (b) {
             return e('button', {
               key: b.id, type: 'button', className: 'st-btn' + (vsTool === b.id ? ' st-go' : ''),
@@ -19427,11 +19427,11 @@
         e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '10px', alignItems: 'flex-end' } },
           e('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '180px' } },
             e('span', { className: 'st-sub' }, 'Learner Code (pseudonym only)'),
-            e('input', { type: 'text', className: 'st-field', maxLength: 32, value: vsCode, 'aria-label': 'Learner code pseudonym', onChange: function (ev) { setVsCode(ev.target.value); } })
+            e('input', { type: 'text', className: 'st-field', maxLength: 32, value: vsCode, 'aria-label': t('symbol_studio.vs_learner_code_aria', 'Learner code pseudonym'), onChange: function (ev) { setVsCode(ev.target.value); } })
           ),
           e('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '180px' } },
             e('span', { className: 'st-sub' }, 'Support Language (6 languages)'),
-            e('select', { className: 'st-field', value: vsLang, 'aria-label': 'Visual support language', onChange: function (ev) { setVsLang(ev.target.value); } },
+            e('select', { className: 'st-field', value: vsLang, 'aria-label': t('symbol_studio.vs_language_aria', 'Visual support language'), onChange: function (ev) { setVsLang(ev.target.value); } },
               VS_SIX_LANGUAGES.map(function (l) { return e('option', { key: l.code, value: l.code }, l.name + ' (' + l.nativeName + ')'); })
             )
           )
@@ -19441,15 +19441,15 @@
           e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '10px' } },
             e('label', { style: { flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '4px' } },
               e('span', { className: 'st-sub' }, 'First (' + activeLangObj.first + ')'),
-              e('input', { type: 'text', className: 'st-field', dir: 'auto', value: vsFtFirst, 'aria-label': 'First-Then first panel label', onChange: function (ev) { setVsFtFirst(ev.target.value); } })
+              e('input', { type: 'text', className: 'st-field', dir: 'auto', value: vsFtFirst, 'aria-label': t('symbol_studio.vs_first_panel_aria', 'First-Then first panel label'), onChange: function (ev) { setVsFtFirst(ev.target.value); } })
             ),
             e('label', { style: { flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '4px' } },
               e('span', { className: 'st-sub' }, 'Then (' + activeLangObj.then + ')'),
-              e('input', { type: 'text', className: 'st-field', dir: 'auto', value: vsFtThen, 'aria-label': 'First-Then then panel label', onChange: function (ev) { setVsFtThen(ev.target.value); } })
+              e('input', { type: 'text', className: 'st-field', dir: 'auto', value: vsFtThen, 'aria-label': t('symbol_studio.vs_then_panel_aria', 'First-Then then panel label'), onChange: function (ev) { setVsFtThen(ev.target.value); } })
             )
           ),
           e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '8px' } },
-            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': 'Export printable First-Then HTML', onClick: function () {
+            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': t('symbol_studio.vs_export_first_then_aria', 'Export printable First-Then HTML'), onClick: function () {
               exportVsHtml(buildVisualFirstThenHtml({ studentCode: vsCode, firstLabel: vsFtFirst, thenLabel: vsFtThen, language: vsLang }), 'first_then_board');
             } }, 'Export Printable First-Then Sheet (.html)')
           )
@@ -19466,15 +19466,15 @@
           ),
           e('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
             e('span', { className: 'st-sub' }, 'Schedule Title'),
-            e('input', { type: 'text', className: 'st-field', value: vsSchedTitle, 'aria-label': 'Daily visual schedule title', onChange: function (ev) { setVsSchedTitle(ev.target.value); } })
+            e('input', { type: 'text', className: 'st-field', value: vsSchedTitle, 'aria-label': t('symbol_studio.vs_schedule_title_aria', 'Daily visual schedule title'), onChange: function (ev) { setVsSchedTitle(ev.target.value); } })
           ),
           e('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
             e('span', { className: 'st-sub' }, 'Ordered Steps (4–8 lines, format: Time | Step label)'),
-            e('textarea', { className: 'st-field', rows: 6, value: vsSchedText, 'aria-label': 'Daily visual schedule steps', onChange: function (ev) { setVsSchedText(ev.target.value); } })
+            e('textarea', { className: 'st-field', rows: 6, value: vsSchedText, 'aria-label': t('symbol_studio.vs_schedule_steps_aria', 'Daily visual schedule steps'), onChange: function (ev) { setVsSchedText(ev.target.value); } })
           ),
           e('div', { className: 'st-row', style: { justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' } },
             e('span', { className: 'st-sub' }, parsedSchedSteps.length + ' steps ready (check-off boxes included)'),
-            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': 'Export printable Daily Visual Schedule HTML', onClick: function () {
+            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': t('symbol_studio.vs_export_schedule_aria', 'Export printable Daily Visual Schedule HTML'), onClick: function () {
               exportVsHtml(buildVisualScheduleHtml({ studentCode: vsCode, title: vsSchedTitle, steps: parsedSchedSteps, language: vsLang }), 'daily_visual_schedule');
             } }, 'Export Printable Daily Schedule (.html)')
           )
@@ -19489,11 +19489,11 @@
           e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '10px' } },
             e('label', { style: { flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '4px' } },
               e('span', { className: 'st-sub' }, 'Working For (Reinforcement Target)'),
-              e('input', { type: 'text', className: 'st-field', value: vsTokReward, 'aria-label': 'Reinforcement target', onChange: function (ev) { setVsTokReward(ev.target.value); } })
+              e('input', { type: 'text', className: 'st-field', value: vsTokReward, 'aria-label': t('symbol_studio.vs_reinforcement_target_aria', 'Reinforcement target'), onChange: function (ev) { setVsTokReward(ev.target.value); } })
             ),
             e('label', { style: { flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '4px' } },
               e('span', { className: 'st-sub' }, 'Positive Expectation / Target Goal'),
-              e('input', { type: 'text', className: 'st-field', value: vsTokGoal, 'aria-label': 'Token positive goal', onChange: function (ev) { setVsTokGoal(ev.target.value); } })
+              e('input', { type: 'text', className: 'st-field', value: vsTokGoal, 'aria-label': t('symbol_studio.vs_token_goal_aria', 'Token positive goal'), onChange: function (ev) { setVsTokGoal(ev.target.value); } })
             )
           ),
           e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '6px' } },
@@ -19502,14 +19502,14 @@
               return e('button', {
                 key: idx, type: 'button', className: 'st-btn' + (on ? ' st-go' : ''),
                 'aria-pressed': on,
-                'aria-label': 'Visual token slot ' + (idx + 1) + ' of ' + vsTokCount,
+                'aria-label': __alloT('symbol_studio.vs_token_slot_aria', 'Visual token slot {index} of {total}', { index: idx + 1, total: vsTokCount }),
                 onClick: function () { setVsTokEarned(function (prev) { return prev === idx + 1 ? idx : idx + 1; }); }
               }, on ? '★' : '☆');
             })
           ),
           e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
             e('span', { className: 'st-sub' }, vsTokEarned + ' / ' + vsTokCount + ' tokens earned'),
-            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': 'Export printable Token Economy HTML', onClick: function () {
+            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': t('symbol_studio.vs_export_token_aria', 'Export printable Token Economy HTML'), onClick: function () {
               exportVsHtml(buildTokenEconomyHtml({ studentCode: vsCode, tokenCount: vsTokCount, earned: vsTokEarned, rewardLabel: vsTokReward, goalLabel: vsTokGoal, language: vsLang }), 'token_economy_board');
             } }, 'Export Printable Token Board (.html)')
           )
@@ -19535,18 +19535,18 @@
           e('div', { className: 'st-row', style: { flexWrap: 'wrap', gap: '10px' } },
             e('label', { style: { flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '4px' } },
               e('span', { className: 'st-sub' }, 'Routine Title'),
-              e('input', { type: 'text', className: 'st-field', value: vsTaTitle, 'aria-label': 'Task analysis routine title', onChange: function (ev) { setVsTaTitle(ev.target.value); } })
+              e('input', { type: 'text', className: 'st-field', value: vsTaTitle, 'aria-label': t('symbol_studio.vs_ta_title_aria', 'Task analysis routine title'), onChange: function (ev) { setVsTaTitle(ev.target.value); } })
             ),
             e('label', { style: { minWidth: '170px', display: 'flex', flexDirection: 'column', gap: '4px' } },
               e('span', { className: 'st-sub' }, 'Chaining Method'),
-              e('select', { className: 'st-field', value: vsTaChaining, 'aria-label': 'Chaining method', onChange: function (ev) { setVsTaChaining(ev.target.value); } },
+              e('select', { className: 'st-field', value: vsTaChaining, 'aria-label': t('symbol_studio.vs_chaining_method_aria', 'Chaining method'), onChange: function (ev) { setVsTaChaining(ev.target.value); } },
                 ['Total Task', 'Forward Chaining', 'Backward Chaining'].map(function (m) { return e('option', { key: m, value: m }, m); })
               )
             )
           ),
           e('label', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
             e('span', { className: 'st-sub' }, 'Task-Analysis Steps (one step per line — customize or keep template)'),
-            e('textarea', { className: 'st-field', rows: 5, value: vsTaStepsText, 'aria-label': 'Task analysis steps', onChange: function (ev) { setVsTaStepsText(ev.target.value); } })
+            e('textarea', { className: 'st-field', rows: 5, value: vsTaStepsText, 'aria-label': t('symbol_studio.vs_ta_steps_aria', 'Task analysis steps'), onChange: function (ev) { setVsTaStepsText(ev.target.value); } })
           ),
           e('p', { className: 'st-sub', style: { margin: 0 } }, 'Prompt-Level Key: ' + VS_PROMPT_LEVELS.map(function (p) { return p.code + ' = ' + p.label; }).join(' · ')),
           e('div', { style: { overflowX: 'auto' } },
@@ -19570,7 +19570,7 @@
                         e('select', {
                           className: 'st-field',
                           value: val,
-                          'aria-label': 'Step ' + (si + 1) + ' ' + tr + ' prompt level',
+                          'aria-label': __alloT('symbol_studio.vs_ta_step_prompt_aria', 'Step {step} {trial} prompt level', { step: si + 1, trial: tr }),
                           style: { minHeight: '32px', padding: '2px 4px', fontSize: '12px' },
                           onChange: function (ev) {
                             var nextVal = ev.target.value;
@@ -19593,7 +19593,7 @@
           ),
           e('div', { className: 'st-row', style: { justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' } },
             e('span', { className: 'st-sub', 'data-ta-summary': 'true' }, 'Trial % Independent: ' + taStats.perTrial.map(function (t) { return t.label + ' ' + t.pctIndependent + '%'; }).join(' · ')),
-            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': 'Export printable Task-Analysis Data Sheet HTML', onClick: function () {
+            e('button', { type: 'button', className: 'st-btn st-go', 'aria-label': t('symbol_studio.vs_export_ta_aria', 'Export printable Task-Analysis Data Sheet HTML'), onClick: function () {
               exportVsHtml(buildTaskAnalysisHtml({
                 studentCode: vsCode,
                 title: vsTaTitle,
@@ -25226,7 +25226,7 @@
             ),
         vsMounted && e('div', { className: 'ss-no-print', 'data-visual-supports-launcher': 'schedule', style: { flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + (_ssDk ? '#334155' : '#cbd5e1'), background: _ssDk ? '#0f172a' : '#f8fafc' } },
           e('span', { style: { fontSize: '12px', fontWeight: 600, color: ink('#334155') } }, 'Need printable 6-language First-Then, 5/10-Token Economy, or Life-Skills Task-Analysis Data Sheets?'),
-          e('button', { type: 'button', className: 'st-btn', 'aria-label': 'Open Visual Supports & Task Analysis', onClick: function () { setTab('visualsupports'); }, style: S.btn('#0f766e', '#fff', false) }, 'Visual Supports & Task Analysis →')
+          e('button', { type: 'button', className: 'st-btn', 'aria-label': t('symbol_studio.vs_open_aria', 'Open Visual Supports & Task Analysis'), onClick: function () { setTab('visualsupports'); }, style: S.btn('#0f766e', '#fff', false) }, 'Visual Supports & Task Analysis →')
         )
       );
     }

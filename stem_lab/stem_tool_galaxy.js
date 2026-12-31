@@ -2308,7 +2308,7 @@ function renderGalaxyEvidenceWorkbench(o) {
     return el('div', {
       className: 'cvd-bar galaxy-cvd-bar',
       'data-galaxy-cvd-bar': '1',
-      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#0f172a', border: '1px solid rgba(148,163,184,0.35)' }
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 6px', padding: '5px 8px', borderRadius: 10, background: '#0f172a', border: '1px solid rgba(148,163,184,0.35)' }
     },
       el('button', {
         type: 'button',
@@ -14018,7 +14018,7 @@ if (!window._galaxyHasLoadedOnce) {
 
             // ── Header — Bespoke Cosmology & Astrophysics Workbench Deck ──
 
-            React.createElement("div", { "data-galaxy-header": "true", className: "gx-hero-deck flex flex-wrap items-center gap-3 mb-3" },
+            React.createElement("div", { "data-galaxy-header": "true", className: "gx-hero-deck flex flex-wrap items-center gap-2.5 mb-1.5", style: { padding: '10px 14px' } },
 
               (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" }))) : null),
 
@@ -14130,7 +14130,7 @@ if (!window._galaxyHasLoadedOnce) {
               // pushed the simulation below the fold - three lines of chrome to repeat
               // one tab. One quiet line keeps the shortcut and gives the weight back to
               // the galaxy.
-              className: "group mb-3 flex min-h-[44px] w-full flex-wrap items-center gap-2 rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 text-left transition hover:bg-cyan-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-cyan-500",
+              className: "group mb-1.5 flex min-h-[44px] w-full flex-wrap items-center gap-2 rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-left transition hover:bg-cyan-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-cyan-500",
               "aria-label": __alloT('stem.galaxy.open_real_sky_atlas_aria', 'Open the Real Sky Atlas with live survey imagery')
             },
               React.createElement("span", { className: "text-base", "aria-hidden": true }, "\uD83D\uDD2D"),
@@ -14145,6 +14145,7 @@ if (!window._galaxyHasLoadedOnce) {
             // One-click Cosmic Starter Presets (hidden during quiz mode)
             !d.quizMode && simMode === 'galaxy' && React.createElement("div", {
               className: "gx-starter-bar",
+              style: { padding: '5px 10px', marginBottom: 6 },
               role: "group",
               "aria-label": __alloT('stem.galaxy.starter_presets_aria', 'Starter galaxy explorations')
             },
@@ -14174,7 +14175,7 @@ if (!window._galaxyHasLoadedOnce) {
 
               // ── Galaxy type selector ──
 
-              React.createElement("div", { "data-galaxy-shapes": "true", className: "mb-3 flex flex-wrap items-center gap-2", role: "group", "aria-labelledby": "galaxy-shape-label" },
+              React.createElement("div", { "data-galaxy-shapes": "true", className: "mb-1.5 flex flex-wrap items-center gap-2", role: "group", "aria-labelledby": "galaxy-shape-label" },
 
                 React.createElement("span", { id: "galaxy-shape-label", className: "mr-1 text-xs font-black uppercase tracking-wider text-slate-500" }, __alloT('stem.galaxy.galaxy_shape_label', 'Galaxy shape')),
 
@@ -15877,6 +15878,95 @@ if (!window._galaxyHasLoadedOnce) {
               ),
 
 
+
+              // ── Hubble Expansion & Redshift Scaling Proof Bench (Galaxy Exploration only) ──
+              (function () {
+                var hb = (d._hubbleBench && typeof d._hubbleBench === 'object') ? d._hubbleBench : {};
+                var TARGETS = [
+                  { id: 'virgo', label: __alloT('stem.galaxy.hb_virgo', 'Virgo (16.5 Mpc)'), dMpc: 16.5 },
+                  { id: 'coma', label: __alloT('stem.galaxy.hb_coma', 'Coma (100 Mpc)'), dMpc: 100 },
+                  { id: 'hercules', label: __alloT('stem.galaxy.hb_hercules', 'Hercules (150 Mpc)'), dMpc: 150 },
+                  { id: 'deep', label: __alloT('stem.galaxy.hb_deep', 'Deep Field (500 Mpc)'), dMpc: 500 }
+                ];
+                var H0 = 70;
+                var C_KMS = 299792.458;
+                var curT = TARGETS.filter(function (x) { return x.id === hb.id; })[0] || TARGETS[0];
+                var distMpc = (typeof hb.distMpc === 'number' && hb.distMpc > 0) ? hb.distMpc : curT.dMpc;
+                var base = (hb.baseline && typeof hb.baseline === 'object' && hb.baseline.distMpc > 0) ? hb.baseline : null;
+                var vKms = H0 * distMpc;
+                var zVal = vKms / C_KMS;
+                var baseV = base ? (H0 * base.distMpc) : null;
+                var maxV = Math.max(40000, vKms, baseV || 0);
+                var barW = Math.max(8, Math.min(340, (vKms / maxV) * 340));
+                var baseX = base ? (96 + Math.max(4, Math.min(340, (baseV / maxV) * 340))) : null;
+                var commitHb = function (patch, msg) {
+                  var next = Object.assign({ id: curT.id, distMpc: distMpc, baseline: base }, patch);
+                  upd('_hubbleBench', next);
+                  if (msg && typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                };
+                return React.createElement('section', {
+                  'data-gal-hubble-bench': 'true',
+                  'aria-label': __alloT('stem.galaxy.hb_region_aria', 'Hubble Expansion and Redshift Scaling Proof Bench'),
+                  className: 'mt-3 rounded-2xl p-3 border',
+                  style: { background: isContrast ? '#000000' : '#0f172a', borderColor: isContrast ? '#ffff00' : 'rgba(129,140,248,0.4)', color: isContrast ? '#ffff00' : '#f8fafc', maxWidth: '100%', boxSizing: 'border-box' }
+                },
+                  React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                    React.createElement('h4', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : '#a5b4fc' } }, __alloT('stem.galaxy.hb_title', 'Hubble Expansion & Redshift Scaling Proof Bench')),
+                    React.createElement('span', { style: { fontSize: 12, fontFamily: 'monospace', color: isContrast ? '#ffffff' : '#cbd5e1' } }, 'v = H\u2080 \u00b7 d \u00b7 H\u2080 = 70 km/s/Mpc \u00b7 d = ' + distMpc + ' Mpc')
+                  ),
+                  React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': __alloT('stem.galaxy.hb_controls_aria', 'Hubble expansion trials') },
+                    TARGETS.map(function (tg) {
+                      var active = curT.id === tg.id && distMpc === tg.dMpc;
+                      return React.createElement('button', {
+                        key: tg.id, type: 'button', 'data-gal-hubble-trial': tg.id, 'aria-pressed': active ? 'true' : 'false',
+                        onClick: function () { commitHb({ id: tg.id, distMpc: tg.dMpc }, __alloT('stem.galaxy.hb_sr_updated', 'Hubble redshift bench updated.')); },
+                        style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: active ? (isContrast ? '#ffff00' : '#4338ca') : '#1e293b', color: active ? (isContrast ? '#000000' : '#ffffff') : (isContrast ? '#ffff00' : '#e2e8f0'), border: '1.5px solid ' + (active ? (isContrast ? '#ffff00' : '#818cf8') : '#475569') }
+                      }, tg.label);
+                    }),
+                    React.createElement('button', {
+                      type: 'button', 'data-gal-hubble-trial': 'double-dist',
+                      onClick: function () { commitHb({ distMpc: Math.min(2000, Math.round(distMpc * 20) / 10) }, __alloT('stem.galaxy.hb_sr_doubled', 'Galaxy distance doubled on Hubble bench.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#ffff00' : '#ffffff', border: '1.5px solid ' + (isContrast ? '#ffff00' : '#38bdf8') }
+                    }, __alloT('stem.galaxy.hb_double_dist', 'Double Distance (2\u00d7 d)')),
+                    React.createElement('button', {
+                      type: 'button', 'data-gal-hubble-action': 'freeze',
+                      onClick: function () { commitHb({ baseline: { id: curT.id, distMpc: distMpc } }, __alloT('stem.galaxy.hb_sr_frozen', 'Hubble baseline frozen.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#1e293b', color: isContrast ? '#ffff00' : '#f8fafc', border: '1px solid #64748b' }
+                    }, __alloT('stem.galaxy.hb_freeze', 'Freeze Baseline')),
+                    base ? React.createElement('button', {
+                      type: 'button', 'data-gal-hubble-action': 'restore',
+                      onClick: function () { commitHb({ id: base.id, distMpc: base.distMpc }, __alloT('stem.galaxy.hb_sr_restored', 'Hubble baseline restored.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: isContrast ? '#000000' : '#451a03', color: isContrast ? '#ffff00' : '#fef3c7', border: '1.5px solid #fbbf24' }
+                    }, __alloT('stem.galaxy.hb_restore', 'Restore Baseline')) : null,
+                    base ? React.createElement('button', {
+                      type: 'button', 'data-gal-hubble-action': 'clear',
+                      onClick: function () { commitHb({ baseline: null }, __alloT('stem.galaxy.hb_sr_cleared', 'Hubble baseline cleared.')); },
+                      style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', overflowWrap: 'anywhere', background: '#0f172a', color: '#cbd5e1', border: '1px solid #475569' }
+                    }, __alloT('stem.galaxy.hb_clear', 'Clear Baseline')) : null
+                  ),
+                  React.createElement('svg', { role: 'img', 'aria-label': __alloT('stem.galaxy.hb_svg_aria', 'Hubble recession velocity bar comparing current galaxy distance against any frozen baseline.'), 'data-gal-hubble-svg': 'true', viewBox: '0 0 460 66', style: { width: '100%', maxWidth: '100%', height: 'auto', display: 'block', borderRadius: 8, background: isContrast ? '#000000' : '#020617', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), marginBottom: 8 } },
+                    React.createElement('text', { x: 10, y: 20, fill: isContrast ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 800 }, 'RECESSION v'),
+                    React.createElement('rect', { x: 96, y: 10, width: 340, height: 18, rx: 4, fill: '#0f172a', stroke: '#334155', strokeWidth: 1 }),
+                    React.createElement('rect', { x: 96, y: 10, width: barW, height: 18, rx: 4, fill: isContrast ? '#ffff00' : (d._cvdPalette ? '#D55E00' : '#818cf8') }),
+                    baseX !== null ? React.createElement('line', { x1: baseX, y1: 6, x2: baseX, y2: 34, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '3 2' }) : null,
+                    React.createElement('text', { x: 96, y: 46, fill: isContrast ? '#ffff00' : '#c7d2fe', fontSize: 10, fontWeight: 800 }, 'v = ' + Math.round(vKms).toLocaleString() + ' km/s \u00b7 z = ' + zVal.toFixed(4)),
+                    React.createElement('text', { x: 96, y: 60, fill: '#cbd5e1', fontSize: 10, fontWeight: 700 }, base ? ('Baseline: ' + Math.round(baseV).toLocaleString() + ' km/s \u00b7 ' + (vKms / baseV).toFixed(2) + '\u00d7 velocity') : __alloT('stem.galaxy.hb_hint', 'Freeze a baseline, then click Double Distance (2\u00d7 d) to prove v \u221d d.'))
+                  ),
+                  React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8 } },
+                    [
+                      { id: 'vel', k: __alloT('stem.galaxy.hb_card_vel', 'Recession Velocity (v)'), v: Math.round(vKms).toLocaleString() + ' km/s', sub: 'd = ' + distMpc + ' Mpc' },
+                      { id: 'z', k: __alloT('stem.galaxy.hb_card_z', 'Redshift (z \u2248 v/c)'), v: 'z = ' + zVal.toFixed(4), sub: '\u0394\u03bb/\u03bb\u2080 = ' + (zVal * 100).toFixed(2) + '%' },
+                      { id: 'ratio', k: __alloT('stem.galaxy.hb_card_ratio', 'Scaling vs Baseline'), v: base ? ((vKms / baseV).toFixed(2) + '\u00d7') : '\u2014', sub: base ? ((vKms - baseV >= 0 ? '+' : '') + Math.round(vKms - baseV).toLocaleString() + ' km/s') : __alloT('stem.galaxy.hb_no_base', 'No baseline frozen') }
+                    ].map(function (card) {
+                      return React.createElement('div', { key: card.id, 'data-gal-hubble-delta': card.id, style: { padding: '8px 10px', borderRadius: 10, background: isContrast ? '#000000' : '#020617', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), minWidth: 0 } },
+                        React.createElement('div', { style: { fontSize: 11, fontWeight: 700, color: '#94a3b8' } }, card.k),
+                        React.createElement('div', { style: { fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#c7d2fe', fontVariantNumeric: 'tabular-nums' } }, card.v),
+                        React.createElement('div', { style: { fontSize: 11, color: '#cbd5e1' } }, card.sub)
+                      );
+                    })
+                  )
+                );
+              })(),
 
               // ── Snapshot button ──
 

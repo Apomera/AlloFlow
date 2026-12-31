@@ -56,4 +56,12 @@ describe('AppStyles render boundary and external CSS experiment', () => {
     expect(readFileSync('desktop/web-app/public/app_styles_module.js', 'utf8')).toBe(generated);
     expect(generated).not.toContain('__alloExternalStylesBase');
   });
+  it('unlocks sticky/fixed chrome heights on short viewports and narrow 200%-zoom panes (WCAG 1.4.10 Reflow)', () => {
+    const View = load(buildAppStylesModule(source));
+    const html = server.renderToStaticMarkup(React.createElement(View, { baseFontSize: 16, lineHeight: 1.5, letterSpacing: 0, disableAnimations: false }));
+    expect(html).toContain('@media screen and (max-height: 32em)');
+    expect(html).toContain('@container allo-app-shell (max-width: 17rem)');
+    expect(html).toContain('position: static !important');
+    expect(html).toContain('scroll-margin-top: 1rem');
+  });
 });

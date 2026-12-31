@@ -346,7 +346,8 @@ body.pw-zen-mode .mpw-world-svg {
 .fb-align-guide { position: absolute; top: 0; bottom: 0; width: 0; border-inline-start: 3px dashed var(--ink); pointer-events: none; z-index: 2; }
 .fb-part { flex: 1 1 0; min-width: 0; min-height: 48px; border: 0; border-inline-end: 1.5px solid var(--line); border-radius: 0; padding: 4px 1px; background: var(--card); color: var(--ink); font-size: clamp(0.62rem, 2vw, 0.86rem); font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; white-space: nowrap; }
 .fb-part:last-child { border-inline-end: 0; }
-.fb-part[aria-pressed="true"], .fb-part.fb-on { background: var(--accent); color: var(--accent-ink); outline: none; }
+.fb-part[aria-pressed="true"], .fb-part.fb-on { background: var(--accent); color: var(--accent-ink); }
+.fb-part:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: -3px; }
 .fb-part-static { cursor: default; }
 .fb-denoms { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .fb-denoms button { min-height: 44px; min-width: 44px; padding: 6px 12px; font-weight: 700; }

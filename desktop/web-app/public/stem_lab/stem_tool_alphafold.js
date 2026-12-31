@@ -1675,11 +1675,11 @@
                   var rightAns = pickedAns === vc.answer;
                   var wtColor = cvdSafe ? '#0072B2' : '#38bdf8';
                   var mutColor = cvdSafe ? '#D55E00' : '#f97316';
-                  return h('figure', { className: 'af-protein-viz', role: 'group', 'data-alphafold-variant-lab': vc.id, 'aria-label': vc.label + ' wild-type vs missense local pLDDT comparison' },
+                  return h('figure', { className: 'af-protein-viz', role: 'group', 'data-alphafold-variant-lab': vc.id, 'aria-label': __alloT('stem.alphaFold.variant_lab_figure_aria', '{label} wild-type vs missense local pLDDT comparison').replace('{label}', vc.label) },
                     h('div', { className: 'af-viz-head' },
                       h('span', { className: 'af-viz-label' }, __alloT('stem.alphaFold.variant_lab_label', 'Wild-Type vs. Missense \u0394pLDDT')),
                       h('span', { className: 'af-viz-acc' }, vc.protein + ' \u00b7 ' + vc.domain)),
-                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': 'Missense variant case studies', style: { marginBottom: '8px' } },
+                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': __alloT('stem.alphaFold.variant_cases_aria', 'Missense variant case studies'), style: { marginBottom: '8px' } },
                       AF_VARIANT_CASES.map(function (item) {
                         var active = item.id === vc.id;
                         return h('button', {
@@ -1689,7 +1689,7 @@
                           onClick: function () { setVariantCaseId(item.id); if (announceToSR) announceToSR('Loaded variant case ' + item.label); }
                         }, item.label);
                       })),
-                    h('svg', { viewBox: '0 0 540 165', role: 'img', 'aria-label': vc.label + ' wild-type versus missense pLDDT bar chart' },
+                    h('svg', { viewBox: '0 0 540 165', role: 'img', 'aria-label': __alloT('stem.alphaFold.variant_chart_aria', '{label} wild-type versus missense pLDDT bar chart').replace('{label}', vc.label) },
                       h('rect', { x: 4, y: 4, width: 532, height: 157, rx: 10, fill: afTheme === 'contrast' ? '#000000' : '#020617', stroke: afTheme === 'contrast' ? '#ffff00' : 'rgba(56,189,248,0.28)', strokeWidth: 1.2 }),
                       [90, 70, 50].map(function (thr) {
                         var ty = 136 - (thr * 1.1);
@@ -1716,7 +1716,7 @@
                     h('div', { className: 'af-confidence-caution', style: { marginTop: '6px' } }, vc.caution),
                     h('div', { style: { marginTop: '8px' } },
                       h('p', { style: { margin: '0 0 6px', fontSize: '12px', fontWeight: 800, color: '#f8fafc' } }, vc.question),
-                      h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': 'Variant interpretation check' },
+                      h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': __alloT('stem.alphaFold.variant_check_aria', 'Variant interpretation check') },
                         vc.options.map(function (opt) {
                           return h('button', {
                             key: opt.id, type: 'button', className: 'af-claim-choice',

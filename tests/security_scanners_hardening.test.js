@@ -285,6 +285,27 @@ def add_cors(self):
     expect(scan(rule + '/app/private/*\n' + credentials).severity).toBe('allowlisted');
   });
 
+  it('allows only exact public PAE bundles and curriculum data scripts without credentials', () => {
+    const scan = (src, options) => corsScanner.scanHeadersContent(src, '_headers', options)[0];
+    const allowedExact = [
+      '/pae-study',
+      '/pae-study.html',
+      '/pae-library',
+      '/pae-library.html',
+      '/allopedia_k3_articles.js',
+      '/packets_sel_scope_sequence.js',
+    ];
+    for (const route of allowedExact) {
+      const rule = `${route}\n  Access-Control-Allow-Origin: *\n`;
+      expect(scan(rule).severity, route).toBe('allowlisted');
+      expect(scan(rule, { allowlist: false }).severity, `${route} --no-allowlist`).toBe('violation');
+      expect(scan(rule + '  Access-Control-Allow-Credentials: true\n').kind, `${route} + creds`).toBe('wildcard-with-credentials');
+    }
+    for (const badRoute of ['/pae-study/*', '/pae-library/*', '/pae-private.html', '/allopedia_k3_articles.js/*', '/packets_sel_scope_sequence*']) {
+      expect(scan(`${badRoute}\n  Access-Control-Allow-Origin: *\n`).severity, badRoute).toBe('violation');
+    }
+  });
+
   it('blocks wildcard CORS on Firebase Functions, admin worker routes, bug-digest, remote MCP, TTS servers, and non-public _headers routes', () => {
     // 1. Firebase Function wildcard
     withTempWorkspace('alloflow-cors-fn-', scaffoldCleanRepo, (root, put) => {

@@ -2744,7 +2744,7 @@ function AnalysisView(props) {
           } catch (_) {}
         }, 1500);
       }
-      if (typeof addToast === 'function') addToast(isTeacherMode ? 'Analysis brief HTML downloaded.' : 'Reading copy HTML downloaded.', 'success');
+      if (typeof addToast === 'function') addToast(isTeacherMode ? t('analysis.brief_html_downloaded', 'Analysis brief HTML downloaded.') : t('analysis.reading_copy_html_downloaded', 'Reading copy HTML downloaded.'), 'success');
     } catch (_) {}
   };
   return /*#__PURE__*/React.createElement("div", {

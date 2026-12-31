@@ -187,7 +187,7 @@
     "toggle_auto_run_simulation": "Toggle auto-run simulation",
     "reset_all_trials": "Reset all trials",
     "reset_2": "🔄 Reset",
-    "observed_vs_expected_frequencies": "📊 Observed vs Expected Frequencies",
+    "observed_vs_expected_frequencies": "Observed vs Expected Frequencies",
     "statistical_analysis": "📊 Statistical Analysis",
     "total_trials": "Total Trials",
     "max_deviation": "Max Deviation",
@@ -501,6 +501,17 @@
     "study_trend": "Over many independent trials, the observed share tends toward the model probability. It can move farther away along the way. Try comparing two sample sizes.",
     "study_samples": "The Law of Large Numbers describes how a share settles over many trials. The Central Limit Theorem describes the distribution of averages from many separate samples. Try the Galton Board to explore the bell curve.",
     "study_bars": "Which outcome has the biggest gap between the two bars? Try another batch and check again.",
-    "study_saved": "Snapshot saved!"
+    "study_saved": "Snapshot saved!",
+    "lln_title": "Law of Large Numbers gap proof",
+    "lln_tier_idle": "⏳ Run trials to measure gap",
+    "lln_tier_tight": "🎯 Tight fit (≤ 2 pp)",
+    "lln_tier_settling": "↔ Settling (2–8 pp)",
+    "lln_tier_noisy": "🌊 Small-sample noise (> 8 pp)",
+    "lln_steps_aria": "Scale up sample size to test convergence",
+    "lln_scale_label": "Scale up N:",
+    "lln_prompt": "try +10, then +100, then +500 to watch the gap shrink.",
+    "model_prob_aria": "Model probability {pct}%. ",
+    "observed_gap_aria": "Observed {obs}% across {n} trials; gap {gap} percentage points.",
+    "no_trials_yet_aria": "No trials run yet."
   }
 }

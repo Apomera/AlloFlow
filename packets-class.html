@@ -180,7 +180,7 @@
   </div>
 </details>
 </header>
-<main class="wrap wrap-narrow classroom" id="main">
+<main class="wrap wrap-narrow classroom" id="main" tabindex="-1">
   <div class="class-head">
     <h1>Make for my class</h1>
     <p>Enter the material once. Each student gets practice that fits their settings.</p>
@@ -760,7 +760,7 @@
       <a href="packets-feedback.html#from-packets-class" target="_blank" rel="noopener noreferrer" aria-label="Send feedback (opens in a new tab)">Send feedback</a>
     </div>
   </footer>
-  <dialog id="practice-backup" aria-labelledby="backup-title" aria-describedby="backup-instructions backup-private">
+  <dialog id="practice-backup" aria-modal="true" aria-labelledby="backup-title" aria-describedby="backup-instructions backup-private">
     <h2 id="backup-title" tabindex="-1" autofocus>The new tab couldn’t open</h2>
     <p id="backup-instructions"></p>
     <p id="backup-private" class="small">Includes code names, settings and materials. Results and private links stay out.</p>
@@ -771,7 +771,7 @@
     </div>
     <p id="backup-status" role="status" class="small"></p>
   </dialog>
-  <dialog id="scan" aria-labelledby="scan-heading" aria-describedby="scan-instructions">
+  <dialog id="scan" aria-modal="true" aria-labelledby="scan-heading" aria-describedby="scan-instructions">
     <h2 id="scan-heading">Practice for <bdi id="scan-code"></bdi></h2>
     <p id="scan-instructions">Scan with your camera, then open the link.</p>
     <div id="scan-image"></div>

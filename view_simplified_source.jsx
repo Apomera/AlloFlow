@@ -8927,7 +8927,7 @@
                       a.download = `${slug}_reading_copy.html`;
                       document.body.appendChild(a);
                       try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
-                      if (typeof addToast === 'function') addToast('Offline reading copy HTML downloaded.', 'success');
+                      if (typeof addToast === 'function') addToast(_simplifiedSafeT(t, 'simplified.offline_reading_downloaded', 'Offline reading copy HTML downloaded.'), 'success');
                     } catch (_) {}
                   }}
                   className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"

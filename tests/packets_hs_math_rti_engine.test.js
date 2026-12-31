@@ -379,12 +379,12 @@ describe('HS Math RTI Engine — 24-Column Results CSV, Heatmap/PLAAFP Round-Tri
 });
 
 describe('HS Math RTI UI & Strict CSP Integration (packets-math-pathway.html)', () => {
-  it('preserves strict CSP, exact script count (12) and file-count, and runs full HS RTI workflow in browser DOM', async () => {
+  it('preserves strict CSP, exact script count (13) and file-count, and runs full HS RTI workflow in browser DOM', async () => {
     const html = read('packets-math-pathway.html');
-    expect(html).toContain('id="file-count">seventeen<');
+    expect(html).toContain('id="file-count">nineteen<');
 
     const { d, id, downloads } = await openMathPathwayPage('#step=13');
-    expect(d.querySelectorAll('script[src]')).toHaveLength(12);
+    expect(d.querySelectorAll('script[src]')).toHaveLength(13);
     expect(d.querySelectorAll('script:not([src])')).toHaveLength(0);
     expect(d.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'))
       .toContain("default-src 'none'; script-src 'self'; style-src 'self';");

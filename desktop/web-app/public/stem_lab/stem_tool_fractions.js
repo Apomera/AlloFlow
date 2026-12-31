@@ -1380,8 +1380,8 @@ window.StemLab = window.StemLab || {
       '.fraction-lab-summary-tile span{display:block;color:#475569;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
       '[data-fractions-root] .fraction-lab-control-card p[id$="-hint"]{color:#475569}',
       '.dark [data-fractions-root] .text-center.text-slate-600.mt-2{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:4px 8px}',
-      '.fraction-lab-strip-grid{display:flex;gap:3px;min-height:46px;border-radius:14px;overflow:hidden;background:#fee2e2;padding:3px;margin-top:12px;border:1px solid #fecdd3}',
-      '.fraction-lab-strip-segment{flex:1;min-width:12px;border-radius:9px;border:0;cursor:pointer;transition:transform .14s ease,background .14s ease,box-shadow .14s ease}',
+      '.fraction-lab-strip-grid{display:flex;flex-wrap:wrap;gap:3px;min-height:46px;border-radius:14px;overflow:hidden;background:#fee2e2;padding:3px;margin-top:10px;border:1px solid #fecdd3}',
+      '.fraction-lab-strip-segment{flex:1 1 26px;min-width:24px;min-height:40px;border-radius:9px;border:0;cursor:pointer;transition:transform .14s ease,background .14s ease,box-shadow .14s ease}',
       '.fraction-lab-strip-segment.is-filled{background:#e11d48;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(136,19,55,.24),0 2px 6px rgba(225,29,72,.18)}',
       '.fraction-lab-strip-segment.is-empty{background:#fff7ed;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}',
       '.fraction-lab-strip-segment:hover{transform:translateY(-1px)}',
@@ -1434,8 +1434,9 @@ window.StemLab = window.StemLab || {
       '[data-fractions-root] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
       '[data-fraction-word] :is(button,select,input){min-height:44px;font-size:1rem;max-width:100%}[data-fraction-word] select{min-width:0}[data-fraction-word] :is(p,span){font-size:max(0.875rem,1em)}[data-fraction-word] [data-word-story]{font-size:1rem;line-height:1.6}',
       '[data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #2563eb;outline-offset:2px}',
-      '[data-fractions-root]{container-type:inline-size}[data-fractions-root]>:not([hidden])~:not([hidden]){margin-top:9px}[data-fractions-root] .frac-hero-deck{padding:10px 14px 4px;border-radius:14px}[data-fractions-root] .frac-hero-deck>div:first-child{gap:6px;align-items:center}.frac-hero-deck>div:first-child>div:first-child{align-items:center;gap:9px}.frac-hero-deck .frac-mini-gauge{padding:4px 8px;gap:7px}.frac-hero-deck .frac-mini-gauge svg{width:38px;height:auto}.frac-hero-deck .frac-start{margin-top:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.frac-hero-deck .frac-start>div{margin:0;gap:4px}.frac-hero-deck .frac-start summary{cursor:pointer;font-size:13px;font-weight:800;color:#ffe4e6;min-height:38px;padding:9px 4px}.frac-start details[open]{flex:1 1 100%;padding-bottom:6px}.frac-start .frac-preset-bar{margin-top:7px;padding-top:7px}.frac-start .frac-hero-badge{font-size:12px}',
-      '[data-fractions-root] .fraction-lab-goals{grid-template-columns:repeat(3,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation{padding:6px}.fraction-lab-navigation .fraction-lab-activity-heading{margin:-4px 0 0;gap:4px}.fraction-lab-activity-heading p{padding-inline-start:6px}.fraction-lab-navigation .fraction-lab-activities,.fraction-lab-navigation .fraction-lab-goals{gap:3px}[data-fractions-root] .fraction-lab-guidance{padding:6px 9px}[data-fractions-root] .fraction-lab-guidance p{font-size:13px}[data-fractions-root] .fraction-lab-mode-toggle button{min-height:40px;min-width:44px}.fraction-lab-visual-panel [data-study-stage]{margin:4px 0 10px}',
+      '[data-fractions-root]{container-type:inline-size;min-width:0;max-width:100%;overflow-wrap:anywhere}[data-fractions-root]>:not([hidden])~:not([hidden]){margin-top:6px}[data-fractions-root] .frac-hero-deck{padding:7px 12px 2px;border-radius:14px}[data-fractions-root] .frac-hero-deck>div:first-child{gap:6px;align-items:center}.frac-hero-deck>div:first-child>div:first-child{align-items:center;gap:9px}.frac-hero-deck .frac-mini-gauge{padding:4px 8px;gap:7px}.frac-hero-deck .frac-mini-gauge svg{width:34px;height:auto}.frac-hero-deck .frac-start{margin-top:3px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.frac-hero-deck .frac-start>div{margin:0;gap:4px}.frac-hero-deck .frac-start summary{cursor:pointer;font-size:12px;font-weight:800;color:#ffe4e6;min-height:36px;padding:6px 4px}.frac-start details[open]{flex:1 1 100%;padding-bottom:6px}.frac-start .frac-preset-bar{margin-top:7px;padding-top:7px}.frac-start .frac-hero-badge{font-size:12px}',
+      '[data-fractions-root] .fraction-lab-goals{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr))}[data-fractions-root] .fraction-lab-navigation{padding:4px 6px}.fraction-lab-navigation .fraction-lab-activity-heading{margin:-2px 0 0;gap:4px}.fraction-lab-activity-heading p{padding-inline-start:6px}.fraction-lab-navigation .fraction-lab-activities,.fraction-lab-navigation .fraction-lab-goals{gap:3px}[data-fractions-root] .fraction-lab-guidance{padding:4px 8px}[data-fractions-root] .fraction-lab-guidance p{font-size:12.5px;line-height:1.35}[data-fractions-root] .fraction-lab-mode-toggle button{min-height:40px;min-width:44px}.fraction-lab-visual-panel [data-study-stage]{margin:2px 0 6px}[data-fractions-root] .fraction-lab-panel-inner{padding:10px 12px}',
+      '.frac-equiv-bench{margin-top:10px;padding:10px 12px;border-radius:12px;border:1.5px solid #fda4af;background:#fff1f2;color:#0f172a}.frac-equiv-btn{min-height:44px;min-width:44px;padding:6px 10px;border-radius:9px;border:1.5px solid #fb7185;background:#ffffff;color:#881337;font-size:12px;font-weight:800;cursor:pointer}.frac-equiv-btn[aria-pressed="true"]{background:#be123c;color:#ffffff;border-color:#881337}.theme-dark .frac-equiv-bench{background:#1e293b;border-color:#fb7185;color:#f8fafc}.theme-dark .frac-equiv-btn{background:#0f172a;color:#fecdd3;border-color:#fb7185}.theme-dark .frac-equiv-btn[aria-pressed="true"]{background:#e11d48;color:#ffffff}.theme-contrast .frac-equiv-bench{background:#000000!important;border:2px solid #ffff00!important;color:#ffffff!important}.theme-contrast .frac-equiv-btn{background:#000000!important;color:#ffff00!important;border:2px solid #ffff00!important}.theme-contrast .frac-equiv-btn[aria-pressed="true"]{background:#ffff00!important;color:#000000!important;border-color:#00ff00!important}',
       '@container(max-width:645px){[data-fractions-root] .frac-hero-deck{padding:7px 9px 3px}.frac-hero-deck h3{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.frac-hero-deck>div:first-child>div:first-child{flex:1 1 148px;gap:5px}.frac-hero-deck>div:first-child>div:first-child>svg{width:27px;height:auto}.frac-hero-deck .frac-mini-gauge svg{width:30px}.frac-hero-deck .frac-mini-gauge{padding:4px;gap:4px}.frac-hero-deck .frac-start{margin-top:2px}.fraction-lab-navigation .fraction-lab-activities{grid-template-columns:repeat(2,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation button{padding:4px;font-size:12px;overflow-wrap:anywhere}[data-fractions-root] .fraction-lab-practice-grid{grid-template-columns:minmax(0,1fr)}.fraction-lab-practice-grid .fraction-lab-panel-inner{padding:9px}.fraction-lab-practice-grid .fraction-lab-toolbar{align-items:center;gap:5px;flex-wrap:wrap}.fraction-lab-toolbar h4{font-size:16px}[data-fractions-root] .fraction-lab-activity-heading{gap:2px}}',
       '.theme-contrast .frac-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}',
       '.theme-contrast .frac-hero-deck h3,.theme-contrast .frac-hero-deck p{color:#ffff00!important}',
@@ -5718,7 +5719,111 @@ window.StemLab = window.StemLab || {
             renderFrvBuildLine(pn, pd, idOpen),
             h('p', { className: 'text-sm text-slate-600 mt-2 mb-0' },
               __alloT('stem.fractions.strip_instructions', 'Select a strip section to fill that many parts. You can also use the sliders or number fields. With a keyboard, Tab to a section and press Enter or Space.')
-            )
+            ),
+            !idOpen && pd > 0 && (function() {
+              var rawK = [1, 2, 3, 4].indexOf(_f.equivScale) >= 0 ? _f.equivScale : 1;
+              var eqK = (pd * rawK <= 48) ? rawK : 1;
+              var sn = pn * eqK, sd = pd * eqK;
+              var halfDiffNum = Math.abs(pn * 2 - pd), halfDiffDen = pd * 2;
+              var halfDiffSimp = halfDiffNum > 0 ? simplify(halfDiffNum, halfDiffDen) : [0, 1];
+              var halfDiffStr = halfDiffSimp[0] + '/' + halfDiffSimp[1];
+              var benchBadge = pn === pd
+                ? __alloT('stem.fractions.equiv_bench_whole_eq', '= 1 whole')
+                : pn > pd
+                  ? __alloT('stem.fractions.equiv_bench_whole_above', '> 1 whole ({mixed})').replace('{mixed}', toMixed(pn, pd))
+                  : pn * 2 === pd
+                    ? __alloT('stem.fractions.equiv_bench_half_eq', '= 1/2 (exact half)')
+                    : pn * 2 < pd
+                      ? __alloT('stem.fractions.equiv_bench_half_below', '< 1/2 ({diff} below half)').replace('{diff}', halfDiffStr)
+                      : __alloT('stem.fractions.equiv_bench_half_above', '> 1/2 ({diff} above half)').replace('{diff}', halfDiffStr);
+              var fillFrac = Math.max(0, Math.min(1, pn / pd));
+              var barX = 14, barW = 332, edgeX = barX + fillFrac * barW;
+              var origFill = isContrast ? '#ffff00' : '#e11d48';
+              var splitFill = isContrast ? '#00ff00' : '#7c3aed';
+              var barInk = isContrast ? '#ffffff' : '#334155';
+              var emptyFill = isContrast ? '#000000' : '#ffffff';
+              var gVal = gcd(pn, pd);
+              var sameAreaNote = __alloT('stem.fractions.equiv_same_area_note', 'Same shaded size: {n}/{d} = {sn}/{sd} (each part split ×{k}).')
+                .replace('{n}', String(pn)).replace('{d}', String(pd))
+                .replace('{sn}', String(sn)).replace('{sd}', String(sd))
+                .replace('{k}', String(eqK));
+              return h('section', {
+                className: 'frac-equiv-bench',
+                'data-frac-equiv-bench': 'true',
+                'aria-label': __alloT('stem.fractions.equiv_bench_title', 'Equivalence & benchmark proof')
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
+                  h('div', { className: 'min-w-0' },
+                    h('strong', { className: 'block text-xs font-black' }, '⚖️ ' + __alloT('stem.fractions.equiv_bench_title', 'Equivalence & benchmark proof')),
+                    h('span', { className: 'block text-[0.6875rem] opacity-85' }, __alloT('stem.fractions.equiv_bench_sub', 'Split every piece into smaller equal parts — the shaded amount never changes.'))
+                  ),
+                  h('span', {
+                    'data-frac-benchmark-badge': 'true',
+                    className: 'px-2.5 py-1 rounded-full text-xs font-mono font-black border',
+                    style: isContrast ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' } : { background: '#ffffff', color: '#9f1239', borderColor: '#fda4af' }
+                  }, benchBadge)
+                ),
+                h('div', {
+                  'data-frac-equiv-controls': 'true',
+                  role: 'group',
+                  'aria-label': __alloT('stem.fractions.equiv_bench_group', 'Choose how finely to split each part'),
+                  className: 'flex flex-wrap items-center gap-1.5 mb-2'
+                },
+                  [1, 2, 3, 4].filter(function(k) { return pd * k <= 48; }).map(function(k) {
+                    return h('button', {
+                      key: 'eqk-' + k, type: 'button',
+                      'data-frac-equiv-k': String(k),
+                      'aria-pressed': eqK === k,
+                      className: 'frac-equiv-btn',
+                      onClick: function() { sfxClick(); upd({ equivScale: k }); }
+                    }, k === 1 ? '×1 (' + pn + '/' + pd + ')' : '×' + k + ' (' + (pn * k) + '/' + (pd * k) + ')');
+                  }),
+                  !isSimplified && gVal > 1 && h('button', {
+                    type: 'button',
+                    'data-frac-equiv-simplify': 'true',
+                    className: 'frac-equiv-btn',
+                    onClick: function() { sfxClick(); upd({ pieces: { numerator: pSimp[0], denominator: pSimp[1] }, equivScale: 1 }); }
+                  }, __alloT('stem.fractions.equiv_simplify_btn', 'Simplify ÷{g}').replace('{g}', String(gVal))),
+                  eqK > 1 && sd <= 20 && h('button', {
+                    type: 'button',
+                    'data-frac-equiv-apply': 'true',
+                    className: 'frac-equiv-btn',
+                    onClick: function() { sfxClick(); upd({ pieces: { numerator: sn, denominator: sd }, equivScale: 1 }); }
+                  }, __alloT('stem.fractions.equiv_apply_btn', 'Apply to sliders'))
+                ),
+                h('svg', {
+                  'data-frac-equiv-svg': 'true',
+                  viewBox: '0 0 360 80',
+                  role: 'img',
+                  'aria-label': sameAreaNote + ' ' + benchBadge,
+                  style: { width: '100%', height: 'auto', maxHeight: 92, display: 'block' }
+                },
+                  // Row 1: original pn/pd bar
+                  h('rect', { x: barX, y: 8, width: barW, height: 22, rx: 4, fill: emptyFill, stroke: barInk, strokeWidth: 1.4 }),
+                  fillFrac > 0 && h('rect', { x: barX, y: 8, width: Math.max(0, edgeX - barX), height: 22, rx: 3, fill: origFill, opacity: isContrast ? 1 : 0.82 }),
+                  Array.from({ length: pd - 1 }, function(_, idx) {
+                    var gx = barX + ((idx + 1) / pd) * barW;
+                    return h('line', { key: 'r1-' + idx, x1: gx, y1: 8, x2: gx, y2: 30, stroke: barInk, strokeWidth: 1.2, opacity: 0.7 });
+                  }),
+                  // Row 2: equivalent sn/sd bar
+                  h('rect', { x: barX, y: 40, width: barW, height: 22, rx: 4, fill: emptyFill, stroke: barInk, strokeWidth: 1.4 }),
+                  fillFrac > 0 && h('rect', { x: barX, y: 40, width: Math.max(0, edgeX - barX), height: 22, rx: 3, fill: splitFill, opacity: isContrast ? 1 : 0.78 }),
+                  Array.from({ length: sd - 1 }, function(_, idx) {
+                    var gx = barX + ((idx + 1) / sd) * barW;
+                    var isMajor = (idx + 1) % eqK === 0;
+                    return h('line', { key: 'r2-' + idx, x1: gx, y1: 40, x2: gx, y2: 62, stroke: barInk, strokeWidth: isMajor ? 1.4 : 0.8, strokeDasharray: isMajor ? undefined : '2 2', opacity: isMajor ? 0.85 : 0.55 });
+                  }),
+                  // Half benchmark tick at x = barX + barW/2
+                  h('line', { x1: barX + barW / 2, y1: 4, x2: barX + barW / 2, y2: 67, stroke: isContrast ? '#00ffff' : '#0f766e', strokeWidth: 1.4, strokeDasharray: '3 3' }),
+                  // Exact shaded alignment line proving identical value
+                  h('line', { x1: edgeX, y1: 4, x2: edgeX, y2: 67, stroke: isContrast ? '#ffffff' : '#1e293b', strokeWidth: 2 }),
+                  h('text', { x: barX, y: 76, fontSize: 10.5, fontWeight: 700, fill: barInk }, '0'),
+                  h('text', { x: barX + barW / 2, y: 76, textAnchor: 'middle', fontSize: 10.5, fontWeight: 800, fill: isContrast ? '#00ffff' : '#0f766e' }, '1/2'),
+                  h('text', { x: barX + barW, y: 76, textAnchor: 'end', fontSize: 10.5, fontWeight: 700, fill: barInk }, '1')
+                ),
+                h('p', { 'data-frac-equiv-readout': 'true', className: 'text-xs font-bold mt-1.5 mb-0' }, sameAreaNote)
+              );
+            })()
           )
         ),
         h('div', { className: 'fraction-lab-control-stack', 'data-fraction-controls': 'true' },
@@ -15851,15 +15956,15 @@ window.StemLab = window.StemLab || {
 
       // Challenge section (visible in practice tab)
       tab === 'practice' && h('div', { className: 'bg-rose-50 rounded-xl p-4 border border-rose-200 space-y-3' },
-        h('div', { className: 'flex items-center justify-between' },
-          h('div', { className: 'flex items-center gap-2' },
-            h('h4', { className: 'text-sm font-bold text-rose-800' }, __alloT('stem.fractions.fraction_challenge', '\uD83C\uDFAF Fraction Challenge')),
-            h('div', { className: 'flex gap-0.5 ml-2' },
+        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h('div', { className: 'flex flex-wrap items-center gap-2 min-w-0' },
+            h('h4', { className: 'text-sm font-bold text-rose-800 m-0' }, __alloT('stem.fractions.fraction_challenge', '\uD83C\uDFAF Fraction Challenge')),
+            h('div', { className: 'flex flex-wrap gap-1' },
               ['easy', 'medium', 'hard'].map(function(d) {
                 return h('button', { type: 'button', key: d,
                   'aria-pressed': difficulty === d,
                   onClick: function() { sfxClick(); upd({ difficulty: d }); },
-                  className: 'text-[0.6875rem] font-bold px-1.5 py-0.5 rounded-full transition-all motion-reduce:transition-none ' +
+                  className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full transition-all motion-reduce:transition-none ' +
                     (difficulty === d
                       ? (d === 'easy' ? 'bg-green-700 text-white' : d === 'hard' ? 'bg-red-700 text-white' : 'bg-rose-700 text-white')
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
@@ -15868,7 +15973,7 @@ window.StemLab = window.StemLab || {
             )
           ),
           // Challenge type counter
-          h('span', { className: 'text-[0.6875rem] text-slate-600' }, Object.keys(challengeTypesUsed).length + '/7 types')
+          h('span', { className: 'text-[0.6875rem] text-slate-600 shrink-0' }, Object.keys(challengeTypesUsed).length + '/7 types')
         ),
         !challenge
           ? h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.generate_challenge', 'Generate Challenge'),

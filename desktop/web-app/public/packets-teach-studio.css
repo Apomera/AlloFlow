@@ -111,16 +111,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .ts-recover-banner,
-  .ts-visual-shield,
-  .ts-firmup-box,
-  .ts-wait-pill {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"])) :is(.ts-recover-banner, .ts-visual-shield, .ts-firmup-box, .ts-wait-pill) {
     background: var(--soft, #1a2c28);
     color: var(--ink, #eaf4f0);
     border-color: var(--accent, #5cd6bf);
   }
-  .ts-stage-card,
-  .ts-group-chip {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="contrast"])) :is(.ts-stage-card, .ts-group-chip) {
     background: var(--card, #121c1a);
     color: var(--ink, #eaf4f0);
     border-color: var(--line, #304741);
@@ -151,4 +147,22 @@
   .ts-shield-toggle {
     display: none;
   }
+}
+
+/* Reading Comfort Warm Paper & High Contrast parity */
+:root[data-udl-warm="1"] .ts-stage-card,
+:root[data-udl-warm="1"] .ts-recover-banner,
+:root[data-udl-warm="1"] .ts-firmup-box {
+  background: #fbf6ea;
+  color: #231a0f;
+  border-color: #c8b698;
+}
+:root[data-udl-hc="1"] .ts-stage-card,
+:root[data-udl-hc="1"] .ts-recover-banner,
+:root[data-udl-hc="1"] .ts-firmup-box,
+:root[data-udl-hc="1"] .ts-wait-pill,
+:root[data-udl-hc="1"] .ts-group-chip {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffff00;
 }

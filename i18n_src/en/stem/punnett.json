@@ -1,6 +1,26 @@
 {
   "punnett": {
     "w42_chi2_n_vt": "{n} offspring",
+    "trace_square_group": "Trace alleles into a square",
+    "trace_square_label": "Trace a square:",
+    "trace_square_clear": "Show all",
+    "trace_square_cleared_sr": "Showing all four squares.",
+    "compare_rules_show": "Compare 3 rules (same parents)",
+    "compare_rules_hide": "Hide rule comparison",
+    "compare_rules_opened_sr": "Opened same-parents inheritance comparison across Complete, Incomplete, and Codominant rules.",
+    "compare_rules_closed_sr": "Closed inheritance rule comparison.",
+    "compare_rules_heading": "Same parents ({cross}), three inheritance rules",
+    "compare_rules_invariant": "Invariant genotypes in all 3 rules: {geno}. Only how heterozygotes look changes.",
+    "compare_try_het": "Try heterozygous cross (Aa × Aa)",
+    "compare_no_het_note": "This cross produces 0 heterozygotes, so all three rules give the same phenotype ratio. Try a heterozygous cross to see the ratios split!",
+    "cmp_complete_title": "Complete Dominance",
+    "cmp_complete_rule": "Heterozygote shows dominant phenotype",
+    "cmp_incomplete_title": "Incomplete Dominance",
+    "cmp_incomplete_rule": "Heterozygote shows intermediate phenotype",
+    "cmp_codominant_title": "Codominance",
+    "cmp_codominant_rule": "Heterozygote expresses both alleles",
+    "compare_active_rule": "Active rule",
+    "compare_switch_btn": "Switch to this rule",
     "w42_bayes_kids_vt": "{k} unaffected children",
     "w42_pop_freq_vt": "p equals {p}, q equals {q}",
     "w42_pop_size_vt": "{n} individuals",
@@ -139,6 +159,12 @@
     "study_views": "Punnett square views",
     "study_leg_dom": "Dominant",
     "study_leg_mid": "Blended / Codominant",
-    "study_leg_rec": "Recessive"
+    "study_leg_rec": "Recessive",
+    "export_lab_sheet_aria": "Export printable zero-PII Punnett Square Lab Sheet HTML",
+    "export_lab_sheet": "Lab Sheet (.html)",
+    "sr_sheet_exported": "Exported printable zero-PII Punnett Square Lab Sheet (.html).",
+    "toast_sheet_exported": "Punnett Lab Sheet (.html) downloaded",
+    "phenotype_ratio_aria": "{title}: phenotype ratio {ratio} ({parts})",
+    "phenotype_part_of_4": "{count} of 4 {label}"
   }
 }

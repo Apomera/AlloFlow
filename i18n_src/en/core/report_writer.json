@@ -745,6 +745,9 @@
     "aria_print_unreviewed_translated_draft": "Print unreviewed translated draft",
     "print_translated": "Print",
     "aria_download_unreviewed_translated_html": "Download unreviewed translated HTML",
-    "download_html": "HTML"
+    "download_html": "HTML",
+    "toast_json_size_limit": "Report JSON exceeds the 2 MB limit",
+    "toast_could_not_read_file": "Could not read file",
+    "ai_demo_case": "AI Demo Case"
   }
 }

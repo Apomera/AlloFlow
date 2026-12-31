@@ -113,7 +113,9 @@ describe('ChemBalance SVG alternatives', () => {
     //
     // 14 since round 3: Kinetics gained the energy-spread pair (linear + powers of ten, +2)
     // and History the to-scale timeline (one declaration drawn as four panels, +1).
-    expect(declarations).toHaveLength(14);
+    //
+    // 15 since Track 7: Balance gained the live mass-conservation comparison bar SVG (+1).
+    expect(declarations).toHaveLength(15);
     for (const declaration of declarations) {
       expect(declaration).toMatch(/role:\s*['"]img['"]/);
       expect(declaration).toContain('aria-label');

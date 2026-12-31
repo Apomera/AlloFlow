@@ -5,9 +5,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 40,
   "circles": 0,
   "inputs": 3,
-  "lengthBucket": 191,
+  "lengthBucket": 192,
   "rects": 19,
-  "sha": "53ad97547e4148c6",
+  "sha": "25d2949278e47bbc",
   "svgs": 2,
 }
 `;
@@ -26,37 +26,37 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for coordinate 1`] = `
 {
-  "buttons": 36,
+  "buttons": 39,
   "circles": 6,
   "inputs": 4,
-  "lengthBucket": 160,
+  "lengthBucket": 170,
   "rects": 2,
-  "sha": "600f109b66c9a23f",
+  "sha": "716a038899eaea1c",
   "svgs": 3,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for fractionViz 1`] = `
 {
-  "buttons": 44,
+  "buttons": 48,
   "circles": 9,
   "inputs": 2,
-  "lengthBucket": 108,
-  "rects": 1,
-  "sha": "00eea194040471bb",
-  "svgs": 4,
+  "lengthBucket": 127,
+  "rects": 5,
+  "sha": "c7a0a5fb78f0c02d",
+  "svgs": 5,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for fractions 1`] = `
 {
-  "buttons": 44,
+  "buttons": 48,
   "circles": 9,
   "inputs": 2,
-  "lengthBucket": 108,
-  "rects": 1,
-  "sha": "00eea194040471bb",
-  "svgs": 4,
+  "lengthBucket": 127,
+  "rects": 5,
+  "sha": "c7a0a5fb78f0c02d",
+  "svgs": 5,
 }
 `;
 
@@ -74,48 +74,48 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for multtable 1`] = `
 {
-  "buttons": 32,
+  "buttons": 39,
   "circles": 8,
   "inputs": 3,
-  "lengthBucket": 281,
-  "rects": 12,
-  "sha": "79ad2a1a72dab71d",
-  "svgs": 2,
+  "lengthBucket": 304,
+  "rects": 15,
+  "sha": "008c82cfba21bf07",
+  "svgs": 3,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for numberline 1`] = `
 {
-  "buttons": 88,
+  "buttons": 89,
   "circles": 11,
   "inputs": 13,
-  "lengthBucket": 378,
+  "lengthBucket": 384,
   "rects": 121,
-  "sha": "d4b1d6fc397f376c",
+  "sha": "83249280ea9cd651",
   "svgs": 6,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for protractor 1`] = `
 {
-  "buttons": 32,
+  "buttons": 33,
   "circles": 12,
   "inputs": 2,
-  "lengthBucket": 170,
+  "lengthBucket": 172,
   "rects": 7,
-  "sha": "cdce06dcf5650dcb",
+  "sha": "fd9d32a038d2d915",
   "svgs": 3,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for volume 1`] = `
 {
-  "buttons": 47,
+  "buttons": 52,
   "circles": 0,
   "inputs": 6,
-  "lengthBucket": 358,
-  "rects": 17,
-  "sha": "618263404f720a57",
-  "svgs": 13,
+  "lengthBucket": 380,
+  "rects": 21,
+  "sha": "a732ddc23d2de8aa",
+  "svgs": 14,
 }
 `;
