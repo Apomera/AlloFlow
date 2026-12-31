@@ -57,7 +57,7 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect(data.esolRoleplays.roleplays.reduce((s, r) => s + r.turns.length, 0)).toBe(30);
     expect(data.esolRoleplays.shadowingDrills).toHaveLength(12);
     expect(data.phrasebook.categories).toHaveLength(5);
-    expect(data.phrasebook.languages).toHaveLength(12);
+    expect(data.phrasebook.languages).toHaveLength(16);
     expect(data.phrasebook.phrases).toHaveLength(60);
     expect(data.diglitSandboxes.emailInbox.emails).toHaveLength(8);
     expect(data.diglitSandboxes.emailInbox.replyTask.steps).toHaveLength(5);
@@ -280,7 +280,7 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
     expect(noMic.$('rp-mic-note').textContent).toContain('unavailable');
   });
 
-  it('filters the 12-Language Survival Phrasebook, handles Arabic RTL, and exports a Zero-Script Bilingual Pocket Study Card', async () => {
+  it('filters the 16-Language Survival Phrasebook, handles Arabic RTL, and exports a Zero-Script Bilingual Pocket Study Card', async () => {
     const downloads = [];
     const { win, $, click } = openV3({
       beforeParse(w) {
@@ -291,6 +291,12 @@ describe('PAE Learning Lab v3 Flagship Integration Suite', () => {
       },
     });
     expect($('pb-grid').children).toHaveLength(60);
+    expect(data.i18n.languages.en.strings.phrasebookTitle).toContain('16-Language');
+    for (const code of data.i18n.order) {
+      const title = data.i18n.languages[code].strings.phrasebookTitle;
+      expect(title, `${code}.phrasebookTitle must reflect 16 languages`).toMatch(/(?:16|១៦|۱۶)/);
+      expect(title, `${code}.phrasebookTitle must not have stale 12-language copy`).not.toMatch(/(?:12|១២|۱۲)/);
+    }
     // Filter to Health & Clinic (12 phrases)
     $('pb-cat-filters').querySelector('[data-pb-cat="health-clinic"]').click();
     expect($('pb-grid').children).toHaveLength(12);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-aaHeUZ9l9KmP61UUn7H2TQ4qDiNXnyHkAVi79rLmIAg='; script-src 'sha256-j3M4wksAu1za8qyxwTBA8hp31LY6XhMbXTdlfCYhsfs='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-IZC5JuRD6rMP75LbpS7i/liONfKorG1RZXisFVrxIAk='; script-src 'sha256-5V6AkWtMb6zLy9HOyzJdpTKsb1VBZo0ZCGxaB+4hqDU='">
 <title>Waitlist Bridge pilot totals</title>
 <style>
 *{box-sizing:border-box}
@@ -21,7 +21,8 @@ input,textarea{margin-top:.3rem;min-width:0;width:100%;font-variant-numeric:tabu
 textarea{resize:vertical}button{font-weight:700;color:white;background:#00665a;border:0;cursor:pointer}
 button.secondary{color:#184659;background:white;border:1px solid #456467}
 :focus-visible{outline:3px solid #175cc7;outline-offset:3px}
-.pair{grid-template-columns:repeat(2,1fr)}.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}.note{color:#425e69;font-size:.94rem}
+.pair{grid-template-columns:repeat(2,1fr)}.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}.btns button{min-height:48px}.note{color:#425e69;font-size:.94rem}
+#totals-file{display:none!important}#file-notice{margin:.4rem 0 0}#file-notice:empty{margin:0}#file-notice.warning{color:#943e0b;font-weight:650}
 table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 th,td{padding:.75rem .5rem;border-bottom:1px solid #c2d3ce;vertical-align:top}thead{background:#e4f2ed}
 [data-met=yes]{color:#006353;font-weight:750}[data-met=no]{color:#943e0b;font-weight:750}
@@ -62,7 +63,7 @@ fieldset .grid{margin-top:.35rem}
 @page{size:letter;margin:.58in}
 @media print{
  :root{font:11pt/1.35 Arial,sans-serif;background:white}main{padding:0}h1{font-size:24pt}
- .entry,button,.btns,header .note{display:none}#results{margin:1rem 0;border:none;padding:0}
+ .entry,button,.btns,#file-notice,header .note{display:none}#results{margin:1rem 0;border:none;padding:0}
  th,td{padding:.43rem .4rem}#errors{display:block}
  #bounds{padding:.5rem .75rem;border:1pt solid #456467}#results{margin-bottom:.5rem}
  p{max-width:none}p,footer,tr{break-inside:avoid}.note,footer{font-size:10.5pt}
@@ -75,7 +76,7 @@ fieldset .grid{margin-top:.35rem}
 <p>ALLOFLOW / LEARNING LAB</p>
 <h1>Waitlist Bridge pilot totals</h1>
 <p>Use one observation per volunteer over six weeks. These suggested targets are for evaluating the pilot only. They have no role in attendance reporting or placement.</p>
-<p class="note">Enter counts and seconds only. Leave missing figures blank. No names or codes. This page does not send or save entries. Print the summary before closing this tab.</p>
+<p class="note">Enter counts and seconds only. Leave missing figures blank. No names or codes. This page does not send entries or store them in your browser. Print the summary or save working totals (.json) before closing this tab.</p>
 </header>
 <noscript>Open this sheet with JavaScript enabled for local calculations.</noscript>
 <section class="entry">
@@ -169,8 +170,12 @@ fieldset .grid{margin-top:.35rem}
 <div id="tasks" class="note"></div>
 <div class="btns">
 <button type="button" id="print">Print or save summary as PDF</button>
+<button type="button" id="save-totals" class="secondary">Save working totals (.json)</button>
+<button type="button" id="load-totals" class="secondary">Reopen totals (.json)</button>
 <button type="button" id="clear" class="secondary">Clear entries</button>
+<input type="file" id="totals-file" accept=".json,application/json" aria-label="Working pilot totals file">
 </div>
+<p id="file-notice" class="note" role="status" aria-live="polite"></p>
 </section>
 <footer>Report follow-up coverage and assistance with all results. A small sample or incomplete follow-up can change the interpretation. Share totals only.</footer>
 </main>
@@ -244,13 +249,30 @@ fieldset .grid{margin-top:.35rem}
     $(key + 'Up').closest('fieldset').append(tally);
   }
   for (const [key, title] of tasksToCompare) addTally(key, title);
-  const fields = Array.from(document.querySelectorAll('input,textarea'));
+  const numberFields = Array.from(document.querySelectorAll('input[type=number]'));
+  const timingFields = Array.from(document.querySelectorAll('textarea'));
+  const fields = [...numberFields, ...timingFields];
+  const tallyIdMap = {
+    bus: new Set(scoreCells.bus.map(({ field }) => field.id)),
+    clock: new Set(scoreCells.clock.map(({ field }) => field.id))
+  };
+  const allTallyIds = new Set([...tallyIdMap.bus, ...tallyIdMap.clock]);
+  const countFields = numberFields.filter(field => !allTallyIds.has(field.id));
+  const countIdSet = new Set(countFields.map(field => field.id));
+  const timingIdSet = new Set(timingFields.map(field => field.id));
+  const totalsFormat = 'pae-pilot-totals-v1';
+  const fileInput = $('totals-file');
+  const fileNotice = $('file-notice');
   const count = value => /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
+  const setNotice = (text, warning = false) => {
+    fileNotice.textContent = text;
+    fileNotice.classList.toggle('warning', warning);
+  };
   function render() {
     const problems = new Set();
     const n = {};
     const known = (...list) => list.every(value => value !== null);
-    for (const field of document.querySelectorAll('input')) {
+    for (const field of numberFields) {
       const valid = !field.validity.badInput && (!field.value || count(field.value));
       field.setAttribute('aria-invalid', String(!valid));
       if (!valid) problems.add('Use whole, nonnegative counts.');
@@ -466,8 +488,110 @@ fieldset .grid{margin-top:.35rem}
     }
     $('print').disabled = !valid;
   }
-  document.addEventListener('input',render);
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  }
+  function isNonNegInt(value) {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  }
+  function saveTotals() {
+    render();
+    if (!fields.some(field => field.value.trim())) {
+      setNotice('Enter at least one count or timing before saving working totals.', true);
+      return;
+    }
+    const badNumber = numberFields.some(field => field.validity.badInput || (field.value && !count(field.value)));
+    const badTiming = timingFields.some(field => !field.value.trim().split(/[\s,]+/).filter(Boolean).every(count));
+    if (badNumber || badTiming) {
+      setNotice('Fix invalid counts or timings before saving working totals.', true);
+      return;
+    }
+    const counts = {};
+    for (const field of countFields) {
+      if (field.value) counts[field.id] = Number(field.value);
+    }
+    const timings = {};
+    for (const field of timingFields) {
+      timings[field.id] = field.value.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    }
+    const tallies = { bus: {}, clock: {} };
+    for (const [key] of tasksToCompare) {
+      for (const { field } of scoreCells[key]) {
+        if (field.value) tallies[key][field.id] = Number(field.value);
+      }
+    }
+    const payload = { format: totalsFormat, counts, timings, tallies };
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }));
+    link.href = url;
+    link.download = 'PAE-pilot-totals.json';
+    document.body.append(link);
+    try {
+      link.click();
+      setNotice('Check your downloads for PAE-pilot-totals.json. Keep pilot totals with staff.');
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  }
+  function validateTotalsPayload(parsed) {
+    if (!isPlainObject(parsed) || parsed.format !== totalsFormat) throw Error('Wrong format');
+    const allowedTop = new Set(['format', 'counts', 'timings', 'tallies']);
+    for (const key of Object.keys(parsed)) if (!allowedTop.has(key)) throw Error('Unexpected field');
+    if (!isPlainObject(parsed.counts) || !isPlainObject(parsed.timings) || !isPlainObject(parsed.tallies)) {
+      throw Error('Invalid sections');
+    }
+    const nextValues = new Map();
+    for (const [id, val] of Object.entries(parsed.counts)) {
+      if (!countIdSet.has(id) || !isNonNegInt(val)) throw Error('Invalid count');
+      nextValues.set(id, String(val));
+    }
+    for (const [id, list] of Object.entries(parsed.timings)) {
+      if (!timingIdSet.has(id) || !Array.isArray(list) || list.length > 5000 || !list.every(isNonNegInt)) {
+        throw Error('Invalid timing');
+      }
+      if (list.length) nextValues.set(id, list.join(' '));
+    }
+    for (const [taskKey, group] of Object.entries(parsed.tallies)) {
+      if (!Object.hasOwn(tallyIdMap, taskKey) || !isPlainObject(group)) throw Error('Invalid tally group');
+      for (const [id, val] of Object.entries(group)) {
+        if (!tallyIdMap[taskKey].has(id) || !isNonNegInt(val)) throw Error('Invalid tally count');
+        nextValues.set(id, String(val));
+      }
+    }
+    if (!nextValues.size) throw Error('Empty file');
+    return nextValues;
+  }
+  document.addEventListener('input', event => {
+    if (event.target === fileInput) return;
+    setNotice('');
+    render();
+  });
   $('print').addEventListener('click', () => window.print());
+  $('save-totals').addEventListener('click', saveTotals);
+  $('load-totals').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 100000) throw Error('Large file');
+      const parsed = JSON.parse(await file.text());
+      const nextValues = validateTotalsPayload(parsed);
+      fields.forEach(field => { field.value = nextValues.get(field.id) || ''; });
+      $('soundBreakdown').open = ['choseQuiet', 'noSound', 'soundUnknown'].some(id => nextValues.has(id));
+      $('hourBreakdown').open = ['saidKnown', 'saidHour', 'shownKnown', 'shownHour'].some(id => nextValues.has(id));
+      const hasBusTally = [...tallyIdMap.bus].some(id => nextValues.has(id));
+      const hasClockTally = [...tallyIdMap.clock].some(id => nextValues.has(id));
+      $('busTally').open = hasBusTally;
+      $('clockTally').open = hasClockTally;
+      $('breakdown').open = hasBusTally || hasClockTally || ['busUp', 'busSame', 'busDown', 'clockUp', 'clockSame', 'clockDown'].some(id => nextValues.has(id));
+      render();
+      setNotice('Reopened working totals (' + nextValues.size + (nextValues.size === 1 ? ' field).' : ' fields).') + ' Check the summary above.');
+    } catch (_) {
+      setNotice('Use a valid PAE pilot totals file (.json). Current entries were not changed.', true);
+    }
+  });
   $('clear').addEventListener('click', () => {
     if (fields.some(field => field.value) && !confirm('Clear all counts and timings?')) return;
     fields.forEach(field => { field.value = ''; });
@@ -475,6 +599,7 @@ fieldset .grid{margin-top:.35rem}
     $('breakdown').open = false;
     $('hourBreakdown').open = false;
     $('soundBreakdown').open = false;
+    setNotice('');
     render();
     fields[0].focus();
   });

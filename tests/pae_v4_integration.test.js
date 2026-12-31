@@ -79,17 +79,21 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     expect(/https?:\/\//i.test(scriptBody)).toBe(false);
 
     // Embedded v4 JSON banks
-    expect(data.waitlistWelcome.order).toHaveLength(12);
+    expect(data.waitlistWelcome.order).toHaveLength(16);
     expect(data.waitlistWelcome.languages.ar.dir).toBe('rtl');
+    expect(data.waitlistWelcome.languages.ps.dir).toBe('rtl');
+    expect(data.waitlistWelcome.languages.fa.dir).toBe('rtl');
     expect(data.casasPractice.eflBands).toHaveLength(6);
     expect(data.casasPractice.forms.formA.items).toHaveLength(20);
     expect(data.casasPractice.forms.formB.items).toHaveLength(20);
     expect(data.hisetWorkforceTools.hisetFormulaSheet.sections).toHaveLength(5);
     expect(data.hisetWorkforceTools.timedCredentialExams.maineCna.items).toHaveLength(20);
     expect(data.hisetWorkforceTools.timedCredentialExams.maineCdl.items).toHaveLength(20);
-    expect(data.prelitPhonics.translationLanguages.length).toBeGreaterThanOrEqual(11);
-    expect(data.guidedPaths.order).toHaveLength(12);
+    expect(data.prelitPhonics.translationLanguages.length).toBeGreaterThanOrEqual(15);
+    expect(data.guidedPaths.order).toHaveLength(16);
     expect(data.guidedPaths.i18n.ar.dir).toBe('rtl');
+    expect(data.guidedPaths.i18n.ps.dir).toBe('rtl');
+    expect(data.guidedPaths.i18n.fa.dir).toBe('rtl');
     expect(data.guidedPaths.paths).toHaveLength(3);
     for (const gp of data.guidedPaths.paths) {
       expect(gp.lessons).toHaveLength(12);
@@ -97,11 +101,11 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
     }
 
     // Smartphone-first & Guided Stepper CSS embedded inside built <style>
-    expect(styleBody).toContain('@media (max-width: 520px)');
+    expect(styleBody).toMatch(/@media\s*\(max-width:\s*520px\)/);
     expect(styleBody).toContain('.pae-mobile-audio-bar');
     expect(styleBody).toContain('.pae-gp-shell');
     expect(styleBody).toContain('.pae-gp-rail');
-    expect(styleBody).toContain('min-height: 48px');
+    expect(styleBody).toMatch(/min-height:\s*48px/);
     expect(scriptBody).toContain('PaeGuidedPaths');
     expect(/role="tab"[^>]*aria-pressed=/i.test(studyHtmlSource)).toBe(false);
 
@@ -137,7 +141,7 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
 
     expect(win.document.documentElement.dataset.paeMode).toBe('coach');
     expect($('waitlist-welcome-card')).not.toBeNull();
-    expect($('waitlist-welcome-lang').options).toHaveLength(12);
+    expect($('waitlist-welcome-lang').options).toHaveLength(16);
 
     // Switch to Arabic (RTL)
     $('waitlist-welcome-lang').value = 'ar';
@@ -206,8 +210,8 @@ describe('PAE Learning Lab v4 — Full 6-Upgrade Integration Suite', () => {
 
     click('studio-tab-esol');
     click('prelit-tab-sight');
-    // 11 non-English languages + 'none' = 12 options
-    expect($('prelit-gloss-lang').options).toHaveLength(12);
+    // 15 non-English languages + 'none' = 16 options
+    expect($('prelit-gloss-lang').options).toHaveLength(16);
 
     // Switch to Swahili (new v4 lang) -> verify gloss appears on Sight Words and syncs to Signs
     $('prelit-gloss-lang').value = 'sw';

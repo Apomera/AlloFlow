@@ -49,7 +49,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
     }
     expect(/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(page)).toBe(false);
 
-    expect(data.i18n.order).toEqual(['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw']);
+    expect(data.i18n.order).toEqual(['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa']);
     expect(data.civics).toHaveLength(100);
     expect(data.civics.filter(c => c.is6520)).toHaveLength(20);
     expect(data.uscisPrep.readingSentences).toHaveLength(24);
@@ -65,7 +65,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
     expect(data.nmrc.questions).toHaveLength(24);
   });
 
-  it('switches across all 12 PPS languages, activates Arabic RTL while keeping English content LTR, and persists uiLang in offline Save', async () => {
+  it('switches across all 16 PAE languages, activates Arabic/Pashto/Persian RTL while keeping English content LTR, and persists uiLang in offline Save', async () => {
     const downloads = [];
     const { win, $, click } = openV2({
       beforeParse(w) {
@@ -76,7 +76,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
       },
     });
     const picker = $('ui-lang');
-    expect(picker.options).toHaveLength(12);
+    expect(picker.options).toHaveLength(16);
     expect(win.document.documentElement.lang).toBe('en');
     expect(win.document.documentElement.dir).toBe('ltr');
 
@@ -92,6 +92,7 @@ describe('PAE Learning Lab v2 Integration Suite', () => {
     expect($('hiset-draft').getAttribute('dir')).toBe('ltr');
     expect($('nmrc-stage').getAttribute('lang')).toBe('en');
     expect($('nmrc-stage').getAttribute('dir')).toBe('ltr');
+    expect($('translation-note').textContent).toContain('16 Portland Adult Education learner languages');
     expect($('translation-note').textContent).toContain('12 official Portland Public Schools');
 
     // Save offline copy and reopen -> Arabic RTL is restored cleanly

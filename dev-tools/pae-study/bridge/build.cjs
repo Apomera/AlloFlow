@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, '../../..');
 const source = name => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n/g, '\n');
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const recorded = ['en', 'pt', 'fr', 'ar', 'so', 'sw', 'es', 'ht', 'vi', 'zh', 'ln', 'rw'];
+const extraLanguages = ['km', 'rn', 'ps', 'fa'];
+const startOrder = [...recorded, ...extraLanguages];
 // A cut-out interpreter request needs a label an English-speaking reader
 // can recognize after the sheet heading has been removed.
 const englishNames = { en:'English', pt:'Portuguese', fr:'French', ar:'Arabic', so:'Somali', sw:'Swahili',
@@ -14,15 +16,56 @@ const englishNames = { en:'English', pt:'Portuguese', fr:'French', ar:'Arabic', 
 const spoken = ['language', 'goal', 'helpText', 'say', 'intro', 'picture', 'word', 'letter', 'reply', 'check', 'good',
   'again', 'done', 'continue', 'english', 'school', 'citizen', 'drive', 'health', 'job', 'next', 'finish',
   'audioTest', 'audioPlayed', 'audioTips', 'revisitNote', 'privacy', 'personal', 'evidence', 'download', 'verify', 'guest', 'ready',
-  'libraryOffline', 'offlineInvite', 'unmute', 'checking', 'reviewLater', 'lab', 'privacyNotice', 'quietText', 'private', 'remember'];
+  'libraryOffline', 'offlineInvite', 'unmute', 'checking', 'reviewLater', 'lab', 'privacyNotice', 'quietText', 'private', 'remember', 'largeText', 'highContrast'];
+// All 44 UI spoken keys (excluding cards.intro, whose UI title uses startintro)
+// are recorded across all 15 non-English languages.
+const spokenLocal = spoken.filter(key => key !== 'intro');
 
-function buildBridge(content, library, digest) {
-  const course = require('./curriculum.cjs')(content);
+function loadBridgeContent() {
+  const readStudy = name => JSON.parse(fs.readFileSync(path.join(root, 'dev-tools/pae-study', name), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'test_prep/pack_manifest.json'), 'utf8'));
+  const loadTrack = (id, title) => {
+    const entry = manifest.entries.find(e => e.id === id);
+    if (!entry) throw Error('Missing pack entry in pack_manifest.json: ' + id);
+    const pack = JSON.parse(fs.readFileSync(path.join(root, entry.packUrl), 'utf8'));
+    return { id, title, items: pack.items };
+  };
+  return {
+    civics: readStudy('civics.json'),
+    phrasebook: readStudy('phrasebook_12lang.json'),
+    prelitPhonics: readStudy('preliterate_phonics.json'),
+    esol: readStudy('esol_workforce.json'),
+    esolRoleplays: readStudy('esol_roleplays.json'),
+    uscisPrep: readStudy('uscis_english_n400.json'),
+    workforceSpecials: readStudy('workforce_specials.json'),
+    casasDocs: readStudy('casas_authentic_docs.json'),
+    casasPractice: readStudy('casas_steps_goals_practice.json'),
+    diagnosticTvm: readStudy('diagnostic_and_tvm.json'),
+    hisetWriting: readStudy('hiset_writing.json'),
+    nmrc: readStudy('nmrc_interview.json'),
+    diglit: readStudy('digital_literacy.json'),
+    hisetWorkforceTools: readStudy('hiset_workforce_tools.json'),
+    i18n: readStudy('ui_i18n.json'),
+    bank: [
+      loadTrack('hiset-complete-foundation-pilot', 'HiSET'),
+      loadTrack('casas-nrs-efl-foundation-pilot', 'CASAS'),
+      loadTrack('uscis-citizenship-foundation-pilot', 'USCIS')
+    ],
+    credentials: [
+      loadTrack('maine-cna-medical-foundation-pilot', 'Maine CNA'),
+      loadTrack('maine-driver-cdl-b-foundation-pilot', 'Driver & CDL-B'),
+      loadTrack('accuplacer-college-transitions-foundation-pilot', 'ACCUPLACER')
+    ]
+  };
+}
+
+function prepareBridgeData(content) {
+  const data = content || loadBridgeContent();
+  const course = require('./curriculum.cjs')(data);
   const extra = JSON.parse(source('extra-glosses.json'));
-  const startOrder = [...recorded, 'km', 'rn', 'ps', 'fa'];
   const ui = {};
   const languages = startOrder.map(code => {
-    const locale = content.i18n.languages[code] || extra[code];
+    const locale = data.i18n.languages[code] || extra[code];
     const strings = JSON.parse(source(code + '.json'));
     const keys = Object.keys(ui.en || strings);
     if (Object.keys(strings).length !== keys.length || keys.some(k => typeof strings[k] !== 'string' || !strings[k].trim())) {
@@ -37,23 +80,350 @@ function buildBridge(content, library, digest) {
         card.meaning[code] = gloss;
       }
     }
-    return { code, name: locale.nativeName || locale.name, englishName: englishNames[code], dir: locale.dir, recorded: recorded.includes(code),
-      libraryNote: extra[code]?.libraryNote, voiceNote: extra[code]?.voiceNote };
+    const libraryRecorded = recorded.includes(code);
+    const extraAudio = extraLanguages.includes(code);
+    const previewAudio = libraryRecorded
+      ? 'pae_multilingual_audio/' + code + '/pb-pol-09.mp3'
+      : 'pae_bridge_audio/' + code + '/card-pol-09.mp3';
+    return {
+      code, name: locale.nativeName || locale.name, englishName: englishNames[code], dir: locale.dir,
+      recorded: true, libraryRecorded, extraAudio, librarySupported: true, previewAudio,
+      ...(extra[code]?.libraryNote ? { libraryNote: extra[code].libraryNote } : {}),
+      voiceNote: extra[code]?.voiceNote
+    };
   });
+  for (const [key, card] of Object.entries(course.cards)) {
+    if (card.meaning) card.extraNative = 'pae_bridge_audio/@/card-' + key + '.mp3';
+  }
+  const desired = [];
+  const seenIds = new Set();
+  const seenFiles = new Set();
+  const addClip = (id, file, lang, text, category, core = 1) => {
+    if (!id || seenIds.has(id) || !/^(?:[a-z]{2}\/)?[a-z0-9_-]+\.mp3$/.test(file) || seenFiles.has(file) ||
+        !startOrder.includes(lang) || typeof text !== 'string' || !text.trim() || (core !== 0 && core !== 1)) {
+      throw Error('Invalid desired bridge clip ' + String(id) + ' (' + String(file) + ')');
+    }
+    seenIds.add(id);
+    seenFiles.add(file);
+    desired.push({ id, file, lang, text, category, core });
+  };
+  for (const key of spoken) {
+    const text = key === 'intro' ? course.cards.intro.en : ui.en[key];
+    addClip(key, key.toLowerCase() + '.mp3', 'en', text, 'ui-en', 1);
+  }
+  addClip('startintro', 'startintro.mp3', 'en', ui.en.intro, 'ui-en', 1);
+  addClip('trip', 'trip.mp3', 'en', course.cards.trip.en, 'ui-en', 1);
+  // Numbers and words must be audible even on a phone with no English voice.
+  // Index by the answer, never the shuffled position of a button.
+  const replies = new Set(Object.values(course.sets).flatMap(set => set.options.filter(label => !label.startsWith('@'))));
+  course.answerClips = {};
+  for (const [key, [label, transcript]] of Object.entries(JSON.parse(source('answer-clips.json')))) {
+    if (!/^answer-[0-9]{2}$/.test(key) || !replies.delete(label) || !transcript) throw Error('Unknown spoken choice ' + key);
+    course.answerClips[label] = key;
+    addClip(key, key + '.mp3', 'en', transcript, 'answer', 1);
+  }
+  if (replies.size) throw Error('Missing spoken choices: ' + [...replies].join(', '));
+  for (const set of Object.values(course.sets)) {
+    if (set.audio) {
+      const id = path.basename(set.audio, '.mp3');
+      addClip(id, id + '.mp3', 'en', set.prompt, 'prompt', 1);
+    }
+    if (set.questionAudio) {
+      const id = path.basename(set.questionAudio, '.mp3');
+      addClip(id, id + '.mp3', 'en', set.question, 'question', 1);
+    }
+  }
+  for (const list of Object.values(course.challenge)) {
+    for (const row of list) {
+      if (row.audio && row.audio.startsWith('pae_bridge_audio/ch-')) {
+        const id = path.basename(row.audio, '.mp3');
+        addClip(id, id + '.mp3', 'en', row.prompt, 'challenge', 1);
+      }
+    }
+  }
+  for (const code of startOrder.slice(1)) {
+    for (const key of spokenLocal) {
+      addClip(code + '/' + key, code + '/' + key.toLowerCase() + '.mp3', code, ui[code][key], 'ui-local', 1);
+    }
+    addClip(code + '/startintro', code + '/startintro.mp3', code, ui[code].intro, 'ui-local', 1);
+  }
+  for (const code of extraLanguages) {
+    for (const [key, card] of Object.entries(course.cards)) {
+      if (!card.meaning) continue;
+      addClip(code + '/card-' + key, code + '/card-' + key + '.mp3', code, card.meaning[code], 'card-local', 1);
+    }
+  }
+  // Library-only USCIS Civics (100) and N-400 Officer prompts (18): core = 0, locale = ''
+  // so guided offline downloads add zero bytes while full library downloads cache them offline.
+  if (!Array.isArray(data.civics) || data.civics.length !== 100 || !Array.isArray(data.uscisPrep?.n400Practice) || data.uscisPrep.n400Practice.length !== 18) {
+    throw Error('Expected 100 civics questions and 18 N-400 officer prompts for library studio clips.');
+  }
+  for (const row of data.civics) {
+    const pad3 = String(row.id).padStart(3, '0');
+    addClip('uscis-civics-' + pad3, 'uscis-civics-' + pad3 + '.mp3', 'en', row.q, 'library-uscis-civics', 0);
+  }
+  for (const row of data.uscisPrep.n400Practice) {
+    addClip('uscis-' + row.id, 'uscis-' + row.id + '.mp3', 'en', row.officerPrompt, 'library-uscis-n400', 0);
+  }
+  // Phase 4 library-only studio audio (core = 0):
+  // 1) 168 remaining km/rn/ps/fa phrasebook (24) & pre-lit (18) clips (locale = lang)
+  //    plus a complete 108-entry extraBridgeAudio lookup map for pae-library.html.
+  const bridgePrelitMap = new Map();
+  for (const [cardKey, card] of Object.entries(course.cards)) {
+    if (card.native && card.native.startsWith('pae_prelit_audio/@/')) {
+      bridgePrelitMap.set(path.basename(card.native, '.mp3'), cardKey);
+    }
+  }
+  const extraBridgeAudio = {};
+  for (const row of data.phrasebook.phrases) {
+    const shortKey = row.id.replace(/^pb-/, '');
+    if (course.cards[shortKey]?.meaning) {
+      extraBridgeAudio[row.id] = './pae_bridge_audio/@/card-' + shortKey + '.mp3';
+    } else {
+      extraBridgeAudio[row.id] = './pae_bridge_audio/@/lib-' + row.id + '.mp3';
+      for (const code of extraLanguages) {
+        addClip(code + '/lib-' + row.id, code + '/lib-' + row.id + '.mp3', code, row.text[code], 'library-extra-pb', 0);
+      }
+    }
+  }
+  for (const row of [...data.prelitPhonics.sightWords, ...data.prelitPhonics.survivalSigns]) {
+    const cardKey = bridgePrelitMap.get(row.audioId);
+    if (cardKey) {
+      extraBridgeAudio[row.id] = './pae_bridge_audio/@/card-' + cardKey + '.mp3';
+    } else {
+      extraBridgeAudio[row.id] = './pae_bridge_audio/@/lib-' + row.id + '.mp3';
+      for (const code of extraLanguages) {
+        addClip(code + '/lib-' + row.id, code + '/lib-' + row.id + '.mp3', code, row.translations[code], 'library-extra-prelit', 0);
+      }
+    }
+  }
+  // 2) 158 hands-free English library studio clips (core = 0, locale = ''):
+  //    100 USCIS Civics answers + 18 Maine BMV Road Signs + 40 CASAS practice items.
+  for (const row of data.civics) {
+    const pad3 = String(row.id).padStart(3, '0');
+    addClip('uscis-civics-ans-' + pad3, 'uscis-civics-ans-' + pad3 + '.mp3', 'en', row.a, 'library-uscis-civics-ans', 0);
+  }
+  if (!Array.isArray(data.workforceSpecials?.roadSigns) || data.workforceSpecials.roadSigns.length !== 18) {
+    throw Error('Expected 18 Maine BMV road signs for library studio clips.');
+  }
+  for (const row of data.workforceSpecials.roadSigns) {
+    addClip('bmv-' + row.id, 'bmv-' + row.id + '.mp3', 'en', row.name + '. ' + row.maineRule, 'library-bmv-sign', 0);
+  }
+  const casasItems = [
+    ...(data.casasPractice?.forms?.formA?.items || []),
+    ...(data.casasPractice?.forms?.formB?.items || [])
+  ];
+  if (casasItems.length !== 40) {
+    throw Error('Expected 40 CASAS practice items for library studio clips.');
+  }
+  for (const row of casasItems) {
+    const text = [row.stimulusTitle, ...(row.stimulusLines || []), row.prompt].filter(Boolean).join('. ');
+    addClip('casas-prac-' + row.id, 'casas-prac-' + row.id + '.mp3', 'en', text, 'library-casas-prac', 0);
+  }
+  // Phase 5 library-only English studio audio (core = 0, locale = ''):
+  // 30 ESOL roleplay ideal spoken models + 18 USCIS N-400 sample safe responses +
+  // 18 Maine CNA clinical math drills + 30 Diagnostic Pre/Post prompts + 6 HiSET Writing prompts.
+  const rpModels = [];
+  for (const rp of (data.esolRoleplays?.roleplays || [])) {
+    for (const turn of (rp.turns || [])) {
+      rpModels.push({ rpId: rp.id, turnId: turn.turnId, text: turn.idealSpokenModel });
+    }
+  }
+  if (rpModels.length !== 30) {
+    throw Error('Expected 30 ESOL roleplay ideal spoken models for library studio clips.');
+  }
+  for (const row of rpModels) {
+    const id = 'rp-model-' + row.rpId + '-' + row.turnId;
+    addClip(id, id + '.mp3', 'en', row.text, 'library-rp-model', 0);
+  }
+  for (const row of data.uscisPrep.n400Practice) {
+    const id = 'uscis-ans-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.sampleSafeResponse, 'library-n400-ans', 0);
+  }
+  if (!Array.isArray(data.workforceSpecials?.clinicalMath) || data.workforceSpecials.clinicalMath.length !== 18) {
+    throw Error('Expected 18 Maine CNA clinical math items for library studio clips.');
+  }
+  for (const row of data.workforceSpecials.clinicalMath) {
+    const id = 'cna-math-' + row.id;
+    const text = [row.scenario, row.prompt].filter(Boolean).join(' ');
+    addClip(id, id + '.mp3', 'en', text, 'library-cna-math', 0);
+  }
+  const diagItems = [
+    ...(data.diagnosticTvm?.diagnostic?.formA || []),
+    ...(data.diagnosticTvm?.diagnostic?.formB || [])
+  ];
+  if (diagItems.length !== 30) {
+    throw Error('Expected 30 Diagnostic Pre/Post prompts for library studio clips.');
+  }
+  for (const row of diagItems) {
+    const id = 'diag-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.prompt, 'library-diag', 0);
+  }
+  if (!Array.isArray(data.hisetWriting?.prompts) || data.hisetWriting.prompts.length !== 6) {
+    throw Error('Expected 6 HiSET Writing prompts for library studio clips.');
+  }
+  for (const row of data.hisetWriting.prompts) {
+    const id = 'hiset-write-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.title + '. ' + row.promptQuestion, 'library-hiset-write', 0);
+  }
+  // Phase 6 library-only English studio audio (core = 0, locale = ''):
+  // 24 NMRC interview sample answers + 14 Northstar Digital Literacy modules +
+  // 20 Maine CNA timed exam questions + 20 Maine CDL-B timed exam questions.
+  if (!Array.isArray(data.nmrc?.questions) || data.nmrc.questions.length !== 24) {
+    throw Error('Expected 24 NMRC interview questions for library studio clips.');
+  }
+  for (const row of data.nmrc.questions) {
+    const id = 'nmrc-ans-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.sampleAnswer, 'library-nmrc-ans', 0);
+  }
+  if (!Array.isArray(data.diglit?.modules) || data.diglit.modules.length !== 14) {
+    throw Error('Expected 14 Northstar Digital Literacy modules for library studio clips.');
+  }
+  for (const row of data.diglit.modules) {
+    const id = 'diglit-mod-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.title + '. ' + row.summary, 'library-diglit-mod', 0);
+  }
+  const cnaExamItems = data.hisetWorkforceTools?.timedCredentialExams?.maineCna?.items;
+  if (!Array.isArray(cnaExamItems) || cnaExamItems.length !== 20) {
+    throw Error('Expected 20 Maine CNA timed exam items for library studio clips.');
+  }
+  for (const row of cnaExamItems) {
+    const id = 'cna-exam-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.prompt, 'library-cna-exam', 0);
+  }
+  const cdlExamItems = data.hisetWorkforceTools?.timedCredentialExams?.maineCdl?.items;
+  if (!Array.isArray(cdlExamItems) || cdlExamItems.length !== 20) {
+    throw Error('Expected 20 Maine CDL-B timed exam items for library studio clips.');
+  }
+  for (const row of cdlExamItems) {
+    const id = 'cdl-exam-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.prompt, 'library-cdl-exam', 0);
+  }
+  // Phase 7 library-only English studio audio (core = 0, locale = ''):
+  // 36 CASAS Authentic Document questions + 50 ESOL/Workforce module questions.
+  const casasDocQuestions = [];
+  for (const doc of (data.casasDocs?.documents || [])) {
+    for (const q of (doc.questions || [])) {
+      casasDocQuestions.push({ id: q.id, prompt: q.prompt });
+    }
+  }
+  if (casasDocQuestions.length !== 36) {
+    throw Error('Expected 36 CASAS authentic document questions for library studio clips.');
+  }
+  for (const q of casasDocQuestions) {
+    const id = 'casas-doc-q-' + q.id;
+    addClip(id, id + '.mp3', 'en', q.prompt, 'library-casas-doc-q', 0);
+  }
+  const esolQuestions = [];
+  for (const mod of (data.esol?.modules || [])) {
+    (mod.questions || []).forEach((q, idx) => {
+      esolQuestions.push({ modId: mod.id, num: idx + 1, prompt: q.prompt });
+    });
+  }
+  if (esolQuestions.length !== 50) {
+    throw Error('Expected 50 ESOL/Workforce module questions for library studio clips.');
+  }
+  for (const row of esolQuestions) {
+    const id = 'esol-q-' + row.modId + '-' + row.num;
+    addClip(id, id + '.mp3', 'en', row.prompt, 'library-esol-q', 0);
+  }
+  // Phase 8 library-only English studio audio (core = 0, locale = ''):
+  // 600 core & credential MCQ practice prompts (HiSET/CASAS/USCIS/CNA/CDL-B/ACCUPLACER) +
+  // 70 Northstar Digital Literacy task prompts (14 modules x 5) +
+  // 12 HiSET Writing source passages (6 prompts x Passage A & B).
+  const mcqPrefixCategory = {
+    hiset: 'library-mcq-hiset',
+    casas: 'library-mcq-casas',
+    uscis: 'library-mcq-uscis',
+    cna: 'library-mcq-cna',
+    cdl: 'library-mcq-cdl',
+    acc: 'library-mcq-acc'
+  };
+  const mcqCounts = { hiset: 0, casas: 0, uscis: 0, cna: 0, cdl: 0, acc: 0 };
+  for (const track of [...(data.bank || []), ...(data.credentials || [])]) {
+    for (const item of (track?.items || [])) {
+      const prefix = String(item?.id || '').split('-')[0];
+      const category = mcqPrefixCategory[prefix];
+      if (!category) throw Error('Unexpected MCQ track item id for library studio clip: ' + String(item?.id));
+      const id = 'mcq-' + item.id;
+      addClip(id, id + '.mp3', 'en', item.prompt, category, 0);
+      mcqCounts[prefix] += 1;
+    }
+  }
+  for (const [prefix, count] of Object.entries(mcqCounts)) {
+    if (count !== 100) {
+      throw Error('Expected 100 MCQ practice items for ' + prefix + ' library studio clips, got ' + count);
+    }
+  }
+  const diglitTasks = [];
+  for (const mod of (data.diglit?.modules || [])) {
+    (mod.tasks || []).forEach((task, idx) => {
+      diglitTasks.push({ modId: mod.id, num: idx + 1, prompt: task.prompt });
+    });
+  }
+  if (diglitTasks.length !== 70) {
+    throw Error('Expected 70 Northstar Digital Literacy task prompts for library studio clips.');
+  }
+  for (const row of diglitTasks) {
+    const id = 'diglit-task-' + row.modId + '-' + row.num;
+    addClip(id, id + '.mp3', 'en', row.prompt, 'library-diglit-task', 0);
+  }
+  const hisetPassages = [];
+  for (const row of (data.hisetWriting?.prompts || [])) {
+    for (const [prop, side, label] of [['passageA', 'a', 'Passage A'], ['passageB', 'b', 'Passage B']]) {
+      const obj = row[prop];
+      if (!obj || !Array.isArray(obj.paragraphs) || !obj.paragraphs.length) {
+        throw Error('Missing HiSET writing passage ' + side + ' for ' + String(row.id));
+      }
+      const text = [label + '.', obj.stance, ...obj.paragraphs].filter(Boolean).join(' ');
+      hisetPassages.push({ promptId: row.id, side, text });
+    }
+  }
+  if (hisetPassages.length !== 12) {
+    throw Error('Expected 12 HiSET Writing source passages for library studio clips.');
+  }
+  for (const row of hisetPassages) {
+    const id = 'hiset-passage-' + row.promptId + '-' + row.side;
+    addClip(id, id + '.mp3', 'en', row.text, 'library-hiset-passage', 0);
+  }
+  // Phase 10 library-only English studio audio (core = 0, locale = ''):
+  // 25 LESLLA Survival Numeracy drills (5 categories x 5 items).
+  const numeracyItems = data.prelitPhonics?.survivalNumeracy;
+  if (!Array.isArray(numeracyItems) || numeracyItems.length !== 25) {
+    throw Error('Expected 25 LESLLA survival numeracy drills for library studio clips.');
+  }
+  for (const row of numeracyItems) {
+    const id = 'leslla-num-' + row.id;
+    addClip(id, id + '.mp3', 'en', row.audioText, 'library-leslla-numeracy', 0);
+  }
+  return { course, ui, languages, desiredClips: desired, extraBridgeAudio };
+}
+
+function desiredBridgeClips(content) {
+  return prepareBridgeData(content).desiredClips;
+}
+
+function buildExtraLibraryAudioMap(content) {
+  return prepareBridgeData(content).extraBridgeAudio;
+}
+
+function buildBridge(content, library, digest) {
+  const { course, ui, languages, desiredClips } = prepareBridgeData(content);
   const needed = new Set();
-  const record = url => {
+  const record = (url, langs = recorded.slice(1)) => {
     if (url.includes('@')) {
-      for (const lang of recorded.slice(1)) needed.add(url.replace('@', lang));
+      for (const lang of langs) needed.add(url.replace('@', lang));
     } else needed.add(url);
   };
   for (const entry of Object.values(course.cards)) {
     record(entry.audio);
-    if (entry.native) record(entry.native);
+    if (entry.native) record(entry.native, recorded.slice(1));
+    if (entry.extraNative) record(entry.extraNative, extraLanguages);
     if (entry.letter) record(entry.letter.audio);
   }
   for (const list of Object.values(course.challenge)) for (const q of list) if (q.audio) record(q.audio);
   const preview = lang => 'pae_multilingual_audio/' + lang + '/pb-pol-09.mp3';
-  for (const lang of recorded) record(preview(lang));
+  for (const lang of languages) record(lang.previewAudio);
   const files = {};
   for (const folder of ['pae_audio', 'pae_prelit_audio', 'pae_multilingual_audio']) {
     const clips = JSON.parse(fs.readFileSync(path.join(root, folder, 'manifest.json'), 'utf8')).clips;
@@ -66,29 +436,15 @@ function buildBridge(content, library, digest) {
       files[url] = [Buffer.from(clip.sha256, 'hex').toString('base64'), clip.bytes, Number(needed.has(url)), locale];
     }
   }
-  const prompts = { language: 'en', source: 'AlloFlow guided practice, synthetic speech', clips: {} };
-  const lines = new Map(spoken.map(key => [key, key === 'intro' ? course.cards.intro.en : ui.en[key]]));
-  lines.set('trip', course.cards.trip.en);
-  // Numbers and words must be audible even on a phone with no English voice.
-  // Index by the answer, never the shuffled position of a button.
-  const replies = new Set(Object.values(course.sets).flatMap(set => set.options.filter(label => !label.startsWith('@'))));
-  course.answerClips = {};
-  for (const [key, [label, transcript]] of Object.entries(JSON.parse(source('answer-clips.json')))) {
-    if (!/^answer-[0-9]{2}$/.test(key) || !replies.delete(label) || !transcript) throw Error('Unknown spoken choice ' + key);
-    course.answerClips[label] = key;
-    lines.set(key, transcript);
-  }
-  if (replies.size) throw Error('Missing spoken choices: ' + [...replies].join(', '));
-  for (const set of Object.values(course.sets)) {
-    if (set.audio) lines.set(path.basename(set.audio, '.mp3'), set.prompt);
-    if (set.questionAudio) lines.set(path.basename(set.questionAudio, '.mp3'), set.question);
-  }
-  for (const [key, text] of lines) {
-    const url = 'pae_bridge_audio/' + key.toLowerCase() + '.mp3';
+  const prompts = { language: 'en', languages: startOrder, source: 'AlloFlow guided practice, synthetic speech', clips: {} };
+  for (const clip of desiredClips) {
+    const url = 'pae_bridge_audio/' + clip.file;
     const audio = fs.readFileSync(path.join(root, url));
     if (audio.length < 1000 || !(audio.subarray(0, 3).toString() === 'ID3' || audio[0] === 255)) throw Error('Invalid prompt ' + url);
-    files[url] = [digest(audio, 'base64'), audio.length, 1, ''];
-    prompts.clips[key] = { file: path.basename(url), text, bytes: audio.length, sha256: digest(audio) };
+    const isExtraPreview = clip.category === 'card-local' && clip.file.endsWith('/card-pol-09.mp3');
+    const locale = clip.lang === 'en' || isExtraPreview ? '' : clip.lang;
+    files[url] = [digest(audio, 'base64'), audio.length, clip.core, locale];
+    prompts.clips[clip.id] = { file: clip.file, lang: clip.lang, category: clip.category, core: clip.core, text: clip.text, bytes: audio.length, sha256: digest(audio) };
   }
   for (const url of needed) if (!files[url]) throw Error('Missing guided audio ' + url);
   const sizes = {};
@@ -136,7 +492,7 @@ function buildBridge(content, library, digest) {
   // repeat if a larger estimate added a digit to the embedded data.
   let pageBytes = 0, html;
   for (let pass = 0; pass < 4; pass++) {
-    html = template.replace('__DATA__', () => json({ ...course, languages, ui, sizes, spoken }));
+    html = template.replace('__DATA__', () => json({ ...course, languages, ui, sizes, spoken, spokenLocal }));
     const delta = Buffer.byteLength(html) - pageBytes;
     if (!delta) break;
     if (pass === 3) throw Error('Unstable PAE download estimate');
@@ -156,4 +512,4 @@ function buildBridge(content, library, digest) {
   const worker = source('offline-worker.js').replace('__INVENTORY__', () => json({ version, languages: startOrder, files }));
   return { html, worker, prompts: JSON.stringify(prompts, null, 2) + '\n' };
 }
-module.exports = { buildBridge, spoken };
+module.exports = { buildBridge, spoken, spokenLocal, desiredBridgeClips, buildExtraLibraryAudioMap, startOrder, libraryLanguages: recorded, extraLanguages };

@@ -157,5 +157,11 @@
   "morePhrases": "More phrases",
   "phraseTip": "Save phrases to find them here. Tap a card to show someone the English words.",
   "showPhrase": "Show in English",
-  "allPhrases": "Everyday phrases"
+  "allPhrases": "Everyday phrases",
+  "storageFull": "Phone storage is full. Free space or try the smaller Guided download.",
+  "practiceSay": "Practice saying it",
+  "sayNow": "Say it out loud now",
+  "largeText": "Large text",
+  "highContrast": "High contrast",
+  "printSummary": "Print summary slip"
 }

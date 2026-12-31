@@ -21,7 +21,7 @@ const waitlist = JSON.parse(waitlistRaw);
 const casas = JSON.parse(casasRaw);
 const hiset = JSON.parse(hisetRaw);
 
-const EXPECTED_LANGS = ['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw'];
+const EXPECTED_LANGS = ['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
 const URL_PATTERN = /https?:\/\/|www\./i;
 const SENSITIVE_PATTERNS = [/allo-518703/i, /gserviceaccount\.com/i, /BEGIN PRIVATE KEY/i, /C:\\Users\\/i];
 
@@ -55,7 +55,7 @@ describe('PAE v4 Data Banks — Schema, Content Integrity, Safety & Parity', () 
       const uiLang = uiI18n.languages[code];
       expect(entry.code).toBe(code);
       expect(entry.nativeName).toBe(uiLang.nativeName);
-      expect(entry.dir).toBe(code === 'ar' ? 'rtl' : 'ltr');
+      expect(entry.dir).toBe(['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr');
       expect(entry.dir).toBe(uiLang.dir);
 
       expect(typeof entry.title).toBe('string');

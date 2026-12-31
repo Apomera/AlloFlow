@@ -197,7 +197,13 @@
             "720 mL"
           ],
           "answerIndex": 0,
-          "rationale": "Total ounces = 6 + 4 + 8 = 18 oz. Multiply 18 oz × 30 mL/oz = 540 mL."
+          "rationale": "Total ounces = 6 + 4 + 8 = 18 oz. Multiply 18 oz × 30 mL/oz = 540 mL.",
+          "choiceRationales": [
+            "Correct. Total breakfast fluids equal 6 + 4 + 8 = 18 fluid ounces, and multiplying 18 oz by 30 mL per ounce yields 540 mL.",
+            "Recording 480 mL corresponds to 16 fluid ounces (16 × 30), which undercounts the resident’s breakfast intake by 2 ounces (60 mL).",
+            "Totaling 600 mL represents 20 fluid ounces (20 × 30), adding 2 ounces more than the 18 ounces the resident actually drank.",
+            "Charting 720 mL equals 24 fluid ounces (24 × 30), overstating the resident’s true breakfast fluid consumption by a full 6-ounce glass."
+          ]
         },
         {
           "id": "cna-timed-02",
@@ -210,7 +216,13 @@
             "540 mL"
           ],
           "answerIndex": 2,
-          "rationale": "Half of 8 oz is 4 oz (120 mL), broth is 6 oz (180 mL), and gelatin is 4 oz (120 mL). Total = 120 + 180 + 120 = 420 mL."
+          "rationale": "Half of 8 oz is 4 oz (120 mL), broth is 6 oz (180 mL), and gelatin is 4 oz (120 mL). Total = 120 + 180 + 120 = 420 mL.",
+          "choiceRationales": [
+            "Recording 360 mL accounts for 12 fluid ounces, leaving out 2 ounces (60 mL) of the combined milk, broth, and gelatin total.",
+            "Charting 480 mL equals 16 fluid ounces, overstating intake by 60 mL above the 14 total ounces (4 oz milk + 6 oz broth + 4 oz gelatin).",
+            "Correct. Half an 8 oz milk carton is 4 oz (120 mL), plus 6 oz broth (180 mL) and 4 oz gelatin (120 mL), totaling 420 mL.",
+            "Totaling 540 mL counts the entire 8 oz milk carton (240 mL) instead of the half carton (4 oz = 120 mL) the resident actually finished."
+          ]
         },
         {
           "id": "cna-timed-03",
@@ -223,7 +235,13 @@
             "1,050 mL"
           ],
           "answerIndex": 3,
-          "rationale": "Add all three voided amounts: 350 + 275 + 425 = 1,050 mL."
+          "rationale": "Add all three voided amounts: 350 + 275 + 425 = 1,050 mL.",
+          "choiceRationales": [
+            "Adding up to 950 mL drops 100 mL from the shift sum, likely by forgetting to carry when combining 625 mL and 425 mL.",
+            "Totaling 1,025 mL misadds the two 25 mL remainders (275 + 425 = 700, not 675), leaving 25 mL off the resident’s output chart.",
+            "Recording 1,150 mL adds an extra 100 mL above the true sum of 350 mL + 275 mL + 425 mL during the 8-hour shift.",
+            "Correct. Adding all three measured voids gives 350 mL + 275 mL = 625 mL, and 625 mL + 425 mL equals 1,050 mL total output."
+          ]
         },
         {
           "id": "cna-timed-04",
@@ -236,7 +254,13 @@
             "77 kg"
           ],
           "answerIndex": 1,
-          "rationale": "Divide pounds by 2.2: 154 ÷ 2.2 = 70 kg."
+          "rationale": "Divide pounds by 2.2: 154 ÷ 2.2 = 70 kg.",
+          "choiceRationales": [
+            "Sixty-five kilograms equals 143 pounds (65 × 2.2), which is 11 pounds below the resident’s measured 154-pound scale reading.",
+            "Correct. Converting pounds to kilograms requires dividing by 2.2, and 154 ÷ 2.2 equals exactly 70 kg.",
+            "Seventy-five kilograms converts to 165 pounds (75 × 2.2), overstating the resident’s documented weight by 11 pounds.",
+            "Dividing 154 pounds by 2 instead of 2.2 yields 77 kg, omitting the extra 0.2 factor and skewing weight-based clinical calculations."
+          ]
         },
         {
           "id": "cna-timed-05",
@@ -249,7 +273,13 @@
             "90 mL"
           ],
           "answerIndex": 3,
-          "rationale": "Ice chips are charted at half their measured volume: 180 mL ÷ 2 = 90 mL."
+          "rationale": "Ice chips are charted at half their measured volume: 180 mL ÷ 2 = 90 mL.",
+          "choiceRationales": [
+            "Dividing 180 mL by 3 instead of 2 gives 60 mL, undercounting the liquid volume produced when the ice chips melt by 30 mL.",
+            "Charting the full 180 mL counts unmelted ice at 100% volume instead of applying the clinical half-volume rule for ice chips.",
+            "Recording 120 mL charts two-thirds of the measured ice volume rather than half, overstating true fluid intake by 30 mL.",
+            "Correct. Because ice chips melt to half their measured volume, divide 180 mL by 2 and chart 90 mL of liquid intake."
+          ]
         },
         {
           "id": "cna-timed-06",
@@ -262,7 +292,13 @@
             "1745"
           ],
           "answerIndex": 0,
-          "rationale": "For afternoon/evening hours from 1:00 p.m. to 11:59 p.m., add 12 to the hour: 3 + 12 = 15, giving 1545."
+          "rationale": "For afternoon/evening hours from 1:00 p.m. to 11:59 p.m., add 12 to the hour: 3 + 12 = 15, giving 1545.",
+          "choiceRationales": [
+            "Correct. For PM times from 1:00 p.m. to 11:59 p.m., add 12 to the hour and keep the minutes unchanged: 3 + 12 = 15, giving 1545.",
+            "Adding 10 instead of 12 produces 1345, which documents 1:45 p.m. and shifts the clinical timestamp two full hours earlier.",
+            "Writing 0345 with a leading zero records 3:45 a.m. on the overnight shift instead of mid-afternoon at 3:45 p.m.",
+            "Entering 1745 corresponds to 5:45 p.m. (17 − 12 = 5), placing the chart entry two hours later than the scheduled time."
+          ]
         },
         {
           "id": "cna-timed-07",
@@ -275,7 +311,13 @@
             "10:15 p.m."
           ],
           "answerIndex": 2,
-          "rationale": "0000 is midnight, so 0015 is 15 minutes past midnight (12:15 a.m.)."
+          "rationale": "0000 is midnight, so 0015 is 15 minutes past midnight (12:15 a.m.).",
+          "choiceRationales": [
+            "One-fifteen in the morning is written as 0115 in 24-hour clinical time, whereas 0015 occurs during the midnight hour right after 0000.",
+            "Twelve-fifteen in the afternoon is charted as 1215 rather than 0015, which denotes fifteen minutes past midnight during the night shift.",
+            "Correct. In 24-hour military time, 0000 marks midnight and 0000–0059 represents the 12:00 a.m. hour, so 0015 equals 12:15 a.m.",
+            "Ten-fifteen in the evening converts to 2215 (10 + 12 = 22), nearly two hours before midnight rather than fifteen minutes after it."
+          ]
         },
         {
           "id": "cna-timed-08",
@@ -288,7 +330,13 @@
             "9.0 hours"
           ],
           "answerIndex": 1,
-          "rationale": "0700 to 1530 is 8 hours 30 minutes (8.5 hours). Subtracting the 0.5-hour unpaid meal break leaves 8.0 paid hours."
+          "rationale": "0700 to 1530 is 8 hours 30 minutes (8.5 hours). Subtracting the 0.5-hour unpaid meal break leaves 8.0 paid hours.",
+          "choiceRationales": [
+            "Seven point five hours subtracts a full 60-minute unpaid break instead of the 30-minute meal period taken during the 8.5-hour shift.",
+            "Correct. Elapsed time from 0700 to 1530 is 8.5 hours, and deducting the 30-minute (0.5-hour) unpaid meal break leaves 8.0 paid hours.",
+            "Eight point five hours measures the total clock-in to clock-out interval without subtracting the 30-minute unpaid meal break.",
+            "Nine point zero hours adds 30 minutes to the shift span instead of subtracting the 30-minute unpaid lunch break."
+          ]
         },
         {
           "id": "cna-timed-09",
@@ -301,7 +349,13 @@
             "60 to 100 beats per minute"
           ],
           "answerIndex": 3,
-          "rationale": "Normal adult resting heart rate is 60–100 beats per minute; readings below 60 or above 100 should be reported to the nurse."
+          "rationale": "Normal adult resting heart rate is 60–100 beats per minute; readings below 60 or above 100 should be reported to the nurse.",
+          "choiceRationales": [
+            "A resting heart rate of 40 to 60 falls below the standard adult threshold into bradycardia below 60 and requires reporting to the nurse.",
+            "Rates of 120 to 160 are expected in newborns or young infants rather than resting adults, where values over 100 signal tachycardia.",
+            "A pulse between 100 and 130 is abnormally rapid (tachycardia) for a resting adult and must be reported promptly to the supervising nurse.",
+            "Correct. Standard normal resting radial pulse for an adult is 60 to 100 beats per minute; counts outside that range should be reported."
+          ]
         },
         {
           "id": "cna-timed-10",
@@ -314,7 +368,13 @@
             "35 to 45 breaths per minute"
           ],
           "answerIndex": 0,
-          "rationale": "A healthy adult normally breathes 12 to 20 times per minute at rest."
+          "rationale": "A healthy adult normally breathes 12 to 20 times per minute at rest.",
+          "choiceRationales": [
+            "Correct. A healthy adult breathes 12 to 20 times per minute at rest; rates outside that window should be reported promptly to the nurse.",
+            "Breathing 6 to 10 times per minute is dangerously slow (bradypnea) for an adult and can indicate severe sedation or respiratory depression.",
+            "A rate of 24 to 34 is abnormally fast (tachypnea) at rest in an adult and warrants immediate notification to the licensed nurse.",
+            "Thirty-five to 45 breaths per minute reflects normal newborn breathing or severe adult respiratory distress rather than normal adult rest."
+          ]
         },
         {
           "id": "cna-timed-11",
@@ -327,124 +387,184 @@
             "98.4°F (36.9°C)"
           ],
           "answerIndex": 1,
-          "rationale": "Normal oral temperature is around 97.6°F–99.6°F; 101.2°F (38.4°C) is elevated and requires prompt reporting to the nurse."
+          "rationale": "Normal oral temperature is around 97.6°F–99.6°F; 101.2°F (38.4°C) is elevated and requires prompt reporting to the nurse.",
+          "choiceRationales": [
+            "An oral reading of 97.8°F (36.6°C) lies comfortably inside the normal adult oral range of roughly 97.6°F to 99.6°F and does not show fever.",
+            "Correct. Normal adult oral temperature stays near 97.6°F–99.6°F, so 101.2°F (38.4°C) clearly signals a fever that requires prompt nurse reporting.",
+            "A temperature of 99.0°F (37.2°C) remains within the upper normal adult oral temperature range rather than indicating an active fever.",
+            "An oral temperature of 98.4°F (36.9°C) sits right beside average normal adult body temperature (98.6°F / 37.0°C) and is not a fever."
+          ]
         },
         {
           "id": "cna-timed-12",
           "domain": "Military Time & Vitals",
           "prompt": "You measure a resident's blood pressure as 156/96 mmHg when their baseline is usually 118/76 mmHg. What is the correct CNA action?",
           "choices": [
-            "Give the resident an extra blood pressure pill from their drawer",
-            "Change the number on the chart to match yesterday's reading",
-            "Record the exact reading accurately and report it promptly to the licensed nurse",
-            "Tell the resident they are having a stroke and leave the room"
+            "Give the resident an extra blood pressure tablet from their bedside drawer",
+            "Adjust the chart entry slightly so it stays near yesterday’s baseline figure",
+            "Record the exact value accurately and report it promptly to the nurse",
+            "Warn the resident they are having a stroke before leaving to get the nurse"
           ],
           "answerIndex": 2,
-          "rationale": "CNAs never diagnose or administer medication; they document exact readings honestly and report significant changes to the nurse right away."
+          "rationale": "CNAs never diagnose or administer medication; they document exact readings honestly and report significant changes to the nurse right away.",
+          "choiceRationales": [
+            "Administering medication lies strictly outside CNA scope of practice, and giving unprescribed doses risks dangerous hypotension or clinical harm.",
+            "Altering medical documentation falsifies the legal health record and hides a significant blood pressure spike that needs timely clinical evaluation.",
+            "Correct. CNAs chart exact measured vital signs honestly and notify the licensed nurse right away whenever readings jump far above baseline.",
+            "Diagnosing a medical emergency is outside CNA scope and causes panic that can raise the resident’s blood pressure even higher."
+          ]
         },
         {
           "id": "cna-timed-13",
           "domain": "Infection Control & Safety",
           "prompt": "A resident is on Contact Precautions for Clostridioides difficile (C. diff). Which hand-hygiene method is required after removing gloves?",
           "choices": [
-            "Wash hands thoroughly with soap and water for at least 20 seconds",
-            "Use alcohol-based hand rub for 5 seconds only",
-            "Wipe hands with a dry paper towel",
-            "No hand hygiene is needed if gloves did not tear"
+            "Wash hands with soap and water for at least 20 seconds",
+            "Rub alcohol-based hand sanitizer across fingers for 15 seconds",
+            "Dry both hands carefully with a clean single-use paper towel",
+            "Skip hand washing if the disposable exam gloves stayed intact"
           ],
           "answerIndex": 0,
-          "rationale": "Alcohol sanitizer does not reliably kill C. diff spores; thorough washing with soap and water is mandatory."
+          "rationale": "Alcohol sanitizer does not reliably kill C. diff spores; thorough washing with soap and water is mandatory.",
+          "choiceRationales": [
+            "Correct. Alcohol gel does not reliably destroy hardy C. diff spores, so friction washing with soap and water for at least 20 seconds is required.",
+            "Alcohol-based hand rub fails to inactivate bacterial spores from Clostridioides difficile, leaving infectious spores on the caregiver’s skin.",
+            "Wiping skin with a dry paper towel neither removes bacterial spores nor satisfies infection-control hand hygiene after contact-precaution care.",
+            "Gloves can develop microscopic leaks and hands can touch outer surfaces during removal, so hand hygiene is mandatory even when gloves look intact."
+          ]
         },
         {
           "id": "cna-timed-14",
           "domain": "Infection Control & Safety",
           "prompt": "When removing (doffing) full personal protective equipment (PPE), which item is typically removed FIRST because it is most contaminated?",
           "choices": [
-            "Mask or respirator",
-            "Uniform scrub top",
-            "Hair cover",
-            "Gloves"
+            "Procedure mask or respirator",
+            "Isolation gown waist ties",
+            "Protective face shield",
+            "Disposable exam gloves"
           ],
           "answerIndex": 3,
-          "rationale": "Gloves are removed first using glove-to-glove / skin-to-skin technique to prevent spreading contamination to the face or clothing, and hand hygiene follows doffing."
+          "rationale": "Gloves are removed first using glove-to-glove / skin-to-skin technique to prevent spreading contamination to the face or clothing, and hand hygiene follows doffing.",
+          "choiceRationales": [
+            "The mask or respirator is removed near the end of doffing after hands are clean, protecting your mouth and nose from airborne or splash transfer.",
+            "Untying the gown before removing soiled gloves smears contaminated material onto your scrubs, neck, or wrists during doffing.",
+            "Reaching toward your face to remove eye or face protection while still wearing soiled gloves risks transferring pathogens directly to mucous membranes.",
+            "Correct. Exam gloves carry the heaviest soil from resident care and are removed first using glove-to-glove and skin-to-skin technique before other PPE."
+          ]
         },
         {
           "id": "cna-timed-15",
           "domain": "Infection Control & Safety",
           "prompt": "When should a CNA follow Standard Precautions?",
           "choices": [
-            "Only when a red isolation sign is posted on the resident's door",
-            "With every resident at all times whenever contact with blood, body fluids, or non-intact skin is possible",
-            "Only during flu season between November and March",
-            "Only when working in an emergency room"
+            "Whenever an orange isolation notice hangs outside the resident’s room door",
+            "With every resident whenever contact with blood or body fluids is possible",
+            "During seasonal respiratory outbreaks from late autumn through early spring",
+            "While assisting nurses with sterile procedures inside acute hospital units"
           ],
           "answerIndex": 1,
-          "rationale": "Standard Precautions treat all blood and body fluids as potentially infectious for every resident at all times."
+          "rationale": "Standard Precautions treat all blood and body fluids as potentially infectious for every resident at all times.",
+          "choiceRationales": [
+            "Isolation door signs add Transmission-Based Precautions on top of baseline care, whereas baseline infection control applies even without posted signs.",
+            "Correct. Standard Precautions treat blood, body fluids, secretions, and non-intact skin as potentially infectious across all residents at all times.",
+            "Bloodborne and contact pathogens occur year-round regardless of winter flu waves, so limiting precautions to seasonal outbreaks exposes staff and residents.",
+            "Basic infection control protects everyone in long-term care, home health, and clinics alike, not just acute hospital or sterile-procedure settings."
+          ]
         },
         {
           "id": "cna-timed-16",
           "domain": "Infection Control & Safety",
           "prompt": "You are transferring a resident with right-sided weakness from bed to a wheelchair using a gait belt. Where should you position the wheelchair before standing?",
           "choices": [
-            "Five feet away so the resident gets extra walking exercise",
-            "On the resident's weaker (right) side with brakes unlocked for rolling",
-            "On the resident's stronger (left) side with both wheelchair brakes locked",
-            "Facing backward at the foot of the bed"
+            "Five feet across the room so the resident practices taking extra walking steps",
+            "Beside the resident’s weaker right side with both wheel locks left open",
+            "Beside the resident’s stronger left side with both wheel locks engaged",
+            "Facing backward near the foot of the bed with footrests folded downward"
           ],
           "answerIndex": 2,
-          "rationale": "Positioning the locked wheelchair on the resident's stronger (left) side allows them to lead safely with their stronger leg and arm."
+          "rationale": "Positioning the locked wheelchair on the resident's stronger (left) side allows them to lead safely with their stronger leg and arm.",
+          "choiceRationales": [
+            "Placing the chair five feet away forces a weak resident to walk unsupported during a transfer, sharply increasing the likelihood of a serious fall.",
+            "Approaching the weaker side with unlocked wheels makes pivoting unstable and lets the chair roll away the moment the resident tries to sit.",
+            "Correct. Angling the locked chair on the resident’s stronger left side lets them pivot safely using their stronger leg and arm while preventing rolling.",
+            "Facing the chair away at the foot of the bed creates an awkward pivot path, and lowered footrests become a tripping hazard during standing."
+          ]
         },
         {
           "id": "cna-timed-17",
           "domain": "Infection Control & Safety",
           "prompt": "Which practice best helps prevent pressure injuries (bedsores) in a bedbound resident?",
           "choices": [
-            "Dragging the resident straight up the mattress without a draw sheet",
-            "Keeping the head of the bed raised at 90 degrees all day and night",
-            "Massaging directly over reddened bony heels vigorously",
-            "Repositioning at least every 2 hours, using a lift/draw sheet to prevent shear, and reporting redness promptly"
+            "Pulling the resident straight up the mattress without using a lift sheet",
+            "Keeping the head of the bed raised to 90 degrees throughout the night",
+            "Rubbing firmly with lotion directly over reddened bony heel surfaces",
+            "Repositioning every 2 hours with a draw sheet and reporting skin redness"
           ],
           "answerIndex": 3,
-          "rationale": "Frequent repositioning (at least every 2 hours), lifting with a draw sheet rather than dragging, and early reporting of skin redness protect fragile skin."
+          "rationale": "Frequent repositioning (at least every 2 hours), lifting with a draw sheet rather than dragging, and early reporting of skin redness protect fragile skin.",
+          "choiceRationales": [
+            "Dragging a resident across sheets creates friction and shearing force that tears fragile skin layers and accelerates deep tissue breakdown.",
+            "Holding the bed upright at 90 degrees pushes body weight down onto the tailbone and heels, causing sliding shear and sustained capillary pressure.",
+            "Massaging over reddened bony areas can crush damaged tiny blood vessels beneath the skin and worsen an early Stage 1 pressure injury.",
+            "Correct. Turning at least every two hours, lifting with a draw sheet to avoid shear, and alerting the nurse to early redness protect fragile skin."
+          ]
         },
         {
           "id": "cna-timed-18",
           "domain": "Resident Rights & Maine Registry",
           "prompt": "An alert resident calmly says, \"I don't want my shower right now; please come back after lunch.\" How should the CNA respond?",
           "choices": [
-            "Respect the resident's right to refuse care, ensure comfort/safety, offer a later time, and inform the nurse",
-            "Insist that facility schedules cannot be changed and start the shower anyway",
-            "Tell the resident they will miss dinner if they do not shower immediately",
-            "Document that the shower was completed to avoid paperwork"
+            "Honor the refusal, ensure safety, offer a later time, and notify the nurse",
+            "Explain that bathing times cannot shift and begin guiding them to the shower",
+            "Warn the resident that skipping the shower means missing the evening meal",
+            "Chart the shower as finished now so the morning care list stays complete"
           ],
           "answerIndex": 0,
-          "rationale": "Residents have the legal right to refuse treatment or care. Respect the refusal, offer an alternative time, and report accurately to the nurse."
+          "rationale": "Residents have the legal right to refuse treatment or care. Respect the refusal, offer an alternative time, and report accurately to the nurse.",
+          "choiceRationales": [
+            "Correct. Residents hold the legal right to refuse care; respecting their choice, keeping them comfortable, offering a later slot, and informing the nurse honor OBRA rights.",
+            "Forcing personal care against a resident’s stated wishes violates resident autonomy and can constitute physical or emotional abuse under federal law.",
+            "Withholding meals or threatening penalties to force compliance is illegal coercion and violates fundamental dignity protections in Maine care facilities.",
+            "Documenting care that never occurred falsifies the legal medical record and hides the resident’s real care needs from the supervising nurse."
+          ]
         },
         {
           "id": "cna-timed-19",
           "domain": "Resident Rights & Maine Registry",
           "prompt": "While assisting a resident, you notice unexplained bruises and the resident whispers that a caregiver yelled at them and grabbed their arm. What must a Maine CNA do?",
           "choices": [
-            "Promise to keep it a secret so nobody gets upset",
-            "Wait a week to see if more bruises appear",
-            "Report the suspected abuse immediately to the charge nurse/supervisor in accordance with Maine mandated-reporter law",
-            "Confront the other caregiver loudly in the hallway"
+            "Promise to keep the whisper confidential so nobody on the unit feels upset",
+            "Wait seven days to observe whether additional marks show up on their arms",
+            "Report suspected mistreatment right away to the charge nurse or supervisor",
+            "Confront the accused caregiver loudly in the hallway outside the room"
           ],
           "answerIndex": 2,
-          "rationale": "Maine CNAs are mandated reporters and must report suspected abuse, neglect, or exploitation immediately through facility leadership and Maine DHHS / Adult Protective Services channels."
+          "rationale": "Maine CNAs are mandated reporters and must report suspected abuse, neglect, or exploitation immediately through facility leadership and Maine DHHS / Adult Protective Services channels.",
+          "choiceRationales": [
+            "Promising secrecy violates Maine mandated-reporter statutes and leaves a vulnerable resident exposed to continued physical or verbal harm.",
+            "Delaying a report for a week violates legal reporting duties and puts the resident and other vulnerable people at ongoing risk of injury.",
+            "Correct. Maine CNAs are mandated reporters who must report suspected abuse, neglect, or exploitation right away through facility leadership and state channels.",
+            "Arguing in a public hallway compromises resident safety and privacy, escalates conflict, and fails to trigger an official protective investigation."
+          ]
         },
         {
           "id": "cna-timed-20",
           "domain": "Resident Rights & Maine Registry",
           "prompt": "Which statement accurately describes scope of practice and listing on the Maine DHHS CNA Registry?",
           "choices": [
-            "Once listed on the Maine CNA Registry, a CNA never needs to renew or verify paid CNA work hours.",
-            "CNAs must maintain active Maine Registry listing (renewed every 24 months with qualifying CNA work hours) and work strictly within CNA scope under licensed nursing supervision.",
-            "A CNA may adjust IV drip rates whenever a nurse is busy.",
-            "CNAs are permitted to take telephone prescription orders from doctors."
+            "Initial Registry listing stays permanent without renewing or paid hours.",
+            "Active listing renews every 24 months with qualifying hours and nurse oversight.",
+            "Experienced aides may adjust intravenous drip speeds when nurses are busy.",
+            "Certified aides may accept telephone medication orders directly from doctors."
           ],
           "answerIndex": 1,
-          "rationale": "Active Maine DHHS CNA Registry listing requires periodic renewal with qualifying work hours, and CNAs never perform sterile/licensed nursing tasks like IV adjustments or doctor orders."
+          "rationale": "Active Maine DHHS CNA Registry listing requires periodic renewal with qualifying work hours, and CNAs never perform sterile/licensed nursing tasks like IV adjustments or doctor orders.",
+          "choiceRationales": [
+            "Listing on the Maine DHHS CNA Registry expires if not renewed on schedule with verified paid nursing-assistant work hours, rather than remaining permanent.",
+            "Correct. Keeping active Maine Registry status requires renewal every 24 months with qualifying CNA work hours while staying strictly inside supervised CNA scope.",
+            "Adjusting IV flow rates is a licensed nursing task outside CNA scope of practice regardless of unit workload or years of caregiving experience.",
+            "Receiving physician prescription orders by phone is limited to licensed nurses and pharmacists and is prohibited for nursing assistants."
+          ]
         }
       ]
     },
@@ -460,143 +580,209 @@
           "domain": "Maine Road Rules & Winter Safety",
           "prompt": "Two vehicles arrive at an uncontrolled or four-way stop intersection in Maine at the exact same time. Who has the right-of-way?",
           "choices": [
-            "The driver on the right",
-            "The driver on the left",
-            "The larger commercial truck always goes first",
-            "Whoever honks their horn first"
+            "The vehicle positioned on the right",
+            "The vehicle positioned on the left",
+            "The heavier commercial truck approaching",
+            "The driver making a right turn first"
           ],
           "answerIndex": 0,
-          "rationale": "Under Maine right-of-way law, when two vehicles reach an intersection simultaneously, the driver on the left must yield to the driver on the right."
+          "rationale": "Under Maine right-of-way law, when two vehicles reach an intersection simultaneously, the driver on the left must yield to the driver on the right.",
+          "choiceRationales": [
+            "Correct. Under Maine right-of-way rules, when two vehicles reach an uncontrolled or four-way stop simultaneously, the left driver yields to the vehicle on the right.",
+            "The driver on the left must yield when arrival is simultaneous; claiming right-of-way from the left conflicts with statutory Maine intersection rules.",
+            "Vehicle weight or commercial status grants zero priority at intersections; buses and heavy trucks follow the exact same yield-to-right rule as passenger cars.",
+            "Turning direction does not override simultaneous-arrival priority between adjacent approaches; Maine rules grant priority to the approaching car on your right-hand side."
+          ]
         },
         {
           "id": "cdl-timed-02",
           "domain": "Maine Road Rules & Winter Safety",
           "prompt": "Under Maine's \"Move Over\" law, what must you do when approaching a stationary police cruiser, ambulance, fire truck, or tow truck with flashing lights?",
           "choices": [
-            "Maintain highway speed and stay close to the shoulder",
-            "Come to a dead stop in the middle of the travel lane",
-            "Move into a non-adjacent lane if safe to do so, or slow down to a safe, prudent speed well below the limit",
-            "Flash your high beams to signal you are passing"
+            "Hold posted highway speed while tracking near the right shoulder line",
+            "Brake to a full stop inside your active travel lane beside the lights",
+            "Shift into a non-adjacent lane if clear, or slow well below the limit",
+            "Tap your high-beam headlights twice to warn responders you are passing"
           ],
           "answerIndex": 2,
-          "rationale": "Maine's Move Over law requires drivers to vacate the adjacent lane when safe or significantly reduce speed when passing stationary emergency or public-service vehicles with flashing lights."
+          "rationale": "Maine's Move Over law requires drivers to vacate the adjacent lane when safe or significantly reduce speed when passing stationary emergency or public-service vehicles with flashing lights.",
+          "choiceRationales": [
+            "Keeping highway speed close to the shoulder puts emergency responders and tow operators in extreme danger and violates Maine’s Move Over statute.",
+            "Stopping in a live highway travel lane creates a severe rear-end crash hazard for fast-moving traffic approaching behind your vehicle.",
+            "Correct. Maine’s Move Over law requires moving into a non-adjacent lane when safe, or slowing to a careful, prudent speed well below the posted limit.",
+            "Flashing high beams blinds officers and emergency workers at roadside scenes and does nothing to give them the physical lane buffer required by law."
+          ]
         },
         {
           "id": "cdl-timed-03",
           "domain": "Maine Road Rules & Winter Safety",
           "prompt": "Why are Maine bridge decks and overpasses especially hazardous during near-freezing winter mornings?",
           "choices": [
-            "Bridges are always steeper than hills",
-            "Bridges are exempt from speed limits",
-            "Road salt does not stick to concrete",
-            "Cold air flows both above and underneath bridges, causing them to freeze before surrounding roadways"
+            "Bridge road grades are built steeper than surrounding highway slopes",
+            "Bridge spans carry separate winter rules that suspend posted limits",
+            "De-icing road salt washes off concrete faster than it does off gravel",
+            "Cold air chills both top and underside, icing spans ahead of roads"
           ],
           "answerIndex": 3,
-          "rationale": "Without insulating ground beneath them, bridges and overpasses freeze first—often creating invisible black ice."
+          "rationale": "Without insulating ground beneath them, bridges and overpasses freeze first—often creating invisible black ice.",
+          "choiceRationales": [
+            "Slope angle is not why bridge decks turn slick early; flat spans over rivers and roads still ice over ahead of adjacent pavement.",
+            "Posted speed limits and Maine’s Basic Speed Law apply across every bridge deck, requiring drivers to slow down when winter ice threatens.",
+            "Even treated pavement refreezes quickly when deck temperature drops below 32°F, because heat loss comes from air exposure rather than salt adhesion.",
+            "Correct. Without insulating earth underneath, cold air circulates above and below the deck, freezing moisture into slick black ice before nearby roadways freeze."
+          ]
         },
         {
           "id": "cdl-timed-04",
           "domain": "Maine Road Rules & Winter Safety",
           "prompt": "When driving a commercial vehicle behind an active Maine DOT snowplow during a storm, what is the safest practice?",
           "choices": [
-            "Pass quickly on the right side near the wing plow",
-            "Maintain a wide following distance, stay clear of the plow's blind spots and wing blade, and only pass when visibility and lanes are clear",
-            "Follow closely inside the snow cloud so your windshield stays clear",
-            "Turn off headlights to reduce glare"
+            "Pass briskly along the right shoulder lane past the extended wing blade",
+            "Keep wide following space clear of blind spots and pass once lanes clear",
+            "Ride closely inside the snow cloud so cleared tracks guide your tires",
+            "Switch off low-beam headlights to reduce glare bouncing off blowing snow"
           ],
           "answerIndex": 1,
-          "rationale": "Snowplows operate wide wing blades and create zero-visibility snow clouds; never pass on the right or follow closely."
+          "rationale": "Snowplows operate wide wing blades and create zero-visibility snow clouds; never pass on the right or follow closely.",
+          "choiceRationales": [
+            "Passing on the right puts your vehicle straight into the path of a heavy steel wing plow and thick discharged snow banks where the operator cannot see you.",
+            "Correct. Giving snowplows ample room, staying out of blind spots and wing-blade reach, and waiting for clear visibility and lanes keep winter passing safe.",
+            "Driving inside a plow’s whiteout spray blinds you to stopped vehicles or sudden maneuvers and leaves zero stopping room on untreated snow.",
+            "Turning off headlights violates Maine wiper-and-light laws during storms and makes your commercial truck invisible to plow operators and oncoming traffic."
+          ]
         },
         {
           "id": "cdl-timed-05",
           "domain": "Maine Road Rules & Winter Safety",
           "prompt": "When entering a marked Maine highway work zone with orange signs and workers present, what rule applies?",
           "choices": [
-            "Posted work-zone speed limits are optional for Class B buses",
-            "Hazard lights allow you to exceed the work-zone limit by 10 mph",
-            "Commercial drivers may bypass flaggers on the shoulder",
-            "Drivers must obey reduced work-zone speed limits and flagger directions, and speeding fines are significantly increased/doubled"
+            "Reduced temporary limits remain advisory for scheduled Class B buses",
+            "Four-way flashers permit cruising up to 10 mph past posted limits",
+            "Heavy commercial trucks may route around flaggers using the shoulder",
+            "Obey reduced limits and flaggers, where state law doubles fines"
           ],
           "answerIndex": 3,
-          "rationale": "Work-zone speed limits and flagger signals are strictly enforced in Maine, with enhanced/doubled fines when workers are present."
+          "rationale": "Work-zone speed limits and flagger signals are strictly enforced in Maine, with enhanced/doubled fines when workers are present.",
+          "choiceRationales": [
+            "Posted work-zone speeds are legally binding on every vehicle including transit and school buses; schedules never justify speeding past road crews.",
+            "Hazard flashers warn of a slow or disabled vehicle rather than granting permission to exceed reduced speed limits in active construction zones.",
+            "Driving onto the shoulder around a flagger endangers workers and violates traffic control laws; flaggers hold full legal authority to stop and direct traffic.",
+            "Correct. Drivers must obey reduced work-zone speed limits and flagger signals, and Maine imposes enhanced or doubled fines for speeding where crews work."
+          ]
         },
         {
           "id": "cdl-timed-06",
           "domain": "Class B Pre-Trip Inspection",
           "prompt": "Which vehicle requires a Class B Commercial Driver's License (CDL-B)?",
           "choices": [
-            "A single vehicle with a GVWR of 26,001 pounds or more (or towing a trailer of 10,000 pounds GVWR or less)",
-            "Any passenger sedan weighing 3,800 pounds",
-            "A tractor-trailer combination where the towed trailer weighs 28,000 pounds GVWR",
-            "A moped under 50cc"
+            "Single vehicle rated 26,001 lb GVWR or more, towing up to 10,000 lb",
+            "Standard passenger vehicle rated at 3,800 pounds gross weight",
+            "Tractor pulling a commercial semitrailer rated at 28,000 pounds GVWR",
+            "Two-wheeled motorized scooter with engine size under 50 cubic centimeters"
           ],
           "answerIndex": 0,
-          "rationale": "Class B covers single vehicles with GVWR ≥ 26,001 lbs (such as transit buses, school buses, and heavy straight trucks) towing a trailer ≤ 10,000 lbs GVWR."
+          "rationale": "Class B covers single vehicles with GVWR ≥ 26,001 lbs (such as transit buses, school buses, and heavy straight trucks) towing a trailer ≤ 10,000 lbs GVWR.",
+          "choiceRationales": [
+            "Correct. A Class B CDL covers single vehicles with a GVWR of 26,001 lb or more (such as heavy straight trucks or buses) towing a trailer of 10,000 lb GVWR or less.",
+            "A standard passenger car falls far below commercial weight thresholds and requires a regular Class C Maine driver’s license rather than a CDL-B.",
+            "A combination vehicle towing a trailer rated over 10,000 pounds GVWR (such as 28,000 lb) requires a Class A CDL rather than a Class B license.",
+            "Small mopeds under 50cc operate under moped or Class C license rules and have no connection to heavy commercial vehicle licensing classes."
+          ]
         },
         {
           "id": "cdl-timed-07",
           "domain": "Class B Pre-Trip Inspection",
           "prompt": "During a Class B pre-trip inspection, what is the minimum legal tire tread depth for front steering-axle tires and for all other tires?",
           "choices": [
-            "2/32 inch on front tires and 1/32 inch on rear tires",
-            "6/32 inch on all tires",
-            "4/32 inch on front steering tires and 2/32 inch on all other tires",
-            "1/32 inch on all tires if roads are dry"
+            "2/32 inch on front steering tires and 1/32 inch on rear axle tires",
+            "6/32 inch across every major groove on both front and rear tires",
+            "4/32 inch on steering-axle tires and 2/32 inch on all other tires",
+            "1/32 inch across front and rear tires when roadways remain dry"
           ],
           "answerIndex": 2,
-          "rationale": "FMCSA/CDL standards require at least 4/32 inch tread depth on every major groove of front steering tires and at least 2/32 inch on all other tires."
+          "rationale": "FMCSA/CDL standards require at least 4/32 inch tread depth on every major groove of front steering tires and at least 2/32 inch on all other tires.",
+          "choiceRationales": [
+            "Allowing 2/32 inch on steering tires and 1/32 inch on drive axles falls below federal safety minimums and places a commercial vehicle out of service.",
+            "Six thirty-seconds exceeds federal legal minimums; while deeper tread helps in snow, FMCSA sets the legal threshold lower for both axle groups.",
+            "Correct. Federal and Maine CDL standards require at least 4/32 inch tread depth on front steering-axle grooves and at least 2/32 inch on all other tires.",
+            "One thirty-second inch is dangerously bald even on dry asphalt and violates federal commercial tire inspection rules in every weather condition."
+          ]
         },
         {
           "id": "cdl-timed-08",
           "domain": "Class B Pre-Trip Inspection",
           "prompt": "During the engine-compartment pre-trip check, what is the maximum safe deflection (play) allowed when pressing the center of an alternator or water-pump belt?",
           "choices": [
-            "Up to 3 inches of play",
-            "Up to 3/4 inch of play, with no cracks, frays, or loose fibers",
-            "No check is needed if the dashboard battery light is off",
-            "Up to 2 inches of play on wet days"
+            "Up to 3 inches of center play with light surface cracking",
+            "Up to 3/4 inch of center play with no cracks, frays, or loose fibers",
+            "No manual belt check is required while the battery dash lamp stays dark",
+            "Up to 2 inches of midpoint flex when inspecting in damp cold weather"
           ],
           "answerIndex": 1,
-          "rationale": "Properly tensioned engine belts should have no more than 3/4 inch of play at the midpoint and show no cracks or fraying."
+          "rationale": "Properly tensioned engine belts should have no more than 3/4 inch of play at the midpoint and show no cracks or fraying.",
+          "choiceRationales": [
+            "Three inches of slack indicates a severely loose or stretched belt that will slip off pulleys, disabling cooling or charging systems mid-route.",
+            "Correct. Properly tensioned alternator and water-pump belts allow at most 3/4 inch of play when pressed at the center and must show no cracks or frays.",
+            "Dashboard warning lights often stay off until a belt actually snaps; physical pre-trip tension and wear inspection prevents roadside breakdown.",
+            "Two inches of play is far too loose regardless of temperature or dampness and risks overheating the engine or losing electrical power."
+          ]
         },
         {
           "id": "cdl-timed-09",
           "domain": "Class B Pre-Trip Inspection",
           "prompt": "Which three emergency items must be verified inside the cab during a Class B pre-trip inspection?",
           "choices": [
-            "A CB radio, snow shovel, and extra wiper blades",
-            "A printed road atlas, flashlight, and wheel chocks only",
-            "Jumper cables, two flares, and a tow chain only",
-            "A properly rated charged fire extinguisher, spare electrical fuses (if equipped with fuses), and three red reflective warning triangles"
+            "A two-way CB radio, compact snow shovel, and spare wiper blades",
+            "A printed highway atlas, heavy flashlight, and rubber wheel chocks",
+            "Heavy jumper cables, three warning flares, and a steel tow chain",
+            "A charged fire extinguisher, spare fuses if used, and three triangles"
           ],
           "answerIndex": 3,
-          "rationale": "Federal and Maine CDL pre-trip standards require a rated, charged, secure fire extinguisher, spare fuses (if vehicle uses fuses), and three reflective triangles."
+          "rationale": "Federal and Maine CDL pre-trip standards require a rated, charged, secure fire extinguisher, spare fuses (if vehicle uses fuses), and three reflective triangles.",
+          "choiceRationales": [
+            "While winter gear and extra wipers are handy in Maine, federal pre-trip regulations do not designate radios, shovels, or wiper blades as the three required items.",
+            "Maps, flashlights, and chocks support safe trips, yet they do not replace the legally mandated fire-suppression, electrical, and warning-device equipment.",
+            "Jumper cables and tow chains are roadside recovery tools rather than mandatory in-cab CDL safety equipment, and standard commercial kits specify reflective triangles.",
+            "Correct. Federal and Maine CDL standards require a securely mounted, charged, properly rated fire extinguisher, spare electrical fuses (if equipped), and three red reflective triangles."
+          ]
         },
         {
           "id": "cdl-timed-10",
           "domain": "Air Brakes & PSI Thresholds",
           "prompt": "On a properly working air-brake system, at approximately what air pressure does the air compressor governor cut OUT (stop pumping air into tanks)?",
           "choices": [
-            "120 to 125 PSI (typically cutting back in around 100 PSI)",
-            "85 to 95 PSI",
-            "60 to 70 PSI",
-            "160 to 180 PSI"
+            "120 to 125 PSI (cutting back in near 100 PSI)",
+            "85 to 95 PSI (cutting back in near 70 PSI)",
+            "60 to 70 PSI (cutting back in near 45 PSI)",
+            "160 to 180 PSI (cutting back in near 140 PSI)"
           ],
           "answerIndex": 0,
-          "rationale": "The air compressor governor normally cuts in near 100 PSI and cuts out around 120–125 PSI."
+          "rationale": "The air compressor governor normally cuts in near 100 PSI and cuts out around 120–125 PSI.",
+          "choiceRationales": [
+            "Correct. On a healthy air-brake system, the compressor governor normally stops pumping (cuts out) around 120–125 PSI and resumes near 100 PSI.",
+            "Cutting out at 85–95 PSI leaves reserve air pressure too low for repeated braking on grades and falls well short of normal governor calibration.",
+            "Stopping compression at 60–70 PSI sits right beside the low-air warning zone and indicates a failing governor or leaking air system.",
+            "Pumping up to 160–180 PSI exceeds the standard safety relief valve setting (about 150 PSI), risking ruptured hoses or damaged brake chambers."
+          ]
         },
         {
           "id": "cdl-timed-11",
           "domain": "Air Brakes & PSI Thresholds",
           "prompt": "During the in-cab air-brake check, the low-air pressure warning light and buzzer MUST activate before air pressure drops below what threshold?",
           "choices": [
-            "100 PSI",
-            "60 PSI (typically around 55–60 PSI)",
-            "85 PSI",
-            "20 PSI"
+            "100 PSI (near governor cut-in pressure)",
+            "60 PSI (commonly around 55 to 60 PSI)",
+            "85 PSI (bottom of build-up test range)",
+            "20 PSI (after spring brakes have popped)"
           ],
           "answerIndex": 1,
-          "rationale": "The low-air warning signal must come on before tank pressure falls below 60 PSI (commonly verified at ~55–60 PSI)."
+          "rationale": "The low-air warning signal must come on before tank pressure falls below 60 PSI (commonly verified at ~55–60 PSI).",
+          "choiceRationales": [
+            "One hundred PSI is normal operating cut-in pressure when the compressor begins refilling tanks, far too high to trigger a low-air emergency warning.",
+            "Correct. The low-air warning light and buzzer must activate before tank pressure falls below 60 PSI (typically verified around 55–60 PSI).",
+            "Eighty-five PSI marks the starting point of the 85-to-100 PSI build-up timing test, while reserve air remains well above the low-pressure danger zone.",
+            "Waiting until 20 PSI gives no advance warning because emergency spring brakes can already lock the wheels between 20 and 45 PSI."
+          ]
         },
         {
           "id": "cdl-timed-12",
@@ -609,7 +795,13 @@
             "0 to 5 PSI"
           ],
           "answerIndex": 2,
-          "rationale": "Spring brakes automatically engage (parking brake knob pops out) when system pressure drops to approximately 20–45 PSI."
+          "rationale": "Spring brakes automatically engage (parking brake knob pops out) when system pressure drops to approximately 20–45 PSI.",
+          "choiceRationales": [
+            "Pressure between 90 and 105 PSI falls inside normal driving range; spring brakes locking there would halt a healthy truck unexpectedly in traffic.",
+            "At 65 to 80 PSI the system has not even reached the mandatory 60 PSI low-air warning yet, so emergency spring valves should remain pushed in.",
+            "Correct. As air pressure continues falling during fanning, the parking/emergency spring brake protection valve must pop out automatically between 20 and 45 PSI.",
+            "Waiting until 0 to 5 PSI means the emergency spring-brake valve failed to trigger in its required safety band, leaving the vehicle unsafe to operate."
+          ]
         },
         {
           "id": "cdl-timed-13",
@@ -622,7 +814,13 @@
             "No more than 12 PSI in 1 minute"
           ],
           "answerIndex": 0,
-          "rationale": "A single vehicle may lose no more than 3 PSI in 1 minute with the service brake applied (and no more than 2 PSI/min unapplied)."
+          "rationale": "A single vehicle may lose no more than 3 PSI in 1 minute with the service brake applied (and no more than 2 PSI/min unapplied).",
+          "choiceRationales": [
+            "Correct. With the service brake firmly applied on a single commercial vehicle, air leakage must not exceed 3 PSI in one minute (and 2 PSI/min unapplied).",
+            "One PSI per minute is stricter than federal standards; single-vehicle inspections allow up to 2 PSI unapplied and up to 3 PSI with brakes applied.",
+            "Losing 8 PSI in a single minute far exceeds the 3 PSI limit for a single Class B truck and signals a major air leak requiring repair before driving.",
+            "A 12 PSI per minute loss would drain reserve air rapidly toward the 60 PSI alarm and 20–45 PSI lockup range, making the vehicle out of service."
+          ]
         },
         {
           "id": "cdl-timed-14",
@@ -635,85 +833,127 @@
             "Within 45 seconds"
           ],
           "answerIndex": 3,
-          "rationale": "Dual air-brake systems must build pressure from 85 PSI to 100 PSI within 45 seconds; slower build-up indicates compressor or leak trouble."
+          "rationale": "Dual air-brake systems must build pressure from 85 PSI to 100 PSI within 45 seconds; slower build-up indicates compressor or leak trouble.",
+          "choiceRationales": [
+            "Taking ten minutes to gain 15 PSI reveals severe compressor failure or major leaks, preventing safe recovery during repeated hill or city braking.",
+            "Three minutes (180 seconds) is four times slower than allowed on dual air systems and indicates an unsafe air-supply defect needing repair.",
+            "Five minutes to climb from 85 to 100 PSI fails pre-trip build-up rules because the compressor cannot keep pace with normal service-brake demand.",
+            "Correct. A properly working dual air-brake system must build pressure from 85 PSI to 100 PSI within 45 seconds at operating engine RPM."
+          ]
         },
         {
           "id": "cdl-timed-15",
           "domain": "Air Brakes & PSI Thresholds",
           "prompt": "Why must commercial drivers drain air tanks at the end of every workday, especially during Maine winters?",
           "choices": [
-            "To reduce the weight of the truck by 100 pounds",
-            "To remove water and compressor oil that can freeze in air lines and cause brake failure",
-            "To keep the air horn louder",
-            "Because air becomes stale after 8 hours"
+            "To trim roughly 100 pounds of excess operating weight from the frame",
+            "To clear moisture and oil that can freeze lines and disable brakes",
+            "To keep air-horn blasts crisp and loud during foggy coastal shifts",
+            "To replace stale compressed air after eight hours of highway hauling"
           ],
           "answerIndex": 1,
-          "rationale": "Compressed air contains moisture and oil; if left in tanks, water can freeze in valves and brake lines during cold weather and disable the brakes."
+          "rationale": "Compressed air contains moisture and oil; if left in tanks, water can freeze in valves and brake lines during cold weather and disable the brakes.",
+          "choiceRationales": [
+            "Condensation inside air tanks weighs mere ounces rather than 100 pounds; draining tanks is a brake-safety task rather than a weight-reduction step.",
+            "Correct. Compressed air traps water and compressor oil that freeze inside valves and air lines in cold Maine winters, risking sudden brake failure if not drained.",
+            "Air horns rely on tank pressure rather than daily draining for sound quality; the critical purpose of draining is preventing frozen valves and corroded lines.",
+            "Compressed air does not spoil or go stale over an eight-hour shift; water accumulation and oil sludge are the hazards removed by daily draining."
+          ]
         },
         {
           "id": "cdl-timed-16",
           "domain": "Air Brakes & PSI Thresholds",
           "prompt": "When making an emergency stop on a slippery road in a vehicle WITHOUT antilock brakes (ABS), what is the goal of controlled or stab braking?",
           "choices": [
-            "Lock all wheels immediately and slide straight ahead",
-            "Pull the yellow parking brake valve at 55 mph",
-            "Stop as quickly as possible while avoiding prolonged wheel lockup so you keep steering control",
-            "Shift directly into reverse gear"
+            "Lock every axle firmly right away so the truck slides in a straight path",
+            "Pull out the yellow parking brake valve at 55 mph to stop faster",
+            "Stop quickly while preventing wheel lockup so you keep steering control",
+            "Shift the manual transmission straight into reverse to slow the wheels"
           ],
           "answerIndex": 2,
-          "rationale": "Controlled braking applies maximum steady pressure without locking wheels; if wheels lock, releasing and reapplying restores steering control."
+          "rationale": "Controlled braking applies maximum steady pressure without locking wheels; if wheels lock, releasing and reapplying restores steering control.",
+          "choiceRationales": [
+            "Locking all wheels causes complete loss of steering control and can swing a heavy bus or truck sideways into oncoming lanes on slick pavement.",
+            "Pulling the parking brake valve at highway speed slams spring brakes on the rear axles without modulation, triggering violent skids and loss of control.",
+            "Correct. Controlled or stab braking applies maximum braking force without sustained wheel lockup, letting you slow quickly while steering around hazards.",
+            "Forcing a moving vehicle into reverse damages the transmission and locks drive tires unpredictably rather than giving controlled emergency stopping."
+          ]
         },
         {
           "id": "cdl-timed-17",
           "domain": "Railroad, School Bus & Work Zones",
           "prompt": "When driving a school bus or passenger bus approaching a railroad grade crossing, where must you stop before crossing?",
           "choices": [
-            "Right on the first rail to see farther down the track",
-            "Only stop if the red crossing lights are flashing",
-            "100 feet back with the engine turned off",
-            "Between 15 and 50 feet before the nearest rail, open the door/window to look and listen, and cross without shifting gears"
+            "Right beside the first steel rail so sightlines down the track improve",
+            "At the white stripe when red lights flash or crossing gates drop down",
+            "One hundred feet before the rail after shutting the diesel engine off",
+            "Fifteen to 50 feet before the rail, look and listen, and avoid shifting"
           ],
           "answerIndex": 3,
-          "rationale": "Buses must stop 15–50 feet from the nearest rail, silence noise/open door and window to look and listen both ways, and never shift gears on the tracks."
+          "rationale": "Buses must stop 15–50 feet from the nearest rail, silence noise/open door and window to look and listen both ways, and never shift gears on the tracks.",
+          "choiceRationales": [
+            "Stopping directly at the nearest rail places the front bumper inside the train’s side overhang zone, risking catastrophic impact with a passing locomotive.",
+            "Buses must stop at virtually all active railroad crossings even when signals are silent or absent, rather than waiting for red lights or gates to activate.",
+            "Stopping 100 feet back blocks vision down the track and delays clearing the crossing, and shutting off the engine risks stalling on approach.",
+            "Correct. Buses must stop 15 to 50 feet before the nearest rail, open the door and window to look and listen both ways, and cross without shifting gears."
+          ]
         },
         {
           "id": "cdl-timed-18",
           "domain": "Railroad, School Bus & Work Zones",
           "prompt": "Heavy traffic is backed up just past a railroad crossing. What must a Class B bus or truck driver do before driving onto the tracks?",
           "choices": [
-            "Wait before the tracks until there is enough clear space on the far side for the entire vehicle plus safety clearance",
-            "Pull partway across the tracks so cars behind can move up",
-            "Flash hazard lights and stop midway across the rails",
-            "Honk continuously to make traffic move faster"
+            "Wait ahead of the rails until far-side room fits your entire bus cleanly",
+            "Ease partway onto the rails so vehicles queued behind you can creep forward",
+            "Turn on four-way hazard flashers and pause midway across the steel tracks",
+            "Sound your air horn repeatedly to push stopped traffic forward past the rail"
           ],
           "answerIndex": 0,
-          "rationale": "Never enter a railroad crossing unless you are certain your entire vehicle can clear the tracks without stopping."
+          "rationale": "Never enter a railroad crossing unless you are certain your entire vehicle can clear the tracks without stopping.",
+          "choiceRationales": [
+            "Correct. Never drive onto railroad tracks until clear space beyond the far rail can hold the full length of your vehicle plus safe clearance without stopping.",
+            "Pulling partially across tracks traps the rear of a long bus or straight truck directly in a train’s path if traffic ahead stalls unexpectedly.",
+            "Hazard flashers cannot stop an oncoming freight or passenger train, which needs up to a mile to halt; stopping anywhere on rails is deadly.",
+            "Honking cannot create physical space past congested intersections, and nudging onto tracks while waiting invites a fatal train collision."
+          ]
         },
         {
           "id": "cdl-timed-19",
           "domain": "Railroad, School Bus & Work Zones",
           "prompt": "On a two-lane undivided Maine road, a school bus stops and activates its flashing red lights and stop arm. Which drivers must stop?",
           "choices": [
-            "Only vehicles traveling directly behind the school bus",
-            "Only passenger cars; commercial trucks may creep past at 5 mph",
-            "Drivers traveling in BOTH directions must stop and remain stopped until the red lights turn off",
-            "Only vehicles within 10 feet of the bus"
+            "Vehicles traveling directly behind the bus while red lamps are flashing",
+            "Passenger cars, whereas heavy trucks may creep past slowly at 5 mph",
+            "Traffic moving in both directions until the flashing red lamps go out",
+            "Approaching drivers positioned within ten feet of the bus bumper line"
           ],
           "answerIndex": 2,
-          "rationale": "On any undivided roadway in Maine, traffic in both directions must come to a full stop for a school bus displaying flashing red lights."
+          "rationale": "On any undivided roadway in Maine, traffic in both directions must come to a full stop for a school bus displaying flashing red lights.",
+          "choiceRationales": [
+            "On an undivided road, children cross both lanes to reach home or the bus door, so stopping traffic behind the bus without halting oncoming cars is illegal.",
+            "No commercial truck or bus exemption exists for school bus red lights; creeping past at 5 mph violates Maine law and carries severe license penalties.",
+            "Correct. On any two-lane undivided Maine roadway, drivers in both directions must stop completely and stay stopped until the flashing red lights turn off.",
+            "Stopping at ten feet puts vehicles dangerously inside the school bus danger zone where children step out; drivers must stop well back from the bus."
+          ]
         },
         {
           "id": "cdl-timed-20",
           "domain": "Railroad, School Bus & Work Zones",
           "prompt": "Before pulling away from a school bus stop, why must the driver check all flat, convex, and front crossover mirrors?",
           "choices": [
-            "To check the condition of the paint on the hood",
-            "To verify the 10-foot danger zone around the front, sides, and rear of the bus is completely clear of children",
-            "Mirrors only need to be checked on highways over 50 mph",
-            "Crossover mirrors are only used for backing into a garage"
+            "To inspect hood finish and front bumper alignment before pulling out",
+            "To confirm the 10-foot danger zone around the bus is clear of children",
+            "To track overtaking highway lanes when speeds exceed 50 miles per hour",
+            "To guide slow reverse maneuvers when backing into a maintenance bay"
           ],
           "answerIndex": 1,
-          "rationale": "The 10-foot perimeter around a school bus is the highest-risk danger zone for young riders; checking all mirrors (especially crossover mirrors) before moving prevents tragedies."
+          "rationale": "The 10-foot perimeter around a school bus is the highest-risk danger zone for young riders; checking all mirrors (especially crossover mirrors) before moving prevents tragedies.",
+          "choiceRationales": [
+            "Exterior paint and bumper appearance are checked during the walk-around pre-trip inspection rather than during live passenger boarding stops.",
+            "Correct. Checking flat, convex, and front crossover mirrors confirms the high-risk 10-foot danger zone around the front, sides, and rear is clear of children before moving.",
+            "Mirrors must be scanned before every neighborhood pull-away at low speed, not reserved for fast highway lane changes over 50 mph.",
+            "Front crossover mirrors specifically expose small children crouching directly in front of the tall bus hood at stops, not rear garage backing."
+          ]
         }
       ]
     }

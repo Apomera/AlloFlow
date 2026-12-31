@@ -174,7 +174,7 @@ li.checked{border-inline-start:.35rem solid #007060}
 <script>
 'use strict';
 __SOUND__
-const { languages, ui, words, recordings, replies, edition } = JSON.parse(document.getElementById('content').textContent);
+const { languages, ui, words, recordings, localRecordings = {}, replies, edition } = JSON.parse(document.getElementById('content').textContent);
 const first = ['intro','lab','privacyNotice','language','preview','listen','stop','goal','english','school','citizen','drive','health','job',
   'help','helpText','quiet','short','continue','soundHelp','download','verify','ready','missing',
   'quietText','unmute','libraryOffline','audioTest','audioPlayed','audioYes','audioNo','audioTips','volatile',
@@ -257,23 +257,27 @@ function render() {
   chooseSample();
   el('find-item').value = '';
   el('note-notice').textContent = '';
-  const { code, dir, name, recorded, voiceNote, libraryNote } = languages.find(item => item.code === el('language').value);
+  const { code, dir, name, recorded, libraryRecorded, extraAudio, voiceNote, libraryNote } = languages.find(item => item.code === el('language').value);
   const section = el('section').value;
   const entries = [];
   const answers = section === 'replies';
+  const usesExtraAudio = typeof extraAudio === 'boolean' ? extraAudio : (typeof libraryRecorded === 'boolean' ? !libraryRecorded : !recorded);
   el('device').hidden = answers;
   if (answers) {
     entries.push(...replies);
   } else if (section === 'words' || section === 'phrases') {
     for (const [id, word] of words) {
       if (section === 'phrases' && word.letter) continue;
+      const nativePattern = usesExtraAudio ? word.extraNative : word.native;
+      const nativeFile = recorded && code !== 'en' && nativePattern ? nativePattern.replace('@', code) : '';
       entries.push([id, word.en, code === 'en' ? word.example || word.en : word.meaning[code],
-        word.audio, recorded && code !== 'en' ? word.native.replace('@', code) : '']);
+        word.audio, nativeFile]);
     }
   } else {
     const list = section === 'first' ? first : Object.keys(ui.en);
-    for (const key of list) entries.push([key, ui.en[key], ui[code][key], recordings[key]]);
-    if (voiceNote) entries.push(['voiceNote', 'English recordings are included. Speech in your language depends on voices installed on this device.', voiceNote]);
+    const localPrompts = localRecordings[code] || {};
+    for (const key of list) entries.push([key, ui.en[key], ui[code][key], recordings[key], localPrompts[key] || '']);
+    if (voiceNote) entries.push(['voiceNote', 'Guided phrases and core instructions include recorded English and home-language audio (draft synthetic speech awaiting fluent review). Additional prompts use voices installed on this device.', voiceNote]);
     if (libraryNote) entries.push(['libraryNote', 'The full study library opens in English.', libraryNote]);
   }
   el('heading').textContent = (answers ? 'English' : name) + ' · ' + el('section').selectedOptions[0].text + ' · ' + entries.length + ' items';
@@ -282,7 +286,7 @@ function render() {
     : !recorded
     ? 'Home-language speech needs a voice on the phone. Check the written fallback too.'
     : code === 'en' ? 'Check each English recording against the text and any example sentence.'
-    : 'Select Words and phrases for recordings in this language. Spoken instructions may use a device voice or English.';
+    : 'Spoken guidance and Words and phrases include draft recordings in this language. Any unrecorded text may still use a device voice or English.';
   el('rows').replaceChildren();
   for (const [key, english, local, source, voice] of entries) {
     const row = make('li', '');

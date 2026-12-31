@@ -157,5 +157,11 @@
   "morePhrases": "Autres phrases",
   "phraseTip": "Gardez vos phrases pour les retrouver ici. Touchez une carte pour montrer la phrase en anglais à quelqu’un.",
   "showPhrase": "Montrer en anglais",
-  "allPhrases": "Phrases du quotidien"
+  "allPhrases": "Phrases du quotidien",
+  "storageFull": "L’espace du téléphone est plein. Libérez de l’espace ou essayez le téléchargement plus léger d’Apprentissage guidé.",
+  "practiceSay": "S’entraîner à le dire",
+  "sayNow": "Dites-le à voix haute maintenant",
+  "largeText": "Grand texte",
+  "highContrast": "Contraste élevé",
+  "printSummary": "Imprimer la fiche récapitulative"
 }

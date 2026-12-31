@@ -9,10 +9,14 @@ const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
 
 const addonsPath = resolve(root, 'dev-tools/pae-study/study_v4_addons.js');
+const guidedPathsPath = resolve(root, 'dev-tools/pae-study/study_v4_guided_paths.js');
 const mobileCssPath = resolve(root, 'dev-tools/pae-study/study_v4_mobile.css');
 const addonsSrc = readFileSync(addonsPath, 'utf8');
 const mobileCssSrc = readFileSync(mobileCssPath, 'utf8');
 const Addons = require(addonsPath);
+const GuidedPaths = require(guidedPathsPath);
+const guidedPathsData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/guided_learning_paths.json'), 'utf8'));
+const prelitData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/preliterate_phonics.json'), 'utf8'));
 
 const welcomeData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/waitlist_welcome_12lang.json'), 'utf8'));
 const casasData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/casas_steps_goals_practice.json'), 'utf8'));
@@ -119,15 +123,15 @@ describe('PAE v4 Modular Addons & Mobile CSS — Security, CSP & Responsive Cont
   });
 });
 
-describe('Upgrade #1 — 12-Language Waitlist Welcome Packet & SMS Share', () => {
+describe('Upgrade #1 — 16-Language Waitlist Welcome Packet & SMS Share', () => {
   const sampleQrSvg = '<svg viewBox="0 0 29 29" width="160" height="160" shape-rendering="crispEdges" role="img" aria-label="Waitlist QR code"><rect x="0" y="0" width="29" height="29" fill="#ffffff"/><path d="M4,4h1v1h-1z" fill="#111827"/></svg>';
 
-  it('generates standalone zero-script 1-page printable HTML across all 12 PAE languages including Arabic RTL', () => {
-    expect(welcomeData.order).toHaveLength(12);
+  it('generates standalone zero-script 1-page printable HTML across all 16 PAE languages including ar/ps/fa RTL', () => {
+    expect(welcomeData.order).toHaveLength(16);
     for (const code of welcomeData.order) {
       const shareUrl = 'http://localhost/pae-study.html?lang=' + code;
       const html = Addons.buildWaitlistWelcomeHtml(code, welcomeData, sampleQrSvg, shareUrl);
-      const expectedDir = code === 'ar' ? 'rtl' : 'ltr';
+      const expectedDir = ['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr';
 
       expect(html).toContain('<html lang="' + code + '" dir="' + expectedDir + '">');
       expect(html).toContain("script-src 'none'");
@@ -156,12 +160,12 @@ describe('Upgrade #1 — 12-Language Waitlist Welcome Packet & SMS Share', () =>
     }
   });
 
-  it('rejects malicious QR SVG payloads and passes axe-core on English LTR and Arabic RTL sheets', async () => {
+  it('rejects malicious QR SVG payloads and passes axe-core on English LTR and Arabic/Pashto/Persian RTL sheets', async () => {
     const evilSvg = '<svg onload="alert(1)"><script>alert(1)</script></svg>';
     const safeHtml = Addons.buildWaitlistWelcomeHtml('en', welcomeData, evilSvg, 'pae-study.html?lang=en');
     expect(/onload=|<script/i.test(safeHtml)).toBe(false);
 
-    for (const lang of ['en', 'ar']) {
+    for (const lang of ['en', 'ar', 'ps', 'fa']) {
       const html = Addons.buildWaitlistWelcomeHtml(lang, welcomeData, sampleQrSvg, 'pae-study.html?lang=' + lang);
       const dom = new JSDOM(html, { url: 'http://localhost/welcome.html' });
       activeDoms.push(dom);
@@ -339,6 +343,351 @@ describe('Upgrade #4 — Interactive Voice Conversation & Interview Simulator', 
 
     expect(sim.getState().recordedTurnIndices).toEqual([0]);
     expect(mount.textContent).toContain('My full legal name is Alex Rivera.');
+  });
+
+  it('uses practiceRecordings + Web Audio buffered fallback when HTMLAudioElement fails and tears down AudioContext cleanly on end, stopPlayback, and destroy', async () => {
+    const { win, mount } = createTestHost();
+    const contexts = [];
+    const createdUrls = [];
+    const speakFallback = vi.fn();
+
+    win.AudioContext = class FakeAudioContext {
+      constructor() {
+        this.state = 'suspended';
+        this.destination = { kind: 'destination' };
+        this.resumed = 0;
+        this.closed = 0;
+        this.decodedBuffers = [];
+        this.sources = [];
+        contexts.push(this);
+      }
+      async resume() {
+        this.resumed += 1;
+        this.state = 'running';
+      }
+      async decodeAudioData(buf) {
+        this.decodedBuffers.push(buf);
+        return { duration: 1.4 };
+      }
+      createBufferSource() {
+        const src = {
+          buffer: null,
+          playbackRate: { value: 1 },
+          connectedTo: null,
+          started: 0,
+          stopped: 0,
+          disconnected: 0,
+          onended: null,
+          connect(dest) { this.connectedTo = dest; },
+          start() { this.started += 1; },
+          stop() { this.stopped += 1; },
+          disconnect() { this.disconnected += 1; },
+        };
+        this.sources.push(src);
+        return src;
+      }
+      close() {
+        this.closed += 1;
+        this.state = 'closed';
+        return Promise.resolve();
+      }
+    };
+
+    const fakeBlob = {
+      arrayBuffer: vi.fn(async () => new Uint8Array([1, 2, 3, 4]).buffer),
+    };
+    win.practiceRecordings = {
+      create: vi.fn(url => {
+        createdUrls.push(url);
+        return {
+          src: '',
+          playbackRate: 1,
+          defaultPlaybackRate: 1,
+          preservesPitch: false,
+          paused: false,
+          pause() { this.paused = true; },
+          removeAttribute() {},
+        };
+      }),
+      play: vi.fn(async (audio, isActive, options) => {
+        // Simulate HTMLAudioElement failing with NotSupportedError and delegating to Web Audio buffered(blob).
+        expect(typeof isActive).toBe('function');
+        expect(isActive()).toBe(true);
+        expect(typeof options.buffered).toBe('function');
+        await options.buffered(fakeBlob);
+      }),
+    };
+
+    const sim = Addons.createVoiceSimulator(mount, {
+      mode: 'roleplay',
+      roleplay: roleplaysData.roleplays[0],
+      roleplayId: roleplaysData.roleplays[0].id,
+      audioBase: './pae_audio/',
+      speakFallback,
+    });
+    cleanups.push(() => sim.destroy());
+
+    // 1. Normal speed via Web Audio buffered fallback -> completes on source.onended and closes AudioContext.
+    const playBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Partner Turn');
+    playBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(1));
+    await vi.waitFor(() => expect(contexts[0].sources).toHaveLength(1));
+    expect(createdUrls[0]).toMatch(/^\.\/pae_audio\/roleplay-.*\.mp3$/);
+    expect(contexts[0].resumed).toBe(1);
+    expect(contexts[0].sources[0].playbackRate.value).toBe(1);
+    expect(contexts[0].sources[0].started).toBe(1);
+    expect(contexts[0].closed).toBe(0);
+    contexts[0].sources[0].onended();
+    await vi.waitFor(() => expect(sim.getState().awaitingReply).toBe(true));
+    expect(contexts[0].closed).toBe(1);
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    // 2. Slow speed (0.72x) -> stopped mid-playback via stopPlayback() tears down BufferSource and AudioContext cleanly.
+    const playSlowBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Slow (0.7×)');
+    playSlowBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(2));
+    await vi.waitFor(() => expect(contexts[1].sources).toHaveLength(1));
+    expect(contexts[1].sources[0].playbackRate.value).toBe(0.72);
+    sim.stopPlayback();
+    expect(contexts[1].sources[0].stopped).toBe(1);
+    expect(contexts[1].sources[0].disconnected).toBe(1);
+    expect(contexts[1].closed).toBe(1);
+    await new Promise(r => setTimeout(r, 15));
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    // 3. Active Web Audio playback torn down cleanly on destroy().
+    playBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(3));
+    await vi.waitFor(() => expect(contexts[2].sources).toHaveLength(1));
+    sim.destroy();
+    expect(contexts[2].sources[0].stopped).toBe(1);
+    expect(contexts[2].sources[0].disconnected).toBe(1);
+    expect(contexts[2].closed).toBe(1);
+    expect(speakFallback).not.toHaveBeenCalled();
+  });
+
+  it('delegates partner audio to optional cfg.playAudioUrl hook and falls back to speakFallback on false', async () => {
+    const { mount } = createTestHost();
+    const delegated = [];
+    const speakFallback = vi.fn();
+    let allow = true;
+
+    const sim = Addons.createVoiceSimulator(mount, {
+      mode: 'roleplay',
+      roleplay: roleplaysData.roleplays[0],
+      roleplayId: roleplaysData.roleplays[0].id,
+      audioBase: './pae_audio/',
+      playAudioUrl: async (url, opts) => {
+        delegated.push({ url, slow: opts.slow });
+        return allow;
+      },
+      speakFallback,
+    });
+    cleanups.push(() => sim.destroy());
+
+    const playSlowBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Slow (0.7×)');
+    playSlowBtn.click();
+    await vi.waitFor(() => expect(delegated).toHaveLength(1));
+    expect(delegated[0].url).toMatch(/^\.\/pae_audio\/roleplay-.*\.mp3$/);
+    expect(delegated[0].slow).toBe(true);
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    allow = false;
+    const playBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Partner Turn');
+    playBtn.click();
+    await vi.waitFor(() => expect(speakFallback).toHaveBeenCalledTimes(1));
+  });
+
+  it('plays sample modelAudioUrl studio clips (1.0x/0.75x) for roleplay and N-400 turns with speakFallback on failure', async () => {
+    const { mount } = createTestHost();
+    const delegated = [];
+    const speakFallback = vi.fn();
+    let allow = true;
+
+    const rp = roleplaysData.roleplays[0];
+    const rpSim = Addons.createVoiceSimulator(mount, {
+      mode: 'roleplay',
+      roleplay: rp,
+      roleplayId: rp.id,
+      audioBase: './pae_audio/',
+      playAudioUrl: async (url, opts) => {
+        delegated.push({ url, slow: opts.slow });
+        return allow;
+      },
+      speakFallback,
+    });
+    cleanups.push(() => rpSim.destroy());
+
+    const rpModelBtn = mount.querySelector('.pae-vs-play-model-btn');
+    const rpModelSlowBtn = mount.querySelector('.pae-vs-play-model-slow-btn');
+    const expectedRpUrl = './pae_bridge_audio/rp-model-' + rp.id + '-' + rp.turns[0].turnId + '.mp3';
+    expect(rpModelBtn.dataset.audioUrl).toBe(expectedRpUrl);
+    rpModelBtn.click();
+    await vi.waitFor(() => expect(delegated).toHaveLength(1));
+    expect(delegated[0]).toEqual({ url: expectedRpUrl, slow: false });
+    rpModelSlowBtn.click();
+    await vi.waitFor(() => expect(delegated).toHaveLength(2));
+    expect(delegated[1]).toEqual({ url: expectedRpUrl, slow: true });
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    // When audio fails, falls back to speakFallback with the turn's idealSpokenModel
+    allow = false;
+    rpModelBtn.click();
+    await vi.waitFor(() => expect(speakFallback).toHaveBeenCalledTimes(1));
+    expect(speakFallback).toHaveBeenCalledWith(rp.turns[0].idealSpokenModel, { slow: false });
+    rpSim.destroy();
+
+    // N-400 mode auto-derives uscis-ans-<id>.mp3 and updates cleanly across turns
+    allow = true;
+    const n400Delegated = [];
+    const n400Sim = Addons.createVoiceSimulator(mount, {
+      mode: 'n400',
+      n400Practice: uscisData.n400Practice.slice(0, 2),
+      playAudioUrl: async (url, opts) => {
+        n400Delegated.push({ url, slow: opts.slow });
+        return true;
+      },
+    });
+    cleanups.push(() => n400Sim.destroy());
+    const n400ModelBtn = mount.querySelector('.pae-vs-play-model-btn');
+    expect(n400ModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/uscis-ans-' + uscisData.n400Practice[0].id + '.mp3');
+    n400ModelBtn.click();
+    await vi.waitFor(() => expect(n400Delegated).toHaveLength(1));
+    expect(n400Delegated[0]).toEqual({ url: './pae_bridge_audio/uscis-ans-' + uscisData.n400Practice[0].id + '.mp3', slow: false });
+    n400Sim.destroy();
+
+    // NMRC mode auto-derives nmrc-ans-<id>.mp3 so all 3 Voice Simulators have 100% prompt + model audio
+    const nmrcDelegated = [];
+    const nmrcSim = Addons.createVoiceSimulator(mount, {
+      mode: 'nmrc',
+      questions: nmrcData.questions.slice(0, 2),
+      audioBase: './pae_audio/',
+      playAudioUrl: async (url, opts) => {
+        nmrcDelegated.push({ url, slow: opts.slow });
+        return true;
+      },
+    });
+    cleanups.push(() => nmrcSim.destroy());
+    const nmrcModelBtn = mount.querySelector('.pae-vs-play-model-btn');
+    expect(nmrcModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-ans-' + nmrcData.questions[0].id + '.mp3');
+    nmrcModelBtn.click();
+    await vi.waitFor(() => expect(nmrcDelegated).toHaveLength(1));
+    expect(nmrcDelegated[0]).toEqual({ url: './pae_bridge_audio/nmrc-ans-' + nmrcData.questions[0].id + '.mp3', slow: false });
+  });
+});
+
+describe('Guided Paths Fallback Audio — practiceRecordings + Web Audio Parity', () => {
+  it('uses practiceRecordings + Web Audio buffered fallback before speechSynthesis and releases AudioContext on end, error, and destroy', async () => {
+    const { win, mount } = createTestHost();
+    const contexts = [];
+    const spoken = [];
+    let shouldDecodeFail = false;
+
+    win.speechSynthesis = {
+      cancel: vi.fn(),
+      speak: vi.fn(u => spoken.push({ text: u.text, lang: u.lang })),
+    };
+    win.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) {
+        this.text = text;
+        this.lang = '';
+      }
+    };
+    win.webkitAudioContext = class FakeWebkitAudioContext {
+      constructor() {
+        this.state = 'running';
+        this.destination = { kind: 'destination' };
+        this.closed = 0;
+        this.sources = [];
+        contexts.push(this);
+      }
+      async decodeAudioData() {
+        if (shouldDecodeFail) throw new Error('Decode failed');
+        return { duration: 0.9 };
+      }
+      createBufferSource() {
+        const src = {
+          buffer: null,
+          playbackRate: { value: 1 },
+          started: 0,
+          stopped: 0,
+          disconnected: 0,
+          onended: null,
+          connect() {},
+          start() { this.started += 1; },
+          stop() { this.stopped += 1; },
+          disconnect() { this.disconnected += 1; },
+        };
+        this.sources.push(src);
+        return src;
+      }
+      close() {
+        this.closed += 1;
+        this.state = 'closed';
+        return Promise.resolve();
+      }
+    };
+
+    const fakeBlob = {
+      arrayBuffer: vi.fn(async () => new Uint8Array([9, 8, 7]).buffer),
+    };
+    win.practiceRecordings = {
+      create: vi.fn(url => ({
+        src: url,
+        playbackRate: 1,
+        defaultPlaybackRate: 1,
+        preservesPitch: false,
+        pause() {},
+        removeAttribute() {},
+      })),
+      play: vi.fn(async (audio, active, options) => {
+        expect(typeof active).toBe('function');
+        expect(active()).toBe(true);
+        await options.buffered(fakeBlob);
+      }),
+    };
+
+    // 1. Direct fallbackPlayAudio: Web Audio buffered playback succeeds without touching speechSynthesis and closes context on onended.
+    const okPromise = GuidedPaths.fallbackPlayAudio(win, './pae_audio/prelit-alpha-a.mp3', 'Letter A', 'en');
+    await vi.waitFor(() => expect(contexts).toHaveLength(1));
+    await vi.waitFor(() => expect(contexts[0].sources).toHaveLength(1));
+    expect(contexts[0].sources[0].started).toBe(1);
+    expect(contexts[0].closed).toBe(0);
+    expect(spoken).toHaveLength(0);
+    contexts[0].sources[0].onended();
+    expect(await okPromise).toBe(true);
+    expect(contexts[0].closed).toBe(1);
+    expect(spoken).toHaveLength(0);
+
+    // 2. When Web Audio decodeAudioData fails: releases AudioContext cleanly and falls back to speechSynthesis.
+    shouldDecodeFail = true;
+    const fallbackRes = await GuidedPaths.fallbackPlayAudio(win, './pae_audio/prelit-alpha-b.mp3', 'Letter B', 'es');
+    expect(fallbackRes).toBe(true);
+    expect(contexts).toHaveLength(2);
+    expect(contexts[1].closed).toBe(1);
+    expect(spoken).toEqual([{ text: 'Letter B', lang: 'es' }]);
+
+    // 3. Through mountGuidedPaths Listen button (no cfg.playAudio override): destroy() stops and closes active AudioContext cleanly.
+    shouldDecodeFail = false;
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, {
+      pathsData: guidedPathsData,
+      paeData: { prelitPhonics: prelitData },
+      lang: 'en',
+      startOpen: true,
+    });
+    cleanups.push(() => ctrl.destroy());
+
+    const listenBtn = mount.querySelector('.pae-gp-listen-en');
+    expect(listenBtn).not.toBeNull();
+    listenBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(3));
+    await vi.waitFor(() => expect(contexts[2].sources).toHaveLength(1));
+    expect(contexts[2].closed).toBe(0);
+    ctrl.destroy();
+    expect(contexts[2].sources[0].stopped).toBe(1);
+    expect(contexts[2].sources[0].disconnected).toBe(1);
+    expect(contexts[2].closed).toBe(1);
+    expect(spoken).toHaveLength(1);
   });
 });
 
@@ -534,6 +883,116 @@ describe('Upgrade #5 — CASAS STEPS & GOALS Practice Simulator', () => {
 
     await expectZeroAxeViolations(win, doc.documentElement);
   }, 15000);
+
+  it('plays studio MP3s for every Form A & Form B item via playItemAudio or standalone Web Audio decodeAudioData fallback', async () => {
+    const { win, mount } = createTestHost();
+    const calls = [];
+    const sim = Addons.mountCasasSimulator(mount, casasData, {
+      playItemAudio: (url, text, opts) => calls.push({ url, text, slow: opts.slow, id: opts.item.id }),
+    });
+    cleanups.push(() => sim.cleanup());
+
+    const formA0 = casasData.forms.formA.items[0];
+    const listenBtn = mount.querySelector('.pae-casas-listen-btn');
+    const slowBtn = mount.querySelector('.pae-casas-listen-slow-btn');
+    expect(listenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/casas-prac-' + formA0.id + '.mp3');
+    listenBtn.click();
+    slowBtn.click();
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toMatchObject({ url: './pae_bridge_audio/casas-prac-' + formA0.id + '.mp3', slow: false, id: formA0.id });
+    expect(calls[1]).toMatchObject({ url: './pae_bridge_audio/casas-prac-' + formA0.id + '.mp3', slow: true, id: formA0.id });
+
+    // Switch to Form B -> resolves Form B clip URL
+    const formB0 = casasData.forms.formB.items[0];
+    mount.querySelector('[data-casas-form="formB"]').click();
+    mount.querySelector('.pae-casas-listen-btn').click();
+    expect(calls[2]).toMatchObject({ url: './pae_bridge_audio/casas-prac-' + formB0.id + '.mp3', slow: false, id: formB0.id });
+    sim.cleanup();
+
+    // Standalone practiceRecordings + Web Audio decodeAudioData fallback + cleanup teardown
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const fakeBlob = { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    win.AudioContext = class {
+      state = 'running';
+      async decodeAudioData() { return { duration: 1.2 }; }
+      close = closeSpy;
+      createBufferSource() {
+        const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+        nodes.push(node);
+        return node;
+      }
+    };
+    win.Audio = class {};
+    win.practiceRecordings = {
+      create: url => ({ src: url, pause: vi.fn(), removeAttribute: vi.fn() }),
+      play: async (_audio, _isActive, opts) => opts.buffered(fakeBlob),
+    };
+    const standalone = Addons.mountCasasSimulator(mount, casasData, {});
+    cleanups.push(() => standalone.cleanup());
+    mount.querySelector('.pae-casas-listen-slow-btn').click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    expect(nodes[0].playbackRate.value).toBe(0.75);
+    standalone.cleanup();
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(closeSpy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Phase 4 — 16-Language Guided Paths Bridge Audio Routing (km/rn/ps/fa + ar/ps/fa RTL)', () => {
+  it('routes km/rn/ps/fa sight words, survival signs, and phrases through extraBridgeAudio and applies dir=rtl for ps/fa', () => {
+    const extraBridgeAudio = {
+      'prelit-sight-01': './pae_bridge_audio/@/card-pol-01.mp3',
+      'prelit-sight-02': './pae_bridge_audio/@/lib-prelit-sight-02.mp3',
+      'prelit-sign-01': './pae_bridge_audio/@/card-sign-01.mp3',
+      'pb-lab-01': './pae_bridge_audio/@/lib-pb-lab-01.mp3',
+    };
+    expect(GuidedPaths.getAudioUrlsForItem('sightWord', { id: 'prelit-sight-01', audioId: 'prelit-sight-01' }, 'fa', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_audio/prelit-sight-01.mp3', nativeUrl: './pae_bridge_audio/fa/card-pol-01.mp3' });
+    expect(GuidedPaths.getAudioUrlsForItem('sightWord', { id: 'prelit-sight-02', audioId: 'prelit-sight-02' }, 'km', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_audio/prelit-sight-02.mp3', nativeUrl: './pae_bridge_audio/km/lib-prelit-sight-02.mp3' });
+    expect(GuidedPaths.getAudioUrlsForItem('survivalSign', { id: 'prelit-sign-01', audioId: 'prelit-sign-01' }, 'ps', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_audio/prelit-sign-01.mp3', nativeUrl: './pae_bridge_audio/ps/card-sign-01.mp3' });
+    expect(GuidedPaths.getAudioUrlsForItem('phrase', { id: 'pb-lab-01' }, 'rn', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_multilingual_audio/en/pb-lab-01.mp3', nativeUrl: './pae_bridge_audio/rn/lib-pb-lab-01.mp3' });
+    // Without extraBridgeAudio, km/rn/ps/fa never emit nonexistent pae_prelit_audio/ or pae_multilingual_audio/ paths
+    expect(GuidedPaths.getAudioUrlsForItem('phrase', { id: 'pb-lab-01' }, 'fa').nativeUrl).toBe('');
+    expect(GuidedPaths.getAudioUrlsForItem('sightWord', { id: 'prelit-sight-01', audioId: 'prelit-sight-01' }, 'km').nativeUrl).toBe('');
+    // PPS 12 languages continue routing to pae_prelit_audio/ and pae_multilingual_audio/
+    expect(GuidedPaths.getAudioUrlsForItem('phrase', { id: 'pb-lab-01' }, 'ar', extraBridgeAudio).nativeUrl)
+      .toBe('./pae_multilingual_audio/ar/pb-lab-01.mp3');
+
+    const { mount } = createTestHost();
+    const played = [];
+    const firstSight = prelitData.sightWords[0];
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, {
+      pathsData: guidedPathsData,
+      paeData: {
+        prelitPhonics: prelitData,
+        extraBridgeAudio: { [firstSight.id]: './pae_bridge_audio/@/lib-' + firstSight.id + '.mp3' },
+      },
+      lang: 'fa',
+      nativeLang: 'fa',
+      startOpen: true,
+      playAudio: (url, text, lang) => played.push({ url, text, lang }),
+    });
+    cleanups.push(() => ctrl.destroy());
+
+    expect(ctrl.element.getAttribute('dir')).toBe('rtl');
+    expect(ctrl.element.getAttribute('lang')).toBe('fa');
+    const faNatBtn = mount.querySelector('.pae-gp-sight-card .pae-gp-listen-native');
+    expect(faNatBtn).not.toBeNull();
+    expect(mount.querySelector('.pae-gp-sight-card .pae-gp-item-gloss').getAttribute('dir')).toBe('rtl');
+    faNatBtn.click();
+    expect(played[0].url).toBe('./pae_bridge_audio/fa/lib-' + firstSight.id + '.mp3');
+    expect(played[0].lang).toBe('fa');
+
+    ctrl.setLanguage('ps');
+    expect(ctrl.element.getAttribute('dir')).toBe('rtl');
+    ctrl.setLanguage('km');
+    expect(ctrl.element.getAttribute('dir')).toBe('ltr');
+  });
 });
 
 describe('Upgrade #6B — Reusable Timed Credential Exam Runner (Maine CNA & Maine CDL-B)', () => {
@@ -591,5 +1050,152 @@ describe('Upgrade #6B — Reusable Timed Credential Exam Runner (Maine CNA & Mai
     expect(cdlSummary.pct).toBe(50);
     expect(cdlSummary.passed).toBe(false);
     expect(mount.textContent).toContain('Keep Practicing (<80%)');
+  }, 15000);
+
+  it('plays studio MP3s for CNA & CDL-B timed exam items via playItemAudio or standalone Web Audio fallback and stops on navigation/submit/cleanup', async () => {
+    const { win, mount } = createTestHost();
+    const calls = [];
+    const stops = vi.fn();
+
+    const cna = Addons.mountTimedCredentialExam(mount, hisetTools.timedCredentialExams.maineCna, {
+      audioPrefix: 'cna-exam-',
+      playItemAudio: (url, text, opts) => calls.push({ url, text, id: opts.item.id }),
+      stopItemAudio: stops,
+    });
+    cleanups.push(() => cna.cleanup());
+
+    const cnaFirst = hisetTools.timedCredentialExams.maineCna.items[0];
+    const cnaSecond = hisetTools.timedCredentialExams.maineCna.items[1];
+    const listenBtn = mount.querySelector('.pae-exam-listen-btn');
+    expect(listenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cna-exam-' + cnaFirst.id + '.mp3');
+    listenBtn.click();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ url: './pae_bridge_audio/cna-exam-' + cnaFirst.id + '.mp3', id: cnaFirst.id });
+
+    // Navigating stops active audio and updates URL to item 2
+    const stopsBeforeNav = stops.mock.calls.length;
+    cna.goTo(1);
+    expect(stops.mock.calls.length).toBeGreaterThan(stopsBeforeNav);
+    mount.querySelector('.pae-exam-listen-btn').click();
+    expect(calls[1]).toMatchObject({ url: './pae_bridge_audio/cna-exam-' + cnaSecond.id + '.mp3', id: cnaSecond.id });
+    cna.submit();
+    cna.cleanup();
+
+    // CDL-B auto-derives cdl-exam- prefix and plays via standalone practiceRecordings + Web Audio decodeAudioData
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const fakeBlob = { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    win.AudioContext = class {
+      state = 'running';
+      async decodeAudioData() { return { duration: 1.1 }; }
+      close = closeSpy;
+      createBufferSource() {
+        const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+        nodes.push(node);
+        return node;
+      }
+    };
+    win.Audio = class {};
+    win.practiceRecordings = {
+      create: url => ({ src: url, pause: vi.fn(), removeAttribute: vi.fn() }),
+      play: async (_audio, _isActive, opts) => opts.buffered(fakeBlob),
+    };
+    const cdl = Addons.mountTimedCredentialExam(mount, hisetTools.timedCredentialExams.maineCdl, {});
+    cleanups.push(() => cdl.cleanup());
+    const cdlFirst = hisetTools.timedCredentialExams.maineCdl.items[0];
+    const cdlListenBtn = mount.querySelector('.pae-exam-listen-btn');
+    expect(cdlListenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cdl-exam-' + cdlFirst.id + '.mp3');
+    cdlListenBtn.click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    cdl.cleanup();
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(closeSpy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Phase 10 — LESLLA Survival Numeracy Interactive Visual Studio', () => {
+  it('renders all 5 pure-DOM SVG visual types, plays studio MP3s (1.0x / 0.75x + Web Audio fallback), shows choiceRationales, resets cleanly, and passes axe-core', async () => {
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+    const changes = [];
+    const items = prelitData.survivalNumeracy;
+    expect(Array.isArray(items) && items.length === 25).toBe(true);
+
+    const ctrl = Addons.mountSurvivalNumeracy(mount, items, {
+      playItemAudio: (url, text, opts) => played.push({ url, text, slow: opts.slow, rate: opts.rate, id: opts.item.id }),
+      onChange: st => changes.push(st),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    // All 5 visual categories render inline SVG with matching data-visual-type
+    for (const cat of ['money', 'clock', 'calendar', 'transit', 'dosage']) {
+      ctrl.setCategory(cat);
+      const svg = mount.querySelector('.pae-num-visual svg');
+      expect(svg, cat + ' svg').not.toBeNull();
+      expect(svg.dataset.visualType).toBe(cat);
+      expect(svg.getAttribute('role')).toBe('img');
+    }
+
+    // Back to money-01: test Listen (1.0x) and Slow (0.75x) toggle
+    ctrl.setCategory('money');
+    const firstMoney = items.find(it => it.category === 'money');
+    const listenBtn = mount.querySelector('.pae-num-listen-btn');
+    const slowBtn = mount.querySelector('.pae-num-slow-toggle');
+    expect(listenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/leslla-num-' + firstMoney.id + '.mp3');
+    listenBtn.click();
+    slowBtn.click();
+    expect(slowBtn.getAttribute('aria-pressed')).toBe('true');
+    listenBtn.click();
+    expect(played).toHaveLength(2);
+    expect(played[0]).toMatchObject({ url: './pae_bridge_audio/leslla-num-' + firstMoney.id + '.mp3', slow: false, rate: 1 });
+    expect(played[1]).toMatchObject({ url: './pae_bridge_audio/leslla-num-' + firstMoney.id + '.mp3', slow: true, rate: 0.75 });
+
+    // Wrong answer shows item-specific choiceRationale; right answer marks completed & correct
+    const wrongIdx = (firstMoney.answerIndex + 1) % 4;
+    mount.querySelector('[data-choice-idx="' + wrongIdx + '"]').click();
+    expect(mount.querySelector('.pae-num-fb').textContent).toContain(firstMoney.choiceRationales[wrongIdx]);
+    expect(ctrl.getState()).toMatchObject({ total: 25, completed: 1, correct: 0 });
+
+    mount.querySelector('[data-choice-idx="' + firstMoney.answerIndex + '"]').click();
+    expect(mount.querySelector('.pae-num-fb').textContent).toContain(firstMoney.choiceRationales[firstMoney.answerIndex]);
+    expect(ctrl.getState()).toMatchObject({ total: 25, completed: 1, correct: 1 });
+    expect(changes.length).toBeGreaterThanOrEqual(2);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Reset wipes in-memory marks cleanly
+    ctrl.reset();
+    expect(ctrl.getState()).toMatchObject({ total: 25, completed: 0, correct: 0, slowMode: false });
+
+    // Standalone practiceRecordings + Web Audio decodeAudioData fallback
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const fakeBlob = { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    win.AudioContext = class {
+      state = 'running';
+      async decodeAudioData() { return { duration: 1.4 }; }
+      close = closeSpy;
+      createBufferSource() {
+        const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+        nodes.push(node);
+        return node;
+      }
+    };
+    win.Audio = class {};
+    win.practiceRecordings = {
+      create: url => ({ src: url, pause: vi.fn(), removeAttribute: vi.fn() }),
+      play: async (_audio, _isActive, opts) => opts.buffered(fakeBlob),
+    };
+    const standalone = Addons.mountSurvivalNumeracy(mount, items, {});
+    cleanups.push(() => standalone.cleanup());
+    mount.querySelector('.pae-num-slow-toggle').click();
+    mount.querySelector('.pae-num-listen-btn').click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    expect(nodes[0].playbackRate.value).toBe(0.75);
+    standalone.cleanup();
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(closeSpy).toHaveBeenCalledOnce();
   }, 15000);
 });

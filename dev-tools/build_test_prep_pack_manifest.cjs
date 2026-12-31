@@ -149,6 +149,7 @@ const maineDriverCdlBBuildPath = path.join(root, 'dev-tools', 'build_maine_drive
 const maineDriverCdlBQaScriptPath = path.join(root, 'dev-tools', 'qa_maine_driver_cdl_b_foundation.cjs');
 const accuplacerCollegeTransitionsBuildPath = path.join(root, 'dev-tools', 'build_accuplacer_college_transitions_foundation.cjs');
 const accuplacerCollegeTransitionsQaScriptPath = path.join(root, 'dev-tools', 'qa_accuplacer_college_transitions_foundation.cjs');
+const paeAppliedTestPrepBuildPath = path.join(root, 'dev-tools', 'build_pae_applied_test_prep_packs.cjs');
 const asvabBuildPath = path.join(root, 'dev-tools', 'build_asvab_foundation.cjs');
 const asvabQaScriptPath = path.join(root, 'dev-tools', 'qa_asvab_foundation.cjs');
 const clepFoundationsBuildPath = path.join(root, 'dev-tools', 'build_clep_foundations_foundation.cjs');
@@ -792,6 +793,7 @@ if (manifestOnly) {
   execFileSync(process.execPath, [maineCnaMedicalBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [maineDriverCdlBBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [accuplacerCollegeTransitionsBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [paeAppliedTestPrepBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [asvabBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [clepFoundationsBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [awsSaaC03BuildPath], { cwd: root, stdio: 'inherit' });

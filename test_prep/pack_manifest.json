@@ -4931,12 +4931,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/maine_cna_medical_foundation_pilot.json",
-      "sha256": "b6c738c4000322efbb0fe98fa98ff0b42245c61b52d62259398df815fdb1b217",
+      "sha256": "daffbee8e9fc058ddb7ba2f46a58bdb604b159eb9562a889d9999feae4891324",
       "learningLibraryUrl": "./test_prep/maine_cna_medical_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/maine_cna_medical_foundation_pilot_qa.json",
       "learningLibrarySha256": "6c8317195b9f86045add96953b59239d129179e0ac08f176b1c27bfce0b86735",
-      "nativeQaSha256": "df2d947f5add0326d76b8121f76a73c28e939196bea45f8bb898070d50ba10b7"
+      "nativeQaSha256": "cf72a177c2329693246495af047d85b848ad7a451e3be86f5c82767105793514"
     },
     {
       "id": "maine-driver-cdl-b-foundation-pilot",
@@ -4965,12 +4965,12 @@
         "linear-timed-computer-based"
       ],
       "packUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot.json",
-      "sha256": "8b528132d778b399178798db49a6d42c171aa2429f8eae898605fbc914a4de48",
+      "sha256": "26b4dd39d0579d28cadd00e8dcf0c822359ff235a0e1ef3cf53aea8b81cb35b9",
       "learningLibraryUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot_learning_library.json",
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot_qa.json",
       "learningLibrarySha256": "ddd205252caf2995dfde78e293dee4e74a0c5638cc69d0440cb67adc20c5df66",
-      "nativeQaSha256": "9afa880835224c22030358c04b99780b1d21be16f4d55fb8037f11589e46c351"
+      "nativeQaSha256": "7883b2c383bb4eb8f9acdcb9ae99ff1cbb622de1ca980a47d81ca84cce10af71"
     },
     {
       "id": "accuplacer-college-transitions-foundation-pilot",
@@ -5005,6 +5005,72 @@
       "nativeQaUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_qa.json",
       "learningLibrarySha256": "72f20d5085806e618ef9547dedd3a1a68842e241fe398553c782738618db3543",
       "nativeQaSha256": "4ba52f60510845f446e4c033ce72628ef920b4cfa06b26ce01b8457d784757a7"
+    },
+    {
+      "id": "pae-casas-applied-documents-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "PAE CASAS Applied Practice, Authentic Documents & Placement Diagnostic",
+      "shortTitle": "PAE CASAS & Applied Docs",
+      "description": "106 original text-accessible adult-education items spanning CASAS STEPS & GOALS applied notices (40 items), authentic Maine workplace and life documents such as pay stubs, leases, prescriptions, and transit schedules (36 items), and balanced pre/post placement diagnostic checks (30 items).",
+      "disclaimer": "This is an independent, unofficial study resource created for adult education practice and is not affiliated with, endorsed by, or sponsored by CASAS or any official testing agency. It contains zero operational test items and practice scores do not predict official CASAS scale scores or NRS EFL gains.",
+      "credentialOwner": "CASAS / Maine Adult Education (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "PAE CASAS Applied Reading, Authentic Documents & Placement Alignment",
+      "blueprintEffective": "Public adult-education competencies reviewed 2026-12-30.",
+      "officialBlueprintUrl": "https://www.casas.org/product-overviews/assessments/steps",
+      "itemCount": 106,
+      "domainCount": 3,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/pae-casas-applied-documents-pilot.json",
+      "sha256": "2ab8be7ab6748aef2d3ae851f39e9bbc9b462d8a92c0f78bbc17b79a518382fb",
+      "learningLibraryUrl": "",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/pae-casas-applied-documents-pilot-qa.json",
+      "nativeQaSha256": "b30c8bd3c7f848a281f638ce0189a96510ce63fd1c3d770fc7182e4dfb79db5f"
+    },
+    {
+      "id": "pae-maine-workforce-esol-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "PAE Maine Workforce, ESOL Scenarios, BMV Signs & CNA Clinical Math",
+      "shortTitle": "PAE Workforce & ESOL",
+      "description": "126 original text-accessible workforce and ESOL items covering everyday and workplace English scenarios (50 items), timed Maine CNA and CDL Class B readiness drills (40 items), Maine BMV road sign mastery (18 items), and Maine CNA clinical math conversions (18 items).",
+      "disclaimer": "This is an independent, unofficial study resource created for Maine adult education and workforce preparation. It is not affiliated with, endorsed by, or sponsored by Maine DHHS, Maine BMV, FMCSA, or any official licensing board, and practice results never predict official exam scores.",
+      "credentialOwner": "Maine Adult Education / Workforce Pathways (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "PAE Maine ESOL, CNA Clinical Math & BMV CDL Workforce Alignment",
+      "blueprintEffective": "Public Maine workforce and adult-education guidance reviewed 2026-12-30.",
+      "officialBlueprintUrl": "https://www.maine.gov/dhhs/dlc/cna-registry",
+      "itemCount": 126,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/pae-maine-workforce-esol-pilot.json",
+      "sha256": "42547e0394e4fd7bb2dc5ce9b4423a37ce60993f623302d3e913cb86667018bd",
+      "learningLibraryUrl": "",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/pae-maine-workforce-esol-pilot-qa.json",
+      "nativeQaSha256": "db4f21c3171b33e8157bf07511fa80ddcac1023961aaa16a89bf34ceab70f11a"
     }
   ]
 }

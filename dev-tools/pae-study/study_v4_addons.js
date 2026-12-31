@@ -59,6 +59,8 @@
       .replace(/'/g, '&#39;');
   }
 
+  const RTL_LANGS = new Set(['ar', 'ps', 'fa']);
+
   function normalizeLangCode(raw) {
     const trimmed = String(raw || '').trim().toLowerCase();
     if (!trimmed) return 'en';
@@ -104,7 +106,28 @@
     return Promise.resolve(false);
   }
 
-  // ==================== UPGRADE #1: 12-LANGUAGE WAITLIST WELCOME PACKET ====================
+  function resolvePracticeRecordings(win) {
+    if (
+      win &&
+      win.practiceRecordings &&
+      typeof win.practiceRecordings.create === 'function' &&
+      typeof win.practiceRecordings.play === 'function'
+    ) {
+      return win.practiceRecordings;
+    }
+    if (
+      (!win || typeof window === 'undefined' || win === window) &&
+      typeof practiceRecordings !== 'undefined' &&
+      practiceRecordings &&
+      typeof practiceRecordings.create === 'function' &&
+      typeof practiceRecordings.play === 'function'
+    ) {
+      return practiceRecordings;
+    }
+    return null;
+  }
+
+  // ==================== UPGRADE #1: 16-LANGUAGE WAITLIST WELCOME PACKET ====================
 
   function sanitizeQrSvgMarkup(rawSvg) {
     const text = String(rawSvg || '').trim();
@@ -129,7 +152,7 @@
       code: requested,
       label: 'English',
       nativeName: 'English',
-      dir: requested === 'ar' ? 'rtl' : 'ltr',
+      dir: RTL_LANGS.has(requested) ? 'rtl' : 'ltr',
       title: 'Welcome to Portland Adult Education Self-Study',
       subtitle: 'Optional practice while you wait for a class.',
       steps: [
@@ -144,7 +167,7 @@
       privacyNote: 'No account required. Keep your record private.',
     };
     const code = normalizeLangCode(entry.code || requested);
-    const dir = (entry.dir === 'rtl' || code === 'ar') ? 'rtl' : 'ltr';
+    const dir = (entry.dir === 'rtl' || RTL_LANGS.has(code)) ? 'rtl' : 'ltr';
     return {
       code,
       dir,
@@ -333,7 +356,18 @@
           audioUrl = audioBase + 'nmrc-' + turn.id + '.mp3';
         }
       }
-      return { id, index: idx, speaker, promptText, modelReply, tip, audioUrl };
+      const safeSlug = val => String(val || '').replace(/[^a-z0-9_-]/gi, '');
+      let modelAudioUrl = String(turn.modelAudioUrl || '').trim();
+      if (!modelAudioUrl) {
+        if (mode === 'roleplay' && roleplayId && turn.turnId) {
+          modelAudioUrl = './pae_bridge_audio/rp-model-' + safeSlug(roleplayId) + '-' + safeSlug(turn.turnId) + '.mp3';
+        } else if (mode === 'n400' && turn.id) {
+          modelAudioUrl = './pae_bridge_audio/uscis-ans-' + safeSlug(turn.id) + '.mp3';
+        } else if (mode === 'nmrc' && turn.id) {
+          modelAudioUrl = './pae_bridge_audio/nmrc-ans-' + safeSlug(turn.id) + '.mp3';
+        }
+      }
+      return { id, index: idx, speaker, promptText, modelReply, tip, audioUrl, modelAudioUrl };
     }).filter(t => t.promptText);
   }
 
@@ -358,6 +392,10 @@
     let activeChunks = [];
     let recordTimer = null;
     let activeAudio = null;
+    let activeAudioContext = null;
+    let activeBufferSource = null;
+    let activeAudioFinish = null;
+    let activeAudioGen = 0;
     let playbackToken = 0;
     let isPlayingConversation = false;
     let destroyed = false;
@@ -374,11 +412,37 @@
       );
     }
 
+    function releaseActiveBuffer() {
+      if (activeBufferSource) {
+        activeBufferSource.onended = null;
+        try { activeBufferSource.stop(); } catch (_) {}
+        try { activeBufferSource.disconnect(); } catch (_) {}
+        activeBufferSource = null;
+      }
+      if (activeAudioContext) {
+        const ctx = activeAudioContext;
+        activeAudioContext = null;
+        try {
+          const closeRes = ctx.close();
+          if (closeRes && typeof closeRes.catch === 'function') closeRes.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
     function stopActiveAudio() {
+      activeAudioGen += 1;
+      releaseActiveBuffer();
       if (activeAudio) {
+        activeAudio.onended = null;
+        activeAudio.onerror = null;
         try { activeAudio.pause(); } catch (_) {}
         try { activeAudio.removeAttribute && activeAudio.removeAttribute('src'); } catch (_) {}
         activeAudio = null;
+      }
+      if (activeAudioFinish) {
+        const cancelFinish = activeAudioFinish;
+        activeAudioFinish = null;
+        cancelFinish(false);
       }
       if (win && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
         try { win.speechSynthesis.cancel(); } catch (_) {}
@@ -414,31 +478,105 @@
     }
 
     function playAudioUrl(url, slow) {
-      if (!url || !win || typeof win.Audio !== 'function') return Promise.resolve(false);
+      const cleanUrl = String(url || '').trim();
+      if (!cleanUrl || !win) return Promise.resolve(false);
+      const isBlobUrl = /^blob:/i.test(cleanUrl);
+      if (!isBlobUrl && typeof cfg.playAudioUrl === 'function') {
+        stopActiveAudio();
+        return Promise.resolve()
+          .then(() => cfg.playAudioUrl(cleanUrl, { slow: Boolean(slow) }))
+          .then(res => res !== false)
+          .catch(() => false);
+      }
+      const recordings = !isBlobUrl ? resolvePracticeRecordings(win) : null;
+      if (!recordings && typeof win.Audio !== 'function') return Promise.resolve(false);
       stopActiveAudio();
+      const myGen = activeAudioGen;
+      const rate = slow ? 0.72 : 1;
       return new Promise(resolve => {
         let settled = false;
+        let usedBuffered = false;
+        let audio = null;
         const finish = ok => {
           if (!settled) {
             settled = true;
+            if (activeAudioFinish === finish) activeAudioFinish = null;
+            if (activeAudio === audio) activeAudio = null;
             resolve(ok);
           }
         };
+        activeAudioFinish = finish;
+        const isActive = () => !destroyed && activeAudioGen === myGen && !settled;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw new Error('Decoder unavailable');
+          const engine = new AudioEngine();
+          activeAudioContext = engine;
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') {
+              await engine.resume();
+            }
+            if (!isActive()) {
+              if (engine === activeAudioContext) releaseActiveBuffer();
+              return;
+            }
+            const rawBytes = blob && typeof blob.arrayBuffer === 'function'
+              ? await blob.arrayBuffer()
+              : blob;
+            const data = await engine.decodeAudioData(rawBytes);
+            if (!isActive()) {
+              if (engine === activeAudioContext) releaseActiveBuffer();
+              return;
+            }
+            if (!data || !(data.duration > 0) || (engine.state && engine.state !== 'running')) {
+              throw new Error('Decoder unavailable');
+            }
+            const source = engine.createBufferSource();
+            activeBufferSource = source;
+            source.buffer = data;
+            if (source.playbackRate && typeof source.playbackRate === 'object') {
+              source.playbackRate.value = rate;
+            }
+            source.connect(engine.destination);
+            source.onended = () => {
+              if (engine === activeAudioContext) releaseActiveBuffer();
+              finish(true);
+            };
+            usedBuffered = true;
+            source.start();
+          } catch (error) {
+            usedBuffered = false;
+            if (engine === activeAudioContext) releaseActiveBuffer();
+            throw error;
+          }
+        };
         try {
-          const audio = new win.Audio(url);
+          audio = recordings ? recordings.create(cleanUrl) : new win.Audio(cleanUrl);
           activeAudio = audio;
-          if (slow) audio.playbackRate = 0.72;
-          audio.onended = () => finish(true);
-          audio.onerror = () => finish(false);
-          const playRes = audio.play();
+          audio.defaultPlaybackRate = audio.playbackRate = rate;
+          audio.preservesPitch = true;
+          audio.onended = () => {
+            if (isActive()) finish(true);
+          };
+          audio.onerror = () => {
+            if (!usedBuffered && isActive()) finish(false);
+          };
+          const playRes = recordings
+            ? recordings.play(audio, isActive, { buffered })
+            : audio.play();
           if (playRes && typeof playRes.then === 'function') {
             playRes.then(() => {
+              if (usedBuffered || !isActive()) return;
               // If audio does not emit onended in a mock environment, resolve cleanly.
               if (audio.duration === undefined || Number.isNaN(audio.duration)) {
-                win.setTimeout(() => finish(true), 25);
+                win.setTimeout(() => {
+                  if (isActive()) finish(true);
+                }, 25);
               }
-            }).catch(() => finish(false));
-          } else {
+            }).catch(() => {
+              if (!usedBuffered) finish(false);
+            });
+          } else if (!usedBuffered) {
             finish(true);
           }
         } catch (_) {
@@ -455,14 +593,39 @@
         return true;
       }
       if (turn.audioUrl) {
+        const token = playbackToken;
+        const startGen = activeAudioGen;
         const played = await playAudioUrl(turn.audioUrl, slow);
+        if (destroyed || token !== playbackToken) return false;
         if (played) return true;
+        if (activeAudioGen > startGen + 1) return false;
       }
       if (typeof cfg.speakFallback === 'function') {
         await cfg.speakFallback(turn.promptText, { slow });
         return true;
       }
       return speakWithFallback(win, turn.promptText, { slow });
+    }
+
+    async function playModelReply(turn, opts) {
+      const slow = Boolean(opts && opts.slow);
+      stopActiveAudio();
+      if (turn.modelAudioUrl) {
+        const token = playbackToken;
+        const startGen = activeAudioGen;
+        const played = await playAudioUrl(turn.modelAudioUrl, slow);
+        if (destroyed || token !== playbackToken) return false;
+        if (played) return true;
+        if (activeAudioGen > startGen + 1) return false;
+      }
+      if (turn.modelReply) {
+        if (typeof cfg.speakFallback === 'function') {
+          await cfg.speakFallback(turn.modelReply, { slow });
+          return true;
+        }
+        return speakWithFallback(win, turn.modelReply, { slow });
+      }
+      return false;
     }
 
     // Build pure-DOM shell
@@ -533,8 +696,12 @@
     const modelDetails = mk(doc, 'details');
     const modelSummary = mk(doc, 'summary', 'Show sample response & coaching tip');
     const modelTextEl = mk(doc, 'p', '');
+    const modelActions = mk(doc, 'div', null, 'actions pae-vs-model-actions');
+    const playModelBtn = mkBtn(doc, 'Hear model reply', () => handlePlayModel(false), { className: 'pae-vs-play-model-btn' });
+    const playModelSlowBtn = mkBtn(doc, 'Slow (0.75×)', () => handlePlayModel(true), { className: 'pae-vs-play-model-slow-btn' });
+    modelActions.append(playModelBtn, playModelSlowBtn);
     const tipTextEl = mk(doc, 'p', '', 'small');
-    modelDetails.append(modelSummary, modelTextEl, tipTextEl);
+    modelDetails.append(modelSummary, modelTextEl, modelActions, tipTextEl);
 
     yourTurnBox.append(yourTurnBanner, replyControls, fallbackBox, modelDetails);
 
@@ -554,10 +721,13 @@
       }
     });
     const playAllBtn = mkBtn(doc, 'Play Alternating Conversation', () => handlePlayConversation(), { className: 'primary' });
-    const stopAllBtn = mkBtn(doc, 'Stop Playback', () => {
+    function stopPlayback() {
       playbackToken += 1;
       isPlayingConversation = false;
       stopActiveAudio();
+    }
+    const stopAllBtn = mkBtn(doc, 'Stop Playback', () => {
+      stopPlayback();
       setStatus('Playback stopped.');
       renderPlaybackList(-1);
     });
@@ -588,6 +758,15 @@
       awaitingReply = true;
       setStatus('Your Turn — Tap Mic to Reply (or use Text Rehearsal).');
       render();
+    }
+
+    async function handlePlayModel(slow) {
+      const turn = turns[currentIdx];
+      if (!turn || (!turn.modelAudioUrl && !turn.modelReply)) return;
+      setStatus('Playing sample model reply (Turn ' + (currentIdx + 1) + ')...');
+      await playModelReply(turn, { slow });
+      if (destroyed) return;
+      setStatus('Finished playing sample model reply (Turn ' + (currentIdx + 1) + ').');
     }
 
     async function handlePlayLearnerTurn(idx) {
@@ -796,6 +975,10 @@
       toggleTextBtn.textContent = fallbackOpen ? 'Hide Text Rehearsal' : 'Use Text Rehearsal';
 
       modelTextEl.textContent = turn.modelReply ? ('Sample reply: ' + turn.modelReply) : 'Practice a clear, polite answer in your own words.';
+      const hasModelAudio = Boolean(turn.modelAudioUrl || turn.modelReply);
+      modelActions.hidden = !hasModelAudio;
+      playModelBtn.dataset.audioUrl = turn.modelAudioUrl || '';
+      playModelSlowBtn.dataset.audioUrl = turn.modelAudioUrl || '';
       tipTextEl.textContent = turn.tip ? ('Tip: ' + turn.tip) : '';
 
       prevBtn.disabled = currentIdx === 0;
@@ -806,13 +989,15 @@
     function cleanup(opts) {
       playbackToken += 1;
       isPlayingConversation = false;
+      if (opts && opts.destroy) {
+        destroyed = true;
+      }
       stopRecording(true);
       stopActiveAudio();
       revokeAllBlobs();
       for (const k of Object.keys(replies)) delete replies[k];
       awaitingReply = false;
       if (opts && opts.destroy) {
-        destroyed = true;
         if (win) win.removeEventListener('pagehide', onPageHide);
         if (doc) doc.removeEventListener('visibilitychange', onVisibilityChange);
       } else {
@@ -844,6 +1029,7 @@
     return {
       cleanup,
       reset,
+      stopPlayback,
       destroy: () => cleanup({ destroy: true }),
       selectTurn(idx) {
         if (Number.isInteger(idx) && idx >= 0 && idx < turns.length) {
@@ -1686,6 +1872,7 @@
     let activeFormKey = formKeys.includes('formA') ? 'formA' : (formKeys[0] || '');
     let currentIdx = 0;
     let answers = Object.create(null);
+    let struck = Object.create(null);
     let submitted = false;
     let paused = false;
     let remainingSec = ((forms[activeFormKey] && forms[activeFormKey].timeLimitMin) || 25) * 60;
@@ -1767,11 +1954,144 @@
       return forms[activeFormKey] || { title: 'CASAS Practice', timeLimitMin: 25, items: [] };
     }
 
+    let activeCasasAudio = null;
+    let activeCasasContext = null;
+    let activeCasasSource = null;
+    let casasAudioToken = 0;
+
+    function releaseCasasBuffer() {
+      if (activeCasasSource) {
+        const src = activeCasasSource;
+        activeCasasSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+      if (activeCasasContext) {
+        const ctx = activeCasasContext;
+        activeCasasContext = null;
+        try {
+          const closed = ctx.close && ctx.close();
+          if (closed && typeof closed.catch === 'function') closed.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function stopCasasAudio() {
+      casasAudioToken += 1;
+      releaseCasasBuffer();
+      if (activeCasasAudio) {
+        const cur = activeCasasAudio;
+        activeCasasAudio = null;
+        try {
+          cur.onerror = null;
+          cur.onended = null;
+          cur.pause();
+          if (typeof cur.removeAttribute === 'function') cur.removeAttribute('src');
+        } catch (_) {}
+      }
+    }
+
     function speakScenario(text, slow) {
       if (typeof h.speakText === 'function') {
         h.speakText(text, { slow: Boolean(slow) });
       } else {
         speakWithFallback(win, text, { slow: Boolean(slow) });
+      }
+    }
+
+    function playPracticeItemAudio(item, slow) {
+      stopCasasAudio();
+      const safeId = item && item.id ? String(item.id).replace(/[^a-z0-9_-]/gi, '') : '';
+      const audioUrl = safeId ? ('./pae_bridge_audio/casas-prac-' + safeId + '.mp3') : '';
+      const fallbackText = [
+        item && item.stimulusTitle,
+        ...(Array.isArray(item && item.stimulusLines) ? item.stimulusLines : []),
+        item && item.prompt,
+      ].filter(Boolean).join('. ');
+      if (audioUrl && typeof h.playItemAudio === 'function') {
+        h.playItemAudio(audioUrl, fallbackText, { slow: Boolean(slow), item });
+        return;
+      }
+      if (!audioUrl || !win || typeof win.Audio !== 'function') {
+        speakScenario(fallbackText, slow);
+        return;
+      }
+      const token = casasAudioToken;
+      const playRate = slow ? 0.75 : 1;
+      const isActive = () => token === casasAudioToken;
+      let fellBack = false;
+      const fail = () => {
+        if (fellBack || !isActive()) return;
+        fellBack = true;
+        stopCasasAudio();
+        speakScenario(fallbackText, slow);
+      };
+      const done = () => {
+        if (!isActive()) return;
+        releaseCasasBuffer();
+        activeCasasAudio = null;
+      };
+      const recordings = resolvePracticeRecordings(win);
+      if (recordings) {
+        let audio;
+        try {
+          audio = recordings.create(audioUrl);
+        } catch (_) {
+          fail();
+          return;
+        }
+        activeCasasAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = playRate;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw Error('Decoder unavailable');
+          releaseCasasBuffer();
+          const engine = activeCasasContext = new AudioEngine();
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') await engine.resume();
+            const decoded = await engine.decodeAudioData(await blob.arrayBuffer());
+            if (!isActive()) {
+              if (engine === activeCasasContext) releaseCasasBuffer();
+              return;
+            }
+            if (!(decoded && decoded.duration > 0) || engine.state !== 'running') throw Error('Decoder unavailable');
+            const source = activeCasasSource = engine.createBufferSource();
+            source.buffer = decoded;
+            if (source.playbackRate) source.playbackRate.value = playRate;
+            source.connect(engine.destination);
+            source.onended = () => {
+              if (activeCasasSource === source) releaseCasasBuffer();
+              done();
+            };
+            source.start();
+          } catch (error) {
+            if (engine === activeCasasContext) releaseCasasBuffer();
+            throw error;
+          }
+        };
+        try {
+          const res = recordings.play(audio, isActive, { buffered });
+          if (res && typeof res.catch === 'function') res.catch(fail);
+        } catch (_) {
+          fail();
+        }
+        return;
+      }
+      try {
+        const audio = new win.Audio(audioUrl);
+        activeCasasAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = playRate;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const res = audio.play();
+        if (res && typeof res.catch === 'function') res.catch(fail);
+      } catch (_) {
+        fail();
       }
     }
 
@@ -1813,6 +2133,24 @@
         stimCard.append(ul);
       }
 
+      const pracSafeId = item && item.id ? String(item.id).replace(/[^a-z0-9_-]/gi, '') : '';
+      const pracUrl = pracSafeId ? ('./pae_bridge_audio/casas-prac-' + pracSafeId + '.mp3') : '';
+      const readBar = mk(doc, 'div', null, 'actions pae-casas-read-bar');
+      const listenItemBtn = mkBtn(doc, 'Listen', () => playPracticeItemAudio(item, false), {
+        className: 'pae-casas-listen-btn',
+        ariaLabel: 'Listen to practice item ' + (currentIdx + 1),
+      });
+      const listenItemSlowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPracticeItemAudio(item, true), {
+        className: 'pae-casas-listen-slow-btn',
+        ariaLabel: 'Listen slowly to practice item ' + (currentIdx + 1),
+      });
+      if (pracUrl) {
+        listenItemBtn.dataset.audioUrl = pracUrl;
+        listenItemSlowBtn.dataset.audioUrl = pracUrl;
+      }
+      readBar.append(listenItemBtn, listenItemSlowBtn);
+      stimCard.append(readBar);
+
       if (item.audioText) {
         const audioBox = mk(doc, 'div', null, 'pae-casas-audio-box');
         audioBox.append(mk(doc, 'strong', 'Listening Scenario Audio'));
@@ -1834,7 +2172,13 @@
       fieldset.append(mk(doc, 'legend', String(item.prompt || 'Choose the best answer:')));
       const groupName = nextUid('casas-q-' + currentIdx);
       const choices = Array.isArray(item.choices) ? item.choices : [];
+      if (!struck[item.id]) struck[item.id] = new Set();
+      const struckSet = struck[item.id];
       for (let cIdx = 0; cIdx < choices.length; cIdx += 1) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const letter = letters[cIdx] || String(cIdx + 1);
+        const isStruck = struckSet.has(cIdx);
+        const row = mk(doc, 'div', null, 'pae-choice-row' + (isStruck ? ' is-struck' : ''));
         const optLabel = mk(doc, 'label', null, 'pae-choice-option');
         const radio = mk(doc, 'input');
         radio.type = 'radio';
@@ -1843,23 +2187,49 @@
         radio.checked = answers[item.id] === cIdx;
         radio.addEventListener('change', () => {
           answers[item.id] = cIdx;
+          if (struckSet.has(cIdx)) {
+            struckSet.delete(cIdx);
+            row.classList.remove('is-struck');
+            strikeBtn.setAttribute('aria-pressed', 'false');
+            strikeBtn.textContent = 'Strike out';
+          }
           progressPill.textContent = 'Item ' + (currentIdx + 1) + ' of ' + items.length + ' · ' + Object.keys(answers).length + ' answered';
         });
-        const letters = ['A', 'B', 'C', 'D'];
-        optLabel.append(radio, mk(doc, 'span', (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choices[cIdx])));
-        fieldset.append(optLabel);
+        optLabel.append(radio, mk(doc, 'span', letter + '. ' + String(choices[cIdx])));
+        const toggleStrike = () => {
+          if (struckSet.has(cIdx)) struckSet.delete(cIdx);
+          else struckSet.add(cIdx);
+          const nowStruck = struckSet.has(cIdx);
+          row.classList.toggle('is-struck', nowStruck);
+          strikeBtn.setAttribute('aria-pressed', String(nowStruck));
+          strikeBtn.textContent = nowStruck ? 'Restore' : 'Strike out';
+        };
+        const strikeBtn = mkBtn(doc, isStruck ? 'Restore' : 'Strike out', toggleStrike, {
+          className: 'pae-strike-btn',
+          ariaLabel: (isStruck ? 'Restore' : 'Strike out') + ' option ' + letter,
+          ariaPressed: isStruck,
+        });
+        strikeBtn.dataset.strikeIdx = String(cIdx);
+        row.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          toggleStrike();
+        });
+        row.append(optLabel, strikeBtn);
+        fieldset.append(row);
       }
 
       const nav = mk(doc, 'div', null, 'actions');
       nav.append(
         mkBtn(doc, 'Previous Item', () => {
           if (currentIdx > 0) {
+            stopCasasAudio();
             currentIdx -= 1;
             renderStage();
           }
         }, { disabled: currentIdx === 0 }),
         mkBtn(doc, 'Next Item', () => {
           if (currentIdx < items.length - 1) {
+            stopCasasAudio();
             currentIdx += 1;
             renderStage();
           }
@@ -1912,9 +2282,15 @@
       for (const [domId, stat] of Object.entries(byDomain)) {
         const box = mk(doc, 'div', null, 'pae-domain-stat');
         const domPct = stat.total ? Math.round((stat.correct / stat.total) * 100) : 0;
+        const domLabel = domainLabels[domId] || domId;
+        const meter = mk(doc, 'progress', null, 'pae-domain-meter');
+        meter.max = stat.total || 1;
+        meter.value = stat.correct;
+        meter.setAttribute('aria-label', domLabel + ': ' + stat.correct + ' of ' + stat.total + ' (' + domPct + '%)');
         box.append(
-          mk(doc, 'strong', domainLabels[domId] || domId),
-          mk(doc, 'span', stat.correct + ' / ' + stat.total + ' (' + domPct + '%)')
+          mk(doc, 'strong', domLabel),
+          mk(doc, 'span', stat.correct + ' / ' + stat.total + ' (' + domPct + '%)'),
+          meter
         );
         domGrid.append(box);
       }
@@ -1941,9 +2317,15 @@
         row.append(
           mk(doc, 'strong', 'Q' + (i + 1) + ': ' + it.prompt),
           mk(doc, 'p', 'Your answer: ' + (picked !== undefined ? it.choices[picked] : 'Not answered') +
-            ' · Correct: ' + it.choices[it.answerIndex], 'small'),
-          mk(doc, 'p', String(it.rationale || ''), 'small')
+            ' · Correct: ' + it.choices[it.answerIndex], 'small')
         );
+        const pickedWhy = (picked !== undefined && Array.isArray(it.choiceRationales)) ? it.choiceRationales[picked] : '';
+        if (pickedWhy) {
+          const whyEl = mk(doc, 'p', null, 'small pae-choice-rationale ' + (ok ? 'is-correct' : 'is-wrong'));
+          whyEl.append(mk(doc, 'strong', (ok ? 'Why this answer works: ' : 'About your choice: ')), doc.createTextNode(String(pickedWhy)));
+          row.append(whyEl);
+        }
+        row.append(mk(doc, 'p', String(it.rationale || ''), 'small'));
         revList.append(row);
       }
       reviewDetails.append(revList);
@@ -1958,6 +2340,7 @@
     function submitForm() {
       if (submitted) return lastReport;
       submitted = true;
+      stopCasasAudio();
       stopTimer();
       renderStage();
       return lastReport;
@@ -1965,9 +2348,11 @@
 
     function selectForm(key) {
       if (!forms[key]) return;
+      stopCasasAudio();
       activeFormKey = key;
       currentIdx = 0;
       answers = Object.create(null);
+      struck = Object.create(null);
       submitted = false;
       paused = false;
       lastReport = null;
@@ -1988,7 +2373,10 @@
       selectForm,
       submit: submitForm,
       reset: () => selectForm(activeFormKey),
-      cleanup: stopTimer,
+      cleanup: () => {
+        stopCasasAudio();
+        stopTimer();
+      },
       getState() {
         return {
           activeFormKey,
@@ -2017,12 +2405,155 @@
 
     let currentIdx = 0;
     let answers = Object.create(null);
+    let struck = Object.create(null);
     let flagged = new Set();
     let submitted = false;
     let paused = false;
     let remainingSec = totalSecondsInit;
     let timerId = null;
     let lastSummary = null;
+    let activeExamAudio = null;
+    let activeExamContext = null;
+    let activeExamSource = null;
+    let examAudioToken = 0;
+
+    const rawPrefix = h.audioPrefix || cfg.audioPrefix ||
+      (String(cfg.id || '').toLowerCase().includes('cdl') ? 'cdl-exam-' :
+        String(cfg.id || '').toLowerCase().includes('cna') ? 'cna-exam-' : '');
+    const audioPrefix = String(rawPrefix || '').replace(/[^a-z0-9_-]/gi, '');
+
+    function releaseExamBuffer() {
+      if (activeExamSource) {
+        const src = activeExamSource;
+        activeExamSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+      if (activeExamContext) {
+        const ctx = activeExamContext;
+        activeExamContext = null;
+        try {
+          const closed = ctx.close && ctx.close();
+          if (closed && typeof closed.catch === 'function') closed.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function stopExamAudio() {
+      examAudioToken += 1;
+      releaseExamBuffer();
+      if (activeExamAudio) {
+        const a = activeExamAudio;
+        activeExamAudio = null;
+        a.onended = null;
+        a.onerror = null;
+        try { a.pause(); } catch (_) {}
+        try { a.removeAttribute && a.removeAttribute('src'); } catch (_) {}
+      }
+      if (typeof h.stopItemAudio === 'function') {
+        try { h.stopItemAudio(); } catch (_) {}
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
+          win.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+
+    function examAudioUrlFor(item) {
+      const safeId = item && item.id ? String(item.id).replace(/[^a-z0-9_-]/gi, '') : '';
+      return (audioPrefix && safeId) ? ('./pae_bridge_audio/' + audioPrefix + safeId + '.mp3') : '';
+    }
+
+    function playExamItemAudio(item) {
+      stopExamAudio();
+      const promptText = String(item && item.prompt || '').trim();
+      const audioUrl = examAudioUrlFor(item);
+      if (audioUrl && typeof h.playItemAudio === 'function') {
+        h.playItemAudio(audioUrl, promptText, { item });
+        return;
+      }
+      if (!audioUrl || !win || typeof win.Audio !== 'function') {
+        speakWithFallback(win, promptText, { slow: false });
+        return;
+      }
+      const token = examAudioToken;
+      const isActive = () => token === examAudioToken;
+      let fellBack = false;
+      const fail = () => {
+        if (fellBack || !isActive()) return;
+        fellBack = true;
+        stopExamAudio();
+        speakWithFallback(win, promptText, { slow: false });
+      };
+      const done = () => {
+        if (!isActive()) return;
+        releaseExamBuffer();
+        activeExamAudio = null;
+      };
+      const recordings = resolvePracticeRecordings(win);
+      if (recordings) {
+        let audio;
+        try {
+          audio = recordings.create(audioUrl);
+        } catch (_) {
+          fail();
+          return;
+        }
+        activeExamAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = 1;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw Error('Decoder unavailable');
+          releaseExamBuffer();
+          const engine = activeExamContext = new AudioEngine();
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') await engine.resume();
+            const decoded = await engine.decodeAudioData(await blob.arrayBuffer());
+            if (!isActive()) {
+              if (engine === activeExamContext) releaseExamBuffer();
+              return;
+            }
+            if (!(decoded && decoded.duration > 0) || engine.state !== 'running') throw Error('Decoder unavailable');
+            const source = activeExamSource = engine.createBufferSource();
+            source.buffer = decoded;
+            if (source.playbackRate) source.playbackRate.value = 1;
+            source.connect(engine.destination);
+            source.onended = () => {
+              if (activeExamSource === source) releaseExamBuffer();
+              done();
+            };
+            source.start();
+          } catch (error) {
+            if (engine === activeExamContext) releaseExamBuffer();
+            throw error;
+          }
+        };
+        try {
+          const res = recordings.play(audio, isActive, { buffered });
+          if (res && typeof res.catch === 'function') res.catch(fail);
+        } catch (_) {
+          fail();
+        }
+        return;
+      }
+      try {
+        const audio = new win.Audio(audioUrl);
+        activeExamAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = 1;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const res = audio.play();
+        if (res && typeof res.catch === 'function') res.catch(fail);
+      } catch (_) {
+        fail();
+      }
+    }
 
     function stopTimer() {
       if (timerId && win) {
@@ -2142,11 +2673,26 @@
       );
       metaRow.append(flagBtn);
 
+      const audioBar = mk(doc, 'div', null, 'actions pae-cred-audio-bar');
+      const listenBtn = mkBtn(doc, 'Listen to question', () => playExamItemAudio(item), {
+        className: 'pae-exam-listen-btn',
+        ariaLabel: 'Listen to question ' + (currentIdx + 1),
+      });
+      const itemAudioUrl = examAudioUrlFor(item);
+      if (itemAudioUrl) listenBtn.dataset.audioUrl = itemAudioUrl;
+      audioBar.append(listenBtn);
+
       const fieldset = mk(doc, 'fieldset', null, 'pae-choice-fieldset');
       fieldset.append(mk(doc, 'legend', 'Q' + (currentIdx + 1) + '. ' + String(item.prompt || '')));
       const groupName = nextUid('cred-q-' + currentIdx);
       const choices = Array.isArray(item.choices) ? item.choices : [];
+      if (!struck[item.id]) struck[item.id] = new Set();
+      const struckSet = struck[item.id];
       for (let cIdx = 0; cIdx < choices.length; cIdx += 1) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const letter = letters[cIdx] || String(cIdx + 1);
+        const isStruck = struckSet.has(cIdx);
+        const row = mk(doc, 'div', null, 'pae-choice-row' + (isStruck ? ' is-struck' : ''));
         const optLabel = mk(doc, 'label', null, 'pae-choice-option');
         const radio = mk(doc, 'input');
         radio.type = 'radio';
@@ -2155,13 +2701,37 @@
         radio.checked = answers[item.id] === cIdx;
         radio.addEventListener('change', () => {
           answers[item.id] = cIdx;
+          if (struckSet.has(cIdx)) {
+            struckSet.delete(cIdx);
+            row.classList.remove('is-struck');
+            strikeBtn.setAttribute('aria-pressed', 'false');
+            strikeBtn.textContent = 'Strike out';
+          }
           progressPill.textContent = 'Question ' + (currentIdx + 1) + ' of ' + items.length +
             ' · ' + Object.keys(answers).length + ' answered · ' + flagged.size + ' flagged';
           renderPalette();
         });
-        const letters = ['A', 'B', 'C', 'D'];
-        optLabel.append(radio, mk(doc, 'span', (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choices[cIdx])));
-        fieldset.append(optLabel);
+        optLabel.append(radio, mk(doc, 'span', letter + '. ' + String(choices[cIdx])));
+        const toggleStrike = () => {
+          if (struckSet.has(cIdx)) struckSet.delete(cIdx);
+          else struckSet.add(cIdx);
+          const nowStruck = struckSet.has(cIdx);
+          row.classList.toggle('is-struck', nowStruck);
+          strikeBtn.setAttribute('aria-pressed', String(nowStruck));
+          strikeBtn.textContent = nowStruck ? 'Restore' : 'Strike out';
+        };
+        const strikeBtn = mkBtn(doc, isStruck ? 'Restore' : 'Strike out', toggleStrike, {
+          className: 'pae-strike-btn',
+          ariaLabel: (isStruck ? 'Restore' : 'Strike out') + ' option ' + letter,
+          ariaPressed: isStruck,
+        });
+        strikeBtn.dataset.strikeIdx = String(cIdx);
+        row.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          toggleStrike();
+        });
+        row.append(optLabel, strikeBtn);
+        fieldset.append(row);
       }
 
       const nav = mk(doc, 'div', null, 'actions');
@@ -2182,7 +2752,7 @@
       }
       nav.append(mkBtn(doc, 'Submit Exam', () => submitExam(), { className: currentIdx === items.length - 1 ? 'primary' : '' }));
 
-      questionStage.append(metaRow, fieldset, nav);
+      questionStage.append(metaRow, audioBar, fieldset, nav);
     }
 
     function renderSummary() {
@@ -2238,9 +2808,14 @@
       const domGrid = mk(doc, 'div', null, 'pae-domain-breakdown');
       for (const d of domains) {
         const tile = mk(doc, 'div', null, 'pae-domain-stat');
+        const meter = mk(doc, 'progress', null, 'pae-domain-meter');
+        meter.max = d.total || 1;
+        meter.value = d.correct;
+        meter.setAttribute('aria-label', d.domain + ': ' + d.correct + ' of ' + d.total + ' (' + d.pct + '%)');
         tile.append(
           mk(doc, 'strong', d.domain),
-          mk(doc, 'span', d.correct + ' / ' + d.total + ' (' + d.pct + '%)')
+          mk(doc, 'span', d.correct + ' / ' + d.total + ' (' + d.pct + '%)'),
+          meter
         );
         domGrid.append(tile);
       }
@@ -2261,9 +2836,15 @@
         row.append(
           mk(doc, 'strong', 'Q' + (i + 1) + ' (' + it.domain + '): ' + it.prompt),
           mk(doc, 'p', 'Your answer: ' + (picked !== undefined ? it.choices[picked] : 'Not answered') +
-            ' · Correct: ' + it.choices[it.answerIndex], 'small'),
-          mk(doc, 'p', String(it.rationale || ''), 'small')
+            ' · Correct: ' + it.choices[it.answerIndex], 'small')
         );
+        const pickedWhy = (picked !== undefined && Array.isArray(it.choiceRationales)) ? it.choiceRationales[picked] : '';
+        if (pickedWhy) {
+          const whyEl = mk(doc, 'p', null, 'small pae-choice-rationale ' + (ok ? 'is-correct' : 'is-wrong'));
+          whyEl.append(mk(doc, 'strong', (ok ? 'Why this answer works: ' : 'About your choice: ')), doc.createTextNode(String(pickedWhy)));
+          row.append(whyEl);
+        }
+        row.append(mk(doc, 'p', String(it.rationale || ''), 'small'));
         revList.append(row);
       }
       details.append(revList);
@@ -2277,6 +2858,7 @@
 
     function goTo(idx) {
       if (!items.length || submitted) return;
+      stopExamAudio();
       currentIdx = Math.max(0, Math.min(items.length - 1, Number(idx) || 0));
       renderStage();
     }
@@ -2293,14 +2875,17 @@
     function submitExam() {
       if (submitted) return lastSummary;
       submitted = true;
+      stopExamAudio();
       stopTimer();
       renderStage();
       return lastSummary;
     }
 
     function reset() {
+      stopExamAudio();
       currentIdx = 0;
       answers = Object.create(null);
+      struck = Object.create(null);
       flagged.clear();
       submitted = false;
       paused = false;
@@ -2320,7 +2905,10 @@
       toggleFlag,
       submit: submitExam,
       reset,
-      cleanup: stopTimer,
+      cleanup: () => {
+        stopExamAudio();
+        stopTimer();
+      },
       getState() {
         return {
           examId: cfg.id || 'timed-exam',
@@ -2337,6 +2925,536 @@
     };
   }
 
+  // ==================== PHASE 10: LESLLA SURVIVAL NUMERACY VISUAL STUDIO ====================
+
+  function svgNamespace(doc) {
+    const existing = doc && typeof doc.querySelector === 'function' ? doc.querySelector('svg') : null;
+    if (existing && existing.namespaceURI) return existing.namespaceURI;
+    return ['http', '//www.w3.org/2000/svg'].join(':');
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    const node = doc.createElementNS(svgNamespace(doc), tag);
+    if (attrs && typeof attrs === 'object') {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function renderNumeracySvg(doc, visual, title) {
+    const v = visual && typeof visual === 'object' ? visual : { type: 'money' };
+    const type = String(v.type || 'money');
+    const svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 360 200',
+      role: 'img',
+      'aria-label': String(title || 'Everyday numeracy visual'),
+    });
+    svg.dataset.visualType = type;
+
+    if (type === 'money') {
+      svg.append(svgEl(doc, 'rect', { x: 4, y: 4, width: 352, height: 192, rx: 14, fill: '#f3f9f7', stroke: '#9bb7b5', 'stroke-width': 2 }));
+      const bills = Array.isArray(v.bills) ? v.bills : [];
+      const coins = Array.isArray(v.coins) ? v.coins : [];
+      const billW = bills.length > 3 ? 74 : 92;
+      const billGap = 10;
+      const startX = Math.max(18, Math.round((360 - (bills.length * billW + Math.max(0, bills.length - 1) * billGap)) / 2));
+      bills.forEach((denom, idx) => {
+        const x = startX + idx * (billW + billGap);
+        const y = 26;
+        svg.append(
+          svgEl(doc, 'rect', { x, y, width: billW, height: 54, rx: 6, fill: '#d7efe0', stroke: '#1d6b45', 'stroke-width': 2 }),
+          svgEl(doc, 'rect', { x: x + 5, y: y + 5, width: billW - 10, height: 44, rx: 3, fill: 'none', stroke: '#2f855a', 'stroke-width': 1 }),
+          svgEl(doc, 'ellipse', { cx: x + billW / 2, cy: y + 27, rx: 22, ry: 14, fill: '#ffffff', stroke: '#1d6b45', 'stroke-width': 1.2 }),
+          svgEl(doc, 'text', { x: x + billW / 2, y: y + 33, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 'bold', fill: '#14532d' }, '$' + denom)
+        );
+      });
+      const coinR = 22;
+      const coinGap = 14;
+      const coinY = bills.length ? 116 : 82;
+      const coinStartX = Math.max(40, Math.round((360 - (coins.length * (coinR * 2) + Math.max(0, coins.length - 1) * coinGap)) / 2)) + coinR;
+      coins.forEach((cents, idx) => {
+        const cx = coinStartX + idx * (coinR * 2 + coinGap);
+        svg.append(
+          svgEl(doc, 'circle', { cx, cy: coinY, r: coinR, fill: '#e2e8f0', stroke: '#475569', 'stroke-width': 2.2 }),
+          svgEl(doc, 'circle', { cx, cy: coinY, r: coinR - 4, fill: 'none', stroke: '#64748b', 'stroke-width': 1 }),
+          svgEl(doc, 'text', { x: cx, y: coinY + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#1e293b' }, cents + '¢')
+        );
+      });
+      if (v.priceTag) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 238, y: 94, width: 104, height: 38, rx: 8, fill: '#fef3c7', stroke: '#9c5a00', 'stroke-width': 2 }),
+          svgEl(doc, 'text', { x: 290, y: 118, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#5c3200' }, String(v.priceTag))
+        );
+      }
+      if (v.caption) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 18, y: 152, width: 324, height: 32, rx: 8, fill: '#ffffff', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+          svgEl(doc, 'text', { x: 180, y: 173, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#162f39' }, String(v.caption))
+        );
+      }
+      return svg;
+    }
+
+    if (type === 'clock') {
+      const hour = Number(v.hour) || 12;
+      const minute = Number(v.minute) || 0;
+      const period = String(v.period || 'a.m.');
+      svg.append(svgEl(doc, 'rect', { x: 4, y: 4, width: 352, height: 192, rx: 14, fill: '#f3f9f7', stroke: '#9bb7b5', 'stroke-width': 2 }));
+      const cx = 108;
+      const cy = 104;
+      const r = 72;
+      svg.append(svgEl(doc, 'circle', { cx, cy, r, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 4 }));
+      for (let i = 0; i < 12; i += 1) {
+        const ang = (i * 30 - 90) * (Math.PI / 180);
+        const x1 = cx + Math.cos(ang) * (r - 10);
+        const y1 = cy + Math.sin(ang) * (r - 10);
+        const x2 = cx + Math.cos(ang) * (r - 3);
+        const y2 = cy + Math.sin(ang) * (r - 3);
+        svg.append(svgEl(doc, 'line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: '#162f39', 'stroke-width': i % 3 === 0 ? 3 : 1.5 }));
+      }
+      svg.append(
+        svgEl(doc, 'text', { x: cx, y: cy - r + 24, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '12'),
+        svgEl(doc, 'text', { x: cx + r - 18, y: cy + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '3'),
+        svgEl(doc, 'text', { x: cx, y: cy + r - 14, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '6'),
+        svgEl(doc, 'text', { x: cx - r + 18, y: cy + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '9')
+      );
+      const hourAngle = (((hour % 12) + minute / 60) * 30 - 90) * (Math.PI / 180);
+      const minAngle = (minute * 6 - 90) * (Math.PI / 180);
+      svg.append(
+        svgEl(doc, 'line', { x1: cx, y1: cy, x2: (cx + Math.cos(hourAngle) * 38).toFixed(1), y2: (cy + Math.sin(hourAngle) * 38).toFixed(1), stroke: '#162f39', 'stroke-width': 5, 'stroke-linecap': 'round' }),
+        svgEl(doc, 'line', { x1: cx, y1: cy, x2: (cx + Math.cos(minAngle) * 54).toFixed(1), y2: (cy + Math.sin(minAngle) * 54).toFixed(1), stroke: '#005f59', 'stroke-width': 3.5, 'stroke-linecap': 'round' }),
+        svgEl(doc, 'circle', { cx, cy, r: 5, fill: '#16454d' })
+      );
+      if (v.badge) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 198, y: 34, width: 142, height: 34, rx: 8, fill: '#16454d' }),
+          svgEl(doc, 'text', { x: 269, y: 56, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#ffffff' }, String(v.badge))
+        );
+      }
+      const mm = String(minute).padStart(2, '0');
+      const digitalText = v.showDigital ? (hour + ':' + mm + ' ' + period) : period;
+      svg.append(
+        svgEl(doc, 'rect', { x: 198, y: 84, width: 142, height: 54, rx: 10, fill: '#ffffff', stroke: '#005f59', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 269, y: 118, 'text-anchor': 'middle', 'font-size': v.showDigital ? 22 : 24, 'font-weight': 'bold', fill: '#162f39' }, digitalText)
+      );
+      svg.append(svgEl(doc, 'text', { x: 269, y: 162, 'text-anchor': 'middle', 'font-size': 12.5, fill: '#415b63' }, v.showDigital ? 'Analog + Digital' : 'Read the clock'));
+      return svg;
+    }
+
+    if (type === 'calendar') {
+      const month = String(v.month || 'October');
+      const year = String(v.year || 2026);
+      const startDay = Math.max(0, Math.min(6, Number(v.startDay) || 0));
+      const daysInMonth = Math.max(28, Math.min(31, Number(v.daysInMonth) || 30));
+      const hi = Number(v.highlightDay) || 0;
+      const sec = Number(v.secondaryDay) || 0;
+      svg.append(
+        svgEl(doc, 'rect', { x: 8, y: 4, width: 344, height: 192, rx: 12, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 2 }),
+        svgEl(doc, 'rect', { x: 8, y: 4, width: 344, height: 32, rx: 12, fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 8, y: 20, width: 344, height: 16, fill: '#16454d' }),
+        svgEl(doc, 'text', { x: 180, y: 25, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 'bold', fill: '#ffffff' }, month + ' ' + year)
+      );
+      const daysHdr = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      daysHdr.forEach((d, idx) => {
+        svg.append(svgEl(doc, 'text', { x: 34 + idx * 48, y: 52, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#415b63' }, d));
+      });
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const slot = startDay + (day - 1);
+        const col = slot % 7;
+        const row = Math.floor(slot / 7);
+        const cx = 34 + col * 48;
+        const cy = 71 + row * 21;
+        if (day === hi) {
+          svg.append(svgEl(doc, 'circle', { cx, cy: cy - 4, r: 10, fill: '#005f59' }));
+          svg.append(svgEl(doc, 'text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#ffffff' }, String(day)));
+        } else if (sec && day === sec) {
+          svg.append(svgEl(doc, 'circle', { cx, cy: cy - 4, r: 10, fill: '#9c5a00' }));
+          svg.append(svgEl(doc, 'text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#ffffff' }, String(day)));
+        } else {
+          svg.append(svgEl(doc, 'text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#162f39' }, String(day)));
+        }
+      }
+      const legendParts = [];
+      if (hi && v.highlightLabel) legendParts.push(month.slice(0, 3) + ' ' + hi + ': ' + v.highlightLabel);
+      if (sec && v.secondaryLabel) legendParts.push(month.slice(0, 3) + ' ' + sec + ': ' + v.secondaryLabel);
+      if (legendParts.length) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 18, y: 170, width: 324, height: 21, rx: 6, fill: '#e9f6f2' }),
+          svgEl(doc, 'text', { x: 180, y: 184, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#162f39' }, legendParts.join('  ·  '))
+        );
+      }
+      return svg;
+    }
+
+    if (type === 'transit') {
+      svg.append(
+        svgEl(doc, 'rect', { x: 8, y: 6, width: 344, height: 188, rx: 14, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 3 }),
+        svgEl(doc, 'rect', { x: 8, y: 6, width: 344, height: 48, rx: 12, fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 8, y: 36, width: 344, height: 18, fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 20, y: 14, width: 96, height: 30, rx: 8, fill: '#facc15' }),
+        svgEl(doc, 'text', { x: 68, y: 34, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, String(v.route || 'Route')),
+        svgEl(doc, 'text', { x: 230, y: 35, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#e9f6f2' }, String(v.badge || 'METRO Bus Sign')),
+        svgEl(doc, 'text', { x: 180, y: 84, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 'bold', fill: '#162f39' }, String(v.destination || '')),
+        svgEl(doc, 'rect', { x: 22, y: 100, width: 316, height: 36, rx: 8, fill: '#e9f6f2', stroke: '#9bb7b5', 'stroke-width': 1.2 }),
+        svgEl(doc, 'text', { x: 180, y: 123, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#005f59' },
+          'Departs ' + String(v.departure || '') + (v.arrival ? ('  →  Arrives ' + String(v.arrival)) : '')),
+        svgEl(doc, 'rect', { x: 22, y: 146, width: 150, height: 34, rx: 8, fill: '#f8fbfb', stroke: '#648b89', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 97, y: 168, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#162f39' }, String(v.bay || '')),
+        svgEl(doc, 'rect', { x: 188, y: 146, width: 150, height: 34, rx: 8, fill: '#fef3c7', stroke: '#9c5a00', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 263, y: 168, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#5c3200' }, 'Fare: ' + String(v.fare || ''))
+      );
+      return svg;
+    }
+
+    // dosage ('cup' or 'bottle')
+    svg.append(svgEl(doc, 'rect', { x: 4, y: 4, width: 352, height: 192, rx: 14, fill: '#f8fbfb', stroke: '#9bb7b5', 'stroke-width': 2 }));
+    if (v.form === 'cup') {
+      const maxMl = Math.max(5, Number(v.maxMl) || 20);
+      const fillMl = Math.max(0, Math.min(maxMl, Number(v.fillMl) || 5));
+      const cupTop = 36;
+      const cupBot = 166;
+      const cupH = cupBot - cupTop;
+      const fillH = Math.round((fillMl / maxMl) * (cupH - 16));
+      const fillY = cupBot - fillH;
+      svg.append(
+        svgEl(doc, 'polygon', { points: '34,36 126,36 114,166 46,166', fill: '#ffffff', stroke: '#16454d', 'stroke-width': 2.5 }),
+        svgEl(doc, 'rect', { x: 44, y: fillY, width: 72, height: fillH, rx: 3, fill: '#52c7b1', opacity: '0.7' })
+      );
+      for (let ml = 5; ml <= maxMl; ml += 5) {
+        const y = Math.round(cupBot - ((ml / maxMl) * (cupH - 16)));
+        svg.append(
+          svgEl(doc, 'line', { x1: 52, y1: y, x2: 76, y2: y, stroke: '#162f39', 'stroke-width': 1.8 }),
+          svgEl(doc, 'text', { x: 82, y: y + 4, 'font-size': 11, 'font-weight': 'bold', fill: '#162f39' }, ml + ' mL')
+        );
+      }
+    } else {
+      svg.append(
+        svgEl(doc, 'rect', { x: 44, y: 24, width: 72, height: 22, rx: 5, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 2.2 }),
+        svgEl(doc, 'rect', { x: 34, y: 46, width: 92, height: 124, rx: 12, fill: '#d97706', stroke: '#78350f', 'stroke-width': 2.5 }),
+        svgEl(doc, 'rect', { x: 42, y: 66, width: 76, height: 84, rx: 6, fill: '#ffffff', stroke: '#78350f', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 80, y: 92, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold', fill: '#16454d' }, 'Rx')
+      );
+      const tabs = Math.max(0, Math.min(4, Number(v.tabletsPerDose) || 0));
+      for (let i = 0; i < tabs; i += 1) {
+        const cx = 80 + (i - (tabs - 1) / 2) * 20;
+        svg.append(svgEl(doc, 'circle', { cx: cx.toFixed(1), cy: 124, r: 7.5, fill: '#e9f6f2', stroke: '#005f59', 'stroke-width': 2 }));
+      }
+    }
+    svg.append(
+      svgEl(doc, 'rect', { x: 146, y: 24, width: 196, height: 152, rx: 10, fill: '#ffffff', stroke: '#648b89', 'stroke-width': 1.8 }),
+      svgEl(doc, 'text', { x: 158, y: 50, 'font-size': 13.5, 'font-weight': 'bold', fill: '#005f59' }, String(v.medicine || 'Medicine')),
+      svgEl(doc, 'text', { x: 158, y: 80, 'font-size': 14, 'font-weight': 'bold', fill: '#162f39' }, String(v.doseText || '')),
+      svgEl(doc, 'rect', { x: 158, y: 98, width: 170, height: 28, rx: 6, fill: '#e9f6f2' }),
+      svgEl(doc, 'text', { x: 243, y: 117, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#162f39' },
+        String(v.timesPerDay || 1) + '× per day' + (v.days ? (' · ' + v.days + ' days') : '')),
+      svgEl(doc, 'text', { x: 158, y: 154, 'font-size': 11.5, fill: '#415b63' }, 'Practice label only — follow your Rx')
+    );
+    return svg;
+  }
+
+  function mountSurvivalNumeracy(container, itemsInput, helpers) {
+    if (!container) throw new Error('mountSurvivalNumeracy requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const allItems = Array.isArray(itemsInput) ? itemsInput.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let activeCategory = 'all';
+    let currentIdx = 0;
+    let slowMode = false;
+    let marks = Object.create(null);
+    let pickedMap = Object.create(null);
+    let activeAudio = null;
+    let activeContext = null;
+    let activeSource = null;
+    let audioToken = 0;
+
+    const categoryLabels = {
+      all: 'All',
+      money: 'Money',
+      clock: 'Clock',
+      calendar: 'Calendar',
+      transit: 'Transit',
+      dosage: 'Dosage',
+    };
+
+    function visibleItems() {
+      return activeCategory === 'all' ? allItems : allItems.filter(it => it.category === activeCategory);
+    }
+
+    function releaseBuffer() {
+      if (activeSource) {
+        const src = activeSource;
+        activeSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+      if (activeContext) {
+        const ctx = activeContext;
+        activeContext = null;
+        try {
+          const closed = ctx.close && ctx.close();
+          if (closed && typeof closed.catch === 'function') closed.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function stopAudio() {
+      audioToken += 1;
+      releaseBuffer();
+      if (activeAudio) {
+        const a = activeAudio;
+        activeAudio = null;
+        a.onended = null;
+        a.onerror = null;
+        try { a.pause(); } catch (_) {}
+        try { a.removeAttribute('src'); } catch (_) {}
+      }
+      if (typeof h.stopItemAudio === 'function') {
+        try { h.stopItemAudio(); } catch (_) {}
+      }
+    }
+
+    function clipUrlFor(item) {
+      const safeId = String(item && item.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safeId ? ('./pae_bridge_audio/leslla-num-' + safeId + '.mp3') : '';
+    }
+
+    function playItem(item) {
+      const url = clipUrlFor(item);
+      const text = String(item && (item.audioText || item.prompt) || '');
+      const rate = slowMode ? 0.75 : 1;
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, text, { slow: slowMode, rate, item });
+        return;
+      }
+      stopAudio();
+      const myToken = audioToken;
+      if (!url || !win || typeof win.Audio !== 'function') return;
+      try {
+        const audio = win.practiceRecordings ? win.practiceRecordings.create(url) : new win.Audio(url);
+        activeAudio = audio;
+        const isActive = () => audioToken === myToken && activeAudio === audio;
+        const buffered = blob => {
+          const Ctx = win.AudioContext || win.webkitAudioContext;
+          if (!Ctx || !blob || typeof blob.arrayBuffer !== 'function') return Promise.resolve(false);
+          return blob.arrayBuffer().then(buf => {
+            if (!isActive()) return true;
+            const ctx = new Ctx();
+            activeContext = ctx;
+            return ctx.decodeAudioData(buf).then(decoded => {
+              if (!isActive()) { releaseBuffer(); return true; }
+              const src = ctx.createBufferSource();
+              src.buffer = decoded;
+              if (src.playbackRate) src.playbackRate.value = rate;
+              src.connect(ctx.destination);
+              src.onended = () => { if (isActive()) releaseBuffer(); };
+              activeSource = src;
+              src.start(0);
+              return true;
+            });
+          }).catch(() => { releaseBuffer(); return false; });
+        };
+        if (win.practiceRecordings && typeof win.practiceRecordings.play === 'function') {
+          win.practiceRecordings.play(audio, isActive, { buffered });
+        } else if (typeof audio.play === 'function') {
+          audio.playbackRate = rate;
+          Promise.resolve(audio.play()).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const titleEl = mk(doc, 'h3', 'Everyday Numbers & Survival Math');
+    const progressEl = mk(doc, 'span', '0 of ' + allItems.length + ' completed', 'count');
+    headRow.append(titleEl, progressEl);
+
+    const filterBar = mk(doc, 'div', null, 'pae-num-filters');
+    filterBar.setAttribute('role', 'group');
+    filterBar.setAttribute('aria-label', 'Filter survival numeracy category');
+
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(headRow, filterBar, stage);
+    container.replaceChildren(shell);
+
+    function getState() {
+      const completed = Object.keys(marks).length;
+      const correct = Object.values(marks).filter(Boolean).length;
+      const byCategory = Object.create(null);
+      for (const cat of ['money', 'clock', 'calendar', 'transit', 'dosage']) {
+        const pool = allItems.filter(it => it.category === cat);
+        byCategory[cat] = {
+          total: pool.length,
+          completed: pool.filter(it => typeof marks[it.id] === 'boolean').length,
+          correct: pool.filter(it => marks[it.id] === true).length,
+        };
+      }
+      return { total: allItems.length, completed, correct, byCategory, activeCategory, currentIdx, slowMode };
+    }
+
+    function updateProgress() {
+      const st = getState();
+      progressEl.textContent = st.completed + ' of ' + st.total + ' completed' + (st.completed ? (' (' + st.correct + ' correct)') : '');
+    }
+
+    function renderFilters() {
+      filterBar.replaceChildren();
+      for (const cat of ['all', 'money', 'clock', 'calendar', 'transit', 'dosage']) {
+        const count = cat === 'all' ? allItems.length : allItems.filter(it => it.category === cat).length;
+        if (cat !== 'all' && !count) continue;
+        const btn = mkBtn(doc, (categoryLabels[cat] || cat) + ' (' + count + ')', () => {
+          stopAudio();
+          activeCategory = cat;
+          currentIdx = 0;
+          renderFilters();
+          renderStage();
+        }, { ariaPressed: activeCategory === cat });
+        btn.dataset.numCategory = cat;
+        filterBar.append(btn);
+      }
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      updateProgress();
+      const vis = visibleItems();
+      if (!vis.length) {
+        stage.append(mk(doc, 'p', 'No survival numeracy drills available.', 'small'));
+        return;
+      }
+      if (currentIdx >= vis.length) currentIdx = 0;
+      const item = vis[currentIdx];
+      const topMeta = mk(doc, 'div', null, 'score-heading');
+      topMeta.append(
+        mk(doc, 'strong', 'Drill ' + (currentIdx + 1) + ' of ' + vis.length + ' · ' + String(item.title || '')),
+        mk(doc, 'span', String(categoryLabels[item.category] || item.category), 'count')
+      );
+
+      const visWrap = mk(doc, 'div', null, 'pae-num-visual');
+      visWrap.append(renderNumeracySvg(doc, item.visual, item.title));
+
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen', () => playItem(item), {
+        className: 'primary pae-num-listen-btn',
+        ariaLabel: 'Listen to ' + String(item.title || 'drill'),
+      });
+      listenBtn.dataset.audioUrl = clipUrlFor(item);
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        slowMode = !slowMode;
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+      }, {
+        className: 'pae-num-slow-toggle',
+        ariaPressed: slowMode,
+      });
+      audioRow.append(listenBtn, slowBtn);
+
+      const promptEl = mk(doc, 'p', String(item.prompt || ''), 'big-sentence');
+
+      const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+
+      function renderFeedback(picked) {
+        if (picked === undefined) {
+          fb.hidden = true;
+          fb.replaceChildren();
+          return;
+        }
+        const ok = picked === item.answerIndex;
+        fb.hidden = false;
+        fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+        fb.replaceChildren();
+        fb.append(mk(doc, 'strong', ok ? 'Correct! ' : 'Try again · '));
+        const cr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
+        if (cr) fb.append(doc.createTextNode(String(cr)));
+        if (item.rationale) {
+          fb.append(mk(doc, 'span', String(item.rationale), 'pae-num-fb-why'));
+        }
+      }
+
+      const choices = Array.isArray(item.choices) ? item.choices : [];
+      const letters = ['A', 'B', 'C', 'D'];
+      const alreadyPicked = pickedMap[item.id];
+      choices.forEach((choiceText, cIdx) => {
+        const cls = ['pae-num-choice-btn'];
+        if (alreadyPicked === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
+        const cBtn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
+          pickedMap[item.id] = cIdx;
+          marks[item.id] = cIdx === item.answerIndex;
+          updateProgress();
+          for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+            const idx = Number(b.dataset.choiceIdx);
+            b.classList.toggle('is-correct', idx === cIdx && idx === item.answerIndex);
+            b.classList.toggle('is-wrong', idx === cIdx && idx !== item.answerIndex);
+          }
+          renderFeedback(cIdx);
+          if (typeof h.onChange === 'function') h.onChange(getState());
+        }, { className: cls.join(' ') });
+        cBtn.dataset.choiceIdx = String(cIdx);
+        choicesWrap.append(cBtn);
+      });
+      renderFeedback(alreadyPicked);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => {
+          if (currentIdx > 0) {
+            stopAudio();
+            currentIdx -= 1;
+            renderStage();
+          }
+        }, { disabled: currentIdx === 0 }),
+        mkBtn(doc, 'Next →', () => {
+          if (currentIdx < vis.length - 1) {
+            stopAudio();
+            currentIdx += 1;
+            renderStage();
+          }
+        }, { disabled: currentIdx >= vis.length - 1, className: currentIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(topMeta, visWrap, audioRow, promptEl, choicesWrap, fb, nav);
+    }
+
+    function goTo(idx) {
+      const vis = visibleItems();
+      if (!vis.length) return;
+      stopAudio();
+      currentIdx = Math.max(0, Math.min(vis.length - 1, Number(idx) || 0));
+      renderStage();
+    }
+
+    function setCategory(cat) {
+      stopAudio();
+      activeCategory = categoryLabels[cat] ? cat : 'all';
+      currentIdx = 0;
+      renderFilters();
+      renderStage();
+    }
+
+    function reset() {
+      stopAudio();
+      activeCategory = 'all';
+      currentIdx = 0;
+      slowMode = false;
+      marks = Object.create(null);
+      pickedMap = Object.create(null);
+      renderFilters();
+      renderStage();
+    }
+
+    renderFilters();
+    renderStage();
+
+    return { goTo, setCategory, reset, cleanup: stopAudio, getState };
+  }
+
   // ==================== UPGRADE #2 HELPER: STICKY MOBILE AUDIO BAR ====================
 
   function createMobileAudioBar(container, handlers) {
@@ -2350,10 +3468,12 @@
 
     const bar = mk(doc, 'aside', null, 'pae-mobile-audio-bar');
     bar.setAttribute('aria-label', 'Active audio controls');
+    bar.setAttribute('lang', 'en');
     bar.hidden = true;
 
     const meta = mk(doc, 'div', null, 'pae-mobile-audio-meta');
     const titleEl = mk(doc, 'span', currentTitle, 'pae-mobile-audio-title');
+    titleEl.setAttribute('dir', 'auto');
     const stateEl = mk(doc, 'span', 'Paused', 'pae-mobile-audio-state');
     stateEl.setAttribute('role', 'status');
     stateEl.setAttribute('aria-live', 'polite');
@@ -2389,7 +3509,9 @@
       }
     }
 
-    function show(title, isPlaying) {
+    function show(title, isPlaying, language = 'en') {
+      // The spoken phrase and the surrounding controls can use different scripts.
+      titleEl.setAttribute('lang', language || 'en');
       active = true;
       if (title) currentTitle = String(title);
       playing = isPlaying !== false;
@@ -2435,6 +3557,7 @@
     estimateCasasEflBand,
     mountCasasSimulator,
     mountTimedCredentialExam,
+    mountSurvivalNumeracy,
     createMobileAudioBar,
   };
 });

@@ -56,7 +56,7 @@ function launch(search = '', before) {
 
 describe('PAE Waitlist Bridge public release', () => {
   it('keeps the entry small, portable and independent of the full library and all recording permissions', () => {
-    expect(Buffer.byteLength(html)).toBeLessThan(325000);
+    expect(Buffer.byteLength(html)).toBeLessThan(400000);
     expect(html.includes("connect-src 'none'")).toBe(true);
     expect(html.includes("worker-src 'self'")).toBe(true);
     expect(/<script[^>]+src=|getUserMedia|SpeechRecognition|XMLHttpRequest|WebSocket|sendBeacon|document\.cookie|\bfetch\(|\beval\(|\bFunction\(/.test(html)).toBe(false);
@@ -67,12 +67,42 @@ describe('PAE Waitlist Bridge public release', () => {
     for (const [key, file] of [['sha256', 'pae-study.html'], ['librarySha256', 'pae-library.html']]) {
       expect(hub.includes('"' + key + '":"' + digest(read(file)) + '"'), file).toBe(true);
     }
+    const { desiredBridgeClips } = require('../dev-tools/pae-study/bridge/build.cjs');
     const clips = Object.values(JSON.parse(read('pae_bridge_audio/manifest.json')).clips);
-    expect(clips).toHaveLength(100);
+    expect(clips).toHaveLength(desiredBridgeClips().length);
+    expect(clips.length).toBeGreaterThanOrEqual(2512);
+    expect(clips.filter(entry => entry.category === 'library-uscis-civics' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-uscis-n400' && entry.core === 0)).toHaveLength(18);
+    expect(clips.filter(entry => entry.category === 'library-extra-pb' && entry.core === 0)).toHaveLength(96);
+    expect(clips.filter(entry => entry.category === 'library-extra-prelit' && entry.core === 0)).toHaveLength(72);
+    expect(clips.filter(entry => entry.category === 'library-uscis-civics-ans' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-bmv-sign' && entry.core === 0)).toHaveLength(18);
+    expect(clips.filter(entry => entry.category === 'library-casas-prac' && entry.core === 0)).toHaveLength(40);
+    expect(clips.filter(entry => entry.category === 'library-rp-model' && entry.core === 0)).toHaveLength(30);
+    expect(clips.filter(entry => entry.category === 'library-n400-ans' && entry.core === 0)).toHaveLength(18);
+    expect(clips.filter(entry => entry.category === 'library-cna-math' && entry.core === 0)).toHaveLength(18);
+    expect(clips.filter(entry => entry.category === 'library-diag' && entry.core === 0)).toHaveLength(30);
+    expect(clips.filter(entry => entry.category === 'library-hiset-write' && entry.core === 0)).toHaveLength(6);
+    expect(clips.filter(entry => entry.category === 'library-nmrc-ans' && entry.core === 0)).toHaveLength(24);
+    expect(clips.filter(entry => entry.category === 'library-diglit-mod' && entry.core === 0)).toHaveLength(14);
+    expect(clips.filter(entry => entry.category === 'library-cna-exam' && entry.core === 0)).toHaveLength(20);
+    expect(clips.filter(entry => entry.category === 'library-cdl-exam' && entry.core === 0)).toHaveLength(20);
+    expect(clips.filter(entry => entry.category === 'library-casas-doc-q' && entry.core === 0)).toHaveLength(36);
+    expect(clips.filter(entry => entry.category === 'library-esol-q' && entry.core === 0)).toHaveLength(50);
+    expect(clips.filter(entry => entry.category === 'library-mcq-hiset' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-mcq-casas' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-mcq-uscis' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-mcq-cna' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-mcq-cdl' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-mcq-acc' && entry.core === 0)).toHaveLength(100);
+    expect(clips.filter(entry => entry.category === 'library-diglit-task' && entry.core === 0)).toHaveLength(70);
+    expect(clips.filter(entry => entry.category === 'library-hiset-passage' && entry.core === 0)).toHaveLength(12);
+    expect(clips.filter(entry => entry.category === 'library-leslla-numeracy' && entry.core === 0)).toHaveLength(25);
     const replies = [...new Set(Object.values(course.sets).flatMap(s => s.options.filter(v => !v.startsWith('@'))))];
-    expect(replies).toHaveLength(29);
-    expect(Object.keys(course.answerClips).sort()).toEqual(replies.sort());
     const captions = JSON.parse(read('dev-tools/pae-study/bridge/answer-clips.json'));
+    expect(replies).toHaveLength(Object.keys(captions).length);
+    expect(replies).toHaveLength(47);
+    expect(Object.keys(course.answerClips).sort()).toEqual(replies.sort());
     for (const reply of replies) {
       const clip = course.answerClips[reply];
       expect(captions[clip][0]).toBe(reply);
@@ -89,19 +119,54 @@ describe('PAE Waitlist Bridge public release', () => {
     }
   });
 
-  it('ships the same controls and word meanings in all 16 locales and marks the four device-voice languages', () => {
+  it('ships the same controls, word meanings, and recorded audio metadata across all 16 locales', () => {
     expect(course.languages.map(item => item.code)).toEqual(['en','pt','fr','ar','so','sw','es','ht','vi','zh','ln','rw','km','rn','ps','fa']);
     expect(course.languages.filter(item => item.dir === 'rtl').map(item => item.code)).toEqual(['ar','ps','fa']);
-    expect(Object.keys(course.ui.en).length).toBeGreaterThanOrEqual(141);
+    expect(Object.keys(course.ui.en).length).toBeGreaterThanOrEqual(165);
+    expect(course.spoken).toHaveLength(45);
+    expect(course.spokenLocal).toHaveLength(44);
     const cards = Object.values(course.cards).filter(c => c.meaning);
-    expect(cards.length).toBeGreaterThanOrEqual(53);
-    for (const { code, recorded, voiceNote, libraryNote } of course.languages) {
+    expect(cards.length).toBeGreaterThanOrEqual(66);
+    for (const { code, recorded, libraryRecorded, extraAudio, librarySupported, previewAudio, voiceNote, libraryNote } of course.languages) {
       expect(Object.keys(course.ui[code]).sort()).toEqual(Object.keys(course.ui.en).sort());
       expect(Object.values(course.ui[code]).every(text => typeof text === 'string' && text.trim())).toBe(true);
+      expect(recorded, code).toBe(true);
+      expect(librarySupported, code).toBe(true);
+      expect(libraryNote, code).toBeUndefined();
+      expect(Boolean(extraAudio), code).toBe(!libraryRecorded);
+      expect(previewAudio, code).toBe(libraryRecorded ? 'pae_multilingual_audio/' + code + '/pb-pol-09.mp3' : 'pae_bridge_audio/' + code + '/card-pol-09.mp3');
       if (code !== 'en') expect(cards.every(c => !!c.meaning[code]?.trim()), code).toBe(true);
-      if (!recorded) expect(voiceNote && libraryNote, code).toBeTruthy();
+      if (!libraryRecorded) expect(voiceNote, code).toBeTruthy();
     }
-    expect(course.languages.filter(lang => lang.recorded)).toHaveLength(12);
+    expect(course.languages.filter(lang => lang.recorded)).toHaveLength(16);
+    expect(course.languages.filter(lang => lang.librarySupported)).toHaveLength(16);
+    expect(course.languages.filter(lang => lang.libraryRecorded)).toHaveLength(12);
+    expect(Object.fromEntries(Object.entries(course.byGoal).map(([g, list]) => [g, list.length]))).toEqual({
+      english: 12, school: 10, citizen: 10, drive: 10, health: 10, job: 10
+    });
+  });
+
+  it('keeps all 16 bridge/*.json source files aligned with identical keys, non-empty values, and new UX keys', () => {
+    const locales = ['en', 'pt', 'fr', 'ar', 'so', 'sw', 'es', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
+    const enJson = JSON.parse(read('dev-tools/pae-study/bridge/en.json'));
+    const expectedKeys = Object.keys(enJson).sort();
+    expect(expectedKeys.length).toBeGreaterThanOrEqual(165);
+    for (const required of ['storageFull', 'practiceSay', 'sayNow', 'largeText', 'highContrast', 'printSummary']) {
+      expect(expectedKeys).toContain(required);
+    }
+    for (const code of locales) {
+      const localeJson = JSON.parse(read('dev-tools/pae-study/bridge/' + code + '.json'));
+      expect(Object.keys(localeJson).sort(), code).toEqual(expectedKeys);
+      for (const [key, value] of Object.entries(localeJson)) {
+        expect(typeof value === 'string' && value.trim().length > 0, code + '.' + key).toBe(true);
+      }
+      expect(course.ui[code].storageFull, code).toBe(localeJson.storageFull);
+      expect(course.ui[code].practiceSay, code).toBe(localeJson.practiceSay);
+      expect(course.ui[code].sayNow, code).toBe(localeJson.sayNow);
+      expect(course.ui[code].largeText, code).toBe(localeJson.largeText);
+      expect(course.ui[code].highContrast, code).toBe(localeJson.highContrast);
+      expect(course.ui[code].printSummary, code).toBe(localeJson.printSummary);
+    }
   });
 
   it('matches each guided word, translation and spoken task to its recording transcript', () => {
@@ -120,10 +185,21 @@ describe('PAE Waitlist Bridge public release', () => {
       check(card.audio, card.example || card.en);
       if (card.letter) check(card.letter.audio, card.letter.text);
       if (!card.meaning) continue;
-      for (const { code, recorded } of course.languages) {
+      for (const { code, recorded, libraryRecorded } of course.languages) {
         if (code === 'en' || !recorded) continue;
-        const file = card.native.replace('@', code);
+        const file = (libraryRecorded ? card.native : card.extraNative).replace('@', code);
         check(file, card.meaning[code]);
+        expect(index.get(file).lang, file).toBe(code);
+      }
+    }
+    for (const { code } of course.languages) {
+      const startFile = 'pae_bridge_audio/' + (code === 'en' ? '' : code + '/') + 'startintro.mp3';
+      check(startFile, course.ui[code].intro);
+      expect(index.get(startFile).lang, startFile).toBe(code);
+      if (code === 'en') continue;
+      for (const key of course.spokenLocal) {
+        const file = 'pae_bridge_audio/' + code + '/' + key.toLowerCase() + '.mp3';
+        check(file, course.ui[code][key]);
         expect(index.get(file).lang, file).toBe(code);
       }
     }
@@ -132,7 +208,8 @@ describe('PAE Waitlist Bridge public release', () => {
       if (set.questionAudio) check(set.questionAudio, set.question);
     }
     for (const row of Object.values(course.challenge).flat()) {
-      if (row.audio) check(row.audio, row.passage || row.prompt);
+      expect(row.audio, row.prompt).toBeTruthy();
+      check(row.audio, row.passage || row.prompt);
     }
   });
 
@@ -546,6 +623,199 @@ describe('Offline sound and language switching', () => {
     expect(win.speechSynthesis.speak).not.toHaveBeenCalled();
     expect(win.URL.revokeObjectURL).toHaveBeenCalledTimes(2);
   });
+
+  it('renders storageFull on quota error without showing the Wi-Fi resume tip, and clears it on retry or ready', async () => {
+    const sent = [];
+    let receive;
+    const worker = { state: 'activated', scriptURL: 'https://example.test/learning/pae-offline-sw.js', postMessage: msg => sent.push(msg) };
+    const registration = { scope: 'https://example.test/learning/pae-', active: worker };
+    const serviceWorker = {
+      addEventListener: (type, handler) => { if (type === 'message') receive = handler; },
+      getRegistration: async () => registration,
+      register: async () => registration
+    };
+    const { click, find } = launch('?lang=en', w => {
+      Object.defineProperty(w, 'isSecureContext', { value: true });
+      Object.defineProperty(w.navigator, 'serviceWorker', { value: serviceWorker });
+    });
+    await click('offline');
+    await click('download:library');
+    const req = sent.at(-1);
+    expect(req).toMatchObject({ type: 'CACHE_PAE_OFFLINE', homeLang: 'en', mode: 'library' });
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_ERROR', quota: true, lang: 'en', library: true, requestId: req.requestId } });
+    expect(find('#progress-text').textContent).toBe(course.ui.en.storageFull);
+    expect(find('#progress-region').classList.contains('storage-full')).toBe(true);
+    expect(find('#resume-pack').hidden).toBe(true);
+    expect(find('#guided-save').disabled).toBe(false);
+    expect(find('#clear-downloads').hidden).toBe(false);
+    // Non-quota errors still show #resume-pack and clear the low-storage highlight.
+    await click('download:guided');
+    const req2 = sent.at(-1);
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_ERROR', lang: 'en', requestId: req2.requestId } });
+    expect(find('#progress-text').textContent).toBe(course.ui.en.missing);
+    expect(find('#progress-region').classList.contains('storage-full')).toBe(false);
+    expect(find('#resume-pack').hidden).toBe(false);
+    // Successful download clears quota state cleanly.
+    await click('download:guided');
+    const req3 = sent.at(-1);
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_ERROR', quota: true, lang: 'en', requestId: req3.requestId } });
+    expect(find('#progress-text').textContent).toBe(course.ui.en.storageFull);
+    expect(find('#resume-pack').hidden).toBe(true);
+    await click('download:guided');
+    const req4 = sent.at(-1);
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_READY', lang: 'en', ready: true, present: true, available: ['en'], requestId: req4.requestId } });
+    expect(find('#progress-text').textContent).toBe(course.ui.en.ready);
+    expect(find('#progress-region').classList.contains('storage-full')).toBe(false);
+    expect(find('#resume-pack').hidden).toBe(true);
+  });
+
+  it('renders per-language offline pack removal chips and calm storage estimate readout in downloadScreen', async () => {
+    const sent = [];
+    let receive;
+    const worker = { state: 'activated', scriptURL: 'https://example.test/learning/pae-offline-sw.js', postMessage: msg => sent.push(msg) };
+    const registration = { scope: 'https://example.test/learning/pae-', active: worker };
+    const serviceWorker = {
+      addEventListener: (type, handler) => { if (type === 'message') receive = handler; },
+      getRegistration: async () => registration,
+      register: async () => registration
+    };
+    const { win, click, find } = launch('?lang=en', w => {
+      Object.defineProperty(w, 'isSecureContext', { value: true });
+      Object.defineProperty(w.navigator, 'serviceWorker', { value: serviceWorker });
+      Object.defineProperty(w.navigator, 'storage', {
+        value: { estimate: async () => ({ usage: 18000000, quota: 500000000 }) }
+      });
+    });
+    await click('offline');
+    await new Promise(resolve => setImmediate(resolve));
+    const checkReq = sent.at(-1);
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_STATUS', lang: 'en', ready: true, present: true, libraryReady: false, available: ['en', 'so', 'ar'], requestId: checkReq.requestId } });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(find('#saved-languages').hidden).toBe(false);
+    const chips = [...win.document.querySelectorAll('#installed-names .saved-chip')];
+    expect(chips).toHaveLength(3);
+    expect(find('#installed-names').textContent).toContain('English');
+    expect(find('#installed-names').textContent).toContain('Soomaali');
+    expect(find('#installed-names').textContent).toContain('العربية');
+    const removeSo = find('[data-do="remove-lang:so"]');
+    expect(removeSo).toBeTruthy();
+    expect(removeSo.getAttribute('aria-label')).toBe(course.ui.en.remove + ' · Soomaali');
+    expect(find('#storage-estimate').hidden).toBe(false);
+    expect(find('#storage-estimate').textContent).toBe('~18 MB / 500 MB');
+    await click('remove-lang:so');
+    const remReq = sent.at(-1);
+    expect(remReq).toMatchObject({ type: 'REMOVE_PAE_LANG', homeLang: 'so', mode: 'guided' });
+    expect(find('#progress-text').textContent).toBe(course.ui.en.remove);
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_STATUS', lang: 'so', ready: false, present: true, requested: false, available: ['en', 'ar'], requestId: remReq.requestId } });
+    await new Promise(resolve => setImmediate(resolve));
+    const followCheck = sent.at(-1);
+    expect(followCheck).toMatchObject({ type: 'CHECK_PAE_OFFLINE', homeLang: 'en' });
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_STATUS', lang: 'en', ready: true, present: true, available: ['en', 'ar'], requestId: followCheck.requestId } });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(win.document.querySelectorAll('#installed-names .saved-chip')).toHaveLength(2);
+    expect(find('[data-do="remove-lang:so"]')).toBeNull();
+    expect(find('[data-do="remove-lang:en"]')).toBeTruthy();
+    expect(find('[data-do="remove-lang:ar"]')).toBeTruthy();
+    expect(find('#guided-badge').hidden).toBe(false);
+    // Without navigator.storage.estimate, #storage-estimate stays hidden
+    const noQuota = launch('?lang=en', w => {
+      Object.defineProperty(w, 'isSecureContext', { value: true });
+      Object.defineProperty(w.navigator, 'serviceWorker', { value: serviceWorker });
+    });
+    await noQuota.click('offline');
+    expect(noQuota.find('#storage-estimate').hidden).toBe(true);
+  });
+
+  it('runs Listen -> Say -> Listen rhythm cue on say cards without mic APIs and cancels cleanly on stop, Escape or navigation', async () => {
+    let nextTimer = 1;
+    const timers = new Map();
+    const { win, click, clips, find, button } = launch('?lang=en', w => {
+      w.setTimeout = (fn, ms) => {
+        const id = nextTimer++;
+        timers.set(id, { fn, ms });
+        return id;
+      };
+      w.clearTimeout = id => { timers.delete(id); };
+    });
+    const echoPause = () => [...timers.entries()].find(([, entry]) => entry.ms === 2800);
+    // Preview sample box on goal screen must not show the lesson echo control.
+    await click('help');
+    expect(find('#help-box [data-do^="echo:"]')).toBeNull();
+    await click('goal:english');
+    const echoBtn = button('echo:pol-09');
+    expect(echoBtn).toBeTruthy();
+    expect(echoBtn.textContent).toBe(course.ui.en.practiceSay);
+    expect(find('#echo-cue').hidden).toBe(true);
+    expect(find('#echo-cue').getAttribute('role')).toBe('status');
+    // Phase 1: Listen
+    const startClips = clips.length;
+    await click('echo:pol-09');
+    expect(clips).toHaveLength(startClips + 1);
+    expect(clips.at(-1).src).toBe('./pae_multilingual_audio/en/pb-pol-09.mp3');
+    expect(find('#echo-cue').hidden).toBe(false);
+    expect(find('#echo-cue').dataset.phase).toBe('listen');
+    expect(find('#echo-cue').textContent).toContain(course.ui.en.listen);
+    expect(echoBtn.getAttribute('aria-pressed')).toBe('true');
+    // Phase 2: 2.8s speaking pause cue
+    clips.at(-1).onended();
+    expect(find('#echo-cue').hidden).toBe(false);
+    expect(find('#echo-cue').dataset.phase).toBe('say');
+    expect(find('#echo-cue').classList.contains('is-speaking')).toBe(true);
+    expect(find('#echo-cue').textContent).toContain(course.ui.en.sayNow);
+    expect(echoBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(echoPause()).toBeTruthy();
+    // Phase 3: Replay
+    const [pauseId, pauseEntry] = echoPause();
+    timers.delete(pauseId);
+    pauseEntry.fn();
+    expect(clips).toHaveLength(startClips + 2);
+    expect(clips.at(-1).src).toBe('./pae_multilingual_audio/en/pb-pol-09.mp3');
+    expect(find('#echo-cue').dataset.phase).toBe('replay');
+    expect(find('#echo-cue').classList.contains('is-speaking')).toBe(false);
+    expect(find('#echo-cue').textContent).toContain(course.ui.en.replay);
+    // Finish cleanly
+    clips.at(-1).onended();
+    expect(find('#echo-cue').hidden).toBe(true);
+    expect(echoBtn.hasAttribute('aria-pressed')).toBe(false);
+    // Cancel via second click during speaking pause
+    await click('echo:pol-09');
+    clips.at(-1).onended();
+    expect(echoPause()).toBeTruthy();
+    await click('echo:pol-09');
+    expect(echoPause()).toBeUndefined();
+    expect(find('#echo-cue').hidden).toBe(true);
+    expect(echoBtn.hasAttribute('aria-pressed')).toBe(false);
+    // Cancel via Escape during speaking pause (stays on learn screen)
+    await click('echo:pol-09');
+    clips.at(-1).onended();
+    expect(echoPause()).toBeTruthy();
+    win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(echoPause()).toBeUndefined();
+    expect(find('#echo-cue').hidden).toBe(true);
+    expect(win.document.body.dataset.screen).toBe('learn');
+    // Cancel via another audio control (calls audio.speak -> stopEcho)
+    await click('echo:pol-09');
+    clips.at(-1).onended();
+    expect(echoPause()).toBeTruthy();
+    await click('play:card-pol-09');
+    expect(echoPause()).toBeUndefined();
+    expect(find('#echo-cue').hidden).toBe(true);
+    // Cancel via navigation (no stray replay after moving to next step)
+    await click('echo:pol-09');
+    clips.at(-1).onended();
+    expect(echoPause()).toBeTruthy();
+    await click('next');
+    expect(echoPause()).toBeUndefined();
+    expect(find('#echo-cue')).toBeNull();
+    // RTL Arabic say card renders localized echo strings and hides the control in quiet mode
+    const rtl = launch('?lang=ar');
+    await rtl.click('goal:english');
+    expect(rtl.win.document.documentElement.dir).toBe('rtl');
+    expect(rtl.button('echo:pol-09').textContent).toBe(course.ui.ar.practiceSay);
+    await rtl.click('quiet');
+    expect(rtl.find('[data-do^="echo:"]')).toBeNull();
+    expect(rtl.find('#echo-cue')).toBeNull();
+  });
 });
 
 describe('Guided visits and private learning records', () => {
@@ -615,9 +885,282 @@ describe('Guided visits and private learning records', () => {
     expect(shared.button('personal')).toBeNull();
   });
 
-  it('only uses matching local voices and provides a native-language text fallback when unavailable', async () => {
+  it('plays recorded home-language instructions, greetings, and cards across so, ln, km, and fa before falling back to local OS TTS', async () => {
+    const speak = vi.fn();
+    for (const [code, cardSrc, previewSrc] of [
+      ['so', './pae_multilingual_audio/so/pb-pol-09.mp3', './pae_multilingual_audio/so/pb-pol-09.mp3'],
+      ['ln', './pae_multilingual_audio/ln/pb-pol-09.mp3', './pae_multilingual_audio/ln/pb-pol-09.mp3'],
+      ['km', './pae_bridge_audio/km/card-pol-09.mp3', './pae_bridge_audio/km/card-pol-09.mp3'],
+      ['fa', './pae_bridge_audio/fa/card-pol-09.mp3', './pae_bridge_audio/fa/card-pol-09.mp3']
+    ]) {
+      const { click, clips } = launch('', w => {
+        w.speechSynthesis = { getVoices: () => [{ lang: code, localService: true }], speak, cancel: vi.fn() };
+        w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+      });
+      await click('play:preview-' + code);
+      expect(clips.at(-1).src).toBe(previewSrc);
+      await click('language:' + code);
+      await click('listen');
+      expect(clips.at(-1).src).toBe('./pae_bridge_audio/' + code + '/goal.mp3');
+      clips.at(-1).onended();
+      expect(clips.at(-1).src).toBe('./pae_bridge_audio/' + code + '/english.mp3');
+      await click('goal:english');
+      await click('listen');
+      expect(clips.at(-1).src).toBe('./pae_bridge_audio/' + code + '/say.mp3');
+      await click('play:native-pol-09');
+      expect(clips.at(-1).src).toBe(cardSrc);
+      await click('pair:pol-09');
+      expect(clips.at(-1).src).toBe(cardSrc);
+      clips.at(-1).onended();
+      expect(clips.at(-1).src).toBe('./pae_multilingual_audio/en/pb-pol-09.mp3');
+      expect(speak).not.toHaveBeenCalled();
+    }
+  });
+
+  it('plays all 44+1 localized spoken UI prompts (startintro, menu largeText/highContrast, privacy, download, audioTest, revisitNote) before OS TTS', async () => {
+    const speak = vi.fn();
+    let receive;
+    const worker = { state: 'activated', scriptURL: 'https://example.test/learning/pae-offline-sw.js', postMessage: vi.fn() };
+    const { win, click, clips, progress } = launch('?lang=so', w => {
+      Object.defineProperty(w, 'isSecureContext', { value: true });
+      Object.defineProperty(w.navigator, 'serviceWorker', { value: {
+        addEventListener: (type, handler) => { if (type === 'message') receive = handler; },
+        getRegistration: async () => ({ scope: 'https://example.test/learning/pae-', active: worker })
+      } });
+      w.speechSynthesis = { getVoices: () => [{ lang: 'so', localService: true }], speak, cancel: vi.fn() };
+      w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    });
+    // Start screen Listen -> startintro.mp3 then language.mp3
+    await click('language');
+    await click('listen');
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/startintro.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/language.mp3');
+    await click('language:so');
+    await click('goal:english');
+    // Offline explain (not downloaded -> offlineInvite -> download -> verify)
+    await click('offline');
+    await click('explain:offline');
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/offlineinvite.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/download.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/verify.mp3');
+    clips.at(-1).onended();
+    // Offline explain (ready -> ready -> audioTest)
+    await receive({ source: worker, data: { type: 'PAE_OFFLINE_STATUS', lang: 'so', ready: true, present: true, available: ['so'] } });
+    await click('explain:offline');
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/ready.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/audiotest.mp3');
+    // Menu explain -> largeText -> highContrast -> lab
+    await click('menu');
+    await click('explain:more');
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/largetext.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/highcontrast.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/lab.mp3');
+    // Privacy explain -> privacy -> private
+    await click('privacy');
+    await click('explain:storage');
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/privacy.mp3');
+    clips.at(-1).onended();
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/so/private.mp3');
+    // Revisit prompt -> revisitnote.mp3
+    const p = progress();
+    model.path(p).full = null;
+    model.path(p).practiceAgain.push({ id: 'hello', kind: 'picture', seed: 0, due: '2020-01-01', once: false });
+    model.select(p, 'route');
+    win.localStorage.setItem('alloflow.pae.bridge.v1.bus', JSON.stringify({ format: 'pae-practice-v1', type: 'local', progress: p }));
+    const revisit = launch('', w => {
+      w.localStorage.setItem('alloflow.pae.bridge.v1.last', 'bus');
+      w.localStorage.setItem('alloflow.pae.bridge.v1.bus', JSON.stringify({ format: 'pae-practice-v1', type: 'local', progress: p }));
+      w.speechSynthesis = { getVoices: () => [{ lang: 'so', localService: true }], speak, cancel: vi.fn() };
+      w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    });
+    await new Promise(r => setImmediate(r));
+    await revisit.click('continue');
+    await revisit.click('next');
+    expect(revisit.clips.at(-1).src).toBe('./pae_bridge_audio/so/revisitnote.mp3');
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it('supports Chromebook keyboard shortcuts 1/2/3, r/R, and Enter safely on learn screen', async () => {
+    const { win, click, clips, progress, find } = launch('?lang=en');
+    const press = (key, opts = {}, target = win.document.body) => {
+      target.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...opts }));
+    };
+    await click('goal:english');
+    expect(model.lesson(progress()).step).toBe(0);
+    // 'r' replays card audio on say step; Ctrl+R is ignored
+    const beforeR = clips.length;
+    press('r', { ctrlKey: true });
+    await new Promise(r => setImmediate(r));
+    expect(clips).toHaveLength(beforeR);
+    press('r');
+    await new Promise(r => setImmediate(r));
+    expect(clips).toHaveLength(beforeR + 1);
+    expect(clips.at(-1).src).toContain('/en/pb-pol-09.mp3');
+    // 'Enter' on non-button advances from say step to picture question (step 1)
+    press('Enter');
+    await new Promise(r => setImmediate(r));
+    expect(model.lesson(progress()).step).toBe(1);
+    // 'Enter' on unanswered question does NOT skip
+    press('Enter');
+    await new Promise(r => setImmediate(r));
+    expect(model.lesson(progress()).step).toBe(1);
+    // 'R' replays main question prompt audio
+    const beforePrompt = clips.length;
+    press('R');
+    await new Promise(r => setImmediate(r));
+    expect(clips).toHaveLength(beforePrompt + 1);
+    // Number key selects matching answer choice (1-indexed -> answer:0/1/2)
+    const q = model.question(model.lesson(progress()), 'picture');
+    press(String(q.answer + 1));
+    await new Promise(r => setImmediate(r));
+    expect(model.lesson(progress()).answered).toBe(true);
+    // 'Enter' dispatched directly on <button data-do="next"> does NOT double-fire via our keydown shortcut
+    const nextBtn = find('[data-do="next"]');
+    press('Enter', {}, nextBtn);
+    await new Promise(r => setImmediate(r));
+    expect(model.lesson(progress()).step).toBe(1);
+    // 'Enter' on non-button advances cleanly to step 2
+    press('Enter');
+    await new Promise(r => setImmediate(r));
+    expect(model.lesson(progress()).step).toBe(2);
+    // Quiet mode disables 'r' replay
+    await click('quiet');
+    const quietClips = clips.length;
+    press('r');
+    await new Promise(r => setImmediate(r));
+    expect(clips).toHaveLength(quietClips);
+    // Inputs ignore learn-screen keyboard shortcuts ('1', 'r', 'Enter')
+    await click('quiet');
+    const input = win.document.createElement('input');
+    win.document.body.appendChild(input);
+    const stepBeforeInput = model.lesson(progress()).step;
+    const clipsBeforeInput = clips.length;
+    press('r', {}, input);
+    press('1', {}, input);
+    press('Enter', {}, input);
+    await new Promise(r => setImmediate(r));
+    expect(clips).toHaveLength(clipsBeforeInput);
+    expect(model.lesson(progress()).step).toBe(stepBeforeInput);
+    expect(model.lesson(progress()).answered).toBe(false);
+    input.remove();
+  });
+
+  it('speaks hint clues on wrong try and plays recorded English MP3 when hint reveals a @card or answerClip', async () => {
+    const spoken = [];
+    const { click, clips, progress, find } = launch('?lang=en', w => {
+      w.speechSynthesis = {
+        getVoices: () => [{ lang: 'en-US', localService: true }],
+        speak: utt => spoken.push(utt.text),
+        cancel: vi.fn()
+      };
+      w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    });
+    await click('goal:english');
+    await click('next');
+    // Step 1 is a picture question (target is @card)
+    const picLesson = model.lesson(progress());
+    const picQ = model.question(picLesson, 'picture');
+    const picTarget = course.cards[picQ.choices[picQ.answer].slice(1)];
+    await click('answer:' + ((picQ.answer + 1) % picQ.choices.length));
+    expect(find('.tip [data-do="play:hint"]')).toBeTruthy();
+    const beforeTryHint = clips.length;
+    await click('play:hint');
+    expect(clips).toHaveLength(beforeTryHint);
+    expect(spoken.at(-1)).toBe(picQ.why || course.cards[picQ.listen || picQ.card]?.example);
+    // Revealing hint plays the @card recorded English MP3
+    await click('hint');
+    await click('play:hint');
+    expect(clips.at(-1).src).toBe('./' + picTarget.audio);
+    // Quiet mode hides the spoken hint button
+    await click('quiet');
+    expect(find('.tip [data-do="play:hint"]')).toBeNull();
+    await click('quiet');
+    await click('answer:' + picQ.answer);
+    // Switch to 'route' topic to verify answerClip MP3 on revealed reply hint + q.match exclusion on apply
+    await click('menu');
+    await click('focus');
+    await click('unit:route');
+    let stage = '';
+    while (stage !== 'reply') {
+      await click('next');
+      const cur = model.lesson(progress());
+      stage = model.activities(cur, progress().short)[cur.step];
+      if (stage !== 'reply') {
+        const q = model.question(cur, stage);
+        if (q.choices && !cur.answered) await click('answer:' + q.answer);
+      }
+    }
+    const replyQ = model.question(model.lesson(progress()), 'reply');
+    const answerVal = replyQ.choices[replyQ.answer];
+    expect(course.answerClips[answerVal]).toBeTruthy();
+    await click('hint');
+    await click('play:hint');
+    expect(clips.at(-1).src).toBe('./pae_bridge_audio/' + course.answerClips[answerVal] + '.mp3');
+    // Apply (q.match) stage keeps .tip audio-free (no redundant play:hint)
+    await click('answer:' + replyQ.answer);
+    while (stage !== 'apply') {
+      await click('next');
+      const cur = model.lesson(progress());
+      stage = model.activities(cur, progress().short)[cur.step];
+      if (stage !== 'apply') {
+        const q = model.question(cur, stage);
+        if (q.choices && !cur.answered) await click('answer:' + q.answer);
+      }
+    }
+    await click('hint');
+    expect(find('.tip')).toBeTruthy();
+    expect(find('.tip [data-do="play:hint"]')).toBeNull();
+  });
+
+  it('supports Reading Comfort toggles (largeText & highContrast), backward-compatible restore, and endVisit reset', async () => {
+    const { win, click, progress, button } = launch('?lang=en');
+    const rootEl = win.document.documentElement;
+    expect(rootEl.dataset.large).toBe('');
+    expect(rootEl.dataset.contrast).toBe('');
+    await click('goal:english');
+    await click('menu');
+    expect(button('large').getAttribute('aria-pressed')).toBe('false');
+    expect(button('contrast').getAttribute('aria-pressed')).toBe('false');
+    await click('large');
+    expect(button('large').getAttribute('aria-pressed')).toBe('true');
+    expect(win.document.activeElement).toBe(button('large'));
+    expect(rootEl.dataset.large).toBe('true');
+    expect(progress().large).toBe(true);
+    await click('contrast');
+    expect(button('contrast').getAttribute('aria-pressed')).toBe('true');
+    expect(win.document.activeElement).toBe(button('contrast'));
+    expect(rootEl.dataset.contrast).toBe('high');
+    expect(progress().contrast).toBe(true);
+    // Backward-compatible restore for older v1 backups omitting large/contrast
+    const saved = progress();
+    expect(model.restore(saved)).toMatchObject({ large: true, contrast: true });
+    const legacy = JSON.parse(JSON.stringify(saved));
+    delete legacy.large;
+    delete legacy.contrast;
+    expect(model.restore(legacy)).toMatchObject({ large: false, contrast: false });
+    // Switching people (endVisit) resets reading comfort for the next borrower
+    await click('people');
+    expect(win.document.body.dataset.screen).toBe('people');
+    expect(rootEl.dataset.large).toBe('');
+    expect(rootEl.dataset.contrast).toBe('');
+  });
+
+  it('only uses matching local voices and provides a native-language text fallback when recordings are unavailable', async () => {
     const speak = vi.fn();
     const { click, clips, find } = launch('', w => {
+      const Base = w.Audio;
+      w.Audio = class extends Base {
+        play() {
+          if (/\/(?:fa|rn)\//.test(this.src)) return Promise.reject(Error('offline'));
+          return super.play();
+        }
+      };
       w.speechSynthesis = { getVoices: () => [{lang:'fa-IR',localService:false},{lang:'rn',localService:true}], speak, cancel: vi.fn() };
       w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
     });
@@ -634,8 +1177,16 @@ describe('Guided visits and private learning records', () => {
     expect(clips.at(-1).src).toBe('./pae_multilingual_audio/ar/pb-pol-09.mp3');
   });
 
-  it('places missing-voice and quiet-mode preview notices inline without obscuring language choices or writing storage', async () => {
-    const { win, click, find, button, clips, progress } = launch('?shared=1&lang=fr');
+  it('places unavailable-audio and quiet-mode preview notices inline without obscuring language choices or writing storage', async () => {
+    const { win, click, find, button, clips, progress } = launch('?shared=1&lang=fr', w => {
+      const Base = w.Audio;
+      w.Audio = class extends Base {
+        play() {
+          if (/\/(?:km|rn|ps|fa)\//.test(this.src)) return Promise.reject(Error('offline'));
+          return super.play();
+        }
+      };
+    });
     const storage = JSON.stringify(win.localStorage);
     await click('language');
     const note = find('#message');
@@ -673,6 +1224,77 @@ describe('Guided visits and private learning records', () => {
     expect(find('[aria-describedby="message"]')).toBeNull();
     expect(JSON.stringify(win.localStorage)).toBe(storage);
     expect(progress()).toBeUndefined();
+  });
+
+  it('dismisses open inline language notices and the goal sample box on Escape before leaving the screen', async () => {
+    const { win, click, find, button } = launch('', w => {
+      const Base = w.Audio;
+      w.Audio = class extends Base {
+        play() {
+          if (this.src.includes('/km/')) return Promise.reject(Error('offline'));
+          return super.play();
+        }
+      };
+    });
+    await click('play:preview-km');
+    const note = find('#message');
+    const preview = button('play:preview-km');
+    expect(note.hidden).toBe(false);
+    expect(preview.getAttribute('aria-describedby')).toBe('message');
+    win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(win.document.body.dataset.screen).toBe('language');
+    expect(note.hidden).toBe(true);
+    expect(find('[aria-describedby="message"]')).toBeNull();
+    expect(win.document.activeElement).toBe(preview);
+    await click('language:en');
+    await click('help');
+    expect(find('#help-box').hidden).toBe(false);
+    expect(find('#help-choose').getAttribute('aria-expanded')).toBe('true');
+    win.document.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(win.document.body.dataset.screen).toBe('goal');
+    expect(find('#help-box').hidden).toBe(true);
+    expect(find('#help-choose').getAttribute('aria-expanded')).toBe('false');
+    expect(win.document.activeElement).toBe(find('#help-choose'));
+  });
+
+  it('suppresses false offline audio warnings when Web Audio decodes verified saved MP3 bytes', async () => {
+    const file = 'pae_bridge_audio/intro.mp3';
+    const bytes = readFileSync(resolve(root, file));
+    const catalog = { version: 'b'.repeat(20), files: { [file]: digest(bytes, 'base64') } };
+    let receive, canDecode = true;
+    const closed = vi.fn(async () => {});
+    const controller = { scriptURL: 'https://example.test/learning/pae-offline-sw.js' };
+    const { click, find } = launch('?lang=en', w => {
+      Object.defineProperty(w, 'isSecureContext', { value: true });
+      Object.defineProperty(w, 'crypto', { value: webcrypto });
+      Object.defineProperty(w.navigator, 'serviceWorker', { value: {
+        controller, addEventListener: (_, fn) => { receive = fn; }, getRegistration: async () => null
+      } });
+      w.caches = { match: async (url, opts) => opts.cacheName.endsWith('catalog') ?
+        { json: async () => catalog } : new Response(bytes) };
+      w.Blob = Blob;
+      w.URL.createObjectURL = () => 'blob:probe';
+      w.URL.revokeObjectURL = vi.fn();
+      w.Audio = class {
+        load() { queueMicrotask(() => this.onerror?.()); }
+        pause() {}
+      };
+      w.AudioContext = class {
+        async decodeAudioData() {
+          if (!canDecode) throw Error('No MP3 codec');
+          return { duration: 1.2 };
+        }
+        close = closed;
+      };
+    });
+    await click('offline');
+    await receive({ source: controller, data: { type: 'PAE_OFFLINE_READY', lang: 'en', ready: true, present: true } });
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledTimes(1));
+    expect(find('#audio-warning').hidden).toBe(true);
+    canDecode = false;
+    await receive({ source: controller, data: { type: 'PAE_OFFLINE_STATUS', lang: 'en', ready: true, present: true, verify: true } });
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledTimes(2));
+    expect(find('#audio-warning').hidden).toBe(false);
   });
 
   it('announces English captions in English, then switches back to the language of the feedback', async () => {
@@ -726,6 +1348,33 @@ describe('Guided visits and private learning records', () => {
     expect(find('#receipt').textContent).toContain(course.ui.en.review);
     expect(find('.evidence').textContent).toContain('Nice to meet you.');
     expect(find('#receipt').textContent).toContain(course.ui.en.evidence);
+  });
+
+  it('offers a 1-tap zero-PII Print summary slip on My learning record with a paper-only name line and honest disclaimer', async () => {
+    for (const code of ['en', 'fa']) {
+      const printed = vi.fn();
+      const { win, click, find, button } = launch('?lang=' + code, w => { w.print = printed; });
+      await click('goal:english');
+      await click('menu');
+      await click('record');
+      const printBtn = button('print');
+      expect(printBtn, code).toBeTruthy();
+      expect(printBtn.textContent, code).toBe(course.ui[code].printSummary);
+      const receipt = find('#receipt');
+      expect(receipt.querySelectorAll('input, textarea'), code).toHaveLength(0);
+      const slipLine = receipt.querySelector('.slip-name');
+      expect(slipLine, code).toBeTruthy();
+      expect(slipLine.textContent).toMatch(/paper only/i);
+      expect(slipLine.querySelector('.slip-blank')).toBeTruthy();
+      expect(receipt.querySelector('.disclaimer').textContent, code).toBe(course.ui[code].personal);
+      await click('print');
+      expect(printed).toHaveBeenCalledOnce();
+      // Teacher review keeps its own print label and does not inject the personal slip name line.
+      await click('review');
+      expect(find('#receipt .slip-name')).toBeNull();
+    }
+    expect(html).toMatch(/\.slip-name\s*\{[^}]*display:\s*none/);
+    expect(html).toMatch(/@media print\s*\{[\s\S]*\.slip-name\s*\{[^}]*display:\s*flex/);
   });
 
   it('lets a visitor change the picker language and begin quietly without opening someone else’s record', async () => {
@@ -1015,7 +1664,7 @@ describe('Voluntary pilot reporting', () => {
     const words = Object.values(course.cards).filter(item => item.meaning);
     expect(el('language').options.length).toBe(course.languages.length);
     expect(el('rows').textContent).toContain(course.ui.pt.lab);
-    for (const { code, recorded, dir, voiceNote, libraryNote } of course.languages) {
+    for (const { code, recorded, libraryRecorded, dir, voiceNote, libraryNote } of course.languages) {
       choose('language', code);
       choose('section', 'all');
       const keys = Object.keys(course.ui.en);
@@ -1025,12 +1674,12 @@ describe('Voluntary pilot reporting', () => {
       expect(localText()).toEqual(words.map(w => code === 'en' ? w.example || w.en : w.meaning[code]));
       const buttons = el('rows').querySelectorAll('li > div:last-child button');
       expect(buttons.length).toBe(recorded && code !== 'en' ? words.length : 0);
-      if (buttons.length) expect(words.every(w => existsSync(resolve(root, w.native.replace('@', code))))).toBe(true);
+      if (buttons.length) expect(words.every(w => existsSync(resolve(root, (libraryRecorded ? w.native : w.extraNative).replace('@', code))))).toBe(true);
     }
     choose('section', 'replies');
     const captions = JSON.parse(read('dev-tools/pae-study/bridge/answer-clips.json'));
     expect(localText()).toEqual(Object.values(captions).map(row => row[1]));
-    expect(el('rows').querySelectorAll('button')).toHaveLength(29);
+    expect(el('rows').querySelectorAll('button')).toHaveLength(Object.keys(captions).length);
     expect(el('rows').lastElementChild.lastElementChild.querySelector('span').lang).toBe('en');
     expect(w.localStorage.length + w.sessionStorage.length).toBe(0);
   }, 30000);

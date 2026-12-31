@@ -19,10 +19,11 @@ const hash = (bytes, encoding = 'hex') => createHash('sha256').update(bytes).dig
 const sessions = [];
 let Hub;
 
-function openFile({ scores, beforeParse, html = page } = {}) {
+function openFile({ scores, beforeParse, html = page, url } = {}) {
   if (scores) html = html.replace('id="pae-start" type="application/json">{}', () =>
     'id="pae-start" type="application/json">' + JSON.stringify(scores).replace(/</g, '\\u003c'));
   const { window: win } = new JSDOM(html, {
+    ...(url ? { url } : {}),
     runScripts: 'dangerously',
     beforeParse(w) {
       w.scrollTo = vi.fn();
@@ -244,11 +245,1086 @@ describe('Adult education offline study file', () => {
     const html = await save.mock.calls[0][0].text();
     expect(html.includes('never-include')).toBe(false);
     expect(JSON.parse(html.match(/id="pae-start" type="application\/json">(.*?)<\/script>/)[1])).toEqual({
-      pack: casas.id, marks: { 'hiset-001': true, 'casas-001': false }, spoken: { correct: 9, total: 10 },
+      pack: casas.id,
+      marks: { 'hiset-001': true, 'casas-001': false },
+      spoken: { correct: 9, total: 10 },
+      spacedReview: {
+        'hiset-001': { box: 3, misses: 0, highConfidenceMiss: false, lastConfidence: '', seq: 1 },
+        'casas-001': { box: 1, misses: 1, highConfidenceMiss: false, lastConfidence: '', seq: 2 },
+      },
     });
     const { $ } = openFile({ html });
     expect($('coverage').textContent).toBe('1 of 100 tried');
     expect($('last-oral').textContent).toContain('9 of 10');
+  });
+
+  it('renders the 6-drill offline typing sandbox, tracks live accuracy/WPM, and intercepts #typing-link when offline, on file:, or SW-cached', () => {
+    const { win, $, click } = openFile({ url: 'https://alloflow.example/pae-library.html' });
+    click('studio-tab-diglit');
+    expect($('diglit-typing-sandbox')).not.toBeNull();
+    expect($('diglit-typing-picker').children).toHaveLength(6);
+    expect($('diglit-typing-completed').textContent).toBe('0 of 6 drills completed');
+    expect($('typing-link').getAttribute('href')).toBe('./tool-typing-practice.html');
+
+    const target = $('diglit-typing-target').textContent;
+    expect(target).toBe('Alex Rivera - Student Intake Form');
+
+    // Partial input with 1 typo -> live character classes & accuracy
+    const input = $('diglit-typing-input');
+    input.value = 'Alex X';
+    input.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect($('diglit-typing-target').querySelectorAll('.typing-char.ok')).toHaveLength(5);
+    expect($('diglit-typing-target').querySelectorAll('.typing-char.wrong')).toHaveLength(1);
+    expect($('diglit-typing-accuracy').textContent).toBe('Accuracy: 83%');
+    expect($('diglit-typing-feedback').classList.contains('is-mismatch')).toBe(true);
+
+    // Exact match -> 100% accuracy, WPM readout, and completed counter increment
+    input.value = target;
+    input.dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect($('diglit-typing-accuracy').textContent).toBe('Accuracy: 100%');
+    expect($('diglit-typing-wpm').textContent).toMatch(/^WPM: \d+$/);
+    expect($('diglit-typing-completed').textContent).toBe('1 of 6 drills completed');
+    expect($('diglit-typing-feedback').textContent).toContain('Exact match!');
+
+    // Clear resets input & live metrics
+    click('diglit-typing-clear');
+    expect(input.value).toBe('');
+    expect($('diglit-typing-accuracy').textContent).toBe('Accuracy: —');
+    expect($('diglit-typing-wpm').textContent).toBe('WPM: 0');
+
+    // Next drill advances cleanly to drill 2
+    click('diglit-typing-next');
+    expect($('diglit-typing-drill-title').textContent).toContain('Portland Address');
+    expect($('diglit-typing-target').textContent).toContain('Portland, ME 04101');
+
+    // Online without SW cache: #typing-link is NOT intercepted by our handler
+    let preventedOnline = null;
+    const stopNav = ev => {
+      preventedOnline = ev.defaultPrevented;
+      ev.preventDefault();
+    };
+    win.document.addEventListener('click', stopNav);
+    $('typing-link').dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+    win.document.removeEventListener('click', stopNav);
+    expect(preventedOnline).toBe(false);
+
+    // Offline (!navigator.onLine): #typing-link IS intercepted and focuses typing drill
+    Object.defineProperty(win.navigator, 'onLine', { configurable: true, value: false });
+    const offlineClick = new win.MouseEvent('click', { bubbles: true, cancelable: true });
+    $('typing-link').dispatchEvent(offlineClick);
+    expect(offlineClick.defaultPrevented).toBe(true);
+    expect(win.document.activeElement).toBe($('diglit-typing-input'));
+    expect($('status').textContent).toMatch(/offline typing drill/i);
+
+    // file: protocol also intercepts #typing-link
+    const fileWin = openFile({ url: 'file:///C:/pae/pae-library.html' });
+    fileWin.click('studio-tab-diglit');
+    const fileClick = new fileWin.win.MouseEvent('click', { bubbles: true, cancelable: true });
+    fileWin.$('typing-link').dispatchEvent(fileClick);
+    expect(fileClick.defaultPrevented).toBe(true);
+    expect(fileWin.win.document.activeElement).toBe(fileWin.$('diglit-typing-input'));
+  });
+
+  it('boots km/rn/ps/fa natively across all 16 library languages with dir=rtl for fa/ps, hidden fallback banner, return link preservation, and pae_bridge_audio/ routing', () => {
+    const kmPlayed = [];
+    const km = openFile({
+      url: 'https://alloflow.example/pae-library.html?lang=km',
+      beforeParse(w) {
+        w.Audio = class {
+          constructor(src = '') { this.src = src; this.paused = true; }
+          canPlayType(type) { return type === 'audio/mpeg' ? 'probably' : ''; }
+          play() { this.paused = false; kmPlayed.push(this.src); return Promise.resolve(); }
+          pause() { this.paused = true; }
+          removeAttribute() {}
+        };
+      },
+    });
+    expect(km.win.document.documentElement.lang).toBe('km');
+    expect(km.win.document.documentElement.getAttribute('dir')).toBe('ltr');
+    expect(km.$('ui-lang').value).toBe('km');
+    expect(km.$('pae-guided-lang-banner').hidden).toBe(true);
+    expect(km.$('pae-return-guided').href).toBe('https://alloflow.example/pae-study.html?lang=km');
+
+    // Phrasebook routes Khmer audio through pae_bridge_audio/km/ (both reused card-* and new lib-pb-* clips)
+    km.click('studio-tab-esol');
+    const kmPbButtons = Array.from(km.$('pb-grid').querySelectorAll('button[data-pb-listen-lang="km"]'));
+    expect(kmPbButtons.length).toBeGreaterThan(0);
+    kmPbButtons[0].click();
+    expect(kmPlayed[0]).toMatch(/^\.\/pae_bridge_audio\/km\/(?:card-|lib-pb-)[a-z0-9_-]+\.mp3$/);
+
+    const faPlayed = [];
+    const fa = openFile({
+      url: 'https://alloflow.example/pae-library.html?lang=fa&shared=1',
+      beforeParse(w) {
+        w.Audio = class {
+          constructor(src = '') { this.src = src; this.paused = true; }
+          canPlayType(type) { return type === 'audio/mpeg' ? 'probably' : ''; }
+          play() { this.paused = false; faPlayed.push(this.src); return Promise.resolve(); }
+          pause() { this.paused = true; }
+          removeAttribute() {}
+        };
+      },
+    });
+    expect(fa.win.document.documentElement.lang).toBe('fa');
+    expect(fa.win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect(fa.$('ui-lang').value).toBe('fa');
+    expect(fa.$('pae-guided-lang-banner').hidden).toBe(true);
+    expect(fa.$('pae-return-guided').href).toBe('https://alloflow.example/pae-study.html?lang=fa&shared=1');
+
+    // Persian phrasebook & pre-literate sight-word gloss buttons route to pae_bridge_audio/fa/ with RTL gloss
+    fa.click('studio-tab-esol');
+    const faPbButtons = Array.from(fa.$('pb-grid').querySelectorAll('button[data-pb-listen-lang="fa"]'));
+    expect(faPbButtons.length).toBeGreaterThan(0);
+    faPbButtons[0].click();
+    expect(faPlayed[0]).toMatch(/^\.\/pae_bridge_audio\/fa\/(?:card-|lib-pb-)[a-z0-9_-]+\.mp3$/);
+
+    const faGlossBtn = fa.$('prelit-sight-grid').querySelector('button[data-prelit-gloss-lang="fa"]');
+    expect(faGlossBtn).not.toBeNull();
+    expect(fa.$('prelit-sight-grid').querySelector('.prelit-gloss').getAttribute('dir')).toBe('rtl');
+    faGlossBtn.click();
+    expect(faPlayed[1]).toMatch(/^\.\/pae_bridge_audio\/fa\/(?:card-|lib-prelit-)[a-z0-9_-]+\.mp3$/);
+
+    // Switching UI language updates the top return link while keeping shared=1
+    fa.$('ui-lang').value = 'ar';
+    fa.$('ui-lang').dispatchEvent(new fa.win.Event('change', { bubbles: true }));
+    expect(fa.$('pae-guided-lang-banner').hidden).toBe(true);
+    expect(fa.$('pae-return-guided').href).toBe('https://alloflow.example/pae-study.html?lang=ar&shared=1');
+
+    // Hash fallback (#lang=ps) boots RTL Pashto natively; ?lang=rn boots LTR Kirundi natively
+    const ps = openFile({ url: 'https://alloflow.example/pae-library.html#lang=ps' });
+    expect(ps.win.document.documentElement.lang).toBe('ps');
+    expect(ps.win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect(ps.$('pae-guided-lang-banner').hidden).toBe(true);
+    expect(ps.$('pae-return-guided').href).toBe('https://alloflow.example/pae-study.html?lang=ps');
+
+    const rn = openFile({ url: 'https://alloflow.example/pae-library.html?lang=rn' });
+    expect(rn.win.document.documentElement.lang).toBe('rn');
+    expect(rn.win.document.documentElement.getAttribute('dir')).toBe('ltr');
+    expect(rn.$('pae-guided-lang-banner').hidden).toBe(true);
+    expect(rn.$('pae-return-guided').href).toBe('https://alloflow.example/pae-study.html?lang=rn');
+  });
+
+  it('shows a storage-full message on PAE_OFFLINE_ERROR { quota: true }, calls navigator.storage.persist() strictly opt-in on PAE_OFFLINE_READY, and supports #pae-offline-verify-btn SHA-256 checks', async () => {
+    const swListeners = [];
+    const postedToWorker = [];
+    const persist = vi.fn(async () => true);
+    const estimate = vi.fn(async () => ({ usage: 12000000, quota: 250000000 }));
+    const activeWorker = {
+      scriptURL: 'https://alloflow.example/pae-offline-sw.js',
+      postMessage: vi.fn(msg => postedToWorker.push(msg)),
+    };
+    const reg = { scope: 'https://alloflow.example/pae-', active: activeWorker };
+    const { win, $ } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        Object.defineProperty(w.navigator, 'serviceWorker', {
+          configurable: true,
+          value: {
+            getRegistration: vi.fn(async () => reg),
+            addEventListener(type, fn) {
+              if (type === 'message') swListeners.push(fn);
+            },
+          },
+        });
+        Object.defineProperty(w.navigator, 'storage', {
+          configurable: true,
+          value: { persist, estimate },
+        });
+      },
+    });
+
+    // Never calls storage.persist() on page load or passive status checks
+    expect(persist).not.toHaveBeenCalled();
+    expect($('pae-offline-verify-btn').hidden).toBe(true);
+    for (const fn of swListeners) {
+      fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_STATUS', ready: true, cached: 239, total: 239 } });
+    }
+    expect(persist).not.toHaveBeenCalled();
+    expect($('pae-offline-verify-btn').hidden).toBe(false);
+
+    // Clicking Verify saved files sends CHECK_PAE_OFFLINE with verify: true, tracks progress, and finishes cleanly
+    $('pae-offline-verify-btn').click();
+    await vi.waitFor(() => expect(postedToWorker.some(m => m.type === 'CHECK_PAE_OFFLINE' && m.verify === true)).toBe(true));
+    expect(postedToWorker.find(m => m.verify === true)).toEqual({
+      type: 'CHECK_PAE_OFFLINE',
+      mode: 'library',
+      homeLang: 'en',
+      verify: true,
+    });
+    expect($('pae-offline-verify-btn').disabled).toBe(true);
+    for (const fn of swListeners) {
+      fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_PROGRESS', verify: true, cached: 120, total: 239, lang: 'en' } });
+    }
+    expect($('pae-offline-status').textContent).toContain('Verifying saved offline files');
+    expect($('pae-offline-status').textContent).toContain('120 / 239');
+    for (const fn of swListeners) {
+      fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_STATUS', verify: true, ready: true, cached: 239, total: 239, lang: 'en' } });
+    }
+    expect($('pae-offline-verify-btn').disabled).toBe(false);
+    expect($('pae-offline-status').classList.contains('is-ready')).toBe(true);
+    expect($('pae-offline-status').textContent).toContain('Verified saved offline files');
+
+    // Missing/damaged files during verification report an error and re-enable buttons for repair
+    $('pae-offline-verify-btn').click();
+    await vi.waitFor(() => expect($('pae-offline-verify-btn').disabled).toBe(true));
+    for (const fn of swListeners) {
+      fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_STATUS', verify: true, ready: false, present: true, cached: 237, total: 239, lang: 'en' } });
+    }
+    expect($('pae-offline-verify-btn').disabled).toBe(false);
+    expect($('pae-offline-status').classList.contains('is-error')).toBe(true);
+    expect($('pae-offline-status').textContent).toContain('237 / 239');
+
+    // Restore ready state so #typing-link intercepts to offline typing drill
+    for (const fn of swListeners) {
+      fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_STATUS', ready: true, cached: 239, total: 239 } });
+    }
+    const swClick = new win.MouseEvent('click', { bubbles: true, cancelable: true });
+    $('typing-link').dispatchEvent(swClick);
+    expect(swClick.defaultPrevented).toBe(true);
+
+    // Quota error shows dedicated low-storage guidance instead of generic connection error
+    for (const fn of swListeners) {
+      fn({ origin: 'https://alloflow.example', data: { type: 'PAE_OFFLINE_ERROR', quota: true, lang: 'en', library: true } });
+    }
+    expect($('pae-offline-status').classList.contains('is-error')).toBe(true);
+    expect($('pae-offline-status').textContent).toBe(
+      'Browser storage is full. Free space on this device or download the smaller Guided pack (~9 MB) instead.'
+    );
+    expect($('status').textContent).toContain('Browser storage is full');
+
+    // Opt-in PAE_OFFLINE_READY calls navigator.storage.persist() once, renders per-language chips + storage estimate
+    for (const fn of swListeners) {
+      fn({
+        origin: 'https://alloflow.example',
+        data: {
+          type: 'PAE_OFFLINE_READY',
+          cached: 239,
+          total: 239,
+          lang: 'en',
+          savedLangs: ['en', 'so', 'fa'],
+          available: ['en', 'so', 'fa'],
+          cachedFiles: 239,
+          cachedBytes: 5570500,
+          langBytes: { en: 0, so: 2150400, fa: 3420100 },
+        },
+      });
+    }
+    expect(persist).toHaveBeenCalledOnce();
+    expect($('pae-offline-status').classList.contains('is-ready')).toBe(true);
+    expect($('pae-offline-saved-langs').hidden).toBe(false);
+    expect($('pae-offline-lang-chips').querySelectorAll('.pae-offline-lang-chip')).toHaveLength(3);
+    // Core English chip is protected (zero remove button)
+    const enChip = $('pae-offline-lang-chips').querySelector('[data-saved-lang="en"]');
+    expect(enChip.classList.contains('is-core')).toBe(true);
+    expect(enChip.querySelector('button[data-remove-lang]')).toBeNull();
+    // Storage estimate readout rendered asynchronously via navigator.storage.estimate()
+    await vi.waitFor(() => expect($('pae-offline-storage-estimate').hidden).toBe(false));
+    expect($('pae-offline-storage-estimate').textContent).toContain('~12 MB / 250 MB');
+
+    // Removing Somali sends REMOVE_PAE_LANG { homeLang: 'so', mode: 'library' } and updates chips even when uiLang === 'en'
+    const soRemoveBtn = $('pae-offline-lang-chips').querySelector('button[data-remove-lang="so"]');
+    expect(soRemoveBtn).not.toBeNull();
+    soRemoveBtn.click();
+    await vi.waitFor(() => expect(postedToWorker.some(m => m.type === 'REMOVE_PAE_LANG' && m.homeLang === 'so' && m.mode === 'library')).toBe(true));
+    expect(soRemoveBtn.disabled).toBe(true);
+    for (const fn of swListeners) {
+      fn({
+        origin: 'https://alloflow.example',
+        data: {
+          type: 'PAE_OFFLINE_STATUS',
+          lang: 'so',
+          library: true,
+          ready: true,
+          present: true,
+          removed: true,
+          removedLang: 'so',
+          removedFiles: 45,
+          removedBytes: 2150400,
+          savedLangs: ['en', 'fa'],
+          available: ['en', 'fa'],
+          cachedFiles: 194,
+          cachedBytes: 3420100,
+          langBytes: { en: 0, fa: 3420100 },
+        },
+      });
+    }
+    expect($('pae-offline-lang-chips').querySelectorAll('.pae-offline-lang-chip')).toHaveLength(2);
+    expect($('pae-offline-lang-chips').querySelector('[data-saved-lang="so"]')).toBeNull();
+    expect($('pae-offline-lang-chips').querySelector('[data-saved-lang="en"]')).not.toBeNull();
+    expect($('pae-offline-lang-chips').querySelector('[data-saved-lang="fa"]')).not.toBeNull();
+    expect($('pae-offline-status').textContent).toContain('Language pack removed');
+
+    // Switching UI language to Persian localizes offline chips & storage label cleanly in RTL
+    $('ui-lang').value = 'fa';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    expect(win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect($('pae-offline-storage-estimate').textContent).toContain('حافظه مرورگر مصرف‌شده');
+    expect($('pae-offline-lang-chips').querySelector('[data-saved-lang="en"] .pae-offline-core-tag').textContent).toContain('اصلی');
+  });
+
+  it('decodes cached MP3 blobs via Web Audio when HTMLAudioElement rejects with NotSupportedError and releases AudioContext on stopPlayback()', async () => {
+    const file = 'pae_audio/prelit-alpha-a.mp3';
+    const bytes = readFileSync(resolve(file));
+    const catalog = { version: 'b'.repeat(20), files: { [file]: hash(bytes, 'base64') } };
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const controller = { scriptURL: 'https://alloflow.example/pae-offline-sw.js' };
+
+    const { $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        Object.defineProperty(w, 'crypto', { configurable: true, value: webcrypto });
+        Object.defineProperty(w.navigator, 'serviceWorker', {
+          configurable: true,
+          value: { controller, getRegistration: async () => null, addEventListener: vi.fn() },
+        });
+        w.caches = {
+          match: async (_, opts) => opts.cacheName.endsWith('catalog')
+            ? { json: async () => catalog }
+            : new Response(bytes),
+        };
+        w.Blob = Blob;
+        w.URL.createObjectURL = () => 'blob:cached-mp3';
+        w.URL.revokeObjectURL = vi.fn();
+        w.Audio = class {
+          canPlayType(type) { return type === 'audio/mpeg' ? 'probably' : ''; }
+          play() { return Promise.reject(new w.DOMException('MP3 blob unsupported', 'NotSupportedError')); }
+          pause() {}
+          removeAttribute() {}
+        };
+        w.AudioContext = class {
+          state = 'running';
+          async decodeAudioData(data) {
+            if (hash(Buffer.from(data)) !== hash(bytes)) throw Error('unexpected bytes');
+            return { duration: 1.5 };
+          }
+          close = closeSpy;
+          createBufferSource() {
+            const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+            nodes.push(node);
+            return node;
+          }
+        };
+      },
+    });
+
+    click('studio-tab-esol');
+    const alphaBtn = $('prelit-alpha-grid').querySelector('button');
+    alphaBtn.click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    expect(nodes[0].playbackRate.value).toBe(1);
+    expect($('prelit-audio-stop').hidden).toBe(false);
+
+    // Stopping playback tears down BufferSource and closes AudioContext cleanly
+    click('prelit-audio-stop');
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(nodes[0].disconnect).toHaveBeenCalledOnce();
+    expect(nodes[0].onended).toBeNull();
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect($('prelit-audio-stop').hidden).toBe(true);
+
+    // Natural end also closes AudioContext and hides stop control
+    alphaBtn.click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(2));
+    nodes[1].onended();
+    expect(closeSpy).toHaveBeenCalledTimes(2);
+    expect($('prelit-audio-stop').hidden).toBe(true);
+  });
+
+  it('plays studio MP3s for USCIS Civics Q&A (1.0x/0.75x), N-400 + Voice Simulator, Maine BMV Road Signs, and CASAS Practice from pae_bridge_audio/', async () => {
+    const played = [];
+    const { $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        w.Audio = class {
+          constructor(src = '') {
+            this.src = src;
+            this.playbackRate = 1;
+            this.defaultPlaybackRate = 1;
+            this.paused = true;
+          }
+          canPlayType(type) { return type === 'audio/mpeg' ? 'probably' : ''; }
+          play() {
+            this.paused = false;
+            played.push({ src: this.src, rate: this.playbackRate });
+            return Promise.resolve();
+          }
+          pause() { this.paused = true; }
+          removeAttribute() {}
+        };
+      },
+    });
+
+    click('studio-tab-uscis');
+    const firstTile = $('civics-deck-grid').querySelector('.mod-tile');
+    const firstCivicsButtons = firstTile.querySelector('.actions').querySelectorAll('button');
+    firstCivicsButtons[0].click();
+    firstCivicsButtons[1].click();
+    const pad3 = String(civics[0].id).padStart(3, '0');
+    const expectedCivicsUrl = './pae_bridge_audio/uscis-civics-' + pad3 + '.mp3';
+    expect(played.slice(0, 2)).toEqual([
+      { src: expectedCivicsUrl, rate: 1 },
+      { src: expectedCivicsUrl, rate: 0.75 },
+    ]);
+
+    // USCIS Civics example answer audio (1.0x / 0.75x)
+    const firstCivicsAnsButtons = firstTile.querySelector('details .civics-ans-actions').querySelectorAll('button');
+    firstCivicsAnsButtons[0].click();
+    firstCivicsAnsButtons[1].click();
+    const expectedAnsUrl = './pae_bridge_audio/uscis-civics-ans-' + pad3 + '.mp3';
+    expect(played.slice(2, 4)).toEqual([
+      { src: expectedAnsUrl, rate: 1 },
+      { src: expectedAnsUrl, rate: 0.75 },
+    ]);
+    expect($('uscis-audio-stop').hidden).toBe(false);
+    click('uscis-audio-stop');
+    expect($('uscis-audio-stop').hidden).toBe(true);
+
+    // N-400 Officer practice cards (1.0x / 0.75x + sample reply) + Turn-by-Turn N-400 Voice Simulator (partner + model reply)
+    click('uscis-tab-n400');
+    const firstN400Tile = $('n400-list').querySelector('.mod-tile');
+    const firstN400Buttons = firstN400Tile.querySelector('.actions').querySelectorAll('button');
+    firstN400Buttons[0].click();
+    firstN400Buttons[1].click();
+    firstN400Buttons[2].click();
+    const firstN400DetReplyBtn = firstN400Tile.querySelector('details .n400-ans-actions button');
+    expect(firstN400DetReplyBtn).not.toBeNull();
+    firstN400DetReplyBtn.click();
+    expect(played.slice(4, 8)).toEqual([
+      { src: './pae_bridge_audio/uscis-n400-01.mp3', rate: 1 },
+      { src: './pae_bridge_audio/uscis-n400-01.mp3', rate: 0.75 },
+      { src: './pae_bridge_audio/uscis-ans-n400-01.mp3', rate: 1 },
+      { src: './pae_bridge_audio/uscis-ans-n400-01.mp3', rate: 1 },
+    ]);
+
+    const simPlayBtn = $('n400-voice-sim-mount').querySelector('.pae-vs-play-btn')
+      || Array.from($('n400-voice-sim-mount').querySelectorAll('button')).find(b => /play partner/i.test(b.textContent));
+    expect(simPlayBtn).not.toBeNull();
+    simPlayBtn.click();
+    await vi.waitFor(() => expect(played.length).toBeGreaterThanOrEqual(9));
+    expect(played[8].src).toBe('./pae_bridge_audio/uscis-n400-01.mp3');
+
+    const simModelBtn = $('n400-voice-sim-mount').querySelector('.pae-vs-play-model-btn');
+    expect(simModelBtn).not.toBeNull();
+    expect(simModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/uscis-ans-n400-01.mp3');
+    simModelBtn.click();
+    await vi.waitFor(() => expect(played.length).toBeGreaterThanOrEqual(10));
+    expect(played[9].src).toBe('./pae_bridge_audio/uscis-ans-n400-01.mp3');
+
+    // ESOL Roleplays spoken model reply (1.0x / 0.75x) + Voice Simulator model reply
+    click('studio-tab-esol');
+    const firstRpChoice = $('rp-choices').querySelector('button');
+    expect(firstRpChoice).not.toBeNull();
+    firstRpChoice.click();
+    expect($('rp-feedback').hidden).toBe(false);
+    expect($('rp-hear-ideal').dataset.audioUrl).toBe('./pae_bridge_audio/rp-model-rp-clinic-t1.mp3');
+    click('rp-hear-ideal');
+    click('rp-hear-ideal-slow');
+    expect(played.slice(-2)).toEqual([
+      { src: './pae_bridge_audio/rp-model-rp-clinic-t1.mp3', rate: 1 },
+      { src: './pae_bridge_audio/rp-model-rp-clinic-t1.mp3', rate: 0.75 },
+    ]);
+    expect($('rp-audio-stop').hidden).toBe(false);
+    click('rp-audio-stop');
+    expect($('rp-audio-stop').hidden).toBe(true);
+
+    const rpSimModelBtn = $('rp-voice-sim-mount').querySelector('.pae-vs-play-model-btn');
+    expect(rpSimModelBtn).not.toBeNull();
+    expect(rpSimModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/rp-model-rp-clinic-t1.mp3');
+    const beforeRpSim = played.length;
+    rpSimModelBtn.click();
+    await vi.waitFor(() => expect(played.length).toBeGreaterThan(beforeRpSim));
+    expect(played[played.length - 1].src).toBe('./pae_bridge_audio/rp-model-rp-clinic-t1.mp3');
+
+    // Maine BMV Road Signs study card + Quiz Mode audio + Maine CNA Clinical Math studio audio
+    click('studio-tab-career');
+    const firstSignCard = $('signs-study-grid').querySelector('.sign-card');
+    const firstSignBtns = firstSignCard.querySelectorAll('.actions button');
+    expect(firstSignBtns[0].textContent).toMatch(/Flip for Maine Rule/i);
+    expect(firstSignBtns[1].dataset.audioUrl).toBe('./pae_bridge_audio/bmv-sign-stop.mp3');
+    firstSignBtns[1].click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/bmv-sign-stop.mp3', rate: 1 });
+    expect($('signs-audio-stop').hidden).toBe(false);
+    click('signs-audio-stop');
+    expect($('signs-audio-stop').hidden).toBe(true);
+
+    click('signs-mode-quiz');
+    expect($('signs-q-listen').dataset.audioUrl).toBe('./pae_bridge_audio/bmv-sign-stop.mp3');
+    click('signs-q-listen');
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/bmv-sign-stop.mp3', rate: 1 });
+    click('signs-audio-stop');
+
+    const firstCmBtn = $('cm-list').querySelector('.cm-listen-btn');
+    expect(firstCmBtn).not.toBeNull();
+    expect(firstCmBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cna-math-cm-time-1.mp3');
+    firstCmBtn.click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/cna-math-cm-time-1.mp3', rate: 1 });
+    expect($('cm-audio-stop').hidden).toBe(false);
+    click('cm-audio-stop');
+    expect($('cm-audio-stop').hidden).toBe(true);
+
+    // CASAS STEPS & GOALS Practice Simulator studio audio (1.0x / 0.75x)
+    click('studio-tab-casas');
+    const casasListen = $('casas-v4-sim-mount').querySelector('.pae-casas-listen-btn');
+    const casasSlow = $('casas-v4-sim-mount').querySelector('.pae-casas-listen-slow-btn');
+    expect(casasListen.dataset.audioUrl).toBe('./pae_bridge_audio/casas-prac-casas-a-01.mp3');
+    casasListen.click();
+    casasSlow.click();
+    expect(played.slice(-2)).toEqual([
+      { src: './pae_bridge_audio/casas-prac-casas-a-01.mp3', rate: 1 },
+      { src: './pae_bridge_audio/casas-prac-casas-a-01.mp3', rate: 0.75 },
+    ]);
+    expect($('casas-audio-stop').hidden).toBe(false);
+    click('casas-audio-stop');
+    expect($('casas-audio-stop').hidden).toBe(true);
+
+    // Diagnostic Pre/Post studio audio (Form A item 1)
+    click('studio-tab-dashboard');
+    click('diag-start-a');
+    expect($('diag-listen').dataset.audioUrl).toBe('./pae_bridge_audio/diag-diag-a-01.mp3');
+    click('diag-listen');
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/diag-diag-a-01.mp3', rate: 1 });
+    expect($('diag-audio-stop').hidden).toBe(false);
+    click('diag-audio-stop');
+    expect($('diag-audio-stop').hidden).toBe(true);
+
+    // HiSET Writing Workshop prompt + Passage A & Passage B studio audio
+    click('studio-tab-hiset');
+    expect($('hiset-write-listen').dataset.audioUrl).toBe('./pae_bridge_audio/hiset-write-hiset-transit.mp3');
+    click('hiset-write-listen');
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/hiset-write-hiset-transit.mp3', rate: 1 });
+    expect($('hiset-write-audio-stop').hidden).toBe(false);
+    click('hiset-write-audio-stop');
+    expect($('hiset-write-audio-stop').hidden).toBe(true);
+
+    expect($('hiset-passage-a-listen').dataset.audioUrl).toBe('./pae_bridge_audio/hiset-passage-hiset-transit-a.mp3');
+    expect($('hiset-passage-b-listen').dataset.audioUrl).toBe('./pae_bridge_audio/hiset-passage-hiset-transit-b.mp3');
+    click('hiset-passage-a-listen');
+    click('hiset-passage-b-listen');
+    expect(played.slice(-2)).toEqual([
+      { src: './pae_bridge_audio/hiset-passage-hiset-transit-a.mp3', rate: 1 },
+      { src: './pae_bridge_audio/hiset-passage-hiset-transit-b.mp3', rate: 1 },
+    ]);
+    click('hiset-write-audio-stop');
+
+    // HiSET Simulated Exam question studio audio (same 100 HiSET MCQ clips)
+    click('hiset-exam-start');
+    expect($('hiset-exam-listen').dataset.audioUrl).toMatch(/^\.\/pae_bridge_audio\/mcq-hiset-\d+\.mp3$/);
+    click('hiset-exam-listen');
+    expect(played[played.length - 1].src).toBe($('hiset-exam-listen').dataset.audioUrl);
+    expect($('hiset-exam-audio-stop').hidden).toBe(false);
+    click('hiset-exam-next');
+    expect($('hiset-exam-audio-stop').hidden).toBe(true);
+
+    // NMRC Job Interview sample answer (1.0x / 0.75x) + Voice Simulator modelAudioUrl + Timed CNA/CDL Exams
+    click('studio-tab-career');
+    expect($('nmrc-hear-ans').dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-ans-nmrc-hc-01.mp3');
+    click('nmrc-hear-ans');
+    click('nmrc-hear-ans-slow');
+    expect(played.slice(-2)).toEqual([
+      { src: './pae_bridge_audio/nmrc-ans-nmrc-hc-01.mp3', rate: 1 },
+      { src: './pae_bridge_audio/nmrc-ans-nmrc-hc-01.mp3', rate: 0.75 },
+    ]);
+    expect($('nmrc-audio-stop').hidden).toBe(false);
+    click('nmrc-audio-stop');
+    expect($('nmrc-audio-stop').hidden).toBe(true);
+
+    const nmrcSimModelBtn = $('nmrc-voice-sim-mount').querySelector('.pae-vs-play-model-btn');
+    expect(nmrcSimModelBtn).not.toBeNull();
+    expect(nmrcSimModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-ans-nmrc-hc-01.mp3');
+    const beforeNmrcSim = played.length;
+    nmrcSimModelBtn.click();
+    await vi.waitFor(() => expect(played.length).toBeGreaterThan(beforeNmrcSim));
+    expect(played[played.length - 1].src).toBe('./pae_bridge_audio/nmrc-ans-nmrc-hc-01.mp3');
+
+    const cnaListenBtn = $('cna-timed-exam-mount').querySelector('.pae-exam-listen-btn');
+    expect(cnaListenBtn).not.toBeNull();
+    expect(cnaListenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cna-exam-cna-timed-01.mp3');
+    cnaListenBtn.click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/cna-exam-cna-timed-01.mp3', rate: 1 });
+    expect($('cred-exam-audio-stop').hidden).toBe(false);
+    click('v4-exam-tab-cdl');
+    expect($('cred-exam-audio-stop').hidden).toBe(true);
+    const cdlListenBtn = $('cdl-timed-exam-mount').querySelector('.pae-exam-listen-btn');
+    expect(cdlListenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cdl-exam-cdl-timed-01.mp3');
+    cdlListenBtn.click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/cdl-exam-cdl-timed-01.mp3', rate: 1 });
+    click('cred-exam-audio-stop');
+
+    // Northstar Digital Literacy module + 5 task prompt studio audio (14 modules + 70 tasks)
+    click('studio-tab-diglit');
+    const firstModBtn = $('diglit-grid').querySelector('button');
+    expect(firstModBtn).not.toBeNull();
+    firstModBtn.click();
+    expect($('diglit-listen').dataset.audioUrl).toBe('./pae_bridge_audio/diglit-mod-dl-chromebook.mp3');
+    click('diglit-listen');
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/diglit-mod-dl-chromebook.mp3', rate: 1 });
+    expect($('diglit-audio-stop').hidden).toBe(false);
+    const firstTaskListen = $('diglit-tasks').querySelector('.diglit-task-listen');
+    expect(firstTaskListen).not.toBeNull();
+    expect(firstTaskListen.dataset.audioUrl).toBe('./pae_bridge_audio/diglit-task-dl-chromebook-1.mp3');
+    firstTaskListen.click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/diglit-task-dl-chromebook-1.mp3', rate: 1 });
+    click('diglit-back');
+    expect($('diglit-audio-stop').hidden).toBe(true);
+
+    // Core & Credential MCQ Practice Runner studio audio (600 MCQ clips — even without local Web Speech voices)
+    click('studio-tab-dashboard');
+    click('next-set');
+    expect($('hear-question').hidden).toBe(false);
+    expect($('hear-question').dataset.audioUrl).toMatch(/^\.\/pae_bridge_audio\/mcq-hiset-\d+\.mp3$/);
+    click('hear-question');
+    expect(played[played.length - 1].src).toBe($('hear-question').dataset.audioUrl);
+    expect($('stop-speech').hidden).toBe(false);
+    click('stop-speech');
+    expect($('stop-speech').hidden).toBe(true);
+    click('home');
+
+    // Career Credential MCQ Practice Runner (Maine CNA / CDL-B / ACCUPLACER)
+    click('studio-tab-career');
+    click('cred-practice-btn');
+    expect($('hear-question').hidden).toBe(false);
+    expect($('hear-question').dataset.audioUrl).toMatch(/^\.\/pae_bridge_audio\/mcq-(?:cna|cdl|acc)-\d+\.mp3$/);
+    click('hear-question');
+    expect(played[played.length - 1].src).toBe($('hear-question').dataset.audioUrl);
+    click('home');
+
+    // CASAS Authentic Document question studio audio (36 clips)
+    click('studio-tab-casas');
+    const firstCasasQBtn = $('casas-doc-questions').querySelector('.casas-q-listen');
+    expect(firstCasasQBtn).not.toBeNull();
+    expect(firstCasasQBtn.dataset.audioUrl).toBe('./pae_bridge_audio/casas-doc-q-casas-doc-01-q1.mp3');
+    firstCasasQBtn.click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/casas-doc-q-casas-doc-01-q1.mp3', rate: 1 });
+    expect($('casas-audio-stop').hidden).toBe(false);
+    click('casas-audio-stop');
+    expect($('casas-audio-stop').hidden).toBe(true);
+
+    // ESOL/Workforce module question studio audio (50 clips) + global Escape stop-audio shortcut
+    click('studio-tab-esol');
+    const firstEsolBtn = $('esol-grid').querySelector('button');
+    expect(firstEsolBtn).not.toBeNull();
+    firstEsolBtn.click();
+    const firstEsolQBtn = $('esol-questions').querySelector('.esol-q-listen');
+    expect(firstEsolQBtn).not.toBeNull();
+    expect(firstEsolQBtn.dataset.audioUrl).toBe('./pae_bridge_audio/esol-q-esol-l1-01-1.mp3');
+    firstEsolQBtn.click();
+    expect(played[played.length - 1]).toEqual({ src: './pae_bridge_audio/esol-q-esol-l1-01-1.mp3', rate: 1 });
+    expect($('esol-stop').hidden).toBe(false);
+
+    // Escape on a <select> does not interfere; Escape elsewhere stops active playback cleanly
+    const KbdEvent = $('esol-pace').ownerDocument.defaultView.KeyboardEvent;
+    const escOnSelect = new KbdEvent('keydown', { key: 'Escape', bubbles: true });
+    $('esol-pace').dispatchEvent(escOnSelect);
+    expect($('esol-stop').hidden).toBe(false);
+    const escGlobal = new KbdEvent('keydown', { key: 'Escape', bubbles: true });
+    $('esol-stop').ownerDocument.dispatchEvent(escGlobal);
+    expect($('esol-stop').hidden).toBe(true);
+    click('esol-back');
+  });
+
+  it('filters Phrasebook (English + home language) and USCIS Civics 100 (#number + keyword) live and resets cleanly on clearAllSession()', () => {
+    const { win, $, click } = openFile({ url: 'https://alloflow.example/pae-library.html?lang=fa' });
+
+    // 1. Phrasebook live search in English and Persian + Clear button
+    click('studio-tab-esol');
+    expect($('pb-grid').querySelectorAll('.mod-tile')).toHaveLength(60);
+    expect($('pb-search-clear').hidden).toBe(true);
+
+    $('pb-search').value = 'pharmacy';
+    $('pb-search').dispatchEvent(new win.Event('input', { bubbles: true }));
+    const enMatches = $('pb-grid').querySelectorAll('.mod-tile');
+    expect(enMatches.length).toBeGreaterThan(0);
+    expect(enMatches.length).toBeLessThan(60);
+    expect($('pb-search-clear').hidden).toBe(false);
+    expect($('pb-search-status').textContent).toContain('of 60 phrases match');
+
+    // Clear button restores all 60 phrases
+    click('pb-search-clear');
+    expect($('pb-search').value).toBe('');
+    expect($('pb-search-clear').hidden).toBe(true);
+    expect($('pb-grid').querySelectorAll('.mod-tile')).toHaveLength(60);
+
+    // Persian (fa) home-language search matches RTL phrasebook text
+    const firstFaText = $('pb-grid').querySelector('.pb-home').textContent.trim();
+    const faSnippet = firstFaText.slice(0, 6);
+    $('pb-search').value = faSnippet;
+    $('pb-search').dispatchEvent(new win.Event('input', { bubbles: true }));
+    const faMatches = $('pb-grid').querySelectorAll('.mod-tile');
+    expect(faMatches.length).toBeGreaterThan(0);
+    expect(faMatches.length).toBeLessThan(60);
+
+    // 2. USCIS Civics 100 live search by #number and keyword
+    click('studio-tab-uscis');
+    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(100);
+    $('civics-search').value = '#23';
+    $('civics-search').dispatchEvent(new win.Event('input', { bubbles: true }));
+    const numMatches = $('civics-deck-grid').querySelectorAll('.mod-tile');
+    expect(numMatches).toHaveLength(1);
+    expect(numMatches[0].textContent).toContain('#23');
+    expect($('civics-search-clear').hidden).toBe(false);
+
+    $('civics-search').value = 'Constitution';
+    $('civics-search').dispatchEvent(new win.Event('input', { bubbles: true }));
+    const kwMatches = $('civics-deck-grid').querySelectorAll('.mod-tile');
+    expect(kwMatches.length).toBeGreaterThan(0);
+    expect(kwMatches.length).toBeLessThan(100);
+    expect($('civics-search-status').textContent).toContain('of 100 civics questions match');
+
+    // Empty-state message for non-matching query
+    $('civics-search').value = 'zzzz-no-match-999';
+    $('civics-search').dispatchEvent(new win.Event('input', { bubbles: true }));
+    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(0);
+    expect($('civics-deck-grid').textContent).toMatch(/No civics questions match/i);
+
+    // Next Student / clearAllSession resets both search filters cleanly
+    click('pae-next-student-btn');
+    expect($('pb-search').value).toBe('');
+    expect($('pb-grid').querySelectorAll('.mod-tile')).toHaveLength(60);
+    expect($('civics-search').value).toBe('');
+    expect($('civics-deck-grid').querySelectorAll('.mod-tile')).toHaveLength(100);
+  });
+
+  it('supports Phase 9 per-choice rationales, Leitner Boxes 1-3 spaced review (prioritizing high-confidence misses), domain mastery bars, 1-tap strikethrough, optional confidence check, and zero-localStorage save/restore', async () => {
+    const blobs = [];
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        w.URL.createObjectURL = vi.fn(blob => { blobs.push(blob); return 'blob:phase9-save'; });
+        w.URL.revokeObjectURL = vi.fn();
+      },
+    });
+
+    // 1. Start a 5-question HiSET set
+    click('next-set');
+    const q0 = hiset.items.find(q => q.prompt === $('prompt').textContent);
+    expect(Array.isArray(q0.choiceRationales) && q0.choiceRationales.length === 4).toBe(true);
+
+    // 1-tap choice strikethrough (click + right-click) and auto-restore on radio pick
+    const firstRow = $('options').querySelector('.mcq-choice-row');
+    const firstStrike = firstRow.querySelector('.strike-btn');
+    expect(firstStrike.getAttribute('aria-pressed')).toBe('false');
+    firstStrike.click();
+    expect(firstRow.classList.contains('struck')).toBe(true);
+    expect(firstStrike.getAttribute('aria-pressed')).toBe('true');
+    expect(firstStrike.textContent).toBe('Restore');
+    firstRow.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(firstRow.classList.contains('struck')).toBe(false);
+    expect(firstStrike.getAttribute('aria-pressed')).toBe('false');
+    firstStrike.click();
+    expect(firstRow.classList.contains('struck')).toBe(true);
+    // Picking the struck choice radio auto-restores it and enables Check without requiring confidence
+    firstRow.querySelector('input[type="radio"]').click();
+    expect(firstRow.classList.contains('struck')).toBe(false);
+    expect($('check').disabled).toBe(false);
+
+    // Optional non-blocking confidence toggle (Sure / Unsure / Guessing)
+    const sureBtn = $('confidence-bar').querySelector('[data-confidence="sure"]');
+    const guessBtn = $('confidence-bar').querySelector('[data-confidence="guess"]');
+    sureBtn.click();
+    expect(sureBtn.getAttribute('aria-pressed')).toBe('true');
+    sureBtn.click();
+    expect(sureBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Answer Q0 WRONG without confidence -> regular Box 1 miss
+    const wrong0 = (q0.answerIndex + 1) % 4;
+    $('options').querySelector('input[value="' + wrong0 + '"]').click();
+    click('check');
+    expect($('choice-why').hidden).toBe(false);
+    expect($('choice-why').classList.contains('is-wrong')).toBe(true);
+    expect($('choice-why').textContent).toContain(q0.choiceRationales[wrong0]);
+    expect($('why').textContent).toBe(q0.rationale);
+    expect($('spaced-outcome').hidden).toBe(false);
+    expect($('spaced-outcome').textContent).toContain('1/3');
+    click('advance');
+
+    // Answer Q1 WRONG WITH confidence = Sure -> high-confidence Box 1 miss (highest priority!)
+    const q1 = hiset.items.find(q => q.prompt === $('prompt').textContent);
+    const wrong1 = (q1.answerIndex + 1) % 4;
+    $('options').querySelector('input[value="' + wrong1 + '"]').click();
+    sureBtn.click();
+    expect(sureBtn.getAttribute('aria-pressed')).toBe('true');
+    click('check');
+    expect($('choice-why').textContent).toContain(q1.choiceRationales[wrong1]);
+    expect($('spaced-outcome').classList.contains('is-high-priority')).toBe(true);
+    expect($('spaced-outcome').textContent).toContain('High-priority review');
+    click('advance');
+
+    // Answer Q2 RIGHT with Guessing -> Box 2 (reinforcement due)
+    const q2 = hiset.items.find(q => q.prompt === $('prompt').textContent);
+    $('options').querySelector('input[value="' + q2.answerIndex + '"]').click();
+    guessBtn.click();
+    click('check');
+    expect($('choice-why').classList.contains('is-correct')).toBe(true);
+    expect($('choice-why').textContent).toContain(q2.choiceRationales[q2.answerIndex]);
+    expect($('spaced-outcome').textContent).toContain('2/3');
+    click('advance');
+
+    // Answer Q3 & Q4 RIGHT without guessing -> Box 3 Mastered
+    for (let i = 0; i < 2; i += 1) {
+      const q = hiset.items.find(it => it.prompt === $('prompt').textContent);
+      $('options').querySelector('input[value="' + q.answerIndex + '"]').click();
+      click('check');
+      expect($('spaced-outcome').textContent).toContain('3/3');
+      click('advance');
+    }
+
+    // Review summary includes per-choice distractor rationale for missed items
+    expect($('review').textContent).toContain(q0.choiceRationales[wrong0]);
+    expect($('review').textContent).toContain(q1.choiceRationales[wrong1]);
+    click('done');
+
+    // 2. Domain mastery bars + Review due items (3) button + high-priority aria-label
+    expect($('spaced-review-btn').hidden).toBe(false);
+    expect($('spaced-review-btn').textContent).toBe('Review due items (3)');
+    expect($('spaced-review-btn').getAttribute('aria-label')).toContain('High-priority review');
+    const domCard = $('domains').querySelector('[data-domain="' + q0.domainId + '"]');
+    expect(domCard.querySelector('progress.mastery-meter')).not.toBeNull();
+    expect(domCard.querySelector('.domain-mastery-meta').textContent).toContain('5/20 tried');
+    expect(domCard.querySelector('.domain-mastery-meta').textContent).toContain('2/20 Mastered');
+    expect(domCard.querySelector('.domain-due-pill').textContent).toContain('3 Due for review');
+
+    // 3. Offline backup save/restore preserves Leitner queue via #pae-start with zero localStorage
+    click('save');
+    expect(blobs).toHaveLength(1);
+    const savedHtml = await blobs[0].text();
+    const restored = openFile({ html: savedHtml, url: 'https://alloflow.example/pae-library.html' });
+    expect(restored.$('spaced-review-btn').hidden).toBe(false);
+    expect(restored.$('spaced-review-btn').textContent).toBe('Review due items (3)');
+
+    // 4. Drilling Review due items prioritizes Q1 (high-confidence miss) FIRST, then Q0 (Box 1), then Q2 (Box 2)
+    restored.click('spaced-review-btn');
+    expect(restored.$('position').textContent).toBe('Question 1 of 3');
+    expect(restored.$('prompt').textContent).toBe(q1.prompt);
+    expect(restored.$('spaced-box-badge').hidden).toBe(false);
+    expect(restored.$('spaced-box-badge').textContent).toContain('High-priority review');
+
+    // Answer all 3 due items correctly: Q1 (Box 1 -> 2), Q0 (Box 1 -> 2), Q2 (Box 2 -> 3 Mastered!)
+    const seenOrder = [];
+    for (let i = 0; i < 3; i += 1) {
+      const cur = hiset.items.find(it => it.prompt === restored.$('prompt').textContent);
+      seenOrder.push(cur.id);
+      restored.$('options').querySelector('input[value="' + cur.answerIndex + '"]').click();
+      restored.click('check');
+      restored.click('advance');
+    }
+    expect(seenOrder).toEqual([q1.id, q0.id, q2.id]);
+    restored.click('done');
+    expect(restored.$('retry').hidden).toBe(true);
+    expect(restored.$('spaced-review-btn').hidden).toBe(false);
+    expect(restored.$('spaced-review-btn').textContent).toBe('Review due items (2)');
+
+    // Drill the remaining 2 Box 2 items -> both promote to Box 3 Mastered -> due queue empties!
+    restored.click('spaced-review-btn');
+    for (let i = 0; i < 2; i += 1) {
+      const cur = hiset.items.find(it => it.prompt === restored.$('prompt').textContent);
+      restored.$('options').querySelector('input[value="' + cur.answerIndex + '"]').click();
+      restored.click('check');
+      restored.click('advance');
+    }
+    restored.click('done');
+    expect(restored.$('spaced-review-btn').hidden).toBe(true);
+    expect(restored.$('domains').querySelector('[data-domain="' + q0.domainId + '"] .domain-mastery-meta').textContent).toContain('5/20 Mastered');
+
+    // 5. Localization (Persian RTL) + Next Student wipes Leitner queue cleanly
+    $('ui-lang').value = 'fa';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    expect(win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect($('spaced-review-btn').textContent).toContain('مرور پرسش‌های موعدرسیده (3)');
+    expect($('confidence-label').textContent).toContain('چقدر مطمئن هستید');
+    click('pae-next-student-btn');
+    expect($('spaced-review-btn').hidden).toBe(true);
+  });
+
+  it('ships accurate ~72 MB / ~9 MB offline copy with zero stale sizes and isolates English/numeric fragments cleanly in ar/ps/fa RTL', () => {
+    // 1. Source ui_i18n.json and built pae-library.html contain zero stale ~10 MB / ~6 MB / ~35 MB / 237 studio strings
+    const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+    for (const code of rawI18n.order) {
+      const btn = rawI18n.languages[code].strings.offlineHomeSaveBtn;
+      expect(btn, `${code}.offlineHomeSaveBtn`).toMatch(/72\s*(?:MB|Mo|ميجابايت)/);
+      expect(JSON.stringify(rawI18n.languages[code].strings)).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|约\s*10\s*MB|~6\s*MB|~35\s*MB|237/);
+    }
+    expect(page).not.toMatch(/~10\s*(?:MB|Mo|ميجابايت)|~6\s*MB|~35\s*MB|all 237 studio audio clips/i);
+    expect(page).toContain('~72 MB');
+    expect(page).toContain('Guided pack (~9 MB)');
+
+    // 2. RTL BiDi isolation across fa, ar, ps with active 1-answer domain state
+    for (const rtlLang of ['fa', 'ar', 'ps']) {
+      const { win, $ } = openFile({
+        url: 'https://alloflow.example/pae-library.html?lang=' + rtlLang,
+        scores: { marks: { 'hiset-001': false } },
+      });
+      expect(win.document.documentElement.getAttribute('dir')).toBe('rtl');
+      expect(win.document.documentElement.lang).toBe(rtlLang);
+
+      // English numeric & sentence blocks carry dir="ltr" so numbers and punctuation never invert
+      expect($('coverage').getAttribute('dir')).toBe('ltr');
+      expect($('coverage').textContent).toBe('1 of 100 tried');
+      expect($('track-name').getAttribute('dir')).toBe('ltr');
+      expect($('next-title').getAttribute('dir')).toBe('ltr');
+      expect($('next-reason').getAttribute('dir')).toBe('ltr');
+      expect($('tracks').getAttribute('dir')).toBe('ltr');
+
+      const readingRow = $('domains').querySelector('[data-domain="hiset-reading"]');
+      expect(readingRow.querySelector('h3').getAttribute('dir')).toBe('ltr');
+      expect(readingRow.querySelector('.percent').getAttribute('dir')).toBe('ltr');
+      expect(readingRow.querySelector('.numbers p').getAttribute('dir')).toBe('ltr');
+      expect(readingRow.querySelector('.numbers p').textContent).toBe('0 of 1 correct');
+      expect(readingRow.querySelector('.flag').getAttribute('dir')).toBe('ltr');
+      expect(readingRow.querySelector('.flag').textContent).toBe('Try 4 more');
+      expect(readingRow.querySelectorAll('.domain-mastery-meta bdi[dir="ltr"]').length).toBeGreaterThanOrEqual(3);
+
+      const writingRow = $('domains').querySelector('[data-domain="hiset-writing"]');
+      expect(writingRow.querySelector('.numbers p').getAttribute('dir')).toBe('ltr');
+      expect(writingRow.querySelector('.numbers p').textContent).toBe('20 questions');
+      // High-frequency dashboard chrome is localized (not raw English)
+      expect(writingRow.querySelector('.flag').textContent).not.toBe('Not started');
+      expect(writingRow.querySelector('.domain-practice-btn').textContent).not.toBe('Practice');
+      expect($('interview-title').textContent).not.toBe('Civics mock interview');
+      expect(win.document.querySelector('[data-i18n="howRealTestDifferent"]').textContent).not.toBe('How is the real test different?');
+      expect(win.document.querySelector('.key p[lang="en"]').getAttribute('dir')).toBe('ltr');
+      expect(win.document.querySelector('.interview p[lang="en"]').getAttribute('dir')).toBe('ltr');
+    }
+  });
+
+  it('supports Phase 10 selective per-track offline downloads/removal, LESLLA Survival Numeracy SVG studio, and Zero-PII Waitlist Study Summary Slip', async () => {
+    const swListeners = [];
+    const postedToWorker = [];
+    const played = [];
+    const activeWorker = {
+      scriptURL: 'https://alloflow.example/pae-offline-sw.js',
+      postMessage: vi.fn(msg => postedToWorker.push(msg)),
+    };
+    const reg = { scope: 'https://alloflow.example/pae-', active: activeWorker };
+    const { win, $, click } = openFile({
+      url: 'https://alloflow.example/pae-library.html',
+      beforeParse(w) {
+        Object.defineProperty(w.navigator, 'serviceWorker', {
+          configurable: true,
+          value: {
+            register: vi.fn(async () => reg),
+            getRegistration: vi.fn(async () => reg),
+            addEventListener(type, fn) { if (type === 'message') swListeners.push(fn); },
+          },
+        });
+        w.Audio = class FakeAudio {
+          constructor(src) { this.src = src || ''; this.playbackRate = 1; }
+          canPlayType() { return 'probably'; }
+          play() { played.push({ src: this.src, rate: this.playbackRate }); return Promise.resolve(); }
+          pause() {}
+          removeAttribute() {}
+        };
+      },
+    });
+
+    // 1. Selective Per-Track Offline UI: live trackSizes MB, live fullLibraryBytes MB, save & remove track
+    const emit = data => swListeners.forEach(fn => fn({ origin: 'https://alloflow.example', data }));
+    emit({
+      type: 'PAE_OFFLINE_STATUS',
+      ready: false,
+      present: false,
+      lang: 'en',
+      savedLangs: [],
+      savedTracks: [],
+      trackSizes: { esol: 30800000, hiset: 20500000, uscis: 13100000, workforce: 19100000, diglit: 8400000 },
+      fullLibraryBytes: 71500000,
+      guidedBytes: 7500000,
+    });
+    expect($('pae-offline-save-btn').textContent).toContain('~72 MB');
+    expect($('pae-offline-track-buttons').querySelectorAll('button[data-offline-track]')).toHaveLength(5);
+    const diglitTrackBtn = $('pae-offline-track-buttons').querySelector('[data-offline-track="diglit"]');
+    expect(diglitTrackBtn.textContent).toContain('~8.4 MB');
+    diglitTrackBtn.click();
+    await vi.waitFor(() => expect(postedToWorker.some(m => m.type === 'SAVE_PAE_OFFLINE' && m.mode === 'library' && m.track === 'diglit' && m.homeLang === 'en')).toBe(true));
+
+    emit({
+      type: 'PAE_OFFLINE_READY',
+      ready: true,
+      lang: 'en',
+      track: 'diglit',
+      cached: 86,
+      total: 86,
+      savedLangs: ['en'],
+      savedTracks: ['diglit'],
+      trackSizes: { esol: 30800000, hiset: 20500000, uscis: 13100000, workforce: 19100000, diglit: 8400000 },
+      fullLibraryBytes: 71500000,
+      guidedBytes: 7500000,
+    });
+    expect($('pae-offline-saved-tracks').hidden).toBe(false);
+    const diglitChipRm = $('pae-offline-track-chips').querySelector('button[data-remove-track="diglit"]');
+    expect(diglitChipRm).not.toBeNull();
+    diglitChipRm.click();
+    await vi.waitFor(() => expect(postedToWorker.some(m => m.type === 'REMOVE_PAE_TRACK' && m.track === 'diglit' && m.homeLang === 'en')).toBe(true));
+    emit({
+      type: 'PAE_OFFLINE_STATUS',
+      lang: 'en',
+      ready: true,
+      present: true,
+      removed: true,
+      removedTrack: 'diglit',
+      removedFiles: 84,
+      savedLangs: ['en'],
+      savedTracks: [],
+      trackSizes: { esol: 30800000, hiset: 20500000, uscis: 13100000, workforce: 19100000, diglit: 8400000 },
+      fullLibraryBytes: 71500000,
+      guidedBytes: 7500000,
+    });
+    expect($('pae-offline-saved-tracks').hidden).toBe(true);
+    expect($('pae-offline-lang-chips').querySelector('[data-saved-lang="en"].is-core')).not.toBeNull();
+    expect($('pae-offline-status').textContent).toContain('Track removed');
+
+    // 2. LESLLA Survival Numeracy Interactive Visual Studio (inside Pre-Literate & Phonics section)
+    click('studio-tab-esol');
+    click('prelit-tab-numeracy');
+    expect($('prelit-panel-numeracy').hidden).toBe(false);
+    const numMount = $('prelit-numeracy-mount');
+    expect(numMount.querySelector('.pae-num-visual svg[data-visual-type="money"]')).not.toBeNull();
+    const listenNum = numMount.querySelector('.pae-num-listen-btn');
+    expect(listenNum.dataset.audioUrl).toBe('./pae_bridge_audio/leslla-num-money-01.mp3');
+    listenNum.click();
+    numMount.querySelector('.pae-num-slow-toggle').click();
+    listenNum.click();
+    expect(played.slice(-2)).toEqual([
+      { src: './pae_bridge_audio/leslla-num-money-01.mp3', rate: 1 },
+      { src: './pae_bridge_audio/leslla-num-money-01.mp3', rate: 0.75 },
+    ]);
+    // Answer 1 drill and check immediate choiceRationales feedback
+    numMount.querySelector('[data-choice-idx="0"]').click();
+    expect(numMount.querySelector('.pae-num-fb').hidden).toBe(false);
+    expect(numMount.textContent).toContain('1 of 25 completed');
+
+    // 3. Zero-PII Waitlist Study Summary Slip (accessible from Dashboard & Hours tab, isolated print, wiped on Clear all)
+    click('studio-tab-dashboard');
+    click('dashboard-slip-open-btn');
+    expect($('tab-hours').hidden).toBe(false);
+    expect($('waitlist-slip-preview').textContent).toContain('Math 1/25');
+    // Log 15 min study session -> slip updates live
+    $('tab-hours').querySelector('[data-quick-min="15"]').click();
+    click('add-custom-min');
+    expect($('waitlist-slip-preview').textContent).toContain('0 h 15 min (1 sessions)');
+    // Print 1-Page Intake Slip populates #printed with blank paper-only write-in name line & honest disclaimer
+    click('waitlist-slip-print-btn');
+    expect(win.print).toHaveBeenCalledOnce();
+    expect($('printed').querySelector('.slip-print-sheet')).not.toBeNull();
+    expect($('printed').querySelector('.slip-paper-name-line').textContent).toContain('write on paper only');
+    expect($('printed').textContent).toContain('0 h 15 min');
+    expect($('printed').textContent).toContain('Survival Numeracy: 1/25');
+    expect($('printed').textContent).toContain('Independent self-study practice summary only');
+    expect($('printed').querySelectorAll('input, textarea')).toHaveLength(0);
+
+    // Persian RTL localization of track buttons + slip title
+    $('ui-lang').value = 'fa';
+    $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+    expect(win.document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect($('waitlist-slip-title').textContent).toContain('برگه خلاصه مطالعه');
+    expect($('pae-offline-track-buttons').querySelector('[data-offline-track="diglit"]').textContent).toContain('مهارت‌های دیجیتال');
+
+    // Clear all wipes LESLLA numeracy, hours, slip preview, and #printed cleanly
+    click('pae-next-student-btn');
+    expect($('waitlist-slip-preview').textContent).toContain('0 h 0 min (0 sessions)');
+    expect($('waitlist-slip-preview').textContent).toContain('Math 0/25');
+    expect($('printed').textContent).toBe('');
   });
 });
 

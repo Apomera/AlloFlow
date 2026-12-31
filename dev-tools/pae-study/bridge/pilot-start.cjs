@@ -7,7 +7,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const MarkdownIt = require('markdown-it');
 
-module.exports = function pilotStart(guide, kit, printPhrases = false, languageGuide = false) {
+module.exports = function pilotStart(guide, kit, printPhrases = false, languageGuide = false, tutorGuide = false) {
   const md = new MarkdownIt({ html: false });
   const source = String(guide).replace(/\r\n/g, '\n').replace(/^# [^\n]+\n/, '');
   const tokens = md.parse(source, {});
@@ -39,6 +39,7 @@ module.exports = function pilotStart(guide, kit, printPhrases = false, languageG
     .replace('__PACKET__', () => packet)
     .replace('__LANGUAGES__', languageGuide ? '<a href="staff/PAE-Language-Guide.pdf"><strong>Open the language guide</strong>Point to a language on page one. Use its number to see the invitation · PDF</a>' : '')
     .replace('__PHRASES__', printPhrases ? '<a href="staff/PAE-Everyday-Phrases.pdf"><strong>Print phrase cards</strong>Choose one page per language · PDF</a>' : '')
+    .replace('__TUTOR__', tutorGuide ? '<a href="staff/PAE-Tutor-Companion.pdf"><strong>Print tutor companion</strong>Six 1-on-1 volunteer session sheets · PDF</a>' : '')
     .replace('__NAV__', () => nav.join('\n'))
     .replace('__GUIDE__', () => content);
 };

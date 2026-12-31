@@ -13,10 +13,14 @@
     "vi",
     "zh",
     "ln",
-    "rw"
+    "rw",
+    "km",
+    "rn",
+    "ps",
+    "fa"
   ],
   "intakeAddress": "PAE Learning Lab · Room 2 · 14 Locust St, Portland, ME 04101",
-  "honestTranslationNote": "Community translations cover all 12 official Portland Public Schools vital-document languages to support adult learners; native-speaker review and phrasing suggestions from PAE staff, tutors, and community members are always welcome.",
+  "honestTranslationNote": "Community translations cover all 16 Portland Adult Education learner languages (the 12 official Portland Public Schools vital-document languages plus Khmer, Kirundi, Pashto, and Persian); native-speaker review and phrasing updates from PAE staff, tutors, and community partners are always welcome.",
   "i18n": {
     "en": {
       "code": "en",
@@ -48,7 +52,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Newcomer & Waitlist Starter",
-            "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 12-language everyday phrases.",
+            "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 16-language everyday phrases.",
             "levelBadge": "Pre-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -95,7 +99,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Débutant et liste d’attente",
-            "summary": "Alphabet audio, mots essentiels, panneaux de sécurité à Portland et phrases quotidiennes en 12 langues.",
+            "summary": "Alphabet audio, mots essentiels, panneaux de sécurité à Portland et phrases quotidiennes en 16 langues.",
             "levelBadge": "Pré-alpha / EFL 1–2"
           },
           "work-portland-life": {
@@ -142,7 +146,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Iniciante e Lista de Espera",
-            "summary": "Alfabeto em áudio, palavras essenciais, sinais de segurança em Portland e frases do dia a dia em 12 línguas.",
+            "summary": "Alfabeto em áudio, palavras essenciais, sinais de segurança em Portland e frases do dia a dia em 16 línguas.",
             "levelBadge": "Pré-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -189,7 +193,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Inicio para Recién Llegados y Lista de Espera",
-            "summary": "Alfabeto con audio, palabras esenciales, señales de seguridad de Portland y frases diarias en 12 idiomas.",
+            "summary": "Alfabeto con audio, palabras esenciales, señales de seguridad de Portland y frases diarias en 16 idiomas.",
             "levelBadge": "Pre-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -236,7 +240,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "مسار المبتدئين وقائمة الانتظار",
-            "summary": "الحروف الصوتية، كلمات البقاء اليومية، لافتات السلامة في بورتلاند وعبارات يومية بـ 12 لغة.",
+            "summary": "الحروف الصوتية، كلمات البقاء اليومية، لافتات السلامة في بورتلاند وعبارات يومية بـ 16 لغة.",
             "levelBadge": "ما قبل القراءة / EFL 1–2"
           },
           "work-portland-life": {
@@ -283,7 +287,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Bilowga Cusub iyo Liiska Sugitaanka",
-            "summary": "Alifbeetada codka leh, erayada muhiimka ah, calaamadaha badbaadada Portland iyo weedho 12 luqadood ah.",
+            "summary": "Alifbeetada codka leh, erayada muhiimka ah, calaamadaha badbaadada Portland iyo weedho 16 luqadood ah.",
             "levelBadge": "Bilow / EFL 1–2"
           },
           "work-portland-life": {
@@ -330,7 +334,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Mwanzo kwa Wageni na Orodha ya Kusubiri",
-            "summary": "Alfabeti ya sauti, maneno muhimu ya kila siku, alama za usalama za Portland na misemo ya lugha 12.",
+            "summary": "Alfabeti ya sauti, maneno muhimu ya kila siku, alama za usalama za Portland na misemo ya lugha 16.",
             "levelBadge": "Awali / EFL 1–2"
           },
           "work-portland-life": {
@@ -377,7 +381,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Kòmansman pou Nouvo Vini ak Lis Datant",
-            "summary": "Alfabè ak odyo, mo esansyèl, panno sekirite Portland ak fraz chak jou nan 12 lang.",
+            "summary": "Alfabè ak odyo, mo esansyèl, panno sekirite Portland ak fraz chak jou nan 16 lang.",
             "levelBadge": "Pre-Lit / EFL 1–2"
           },
           "work-portland-life": {
@@ -424,7 +428,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Khởi Đầu Cho Người Mới & Danh Sách Chờ",
-            "summary": "Bảng chữ cái có âm thanh, từ thiết yếu, biển báo an toàn ở Portland và câu giao tiếp 12 ngôn ngữ.",
+            "summary": "Bảng chữ cái có âm thanh, từ thiết yếu, biển báo an toàn ở Portland và câu giao tiếp 16 ngôn ngữ.",
             "levelBadge": "Cơ bản / EFL 1–2"
           },
           "work-portland-life": {
@@ -471,7 +475,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "新移民与候补入门路径",
-            "summary": "语音字母表、日常高频词、波特兰安全标识和 12 种语言日常实用短语。",
+            "summary": "语音字母表、日常高频词、波特兰安全标识和 16 种语言日常实用短语。",
             "levelBadge": "零基础 / EFL 1–2"
           },
           "work-portland-life": {
@@ -518,7 +522,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Ebandeli ya Bapaya mpe Molongo ya Kozela",
-            "summary": "Alfabɛ na mongongo, maloba ya ntina, bilembo ya bobateli ya Portland mpe maloba ya mikolo nyonso na minoko 12.",
+            "summary": "Alfabɛ na mongongo, maloba ya ntina, bilembo ya bobateli ya Portland mpe maloba ya mikolo nyonso na minoko 16.",
             "levelBadge": "Ebandeli / EFL 1–2"
           },
           "work-portland-life": {
@@ -565,7 +569,7 @@
         "paths": {
           "newcomer-starter": {
             "title": "Intangiriro y’Abashya n’Urutonde rwo Gutegereza",
-            "summary": "Inyuguti zifite amajwi, amagambo y’ingenzi, ibyapa by’umutekano i Portland n’interuro za buri munsi mu ndimi 12.",
+            "summary": "Inyuguti zifite amajwi, amagambo y’ingenzi, ibyapa by’umutekano i Portland n’interuro za buri munsi mu ndimi 16.",
             "levelBadge": "Intangiriro / EFL 1–2"
           },
           "work-portland-life": {
@@ -581,6 +585,194 @@
         },
         "practiceOnly": "Iyi ni inyandiko yawe y’imyitozo wikoreye. Gahunda y’amasomo ni yo igomba kwemeza ko witabiriye amasomo ku mugaragaro n’amanota y’amasomo."
       }
+    },
+    "km": {
+      "code": "km",
+      "nativeName": "ខ្មែរ",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "ផ្លូវសិក្សាប្រចាំថ្ងៃដែលមានការណែនាំ",
+        "sectionSubtitle": "ជ្រើសរើសផ្លូវមួយ ហើយអនុវត្ត ៤ ជំហានខ្លីៗរៀងរាល់ថ្ងៃ។",
+        "tagline": "១៥ នាទី/ថ្ងៃ · ដំណើរការក្រៅបណ្តាញលើទូរសព្ទរបស់អ្នក",
+        "startLesson": "ចាប់ផ្តើមមេរៀន",
+        "continueLesson": "បន្តមេរៀន",
+        "stepOf4": "ជំហានទី {step} ក្នុងចំណោម 4",
+        "back": "ត្រឡប់ក្រោយ",
+        "nextStep": "ជំហានបន្ទាប់",
+        "completeLesson": "បញ្ចប់មេរៀន",
+        "lessonComplete": "បានបញ្ចប់មេរៀនហើយ!",
+        "browseAllTabs": "មើលផ្ទាំងសិក្សាទាំង ៨",
+        "printProgressSlip": "បោះពុម្ពកំណត់ត្រារបស់ខ្ញុំ",
+        "openFullActivity": "បើកសកម្មភាពពេញលេញ",
+        "dayLabel": "ថ្ងៃទី {n}",
+        "statusCompleted": "បានបញ្ចប់",
+        "statusCurrent": "កំពុងសិក្សា",
+        "statusUpNext": "បន្ទាប់",
+        "listenEnglish": "ស្តាប់ (ភាសាអង់គ្លេស)",
+        "listenNative": "ស្តាប់ ({lang})",
+        "minutesShort": "~{min} នាទី",
+        "tvmUnitLabel": "ប្រធានបទហ្វឹកហាត់",
+        "intakeSignOff": "សម្រាប់ជំនួយ សូមមកកាន់ Learning Lab បន្ទប់លេខ 2 នៅ 14 Locust St។ ចែករំលែកវឌ្ឍនភាពរបស់អ្នកតែនៅពេលអ្នកចង់ប៉ុណ្ណោះ។",
+        "paths": {
+          "newcomer-starter": {
+            "title": "ផ្លូវចាប់ផ្តើមសម្រាប់អ្នកមកថ្មី និងបញ្ជីរង់ចាំ",
+            "summary": "អក្សរតាមសំឡេង ពាក្យប្រចាំថ្ងៃ ស្លាកសុវត្ថិភាព Portland និងឃ្លាប្រចាំថ្ងៃ ១៦ ភាសា។",
+            "levelBadge": "មូលដ្ឋាន / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "ការងារ និងជីវិតនៅ Portland",
+            "summary": "សន្ទនាសម្តែងតួកន្លែងធ្វើការ ឯកសារ CASAS ពិតប្រាកដ ជំនាញឌីជីថល Northstar និងសម្ភាសន៍ NMRC។",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "សញ្ជាតិអាមេរិក និងការបើកបរនៅ Maine",
+            "summary": "១០០ សំណួរពលរដ្ឋវិទ្យា USCIS (មានសញ្ញា 65/20) អាន/សរសេរ N-400 និងស្លាកផ្លូវ Maine BMV។",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "នេះជាកំណត់ត្រាផ្ទាល់ខ្លួននៃការហ្វឹកហាត់ឯករាជ្យ។ វត្តមានផ្លូវការ និងក្រេឌីតសិក្សាតម្រូវឱ្យមានការផ្ទៀងផ្ទាត់ពីកម្មវិធីសិក្សា។"
+      }
+    },
+    "rn": {
+      "code": "rn",
+      "nativeName": "Kirundi",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Inzira z’ivyigwa vya buri musi",
+        "sectionSubtitle": "Hitamwo inzira imwe ukurikire intambwe 4 ngufi buri musi.",
+        "tagline": "Iminota 15 ku musi · Bikora ata internet kuri telefone yawe",
+        "startLesson": "Tangura icigwa",
+        "continueLesson": "Bandanya icigwa",
+        "stepOf4": "Intambwe {step} kuri 4",
+        "back": "Subira inyuma",
+        "nextStep": "Intambwe ikurikira",
+        "completeLesson": "Heza icigwa",
+        "lessonComplete": "Icigwa caheze!",
+        "browseAllTabs": "Raba ibice vyose 8 vyo kwiga",
+        "printProgressSlip": "Sohora icegeranyo canje",
+        "openFullActivity": "Ugurura igikorwa cose",
+        "dayLabel": "Umusi wa {n}",
+        "statusCompleted": "Vyaheze",
+        "statusCurrent": "Biriko birakorwa",
+        "statusUpNext": "Ibikurikira",
+        "listenEnglish": "Umviriza (Icongereza)",
+        "listenNative": "Umviriza ({lang})",
+        "minutesShort": "~iminota {min}",
+        "tvmUnitLabel": "Ivyigwa vyo kwimenyereza",
+        "intakeSignOff": "Ukeneye ubufasha, genda kuri Learning Lab mu cumba ca 2 kuri 14 Locust St. Sangiza iterambere ryawe gusa iyo ubishaka.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Intango ku bashasha n’abarindiriye ishure",
+            "summary": "Indome n’amajwi, amajambo ya misi yose, ibimenyetso vy’umutekano vya Portland n’amajambo mu ndimi 16.",
+            "levelBadge": "Intango / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Akazi n’ubuzima i Portland",
+            "summary": "Ibiganiro vyo ku kazi, inyandiko za CASAS, ubumenyi bwa mudasobwa Northstar n’ibiganiro vy’akazi NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Ubwenegihugu no kugendesha imodoka muri Maine",
+            "summary": "Ibibazo 100 vya USCIS (harimwo 65/20), gusoma no kwandika, N-400 n’ibimenyetso vy’ibarabara vya Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "Iki ni icegeranyo cawe c’umwimenyerezo wigenzura. Kwitaba amasomo n’amanota yemewe vyemezwa n’ishure gusa."
+      }
+    },
+    "ps": {
+      "code": "ps",
+      "nativeName": "پښتو",
+      "dir": "rtl",
+      "strings": {
+        "sectionTitle": "د ورځنۍ زده کړې لارښوونیزې لارې",
+        "sectionSubtitle": "یوه لاره وټاکئ او هره ورځ ۴ لنډ ګامونه تعقیب کړئ.",
+        "tagline": "ورځ کې ۱۵ دقیقې · ستاسو پر موبایل آفلاین کار کوي",
+        "startLesson": "درس پیل کړئ",
+        "continueLesson": "درس ته دوام ورکړئ",
+        "stepOf4": "له 4 څخه {step} ګام",
+        "back": "شاته",
+        "nextStep": "بل ګام",
+        "completeLesson": "درس بشپړ کړئ",
+        "lessonComplete": "درس بشپړ شو!",
+        "browseAllTabs": "ټول ۸ درسي ټبونه وګورئ",
+        "printProgressSlip": "زما ریکارډ چاپ کړئ",
+        "openFullActivity": "بشپړ فعالیت پرانیزئ",
+        "dayLabel": "{n} ورځ",
+        "statusCompleted": "بشپړ شوی",
+        "statusCurrent": "اوسنی",
+        "statusUpNext": "راتلونکی",
+        "listenEnglish": "واورئ (انګلیسي)",
+        "listenNative": "واورئ ({lang})",
+        "minutesShort": "~{min} دقیقې",
+        "tvmUnitLabel": "د تمرین موضوعات",
+        "intakeSignOff": "د مرستې لپاره په 14 Locust St کې د Learning Lab دویمې خونې ته ورشئ. خپل پرمختګ یوازې هغه وخت شریک کړئ که وغواړئ.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "د نوي راغلو او انتظار لیست پیل",
+            "summary": "غږیزه الفبا، ورځنۍ کلمې، د پورټلنډ د خوندیتوب نښې او په ۱۶ ژبو ورځنۍ جملې.",
+            "levelBadge": "لومړنی / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "کار او په پورټلنډ کې ژوند",
+            "summary": "د کارځای رول لوبول، د CASAS ریښتیني اسناد، د Northstar ډیجیټل مهارتونه او د NMRC مرکې.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "تابعیت او په مېن کې موټر چلول",
+            "summary": "د USCIS ټولې ۱۰۰ مدني پوښتنې (له 65/20 نښو سره)، لوستل او لیکل، N-400 او د Maine BMV د سړک نښې.",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "دا د خپلواک تمرین شخصي ریکارډ دی. رسمي حاضري او تعلیمي اعتبار د پروګرام تایید ته اړتیا لري."
+      }
+    },
+    "fa": {
+      "code": "fa",
+      "nativeName": "فارسی",
+      "dir": "rtl",
+      "strings": {
+        "sectionTitle": "مسیرهای راهنمای یادگیری روزانه",
+        "sectionSubtitle": "یک مسیر را انتخاب کنید و روزانه ۴ گام کوتاه را دنبال کنید.",
+        "tagline": "۱۵ دقیقه در روز · آفلاین روی گوشی شما کار می‌کند",
+        "startLesson": "شروع درس",
+        "continueLesson": "ادامهٔ درس",
+        "stepOf4": "گام {step} از 4",
+        "back": "بازگشت",
+        "nextStep": "گام بعدی",
+        "completeLesson": "تکمیل درس",
+        "lessonComplete": "درس کامل شد!",
+        "browseAllTabs": "مشاهدهٔ همهٔ ۸ بخش آموزشی",
+        "printProgressSlip": "چاپ گزارش من",
+        "openFullActivity": "باز کردن فعالیت کامل",
+        "dayLabel": "روز {n}",
+        "statusCompleted": "تکمیل‌شده",
+        "statusCurrent": "در حال انجام",
+        "statusUpNext": "بعدی",
+        "listenEnglish": "گوش دادن (انگلیسی)",
+        "listenNative": "گوش دادن ({lang})",
+        "minutesShort": "~{min} دقیقه",
+        "tvmUnitLabel": "موضوعات تمرینی",
+        "intakeSignOff": "برای دریافت کمک به Learning Lab در اتاق ۲، نشانی 14 Locust St مراجعه کنید. پیشرفت خود را فقط در صورت تمایل به اشتراک بگذارید.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "مسیر آغازین تازه‌واردان و فهرست انتظار",
+            "summary": "الفبای صوتی، واژگان کاربردی، تابلوهای ایمنی پورتلند و عبارت‌های روزمره به ۱۶ زبان.",
+            "levelBadge": "مقدماتی / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "کار و زندگی در پورتلند",
+            "summary": "ایفای نقش محیط کار، اسناد واقعی CASAS، مهارت‌های دیجیتال Northstar و مصاحبه‌های NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "شهروندی و رانندگی در ایالت مین",
+            "summary": "هر ۱۰۰ پرسش مدنی USCIS (با نشانه‌های 65/20)، دیکته و خواندن، N-400 و تابلوهای رانندگی Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        },
+        "practiceOnly": "این یک گزارش شخصی از تمرین مستقل است. حضور رسمی و واحد درسی نیازمند تأیید برنامهٔ آموزشی است."
+      }
     }
   },
   "paths": [
@@ -588,7 +780,7 @@
       "id": "newcomer-starter",
       "title": "Newcomer & Waitlist Starter",
       "levelLabel": "Pre-Lit / EFL 1–2",
-      "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 12-language everyday phrases.",
+      "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 16-language everyday phrases.",
       "estimatedMinutesPerLesson": 15,
       "recommendedPlaylistId": "waitlist-esol-beg",
       "defaultTab": "tab-esol",
@@ -626,7 +818,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -707,7 +899,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -788,7 +980,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -870,7 +1062,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -952,7 +1144,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1034,7 +1226,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1113,7 +1305,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1193,7 +1385,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1272,7 +1464,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1353,7 +1545,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1434,7 +1626,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",
@@ -1515,7 +1707,7 @@
             {
               "stepNumber": 2,
               "kind": "phrasebook",
-              "title": "12-Language Portland Phrases",
+              "title": "16-Language Portland Phrases",
               "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
               "estimatedMinutes": 4,
               "targetTab": "tab-esol",

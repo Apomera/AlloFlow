@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-__STYLE__'; base-uri 'none'; form-action 'none'">
+<title>Volunteer Tutor Companion · AlloFlow PAE</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#eaf1f2; color:#15364a; font-family:"Segoe UI",Arial,sans-serif; line-height:1.42 }
+.intro, .sheet { width:min(100%,8.5in); margin:0 auto 18px; background:#ffffff; padding:clamp(14px,3.5vw,.38in) }
+.intro { border-top:6px solid #075456 }
+.intro h1 { margin:0 0 6px; font-size:clamp(1.5rem,4vw,2rem); line-height:1.18; color:#113245 }
+.intro p { margin:0 0 12px; max-width:76ch; font-size:.98rem }
+.track-picker { margin:10px 0 6px; padding:.75rem .9rem .85rem; border:1px solid #8eb0b8; border-radius:.75rem; background:#f6fbfa }
+.track-picker legend { font-weight:700; color:#075456; padding:0 .35rem }
+.track-options { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px }
+.track-tab { display:inline-flex; gap:7px; align-items:center; min-height:48px; padding:.45rem .8rem; background:#ffffff; color:#074959; border:1px solid #70929d; border-radius:.6rem; font-weight:600; font-size:.93rem; cursor:pointer }
+.track-tab:hover { background:#e3f6f2 }
+.track-tab:has(:checked) { border:2px solid #075456; background:#dff2ec; color:#043e42 }
+.track-tab:has(:focus-visible) { outline:3px solid #a24710; outline-offset:2px }
+.track-tab input { margin:0; width:1.1rem; height:1.1rem; accent-color:#075456; flex:none; cursor:pointer }
+.sheet { display:none; border-top:5px solid #075456 }
+body:has(#track-all:checked) .sheet,
+body:has(#track-leslla:checked) .sheet[data-track=leslla],
+body:has(#track-esol:checked) .sheet[data-track=esol],
+body:has(#track-casas:checked) .sheet[data-track=casas],
+body:has(#track-hiset:checked) .sheet[data-track=hiset],
+body:has(#track-uscis:checked) .sheet[data-track=uscis],
+body:has(#track-workforce:checked) .sheet[data-track=workforce] { display:flex; flex-direction:column; gap:10px }
+.sheet-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #c4dbd8; padding-bottom:8px }
+.kicker { font-size:9.5pt; letter-spacing:.05em; font-weight:700; color:#075456; text-transform:uppercase; margin:0 0 3px }
+.sheet h2 { margin:0; font-size:17pt; line-height:1.16; color:#113245 }
+.sheet-badge { flex:none; background:#e2f2ee; color:#043e42; border:1px solid #8eb8b0; border-radius:.5rem; padding:4px 9px; font-size:9.5pt; font-weight:700; text-align:right; white-space:nowrap }
+.meta-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; background:#f4faf8; border:1px solid #bfd7d3; border-radius:.5rem; padding:7px 10px; font-size:9.6pt }
+.meta-strip div strong { display:block; color:#075456; font-size:8.6pt; text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px }
+.routine-title { margin:2px 0 0; font-size:11.5pt; font-weight:700; color:#075456; text-transform:uppercase; letter-spacing:.04em }
+.routine-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+.step-card { border:1px solid #b5cecb; border-radius:.55rem; padding:9px 11px; background:#ffffff; break-inside:avoid }
+.step-top { display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-bottom:5px; border-bottom:1px solid #dcebe8; padding-bottom:4px }
+.step-time { font-size:9pt; font-weight:700; color:#043e42; background:#dff2ec; padding:2px 7px; border-radius:999px; white-space:nowrap }
+.step-card h3 { margin:0; font-size:11pt; line-height:1.2; color:#113245 }
+.step-card ul { margin:0; padding-left:1.1rem; font-size:9.7pt; line-height:1.36 }
+.step-card li { margin:0 0 4px }
+.step-card li:last-child { margin-bottom:0 }
+.two-col { display:grid; grid-template-columns:1.15fr .85fr; gap:9px }
+.box { border:1px solid #b5cecb; border-radius:.55rem; padding:9px 11px; background:#fafdfc; break-inside:avoid }
+.box.privacy { background:#f8f6ef; border-color:#c9be9e }
+.box h3 { margin:0 0 5px; font-size:10.5pt; color:#075456 }
+.box.privacy h3 { color:#5a3b08 }
+.box ul { margin:0; padding-left:1.1rem; font-size:9.5pt; line-height:1.36 }
+.box li { margin:0 0 4px }
+.box li:last-child { margin-bottom:0 }
+.slip-line { border:1px dashed #6b8891; border-radius:.5rem; padding:7px 10px; background:#ffffff; font-size:9.4pt; color:#1f4155 }
+.slip-line strong { color:#075456 }
+.sheet-foot { margin-top:auto; padding-top:7px; border-top:1px solid #c4dbd8; display:flex; justify-content:space-between; gap:10px; font-size:8.8pt; color:#355462 }
+@media screen and (max-width:640px) {
+  .sheet-head, .sheet-foot { flex-direction:column }
+  .meta-strip, .routine-grid, .two-col { grid-template-columns:minmax(0,1fr) }
+  .sheet-badge { align-self:flex-start }
+}
+@media(forced-colors:active) { .track-tab:has(:checked) { outline:2px solid Highlight } }
+@page { size:Letter; margin:.38in }
+@media print {
+  body { background:#ffffff; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .intro { display:none }
+  .sheet { width:100%; height:10.16in; padding:0; margin:0; border-top:4px solid #075456; padding-top:6px; gap:8px; break-after:page; overflow:hidden }
+  body:has(#track-all:checked) .sheet:last-child,
+  body:not(:has(#track-all:checked)) .sheet { break-after:auto }
+  .step-card { padding:8px 10px }
+  .box { padding:8px 10px }
+}
+</style>
+</head>
+<body>
+<div class="intro" id="top">
+<h1>1-on-1 Volunteer Tutor Companion</h1>
+<p>Choose all six sheets or a single track below, then use your browser’s <b>Print</b> option (or open <b>PAE-Tutor-Companion.pdf</b> for all 6 Letter pages). Each sheet outlines a practical 15-minute Learning Lab routine using offline audio, optional learner-carried summary slips, and shared-device privacy hygiene.</p>
+<fieldset class="track-picker" id="track-picker">
+<legend>Choose a tutor companion sheet</legend>
+<div class="track-options">
+__TRACKS__
+</div>
+</fieldset>
+</div>
+<main>
+__SHEETS__
+</main>
+</body>
+</html>

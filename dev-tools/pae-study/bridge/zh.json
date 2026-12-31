@@ -157,5 +157,11 @@
   "morePhrases": "更多常用语",
   "phraseTip": "保存的句子会显示在这里。点按卡片即可向他人展示英文。",
   "showPhrase": "展示英文",
-  "allPhrases": "日常用语"
+  "allPhrases": "日常用语",
+  "storageFull": "手机存储空间已满。请腾出空间，或尝试下载更小的“跟着学”。",
+  "practiceSay": "跟读练习",
+  "sayNow": "现在大声跟读",
+  "largeText": "大号字体",
+  "highContrast": "高对比度",
+  "printSummary": "打印学习摘要单"
 }

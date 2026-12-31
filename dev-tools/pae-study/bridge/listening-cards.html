@@ -29,10 +29,15 @@ h2{font-size:1.1rem;display:flex;align-items:center;gap:.6rem;margin:1.2rem 0 .6
 .primary{background:var(--teal);color:white;border:0;box-shadow:0 3px 0 #06423c;font-size:1.15rem;font-weight:750;padding:.9rem}
 .primary svg,#back svg{width:1.5rem;height:1.5rem;flex:none}
 #show{width:100%;margin:1.1rem 0 .8rem}
+#different{width:100%;margin:.7rem 0 0;color:var(--teal);border-color:#53747b}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 details{border-top:1px solid var(--line);margin-top:1rem}summary{padding:.75rem .1rem;color:var(--teal)}
 ol{margin:.1rem 0 .6rem;padding-left:1.35rem}li{padding-left:.25rem;margin-bottom:.5rem}
 #round{text-align:center}#round .row{margin-bottom:1rem}#back{padding:.5rem .85rem;color:var(--teal)}
-#listen{width:min(100%,20rem);margin:.95rem auto 1.45rem;min-height:66px;font-size:1.32rem}
+.audio-controls{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;justify-content:center;margin:.95rem auto 1.45rem}
+#listen{width:min(100%,20rem);margin:0;min-height:66px;font-size:1.32rem}
+#slow{min-height:48px;padding:.75rem 1rem;color:var(--teal);border-color:#53747b}
+#slow[aria-pressed=true]{background:var(--foam);border-color:var(--teal);color:#004f48}
 #listen svg{width:1.85rem;height:1.85rem}#listen.playing{background:#ffcd61;color:var(--ink);box-shadow:0 3px 0 #875a09}
 #problem{padding:.85rem 1rem;border-radius:.85rem;background:#fff0c8;margin-bottom:.7rem}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;justify-content:center}
@@ -53,7 +58,9 @@ ol{margin:.1rem 0 .6rem;padding-left:1.35rem}li{padding-left:.25rem;margin-botto
 @media screen and (min-width:500px) and (max-height:530px) and (orientation:landscape){
  main{padding:.6rem 1rem}#round .row{margin-bottom:.1rem}#round h1{font-size:1.3rem;margin:0;flex:1}#round .tag{display:none}
  #round{display:grid;grid-template-columns:auto 1fr minmax(9rem,auto);gap:.7rem 1rem;align-items:center}
- #listen{min-height:48px;margin:0;padding:.5rem .75rem;font-size:1rem}
+ .audio-controls{margin:0;justify-content:end}
+ #listen{width:auto;min-height:48px;margin:0;padding:.5rem .75rem;font-size:1rem}
+ #slow{padding:.5rem .75rem;font-size:.95rem}
  .cards,#problem,#round .small{grid-column:1/-1}.cards{width:clamp(min(100%,16rem),calc(300vh - 360px),100%);justify-self:center}
  #round .small{margin:0}
 }
@@ -77,6 +84,8 @@ ol{margin:.1rem 0 .6rem;padding-left:1.35rem}li{padding-left:.25rem;margin-botto
 <div id="topics" class="fields" role="group" aria-labelledby="task-title"></div>
 <h2 id="cue-title"><b aria-hidden="true">2</b> Choose a sentence</h2>
 <div id="sentences" role="group" aria-labelledby="cue-title"></div>
+<button id="different" type="button">Pick a different cue</button>
+<p id="cue-status" class="sr-only" role="status" aria-live="polite"></p>
 <button id="show" type="button" class="primary">Show the cards<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <details>
 <summary>How to use these cards</summary>
@@ -94,7 +103,10 @@ ol{margin:.1rem 0 .6rem;padding-left:1.35rem}li{padding-left:.25rem;margin-botto
 <section id="round" aria-labelledby="activity" hidden>
 <div class="row"><button type="button" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Staff</button><span class="tag">AlloFlow</span></div>
 <h1 id="activity" tabindex="-1">Listen and point</h1>
+<div class="audio-controls">
 <button type="button" class="primary" id="listen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-5v16l-5-5H4zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span id="action">Listen</span></button>
+<button type="button" id="slow" aria-pressed="false">Slow (0.75×)</button>
+</div>
 <p role="status" id="problem" hidden>Sound is unavailable. Ask staff to read the sentence aloud.</p>
 <div class="cards" id="cards" role="group" aria-label="Choose one picture"></div>
 <p class="small">Point to a picture or tap it.</p>
@@ -113,7 +125,7 @@ ol{margin:.1rem 0 .6rem;padding-left:1.35rem}li{padding-left:.25rem;margin-botto
 const $ = id => document.getElementById(id);
 const content = JSON.parse($('content').textContent);
 const visits = ['First visit', 'Week six', 'Alternate'];
-let topic = 'bus', cue = 0, sound, timer;
+let topic = 'bus', cue = 0, sound, utterance, timer, slow = false;
 const lastOrder = {};
 function picture(key, n) {
   // The shapes, clock positions and colors match the paper kit.
@@ -147,11 +159,22 @@ function button(target, label, className, markup, choose) {
   target.append(b);
   return b;
 }
+function selectCue(index, announce = false) {
+  const buttons = [...$('sentences').children];
+  if (!buttons.length || index < 0 || index >= buttons.length) return;
+  cue = index;
+  buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  if (announce) {
+    const chosen = content[topic].cards[index];
+    $('cue-status').textContent = 'Selected ' + visits[index] + ': ' + chosen.text;
+  }
+}
 function prompts() {
   cue = 0;
+  $('cue-status').textContent = '';
   $('sentences').replaceChildren();
   content[topic].cards.forEach((card, i) => {
-    const b = button($('sentences'), visits[i] + ' ' + card.text, 'cue', '', () => { cue = i; });
+    const b = button($('sentences'), visits[i] + ' ' + card.text, 'cue', '', () => { cue = i; $('cue-status').textContent = ''; });
     const visit = document.createElement('b');
     visit.textContent = visits[i];
     const sentence = document.createElement('span');
@@ -169,6 +192,13 @@ for (const [key, task] of Object.entries(content)) {
   $('paper-' + key).innerHTML = [1, 2, 0].map(i => picture(key, task.cards[i].n)).join('');
 }
 prompts();
+function localEnglishVoice() {
+  try {
+    return window.speechSynthesis?.getVoices?.().find(
+      v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === 'en'
+    ) || null;
+  } catch (_) { return null; }
+}
 function stop() {
   clearTimeout(timer);
   if (sound) {
@@ -176,8 +206,21 @@ function stop() {
     sound.pause();
     sound = null;
   }
+  if (utterance) {
+    utterance.onend = utterance.onerror = null;
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+    utterance = null;
+  }
   $('listen').classList.remove('playing');
   $('action').textContent = 'Listen again';
+}
+function applyRate() {
+  $('slow').setAttribute('aria-pressed', String(slow));
+  if (sound) {
+    const rate = slow ? 0.75 : 1;
+    sound.defaultPlaybackRate = sound.playbackRate = rate;
+    sound.preservesPitch = true;
+  }
 }
 function clear() {
   stop();
@@ -207,16 +250,44 @@ function staff() {
   $('show').focus();
 }
 $('listen').onclick = () => {
-  if (sound) return stop();
-  let item = null;
+  if (sound || utterance) return stop();
+  let item = null, triedSpeech = false;
+  const rate = slow ? 0.75 : 1;
   const lost = () => {
     if (item && item !== sound) return;
+    if (!triedSpeech) {
+      triedSpeech = true;
+      const voice = localEnglishVoice();
+      if (voice && window.SpeechSynthesisUtterance) {
+        if (sound) {
+          sound.onended = sound.onerror = null;
+          try { sound.pause(); } catch (_) {}
+          sound = null;
+        }
+        item = null;
+        clearTimeout(timer);
+        try {
+          const line = utterance = new window.SpeechSynthesisUtterance(content[topic].cards[cue].text);
+          line.voice = voice;
+          line.lang = voice.lang;
+          line.rate = rate;
+          line.onend = () => { if (utterance === line) stop(); };
+          line.onerror = () => { if (utterance === line) { stop(); $('problem').hidden = false; } };
+          $('listen').classList.add('playing');
+          $('action').textContent = 'Stop audio';
+          window.speechSynthesis.speak(line);
+          return;
+        } catch (_) {}
+      }
+    }
     stop();
     $('problem').hidden = false;
   };
   $('problem').hidden = true;
   try {
     item = sound = new Audio(content[topic].cards[cue].audio);
+    item.defaultPlaybackRate = item.playbackRate = rate;
+    item.preservesPitch = true;
     $('listen').classList.add('playing');
     $('action').textContent = 'Stop audio';
     item.onended = () => { if (sound === item) stop(); };
@@ -224,6 +295,14 @@ $('listen').onclick = () => {
     timer = setTimeout(lost, 10000);
     item.play()?.catch(lost);
   } catch (_) { lost(); }
+};
+$('slow').onclick = () => { slow = !slow; applyRate(); };
+$('different').onclick = () => {
+  const count = content[topic].cards.length;
+  if (count < 2) return;
+  const choices = [];
+  for (let i = 0; i < count; i++) if (i !== cue) choices.push(i);
+  selectCue(choices[Math.floor(Math.random() * choices.length)], true);
 };
 $('show').onclick = show;
 $('back').onclick = staff;

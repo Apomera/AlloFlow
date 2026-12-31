@@ -39,13 +39,17 @@ function isValidMp3Buffer(buf) {
 }
 
 describe('PAE v4 Pre-Literate / SLIFE 12-Language Audio-By-Ear Bank', () => {
-  it('covers all 12 PAE languages (English base + 11 translated languages) across all 30 sight words and 18 survival signs while preserving schema compatibility', () => {
-    const allTwelve = i18nData.order;
-    expect(allTwelve).toEqual(['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw']);
-    const nonEnglishEleven = allTwelve.filter((code) => code !== 'en');
-    expect(nonEnglishEleven).toHaveLength(EXPECTED_LANG_COUNT);
+  it('covers all 16 PAE languages (English base + 15 translated languages, including the 11 PPS prelit-audio bank languages) across all 30 sight words and 18 survival signs', () => {
+    const allSixteen = i18nData.order;
+    expect(allSixteen).toEqual(['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa']);
+    const nonEnglishFifteen = allSixteen.filter((code) => code !== 'en');
+    expect(nonEnglishFifteen).toHaveLength(15);
 
-    expect(prelitData.translationLanguages).toEqual(nonEnglishEleven);
+    expect(prelitData.translationLanguages).toEqual(nonEnglishFifteen);
+    expect(EXPECTED_LANGUAGES).toHaveLength(EXPECTED_LANG_COUNT);
+    for (const code of EXPECTED_LANGUAGES) {
+      expect(prelitData.translationLanguages).toContain(code);
+    }
     expect(prelitData.alphabet).toHaveLength(26);
     expect(prelitData.sightWords).toHaveLength(EXPECTED_SIGHT_COUNT);
     expect(prelitData.survivalSigns).toHaveLength(EXPECTED_SIGN_COUNT);
@@ -60,12 +64,12 @@ describe('PAE v4 Pre-Literate / SLIFE 12-Language Audio-By-Ear Bank', () => {
     ]);
     expect(enAudioIds.size).toBe(86);
 
-    // Every sight word and every survival sign has non-empty English base + all 11 non-English translations
+    // Every sight word and every survival sign has non-empty English base + all 15 non-English translations
     for (const w of prelitData.sightWords) {
       expect(typeof w.word).toBe('string');
       expect(w.word.trim().length).toBeGreaterThan(0);
       expect(w.translations && typeof w.translations === 'object').toBe(true);
-      for (const lang of nonEnglishEleven) {
+      for (const lang of nonEnglishFifteen) {
         expect(typeof w.translations[lang], `sightWord ${w.id} (${lang})`).toBe('string');
         expect(w.translations[lang].trim().length, `sightWord ${w.id} (${lang})`).toBeGreaterThan(0);
       }
@@ -75,7 +79,7 @@ describe('PAE v4 Pre-Literate / SLIFE 12-Language Audio-By-Ear Bank', () => {
       expect(typeof s.label).toBe('string');
       expect(s.label.trim().length).toBeGreaterThan(0);
       expect(s.translations && typeof s.translations === 'object').toBe(true);
-      for (const lang of nonEnglishEleven) {
+      for (const lang of nonEnglishFifteen) {
         expect(typeof s.translations[lang], `survivalSign ${s.id} (${lang})`).toBe('string');
         expect(s.translations[lang].trim().length, `survivalSign ${s.id} (${lang})`).toBeGreaterThan(0);
       }

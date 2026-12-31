@@ -9,7 +9,7 @@ const { createHash } = require('node:crypto');
 const { writeGeneratedFile } = require('./write_generated_file.cjs');
 
 const root = path.resolve(__dirname, '..');
-const { buildBridge } = require('./pae-study/bridge/build.cjs');
+const { buildBridge, buildExtraLibraryAudioMap } = require('./pae-study/bridge/build.cjs');
 const source = name => fs.readFileSync(path.join(__dirname, 'pae-study', name), 'utf8').replace(/\r\n/g, '\n');
 const digest = (data, encoding = 'hex') => createHash('sha256').update(data).digest(encoding);
 
@@ -27,6 +27,13 @@ const credentialTracks = [
   ['accuplacer-college-transitions-foundation-pilot', 'ACCUPLACER', 'College Reading, Writing & Math', 'acc'],
 ];
 
+function validateChoiceRationales(choiceRationales, expectedLen, label) {
+  if (!Array.isArray(choiceRationales) || choiceRationales.length !== expectedLen ||
+      choiceRationales.some(r => typeof r !== 'string' || !r.trim())) {
+    throw Error('Invalid choiceRationales (' + expectedLen + ' non-empty entries required) for ' + label);
+  }
+}
+
 function loadVerifiedPacks(manifest, list) {
   return list.map(([id, title, goal, prefix]) => {
     const entry = manifest.entries.find(e => e.id === id);
@@ -43,13 +50,28 @@ function loadVerifiedPacks(manifest, list) {
     }));
     const keys = new Set();
     const idRe = new RegExp('^' + prefix + '-(00[1-9]|0[1-9]\\d|100)$');
-    const items = pack.items.map(({ id: itemId, domainId, learningSectionLabel, prompt, choices, answerIndex, rationale }) => {
+    const items = pack.items.map(({ id: itemId, domainId, learningSectionLabel, difficulty, learningObjectiveLabel, prompt, choices, answerIndex, rationale, choiceRationales }) => {
       if (keys.has(itemId) || !idRe.test(itemId) ||
-          !domains.some(d => d.id === domainId) || !learningSectionLabel || !prompt || !rationale ||
+          !domains.some(d => d.id === domainId) || !learningSectionLabel ||
+          typeof difficulty !== 'string' || !difficulty.trim() ||
+          typeof learningObjectiveLabel !== 'string' || !learningObjectiveLabel.trim() ||
+          !prompt || !rationale ||
           !Array.isArray(choices) || choices.length !== 4 || new Set(choices).size !== 4 ||
           !Number.isInteger(answerIndex) || !choices[answerIndex]) throw Error('Invalid PAE item ' + itemId);
+      validateChoiceRationales(choiceRationales, 4, itemId);
       keys.add(itemId);
-      return { id: itemId, domainId, topic: learningSectionLabel, prompt, choices, answerIndex, rationale };
+      return {
+        id: itemId,
+        domainId,
+        topic: learningSectionLabel,
+        difficulty,
+        learningObjectiveLabel,
+        prompt,
+        choices,
+        answerIndex,
+        rationale,
+        choiceRationales,
+      };
     });
     domains.forEach(domain => {
       if (items.filter(it => it.domainId === domain.id).length !== domain.itemCount) throw Error('Invalid PAE domain ' + domain.id);
@@ -83,8 +105,8 @@ function validateCivics(civics) {
 }
 
 function validateI18n(i18n) {
-  if (!i18n || i18n.defaultLang !== 'en' || !Array.isArray(i18n.order) || i18n.order.length !== 12 || !i18n.languages) {
-    throw Error('Expected 12 PPS languages in ui_i18n.json.');
+  if (!i18n || i18n.defaultLang !== 'en' || !Array.isArray(i18n.order) || i18n.order.length !== 16 || !i18n.languages) {
+    throw Error('Expected 16 PAE languages in ui_i18n.json.');
   }
   const enKeys = Object.keys(i18n.languages.en?.strings || {});
   if (enKeys.length < 122) throw Error('Expected >=122 i18n keys in English (including v3 + Wave B + Wave D + Wave G keys).');
@@ -108,7 +130,9 @@ function validateI18n(i18n) {
   for (const key of requiredV3Keys) {
     if (!enKeys.includes(key)) throw Error('Missing required v3 i18n key: ' + key);
   }
-  if (i18n.languages.ar?.dir !== 'rtl') throw Error('Expected Arabic UI language to set dir: "rtl".');
+  for (const rtlCode of ['ar', 'ps', 'fa']) {
+    if (i18n.languages[rtlCode]?.dir !== 'rtl') throw Error('Expected ' + rtlCode + ' UI language to set dir: "rtl".');
+  }
   for (const code of i18n.order) {
     const lang = i18n.languages[code];
     if (!lang || !lang.label || !lang.nativeName || !['ltr', 'rtl'].includes(lang.dir) || !lang.strings) {
@@ -143,6 +167,7 @@ function validateCasasDocs(casasDocs) {
           !Number.isInteger(q.answer) || !q.choices[q.answer] || !q.explanation) {
         throw Error('Invalid CASAS document question ' + String(q.id));
       }
+      validateChoiceRationales(q.choiceRationales, 4, 'CASAS doc ' + q.id);
       qIds.add(q.id);
       totalQ += 1;
     }
@@ -240,10 +265,11 @@ function validateEsol(esol) {
     if (mod.group === 'esol') levels.add(mod.level);
     if (mod.group === 'workforce') wfTracks.add(mod.trackId);
     for (const q of mod.questions) {
-      if (!q.prompt || !Array.isArray(q.choices) || q.choices.length < 3 ||
+      if (!q.prompt || !Array.isArray(q.choices) || q.choices.length !== 4 || new Set(q.choices).size !== 4 ||
           !Number.isInteger(q.answerIndex) || !q.choices[q.answerIndex] || !q.explanation) {
         throw Error('Invalid ESOL question in ' + mod.id);
       }
+      validateChoiceRationales(q.choiceRationales, 4, 'ESOL question in ' + mod.id);
     }
   }
   if (levels.size !== 5 || wfTracks.size !== 5) {
@@ -283,11 +309,11 @@ function validatePrelitPhonics(pl) {
       !Array.isArray(pl.audioMatchDrills) || pl.audioMatchDrills.length !== 12) {
     throw Error('Expected 26 alphabet, 30 sight words, 18 survival signs, and 12 audio drills in preliterate_phonics.json.');
   }
-  const requiredLangs = (Array.isArray(pl.translationLanguages) && pl.translationLanguages.length >= 6)
+  const requiredLangs = (Array.isArray(pl.translationLanguages) && pl.translationLanguages.length >= 15)
     ? pl.translationLanguages
     : ['pt', 'fr', 'es', 'ar', 'so', 'ln'];
-  if (Array.isArray(pl.translationLanguages) && pl.translationLanguages.length < 6) {
-    throw Error('Expected translationLanguages.length >= 6 in preliterate_phonics.json.');
+  if (Array.isArray(pl.translationLanguages) && pl.translationLanguages.length < 15) {
+    throw Error('Expected translationLanguages.length >= 15 in preliterate_phonics.json.');
   }
   const audioIds = new Set();
   const svgKinds = new Set();
@@ -337,15 +363,46 @@ function validatePrelitPhonics(pl) {
   if (audioIds.size !== 86) {
     throw Error('Expected exactly 86 unique audioIds in preliterate_phonics.json, got ' + audioIds.size);
   }
+  if (!Array.isArray(pl.survivalNumeracy) || pl.survivalNumeracy.length !== 25) {
+    throw Error('Expected 25 LESLLA survivalNumeracy drills in preliterate_phonics.json.');
+  }
+  const numCats = new Set(['money', 'clock', 'calendar', 'transit', 'dosage']);
+  const numCatCounts = { money: 0, clock: 0, calendar: 0, transit: 0, dosage: 0 };
+  const numIds = new Set();
+  for (const item of pl.survivalNumeracy) {
+    if (!item || typeof item !== 'object' ||
+        typeof item.id !== 'string' || !/^(?:money|clock|calendar|transit|dosage)-0[1-5]$/.test(item.id) ||
+        numIds.has(item.id) || !numCats.has(item.category) || !item.id.startsWith(item.category + '-') ||
+        typeof item.title !== 'string' || !item.title.trim() ||
+        typeof item.audioText !== 'string' || !item.audioText.trim() ||
+        typeof item.prompt !== 'string' || !item.prompt.trim() ||
+        typeof item.rationale !== 'string' || !item.rationale.trim() ||
+        !item.visual || typeof item.visual !== 'object' || !numCats.has(item.visual.type) || item.visual.type !== item.category ||
+        !Array.isArray(item.choices) || item.choices.length !== 4 || new Set(item.choices).size !== 4 ||
+        item.choices.some(c => typeof c !== 'string' || !c.trim()) ||
+        !Number.isInteger(item.answerIndex) || item.answerIndex < 0 || item.answerIndex > 3) {
+      throw Error('Invalid LESLLA survivalNumeracy item ' + String(item && item.id));
+    }
+    validateChoiceRationales(item.choiceRationales, 4, 'LESLLA numeracy ' + item.id);
+    numIds.add(item.id);
+    numCatCounts[item.category] += 1;
+  }
+  for (const [cat, count] of Object.entries(numCatCounts)) {
+    if (count !== 5) {
+      throw Error('Expected 5 LESLLA survivalNumeracy items in category ' + cat + ', got ' + count);
+    }
+  }
   return pl;
 }
 
 function validateWaitlistWelcome(ww) {
-  if (!ww || ww.defaultLang !== 'en' || !Array.isArray(ww.order) || ww.order.length !== 12 || !ww.languages) {
-    throw Error('Expected 12 PAE languages in waitlist_welcome_12lang.json.');
+  if (!ww || ww.defaultLang !== 'en' || !Array.isArray(ww.order) || ww.order.length !== 16 || !ww.languages) {
+    throw Error('Expected 16 PAE languages in waitlist_welcome_12lang.json.');
   }
-  if (ww.languages.ar?.dir !== 'rtl') {
-    throw Error('Expected Arabic waitlist welcome entry to set dir: "rtl".');
+  for (const rtlCode of ['ar', 'ps', 'fa']) {
+    if (ww.languages[rtlCode]?.dir !== 'rtl') {
+      throw Error('Expected ' + rtlCode + ' waitlist welcome entry to set dir: "rtl".');
+    }
   }
   for (const code of ww.order) {
     const entry = ww.languages[code];
@@ -382,6 +439,7 @@ function validateCasasPractice(cp) {
           !Number.isInteger(it.answerIndex) || it.answerIndex < 0 || it.answerIndex > 3 || !it.rationale) {
         throw Error('Invalid CASAS practice item ' + String(it && it.id));
       }
+      validateChoiceRationales(it.choiceRationales, 4, 'CASAS practice ' + it.id);
       ids.add(it.id);
     }
   }
@@ -416,6 +474,7 @@ function validateHisetWorkforceTools(hwt) {
           !Number.isInteger(it.answerIndex) || it.answerIndex < 0 || it.answerIndex > 3 || !it.rationale) {
         throw Error('Invalid timed credential item ' + String(it && it.id));
       }
+      validateChoiceRationales(it.choiceRationales, 4, 'timed credential ' + it.id);
       ids.add(it.id);
     }
   }
@@ -447,6 +506,7 @@ function validateDiagnosticAndTvm(dt) {
           !Number.isInteger(q.answerIndex) || !q.choices[q.answerIndex] || !q.explanation) {
         throw Error('Invalid diagnostic item ' + String(q && q.id));
       }
+      validateChoiceRationales(q.choiceRationales, 4, 'diagnostic ' + q.id);
       qIds.add(q.id);
     }
   }
@@ -516,9 +576,9 @@ function validateEsolRoleplays(rp) {
 
 function validatePhrasebook(pb) {
   if (!pb || !Array.isArray(pb.categories) || pb.categories.length !== 5 ||
-      !Array.isArray(pb.languages) || pb.languages.length !== 12 ||
+      !Array.isArray(pb.languages) || pb.languages.length !== 16 ||
       !Array.isArray(pb.phrases) || pb.phrases.length !== 60) {
-    throw Error('Expected 5 categories, 12 languages, and 60 phrases in phrasebook_12lang.json.');
+    throw Error('Expected 5 categories, 16 languages, and 60 phrases in phrasebook_12lang.json.');
   }
   const catIds = new Set(pb.categories.map(c => c.id));
   const ids = new Set();
@@ -564,6 +624,7 @@ function validateWorkforceSpecials(ws) {
         !s.quiz || !Array.isArray(s.quiz.choices) || s.quiz.choices.length !== 4 || !Number.isInteger(s.quiz.answer)) {
       throw Error('Invalid road sign ' + String(s.id));
     }
+    validateChoiceRationales(s.quiz.choiceRationales, 4, 'road sign ' + s.id);
     ids.add(s.id);
     codes.add(s.symbolCode);
   }
@@ -573,18 +634,21 @@ function validateWorkforceSpecials(ws) {
         !Array.isArray(m.workedSteps) || m.workedSteps.length < 2 || !m.workplaceTip) {
       throw Error('Invalid clinical math item ' + String(m.id));
     }
+    validateChoiceRationales(m.choiceRationales, 4, 'clinical math ' + m.id);
     ids.add(m.id);
   }
   return ws;
 }
 
 function validateGuidedPaths(gp) {
-  if (!gp || gp.defaultLang !== 'en' || !Array.isArray(gp.order) || gp.order.length !== 12 ||
+  if (!gp || gp.defaultLang !== 'en' || !Array.isArray(gp.order) || gp.order.length !== 16 ||
       !gp.i18n || !Array.isArray(gp.paths) || gp.paths.length !== 3) {
-    throw Error('Expected 3 guided paths and 12 PAE languages in guided_learning_paths.json.');
+    throw Error('Expected 3 guided paths and 16 PAE languages in guided_learning_paths.json.');
   }
-  if (gp.i18n.ar?.dir !== 'rtl') {
-    throw Error('Expected Arabic guided paths i18n entry to set dir: "rtl".');
+  for (const rtlCode of ['ar', 'ps', 'fa']) {
+    if (gp.i18n[rtlCode]?.dir !== 'rtl') {
+      throw Error('Expected ' + rtlCode + ' guided paths i18n entry to set dir: "rtl".');
+    }
   }
   const pathIds = gp.paths.map(p => p && p.id);
   for (const code of gp.order) {
@@ -620,6 +684,21 @@ function validateGuidedPaths(gp) {
   return gp;
 }
 
+// Keep the reader and reflow controls inside the one-file, hash-pinned page.
+// Only the browser preference fallback is omitted. The page provides a
+// session-only quiet toggle and listens for the host's UDL events.
+function embeddedReader() {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+  const source = read('packets_guided_reader.js');
+  const start = source.indexOf('      var st = root && root.localStorage;');
+  const end = source.indexOf('    } catch (_) {}', start);
+  if (start < 0 || end <= start || !source.slice(start, end).includes("st.getItem('allo_sr_quiet_mode')")) {
+    throw Error('Review Guided Reader preference fallback before embedding it in PAE.');
+  }
+  const withoutPrefs = source.slice(0, start) + source.slice(end);
+  const js = withoutPrefs.replace(/\bfunction\s*\(/g, 'function guidedReaderAction(');
+  return { js, css: read('packets-guided-reader.css') };
+}
 function buildPaeStudy() {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'test_prep/pack_manifest.json'), 'utf8'));
   const bank = loadVerifiedPacks(manifest, tracks);
@@ -655,11 +734,40 @@ function buildPaeStudy() {
   const qr = fs.readFileSync(path.join(root, 'qrcode.js'), 'utf8').replace(/\r\n/g, '\n')
     .replace(/_this\.createTableTag = [\s\S]*?(?=return _this;)/, '')
     .replace(/^\s*\/\/.*https?:\/\/.*$/gm, '');
-  const script = [qr, source('bridge/recording.js'), source('study_v4_addons.js'), source('study_v4_guided_paths.js'), source('study.js')].join('\n\n');
-  const styles = source('study.css') + '\n\n' + source('study_v4_mobile.css');
-  if (/<\/script/i.test(script) || /<\/style/i.test(styles)) throw Error('Unsafe inline closing tag in PAE source.');
-  if (/\beval\s*\(|\bFunction\s*\(/.test(script) || /https?:\/\//i.test(script)) {
-    throw Error('PAE study.js violated security/offline invariant (no eval, Function, or external URLs).');
+  const reader = embeddedReader();
+  const { transformSync } = require('esbuild');
+  const sourceScript = [qr, source('bridge/recording.js'), source('study_v4_addons.js'), source('study_v4_guided_paths.js'), source('study.js'), reader.js].join('\n\n');
+  const sourceStyles = [source('study.css'), source('study_v4_mobile.css'), reader.css].join('\n\n');
+  // Preserve the exact media queries and selectors used for touch, focus
+  // and print. Compact whitespace without changing their browser targets.
+  const styles = transformSync(sourceStyles, {
+    loader: 'css', minifyWhitespace: true, charset: 'utf8', legalComments: 'none'
+  }).code;
+  // Keep the offline study library small while checking both raw sources
+  // and the shipped minified output against every security/offline invariant.
+  // Escape literal <style>/</style> tags that esbuild constant-folds from
+  // '<' + 'style>' so inline <style>/<script> CSP scanners never split the JS.
+  const script = transformSync(sourceScript, {
+    target: 'es2020', minify: true, charset: 'utf8', legalComments: 'none'
+  }).code.replace(/<(\/?style\b)/gi, '\\u003c$1');
+  const unsafeSinkRe = /\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b/i;
+  const privacyOfflineRe = /SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i;
+  for (const [label, cssText, jsText] of [['source', sourceStyles, sourceScript], ['minified', styles, script]]) {
+    if (/<\/script/i.test(jsText) || /<\/?style\b/i.test(jsText) || /<\/style/i.test(cssText)) {
+      throw Error('Unsafe inline tag in PAE ' + label + '.');
+    }
+    if (/\beval\s*\(|\bFunction\s*\(/.test(jsText) || /https?:\/\//i.test(jsText)) {
+      throw Error('PAE study.js (' + label + ') violated security/offline invariant (no eval, Function, or external URLs).');
+    }
+    if (unsafeSinkRe.test(cssText) || unsafeSinkRe.test(jsText)) {
+      throw Error('PAE ' + label + ' does not allow inline style attributes or DOM injection sinks.');
+    }
+    if (privacyOfflineRe.test(cssText) || privacyOfflineRe.test(jsText)) {
+      throw Error('PAE ' + label + ' violated privacy/offline invariant (no browser storage, speech recognition, or external fetch/script).');
+    }
+  }
+  if (/https?:\/\//i.test(styles)) {
+    throw Error('PAE minified CSS violated offline invariant (no external URLs).');
   }
   const content = {
     bank, credentials, civics, esol, diglit,
@@ -668,15 +776,23 @@ function buildPaeStudy() {
     prelitPhonics, diagnosticTvm,
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
   };
+  content.extraBridgeAudio = buildExtraLibraryAudioMap(content);
   const data = JSON.stringify(content).replace(/</g, '\\u003c');
   const library = source('study.html')
     .replace('__CSS_HASH__', digest(styles, 'base64')).replace('__JS_HASH__', digest(script, 'base64'))
     .replace('__CSS__', () => styles).replace('__DATA__', () => data).replace('__JS__', () => script);
+  if (unsafeSinkRe.test(library)) {
+    throw Error('PAE does not allow inline style attributes or DOM injection sinks.');
+  }
   if (!library.includes("connect-src 'none'") || !library.includes("worker-src 'self'")) {
     throw Error("PAE offline bundle CSP must preserve connect-src 'none' and include worker-src 'self'.");
   }
-  if (/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(library)) {
+  if (privacyOfflineRe.test(library)) {
     throw Error('PAE offline bundle violated privacy/offline invariant (no browser storage, speech recognition, or external fetch/script).');
+  }
+  if (!library.includes('<script id="pae-start" type="application/json">{}</script>') ||
+      !library.includes('<meta name="referrer" content="no-referrer">')) {
+    throw Error('PAE offline bundle must preserve the pae-start seed tag and no-referrer meta tag.');
   }
   const { html, worker, prompts } = buildBridge(content, library, digest);
   return {

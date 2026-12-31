@@ -1,12 +1,44 @@
 {
   "categories": [
-    { "id": "learning-lab", "enLabel": "Learning Lab & Class" },
-    { "id": "health-clinic", "enLabel": "Health & Clinic" },
-    { "id": "work-jobs", "enLabel": "Work & Job Search" },
-    { "id": "housing-city", "enLabel": "Housing, METRO Bus & City" },
-    { "id": "everyday-polite", "enLabel": "Polite Everyday English" }
+    {
+      "id": "learning-lab",
+      "enLabel": "Learning Lab & Class"
+    },
+    {
+      "id": "health-clinic",
+      "enLabel": "Health & Clinic"
+    },
+    {
+      "id": "work-jobs",
+      "enLabel": "Work & Job Search"
+    },
+    {
+      "id": "housing-city",
+      "enLabel": "Housing, METRO Bus & City"
+    },
+    {
+      "id": "everyday-polite",
+      "enLabel": "Polite Everyday English"
+    }
   ],
-  "languages": ["en", "fr", "pt", "es", "ar", "so", "sw", "ht", "vi", "zh", "ln", "rw"],
+  "languages": [
+    "en",
+    "fr",
+    "pt",
+    "es",
+    "ar",
+    "so",
+    "sw",
+    "ht",
+    "vi",
+    "zh",
+    "ln",
+    "rw",
+    "km",
+    "rn",
+    "ps",
+    "fa"
+  ],
   "phrases": [
     {
       "id": "pb-lab-01",
@@ -24,7 +56,11 @@
         "vi": "Tôi đang có tên trong danh sách chờ lớp học ESOL.",
         "zh": "我在 ESOL 英语课程的候补名单上。",
         "ln": "Nazali na molɔngɔ ya kozela mpo na kelasi ya ESOL.",
-        "rw": "Ndi ku rutonde rwo gutegereza amasomo ya ESOL."
+        "rw": "Ndi ku rutonde rwo gutegereza amasomo ya ESOL.",
+        "km": "ខ្ញុំស្ថិតនៅក្នុងបញ្ជីរង់ចាំថ្នាក់ ESOL។",
+        "rn": "Ndi ku rutonde rwo kurindira amasomo ya ESOL.",
+        "ps": "زه د ESOL ټولګیو د انتظار په لیست کې یم.",
+        "fa": "من در فهرست انتظار کلاس‌های ESOL هستم."
       }
     },
     {
@@ -43,7 +79,11 @@
         "vi": "Xin vui lòng nói chậm hơn một chút được không?",
         "zh": "请问您可以说慢一点吗？",
         "ln": "Okoki koloba malɛmbɛ mwa moke, nabondeli yo?",
-        "rw": "Wamvugisha gahoro kurushaho, ndakwinginze?"
+        "rw": "Wamvugisha gahoro kurushaho, ndakwinginze?",
+        "km": "សូមនិយាយយឺតជាងនេះបន្តិចបានទេ?",
+        "rn": "Wovuga buhorobuhoro, ndakwinginze?",
+        "ps": "مهرباني وکړئ، لږ ورو خبرې کولی شئ؟",
+        "fa": "می‌شود لطفاً کمی آهسته‌تر صحبت کنید؟"
       }
     },
     {
@@ -62,7 +102,11 @@
         "vi": "Tôi có thể mượn máy tính Chromebook ở đâu?",
         "zh": "我在哪里可以借一台 Chromebook 电脑？",
         "ln": "Wapi nakoki kodefa ordinatɛrɛ ya Chromebook?",
-        "rw": "Nabona he mudasobwa ya Chromebook yo gutira?"
+        "rw": "Nabona he mudasobwa ya Chromebook yo gutira?",
+        "km": "តើខ្ញុំអាចខ្ចីកុំព្យូទ័រ Chromebook នៅឯណា?",
+        "rn": "Nokura hehe mudasobwa ya Chromebook yo gutira?",
+        "ps": "د Chromebook کمپیوټر له کوم ځایه په پور اخیستلی شم؟",
+        "fa": "از کجا می‌توانم یک کروم‌بوک امانت بگیرم؟"
       }
     },
     {
@@ -81,7 +125,11 @@
         "vi": "Tôi đã hoàn thành mười giờ học.",
         "zh": "我已经完成了十个小时的学习时长。",
         "ln": "Nasilisi ngonga zomi ya boyekoli.",
-        "rw": "Narangije amasaha icumi yo kwiga."
+        "rw": "Narangije amasaha icumi yo kwiga.",
+        "km": "ខ្ញុំបានបញ្ចប់ការសិក្សាចំនួនដប់ម៉ោងហើយ។",
+        "rn": "Narahejeje amasaha cumi yo kwiga.",
+        "ps": "ما لس ساعته مطالعه بشپړه کړې ده.",
+        "fa": "من ده ساعت مطالعه را کامل کرده‌ام."
       }
     },
     {
@@ -100,7 +148,11 @@
         "vi": "Bạn có thể giúp tôi đăng nhập vào máy tính này không?",
         "zh": "请问您可以帮我登录这台电脑吗？",
         "ln": "Okoki kosalisa ngai nakɔta na ordinatɛrɛ oyo?",
-        "rw": "Wamfasha kwinjira muri iyi mudasobwa?"
+        "rw": "Wamfasha kwinjira muri iyi mudasobwa?",
+        "km": "តើអ្នកអាចជួយខ្ញុំចូលប្រើកុំព្យូទ័រនេះបានទេ?",
+        "rn": "Womfasha kwinjira muri iyi mudasobwa?",
+        "ps": "آیا په دې کمپیوټر کې د ننوتلو په برخه کې مرسته راسره کولی شئ؟",
+        "fa": "می‌شود کمک کنید وارد این رایانه بشوم؟"
       }
     },
     {
@@ -119,7 +171,11 @@
         "vi": "Hôm nay Phòng Học tập đóng cửa lúc mấy giờ?",
         "zh": "学习实验室今天几点关门？",
         "ln": "Ndako ya Boyekoli ekokangama na ngonga boni lelo?",
-        "rw": "Laboratwari yo Kwiga ifunga saa ngahe uyu munsi?"
+        "rw": "Laboratwari yo Kwiga ifunga saa ngahe uyu munsi?",
+        "km": "តើថ្ងៃនេះ Learning Lab បិទម៉ោងប៉ុន្មាន?",
+        "rn": "Uyu musi Learning Lab yugara isaha zingahe?",
+        "ps": "د زده کړې مرکز نن په څو بجو تړل کېږي؟",
+        "fa": "مرکز یادگیری امروز ساعت چند بسته می‌شود؟"
       }
     },
     {
@@ -138,7 +194,11 @@
         "vi": "Tôi có một câu hỏi về bài tập về nhà này.",
         "zh": "我对这份作业有一个问题。",
         "ln": "Nazali na motuna moko mpo na mosala oyo ya ndako.",
-        "rw": "Mfite ikibazo kuri uyu mukoro wo mu rugo."
+        "rw": "Mfite ikibazo kuri uyu mukoro wo mu rugo.",
+        "km": "ខ្ញុំមានសំណួរអំពីកិច្ចការផ្ទះនេះ។",
+        "rn": "Mfise ikibazo kuri uyu mwimenyerezo wo muhira.",
+        "ps": "د دې کورنۍ دندې په اړه یوه پوښتنه لرم.",
+        "fa": "دربارهٔ این تکلیف سؤال دارم."
       }
     },
     {
@@ -157,7 +217,11 @@
         "vi": "Tôi có thể mượn tai nghe để luyện nghe được không?",
         "zh": "请问我可以借一副耳机用来练习听力吗？",
         "ln": "Nakoki kodefa bisaleli ya koyoka mpo na ngalasisi ya koyoka?",
-        "rw": "Nashobora gutira ekuteri zo kwitoza kumva?"
+        "rw": "Nashobora gutira ekuteri zo kwitoza kumva?",
+        "km": "តើខ្ញុំអាចខ្ចីកាសស្តាប់សម្រាប់ហ្វឹកហាត់ស្តាប់បានទេ?",
+        "rn": "Noshobora gutira ekuteri zo kwimenyereza kwumviriza?",
+        "ps": "آیا د اورېدلو تمرین لپاره غوږۍ په پور اخیستلی شم؟",
+        "fa": "می‌توانم برای تمرین شنیداری هدفون امانت بگیرم؟"
       }
     },
     {
@@ -176,7 +240,11 @@
         "vi": "Tôi cần làm bài kiểm tra xếp lớp.",
         "zh": "我需要参加我的分班水平测试。",
         "ln": "Nasengeli kosala momekano mpo na koyeba etambe na ngai ya kelasi.",
-        "rw": "Nkeneye gukora ikizamini cyo kumenya icyiciro nkwiriye."
+        "rw": "Nkeneye gukora ikizamini cyo kumenya icyiciro nkwiriye.",
+        "km": "ខ្ញុំត្រូវការធ្វើតេស្តកំណត់កម្រិតរបស់ខ្ញុំ។",
+        "rn": "Nkeneye gukora ikibazo co kumenya urwego rwanje.",
+        "ps": "زه باید د خپلې کچې ټاکلو ازموینه ورکړم.",
+        "fa": "باید آزمون تعیین سطح خود را بدهم."
       }
     },
     {
@@ -195,7 +263,11 @@
         "vi": "Tôi có thể in giấy chứng nhận giờ học của mình không?",
         "zh": "我可以打印我的学习时长证书吗？",
         "ln": "Nakoki kobimisa mokanda na ngai ya ngonga ya boyekoli?",
-        "rw": "Nashobora gusohora icyemezo cyanjye cy'amasaha yo kwiga?"
+        "rw": "Nashobora gusohora icyemezo cyanjye cy'amasaha yo kwiga?",
+        "km": "តើខ្ញុំអាចបោះពុម្ពវិញ្ញាបនបត្រម៉ោងសិក្សារបស់ខ្ញុំបានទេ?",
+        "rn": "Noshobora gusohora urupapuro rw’amasaha nize?",
+        "ps": "آیا کولی شم د خپلو مطالعې ساعتونو سند چاپ کړم؟",
+        "fa": "می‌توانم گواهی ساعات مطالعه‌ام را چاپ کنم؟"
       }
     },
     {
@@ -214,7 +286,11 @@
         "vi": "Tôi đang ôn thi để lấy bằng tốt nghiệp HiSET.",
         "zh": "我正在为考取 HiSET 高中同等学历文凭而学习。",
         "ln": "Nazali koyekola mpo na kozwa diplome na ngai ya HiSET.",
-        "rw": "Ndi kwiga kugira ngo mbone impamyabumenyi yanjye ya HiSET."
+        "rw": "Ndi kwiga kugira ngo mbone impamyabumenyi yanjye ya HiSET.",
+        "km": "ខ្ញុំកំពុងរៀនដើម្បីយកសញ្ញាបត្រ HiSET។",
+        "rn": "Ndiko ndiga kugira ndonke urupapuro rw’umutsindo rwa HiSET.",
+        "ps": "د HiSET سند د اخیستو لپاره درس لولم.",
+        "fa": "برای گرفتن دیپلم HiSET درس می‌خوانم."
       }
     },
     {
@@ -233,7 +309,11 @@
         "vi": "Ngày mai tôi sẽ vắng mặt ở lớp học.",
         "zh": "我明天将缺席课程。",
         "ln": "Nakozala te na kelasi lobi.",
-        "rw": "Ejo sinzaza mu ishuri."
+        "rw": "Ejo sinzaza mu ishuri.",
+        "km": "ថ្ងៃស្អែកខ្ញុំនឹងអវត្តមានពីថ្នាក់រៀន។",
+        "rn": "Ejo sinzoza mw’ishure.",
+        "ps": "سبا به له ټولګي غیرحاضر یم.",
+        "fa": "فردا در کلاس غایب خواهم بود."
       }
     },
     {
@@ -252,7 +332,11 @@
         "vi": "Tôi cần một thông dịch viên nói ngôn ngữ của tôi.",
         "zh": "我需要一位讲我母语的口译员。",
         "ln": "Nasengeli na mobongoli ya maloba na monɔkɔ na ngai.",
-        "rw": "Nkeneye umusemuzi uvuga ururimi rwanjye."
+        "rw": "Nkeneye umusemuzi uvuga ururimi rwanjye.",
+        "km": "ខ្ញុំត្រូវការអ្នកបកប្រែផ្ទាល់មាត់ជាភាសារបស់ខ្ញុំ។",
+        "rn": "Nkeneye uwunsobanurira mu rurimi rwanje.",
+        "ps": "زه د خپلې ژبې شفاهي ژباړونکي ته اړتیا لرم.",
+        "fa": "به مترجم شفاهی برای زبان خودم نیاز دارم."
       }
     },
     {
@@ -271,7 +355,11 @@
         "vi": "Tôi có lịch hẹn lúc mười giờ đúng.",
         "zh": "我预约了十点钟的门诊。",
         "ln": "Nazali na bokutani na ngonga ya zomi.",
-        "rw": "Mfite gahunda yo kubonana na muganga saa yine."
+        "rw": "Mfite gahunda yo kubonana na muganga saa yine.",
+        "km": "ខ្ញុំមានណាត់ជួបនៅម៉ោងដប់។",
+        "rn": "Mfise isango saa yine zo mu gitondo (10:00).",
+        "ps": "زه په لسو بجو د ملاقات وخت لرم.",
+        "fa": "ساعت ده وقت ملاقات دارم."
       }
     },
     {
@@ -290,7 +378,11 @@
         "vi": "Tôi nên uống thuốc này mấy lần mỗi ngày?",
         "zh": "这种药我每天应该服用几次？",
         "ln": "Nasengeli komɛla nkisi oyo mbala boni na mokolo?",
-        "rw": "Uyu muti ngomba kuwunywa inshuro zingahe ku munsi?"
+        "rw": "Uyu muti ngomba kuwunywa inshuro zingahe ku munsi?",
+        "km": "តើខ្ញុំត្រូវលេបថ្នាំនេះប៉ុន្មានដងក្នុងមួយថ្ងៃ?",
+        "rn": "Uyu muti ntegerezwa kuwunywa incuro zingahe ku musi?",
+        "ps": "دا درمل باید په ورځ کې څو ځله وخورم؟",
+        "fa": "این دارو را روزی چند بار باید مصرف کنم؟"
       }
     },
     {
@@ -309,7 +401,11 @@
         "vi": "Tôi bị sốt và ho rất nhiều.",
         "zh": "我发烧了，而且咳嗽得很厉害。",
         "ln": "Nazali na fɛvɛlɛ mpe kosukosu makasi.",
-        "rw": "Mfite umuriro mwinshi n'inkorora ikomeye."
+        "rw": "Mfite umuriro mwinshi n'inkorora ikomeye.",
+        "km": "ខ្ញុំក្តៅខ្លួន និងក្អកខ្លាំង។",
+        "rn": "Ndafise ubushuhe bwinshi n’inkorora ikomeye.",
+        "ps": "زه تبه او سخت ټوخی لرم.",
+        "fa": "تب و سرفهٔ شدید دارم."
       }
     },
     {
@@ -328,7 +424,11 @@
         "vi": "Hiệu thuốc gần nhất ở đâu?",
         "zh": "最近的药房在哪里？",
         "ln": "Esika ya koteka bankisi oyo ezali pene ezali wapi?",
-        "rw": "Farumasi iri hafi kurusha izindi iri he?"
+        "rw": "Farumasi iri hafi kurusha izindi iri he?",
+        "km": "តើឱសថស្ថានដែលនៅជិតបំផុតនៅឯណា?",
+        "rn": "Iduka ry’imiti riri hafi cane riri hehe?",
+        "ps": "تر ټولو نږدې درملتون چېرته دی؟",
+        "fa": "نزدیک‌ترین داروخانه کجاست؟"
       }
     },
     {
@@ -347,7 +447,11 @@
         "vi": "Tôi bị dị ứng với loại thuốc này.",
         "zh": "我对这种药物过敏。",
         "ln": "Nzoto na ngai eboyaka nkisi oyo.",
-        "rw": "Uyu muti unyatera ubwivumbure bw'umubiri."
+        "rw": "Uyu muti unyatera ubwivumbure bw'umubiri.",
+        "km": "ខ្ញុំមានប្រតិកម្មអាលែហ្ស៊ីជាមួយថ្នាំនេះ។",
+        "rn": "Uyu muti urantera ubwivumbure bw’umubiri.",
+        "ps": "زه له دې درملو سره حساسیت لرم.",
+        "fa": "به این دارو حساسیت دارم."
       }
     },
     {
@@ -366,7 +470,11 @@
         "vi": "Xin vui lòng viết hướng dẫn ra giấy giúp tôi.",
         "zh": "请帮我把注意事项写下来。",
         "ln": "Nabondeli yo okomela ngai malako na lokasa.",
-        "rw": "Ndagusabye ngo unyandikire amabwiriza."
+        "rw": "Ndagusabye ngo unyandikire amabwiriza.",
+        "km": "សូមសរសេរការណែនាំទាំងនេះទុកឱ្យខ្ញុំផង។",
+        "rn": "Ndakwinginze unyandikire aya mabwirizwa.",
+        "ps": "مهرباني وکړئ، لارښوونې راته ولیکئ.",
+        "fa": "لطفاً دستورالعمل‌ها را برایم بنویسید."
       }
     },
     {
@@ -385,7 +493,11 @@
         "vi": "Tôi cần lấy thêm thuốc theo đơn cũ.",
         "zh": "我需要续配我的处方药。",
         "ln": "Nasengeli kozwa lisusu bankisi ya mokanda ya monganga.",
-        "rw": "Nkeneye kongera gufata imiti yanditswe na muganga."
+        "rw": "Nkeneye kongera gufata imiti yanditswe na muganga.",
+        "km": "ខ្ញុំត្រូវការបំពេញថ្នាំតាមវេជ្ជបញ្ជារបស់ខ្ញុំឡើងវិញ។",
+        "rn": "Nkeneye gusubira gufata imiti nandikiwe na muganga.",
+        "ps": "زه باید خپله طبي نسخه بیا ډکه کړم.",
+        "fa": "باید نسخهٔ دارویی‌ام را دوباره تمدید کنم."
       }
     },
     {
@@ -404,7 +516,11 @@
         "vi": "Phòng khám này có chấp nhận bảo hiểm MaineCare không?",
         "zh": "这家诊所接受 MaineCare 医疗保险吗？",
         "ln": "Lopitalo oyo endimaka asiransi ya MaineCare?",
-        "rw": "Iri vuriro ryemera ubwishingizi bwa MaineCare?"
+        "rw": "Iri vuriro ryemera ubwishingizi bwa MaineCare?",
+        "km": "តើគ្លីនិកនេះទទួលយកធានារ៉ាប់រង MaineCare ឬទេ?",
+        "rn": "Iri vuriro ryemera ubwishingizi bwa MaineCare?",
+        "ps": "آیا دا کلینیک د MaineCare بیمه مني؟",
+        "fa": "آیا این درمانگاه بیمهٔ MaineCare را می‌پذیرد؟"
       }
     },
     {
@@ -423,7 +539,11 @@
         "vi": "Con tôi cần khám sức khỏe định kỳ để đi học.",
         "zh": "我的孩子需要做学校要求的体检。",
         "ln": "Mwana na ngai asengeli na ekzame ya nzoto mpo na kelasi.",
-        "rw": "Umwana wanjye akeneye isuzuma ry'ubuzima ry'ishuri."
+        "rw": "Umwana wanjye akeneye isuzuma ry'ubuzima ry'ishuri.",
+        "km": "កូនរបស់ខ្ញុំត្រូវការពិនិត្យសុខភាពសម្រាប់សាលារៀន។",
+        "rn": "Umwana wanje akeneye isuzuma ry’amagara ry’ishure.",
+        "ps": "زما ماشوم د ښوونځي روغتیايي معاینې ته اړتیا لري.",
+        "fa": "فرزندم به معاینهٔ پزشکی مدرسه نیاز دارد."
       }
     },
     {
@@ -442,7 +562,11 @@
         "vi": "Tôi cần đổi lịch hẹn sang ngày khác.",
         "zh": "我需要重新安排我的预约时间。",
         "ln": "Nasengeli kobongola mokolo ya bokutani na ngai.",
-        "rw": "Nkeneye guhindura itariki ya gahunda yanjye."
+        "rw": "Nkeneye guhindura itariki ya gahunda yanjye.",
+        "km": "ខ្ញុំត្រូវការផ្លាស់ប្តូរថ្ងៃណាត់ជួបរបស់ខ្ញុំ។",
+        "rn": "Nkeneye guhindura isango ryanje.",
+        "ps": "زه باید د خپل ملاقات وخت بدل کړم.",
+        "fa": "باید زمان وقت ملاقاتم را تغییر بدهم."
       }
     },
     {
@@ -461,7 +585,11 @@
         "vi": "Chi phí này có được bảo hiểm y tế của tôi chi trả không?",
         "zh": "这项费用在我的医疗保险承保范围内吗？",
         "ln": "Asiransi na ngai ya kolɔngɔnɔ ya nzoto ekofuta likambo oyo?",
-        "rw": "Ibi byishyurwa n'ubwishingizi bwanjye bw'ubuzima?"
+        "rw": "Ibi byishyurwa n'ubwishingizi bwanjye bw'ubuzima?",
+        "km": "តើសេវានេះត្រូវបានគ្របដណ្តប់ដោយធានារ៉ាប់រងសុខភាពរបស់ខ្ញុំឬទេ?",
+        "rn": "Ibi birarihwa n’ubwishingizi bwanje bw’amagara?",
+        "ps": "آیا دا زما د روغتیايي بیمې تر پوښښ لاندې دی؟",
+        "fa": "آیا این خدمت تحت پوشش بیمهٔ درمانی من است؟"
       }
     },
     {
@@ -480,7 +608,11 @@
         "vi": "Tôi có thể làm việc vào ca buổi sáng.",
         "zh": "我可以上早班工作。",
         "ln": "Nazali na ntango mpo na kosala mosala na ntɔngɔ.",
-        "rw": "Nshobora gukora mu masaha ya mu gitondo."
+        "rw": "Nshobora gukora mu masaha ya mu gitondo.",
+        "km": "ខ្ញុំអាចធ្វើការវេនព្រឹកបាន។",
+        "rn": "Ndashobora gukora mu gitondo.",
+        "ps": "زه د سهار په نوبت کې کار کولی شم.",
+        "fa": "می‌توانم در شیفت صبح کار کنم."
       }
     },
     {
@@ -499,7 +631,11 @@
         "vi": "Đây là sơ yếu lý lịch xin việc của tôi.",
         "zh": "这是我的个人简历。",
         "ln": "Tala mokanda ya makambo ya mosala na ngai.",
-        "rw": "Dore umwirondoro wanjye w'akazi."
+        "rw": "Dore umwirondoro wanjye w'akazi.",
+        "km": "នេះជាប្រវត្តិរូបការងាររបស់ខ្ញុំ។",
+        "rn": "Ng’uyu umwidondoro wanje w’akazi.",
+        "ps": "دا زما د کاري تجربو لنډیز دی.",
+        "fa": "این رزومهٔ من است."
       }
     },
     {
@@ -518,7 +654,11 @@
         "vi": "Bạn có thể chỉ cho tôi cách chấm công vào ca không?",
         "zh": "请问您可以教我怎么打卡上班吗？",
         "ln": "Okoki kolakisa ngai ndenge ya kokoma ngonga ya kokɔta mosala?",
-        "rw": "Wanyereka uko nandikisha isaha yo gutangira akazi?"
+        "rw": "Wanyereka uko nandikisha isaha yo gutangira akazi?",
+        "km": "តើអ្នកអាចបង្ហាញខ្ញុំពីរបៀបកត់ម៉ោងចូលធ្វើការបានទេ?",
+        "rn": "Wonyereka ingene nandika isaha nshikiye ku kazi?",
+        "ps": "راته ښودلی شئ چې کار ته د راتګ وخت څنګه ثبت کړم؟",
+        "fa": "می‌شود نشانم بدهید چطور ساعت ورودم به محل کار را ثبت کنم؟"
       }
     },
     {
@@ -537,7 +677,11 @@
         "vi": "Hôm nay tôi bị ốm nên không thể đi làm được.",
         "zh": "我今天生病了，无法来上班。",
         "ln": "Nazali na bokɔnɔ lelo mpe nakoki koya na mosala te.",
-        "rw": "Uyu munsi ndarwaye kandi sinshobora kuza ku kazi."
+        "rw": "Uyu munsi ndarwaye kandi sinshobora kuza ku kazi.",
+        "km": "ថ្ងៃនេះខ្ញុំឈឺ ហើយមិនអាចមកធ្វើការបានទេ។",
+        "rn": "Uyu musi ndarwaye kandi sinshobora kuza ku kazi.",
+        "ps": "زه نن ناروغ یم او کار ته نه شم راتلای.",
+        "fa": "امروز بیمارم و نمی‌توانم سر کار بیایم."
       }
     },
     {
@@ -556,7 +700,11 @@
         "vi": "Ngày trả lương là khi nào và làm sao để đăng ký chuyển khoản trực tiếp?",
         "zh": "发薪日是什么时候？我该如何办理工资直接存款？",
         "ln": "Mokolo ya lifuti ezali mokolo nini mpe ndenge nini nasala mpo mbongo ekɔta mbala moko na banki?",
-        "rw": "Umunsi w'umushahara ni ryari kandi nashyiraho nte uburyo bwo guhemberwa kuri banki?"
+        "rw": "Umunsi w'umushahara ni ryari kandi nashyiraho nte uburyo bwo guhemberwa kuri banki?",
+        "km": "តើថ្ងៃបើកប្រាក់ខែនៅថ្ងៃណា ហើយតើខ្ញុំត្រូវរៀបចំការផ្ទេរប្រាក់ចូលធនាគារដោយផ្ទាល់ដោយរបៀបណា?",
+        "rn": "Umusi w’agahembo ni ryari kandi noshiraho gute uburyo bwo guhemberwa kuri banki?",
+        "ps": "د معاش ورځ کله ده او په مستقیم ډول بانکي حساب ته د پیسو لېږل څنګه تنظیم کړم؟",
+        "fa": "روز پرداخت حقوق کی است و چطور واریز مستقیم بانکی را تنظیم کنم؟"
       }
     },
     {
@@ -575,7 +723,11 @@
         "vi": "Bạn có thể giải thích các quy tắc an toàn cho khu vực này không?",
         "zh": "请问您可以讲解一下这个区域的安全规定吗？",
         "ln": "Okoki kolimbola mibeko ya libateli mpo na esika oyo?",
-        "rw": "Wansobanurira amategeko y'umutekano agenga aka gace?"
+        "rw": "Wansobanurira amategeko y'umutekano agenga aka gace?",
+        "km": "តើអ្នកអាចពន្យល់ពីច្បាប់សុវត្ថិភាពសម្រាប់តំបន់នេះបានទេ?",
+        "rn": "Wonsobanurira amategeko y’umutekano agenga aka karere?",
+        "ps": "آیا د دې برخې د خوندیتوب قوانین راته تشریح کولی شئ؟",
+        "fa": "می‌شود قوانین ایمنی این بخش را توضیح بدهید؟"
       }
     },
     {
@@ -594,7 +746,11 @@
         "vi": "Tôi có kinh nghiệm làm việc theo nhóm.",
         "zh": "我有团队协作的工作经验。",
         "ln": "Nazali na mayele ya kosala mosala elongo na basusu.",
-        "rw": "Mfite uburambe mu gukorera hamwe n'abandi mu itsinda."
+        "rw": "Mfite uburambe mu gukorera hamwe n'abandi mu itsinda.",
+        "km": "ខ្ញុំមានបទពិសោធធ្វើការជាក្រុម។",
+        "rn": "Ndamaze gukorera mu mugwi.",
+        "ps": "زه په ډله کې د کار تجربه لرم.",
+        "fa": "تجربهٔ کار گروهی دارم."
       }
     },
     {
@@ -613,7 +769,11 @@
         "vi": "Tôi có thể đổi ca làm với đồng nghiệp vào thứ Sáu này không?",
         "zh": "本周五我可以和同事调换班次吗？",
         "ln": "Nakoki kosenzana ngonga ya mosala na moninga ya mosala mokolo ya mitano oyo?",
-        "rw": "Nashobora guhinduranya amasaha y'akazi na mugenzi wanjye uyu wa Gatanu?"
+        "rw": "Nashobora guhinduranya amasaha y'akazi na mugenzi wanjye uyu wa Gatanu?",
+        "km": "តើខ្ញុំអាចប្តូរវេនការងារជាមួយមិត្តរួមការងារនៅថ្ងៃសុក្រនេះបានទេ?",
+        "rn": "Noshobora guhanahana amasaha y’akazi na mugenzanje kuri uyu wa Gatanu?",
+        "ps": "آیا کولی شم د دې جمعې کاري نوبت له یوه همکار سره بدل کړم؟",
+        "fa": "می‌توانم این جمعه شیفتم را با یک همکار عوض کنم؟"
       }
     },
     {
@@ -632,7 +792,11 @@
         "vi": "Tôi cần kiểm tra lại một sai sót trên phiếu lương của mình.",
         "zh": "我需要核实一下工资单上的一处错误。",
         "ln": "Nasengeli kotala libunga moko na mokanda na ngai ya lifuti.",
-        "rw": "Nkeneye kugenzura ikosa riri ku nyemezabwishyu y'umushahara wanjye."
+        "rw": "Nkeneye kugenzura ikosa riri ku nyemezabwishyu y'umushahara wanjye.",
+        "km": "ខ្ញុំត្រូវពិនិត្យមើលកំហុសនៅលើបង្កាន់ដៃប្រាក់ខែរបស់ខ្ញុំ។",
+        "rn": "Nkeneye gusuzuma ikosa riri ku rupapuro rw’agahembo kanje.",
+        "ps": "زه باید د خپل معاش په سند کې یوه تېروتنه وګورم.",
+        "fa": "باید یک اشتباه در فیش حقوقی‌ام را بررسی کنم."
       }
     },
     {
@@ -651,7 +815,11 @@
         "vi": "Tôi nên để đồ bảo hộ lao động ở đâu?",
         "zh": "我应该把防护装备放在哪里？",
         "ln": "Nasengeli kotia bisaleli na ngai ya libateli wapi?",
-        "rw": "Ibikoresho byanjye byo kwirinda ku kazi mbishyira he?"
+        "rw": "Ibikoresho byanjye byo kwirinda ku kazi mbishyira he?",
+        "km": "តើខ្ញុំគួរដាក់ឧបករណ៍ការពារសុវត្ថិភាពរបស់ខ្ញុំនៅឯណា?",
+        "rn": "Ibikoresho vyanje vyo kwikingira ku kazi nobishira hehe?",
+        "ps": "خپل محافظتي وسایل باید چېرته کېږدم؟",
+        "fa": "تجهیزات ایمنی خود را کجا باید بگذارم؟"
       }
     },
     {
@@ -670,7 +838,11 @@
         "vi": "Cảm ơn anh chị đã cho tôi cơ hội phỏng vấn.",
         "zh": "非常感谢您给予我这次面试机会。",
         "ln": "Matɔndi mingi mpo na libaku ya masolo oyo ya mosala.",
-        "rw": "Urakoze cyane ku mahirwe y'iki kiganiro cy'akazi."
+        "rw": "Urakoze cyane ku mahirwe y'iki kiganiro cy'akazi.",
+        "km": "អរគុណសម្រាប់ឱកាសសម្ភាសន៍ការងារនេះ។",
+        "rn": "Urakoze ku mahirwe y’iki kiganiro c’akazi.",
+        "ps": "د مرکې د دې فرصت لپاره مننه.",
+        "fa": "ممنون بابت فرصت مصاحبه."
       }
     },
     {
@@ -689,7 +861,11 @@
         "vi": "Khi nào tôi sẽ nhận được lịch làm việc của tuần tới?",
         "zh": "我什么时候能收到下周的排班表？",
         "ln": "Mokolo nini nakozwa manaka ya mosala ya pɔsɔ ekoya?",
-        "rw": "Nzahabwa ryari gahunda y'akazi y'icyumweru gitaha?"
+        "rw": "Nzahabwa ryari gahunda y'akazi y'icyumweru gitaha?",
+        "km": "តើខ្ញុំនឹងទទួលបានកាលវិភាគការងារសប្តាហ៍ក្រោយនៅពេលណា?",
+        "rn": "Nzoronka ryari urutonde rw’amasaha y’akazi y’indwi iza?",
+        "ps": "د راتلونکې اوونۍ کاري مهالوېش به کله ترلاسه کړم؟",
+        "fa": "برنامهٔ کاری هفتهٔ آینده را چه زمانی دریافت می‌کنم؟"
       }
     },
     {
@@ -708,7 +884,11 @@
         "vi": "Xe buýt này có đi tới đường Congress không?",
         "zh": "这趟公交车去国会街（Congress Street）吗？",
         "ln": "Bisi oyo ekendaka na balabala Congress Street?",
-        "rw": "Iyi bisi ijya ku muhanda wa Congress Street?"
+        "rw": "Iyi bisi ijya ku muhanda wa Congress Street?",
+        "km": "តើឡានក្រុងនេះទៅផ្លូវ Congress Street ឬទេ?",
+        "rn": "Iyi bisi iraja kw’ibarabara rya Congress Street?",
+        "ps": "ایا دا بس د کانګرس سړک ته ځي؟",
+        "fa": "آیا این اتوبوس به خیابان کانگرس می‌رود؟"
       }
     },
     {
@@ -727,7 +907,11 @@
         "vi": "Hệ thống sưởi trong căn hộ của tôi bị hỏng rồi.",
         "zh": "我公寓里的暖气坏了。",
         "ln": "Masini ya molunge na ndako na ngai ezali kosala te.",
-        "rw": "Icyuma gishyushya mu nzu yanjye ntigikora."
+        "rw": "Icyuma gishyushya mu nzu yanjye ntigikora.",
+        "km": "ប្រព័ន្ធកម្តៅក្នុងបន្ទប់ជួលរបស់ខ្ញុំមិនដំណើរការទេ។",
+        "rn": "Icumu gishusha mu nzu yanje ntigikora.",
+        "ps": "زما په اپارتمان کې تودوخه کار نه کوي.",
+        "fa": "سیستم گرمایش آپارتمان من کار نمی‌کند."
       }
     },
     {
@@ -746,7 +930,11 @@
         "vi": "Khi nào đến hạn đóng tiền thuê nhà?",
         "zh": "房租什么时候到期？",
         "ln": "Mokolo nini tosengeli kofuta ndako?",
-        "rw": "Ubukode bw'inzu bwishyurwa ryari?"
+        "rw": "Ubukode bw'inzu bwishyurwa ryari?",
+        "km": "តើខ្ញុំត្រូវបង់ថ្លៃជួលផ្ទះត្រឹមថ្ងៃណា?",
+        "rn": "Amafaranga y’inzu ategerezwa kurihwa ryari?",
+        "ps": "د کور کرایه باید تر کومې نېټې ورکړم؟",
+        "fa": "اجاره را تا چه زمانی باید پرداخت کنم؟"
       }
     },
     {
@@ -765,7 +953,11 @@
         "vi": "Giá vé xe buýt METRO là bao nhiêu?",
         "zh": "METRO 公交车票价是多少？",
         "ln": "Mbongo ya komata bisi ya METRO ezali boni?",
-        "rw": "Igiciro cy'urugendo muri bisi ya METRO ni angahe?"
+        "rw": "Igiciro cy'urugendo muri bisi ya METRO ni angahe?",
+        "km": "តើថ្លៃជិះឡានក្រុង METRO ប៉ុន្មាន?",
+        "rn": "Kugenda na bisi ya METRO ni amahera angahe?",
+        "ps": "د METRO بس کرایه څو ده؟",
+        "fa": "کرایهٔ اتوبوس METRO چقدر است؟"
       }
     },
     {
@@ -784,7 +976,11 @@
         "vi": "Bạn có thể báo giúp tôi khi xe tới trạm thư viện không?",
         "zh": "请问到图书馆站时可以提醒我一下吗？",
         "ln": "Okoki koyebisa ngai ntango tokokoma na esika ya kokita ya bibliotɛkɛ?",
-        "rw": "Wambwira nitugera aho bisi ihagarara ku isomero?"
+        "rw": "Wambwira nitugera aho bisi ihagarara ku isomero?",
+        "km": "តើអ្នកអាចប្រាប់ខ្ញុំពេលយើងទៅដល់ចំណតបណ្ណាល័យបានទេ?",
+        "rn": "Wombwira nitugera ku gituro ca bisi c’isomero?",
+        "ps": "کله چې د کتابتون تمځای ته ورسېږو، خبر راکولی شئ؟",
+        "fa": "وقتی به ایستگاه کتابخانه رسیدیم می‌شود به من بگویید؟"
       }
     },
     {
@@ -803,7 +999,11 @@
         "vi": "Nước bị rò rỉ dưới bồn rửa bát trong bếp nhà tôi.",
         "zh": "我厨房水槽下面在漏水。",
         "ln": "Mai ezali kotanga na nse ya esika ya kosukola basani na kuku na ngai.",
-        "rw": "Hari amazi ari kuva munsi ya robine yo mu gikoni cyanjye."
+        "rw": "Hari amazi ari kuva munsi ya robine yo mu gikoni cyanjye.",
+        "km": "មានទឹកលេចនៅក្រោមឡាបូលាងចានក្នុងផ្ទះបាយរបស់ខ្ញុំ។",
+        "rn": "Hari amazi ariko arava munsi y’ubwogero bw’ivyombo mu gikoni canje.",
+        "ps": "زما د پخلنځي د سینک لاندې اوبه څاڅي.",
+        "fa": "زیر سینک آشپزخانهٔ من نشتی آب وجود دارد."
       }
     },
     {
@@ -822,7 +1022,11 @@
         "vi": "Xin vui lòng cho tôi biên nhận bằng giấy cho khoản tiền thuê nhà.",
         "zh": "请给我一张房租缴费的书面收据。",
         "ln": "Nabondeli yo opesa ngai mokanda ya litatoli mpo na lifuti ya ndako.",
-        "rw": "Ndagusabye ngo umpe inyemezabwishyu yanditse y'ubukode nishyuye."
+        "rw": "Ndagusabye ngo umpe inyemezabwishyu yanditse y'ubukode nishyuye.",
+        "km": "សូមផ្តល់បង្កាន់ដៃជាលាយលក្ខណ៍អក្សរឱ្យខ្ញុំសម្រាប់ថ្លៃជួលផ្ទះដែលខ្ញុំបានបង់។",
+        "rn": "Ndakwinginze, mpe urupapuro rwerekana ko narishe inzu.",
+        "ps": "مهرباني وکړئ، د کور د کرایې د ورکړې لیکلی رسید راکړئ.",
+        "fa": "لطفاً برای اجاره‌ای که پرداخت کرده‌ام رسید کتبی بدهید."
       }
     },
     {
@@ -841,7 +1045,11 @@
         "vi": "Thư viện Công cộng Portland ở đâu?",
         "zh": "波特兰公共图书馆在哪里？",
         "ln": "Bibliotɛkɛ ya bato nyonso ya Portland ezali wapi?",
-        "rw": "Isomero Rusange rya Portland riri he?"
+        "rw": "Isomero Rusange rya Portland riri he?",
+        "km": "តើបណ្ណាល័យសាធារណៈក្រុង Portland នៅឯណា?",
+        "rn": "Isomero rusangi rya Portland riri hehe?",
+        "ps": "د پورټلنډ عامه کتابتون چېرته دی؟",
+        "fa": "کتابخانهٔ عمومی پورتلند کجاست؟"
       }
     },
     {
@@ -860,7 +1068,11 @@
         "vi": "Tối nay có lệnh cấm đỗ xe trên đường vì tuyết rơi không?",
         "zh": "今晚因为下雪有路边禁停令吗？",
         "ln": "Bapekisi kotɛlɛmisa mituka na butu ya lelo mpo na nɛzɛ?",
-        "rw": "Hari itegeko ribuza guparika imodoka iri joro kubera urubura?"
+        "rw": "Hari itegeko ribuza guparika imodoka iri joro kubera urubura?",
+        "km": "តើយប់នេះមានការហាមចតឡានដោយសារព្រិលឬទេ?",
+        "rn": "Hoba hari itegeko ribuza guhagarika imodoka iri joro kubera urubura?",
+        "ps": "آیا نن شپه د واورې له امله د موټر درولو بندیز شته؟",
+        "fa": "آیا امشب به‌خاطر برف محدودیت پارک خودرو وجود دارد؟"
       }
     },
     {
@@ -879,7 +1091,11 @@
         "vi": "Làm thế nào để tôi đăng ký thẻ thư viện thành phố?",
         "zh": "我该如何办理市立图书馆借书证？",
         "ln": "Ndenge nini nakoki kozwa kalati ya bibliotɛkɛ ya engumba?",
-        "rw": "Nabona nte ikarita y'isomero ry'umujyi?"
+        "rw": "Nabona nte ikarita y'isomero ry'umujyi?",
+        "km": "តើខ្ញុំត្រូវធ្វើដូចម្តេចដើម្បីទទួលបានកាតបណ្ណាល័យក្រុង?",
+        "rn": "Noronka gute ikarata y’isomero ry’igisagara?",
+        "ps": "د ښار د کتابتون کارت څنګه ترلاسه کولی شم؟",
+        "fa": "چطور می‌توانم کارت کتابخانهٔ شهر بگیرم؟"
       }
     },
     {
@@ -898,7 +1114,11 @@
         "vi": "Tôi nên để túi rác và đồ tái chế ở đâu?",
         "zh": "我应该把垃圾袋和可回收物袋放在哪里？",
         "ln": "Nasengeli kotia basaki ya bosɔtɔ mpe ya biloko ya kozongisa na mosala wapi?",
-        "rw": "Imifuka y'imyanda n'ibikoresho bisubirwamo nyishyira he?"
+        "rw": "Imifuka y'imyanda n'ibikoresho bisubirwamo nyishyira he?",
+        "km": "តើខ្ញុំត្រូវដាក់ថង់សំរាម និងថង់កែច្នៃឡើងវិញនៅឯណា?",
+        "rn": "Imifuko y’imicafu n’ibisubirwamwo noyishira hehe?",
+        "ps": "د کثافاتو او بیا کارولو کڅوړې چېرته کېږدم؟",
+        "fa": "کیسه‌های زباله و بازیافت را کجا باید بگذارم؟"
       }
     },
     {
@@ -917,7 +1137,11 @@
         "vi": "Bạn có thể cử thợ bảo trì đến sửa ổ khóa cửa được không?",
         "zh": "请问您可以派维修人员来修一下门锁吗？",
         "ln": "Okoki kotinda moto ya kobongisa biloko mpo abongisa fungola ya ekuke?",
-        "rw": "Wakohereza umukanishi w'inzu ngo asane ingufuri y'urugi?"
+        "rw": "Wakohereza umukanishi w'inzu ngo asane ingufuri y'urugi?",
+        "km": "តើអ្នកអាចបញ្ជូនជាងជួសជុលមកជួសជុលសោទ្វារបានទេ?",
+        "rn": "Wodutumira umufundi wo gusubiramwo ingufuri y’urugi?",
+        "ps": "آیا د دروازې د قلف جوړولو لپاره تخنیکر رالېږلی شئ؟",
+        "fa": "می‌شود تعمیرکار بفرستید تا قفل در را درست کند؟"
       }
     },
     {
@@ -936,7 +1160,11 @@
         "vi": "Xin lỗi, bạn có thể nhắc lại câu đó được không?",
         "zh": "打扰一下，请问您可以再说一遍吗？",
         "ln": "Limbisa ngai, okoki kozongela likambo wana?",
-        "rw": "Mbabarira, wasubiramo ibyo uvuze?"
+        "rw": "Mbabarira, wasubiramo ibyo uvuze?",
+        "km": "សូមទោស តើអ្នកអាចនិយាយម្តងទៀតបានទេ?",
+        "rn": "Mbabarira, wosubiramwo ivyo uvuze?",
+        "ps": "بښنه غواړم، بیا یې تکرارولی شئ؟",
+        "fa": "ببخشید، می‌شود دوباره تکرار کنید؟"
       }
     },
     {
@@ -955,7 +1183,11 @@
         "vi": "Cảm ơn bạn đã giúp đỡ tôi.",
         "zh": "谢谢您的帮助。",
         "ln": "Matɔndi mingi ndenge osalisi ngai.",
-        "rw": "Urakoze cyane kumfasha."
+        "rw": "Urakoze cyane kumfasha.",
+        "km": "អរគុណដែលបានជួយខ្ញុំ។",
+        "rn": "Urakoze kumfasha.",
+        "ps": "مننه چې مرسته مو راسره وکړه.",
+        "fa": "ممنون که به من کمک کردید."
       }
     },
     {
@@ -974,7 +1206,11 @@
         "vi": "Từ đó đánh vần như thế nào?",
         "zh": "这个单词怎么拼写？",
         "ln": "Bakomaka liloba wana na balɛtɛlɛ nini?",
-        "rw": "Iryo jambo ryandikwa rite inyuguti ku yindi?"
+        "rw": "Iryo jambo ryandikwa rite inyuguti ku yindi?",
+        "km": "តើពាក្យនោះប្រកបយ៉ាងដូចម្តេច?",
+        "rn": "Iryo jambo ryandikwa n’indome izihe?",
+        "ps": "دا کلمه څنګه توری په توري وایئ؟",
+        "fa": "آن کلمه را چطور هجی می‌کنید؟"
       }
     },
     {
@@ -993,7 +1229,11 @@
         "vi": "Tôi vẫn đang học tiếng Anh, cảm ơn bạn đã kiên nhẫn.",
         "zh": "我还在学习英语，感谢您的耐心。",
         "ln": "Nazali naino koyekola Lingelesi, matɔndi mpo na motema molai na yo.",
-        "rw": "Ndacyiga Icyongereza, urakoze cyane kunyihanganira."
+        "rw": "Ndacyiga Icyongereza, urakoze cyane kunyihanganira.",
+        "km": "ខ្ញុំកំពុងរៀនភាសាអង់គ្លេសនៅឡើយទេ អរគុណសម្រាប់ការអត់ធ្មត់របស់អ្នក។",
+        "rn": "Ndaciga Icongereza, urakoze ku kwihangana kwawe.",
+        "ps": "زه لا انګلیسي زده کوم، ستاسو له حوصلې مننه.",
+        "fa": "من هنوز دارم انگلیسی یاد می‌گیرم، از صبوری شما ممنونم."
       }
     },
     {
@@ -1012,7 +1252,11 @@
         "vi": "Bạn có thể viết giúp tôi số điện thoại đó ra giấy không?",
         "zh": "请问您可以帮我把这个电话号码写下来吗？",
         "ln": "Okoki kokomela ngai nimero wana ya telefɔnɛ?",
-        "rw": "Wanyandikira iyo nimero ya telefoni?"
+        "rw": "Wanyandikira iyo nimero ya telefoni?",
+        "km": "តើអ្នកអាចកត់លេខទូរសព្ទនោះឱ្យខ្ញុំបានទេ?",
+        "rn": "Wonyandikira iyo nomero ya telefone?",
+        "ps": "هغه د ټیلیفون شمېره راته لیکلی شئ؟",
+        "fa": "می‌شود آن شماره تلفن را برایم بنویسید؟"
       }
     },
     {
@@ -1031,7 +1275,11 @@
         "vi": "Xin lỗi, tôi vẫn chưa hiểu rõ.",
         "zh": "抱歉，我还不太明白。",
         "ln": "Limbisa ngai, nasosoli naino te.",
-        "rw": "Mbabarira, sindabyumva neza."
+        "rw": "Mbabarira, sindabyumva neza.",
+        "km": "សូមទោស ខ្ញុំមិនទាន់យល់នៅឡើយទេ។",
+        "rn": "Mbabarira, sindabitahura neza.",
+        "ps": "بښنه غواړم، لا نه یم پوه شوی.",
+        "fa": "متأسفم، هنوز متوجه نشدم."
       }
     },
     {
@@ -1050,7 +1298,11 @@
         "vi": "Xin vui lòng chỉ giúp tôi đi hướng nào cho đúng?",
         "zh": "请问您可以给我指一下正确的方向吗？",
         "ln": "Nabondeli yo olakisa ngai nzela ya malamu?",
-        "rw": "Wanyereka icyerekezo nyacyo, ndakwinginze?"
+        "rw": "Wanyereka icyerekezo nyacyo, ndakwinginze?",
+        "km": "តើអ្នកអាចជួយប្រាប់ផ្លូវខ្ញុំបានទេ?",
+        "rn": "Wonyereka inzira ncamwo, ndakwinginze?",
+        "ps": "مهرباني وکړئ، سمه لار راته ښودلی شئ؟",
+        "fa": "می‌شود لطفاً راه را به من نشان بدهید؟"
       }
     },
     {
@@ -1069,7 +1321,11 @@
         "vi": "Chúc bạn một ngày thật tốt lành!",
         "zh": "祝您今天过得愉快！",
         "ln": "Olekisa mokolo moko kitoko!",
-        "rw": "Ugire umunsi mwiza cyane!"
+        "rw": "Ugire umunsi mwiza cyane!",
+        "km": "សូមជូនពរឱ្យអ្នកមានថ្ងៃដ៏ល្អប្រសើរ!",
+        "rn": "Ugire umusi mwiza cane!",
+        "ps": "ښه ورځ ولرئ!",
+        "fa": "روز فوق‌العاده‌ای داشته باشید!"
       }
     },
     {
@@ -1088,7 +1344,11 @@
         "vi": "Rất vui được gặp bạn.",
         "zh": "很高兴认识您。",
         "ln": "Nazali na esengo ya kokutana na yo.",
-        "rw": "Nishimiye kukumenya."
+        "rw": "Nishimiye kukumenya.",
+        "km": "រីករាយដែលបានជួបអ្នក។",
+        "rn": "Ndahimbawe no kukubona.",
+        "ps": "له تاسو سره په لیدو خوښ شوم.",
+        "fa": "از آشنایی با شما خوشحالم."
       }
     },
     {
@@ -1107,7 +1367,11 @@
         "vi": "Xin lỗi, nhà vệ sinh ở đâu ạ?",
         "zh": "打扰一下，请问洗手间在哪里？",
         "ln": "Limbisa ngai, twalɛtɛ ezali wapi?",
-        "rw": "Mbabarira, ubwiherero buri he?"
+        "rw": "Mbabarira, ubwiherero buri he?",
+        "km": "សូមទោស តើបន្ទប់ទឹកនៅឯណា?",
+        "rn": "Mbabarira, akazu ka surwumwe kari hehe?",
+        "ps": "بښنه غواړم، تشناب چېرته دی؟",
+        "fa": "ببخشید، سرویس بهداشتی کجاست؟"
       }
     },
     {
@@ -1126,7 +1390,11 @@
         "vi": "Xin vui lòng chờ một lát.",
         "zh": "请稍等片刻。",
         "ln": "Zela mwa moke, nabondeli yo.",
-        "rw": "Tegereza akanya gato, ndakwinginze."
+        "rw": "Tegereza akanya gato, ndakwinginze.",
+        "km": "សូមរង់ចាំមួយភ្លែត។",
+        "rn": "Rindira akanya gato, ndakwinginze.",
+        "ps": "مهرباني وکړئ، یوه شېبه صبر وکړئ.",
+        "fa": "لطفاً یک لحظه صبر کنید."
       }
     },
     {
@@ -1145,7 +1413,11 @@
         "vi": "Bạn có thể kiểm tra giúp tôi xem tôi đã điền mẫu đơn này đúng chưa?",
         "zh": "请问您可以帮我检查一下这张表格填得对不对吗？",
         "ln": "Okoki kotala soki natondisi mokanda oyo malamu?",
-        "rw": "Wansuzumira niba nujuje iyi fomu neza?"
+        "rw": "Wansuzumira niba nujuje iyi fomu neza?",
+        "km": "តើអ្នកអាចជួយពិនិត្យមើលថា ខ្ញុំបានបំពេញបែបបទនេះត្រឹមត្រូវឬទេ?",
+        "rn": "Woraba ko nujuje neza uru rupapuro?",
+        "ps": "کتلی شئ چې دا فورمه مې سمه ډکه کړې ده؟",
+        "fa": "می‌شود بررسی کنید که فرم را درست پر کرده‌ام؟"
       }
     }
   ]

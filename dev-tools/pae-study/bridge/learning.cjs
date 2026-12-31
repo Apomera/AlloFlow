@@ -8,7 +8,7 @@ module.exports = function pathways({ cards, sets, byGoal, challenge, languages, 
   const modes = ['normal', 'support', 'challenge'];
   const toDate = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   const phrases = Object.keys(cards).filter(key => cards[key].meaning && !cards[key].letter);
-  const fresh = lang => ({ schema: 1, lang, goal: '', quiet: false, slow: false, short: false, paths: {}, days: {}, evidence: [], phrases: [] });
+  const fresh = lang => ({ schema: 1, lang, goal: '', quiet: false, slow: false, short: false, large: false, contrast: false, paths: {}, days: {}, evidence: [], phrases: [] });
   const blankPath = () => ({ number: 0, activities: 0, history: {}, focus: '', chosen: '', full: null, quick: null,
     paused: { full: {}, quick: {} }, practiceAgain: [], guidedRetry: false, rounds: {} });
   const path = p => p.paths[p.goal] || (p.paths[p.goal] = blankPath());
@@ -272,6 +272,8 @@ module.exports = function pathways({ cards, sets, byGoal, challenge, languages, 
     p.short = raw.short === true;
     p.quiet = raw.quiet === true;
     p.slow = raw.slow === true;
+    p.large = raw.large === true;
+    p.contrast = raw.contrast === true;
     if (raw.phrases !== undefined) {
       requireValue(Array.isArray(raw.phrases) && raw.phrases.length <= phrases.length &&
         raw.phrases.every(key => phrases.includes(key)) && new Set(raw.phrases).size === raw.phrases.length);

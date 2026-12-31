@@ -32,6 +32,21 @@ button:disabled{color:#3b535b;background:#dce4e1;cursor:default}
 #note{margin-top:1.25rem;border-top:1px solid #adc4bb;padding-top:1rem}
 #note p+p{margin-top:.7rem}
 #steps-note{padding:.7rem;margin-top:.6rem;background:#e6f3ed;border-radius:.5rem}
+#starter-langs{margin:.85rem 0 .4rem;padding:.75rem;border:1px solid #8bb3aa;border-radius:.75rem;background:white}
+#starter-langs legend{font-weight:700;color:var(--green);padding:0 .35rem}
+.starter-quick{display:flex;flex-wrap:wrap;gap:.45rem;margin:.35rem 0 .65rem}
+.starter-quick button{width:auto;flex:1 1 auto;margin:0;padding:.5rem .7rem;font-size:.94rem;background:white;border:1px solid #337569;color:#005c53}
+#starter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.38rem}
+#starter-langs label{display:flex;align-items:center;gap:.55rem;min-height:48px;margin:0;padding:.45rem .65rem;border:1px solid #aac9bf;border-radius:.6rem;background:#f8fbf9;font-weight:600;font-size:.95rem;cursor:pointer}
+#starter-langs label:has(:checked){border:2px solid var(--green);background:#e5f4ea;color:#004f48}
+#starter-langs input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--green);cursor:pointer}
+#starter-langs .lang-text{min-width:0;line-height:1.25}
+#starter-langs .native-name{display:block;unicode-bidi:isolate;font-weight:500;font-size:.9rem;color:#274857}
+@media screen{
+ .starter #sheet{display:grid;gap:1rem}
+ .starter #sheet article+article{display:block}
+}
+@media(forced-colors:active){#starter-langs label:has(:checked){outline:2px solid Highlight}}
 #sheet{min-width:0;align-self:start}
 #sheet article{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b1c7c0;border-radius:1.1rem;padding:clamp(1rem,2.6vw,1.65rem)}
 #sheet article+article,#no-print{display:none}
@@ -140,6 +155,10 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
  .pair .option svg{width:.2in;height:.2in}
  .pair .address{font-size:11pt;margin:.04in 0 .07in}
  .pair .invitation{font-size:11pt;line-height:1.32;margin-top:.06in}
+ .starter #sheet{display:block}
+ .starter #sheet article{display:flex;break-inside:avoid;page-break-inside:avoid}
+ .starter #sheet article:nth-child(odd){margin-top:0}
+ .starter #sheet article:nth-child(even):not(:last-child){break-after:page;page-break-after:always}
 }
 [hidden]{display:none!important}
 #find,#offer,.board-controls button{background:white;border:1px solid #337569;color:#005c53}
@@ -189,7 +208,7 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 #offer-notice{color:#893411;font-size:1.08rem}
 #offer-notice:not(:empty){margin-top:.9rem}
 .staff-help{color:#345264;margin:1rem .5rem 0}
-@media(hover:hover){.language .pick-language:hover,#find:hover,#offer:hover,.board-controls button:hover{background:#e2f3ec}}
+@media(hover:hover){.language .pick-language:hover,#find:hover,#offer:hover,.board-controls button:hover,.starter-quick button:hover{background:#e2f3ec}}
 @media print{
  #invitation .board-controls,#offer-play,#offer-notice,.staff-help{display:none}
  .offer-copy{margin:.17in 0;padding:.24in;border-width:1pt;border-top-width:4pt}
@@ -246,7 +265,17 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 <option value="single">One large card</option>
 <option value="pair">Two cards per sheet</option>
 <option value="offline">Take home · offline steps</option>
+<option value="starter">Starter pack · selected languages (2 per page)</option>
 </select>
+<fieldset id="starter-langs" hidden>
+<legend>Languages in starter pack</legend>
+<div class="starter-quick">
+<button type="button" id="starter-top4">Top 4</button>
+<button type="button" id="starter-recorded">All 12 PPS</button>
+<button type="button" id="starter-all">All 16</button>
+</div>
+<div id="starter-grid"></div>
+</fieldset>
 <p id="steps-note" hidden>Use after the first activity. Follow the pictures together on Wi-Fi. If quiet mode is on, let the learner decide whether to turn on audio for the sound check. Reopen the same address in the same browser.</p>
 <button type="button" id="print" disabled>Print or save PDF</button>
 <div id="note">
@@ -270,7 +299,7 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 <p class="set-help">Point to your language. Use the page number to find the invitation.</p>
 <p class="board-help">Tap a speaker to hear “Nice to meet you.” Tap a language name to make a card.</p>
 <div id="board-grid"></div>
-<p class="board-help">Khmer, Kirundi, Pashto and Persian need an installed voice. If a greeting is unavailable, try the printed board or offer an interpreter.</p>
+<p class="board-help">All 16 greetings include a recorded clip on this page. If sound is muted or unavailable, try the printed board or offer an interpreter.</p>
 </section>
 <section id="invitation" hidden aria-labelledby="offer-title">
 <div class="board-controls">
@@ -288,7 +317,7 @@ ul{padding:0;list-style:none;display:grid;gap:.55rem}
 <div class="offer-reference" id="offer-reference" lang="en" dir="ltr"></div>
 <ul class="offer-options" role="list"></ul>
 </div>
-<p class="staff-help">The speaker button uses an installed voice for this language. If it is missing or unclear, offer an interpreter. Ask separately before observing a lesson or following up.</p>
+<p class="staff-help">All 16 invitations include built-in recorded speech on this page. If sound is muted or unavailable, this page tries an installed voice, or you can print the invitation or offer an interpreter. Ask separately before observing a lesson or following up.</p>
 </section>
 <div id="set-pages"></div>
 </main>
@@ -308,7 +337,7 @@ const tag = (name, css, text) => {
   if (text) node.textContent = text;
   return node;
 };
-function pageLink(raw) {
+function pageLink(raw, code = lang.value) {
   // Invitations are for a learner's own phone. Do not propagate an old
   // assignment, staff view, query tag, shared-device mode or sign-in URL.
   if (!/^https:\/\/[^/]+\/(?:[^/?#]+\/)*pae-study\.html$/i.test(raw) || /[\s\\@?#]/.test(raw)) return null;
@@ -318,7 +347,7 @@ function pageLink(raw) {
   if (url.username || url.password || !url.pathname.endsWith('/pae-study.html') ||
     /(^|\.)(localhost|local)$|^(0|127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\.|^\[(:{2}1?|f[cd][\da-f]{2}:.*|fe[89ab][\da-f]:.*)\]$/i.test(host) ||
     (!host.includes('.') && !host.startsWith('['))) return null;
-  if (lang.value) url.searchParams.set('lang', lang.value);
+  if (code) url.searchParams.set('lang', code);
   return url.href;
 }
 function qrImage(url) {
@@ -385,14 +414,120 @@ function offlinePath(card, box, link, tools, text, code) {
   home.append(box, actions);
   card.append(tag('p', 'path-intro', text.offlineInvite), path, help, home);
 }
+const starterTop4 = new Set(['pt', 'fr', 'ar', 'so']);
+function starterCodes() {
+  return [...$('starter-grid').querySelectorAll('input[type=checkbox]:checked')].map(el => el.value);
+}
+function card(item, address, picture, { showLanguage, steps }) {
+  const { code, dir, name, text } = item;
+  const el = tag('article', steps ? 'card offline-sheet' : 'card');
+  el.lang = code;
+  el.dir = dir;
+  const top = tag('div', 'top');
+  const title = tag('div', 'title');
+  const brand = tag('div', 'brand');
+  const mark = tag('span', '', 'AlloFlow · Learning Lab');
+  mark.lang = 'en';
+  mark.dir = 'ltr';
+  brand.append(mark);
+  if (showLanguage) brand.append(tag('bdi', '', name));
+  title.append(brand, tag('h2', '', steps ? text.offline : text.intro));
+  top.innerHTML = coast;
+  top.prepend(title);
+  el.append(top);
+  const box = tag('div', picture ? 'code' : 'code blank');
+  if (picture) box.append(picture);
+  else {
+    box.textContent = 'Preview only. Add the approved link to create the code.';
+    box.lang = 'en';
+    box.dir = 'ltr';
+  }
+  const link = picture ? tag('p', 'address', address) : null;
+  if (link) link.dir = 'ltr';
+  const tools = tag('div', 'tools');
+  tip(tools, icon('timer'), text.short);
+  tip(tools, icon('mute'), text.quiet);
+  if (steps) offlinePath(el, box, link, tools, text, code);
+  else {
+    const middle = tag('div', 'middle');
+    const tips = tag('ul', 'tips');
+    if (!showLanguage) tip(tips, icon('globe'), text.language);
+    tip(tips, art('english'), text.english);
+    tip(tips, icon('listen'), text.listen);
+    if (showLanguage) tip(tips, icon('next'), text.continue);
+    middle.append(box, tips);
+    el.append(middle);
+    if (link) el.append(link);
+    el.append(tools);
+  }
+  el.append(tag('p', 'invitation', text.lab));
+  return el;
+}
 function draw() {
   // Clear the old code immediately, including any duplicate for printing.
   const sheet = $('sheet');
   sheet.replaceChildren();
   $('print').disabled = true;
   document.body.classList.remove('ready');
-  const { code, dir, name, text } = data.find(x => x.code === (lang.value || 'en'));
+  const mode = $('format').value;
+  const starter = mode === 'starter';
+  const steps = mode === 'offline';
+  $('steps-note').hidden = !steps;
+  $('starter-langs').hidden = !starter;
+  document.body.classList.toggle('pair', mode === 'pair' || starter);
+  document.body.classList.toggle('starter', starter);
   const value = input.value.trim();
+  if (starter) {
+    const chosen = starterCodes().map(code => data.find(x => x.code === code)).filter(Boolean);
+    const validBase = pageLink(value, '');
+    let allReady = Boolean(chosen.length && validBase);
+    let tooLong = false;
+    const built = [];
+    for (const item of chosen) {
+      const address = validBase ? pageLink(value, item.code) : null;
+      let picture = null;
+      if (address) {
+        try { picture = qrImage(address); }
+        catch (_) { tooLong = true; allReady = false; }
+      }
+      built.push({ item, address, picture });
+    }
+    if (tooLong) {
+      for (const entry of built) entry.picture = null;
+    }
+    const badUrl = Boolean(value && (!validBase || tooLong));
+    let message;
+    if (badUrl) {
+      message = tooLong
+        ? 'This address is too long for a QR code. Ask the program for a shorter address.'
+        : 'Use the public HTTPS link ending in /pae-study.html. Remove any extra settings, question mark or #.';
+    } else if (!chosen.length) {
+      message = 'Select at least one language for the starter pack.';
+    } else if (allReady) {
+      const pages = Math.ceil(chosen.length / 2);
+      message = 'Starter pack: ' + chosen.length + (chosen.length === 1 ? ' language (' : ' languages (') +
+        pages + (pages === 1 ? ' sheet, 2 per page).' : ' sheets, 2 per page).') + ' Scan a code to check the link.';
+    } else {
+      message = 'Paste the approved address to show QR codes for ' + chosen.length +
+        (chosen.length === 1 ? ' selected language.' : ' selected languages.');
+    }
+    input.setAttribute('aria-invalid', String(badUrl));
+    $('status').classList.toggle('warning', badUrl || (!chosen.length && Boolean(value)));
+    $('status').textContent = message;
+    if (!chosen.length) {
+      sheet.append(tag('p', 'blank', 'Select one or more languages to build the starter pack.'));
+    } else {
+      for (const { item, address, picture } of built) {
+        sheet.append(card(item, address, picture, { showLanguage: true, steps: false }));
+      }
+    }
+    if (allReady) {
+      document.body.classList.add('ready');
+      $('print').disabled = false;
+    }
+    return;
+  }
+  const item = data.find(x => x.code === (lang.value || 'en'));
   const address = pageLink(value);
   let picture, message = value
     ? 'Use the public HTTPS link ending in /pae-study.html. Remove any extra settings, question mark or #.'
@@ -407,75 +542,47 @@ function draw() {
   input.setAttribute('aria-invalid', String(!!value && !picture));
   $('status').classList.toggle('warning', !!value && !picture);
   $('status').textContent = message;
-  const steps = $('format').value === 'offline';
-  $('steps-note').hidden = !steps;
-  const card = tag('article', steps ? 'card offline-sheet' : 'card');
-  card.lang = code;
-  card.dir = dir;
-  const top = tag('div', 'top');
-  const title = tag('div', 'title');
-  const brand = tag('div', 'brand');
-  const mark = tag('span', '', 'AlloFlow · Learning Lab');
-  mark.lang = 'en';
-  mark.dir = 'ltr';
-  brand.append(mark);
-  if (lang.value) brand.append(tag('bdi', '', name));
-  title.append(brand, tag('h2', '', steps ? text.offline : text.intro));
-  top.innerHTML = coast;
-  top.prepend(title);
-  card.append(top);
-  const box = tag('div', picture ? 'code' : 'code blank');
-  if (picture) box.append(picture);
-  else {
-    box.textContent = 'Preview only. Add the approved link to create the code.';
-    box.lang = 'en';
-    box.dir = 'ltr';
-  }
-  const link = picture ? tag('p', 'address', address) : null;
-  if (link) link.dir = 'ltr';
-  const tools = tag('div', 'tools');
-  tip(tools, icon('timer'), text.short);
-  tip(tools, icon('mute'), text.quiet);
-  if (steps) offlinePath(card, box, link, tools, text, code);
-  else {
-    const middle = tag('div', 'middle');
-    const tips = tag('ul', 'tips');
-    if (!lang.value) tip(tips, icon('globe'), text.language);
-    tip(tips, art('english'), text.english);
-    tip(tips, icon('listen'), text.listen);
-    if (lang.value) tip(tips, icon('next'), text.continue);
-    middle.append(box, tips);
-    card.append(middle);
-    if (link) card.append(link);
-    card.append(tools);
-  }
-  card.append(tag('p', 'invitation', text.lab));
-  sheet.append(card);
-  document.body.classList.toggle('pair', $('format').value === 'pair');
+  const sheetCard = card(item, address, picture, { showLanguage: Boolean(lang.value), steps });
+  sheet.append(sheetCard);
   if (picture) {
-    if ($('format').value === 'pair') sheet.append(card.cloneNode(true));
+    if (mode === 'pair') sheet.append(sheetCard.cloneNode(true));
     document.body.classList.add('ready');
     $('print').disabled = false;
   }
 }
-// Only embedded greetings are playable. Never use the address field for
-// playback. For languages without a clip, the guide tries a local voice.
-const pathFor = code => 'pae_multilingual_audio/' + code + '/pb-pol-09.mp3';
-const samples = new Map(data.filter(x => x.clip).map(x => ['./' + pathFor(x.code), x.clip]));
+// Only embedded greetings and public invitation clips are playable. Never use
+// the address field for playback. If audio playback is unavailable, the guide
+// tries a matching local voice.
+const pathFor = item => item.previewAudio || ('pae_multilingual_audio/' + item.code + '/pb-pol-09.mp3');
+const offerPaths = code => ['startintro', 'lab', 'privacynotice'].map(
+  name => 'pae_bridge_audio/' + (code === 'en' ? '' : code + '/') + name + '.mp3'
+);
+const samples = new Map();
+for (const item of data) {
+  if (item.clip) samples.set('./' + pathFor(item), item.clip);
+  if (Array.isArray(item.offerClips)) {
+    const paths = offerPaths(item.code);
+    item.offerClips.forEach((src, i) => { if (src && paths[i]) samples.set('./' + paths[i], src); });
+  }
+}
 const practiceRecordings = {
   create(file) {
     const src = samples.get(file);
-    if (!src?.startsWith('data:audio/mpeg;base64,')) throw Error('Missing local greeting');
+    if (!src?.startsWith('data:audio/mpeg;base64,')) throw Error('Missing local clip');
     return new Audio(src);
   },
-  play(item) { return item.play(); }
+  play(item) {
+    const played = item.play();
+    if (!played || typeof played.then !== 'function') throw Error('Audio unavailable');
+    return played;
+  }
 };
 const board = $('board');
 const invitation = $('invitation');
 const speaker = createSound((button, text, code) => {
   if (button === $('offer-play') && !invitation.hidden) {
     const warning = tag('p', '', data.find(x => x.code === code).text.soundHelp);
-    const help = tag('p', '', 'No matching voice played. Offer an interpreter.');
+    const help = tag('p', '', 'Recorded audio and a matching device voice could not play. Offer the printed invitation or an interpreter.');
     help.lang = 'en';
     help.dir = 'ltr';
     $('offer-notice').replaceChildren(warning, help);
@@ -486,7 +593,9 @@ const speaker = createSound((button, text, code) => {
   notice.textContent = data.find(x => x.code === code).text.soundHelp;
   button.parentElement.classList.add('has-error');
 });
+let offerRun = 0;
 function stopSound() {
+  ++offerRun;
   speaker.stop();
   $('offer-notice').replaceChildren();
   for (const tile of board.querySelectorAll('.has-error')) {
@@ -556,7 +665,26 @@ function showOffer() {
   hear.onclick = () => {
     const active = hear.classList.contains('playing');
     stopSound();
-    if (!active) speaker.speak(hear, [text.intro, text.lab, text.privacyNotice].join('\n'), code);
+    if (active) return;
+    const run = offerRun;
+    const parts = [text.intro, text.lab, text.privacyNotice];
+    const paths = offerPaths(code);
+    const clips = Array.isArray(item.offerClips) && item.offerClips.length === parts.length ? item.offerClips : [];
+    const speakRest = start => {
+      if (run !== offerRun || invitation.hidden) return;
+      speaker.speak(hear, parts.slice(start).join('\n'), code, '', true);
+    };
+    if (!clips.length) return speakRest(0);
+    const playPart = index => {
+      if (run !== offerRun || invitation.hidden) return;
+      speaker.speak(
+        hear, '', code, paths[index], false,
+        () => { if (run === offerRun && index + 1 < paths.length) playPart(index + 1); },
+        null,
+        { savedOnly: true, failed: () => speakRest(index) }
+      );
+    };
+    playPart(0);
   };
   showPanel(invitation, $('offer-title'));
 }
@@ -604,6 +732,22 @@ for (const item of data) {
   const { name, englishName, code, dir, greeting } = item;
   const label = englishName === name ? name : englishName + ' · \u2068' + name + '\u2069';
   lang.add(new Option(label, code));
+  const pickBox = tag('label', '');
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.name = 'starter-lang';
+  check.value = code;
+  check.checked = starterTop4.has(code);
+  const textWrap = tag('span', 'lang-text');
+  textWrap.append(tag('span', '', englishName));
+  if (englishName !== name) {
+    const native = tag('span', 'native-name', name);
+    native.lang = code;
+    native.dir = dir;
+    textWrap.append(native);
+  }
+  pickBox.append(check, textWrap);
+  $('starter-grid').append(pickBox);
   const tile = tag('div', 'language');
   tile.lang = code;
   tile.dir = dir;
@@ -626,7 +770,7 @@ for (const item of data) {
   hear.onclick = () => {
     const active = hear.classList.contains('playing');
     stopSound();
-    if (!active) speaker.speak(hear, greeting, code, item.clip ? pathFor(code) : '');
+    if (!active) speaker.speak(hear, greeting, code, item.clip ? pathFor(item) : '');
   };
   const notice = tag('div', 'notice');
   notice.setAttribute('role', 'status');
@@ -657,6 +801,17 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopS
 window.addEventListener('pagehide', stopSound);
 input.addEventListener('input', draw);
 lang.onchange = $('format').onchange = draw;
+function setStarter(match) {
+  for (const box of $('starter-grid').querySelectorAll('input[type=checkbox]')) {
+    const item = data.find(x => x.code === box.value);
+    box.checked = Boolean(item && match(item));
+  }
+  draw();
+}
+$('starter-grid').addEventListener('change', draw);
+$('starter-top4').onclick = () => setStarter(item => starterTop4.has(item.code));
+$('starter-recorded').onclick = () => setStarter(item => Boolean(typeof item.extraAudio === 'boolean' ? !item.extraAudio : (typeof item.libraryRecorded === 'boolean' ? item.libraryRecorded : item.recorded)));
+$('starter-all').onclick = () => setStarter(() => true);
 $('print').insertAdjacentHTML('afterbegin', icon('print'));
 $('print').onclick = () => { draw(); if (!$('print').disabled) window.print(); };
 window.addEventListener('beforeprint', () => { stopSound(); if (!$('work').hidden) draw(); });

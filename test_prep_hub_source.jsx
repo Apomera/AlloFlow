@@ -5823,7 +5823,7 @@ function TestPrepPaeStudy({ progress, packId, timeoutMs, progressTab }) {
   return (
     <section data-test-prep-pae-study="true" className="rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm text-teal-950">
       <h3 className="font-black text-base">Adult education · Start learning while you wait</h3>
-      <p className="mt-1">Choose your language and a goal for a short lesson. Save lessons and audio on Wi-Fi to keep practicing offline.</p>
+      <p className="mt-1">Choose your language and a goal for a short lesson with 16 languages, offline audio, and zero login. Save lessons and audio on Wi-Fi to keep practicing offline.</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-3 py-2 font-bold text-white hover:bg-teal-900 focus:ring-2 focus:ring-teal-700">
           Guided learning (new tab)

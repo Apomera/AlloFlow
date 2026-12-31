@@ -325,7 +325,7 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
     await expectZeroAxeViolations(win, doc.documentElement);
   }, 20000);
 
-  it('switches cleanly to Arabic RTL (dir="rtl"), localizes all 12 PAE languages, plays Arabic MP3 URLs, and wipes all state on Next Student reset()', async () => {
+  it('switches cleanly to Arabic RTL (dir="rtl"), localizes all 16 PAE languages, plays Arabic MP3 URLs, and wipes all state on Next Student reset()', async () => {
     const { win, doc, mount } = createTestHost();
     const playAudio = vi.fn();
 
@@ -354,10 +354,10 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
     // 0 axe-core violations in Arabic RTL mode
     await expectZeroAxeViolations(win, doc.documentElement);
 
-    // Spot-check all 12 languages render cleanly with correct dir
+    // Spot-check all 16 languages render cleanly with correct dir (ar/ps/fa RTL)
     for (const code of pathsData.order) {
       ctrl.setLanguage(code);
-      expect(ctrl.element.getAttribute('dir')).toBe(code === 'ar' ? 'rtl' : 'ltr');
+      expect(ctrl.element.getAttribute('dir')).toBe(['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr');
       expect(ctrl.element.getAttribute('lang')).toBe(code);
       expect(mount.textContent).toContain(pathsData.i18n[code].strings.sectionTitle);
     }
@@ -384,17 +384,17 @@ describe('PAE Guided 3-Path Daily Learner Stepper — Full Interactive Flow', ()
 });
 
 describe('PAE Guided Personal Progress Slip (Zero-Script 1-Page Printable HTML)', () => {
-  it('generates zero-script, strictly 1-page printable HTML across all 12 languages including Arabic RTL with completed lessons, an optional Learning Lab visit, and 0 axe violations', async () => {
+  it('generates zero-script, strictly 1-page printable HTML across all 16 languages including Arabic, Pashto, and Dari/Farsi RTL with completed lessons, an optional Learning Lab visit, and 0 axe violations', async () => {
     const sampleState = {
       activePathId: 'newcomer-starter',
       completedLessonIds: ['ns-day-01', 'ns-day-02'],
       completedTvmUnitIds: ['tvm-prelit-phonics', 'tvm-esol-workforce'],
     };
 
-    expect(pathsData.order).toHaveLength(12);
+    expect(pathsData.order).toHaveLength(16);
     for (const code of pathsData.order) {
       const html = GuidedPaths.buildGuidedProgressSlipHtml(sampleState, pathsData, code, realPaeData);
-      const expectedDir = code === 'ar' ? 'rtl' : 'ltr';
+      const expectedDir = ['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr';
 
       expect(html).toContain('<html lang="' + code + '" dir="' + expectedDir + '">');
       expect(html).toContain("script-src 'none'");

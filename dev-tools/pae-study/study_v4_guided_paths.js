@@ -13,7 +13,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), () => {
   'use strict';
 
-  const NON_EN_LANGS = ['fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw'];
+  const NON_EN_LANGS = ['fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
+  const RTL_LANGS = new Set(['ar', 'ps', 'fa']);
+  const EXTRA_BRIDGE_LANGS = new Set(['km', 'rn', 'ps', 'fa']);
   const DEFAULT_STRINGS = {
     sectionTitle: 'Guided Daily Learning Path',
     sectionSubtitle: 'Pick one path and follow one calm 15-minute lesson each day.',
@@ -143,7 +145,7 @@
     const enEntry = table.en || {};
     const entry = table[requested] || table[fallbackCode] || enEntry;
     const code = normalizeLangCode(entry.code || requested);
-    const dir = (entry.dir === 'rtl' || code === 'ar') ? 'rtl' : 'ltr';
+    const dir = (entry.dir === 'rtl' || RTL_LANGS.has(code)) ? 'rtl' : 'ltr';
     const enStrings = (enEntry.strings && typeof enEntry.strings === 'object') ? enEntry.strings : {};
     const rawStrings = (entry.strings && typeof entry.strings === 'object') ? entry.strings : {};
     const mergedPaths = Object.assign(
@@ -174,14 +176,23 @@
     return norm.toUpperCase();
   }
 
-  function getAudioUrlsForItem(kind, item, langCode) {
+  function resolveExtraBridgeUrl(id, lang, extraBridgeAudio) {
+    if (!id || !EXTRA_BRIDGE_LANGS.has(lang) || !extraBridgeAudio || typeof extraBridgeAudio !== 'object') return '';
+    const tpl = Object.prototype.hasOwnProperty.call(extraBridgeAudio, id) ? extraBridgeAudio[id] : '';
+    return typeof tpl === 'string' && tpl.includes('@') ? tpl.replace('@', lang) : '';
+  }
+
+  function getAudioUrlsForItem(kind, item, langCode, extraBridgeAudio) {
     const lang = normalizeLangCode(langCode);
     const id = item && (item.id || item.audioId) ? safeSlug(item.id || item.audioId) : '';
     const audioId = item && item.audioId ? safeSlug(item.audioId) : id;
     if (kind === 'sightWord' || kind === 'survivalSign') {
+      const extraNative = resolveExtraBridgeUrl(id, lang, extraBridgeAudio);
       return {
         enUrl: audioId ? ('./pae_audio/' + audioId + '.mp3') : '',
-        nativeUrl: (id && lang !== 'en') ? ('./pae_prelit_audio/' + lang + '/' + id + '.mp3') : '',
+        nativeUrl: (id && lang !== 'en')
+          ? (EXTRA_BRIDGE_LANGS.has(lang) ? extraNative : ('./pae_prelit_audio/' + lang + '/' + id + '.mp3'))
+          : '',
       };
     }
     if (kind === 'alphabet' || kind === 'drill') {
@@ -191,9 +202,12 @@
       };
     }
     if (kind === 'phrase') {
+      const extraNative = resolveExtraBridgeUrl(id, lang, extraBridgeAudio);
       return {
         enUrl: id ? ('./pae_multilingual_audio/en/' + id + '.mp3') : '',
-        nativeUrl: (id && lang !== 'en') ? ('./pae_multilingual_audio/' + lang + '/' + id + '.mp3') : '',
+        nativeUrl: (id && lang !== 'en')
+          ? (EXTRA_BRIDGE_LANGS.has(lang) ? extraNative : ('./pae_multilingual_audio/' + lang + '/' + id + '.mp3'))
+          : '',
       };
     }
     if (kind === 'shadowing') {
@@ -279,8 +293,40 @@
     };
   }
 
+  const activeFallbackAudioByWin = new WeakMap();
+
+  function resolvePracticeRecordings(win) {
+    if (
+      win &&
+      win.practiceRecordings &&
+      typeof win.practiceRecordings.create === 'function' &&
+      typeof win.practiceRecordings.play === 'function'
+    ) {
+      return win.practiceRecordings;
+    }
+    if (
+      (!win || typeof window === 'undefined' || win === window) &&
+      typeof practiceRecordings !== 'undefined' &&
+      practiceRecordings &&
+      typeof practiceRecordings.create === 'function' &&
+      typeof practiceRecordings.play === 'function'
+    ) {
+      return practiceRecordings;
+    }
+    return null;
+  }
+
+  function stopFallbackAudioForWin(win) {
+    if (!win || (typeof win !== 'object' && typeof win !== 'function')) return;
+    const prev = activeFallbackAudioByWin.get(win);
+    if (!prev) return;
+    activeFallbackAudioByWin.delete(win);
+    prev.cancel();
+  }
+
   function fallbackPlayAudio(win, url, fallbackText, langCode) {
     if (!win) return Promise.resolve(false);
+    stopFallbackAudioForWin(win);
     const speak = () => {
       const spoken = String(fallbackText || '').trim();
       if (!spoken) return Promise.resolve(false);
@@ -299,12 +345,174 @@
       }
       return Promise.resolve(false);
     };
-    if (url && typeof win.Audio === 'function') {
+    const cleanUrl = String(url || '').trim();
+    const recordings = resolvePracticeRecordings(win);
+    if (cleanUrl && recordings) {
+      return new Promise(resolve => {
+        let active = true;
+        let settled = false;
+        let usedBuffered = false;
+        let audio = null;
+        let context = null;
+        let source = null;
+
+        const releaseBuffer = () => {
+          if (source) {
+            source.onended = null;
+            try { source.stop(); } catch (_) {}
+            try { source.disconnect(); } catch (_) {}
+            source = null;
+          }
+          if (context) {
+            const ctx = context;
+            context = null;
+            try {
+              const closeRes = ctx.close();
+              if (closeRes && typeof closeRes.catch === 'function') closeRes.catch(() => {});
+            } catch (_) {}
+          }
+        };
+
+        const cleanupEntry = () => {
+          if (activeFallbackAudioByWin.get(win) === entry) {
+            activeFallbackAudioByWin.delete(win);
+          }
+        };
+
+        const settle = ok => {
+          if (!settled) {
+            settled = true;
+            resolve(ok);
+          }
+        };
+
+        const failAndSpeak = () => {
+          if (!active) return;
+          active = false;
+          releaseBuffer();
+          if (audio) {
+            audio.onended = null;
+            audio.onerror = null;
+            try { audio.pause(); } catch (_) {}
+          }
+          cleanupEntry();
+          if (settled) return;
+          settled = true;
+          Promise.resolve(speak()).then(resolve, () => resolve(false));
+        };
+
+        const entry = {
+          cancel: () => {
+            active = false;
+            releaseBuffer();
+            if (audio) {
+              audio.onended = null;
+              audio.onerror = null;
+              try { audio.pause(); } catch (_) {}
+              try { audio.removeAttribute && audio.removeAttribute('src'); } catch (_) {}
+            }
+            cleanupEntry();
+            settle(false);
+          },
+        };
+        activeFallbackAudioByWin.set(win, entry);
+
+        const isActive = () => active;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw new Error('Decoder unavailable');
+          const engine = new AudioEngine();
+          context = engine;
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') {
+              await engine.resume();
+            }
+            if (!isActive()) {
+              if (engine === context) releaseBuffer();
+              return;
+            }
+            const rawBytes = blob && typeof blob.arrayBuffer === 'function'
+              ? await blob.arrayBuffer()
+              : blob;
+            const data = await engine.decodeAudioData(rawBytes);
+            if (!isActive()) {
+              if (engine === context) releaseBuffer();
+              return;
+            }
+            if (!data || !(data.duration > 0) || (engine.state && engine.state !== 'running')) {
+              throw new Error('Decoder unavailable');
+            }
+            const node = engine.createBufferSource();
+            source = node;
+            node.buffer = data;
+            if (node.playbackRate && typeof node.playbackRate === 'object') {
+              node.playbackRate.value = 1;
+            }
+            node.connect(engine.destination);
+            node.onended = () => {
+              if (engine === context) releaseBuffer();
+              active = false;
+              cleanupEntry();
+              settle(true);
+            };
+            usedBuffered = true;
+            node.start();
+          } catch (error) {
+            usedBuffered = false;
+            if (engine === context) releaseBuffer();
+            throw error;
+          }
+        };
+
+        try {
+          audio = recordings.create(cleanUrl);
+          audio.defaultPlaybackRate = audio.playbackRate = 1;
+          audio.preservesPitch = true;
+          audio.onended = () => {
+            active = false;
+            cleanupEntry();
+            settle(true);
+          };
+          audio.onerror = () => {
+            if (!usedBuffered) failAndSpeak();
+          };
+          const res = recordings.play(audio, isActive, { buffered });
+          if (res && typeof res.then === 'function') {
+            res.then(() => {
+              if (usedBuffered || !isActive()) return;
+              settle(true);
+            }).catch(() => {
+              if (!usedBuffered) failAndSpeak();
+            });
+          } else if (!usedBuffered) {
+            settle(true);
+          }
+        } catch (_) {
+          failAndSpeak();
+        }
+      });
+    }
+    if (cleanUrl && typeof win.Audio === 'function') {
       try {
-        const audio = new win.Audio(url);
+        const audio = new win.Audio(cleanUrl);
+        const entry = {
+          cancel: () => {
+            audio.onended = null;
+            audio.onerror = null;
+            try { audio.pause(); } catch (_) {}
+            try { audio.removeAttribute && audio.removeAttribute('src'); } catch (_) {}
+          },
+        };
+        activeFallbackAudioByWin.set(win, entry);
+        audio.onended = () => {
+          if (activeFallbackAudioByWin.get(win) === entry) activeFallbackAudioByWin.delete(win);
+        };
         const res = audio.play();
         if (res && typeof res.catch === 'function') {
-          return res.then(() => true).catch(() => speak());
+          return res.then(() => true).catch(() => {
+            if (activeFallbackAudioByWin.get(win) === entry) activeFallbackAudioByWin.delete(win);
+            return speak();
+          });
         }
         return Promise.resolve(true);
       } catch (_) {
@@ -735,7 +943,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 2. Sight Words (with English + 11-lang native gloss MP3s!)
+      // 2. Sight Words (with English + 15-lang native gloss MP3s!)
       if (Array.isArray(step.sightWordIds) && step.sightWordIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-grid');
         for (const id of step.sightWordIds) {
@@ -743,7 +951,7 @@
           if (!item) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-sight-card');
           card.setAttribute('data-item-id', item.id);
-          const urls = getAudioUrlsForItem('sightWord', item, activeGloss);
+          const urls = getAudioUrlsForItem('sightWord', item, activeGloss, paeData && paeData.extraBridgeAudio);
           const glossText = item.translations && item.translations[activeGloss] ? item.translations[activeGloss] : '';
           card.append(
             mk(doc, 'h4', item.word, 'pae-gp-item-title'),
@@ -752,7 +960,7 @@
           if (glossText) {
             const glossEl = mk(doc, 'p', glossText, 'pae-gp-item-gloss');
             glossEl.setAttribute('lang', activeGloss);
-            glossEl.setAttribute('dir', activeGloss === 'ar' ? 'rtl' : 'ltr');
+            glossEl.setAttribute('dir', RTL_LANGS.has(activeGloss) ? 'rtl' : 'ltr');
             card.append(glossEl);
           }
           renderListenPair(card, urls.enUrl, item.spokenScript || item.word, urls.nativeUrl, glossText, activeGloss, s);
@@ -761,7 +969,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 3. Survival Signs (with English + 11-lang native gloss MP3s!)
+      // 3. Survival Signs (with English + 15-lang native gloss MP3s!)
       if (Array.isArray(step.survivalSignIds) && step.survivalSignIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-grid');
         for (const id of step.survivalSignIds) {
@@ -769,7 +977,7 @@
           if (!item) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-sign-card');
           card.setAttribute('data-item-id', item.id);
-          const urls = getAudioUrlsForItem('survivalSign', item, activeGloss);
+          const urls = getAudioUrlsForItem('survivalSign', item, activeGloss, paeData && paeData.extraBridgeAudio);
           const glossText = item.translations && item.translations[activeGloss] ? item.translations[activeGloss] : '';
           card.append(
             mk(doc, 'h4', item.label, 'pae-gp-item-title pae-gp-sign-badge'),
@@ -778,7 +986,7 @@
           if (glossText) {
             const glossEl = mk(doc, 'p', glossText, 'pae-gp-item-gloss');
             glossEl.setAttribute('lang', activeGloss);
-            glossEl.setAttribute('dir', activeGloss === 'ar' ? 'rtl' : 'ltr');
+            glossEl.setAttribute('dir', RTL_LANGS.has(activeGloss) ? 'rtl' : 'ltr');
             card.append(glossEl);
           }
           if (item.portlandTip) {
@@ -790,7 +998,7 @@
         if (group.childNodes.length) bodyEl.append(group);
       }
 
-      // 4. Phrasebook Phrases (with English + 12-language MP3s!)
+      // 4. Phrasebook Phrases (with English + 16-language MP3s!)
       if (Array.isArray(step.phraseIds) && step.phraseIds.length) {
         const group = mk(doc, 'div', null, 'pae-gp-card-list');
         for (const id of step.phraseIds) {
@@ -798,7 +1006,7 @@
           if (!item || !item.text) continue;
           const card = mk(doc, 'article', null, 'pae-gp-item-card pae-gp-phrase-card');
           card.setAttribute('data-item-id', item.id);
-          const urls = getAudioUrlsForItem('phrase', item, activeGloss);
+          const urls = getAudioUrlsForItem('phrase', item, activeGloss, paeData && paeData.extraBridgeAudio);
           const enText = item.text.en || '';
           const natText = item.text[activeGloss] || '';
           card.append(mk(doc, 'h4', enText, 'pae-gp-item-title'));
@@ -808,7 +1016,7 @@
           if (natText && activeGloss !== 'en') {
             const natEl = mk(doc, 'p', natText, 'pae-gp-item-gloss');
             natEl.setAttribute('lang', activeGloss);
-            natEl.setAttribute('dir', activeGloss === 'ar' ? 'rtl' : 'ltr');
+            natEl.setAttribute('dir', RTL_LANGS.has(activeGloss) ? 'rtl' : 'ltr');
             card.append(natEl);
           }
           renderListenPair(card, urls.enUrl, enText, urls.nativeUrl, natText, activeGloss, s);
@@ -1475,6 +1683,7 @@
 
     function destroy() {
       destroyed = true;
+      stopFallbackAudioForWin(win);
       shell.remove();
     }
 
@@ -1496,5 +1705,6 @@
     buildGuidedProgressSlipHtml,
     resolveGuidedI18n,
     getAudioUrlsForItem,
+    fallbackPlayAudio,
   };
 });

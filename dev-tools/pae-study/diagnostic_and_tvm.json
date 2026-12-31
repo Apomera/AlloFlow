@@ -53,7 +53,13 @@
           "Tuesday at 7:00 p.m."
         ],
         "answerIndex": 1,
-        "explanation": "Wednesday at 2:00 p.m. falls between Monday and Friday during the posted 8:00 a.m. to 5:00 p.m. hours."
+        "explanation": "Wednesday at 2:00 p.m. falls between Monday and Friday during the posted 8:00 a.m. to 5:00 p.m. hours.",
+        "choiceRationales": [
+          "Saturday at 10:00 a.m. falls on the weekend, when the Portland clinic door sign states explicitly that the facility is closed all day Saturday and Sunday.",
+          "Correct: Wednesday falls within Monday–Friday, and 2:00 p.m. sits squarely inside the posted 8:00 a.m. to 5:00 p.m. open hours.",
+          "Sunday at 9:00 a.m. is also during the weekend closure listed on the clinic sign, so patients cannot be seen on Sunday mornings.",
+          "Although Tuesday is a weekday, 7:00 p.m. is two hours after the clinic’s 5:00 p.m. daily closing time posted on the notice."
+        ]
       },
       {
         "id": "diag-a-02",
@@ -64,12 +70,18 @@
         "prompt": "Read the Greater Portland Metro bus notice: \"Route 2 buses detour off Congress Street on Thursday from 9:00 a.m. to 1:00 p.m. for road work. Board at the temporary stop on Cumberland Avenue.\" What should a rider do at 11:00 a.m. on Thursday?",
         "choices": [
           "Wait at the usual Congress Street stop until 1:00 p.m.",
-          "Take Route 2 only on Friday morning.",
-          "Walk to the temporary stop on Cumberland Avenue to catch Route 2.",
-          "Pay double fare for the detour."
+          "Board Route 2 on Friday instead of Cumberland Avenue.",
+          "Board Route 2 at the temporary Cumberland Avenue stop.",
+          "Pay double fare for Route 2 during the temporary detour."
         ],
         "answerIndex": 2,
-        "explanation": "Because 11:00 a.m. on Thursday is inside the 9:00 a.m. to 1:00 p.m. detour window, riders should board at the temporary Cumberland Avenue stop."
+        "explanation": "Because 11:00 a.m. on Thursday is inside the 9:00 a.m. to 1:00 p.m. detour window, riders should board at the temporary Cumberland Avenue stop.",
+        "choiceRationales": [
+          "Waiting at Congress Street until 1:00 p.m. would delay the rider by two full hours, even though Metro provides a nearby temporary boarding stop so buses stay running during road work.",
+          "Postponing the trip until Friday morning is unnecessary because Route 2 continues operating on Thursday; it simply picks up riders on Cumberland Avenue during the 9:00 a.m.–1:00 p.m. window.",
+          "Correct: Eleven a.m. Thursday falls inside the 9:00 a.m. to 1:00 p.m. detour period, when riders catch Route 2 at the temporary Cumberland Avenue stop.",
+          "Greater Portland Metro never doubles passenger fares during street construction detours, and the transit notice mentions no extra charge of any kind."
+        ]
       },
       {
         "id": "diag-a-03",
@@ -79,13 +91,19 @@
         "casasWeight": 7,
         "prompt": "Read the employee handbook excerpt: \"Full-time staff accrue 4 hours of paid sick leave per biweekly pay period, up to 40 hours per calendar year. Unused hours up to 40 carry over, and employees must notify their supervisor at least 2 hours before a missed shift whenever foreseeable.\" Which statement accurately follows this policy?",
         "choices": [
-          "A full-time employee who gives 2 hours' notice can use accrued sick leave and carry over up to 40 unused hours next year.",
-          "All unused sick leave disappears on December 31 each year.",
-          "Employees earn 40 hours of paid sick leave every two weeks.",
-          "Employees do not need to notify a supervisor before missing a shift."
+          "Give 2 hours’ notice to use sick leave and carry over up to 40 hours.",
+          "Use all accrued sick leave by December 31 because unused hours expire.",
+          "Accrue 40 paid sick leave hours every two weeks and carry them over.",
+          "Take sick leave for a missed shift without giving 2 hours’ notice."
         ],
         "answerIndex": 0,
-        "explanation": "The policy explicitly states that employees accrue 4 hours per biweekly period up to 40 hours, unused hours up to 40 carry over, and 2 hours' advance notice is required when foreseeable."
+        "explanation": "The policy explicitly states that employees accrue 4 hours per biweekly period up to 40 hours, unused hours up to 40 carry over, and 2 hours' advance notice is required when foreseeable.",
+        "choiceRationales": [
+          "Correct: The handbook allows full-time staff to accrue and carry over up to 40 sick-leave hours and requires at least 2 hours’ advance notice when foreseeable.",
+          "The excerpt explicitly permits unused paid sick leave up to 40 hours to roll into the next calendar year, so accrued balances do not vanish on December 31.",
+          "Employees earn 4 hours per biweekly pay period up to an annual maximum of 40 hours—not 40 full hours every two weeks.",
+          "The employee handbook specifically instructs workers to notify their supervisor at least 2 hours before a missed shift whenever the absence is foreseeable."
+        ]
       },
       {
         "id": "diag-a-04",
@@ -101,7 +119,13 @@
           "She works at the hospital every Monday."
         ],
         "answerIndex": 3,
-        "explanation": "In the simple present tense, third-person singular subjects ('She') take '-s' ('works'), and 'every' is followed by the singular day ('Monday')."
+        "explanation": "In the simple present tense, third-person singular subjects ('She') take '-s' ('works'), and 'every' is followed by the singular day ('Monday').",
+        "choiceRationales": [
+          "This sentence contains two agreement errors: the singular subject She requires the verb ending -s (works), and the quantifier every pairs with a singular day name (Monday, not Mondays).",
+          "Using the participle working without a helping verb (is working) leaves the clause grammatically incomplete, and habitual weekly schedules call for simple present tense.",
+          "Combining the plural auxiliary are with the singular subject She and the bare verb work violates basic English subject-verb and auxiliary verb rules.",
+          "Correct: Simple present third-person singular takes -s (She works), and every correctly pairs with the singular noun Monday."
+        ]
       },
       {
         "id": "diag-a-05",
@@ -117,7 +141,13 @@
           "Because the snowstorm closed the building, so our evening class met online."
         ],
         "answerIndex": 0,
-        "explanation": "A comma followed by the coordinating conjunction 'so' cleanly links a cause ('The snowstorm closed the building') to its result ('our evening class met online') without doubling conjunctions."
+        "explanation": "A comma followed by the coordinating conjunction 'so' cleanly links a cause ('The snowstorm closed the building') to its result ('our evening class met online') without doubling conjunctions.",
+        "choiceRationales": [
+          "Correct: A comma plus the coordinating conjunction so accurately links the cause (building closure) to its result (meeting online).",
+          "Using because flips the cause-and-effect relationship backwards—the storm closed the building first, causing class to move online—and a comma is normally omitted before because.",
+          "Placing the comma after so instead of before so breaks standard compound-sentence punctuation; the comma belongs right before the coordinating conjunction.",
+          "Using both Because and so in the same sentence creates a redundant double conjunction that leaves the sentence grammatically broken."
+        ]
       },
       {
         "id": "diag-a-06",
@@ -133,7 +163,13 @@
           "Each of the applicants have experience in schedule, billing, and training new staff."
         ],
         "answerIndex": 2,
-        "explanation": "The indefinite pronoun 'Each' is singular and requires 'has', while the three-item list stays parallel using matching '-ing' gerunds ('scheduling, billing, and training')."
+        "explanation": "The indefinite pronoun 'Each' is singular and requires 'has', while the three-item list stays parallel using matching '-ing' gerunds ('scheduling, billing, and training').",
+        "choiceRationales": [
+          "The singular indefinite pronoun Each requires the singular verb has rather than have, and switching from gerunds (scheduling, billing) to an infinitive (to train) breaks parallel list structure.",
+          "Although Each properly pairs with has here, inserting the infinitive to bill between two -ing gerunds (scheduling and training) disrupts parallel form across the three-item series.",
+          "Correct: Singular Each agrees with has, and all three list items match cleanly as -ing gerunds (scheduling, billing, and training).",
+          "This choice pairs singular Each with the plural verb have and mixes a bare noun (schedule) with -ing gerunds (billing, training), breaking both agreement and parallelism."
+        ]
       },
       {
         "id": "diag-a-07",
@@ -149,7 +185,13 @@
           "$68"
         ],
         "answerIndex": 1,
-        "explanation": "Two notebooks cost 2 × $4 = $8. Total spent is $60 + $8 = $68. Change from $100 is $100 − $68 = $32."
+        "explanation": "Two notebooks cost 2 × $4 = $8. Total spent is $60 + $8 = $68. Change from $100 is $100 − $68 = $32.",
+        "choiceRationales": [
+          "Twenty-eight dollars subtracts $72 from $100—an extra $4 error—whereas the $60 bus pass plus two $4 notebooks ($8) total $68, leaving $32 in change.",
+          "Correct: Total purchase is $60 + (2 × $4) = $68, so change from a $100 bill equals $100 − $68 = $32.",
+          "Thirty-six dollars counts only one $4 notebook ($60 + $4 = $64 spent) instead of two notebooks ($8), leaving $4 too much change.",
+          "Sixty-eight dollars is the total cost of the bus pass and two notebooks combined, not the change returned after paying with a $100 bill."
+        ]
       },
       {
         "id": "diag-a-08",
@@ -165,7 +207,13 @@
           "$920.00"
         ],
         "answerIndex": 3,
-        "explanation": "Regular pay is 40 × $20 = $800. Overtime rate is 1.5 × $20 = $30/hr for 4 overtime hours (4 × $30 = $120). Total gross pay is $800 + $120 = $920.00."
+        "explanation": "Regular pay is 40 × $20 = $800. Overtime rate is 1.5 × $20 = $30/hr for 4 overtime hours (4 × $30 = $120). Total gross pay is $800 + $120 = $920.00.",
+        "choiceRationales": [
+          "Eight hundred sixty dollars adds only $60 for the 4 overtime hours ($15/hr instead of $30/hr), underpaying overtime rather than applying the 1.5x overtime multiplier.",
+          "Eight hundred eighty dollars multiplies all 44 hours by the $20 regular rate (44 × $20), forgetting the extra $10/hr overtime premium on the 4 hours above 40.",
+          "Nine hundred dollars adds only half the overtime premium ($25/hr instead of $30/hr for 4 hours), leaving the employee $20 short of true 1.5x overtime gross pay.",
+          "Correct: Regular pay is 40 × $20 = $800, plus 4 overtime hours at $30/hr ($120), totaling $920.00 gross pay."
+        ]
       },
       {
         "id": "diag-a-09",
@@ -181,7 +229,13 @@
           "60 feet"
         ],
         "answerIndex": 0,
-        "explanation": "By the Pythagorean theorem (a² + b² = c²), 12² + 5² = 144 + 25 = 169, and √169 = 13 feet."
+        "explanation": "By the Pythagorean theorem (a² + b² = c²), 12² + 5² = 144 + 25 = 169, and √169 = 13 feet.",
+        "choiceRationales": [
+          "Correct: Applying the Pythagorean theorem gives 12² + 5² = 144 + 25 = 169, and √169 = 13 feet for the diagonal brace.",
+          "Seventeen feet simply adds the length and width together (12 + 5), which measures walking around two outer sides rather than cutting diagonally across the rectangle.",
+          "Thirty-four feet calculates the entire perimeter of the raised garden bed (12 + 5 + 12 + 5) instead of the length of one interior diagonal brace.",
+          "Sixty feet multiplies length by width (12 × 5 = 60 square feet), which finds the interior area of the garden bed rather than a diagonal distance."
+        ]
       },
       {
         "id": "diag-a-10",
@@ -191,13 +245,19 @@
         "casasWeight": 3,
         "prompt": "A table shows Learning Lab attendance over four weeks: Week 1 = 42 learners, Week 2 = 48 learners, Week 3 = 55 learners, Week 4 = 61 learners. Which statement best describes the trend?",
         "choices": [
-          "Attendance dropped every week after Week 1.",
-          "Attendance stayed exactly the same all month.",
-          "Attendance increased steadily each week across the four-week period.",
-          "Week 2 had the highest attendance of the month."
+          "Attendance dropped each week after Week 1.",
+          "Attendance stayed unchanged across the four weeks.",
+          "Attendance rose steadily across the four weeks.",
+          "Week 2 recorded the peak attendance of the four weeks."
         ],
         "answerIndex": 2,
-        "explanation": "Attendance rose every single week from 42 to 48 (+6), 55 (+7), and 61 (+6), showing a steady upward trend."
+        "explanation": "Attendance rose every single week from 42 to 48 (+6), 55 (+7), and 61 (+6), showing a steady upward trend.",
+        "choiceRationales": [
+          "The numbers go up from 42 to 48, 55, and 61 rather than falling, so describing a weekly decline reverses the actual direction shown in the attendance table.",
+          "Learner totals grew by 6 to 7 people every single week—adding 19 learners from Week 1 to Week 4—so attendance clearly increased instead of staying flat.",
+          "Correct: Weekly attendance grew steadily from 42 to 48 (+6), 55 (+7), and 61 (+6) across the four-week stretch.",
+          "Week 2 had 48 learners, which was lower than both Week 3 (55 learners) and Week 4 (61 learners), making Week 4—not Week 2—the highest week."
+        ]
       },
       {
         "id": "diag-a-11",
@@ -207,13 +267,19 @@
         "casasWeight": 5,
         "prompt": "In a science investigation, students test whether salt lowers the freezing point of water. They place 200 mL of plain water in Cup A and 200 mL of water mixed with 15 grams of salt in Cup B, keeping both cups in the same freezer at −4°C. Cup A freezes solid while Cup B stays liquid. Which variable is the independent variable?",
         "choices": [
-          "The freezer temperature of −4°C",
-          "Whether 15 grams of salt was added to the water",
-          "Whether the water froze solid",
-          "The 200 mL volume of water in each cup"
+          "The shared −4°C freezer temperature",
+          "Whether salt was added to the water in Cup B",
+          "Whether the salt water froze solid or stayed liquid",
+          "Keeping 200 mL of water equal in Cup A and Cup B"
         ],
         "answerIndex": 1,
-        "explanation": "The independent variable is the single condition deliberately changed by the investigators—here, adding 15 grams of salt to Cup B. Temperature and water volume were controlled, and freezing state was the dependent outcome."
+        "explanation": "The independent variable is the single condition deliberately changed by the investigators—here, adding 15 grams of salt to Cup B. Temperature and water volume were controlled, and freezing state was the dependent outcome.",
+        "choiceRationales": [
+          "Both cups were placed in the exact same −4°C freezer so temperature stayed constant across trials, making freezer temperature a controlled variable rather than the independent variable.",
+          "Correct: Deliberately adding 15 grams of salt to Cup B while keeping Cup A plain is the single factor manipulated by the investigators—the independent variable.",
+          "Freezing solid versus staying liquid is the measured result caused by adding salt, which defines the dependent variable (outcome) rather than the independent variable.",
+          "Using 200 mL of water in both cups keeps sample size identical across groups, making water volume another controlled variable rather than the tested treatment."
+        ]
       },
       {
         "id": "diag-a-12",
@@ -223,13 +289,19 @@
         "casasWeight": 7,
         "prompt": "Read the passage: \"Expanding evening childcare at adult education centers requires upfront municipal funding. However, a three-year Maine workforce study found that parents with access to evening childcare were twice as likely to complete a HiSET credential and increased their annual earnings within 18 months, boosting local tax revenue.\" What is the author's primary purpose in citing the Maine workforce study?",
         "choices": [
-          "To prove that adult learners prefer online classes over in-person classes",
-          "To argue that municipalities should eliminate all evening programs",
-          "To show that HiSET exams take exactly three years to pass",
-          "To provide evidence that upfront childcare funding produces measurable educational and economic returns"
+          "To prove that adult parents prefer online classes to in-person childcare",
+          "To argue that cities should drop upfront funding for evening programs",
+          "To claim that parents need three years of childcare to pass HiSET",
+          "To show that upfront childcare funding yields strong economic returns"
         ],
         "answerIndex": 3,
-        "explanation": "After acknowledging upfront municipal cost, the author introduces the study's completion, earnings, and tax-revenue findings to show the investment pays measurable dividends."
+        "explanation": "After acknowledging upfront municipal cost, the author introduces the study's completion, earnings, and tax-revenue findings to show the investment pays measurable dividends.",
+        "choiceRationales": [
+          "The passage never mentions online courses or compares virtual versus in-person preferences; its focus is on how evening childcare affects credential completion and household earnings.",
+          "Rather than opposing evening programs, the author cites doubled HiSET completion rates and higher tax revenue specifically to counter concerns about initial municipal spending.",
+          "Three years was the duration of the Maine workforce study itself, not a claim that every individual parent takes three years to pass a HiSET exam.",
+          "Correct: After noting upfront municipal cost, the author cites doubled HiSET completion, earnings growth, and tax revenue as evidence of measurable returns."
+        ]
       },
       {
         "id": "diag-a-13",
@@ -239,13 +311,19 @@
         "casasWeight": 3,
         "prompt": "You are using a shared Chromebook at the Portland Adult Education Learning Lab. What is the safest thing to do when you finish checking your personal email?",
         "choices": [
-          "Sign out of your account and close all browser tabs before leaving the Chromebook.",
-          "Leave your email tab open so it loads faster tomorrow.",
+          "Sign out of your account and close browser tabs on the Chromebook.",
+          "Leave your email tab open on the Chromebook so it loads faster next time.",
           "Write your email password on a sticky note on the keyboard.",
-          "Click 'Remember password' on the shared computer."
+          "Click Remember Password so the shared Chromebook saves your login."
         ],
         "answerIndex": 0,
-        "explanation": "Signing out and closing browser tabs protects your personal email, resumes, and accounts from the next person who uses the shared Chromebook."
+        "explanation": "Signing out and closing browser tabs protects your personal email, resumes, and accounts from the next person who uses the shared Chromebook.",
+        "choiceRationales": [
+          "Correct: Signing out and closing all tabs ensures the next Learning Lab learner cannot view your personal inbox, documents, or accounts.",
+          "Leaving an active email session open on a public Chromebook gives the very next user instant access to private messages, resumes, and password-reset links.",
+          "Writing a password on a sticky note exposes your account credentials to anyone walking past the computer station and breaks basic personal cybersecurity.",
+          "Allowing a shared public browser to save your password lets future users log straight into your email account without knowing your passphrase."
+        ]
       },
       {
         "id": "diag-a-14",
@@ -255,13 +333,19 @@
         "casasWeight": 5,
         "prompt": "You receive a text message: \"MAINE BMV ALERT: Unpaid toll! Pay $38 in 1 hour at maine-bmv-fastpay.xyz or your license will be canceled.\" What should you do?",
         "choices": [
-          "Click the link right away and enter your debit card number.",
-          "Reply to the text with your driver's license number to ask questions.",
-          "Delete and report the text as phishing; official Maine state agencies use maine.gov websites and do not demand instant payment via .xyz links.",
-          "Forward the link to friends so they can check their licenses too."
+          "Click the link and type your debit card info right away.",
+          "Reply to the text with your Maine driver’s license number now.",
+          "Delete and report the scam text; real state sites end in .gov.",
+          "Forward the text link to friends so they can check Maine tolls."
         ],
         "answerIndex": 2,
-        "explanation": "Urgent 1-hour threats paired with unofficial domains like .xyz are classic smishing/phishing scams. Official Maine agencies use maine.gov."
+        "explanation": "Urgent 1-hour threats paired with unofficial domains like .xyz are classic smishing/phishing scams. Official Maine agencies use maine.gov.",
+        "choiceRationales": [
+          "Entering debit card details on an unofficial .xyz website hands criminals direct access to your bank funds; high-pressure 1-hour threats are a hallmark of phishing.",
+          "Texting back your driver’s license number confirms your phone is active and exposes sensitive government ID data to scammers for identity theft.",
+          "Correct: Urgent 1-hour cancellation threats using non-.gov domains like .xyz are classic smishing scams; official Maine agencies use maine.gov.",
+          "Forwarding a malicious payment link spreads the scam to friends and family who might accidentally enter their banking or license information."
+        ]
       },
       {
         "id": "diag-a-15",
@@ -271,13 +355,19 @@
         "casasWeight": 7,
         "prompt": "You are applying online for a hospital dietary aide job in Portland. The portal asks you to upload a resume and complete work history fields marked with a red asterisk (*). Which set of actions shows strong digital workplace readiness?",
         "choices": [
-          "Skip the fields with red asterisks, upload a blurry phone photo of handwritten notes, and use an informal nickname email.",
-          "Complete every required (*) field accurately, export your formatted resume as a clearly named PDF (for example, Alex_Rivera_Resume.pdf), and save the confirmation number.",
-          "Paste your Social Security number into the public cover letter box so HR can verify you faster.",
-          "Submit the application five times in a row using different names."
+          "Skip required (*) fields, upload a blurry resume photo, and use a joke email address.",
+          "Complete every required (*) field, upload a clearly named PDF resume, and save confirmation.",
+          "Complete the public cover letter box by pasting your Social Security number for HR.",
+          "Submit the online job application five times in a row using different names and resume versions."
         ],
         "answerIndex": 1,
-        "explanation": "Completing all required (*) fields, uploading a cleanly formatted and clearly named PDF resume, and recording your confirmation number are standard professional portal practices."
+        "explanation": "Completing all required (*) fields, uploading a cleanly formatted and clearly named PDF resume, and recording your confirmation number are standard professional portal practices.",
+        "choiceRationales": [
+          "Leaving starred mandatory fields blank usually blocks submission, and blurry handwritten snapshots or unprofessional emails make hiring managers reject applications quickly.",
+          "Correct: Filling every required (*) field accurately, attaching a clean named PDF resume, and saving the confirmation number reflect strong digital readiness.",
+          "Never paste a Social Security number into an open cover-letter field; sensitive identity numbers are collected securely only after hiring on official onboarding forms.",
+          "Sending duplicate applications under different names clogs the hospital’s applicant tracking system and raises red flags about accuracy and honesty."
+        ]
       }
     ],
     "formB": [
@@ -289,13 +379,19 @@
         "casasWeight": 3,
         "prompt": "Read the pharmacy label: \"Take 1 tablet by mouth every morning with food. Do not take more than 1 tablet in 24 hours.\" How should you take this medicine?",
         "choices": [
-          "Take 2 tablets before bed without food.",
-          "Take 1 tablet every 4 hours all day.",
-          "Take 1 tablet in the morning with food, once per day.",
-          "Take 3 tablets on Monday only."
+          "Take 2 tablets at bedtime without food.",
+          "Take 1 tablet every 4 hours from morning to night.",
+          "Take 1 tablet each morning with food, once a day.",
+          "Take 3 tablets on Monday mornings with breakfast."
         ],
         "answerIndex": 2,
-        "explanation": "The label instructs 1 tablet every morning with food and a maximum of 1 tablet per 24-hour day."
+        "explanation": "The label instructs 1 tablet every morning with food and a maximum of 1 tablet per 24-hour day.",
+        "choiceRationales": [
+          "Taking two tablets doubles the 24-hour maximum limit, and swallowing them at bedtime on an empty stomach ignores both the morning timing and the instruction to take with food.",
+          "Taking a tablet every 4 hours could result in 4 to 6 tablets per day, dangerously exceeding the pharmacy label’s strict ceiling of 1 tablet per 24 hours.",
+          "Correct: The label directs 1 tablet by mouth every morning with food and no more than 1 tablet within 24 hours.",
+          "Swallowing three tablets at once triples the safe daily maximum and skips the remaining six days of the week instead of following a steady daily morning dose."
+        ]
       },
       {
         "id": "diag-b-02",
@@ -305,13 +401,19 @@
         "casasWeight": 5,
         "prompt": "Read the Portland winter notice: \"Snow Emergency Parking Ban begins tonight at 10:00 p.m. and ends tomorrow at 6:00 a.m. Vehicles left on city streets will be towed. Residents may park free in designated yellow-zone lots starting at 5:00 p.m.\" When can a resident safely move their car into a designated free lot?",
         "choices": [
-          "At 6:30 p.m. tonight, before the 10:00 p.m. parking ban starts.",
-          "Only after 11:00 p.m. tonight.",
-          "Never—all city lots are closed during snow emergencies.",
-          "Cars may stay on city streets until 6:00 a.m. without being towed."
+          "At 6:30 p.m. tonight, before the 10:00 p.m. ban starts.",
+          "After 11:00 p.m. tonight once plows pass.",
+          "Tomorrow morning after 6:00 a.m., when yellow-zone lots open.",
+          "Street parking stays open until 6:00 a.m. without towing."
         ],
         "answerIndex": 0,
-        "explanation": "Free yellow-zone lots open at 5:00 p.m. and the street ban begins at 10:00 p.m., so moving the car at 6:30 p.m. avoids towing."
+        "explanation": "Free yellow-zone lots open at 5:00 p.m. and the street ban begins at 10:00 p.m., so moving the car at 6:30 p.m. avoids towing.",
+        "choiceRationales": [
+          "Correct: Free yellow-zone lots open at 5:00 p.m. and street towing starts at 10:00 p.m., so moving the car at 6:30 p.m. keeps it safe.",
+          "Waiting until 11:00 p.m. leaves the vehicle parked on city streets a full hour after the 10:00 p.m. ban begins, risking an expensive tow.",
+          "Yellow-zone emergency lots open at 5:00 p.m. tonight rather than 6:00 a.m. tomorrow; by 6:00 a.m. tomorrow the overnight snow ban has already ended.",
+          "The winter notice warns the exact opposite: vehicles remaining on Portland streets between 10:00 p.m. and 6:00 a.m. will be towed to clear snowplows."
+        ]
       },
       {
         "id": "diag-b-03",
@@ -321,13 +423,19 @@
         "casasWeight": 7,
         "prompt": "Read the Maine rental lease clause: \"Rent is due on the 1st of each month. Under Maine law, a late fee may not be charged until rent is at least 15 days overdue, and the maximum late fee is 4% of one month's rent if written into the lease.\" If a tenant pays $1,200 rent on the 10th of the month, what applies under this clause?",
         "choices": [
-          "The tenant owes a $48 late fee immediately on the 2nd.",
-          "The landlord may charge a 20% penalty on the 10th.",
-          "The lease is automatically canceled on the 10th.",
-          "No late fee may be charged because payment on the 10th is fewer than 15 days overdue."
+          "The tenant is charged a $48 late fee as soon as rent is overdue on the 2nd.",
+          "The landlord can collect a 20% overdue penalty nine days past the 1st.",
+          "The written rental lease ends on the 10th if rent has not been paid.",
+          "No late fee may be charged because the 10th is fewer than 15 days overdue."
         ],
         "answerIndex": 3,
-        "explanation": "Paying on the 10th is 9 days past the 1st, which is fewer than the 15 overdue days required before a late fee can be charged."
+        "explanation": "Paying on the 10th is 9 days past the 1st, which is fewer than the 15 overdue days required before a late fee can be charged.",
+        "choiceRationales": [
+          "Although 4% of $1,200 equals $48, Maine law prohibits charging any late fee on the 2nd because rent must be at least 15 days overdue first.",
+          "A 20% fee violates both parts of Maine’s statute: it exceeds the 4% legal ceiling and is assessed before the mandatory 15-day grace period has passed.",
+          "Paying rent nine days past the 1st does not void a residential lease; Maine tenant statutes protect a 15-day grace period prior to late fees and require formal legal notice for termination.",
+          "Correct: Paying on the 10th is only 9 days past the 1st—well within the 15-day overdue threshold—so no late fee may be charged."
+        ]
       },
       {
         "id": "diag-b-04",
@@ -343,7 +451,13 @@
           "Yesterday I goed to the Portland library and studyed for two hours."
         ],
         "answerIndex": 1,
-        "explanation": "Completed past actions with 'Yesterday' require simple past tense verbs: irregular 'went' and correctly spelled 'studied'."
+        "explanation": "Completed past actions with 'Yesterday' require simple past tense verbs: irregular 'went' and correctly spelled 'studied'.",
+        "choiceRationales": [
+          "Both go and study are present-tense verbs, which conflict with the completed past time marker Yesterday; both actions need simple past forms.",
+          "Correct: Yesterday calls for simple past tense—irregular went plus correctly spelled studied (changing y to i before -ed).",
+          "Using -ing participles (going, studying) without past-tense helping verbs (was) produces an incomplete sentence fragment rather than standard simple past tense.",
+          "Adding -ed directly to irregular go (goed) and keeping the y before -ed in study (studyed) creates two common nonstandard verb-spelling errors."
+        ]
       },
       {
         "id": "diag-b-05",
@@ -359,7 +473,13 @@
           "Although the shift was busy, the team finished every order on time."
         ],
         "answerIndex": 3,
-        "explanation": "An introductory dependent clause starting with 'Although' is followed by a comma and the independent clause—never add 'but' after 'Although'."
+        "explanation": "An introductory dependent clause starting with 'Although' is followed by a comma and the independent clause—never add 'but' after 'Although'.",
+        "choiceRationales": [
+          "Pairing the subordinating conjunction Although with the coordinating conjunction but creates an ungrammatical double contrast; English uses either Although or but, never both together.",
+          "Placing the comma between the subject (the team) and its verb (finished) splits the main clause awkwardly instead of separating the introductory dependent clause after busy.",
+          "Moving although to the end of the first clause followed by a comma breaks standard clause word order; although introduces the dependent clause at its start.",
+          "Correct: Starting with Although plus a comma after the introductory clause (busy,) cleanly connects the contrast to the main clause."
+        ]
       },
       {
         "id": "diag-b-06",
@@ -370,12 +490,18 @@
         "prompt": "Which sentence uses clear pronoun agreement and eliminates a dangling or misplaced modifier in a workplace report?",
         "choices": [
           "Walking through the lobby, the wet-floor sign was noticed by the custodian.",
-          "While walking through the lobby, the custodian noticed the missing wet-floor sign and replaced it.",
-          "Every nurse must sign their own badge log before they leave his station.",
+          "While walking through the lobby, the custodian noticed the missing sign and replaced it.",
+          "Every nurse must sign their own badge log before they leave his hospital station.",
           "The supervisor spoke to the trainee about her mistake, who promised to review the checklist."
         ],
         "answerIndex": 1,
-        "explanation": "Placing 'the custodian' directly after 'While walking through the lobby' clarifies who was walking, and 'it' unambiguously refers to the missing sign."
+        "explanation": "Placing 'the custodian' directly after 'While walking through the lobby' clarifies who was walking, and 'it' unambiguously refers to the missing sign.",
+        "choiceRationales": [
+          "This sentence contains a dangling modifier: putting the wet-floor sign immediately after Walking through the lobby literally implies that the sign itself was walking.",
+          "Correct: Placing the custodian right after the opening phrase clarifies who walked through the lobby, and it cleanly refers to the missing sign.",
+          "Switching pronoun agreement mid-sentence from plural their/they to singular masculine his creates inconsistent pronoun reference across the same subject.",
+          "Separating who from the trainee and leaving her ambiguous between supervisor and trainee creates both a misplaced relative clause and unclear pronoun ownership."
+        ]
       },
       {
         "id": "diag-b-07",
@@ -391,7 +517,13 @@
           "$106"
         ],
         "answerIndex": 0,
-        "explanation": "Three scrub tops cost 3 × $18 = $54. Adding the $42 shoes gives $54 + $42 = $96."
+        "explanation": "Three scrub tops cost 3 × $18 = $54. Adding the $42 shoes gives $54 + $42 = $96.",
+        "choiceRationales": [
+          "Correct: Three scrub tops at $18 each cost $54, and adding the $42 work shoes brings the pre-tax total to $96.",
+          "Sixty dollars adds only one $18 scrub top to the $42 shoes ($18 + $42), forgetting that the CNA student purchased three scrub tops.",
+          "Seventy-eight dollars counts only two $18 scrub tops ($36) plus the $42 shoes instead of multiplying $18 by all three tops ($54).",
+          "One hundred six dollars adds an extra $10 during mental arithmetic ($54 + $42 equals $96, not $106)."
+        ]
       },
       {
         "id": "diag-b-08",
@@ -407,7 +539,13 @@
           "$96.60"
         ],
         "answerIndex": 2,
-        "explanation": "A 25% discount subtracts $30.00, leaving $90.00. Maine 5.5% sales tax on $90.00 is 0.055 × $90.00 = $4.95, for a final total of $94.95."
+        "explanation": "A 25% discount subtracts $30.00, leaving $90.00. Maine 5.5% sales tax on $90.00 is 0.055 × $90.00 = $4.95, for a final total of $94.95.",
+        "choiceRationales": [
+          "Ninety dollars is the discounted coat price after subtracting 25% ($30 off $120), but it forgets to add Maine’s 5.5% sales tax ($4.95) at checkout.",
+          "Adding only $2.50 in tax yields $92.50, which underestimates 5.5% sales tax on $90.00 (0.055 × $90.00 equals $4.95).",
+          "Correct: A 25% discount reduces $120.00 to $90.00, and adding 5.5% Maine sales tax ($4.95) gives a final price of $94.95.",
+          "Calculating $96.60 applies 5.5% tax to the original $120.00 list price ($6.60) instead of taxing the $90.00 discounted sale price."
+        ]
       },
       {
         "id": "diag-b-09",
@@ -423,7 +561,13 @@
           "140 miles"
         ],
         "answerIndex": 3,
-        "explanation": "Substitute C = 129: 129 = 45 + 0.60m. Subtract 45 to get 84 = 0.60m, then divide 84 ÷ 0.60 = 140 miles."
+        "explanation": "Substitute C = 129: 129 = 45 + 0.60m. Subtract 45 to get 84 = 0.60m, then divide 84 ÷ 0.60 = 140 miles.",
+        "choiceRationales": [
+          "Eighty-four is the variable dollar amount left after subtracting the $45 fixed daily fee from $129 ($129 − $45 = $84), before dividing by $0.60 per mile.",
+          "Driving 115 miles would produce a daily cost of $45 + 0.60(115) = $45 + $69 = $114.00, which is $15.00 below the actual $129.00 cost.",
+          "One hundred twenty-nine confuses the total daily cost in dollars ($129.00) with the number of miles driven (m); you still must solve 129 = 45 + 0.60m.",
+          "Correct: Subtracting 45 from 129 leaves 84 = 0.60m, and dividing 84 by 0.60 gives exactly 140 miles."
+        ]
       },
       {
         "id": "diag-b-10",
@@ -439,7 +583,13 @@
           "7,400 kWh"
         ],
         "answerIndex": 1,
-        "explanation": "Subtract July's usage from January's usage: 4,800 − 2,600 = 2,200 kWh."
+        "explanation": "Subtract July's usage from January's usage: 4,800 − 2,600 = 2,200 kWh.",
+        "choiceRationales": [
+          "Subtracting October’s 3,500 kWh from January’s 4,800 kWh produces 1,300 kWh, answering the wrong month comparison instead of comparing January against July (2,600 kWh).",
+          "Correct: January usage (4,800 kWh) minus July usage (2,600 kWh) equals 2,200 more kilowatt-hours.",
+          "Subtracting April’s 3,200 kWh from January’s 4,800 kWh yields 1,600 kWh, which compares January to April rather than January to July.",
+          "Adding January and July together (4,800 + 2,600 = 7,400 kWh) calculates combined two-month usage instead of finding how many more kilowatt-hours January used."
+        ]
       },
       {
         "id": "diag-b-11",
@@ -449,13 +599,19 @@
         "casasWeight": 5,
         "prompt": "In U.S. government, Congress passes a bill, the President vetoes it, and Congress overrides the veto with a two-thirds vote in both chambers. Which constitutional principle does this sequence directly illustrate?",
         "choices": [
-          "Checks and balances among the branches of government",
-          "Direct democracy by local town meeting",
-          "Unchecked executive authority",
-          "Judicial review by state courts"
+          "Checks and balances among government branches",
+          "Direct democracy through a local town meeting",
+          "Unchecked authority in executive government",
+          "Judicial review of federal laws by state courts"
         ],
         "answerIndex": 0,
-        "explanation": "The presidential veto checks Congress, and Congress's two-thirds override checks the President—a core example of constitutional checks and balances."
+        "explanation": "The presidential veto checks Congress, and Congress's two-thirds override checks the President—a core example of constitutional checks and balances.",
+        "choiceRationales": [
+          "Correct: A presidential veto checks Congress, and a two-thirds congressional override checks the President—directly illustrating constitutional checks and balances.",
+          "Direct democracy lets citizens vote directly on laws at an open town meeting rather than showing elected federal branches limiting one another’s legislative power.",
+          "Because Congress can overturn a presidential veto with a two-thirds supermajority in both chambers, executive power is explicitly limited rather than unchecked.",
+          "Judicial review involves courts ruling on whether laws match the Constitution—neither courts nor state judges participate in the veto-and-override sequence described."
+        ]
       },
       {
         "id": "diag-b-12",
@@ -465,13 +621,19 @@
         "casasWeight": 7,
         "prompt": "Read the passage: \"Critics claim that switching municipal buses to electric drivetrains is unreliable in Maine winters because cold temperatures temporarily reduce battery range by 15% to 25%. Transit engineers counter that route planners already account for winter range by scheduling midday top-up charges at the downtown hub, keeping 98% of winter trips on time while eliminating diesel exhaust along residential corridors.\" How do the transit engineers address the critics' concern?",
         "choices": [
-          "They deny that cold weather ever affects battery range.",
-          "They recommend canceling bus service whenever temperatures drop below freezing.",
-          "They show that operational scheduling (midday hub charging) compensates for reduced winter range while maintaining high on-time reliability.",
-          "They argue that diesel exhaust has no impact on residential neighborhoods."
+          "They deny that Maine winter cold reduces electric battery range.",
+          "They suggest canceling winter trips so drivers do not fall behind on time.",
+          "They use daytime hub recharges to offset winter range drops on time.",
+          "They claim diesel exhaust causes no health harm along residential streets."
         ],
         "answerIndex": 2,
-        "explanation": "Rather than denying winter range loss, engineers explain that planned midday top-up charging offsets the reduction and preserves 98% on-time performance."
+        "explanation": "Rather than denying winter range loss, engineers explain that planned midday top-up charging offsets the reduction and preserves 98% on-time performance.",
+        "choiceRationales": [
+          "Transit engineers do not dispute the 15%–25% cold-weather battery dip; instead, they accept that winter reduces range and engineer route plans around it.",
+          "Rather than canceling trips in freezing weather, the passage reports that engineers keep 98% of winter municipal trips running on schedule.",
+          "Correct: Engineers counter the reliability criticism by explaining that scheduled midday hub top-up charging compensates for winter range loss and preserves 98% on-time trips.",
+          "The passage states the exact opposite about diesel fumes, highlighting the elimination of diesel exhaust along residential corridors as a key benefit of electric buses."
+        ]
       },
       {
         "id": "diag-b-13",
@@ -481,13 +643,19 @@
         "casasWeight": 3,
         "prompt": "Which email subject line is clearest and most professional when sending your resume to a Portland clinic hiring manager?",
         "choices": [
-          "(no subject)",
-          "hey read this fast!!!",
-          "stuff",
-          "Application for Medical Assistant Position — Jordan Patel"
+          "URGENT!! Please open my attached file right away!!",
+          "Hey there, checking in about any open jobs you have",
+          "Hi there, please open my file from today",
+          "Medical Assistant Application — Jordan Patel"
         ],
         "answerIndex": 3,
-        "explanation": "Stating the exact job title and your name makes your application easy for hiring managers to recognize, trust, and file."
+        "explanation": "Stating the exact job title and your name makes your application easy for hiring managers to recognize, trust, and file.",
+        "choiceRationales": [
+          "All-caps urgency and multiple exclamation marks look identical to spam or phishing emails, making busy clinic hiring managers likely to delete or distrust the message.",
+          "Casual slang greetings without naming a specific role or your full name force a recruiter to guess which opening you want and who sent the application.",
+          "Vague phrasing without a job title or applicant name gives the hiring manager no way to sort, search, or file your resume alongside other candidates.",
+          "Correct: Including the specific job title and your full name makes a hiring email immediately clear, professional, and searchable."
+        ]
       },
       {
         "id": "diag-b-14",
@@ -497,13 +665,19 @@
         "casasWeight": 5,
         "prompt": "An online recruiter emails you offering $42/hour for remote data entry with no interview, and says they will mail you a $2,400 check to deposit and wire $1,900 to their \"laptop supplier.\" What is the safest response?",
         "choices": [
-          "Deposit the check right away and wire the $1,900 so you receive the laptop faster.",
-          "Do not deposit the check or send money—this is a fake-check job scam where the check will bounce and you will lose the wired funds.",
-          "Send them a photo of your bank card so they can pay the supplier directly.",
-          "Ask them to send two checks instead of one."
+          "Deposit the mailed check quickly and wire $1,900 to speed up laptop shipping.",
+          "Refuse the fake-check scam; depositing and wiring funds leaves you liable.",
+          "Send a photo of your debit card so they pay the supplier directly.",
+          "Ask the recruiter to mail two smaller checks instead of one $2,400 check."
         ],
         "answerIndex": 1,
-        "explanation": "Legitimate employers never ask new hires to deposit checks and wire money to a vendor; when the counterfeit check bounces, the bank deducts the full amount from your account."
+        "explanation": "Legitimate employers never ask new hires to deposit checks and wire money to a vendor; when the counterfeit check bounces, the bank deducts the full amount from your account.",
+        "choiceRationales": [
+          "Banks make deposited check funds appear temporarily before uncovering counterfeits days later; once the fake $2,400 check bounces, the bank reverses the deposit and you lose the $1,900 wired out.",
+          "Correct: Legitimate employers never ask hires to deposit checks and wire money to vendors; declining avoids losing funds when the counterfeit check bounces.",
+          "Sharing a photo of your bank debit card exposes your card number, expiration date, and security code, enabling immediate unauthorized withdrawals from your account.",
+          "Splitting a fraudulent overpayment into two smaller counterfeit checks runs the exact same scam—both checks still bounce and leave the job seeker owing the bank."
+        ]
       },
       {
         "id": "diag-b-15",
@@ -513,13 +687,19 @@
         "casasWeight": 7,
         "prompt": "You are sharing a draft cover letter in Google Docs with your PAE career coach so they can suggest edits without overwriting your original text, and you want to strengthen your email security. Which pair of practices is best?",
         "choices": [
-          "Set sharing to 'Anyone on the internet can Edit' and use 'portland123' as your email password.",
-          "Set sharing to 'Restricted' without adding your coach's email and reuse your bank PIN.",
-          "Set sharing to 'Commenter' for your coach and protect your email with a unique 12+ character passphrase plus two-factor authentication (2FA).",
-          "Email your password to your coach so they can sign in as you."
+          "Set sharing to Anyone on the web can Edit and use a short word like portland123 for email.",
+          "Leave sharing Restricted without adding your coach and reuse your bank PIN for email.",
+          "Give your coach Commenter access and secure email with a unique 12+ passphrase plus 2FA.",
+          "Email your login password directly to your career coach so they can sign in safely."
         ],
         "answerIndex": 2,
-        "explanation": "Commenter access allows feedback without accidental overwrites, and a unique 12+ character passphrase paired with 2FA strongly protects personal email accounts."
+        "explanation": "Commenter access allows feedback without accidental overwrites, and a unique 12+ character passphrase paired with 2FA strongly protects personal email accounts.",
+        "choiceRationales": [
+          "Public Edit access lets anyone on the internet alter or delete your cover letter, and a short predictable city-plus-numbers password is easy for attackers to guess.",
+          "Keeping the document Restricted without inviting your coach prevents them from viewing or commenting at all, and reusing a bank PIN exposes both accounts if one leaks.",
+          "Correct: Commenter permissions allow edits as suggestions without overwriting text, while a unique 12+ character passphrase with 2FA strongly protects email.",
+          "Sharing your personal account password breaks fundamental digital security hygiene and is completely unnecessary when Google Docs provides built-in Commenter sharing."
+        ]
       }
     ],
     "studyPlanMap": {
@@ -527,10 +707,22 @@
         "strandId": "esol_reading",
         "triggerBelowCorrect": 2,
         "priorityTitle": "Everyday Reading, Signs & Portland Documents",
-        "recommendedTabs": ["tab-esol", "tab-casas"],
-        "recommendedPacks": ["casas-nrs-efl-foundation-pilot"],
-        "recommendedDomains": ["casas-basic-comm", "casas-community-health"],
-        "recommendedUnitIds": ["tvm-prelit-phonics", "tvm-esol-l1-l2", "tvm-casas-docs-l2-l3"],
+        "recommendedTabs": [
+          "tab-esol",
+          "tab-casas"
+        ],
+        "recommendedPacks": [
+          "casas-nrs-efl-foundation-pilot"
+        ],
+        "recommendedDomains": [
+          "casas-basic-comm",
+          "casas-community-health"
+        ],
+        "recommendedUnitIds": [
+          "tvm-prelit-phonics",
+          "tvm-esol-l1-l2",
+          "tvm-casas-docs-l2-l3"
+        ],
         "recommendedWeeklyHours": 2.5,
         "actionSteps": [
           "Open ESOL Practice and try 3 listening and reading lessons that feel useful.",
@@ -542,11 +734,24 @@
         "strandId": "esol_grammar",
         "triggerBelowCorrect": 2,
         "priorityTitle": "Sentence Mechanics, Speaking & Workplace Writing",
-        "recommendedTabs": ["tab-esol", "tab-hiset"],
-        "recommendedPacks": ["casas-nrs-efl-foundation-pilot", "hiset-complete-foundation-pilot"],
-        "recommendedDomains": ["casas-basic-comm", "hiset-writing"],
-        "recommendedUnitIds": ["tvm-esol-l3-l5", "tvm-esol-roleplays", "tvm-hiset-writing"],
-        "recommendedWeeklyHours": 2.0,
+        "recommendedTabs": [
+          "tab-esol",
+          "tab-hiset"
+        ],
+        "recommendedPacks": [
+          "casas-nrs-efl-foundation-pilot",
+          "hiset-complete-foundation-pilot"
+        ],
+        "recommendedDomains": [
+          "casas-basic-comm",
+          "hiset-writing"
+        ],
+        "recommendedUnitIds": [
+          "tvm-esol-l3-l5",
+          "tvm-esol-roleplays",
+          "tvm-hiset-writing"
+        ],
+        "recommendedWeeklyHours": 2,
         "actionSteps": [
           "Complete 2 multi-turn Portland ESOL Role-Plays and 4 voice shadowing drills to lock in natural verb tenses.",
           "Practice HiSET Language Arts — Writing items on the Dashboard focusing on clauses, commas, and agreement.",
@@ -557,10 +762,24 @@
         "strandId": "abe_math",
         "triggerBelowCorrect": 2,
         "priorityTitle": "Practical Numeracy, Percents, Algebra & Workplace Math",
-        "recommendedTabs": ["tab-hiset", "tab-career", "tab-dashboard"],
-        "recommendedPacks": ["casas-nrs-efl-foundation-pilot", "hiset-complete-foundation-pilot"],
-        "recommendedDomains": ["casas-goals-math", "hiset-math"],
-        "recommendedUnitIds": ["tvm-hiset-math", "tvm-cna-clinical-math", "tvm-casas-docs-l4-l6"],
+        "recommendedTabs": [
+          "tab-hiset",
+          "tab-career",
+          "tab-dashboard"
+        ],
+        "recommendedPacks": [
+          "casas-nrs-efl-foundation-pilot",
+          "hiset-complete-foundation-pilot"
+        ],
+        "recommendedDomains": [
+          "casas-goals-math",
+          "hiset-math"
+        ],
+        "recommendedUnitIds": [
+          "tvm-hiset-math",
+          "tvm-cna-clinical-math",
+          "tvm-casas-docs-l4-l6"
+        ],
         "recommendedWeeklyHours": 2.5,
         "actionSteps": [
           "Start with CASAS GOALS 2 Applied Numeracy and CNA Clinical & Paycheck Math Drills for worked step-by-step solutions.",
@@ -572,11 +791,25 @@
         "strandId": "hiset_reasoning",
         "triggerBelowCorrect": 2,
         "priorityTitle": "Evidence, Data Interpretation & HiSET Core Reasoning",
-        "recommendedTabs": ["tab-hiset", "tab-dashboard"],
-        "recommendedPacks": ["hiset-complete-foundation-pilot"],
-        "recommendedDomains": ["hiset-reading", "hiset-science", "hiset-social-studies"],
-        "recommendedUnitIds": ["tvm-hiset-reading", "tvm-hiset-science", "tvm-hiset-social-studies", "tvm-hiset-essays"],
-        "recommendedWeeklyHours": 3.0,
+        "recommendedTabs": [
+          "tab-hiset",
+          "tab-dashboard"
+        ],
+        "recommendedPacks": [
+          "hiset-complete-foundation-pilot"
+        ],
+        "recommendedDomains": [
+          "hiset-reading",
+          "hiset-science",
+          "hiset-social-studies"
+        ],
+        "recommendedUnitIds": [
+          "tvm-hiset-reading",
+          "tvm-hiset-science",
+          "tvm-hiset-social-studies",
+          "tvm-hiset-essays"
+        ],
+        "recommendedWeeklyHours": 3,
         "actionSteps": [
           "Practice 5-question sets in HiSET Reading, Science, and Social Studies on the Dashboard.",
           "Complete one Timed HiSET Simulated Exam using Flag-for-Review and Choice Strike-Through to build test stamina.",
@@ -587,11 +820,22 @@
         "strandId": "diglit_workforce",
         "triggerBelowCorrect": 2,
         "priorityTitle": "Email Safety, Online Portals & Maine Workforce Readiness",
-        "recommendedTabs": ["tab-diglit", "tab-career"],
-        "recommendedPacks": ["casas-nrs-efl-foundation-pilot"],
-        "recommendedDomains": ["casas-employment"],
-        "recommendedUnitIds": ["tvm-northstar-core", "tvm-diglit-sandboxes", "tvm-nmrc-interview"],
-        "recommendedWeeklyHours": 2.0,
+        "recommendedTabs": [
+          "tab-diglit",
+          "tab-career"
+        ],
+        "recommendedPacks": [
+          "casas-nrs-efl-foundation-pilot"
+        ],
+        "recommendedDomains": [
+          "casas-employment"
+        ],
+        "recommendedUnitIds": [
+          "tvm-northstar-core",
+          "tvm-diglit-sandboxes",
+          "tvm-nmrc-interview"
+        ],
+        "recommendedWeeklyHours": 2,
         "actionSteps": [
           "Open Digital Skills and complete Chromebook Basics, Email & Attachments, and Internet & Scam Safety.",
           "Practice all 3 Interactive Digital Literacy Sandboxes (Phishing Inbox, Safe Job Application Portal, and File Organizer).",

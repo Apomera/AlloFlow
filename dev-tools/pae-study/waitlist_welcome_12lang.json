@@ -13,9 +13,13 @@
     "vi",
     "zh",
     "ln",
-    "rw"
+    "rw",
+    "km",
+    "rn",
+    "ps",
+    "fa"
   ],
-  "honestTranslationNote": "Community translations cover all 12 official Portland Public Schools vital-document languages to welcome waitlisted adult learners; native-speaker review and phrasing suggestions from PAE staff, tutors, and community members are always welcome.",
+  "honestTranslationNote": "Community translations cover all 16 Portland Adult Education learner languages (the 12 official Portland Public Schools vital-document languages plus Khmer, Kirundi, Pashto, and Persian); native-speaker review and phrasing updates from PAE staff, tutors, and community partners are always welcome.",
   "intakeAddress": "PAE Learning Lab · Room 2 · 14 Locust St, Portland, ME 04101",
   "languages": {
     "en": {
@@ -293,6 +297,98 @@
       "intakeReturnNote": "Niba ukeneye ubufasha, jya muri Learning Lab mu cyumba cya 2 kuri 14 Locust St. Erekana aho ugeze ari uko ubishaka gusa.",
       "smsShareTemplate": "Gerageza AlloFlow kuri telefoni mu gihe utegereje ishuri. Kwitoza ni ubushake bwawe. {URL}",
       "privacyNote": "Nta konti ikenewe. Bika inyandiko yawe ahantu hihariye."
+    },
+    "km": {
+      "code": "km",
+      "label": "Khmer",
+      "nativeName": "ខ្មែរ",
+      "dir": "ltr",
+      "title": "ចាប់ផ្តើមរៀនពេលកំពុងរង់ចាំ",
+      "subtitle": "ការហ្វឹកហាត់គឺជាជម្រើស។ វាមិនប៉ះពាល់ដល់លំដាប់របស់អ្នកក្នុងបញ្ជីរង់ចាំឡើយ។",
+      "steps": [
+        "ស្កេនកូដ QR ដោយកាមេរ៉ាទូរសព្ទរបស់អ្នក ឬបើកតំណសិក្សា។",
+        "ជ្រើសរើសភាសា និងគោលដៅរបស់អ្នក។ ចុច «ស្តាប់» ដើម្បីស្តាប់លំហាត់។",
+        "នៅលើ Wi-Fi សូមរក្សាទុកមេរៀនរបស់អ្នក ហើយរង់ចាំការពិនិត្យក្រៅបណ្តាញបញ្ចប់។"
+      ],
+      "trackerTitle": "ថ្ងៃហ្វឹកហាត់របស់ខ្ញុំ",
+      "weekLabels": [
+        "សប្តាហ៍ទី ១",
+        "សប្តាហ៍ទី ២",
+        "សប្តាហ៍ទី ៣",
+        "សប្តាហ៍ទី ៤"
+      ],
+      "intakeReturnNote": "សម្រាប់ជំនួយ សូមមកកាន់ Learning Lab បន្ទប់លេខ 2 នៅ 14 Locust St។ ចែករំលែកវឌ្ឍនភាពរបស់អ្នកតែនៅពេលអ្នកចង់ប៉ុណ្ណោះ។",
+      "smsShareTemplate": "សាកល្បង AlloFlow លើទូរសព្ទរបស់អ្នកពេលកំពុងរង់ចាំថ្នាក់រៀន។ ការហ្វឹកហាត់គឺជាជម្រើស។ {URL}",
+      "privacyNote": "មិនចាំបាច់មានគណនីទេ។ រក្សាកំណត់ត្រារបស់អ្នកជាការសម្ងាត់។"
+    },
+    "rn": {
+      "code": "rn",
+      "label": "Kirundi",
+      "nativeName": "Kirundi",
+      "dir": "ltr",
+      "title": "Tangura kwiga ukirindiriye",
+      "subtitle": "Kwimenyereza ni ukwihitiramwo. Ntibihindura ikibanza cawe ku rutonde rwo kurindira.",
+      "steps": [
+        "Fata ifoto y’ikimenyetso ca QR ukoresheje kamera canke wugurure umuhora wo kwiga.",
+        "Hitamwo ururimi rwawe n’intumbero. Kanda «Umviriza» kugira wumve igikorwa.",
+        "Kuri Wi-Fi, bika ivyigwa vyawe hanyuma urindire ko isuzuma ryo kwiga ata internet rirangira."
+      ],
+      "trackerTitle": "Imisi yanje yo kwimenyereza",
+      "weekLabels": [
+        "Indwi ya 1",
+        "Indwi ya 2",
+        "Indwi ya 3",
+        "Indwi ya 4"
+      ],
+      "intakeReturnNote": "Ukeneye ubufasha, genda kuri Learning Lab mu cumba ca 2 kuri 14 Locust St. Sangiza iterambere ryawe gusa iyo ubishaka.",
+      "smsShareTemplate": "Gerageza AlloFlow kuri telefone yawe urindiriye ishure. Kwimenyereza ni ukwihitiramwo. {URL}",
+      "privacyNote": "Ntibikenera konte. Bika icegeranyo cawe mu ibanga."
+    },
+    "ps": {
+      "code": "ps",
+      "label": "Pashto",
+      "nativeName": "پښتو",
+      "dir": "rtl",
+      "title": "د انتظار پر مهال زده کړه پیل کړئ",
+      "subtitle": "تمرین اختیاري دی. دا د انتظار په لیست کې ستاسو پر ځای هېڅ اغېز نه کوي.",
+      "steps": [
+        "د خپل موبایل له کامرې سره د QR کوډ سکین کړئ یا د مطالعې لینک پرانیزئ.",
+        "خپله ژبه او یوه موخه وټاکئ. د فعالیت اورېدو لپاره «واورئ» کېکاږئ.",
+        "په وای فای کې خپل درسونه خوندي کړئ او د آفلاین کتنې تر بشپړېدو انتظار وباسئ."
+      ],
+      "trackerTitle": "زما د تمرین ورځې",
+      "weekLabels": [
+        "لومړۍ اوونۍ",
+        "دویمه اوونۍ",
+        "درېیمه اوونۍ",
+        "څلورمه اوونۍ"
+      ],
+      "intakeReturnNote": "د مرستې لپاره په 14 Locust St کې د Learning Lab دویمې خونې ته ورشئ. خپل پرمختګ یوازې هغه وخت شریک کړئ که وغواړئ.",
+      "smsShareTemplate": "د ټولګي د انتظار پر مهال په خپل موبایل کې AlloFlow وازمویئ. تمرین اختیاري دی. {URL}",
+      "privacyNote": "حساب ته اړتیا نشته. خپل ریکارډ شخصي وساتئ."
+    },
+    "fa": {
+      "code": "fa",
+      "label": "Persian",
+      "nativeName": "فارسی",
+      "dir": "rtl",
+      "title": "در زمان انتظار یادگیری را شروع کنید",
+      "subtitle": "تمرین اختیاری است و هیچ تأثیری بر جایگاه شما در فهرست انتظار ندارد.",
+      "steps": [
+        "کد QR را با دوربین گوشی خود اسکن کنید یا پیوند مطالعه را باز کنید.",
+        "زبان و هدف خود را انتخاب کنید. برای شنیدن فعالیت، دکمهٔ «گوش دادن» را بزنید.",
+        "روی وای‌فای درس‌های خود را ذخیره کنید و منتظر بمانید تا بررسی آفلاین کامل شود."
+      ],
+      "trackerTitle": "روزهای تمرین من",
+      "weekLabels": [
+        "هفتهٔ ۱",
+        "هفتهٔ ۲",
+        "هفتهٔ ۳",
+        "هفتهٔ ۴"
+      ],
+      "intakeReturnNote": "برای دریافت کمک به Learning Lab در اتاق ۲، نشانی 14 Locust St مراجعه کنید. پیشرفت خود را فقط در صورت تمایل به اشتراک بگذارید.",
+      "smsShareTemplate": "در زمان انتظار برای کلاس، AlloFlow را روی گوشی خود امتحان کنید. تمرین اختیاری است. {URL}",
+      "privacyNote": "نیازی به حساب کاربری نیست. گزارش خود را خصوصی نگه دارید."
     }
   }
 }
