@@ -1874,7 +1874,8 @@
     "guided_resume_short": "Reanudar guiado",
     "guided_resume_step": "Paso {n}",
     "reading_tools_open": "Abrir Herramientas de lectura",
-    "reading_tools_close": "Cerrar Herramientas de lectura"
+    "reading_tools_close": "Cerrar Herramientas de lectura",
+    "setup_wizard": "Asistente de configuración"
   },
   "launch_pad": {
     "subtitle": "Elige tu ruta de aprendizaje",
@@ -2009,7 +2010,12 @@
     "mic_gate_cancel": "Ahora no",
     "mic_gate_confirm": "Activar micrófono",
     "mic_gate_anyway": "Activar de todos modos",
-    "mic_gate_left_off": "El micrófono sigue desactivado."
+    "mic_gate_left_off": "El micrófono sigue desactivado.",
+    "practice_files": "Archivos de práctica rápida",
+    "practice_web_hint": "Conéctate la primera vez. Guarda el iniciador y tu archivo de práctica por separado para usarlos sin conexión.",
+    "practice_desktop_hint": "Las herramientas de práctica están incluidas en este dispositivo. Guarda el archivo de práctica para usarlo sin conexión.",
+    "practice_open_saved": "Abrir un archivo de práctica guardado",
+    "practice_same_tab": "Abrir herramientas en esta pestaña"
   },
   "welcome": {
     "load": "Cargar Archivo de Lección",
@@ -4641,7 +4647,10 @@
     "vision_model_aria": "Modelo de IA de visión",
     "vision_model_hint": "(análisis de imágenes / OCR)",
     "vision_model_label": "Modelo de visión",
-    "personal_key_notice": "Tu clave es para tu uso personal. Los estudiantes deben usar la IA a través de Gemini de tu escuela, con la aprobación de tu distrito."
+    "personal_key_notice": "Tu clave es para tu uso personal. Los estudiantes deben usar la IA a través de Gemini de tu escuela, con la aprobación de tu distrito.",
+    "key_terms_education": "Google AI Studio es un servicio adicional fuera del acuerdo de procesamiento de datos (DPA) de Google Workspace for Education. Sus claves usan términos separados de la Gemini Developer API. En el nivel gratuito de US, personas pueden revisar las indicaciones y respuestas. Google puede usarlas para mejorar los modelos. Nunca envíes información que identifique a los estudiantes, incluso con la facturación activada.",
+    "key_terms_link": "Leer los términos de la Gemini API de Google",
+    "key_terms_unlocked": "Este navegador puede guardar una clave sin cifrar. Usa solo un dispositivo privado aprobado y elimina tu clave después de usarla."
   },
   "profiles": {
     "title": "Perfiles de Estudiante",
@@ -7317,7 +7326,28 @@
     "adapt_only_original": "Solo en el original",
     "adapt_only_adapted": "Solo en la adaptación",
     "adapt_review_more": "y {count} más",
-    "edit_original_note": "Editar el original modifica el pasaje fuente. Para crear una copia aparte, elige Listo y ajusta el nivel de lectura."
+    "edit_original_note": "Editar el original modifica el pasaje fuente. Para crear una copia aparte, elige Listo y ajusta el nivel de lectura.",
+    "fit_both": "Ambas estimaciones",
+    "fit_review": "Exigencias de lectura",
+    "fit_status_above": "Por encima del objetivo",
+    "fit_status_within": "Dentro del objetivo",
+    "fit_status_below": "Por debajo del objetivo",
+    "fit_reference": "Rango objetivo {range}",
+    "fit_details": "Promedios de oraciones y palabras",
+    "fit_next": "Prueba esto",
+    "fit_split": "Haz una pausa después de cada idea en una oración larga. Pide a los estudiantes que la digan con otras palabras antes de seguir.",
+    "fit_term": "Presenta “{term}” con un ejemplo antes de leer. Pide a los estudiantes que lo encuentren en el contexto.",
+    "fit_background": "Pregunta qué saben ya los estudiantes sobre “{term}” antes de que lean.",
+    "fit_background_general": "Presenta la idea principal y pregunta qué palabras necesitan explicación.",
+    "fit_connect": "Pide a los estudiantes que expliquen “{term}” con sus propias palabras.",
+    "fit_extend": "Pregunta a los estudiantes qué detalles apoyan la idea principal y cómo se conectan.",
+    "fit_contrast": "Las estimaciones difieren.",
+    "fit_checked": "Revisión detallada",
+    "fit_check_first": "Pide a los estudiantes que parafraseen un fragmento breve antes de decidir si lo adaptas.",
+    "fit_average_words": "Las oraciones promedian {value} palabras. Apunta a unas {max} o menos.",
+    "fit_average_syllables": "Las palabras promedian {value} sílabas. Apunta a unas {max} o menos.",
+    "brief_html_downloaded": "Resumen del análisis en HTML descargado.",
+    "reading_copy_html_downloaded": "Copia de lectura en HTML descargada."
   },
   "simplified": {
     "partner_check": "Revisión en pareja",
@@ -8138,7 +8168,16 @@
     "word_pics_stop": "Dejar de preparar imágenes de palabras clave",
     "word_pics_tip": "Comprueba primero los símbolos sin conexión y pregenera imágenes para las palabras clave faltantes para que los estudiantes las vean sin IA en vivo",
     "compact_audio_fast_tip": "¿Quieres una preparación más rápida en inglés sin gastar cuota de la nube?",
-    "compact_audio_use_fast": "Usar Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Usar Heart Fast (~2.3 MB)",
+    "role_linked_original": "Hay un texto original guardado vinculado. Compáralo antes de compartir.",
+    "role_source_unverified": "No se pudo verificar la fuente guardada. Revísala antes de compartir.",
+    "role_source_ambiguous": "Más de una fuente coincide con esta referencia. Revisa las lecturas guardadas antes de compartir.",
+    "review_saved_readings": "Comparar lecturas guardadas",
+    "review_choose_reading": "Elige una lectura guardada",
+    "review_selected_reading": "Lectura seleccionada",
+    "review_source_help": "Abre la lectura correspondiente en tu lección o agrega el texto original. Luego revisa ambas versiones antes de compartir.",
+    "student_source_missing": "Original no capturado.",
+    "offline_reading_downloaded": "Copia de lectura sin conexión en HTML descargada."
   },
   "outline": {
     "title": "Organizador Visual",
@@ -9159,7 +9198,8 @@
     "study_sheet_fold_note": "Dobla la página hacia atrás por la línea punteada para ocultar los significados. Di cada significado y luego revisa.",
     "study_sheet_customize_label": "Personalizar la hoja de estudio",
     "study_sheet_customize": "Personalizar",
-    "study_sheet_options": "Mostrar en la hoja de estudio"
+    "study_sheet_options": "Mostrar en la hoja de estudio",
+    "sort_filter": "Ordenar y filtrar"
   },
   "glossary_health": {
     "composite_accuracy": "Exactitud Compuesta",
@@ -10007,7 +10047,8 @@
       "saving": "Guardando tus respuestas…",
       "submission_failed": "Tu evaluación no se ha enviado porque este navegador no pudo guardarla. Mantén esta página abierta, descarga tu borrador o vuelve a intentar el envío cuando se pueda guardar localmente.",
       "unsaved": "Tus respuestas más recientes no están guardadas en este dispositivo.",
-      "use_saved": "Usar las respuestas guardadas"
+      "use_saved": "Usar las respuestas guardadas",
+      "label": "Borrador del cuestionario"
     },
     "earlier_version_note": "Tu trabajo guardado de una versión anterior de esta tarea está disponible para descargar. Las preguntas cambiaron, por eso estas respuestas se guardaron aparte.",
     "earlier_work_note": "Hay trabajo guardado anteriormente para este conjunto de preguntas. Puede pertenecer a otra tarea o a una versión anterior, por eso no se agregó a este intento.",
@@ -10189,7 +10230,8 @@
       "confidence_need_support": "Necesito apoyo",
       "confidence_unsure_now": "No estoy seguro",
       "selected": "Seleccionada",
-      "skipped": "Respuesta omitida"
+      "skipped": "Respuesta omitida",
+      "next_unanswered": "Siguiente sin responder"
     },
     "student_view_help": "Responde las preguntas de abajo. Puedes revisar tus respuestas antes de enviar.",
     "student_view_title": "Tu evaluación",
@@ -10884,7 +10926,58 @@
     "download_my_portfolio": "Descargar mi portafolio",
     "puzzle_loading": "Se está cargando el desafío de acertijos. Se abrirá automáticamente.",
     "puzzle_load_failed": "No se pudo cargar el desafío de acertijos. Revisa tu conexión y vuelve a intentarlo.",
-    "concept_quest_card_description": "Responde las preguntas de la evaluación para ganar batallas por turnos, explorar un mapa y derrotar al jefe final."
+    "concept_quest_card_description": "Responde las preguntas de la evaluación para ganar batallas por turnos, explorar un mapa y derrotar al jefe final.",
+    "teacher_actions": "Presentar, jugar, editar y clave de respuestas",
+    "change_review": {
+      "conflict": "El texto de la respuesta y el número de opción guardado no coinciden. Revisa la clave de esta pregunta.",
+      "review_suggestion": "Revisar clave sugerida para la P{n}",
+      "check": "Revisar solo la P{n}",
+      "rewrite": "Reescribir solo la P{n}",
+      "correct": "Corregir la clave de la P{n}",
+      "compare": "Comparar cambios",
+      "all": "Reparar toda la evaluación",
+      "whole_warning": "Esto puede reescribir cada pregunta, opción de respuesta y explicación. Puedes comparar la evaluación propuesta antes de guardar.",
+      "media": "Archivo incrustado",
+      "type": "Tipo de pregunta",
+      "prompt": "Pregunta",
+      "position": "Número de opción correcta",
+      "answers": "Respuestas correctas",
+      "explanation": "Explicación",
+      "rationale": "Justificación",
+      "feedback": "Retroalimentación",
+      "option_feedback": "Retroalimentación por opción",
+      "previous_check": "Verificación de datos anterior",
+      "verdict": "Estado de verificación",
+      "concept": "Concepto",
+      "updated": "{name} (actualizado)",
+      "question": "Pregunta {n}",
+      "all_title": "Revisar toda la evaluación",
+      "item_title": "Revisar cambios en la pregunta {n}",
+      "count": "{changed} preguntas cambiaron o se agregaron. Revisa cada cambio antes de guardar.",
+      "limited": "Solo cambiará la pregunta {n}. Todas las demás preguntas se mantendrán igual.",
+      "verify_note": "Verifica que la explicación y la retroalimentación de las opciones sigan coincidiendo con la respuesta. Ejecuta la verificación de datos otra vez para validar la nueva clave.",
+      "drafted": "La verificación anterior aportó este borrador de explicación. Edítalo antes de compartirlo con tus estudiantes.",
+      "reuse": "Usar la verificación anterior como borrador",
+      "restore_note": "Usar la explicación original",
+      "removal": "Revisé las explicaciones o comentarios que se eliminarán.",
+      "stale": "Esta pregunta o evaluación cambió durante la revisión. Cierra esta comparación y empieza de nuevo.",
+      "saving": "Guardando…",
+      "save_all": "Guardar todos los cambios",
+      "failed": "No se pudo verificar el cambio. Se conservó tu trabajo actual. Vuelve a abrir la pregunta para intentarlo de nuevo.",
+      "invalid": "Las preguntas propuestas no pasaron las revisiones de clave de respuestas o formato. Se conservó tu evaluación.",
+      "restored": "Original restaurado.",
+      "unconfirmed": "El cambio aún no está confirmado. Revisa la pregunta actual antes de volver a intentarlo.",
+      "saved_all": "Se aplicaron los cambios a esta evaluación.",
+      "saved": "Se aplicaron los cambios a la pregunta {n}.",
+      "undo_all": "Deshacer todos los cambios",
+      "undo": "Deshacer pregunta {n}",
+      "incomplete": "La respuesta estuvo incompleta o alteró la mezcla de preguntas. Se conservó tu evaluación original.",
+      "compare_checks": "Comparar verificaciones de la P{n}",
+      "earlier_check": "Usar redacción anterior",
+      "latest_check": "Usar redacción más reciente",
+      "check_diff": "Redacción de verificación de datos",
+      "note_only": "Revisa la explicación antes de compartirla con los estudiantes. Guardar aquí conserva la respuesta actual y la verificación más reciente."
+    }
   },
   "visuals": {
     "title": "Apoyo Visual",
@@ -12132,12 +12225,25 @@
       "desktop_title": "LAN de escritorio, vista previa local y servidor del distrito",
       "desktop": "En el centro de control de la aplicación de escritorio, elige LAN para una clase en una red local accesible. Compartir el nombre de la red wifi no garantiza el acceso. La vista previa local es para ensayar a solas. El servidor del distrito estará disponible más adelante.",
       "offline_title": "No se necesita conexión en vivo",
-      "offline": "Para el trabajo independiente, usa un archivo de lección o material impreso de las opciones de abajo. Los estudiantes avanzan a su ritmo, sin lista de participantes en vivo ni entrega automática."
+      "offline": "Para el trabajo independiente, usa un archivo de lección o material impreso de las opciones de abajo. Los estudiantes avanzan a su ritmo, sin lista de participantes en vivo ni entrega automática.",
+      "canvas_help": "Guía de Google para compartir en Canvas",
+      "canvas_materials": "Usa solo materiales públicos de la lección aquí. Deja fuera nombres y registros de estudiantes.",
+      "canvas_options": "Para el trabajo de los estudiantes, elige Paquetes sin conexión o un Buzón de Apps Script o Portal de dominio administrado por el distrito.",
+      "canvas_public": "Cualquier persona con el enlace público de esta aplicación Canvas multiusuario puede ver o cambiar sus datos compartidos. Tu distrito no administra esta base de datos de Canvas."
     },
     "how_to_share_badge": "¿Cómo quieres compartir?",
     "section_canvas_live": "En vivo en Gemini Canvas",
     "section_school_server": "Servidor escolar o red local",
-    "other_ways_summary": "Otras formas de enseñar en vivo o compartir"
+    "other_ways_summary": "Otras formas de enseñar en vivo o compartir",
+    "switch_check_file": "Revisa que tu archivo se descargó antes de salir. Cancela para mantener abierto tu trabajo actual.",
+    "switch_join": "Unirse a la clase nueva",
+    "switch_join_title": "¿Listo para unirte a la clase nueva?",
+    "switch_save_file": "Guardar mi trabajo",
+    "switch_save_message": "Unirte a la clase nueva reemplazará los recursos y las respuestas de esta pestaña. Los archivos que ya guardaste seguirán en tu dispositivo.",
+    "switch_save_title": "¿Guardar tu trabajo antes de cambiar de clase?",
+    "switch_without_saving": "Unirse sin guardar",
+    "timer_paused": "En pausa",
+    "timer_sync_failed": "El temporizador de la clase no se pudo sincronizar. Revisa tu conexión, luego pausa y reanuda."
   },
   "live_polling": {
     "open_aria": "Abrir encuesta en vivo",
@@ -24902,7 +25008,9 @@
     "toast_could_not_download_translated_draft": "No se pudo descargar el borrador traducido.",
     "toast_popup_blocked_downloaded_html": "Se bloquearon las ventanas emergentes — se descargó un archivo HTML imprimible en su lugar.",
     "toast_print_fallback_html_downloaded": "No pudo iniciarse la impresión — se descargó un archivo HTML imprimible en su lugar.",
-    "toast_translated_html_downloaded": "Borrador HTML traducido descargado."
+    "toast_translated_html_downloaded": "Borrador HTML traducido descargado.",
+    "toast_json_size_limit": "El JSON del informe supera el límite de 2 MB",
+    "toast_could_not_read_file": "No se pudo leer el archivo"
   },
   "rti": {
     "progress_monitor": "Monitor de Progreso RTI",
@@ -25909,7 +26017,8 @@
     "ppt_skipped": "{count} recurso(s) no tienen formato de diapositiva y quedaron fuera de la presentación: {titles}. Usa la exportación HTML para ellos.",
     "ppt_teacher_only_left_out": "Esta es una presentación para estudiantes, así que se excluyeron {count} recurso(s) del docente: {titles}. Activa Clave del docente para incluirlos.",
     "qti_images_omitted": "No se pudieron empaquetar {count} imagen(es) (solo pueden viajar las imágenes almacenadas dentro del cuestionario), por lo que esas preguntas u opciones aparecen sin su imagen.",
-    "qti_images_packaged": "Se empaquetaron {count} imagen(es) en este archivo QTI. Revísalas después de importar, ya que algunos LMS no importan imágenes de cuestionarios."
+    "qti_images_packaged": "Se empaquetaron {count} imagen(es) en este archivo QTI. Revísalas después de importar, ya que algunos LMS no importan imágenes de cuestionarios.",
+    "ims_key_strip_stopped": "Exportación IMS detenida: no se pudo verificar que se eliminaron las claves de respuesta del maestro."
   },
   "print": {
     "oral_fluency_title": "Hoja de Puntaje de Fluidez Oral",
@@ -26566,7 +26675,27 @@
       "video_studio": ": Estudio de Video",
       "whiteboard": ": Pizarra"
     },
-    "behavior_lens_practice_btn": "Aprender y practicar (Sin configuración · Datos de ejemplo)"
+    "behavior_lens_practice_btn": "Aprender y practicar (Sin configuración · Datos de ejemplo)",
+    "ph_course": "p. ej., Matemáticas de 4.º grado",
+    "ph_sender": "p. ej., Sr. Álvarez",
+    "ph_student_note": "p. ej., [Student] compartió ideas reflexivas durante nuestra conversación en parejas.",
+    "ph_family_action": "p. ej., Por favor firme y devuelva el registro de lectura antes del viernes, o avíseme si prefiere una llamada telefónica.",
+    "ph_lesson_topic": "p. ej., Práctica de fracciones de varios pasos y boleto de salida",
+    "ph_video_title": "p. ej., Cómo se mueve el ciclo del agua",
+    "ph_transcript": "Pega aquí oraciones de la transcripción para generar preguntas y una clave de respuestas...",
+    "ph_concepts": "p. ej., Fracciones equivalentes, gravedad, evidencia persuasiva",
+    "ph_interests": "p. ej., Fútbol, repostería, videojuegos, mareas de Casco Bay",
+    "ph_objective": "p. ej., Explicar causa y efecto con un ejemplo",
+    "ph_criteria": "p. ej., Claridad de la tesis, evidencia de fuentes primarias, contraargumento, mecánica de escritura",
+    "ph_writing_sample": "Pega aquí un texto de estudiante sin datos personales para redactar Fortalezas, Áreas de mejora y Próximos pasos concretos...",
+    "ph_standard": "p. ej., MS-PS1-4: Desarrollar un modelo que prediga y describa cambios en el movimiento de partículas, la temperatura y el estado de una sustancia pura...",
+    "ph_dok_topic": "p. ej., Fuentes primarias de Derechos Civiles, pendientes lineales, ciclo del agua",
+    "ph_dok_excerpt": "Pega un breve fragmento o datos clave de la clase para sustentar las preguntas DOK 1–4...",
+    "ph_unit_topics": "p. ej., Fracciones, Ecosistemas, Revolución Estadounidense",
+    "ph_vocab_words": "p. ej., numerador, denominador, equivalente, referencia",
+    "ph_unit_title": "p. ej., Unidad 4: Fracciones equivalentes",
+    "ph_coach_topic": "p. ej., Fracciones equivalentes, Harriet Tubman, revisión de ensayo persuasivo",
+    "ph_learner_seat": "p. ej., Asiento 14 o Estudiante A"
   },
   "learning_hub": {
     "title": "Herramientas de Aprendizaje",
@@ -31766,7 +31895,23 @@
     "storybook_failed": "No se pudo completar la exportación del Libro de cuentos.",
     "storybook_segments": "{completed} de {total} segmentos",
     "storybook_progress_aria": "Progreso de exportación de narración",
-    "storybook_progress_valuetext": "{completed} de {total} segmentos ({percent}%)"
+    "storybook_progress_valuetext": "{completed} de {total} segmentos ({percent}%)",
+    "class_vote_ai_disabled_toast": "La votación de clase sigue ACTIVADA mientras la IA del estudiante esté desactivada (activa la IA del estudiante en la configuración de la sesión para aventuras individuales).",
+    "teacher_key_panel_aria": "Clave de respuestas privada del maestro y conceptos erróneos",
+    "filter_source_paragraphs_aria": "Filtrar párrafos del texto fuente",
+    "filter_source_placeholder": "Buscar palabra clave o número de ¶...",
+    "clear_source_filter_aria": "Borrar filtro de párrafos fuente",
+    "rationale_placeholder": "Opcional: En ¶__, el texto explica..., así que esta opción evita...",
+    "live_rationale_check_aria": "Revisión en vivo de la justificación",
+    "live_draft_check_aria": "Revisión en vivo del borrador",
+    "class_vote_ballot_aria": "Boleta de votación de clase",
+    "send_idea_teacher_aria": "Enviar idea escrita al maestro",
+    "write_idea_placeholder": "Escribe tu idea para el siguiente movimiento...",
+    "write_idea_aria": "Escribe tu idea para el siguiente movimiento",
+    "class_ideas_voting_aria": "Ideas de la clase y votación por orden de preferencia",
+    "voting_method_aria": "Método de votación",
+    "voting_timer_aria": "Temporizador de votación",
+    "vote_timer_aria": "Temporizador del voto"
   },
   "blueprint": {
     "run_summary": "Resumen de ejecución",
@@ -33960,7 +34105,19 @@
     "voice_last_heard": "¿Qué escuchaste?",
     "voice_last_heard_hint": "Repetir la última frase hablada no privada reconocida en esta sesión de voz",
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Cinematic Studio",
+    "submission_inbox_title": "Bandeja de entregas",
+    "reading_no_match": "Todavía no pude encontrar una buena coincidencia",
+    "reading_match": "Encontré una buena coincidencia",
+    "reading_index_loading": "El índice de la biblioteca aún se está cargando. Vuelve a intentar ese tema en un momento.",
+    "stem_named_unavailable": "Esta versión no puede ir directamente a una herramienta por su nombre.",
+    "stem_name_prompt": "Nombra una herramienta y puedo ir directamente a ella.",
+    "stem_catalog_unavailable": "El catálogo de herramientas no estaba disponible, así que explora la lista.",
+    "word_sounds_goal_request": "Abriendo Word Sounds con tus metas en Describe tus metas. Presiona Sugerir una lección y luego revísala antes de usarla.",
+    "canvas_setup_request": "Abriendo la configuración de IA. La primera tarjeta explica cómo usar AlloFlow dentro de Gemini Canvas sin configuración.",
+    "block_suggestions_request": "Abriendo Document Builder. Busca Sugerencias de bloques en el panel resaltado cerca de la parte superior.",
+    "poll_review_before_broadcast": "Revísalo antes de transmitir. Todavía no se ha enviado nada."
   },
   "palette": {
     "aria": "Paleta de comandos de AlloFlow",
@@ -34024,7 +34181,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "restantes",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -35664,7 +35821,12 @@
       "left_out_interactive": "(interactivo, se exporta desde su herramienta)",
       "left_out_details": "Detalles",
       "left_out_dismiss": "Ocultar este aviso",
-      "visual_organizers": "Organizadores visuales"
+      "visual_organizers": "Organizadores visuales",
+      "preview_estimate": "Estimación de vista previa",
+      "preview_pages": "Páginas de vista previa",
+      "print_page_hint": "Las páginas de la vista previa son aproximadas. Verifica el conteo final en la ventana de impresión.",
+      "review_resources": "Revisar recursos ({included} de {total})",
+      "more_tabs": "Más pestañas"
     },
     "vp_adjust_add_anchor": "Agregar punto de anclaje",
     "vp_adjust_anchor_added": "Se agregó un punto de anclaje para “{label}”. Arrástralo sobre la parte que señala.",
@@ -37316,7 +37478,14 @@
     "offline_hint": "Editar desactiva la opción de compartir. Este dispositivo puede guardar un borrador. Revisa tu trabajo antes de compartirlo.",
     "offline_withheld": "Este texto se omite de tu próxima entrega e impresión.",
     "offline_shared": "Este texto se incluirá. Las copias anteriores conservan lo que compartiste en ese momento.",
-    "offline_app_goal": "Completa las metas de juegos y XP en AlloFlow. No cuentan para esta lista en papel o sin conexión."
+    "offline_app_goal": "Completa las metas de juegos y XP en AlloFlow. No cuentan para esta lista en papel o sin conexión.",
+    "audio_muted": "El sonido está apagado. Activa la lectura en voz alta en AlloFlow para escuchar.",
+    "audio_unavailable": "La lectura en voz alta no está disponible ahora. Intenta de nuevo o lee el texto en la pantalla.",
+    "listen_to_task": "Escuchar la actividad",
+    "offline_html": "para uso sin internet (HTML)",
+    "open_picture": "Abrir imagen",
+    "save_checklist": "Guardar lista de verificación",
+    "short_goal": "Meta corta de la lección"
   },
   "universal": {
     "report_language_note": "Los informes para el docente, como la revisión de la fuente, usan el idioma de la app.",
@@ -43736,7 +43905,8 @@
     "role_learners_lower": "aprendices",
     "role_student_lower": "estudiantes",
     "role_teacher_lower": "docentes",
-    "section_all": "Todo"
+    "section_all": "Todo",
+    "ai_tools_unavailable": "Las herramientas que requieren IA están ocultas en esta sesión."
   },
   "lesson_import": {
     "activities_description": "Las diapositivas y el material fuente se importan, pero las encuestas propietarias, nubes de palabras, actividades de dibujo, retroalimentación con AI y datos de respuesta no. Recréalos como actividades de AlloFlow y lánzalos desde el Panel en Vivo durante la clase.",
@@ -57217,7 +57387,28 @@
     "translate_page": "Traducir esta página con IA",
     "original_page": "Restaurar las etiquetas originales de esta página",
     "quick_start_name": "Empezar ahora · {name}",
-    "quick_start_now": "Empezar ahora"
+    "quick_start_now": "Empezar ahora",
+    "vs_open_aria": "Abrir Apoyos visuales y Análisis de tareas",
+    "vs_exported_html_toast": "HTML imprimible sin scripts exportado ({file})",
+    "vs_back_quick_boards_aria": "Volver a Tableros rápidos",
+    "vs_tools_group_aria": "Herramientas de apoyo visual",
+    "vs_learner_code_aria": "Seudónimo de código del estudiante",
+    "vs_language_aria": "Idioma del apoyo visual",
+    "vs_first_panel_aria": "Etiqueta del panel Primero (Primero-Después)",
+    "vs_then_panel_aria": "Etiqueta del panel Después (Primero-Después)",
+    "vs_export_first_then_aria": "Exportar tablero Primero-Después en HTML imprimible",
+    "vs_schedule_title_aria": "Título del horario visual diario",
+    "vs_schedule_steps_aria": "Pasos del horario visual diario",
+    "vs_export_schedule_aria": "Exportar horario visual diario en HTML imprimible",
+    "vs_reinforcement_target_aria": "Meta de refuerzo",
+    "vs_token_goal_aria": "Objetivo positivo de fichas",
+    "vs_token_slot_aria": "Espacio de ficha visual {index} de {total}",
+    "vs_export_token_aria": "Exportar economía de fichas en HTML imprimible",
+    "vs_ta_title_aria": "Título de la rutina de análisis de tareas",
+    "vs_chaining_method_aria": "Método de encadenamiento",
+    "vs_ta_steps_aria": "Pasos del análisis de tareas",
+    "vs_ta_step_prompt_aria": "Nivel de apoyo del paso {step}, intento {trial}",
+    "vs_export_ta_aria": "Exportar hoja de datos del análisis de tareas en HTML imprimible"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Revisar lo que recibe la AI",
@@ -59180,7 +59371,8 @@
       "step_next": "Siguiente",
       "step_all": "Las instrucciones completas y los enlaces están abajo.",
       "restore_options": "Restaurar mis ajustes"
-    }
+    },
+    "next_activity": "Siguiente actividad"
   },
   "resource_read_aloud": {
     "cancel": "Cancelar guardado",
@@ -62057,7 +62249,10 @@
       "transfer_failed": "No se pudo completar la transferencia al Redactor de Informes."
     },
     "print_packet_aria": "Imprimir paquete — informe de observación clínica",
-    "print_packet_title": "Genera un PDF/impresión autocontenido en blanco y negro de la sesión para pegar en un informe clínico."
+    "print_packet_title": "Genera un PDF/impresión autocontenido en blanco y negro de la sesión para pegar en un informe clínico.",
+    "incomplete_saved_toast": "Registro de evaluación incompleto guardado sin interpretación.",
+    "generate_all_outputs_aria": "Generar los cinco paneles de resultados en paralelo",
+    "generate_all_outputs_title": "Ejecutar metas del IEP + adaptaciones + carta a la familia + entrega al maestro + plan de monitoreo en paralelo"
   },
   "dispro": {
     "add_row": "Agregar grupo",
@@ -62867,7 +63062,8 @@
     "type_label": "Tipo de plazo",
     "urgent_short": "vence ≤14d",
     "vault_locked": "Desbloquea la bóveda del Espacio Sensible antes de agregar plazos.",
-    "vault_locked_banner": "El Espacio Sensible está bloqueado. Desbloquéalo antes de agregar o editar plazos."
+    "vault_locked_banner": "El Espacio Sensible está bloqueado. Desbloquéalo antes de agregar o editar plazos.",
+    "import_read_error": "Error de importación: fallo de lectura"
   },
   "timeline_studio": {
     "ai_off": "La creación manual de líneas de tiempo sigue funcionando cuando la IA no está disponible.",
@@ -63521,7 +63717,55 @@
     "packet_prepare": "Preparar un paquete",
     "packet_review": "Sumar resultados",
     "packet_resume": "Revisar entregas y planificar los próximos pasos",
-    "packet_reopen": "Abre los resultados guardados y la lista de la clase en la pestaña nueva para continuar."
+    "packet_reopen": "Abre los resultados guardados y la lista de la clase en la pestaña nueva para continuar.",
+    "guide_more_tasks": "Más tareas de enseñanza",
+    "guide_hide_tasks": "Ocultar tareas de enseñanza",
+    "start_material_hint": "Pega texto, sube un archivo o usa un enlace o tema.",
+    "start_tool_hint": "Prueba vocabulario, un cuestionario o matemáticas sin una lectura.",
+    "resume_lesson": "Reanudar lección",
+    "example_kept_work": "Tu trabajo sigue aquí. Inicia una nueva lección para probar el ejemplo.",
+    "replace_source_sample": "¿Reemplazar tu texto con esta lectura de muestra?",
+    "delivery_stale": "La lección cambió. Revisa la lista y vuelve a seleccionar los recursos.",
+    "delivery_no_document": "Selecciona al menos un recurso marcado como Document Builder para previsualizar un documento.",
+    "delivery_unavailable": "No hay un enlace para estudiantes disponible para esta selección. Elige recursos marcados como Enlace de estudiante o usa una vista previa del documento.",
+    "delivery_limit": "Elige menos recursos. Un enlace para estudiantes puede incluir hasta 25, incluidas lecturas y actividades vinculadas.",
+    "delivery_cross_unit": "Un recurso vinculado pertenece a otra unidad. Cambia a Todas las unidades para revisarlo o deselecciona la actividad que lo necesita.",
+    "delivery_count": "{selected} de {total} seleccionados",
+    "delivery_scope": "Tus selecciones se aplican a las vistas previas de documentos y a los enlaces para estudiantes. Otras acciones mantienen su propia configuración.",
+    "delivery_select": "Elegir recursos",
+    "delivery_student_only": "Seleccionar recursos para estudiantes",
+    "reset": "Restablecer",
+    "glossary_builtin_opt": "Diccionario integrado (sin conexión)",
+    "done_customizing": "Listo",
+    "more_settings": "Más opciones",
+    "writer_options": "Vocabulario, instrucciones, estándares y nivel de lectura",
+    "separate_source_level": "Establecer un grado distinto solo para esta lectura",
+    "write_ai_target_grade_prefix": "Redactar en nivel:",
+    "open_source_editor": "Abrir editor completo",
+    "upload_formats": "Suelta aquí un documento, presentación, hoja de cálculo, imagen, audio o video, o elige un archivo.",
+    "diff_pick_tool": "Elige una actividad en Más opciones para usar estos grados.",
+    "diff_targets": "Crear cada actividad seleccionada para {grades}.",
+    "saved_default_active": "Configuración predeterminada del aula: {grade} · {lang}",
+    "defaults_saved": "Se guardó {grade} · {lang} como tu configuración predeterminada del Mapa de lección.",
+    "save_my_default": "Guardar {grade} · {lang} como predeterminado",
+    "blueprint_refine_summary": "Perfeccionar con AlloBot",
+    "blueprint_refine_draft": "Borrador",
+    "blueprint_add_more_label": "Agrega a este Blueprint o cámbialo con AlloBot. Luego vuelve a elegir Ejecutar plan: los recursos terminados se conservan.",
+    "blueprint_refine_label": "Perfecciona este Blueprint con AlloBot (o abre el Chat para hacer preguntas y cambiar ajustes):",
+    "blueprint_add_more_placeholder": "p. ej., \"agrega una Línea de tiempo\", \"agrega un segundo cuestionario\" o \"cambia el cuestionario por una DBQ\"",
+    "blueprint_refine_placeholder": "p. ej., \"cambia el cuestionario por una DBQ\", \"agrega una Línea de tiempo\" o \"enfócate más en comprensión lectora\"",
+    "blueprint_refine_cta": "Perfeccionar Blueprint",
+    "more_tool_options_aria": "Personalizar opciones de {tool}",
+    "delivery_attached": "El enlace para estudiantes también incluye {titles}.",
+    "delivery_hint": "Elige recursos y formatos",
+    "research_settings": "Ajustes",
+    "plan_review_passage": "Revisa la nueva lectura antes de crear las actividades planificadas.",
+    "use_one_tool": "Usar una herramienta",
+    "add_material_cta": "Agregar material →",
+    "choose_tool_cta": "Elegir una herramienta →",
+    "dbq_focus_placeholder": "p. ej., Federalistas vs. Antifederalistas",
+    "social_story_focus_placeholder": "p. ej., tomar turnos, pedir ayuda",
+    "standards_placeholder": "p. ej., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "prompt_dialog": {
     "choose_source": "Elige una fuente antes de continuar.",
@@ -66069,5 +66313,23 @@
     "transcript_missing": "Agrega subtítulos antes de enviar una transcripción a Fuente de AlloFlow.",
     "transcript_send_failed": "La transcripción no se pudo agregar automáticamente.",
     "transcript_sent": "Transcripción enviada a Fuente de AlloFlow y guardada en el historial."
+  },
+  "change_review": {
+    "passage": "Comparar lecturas",
+    "updated_draft": "Tu borrador cambió. Compara el texto más reciente con la lectura propuesta.",
+    "keep": "Conservar original",
+    "save": "Guardar cambios",
+    "saved": "Nueva lectura guardada.",
+    "restored": "Lectura original restaurada.",
+    "undo": "Deshacer reemplazo",
+    "redo": "Volver a usar la nueva lectura",
+    "no_text": "Sin texto",
+    "spacing": "Solo cambiaron los espacios o los saltos de línea.",
+    "no_changes": "El texto no cambió.",
+    "show_full": "Mostrar texto completo",
+    "show_edits": "Mostrar extractos",
+    "excerpts": "Se acortó el texto sin cambios",
+    "jump_before": "Ver texto original",
+    "jump_after": "Ver texto propuesto"
   }
 }

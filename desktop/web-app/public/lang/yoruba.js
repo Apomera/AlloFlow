@@ -7052,7 +7052,12 @@
       "whisper_ready": "✓ Whisper ti ṣe tán",
       "whisper_speech_recognition": "Ìdámọ̀ ọ̀rọ̀ sísọ pẹ̀lú Whisper",
       "whisper_unavailable_for_this_language": "Whisper kò sí fún èdè yìí"
-    }
+    },
+    "practice_files": "Àwọn fáìlì ìdánrawò kíákíá",
+    "practice_web_hint": "Sopọ̀ ní ìgbà àkọ́kọ́. Fi olùṣí àti fáìlì ìdánrawò rẹ pamọ́ lọ́tọ̀ọ̀tọ̀ fún lílo láìsí íńtánẹ́ẹ̀tì.",
+    "practice_desktop_hint": "Àwọn irinṣẹ́ ìdánrawò wà nínú ẹ̀rọ yìí. Fi fáìlì ìdánrawò pamọ́ láti lò ó láìsí íńtánẹ́ẹ̀tì.",
+    "practice_open_saved": "Ṣí fáìlì ìdánrawò tí a fi pamọ́",
+    "practice_same_tab": "Ṣí àwọn irinṣẹ́ nínú táàbù yìí"
   },
   "guided": {
     "indicator_title": "Guided ọna",
@@ -15590,7 +15595,8 @@
     "study_sheet_fold_note": "Ka ojú ìwé náà sẹ́yìn ní ìlà oníkékèké (- - -) láti fi àwọn ìtumọ̀ pamọ́. Sọ ìtumọ̀ kọ̀ọ̀kan, lẹ́yìn náà yẹ̀ ẹ́ wò.",
     "study_sheet_customize_label": "Ṣàtúnṣe ìwé ìkẹ́kọ̀ọ́",
     "study_sheet_customize": "Ṣàtúnṣe",
-    "study_sheet_options": "Fi hàn lórí ìwé ìkẹ́kọ̀ọ́"
+    "study_sheet_options": "Fi hàn lórí ìwé ìkẹ́kọ̀ọ́",
+    "sort_filter": "Tò & ṣẹ́"
   },
   "text_tools": {
     "click_to_add": "Tẹ si fikun si iwe ọrọ",
@@ -17640,7 +17646,16 @@
     "original_reading": "Kíkà àtìlẹ́wá",
     "turn_off": "Pa á",
     "compact_audio_fast_tip": "Ṣé o fẹ́ ìpèsè Gẹ̀ẹ́sì tó yára síi láìlo àkójọ awọsánmà?",
-    "compact_audio_use_fast": "Lo Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Lo Heart Fast (~2.3 MB)",
+    "role_linked_original": "Àkọsílẹ̀ àkọ́kọ́ tí a fi pamọ́ ti so mọ́ ọn. Fi wé e kí o tó pín in.",
+    "role_source_unverified": "A kò lè fìdí orísun tí a fi pamọ́ múlẹ̀. Ṣàyẹ̀wò rẹ̀ kí o tó pín in.",
+    "role_source_ambiguous": "Orísun tó ju ẹyọ kan lọ bá ìtọ́kasí yìí mu. Ṣàyẹ̀wò àwọn àkọsílẹ̀ kíkà tí a fi pamọ́ kí o tó pín in.",
+    "review_saved_readings": "Fi àwọn kíkà tí a fi pamọ́ wé ara wọn",
+    "review_choose_reading": "Yan kíkà tí a fi pamọ́",
+    "review_selected_reading": "Kíkà tí a yàn",
+    "review_source_help": "Ṣí kíkà tó bá a mu nínú ẹ̀kọ́ rẹ tàbí fi ọ̀rọ̀ àkọ́kọ́ kún un. Lẹ́yìn náà ṣàyẹ̀wò àwọn ẹ̀dà méjèèjì kí o tó pín in.",
+    "student_source_missing": "A kò gba àkọ́kọ́ rẹ̀ sílẹ̀.",
+    "offline_reading_downloaded": "A ti gba ẹ̀dà ìkàwé láìsí íńtánẹ́ẹ̀tì HTML sílẹ̀."
   },
   "quiz": {
     "live_student": {
@@ -18108,7 +18123,8 @@
       "saving": "À ń fi àwọn ìdáhùn rẹ pamọ́…",
       "submission_failed": "A kò tíì fi àyẹ̀wò rẹ ránṣẹ́ nítorí aṣàwákiri yìí kò lè fi pamọ́. Jẹ́ kí ojú ìwé yìí ṣí, gba àkọsílẹ̀ àkọ́kọ́ rẹ sílẹ̀, tàbí tún gbìyànjú láti fi ránṣẹ́ nígbà tí fífi pamọ́ sórí ẹ̀rọ bá ṣeé ṣe.",
       "unsaved": "A kò tíì fi àwọn ìdáhùn rẹ tuntun jù pamọ́ sórí ẹ̀rọ yìí.",
-      "use_saved": "Lo àwọn ìdáhùn tí a pamọ́"
+      "use_saved": "Lo àwọn ìdáhùn tí a pamọ́",
+      "label": "Àkọ́kọ́ àyẹ̀wò"
     },
     "earlier_version_note": "Iṣẹ́ rẹ tí a pamọ́ láti ẹ̀dà àtijọ́ ti iṣẹ́ àyànfúnni yìí wà fún gbígbà sílẹ̀. Àwọn ìbéèrè ti yí padà, nítorí náà a ti pa àwọn ìdáhùn wọ̀nyí mọ́ lọ́tọ̀.",
     "earlier_work_note": "Iṣẹ́ tí a pamọ́ tẹ́lẹ̀ wà fún àkójọ ìbéèrè yìí. Ó lè jẹ́ ti iṣẹ́ àyànfúnni mìíràn tàbí ẹ̀dà àtijọ́, nítorí náà a kò fi kún ìgbìyànjú yìí.",
@@ -18288,7 +18304,8 @@
       "confidence_need_support": "Mo nílò ìrànlọ́wọ́",
       "confidence_unsure_now": "Kò dá mi lójú",
       "selected": "Tí a yàn",
-      "skipped": "A ti fò ìdáhùn"
+      "skipped": "A ti fò ìdáhùn",
+      "next_unanswered": "Èyí tó kàn tí a kò tíì dáhùn"
     },
     "student_view_help": "Dáhùn àwọn ìbéèrè ìsàlẹ̀. O lè ṣàtúnyẹ̀wò àwọn ìdáhùn rẹ kí o tó fi ránṣẹ́.",
     "student_view_title": "Ìdánwò rẹ",
@@ -18960,7 +18977,58 @@
     "solution_list": "Àkójọ ìdáhùn",
     "total_score": ":score nínú :maxScore ló tọ́",
     "your_reflection_aria": "Àròjinlẹ̀ rẹ",
-    "your_result": "Àbájáde rẹ:"
+    "your_result": "Àbájáde rẹ:",
+    "teacher_actions": "Ṣàfihàn, ṣeré, ṣàtúnṣe & bọ́tìnì ìdáhùn",
+    "change_review": {
+      "conflict": "Ọ̀rọ̀ ìdáhùn àti nọ́ńbà àṣàyàn tí a fi pamọ́ kò bá ara wọn mu. Ṣàyẹ̀wò bọ́tìnì fún ìbéèrè yìí.",
+      "review_suggestion": "Ṣàyẹ̀wò bọ́tìnì tí a dábàá fún Q{n}",
+      "check": "Ṣàyẹ̀wò Q{n} nìkan",
+      "rewrite": "Tún Q{n} kọ nìkan",
+      "correct": "Ṣàtúnṣe bọ́tìnì fún Q{n}",
+      "compare": "Fi àwọn àyípadà wé ara wọn",
+      "all": "Tún gbogbo àyẹ̀wò ṣe",
+      "whole_warning": "Èyí lè tún gbogbo ìbéèrè, àṣàyàn ìdáhùn àti àlàyé kọ. O lè fi àyẹ̀wò tí a dábàá wé e kí o tó fi pamọ́.",
+      "media": "Fáìlì tí a fi sínú",
+      "type": "Irú ìbéèrè",
+      "prompt": "Ìbéèrè",
+      "position": "Nọ́ńbà àṣàyàn tó tọ́",
+      "answers": "Àwọn ìdáhùn tó tọ́",
+      "explanation": "Àlàyé",
+      "rationale": "Ìdí rẹ̀",
+      "feedback": "Èsì",
+      "option_feedback": "Èsì fún àṣàyàn kọ̀ọ̀kan",
+      "previous_check": "Àyẹ̀wò òtítọ́ ti tẹ́lẹ̀",
+      "verdict": "Ipò ìfìdí-múlẹ̀",
+      "concept": "Èròǹgbà",
+      "updated": "{name} (ti di tuntun)",
+      "question": "Ìbéèrè {n}",
+      "all_title": "Ṣàyẹ̀wò gbogbo àyẹ̀wò náà",
+      "item_title": "Ṣàyẹ̀wò àwọn àyípadà sí ìbéèrè {n}",
+      "count": "Ìbéèrè {changed} yípadà tàbí a fi kún un. Ṣàyẹ̀wò àyípadà kọ̀ọ̀kan kí o tó fi pamọ́.",
+      "limited": "Ìbéèrè {n} nìkan ni yóò yípadà. Gbogbo àwọn ìbéèrè mìíràn yóò wà bí wọ́n ti wà.",
+      "verify_note": "Rí i dájú pé àlàyé àti èsì àṣàyàn ṣì bá ìdáhùn mu. Tún ṣiṣẹ́ àyẹ̀wò òtítọ́ láti fìdí bọ́tìnì tuntun múlẹ̀.",
+      "drafted": "Àyẹ̀wò tẹ́lẹ̀ pèsè àlàyé àkọ́kọ́ yìí. Ṣàtúnṣe rẹ̀ kí o tó pín in fún àwọn akẹ́kọ̀ọ́.",
+      "reuse": "Lo àyẹ̀wò tẹ́lẹ̀ gẹ́gẹ́ bí àkọ́kọ́",
+      "restore_note": "Lo àlàyé àkọ́kọ́",
+      "removal": "Mo ti ṣàyẹ̀wò àwọn àlàyé tàbí èsì tí a ó yọ kúrò.",
+      "stale": "Ìbéèrè yìí tàbí àyẹ̀wò yìí yípadà nígbà àyẹ̀wò. Pa ìfiwéra yìí dé kí o sì tún bẹ̀rẹ̀.",
+      "saving": "Ń fi pamọ́…",
+      "save_all": "Fi gbogbo àyípadà pamọ́",
+      "failed": "A kò lè fìdí àyípadà múlẹ̀. A ti pa iṣẹ́ rẹ lọ́wọ́lọ́wọ́ mọ́. Tún ṣí ìbéèrè náà láti gbìyànjú lẹ́ẹ̀kan sí i.",
+      "invalid": "Àwọn ìbéèrè tí a dábàá kò yege àyẹ̀wò bọ́tìnì ìdáhùn tàbí ìrísí. A ti pa àyẹ̀wò rẹ mọ́.",
+      "restored": "A ti dá àkọ́kọ́ padà.",
+      "unconfirmed": "A kò tíì fìdí àyípadà múlẹ̀. Ṣàyẹ̀wò ìbéèrè lọ́wọ́lọ́wọ́ kí o tó gbìyànjú lẹ́ẹ̀kan sí i.",
+      "saved_all": "A ti lo àwọn àyípadà sí àyẹ̀wò yìí.",
+      "saved": "A ti lo àwọn àyípadà sí ìbéèrè {n}.",
+      "undo_all": "Dá gbogbo àyípadà padà",
+      "undo": "Dá ìbéèrè {n} padà",
+      "incomplete": "Ìdáhùn kò pé tàbí ó yí àdàpọ̀ ìbéèrè padà. A ti pa àyẹ̀wò àkọ́kọ́ rẹ mọ́.",
+      "compare_checks": "Fi àwọn àyẹ̀wò fún Q{n} wé ara wọn",
+      "earlier_check": "Lo ọ̀rọ̀ tẹ́lẹ̀",
+      "latest_check": "Lo ọ̀rọ̀ tuntun jù lọ",
+      "check_diff": "Ọ̀rọ̀ àyẹ̀wò òtítọ́",
+      "note_only": "Ṣàyẹ̀wò àlàyé náà kí o tó pín in fún àwọn akẹ́kọ̀ọ́. Fífipamọ́ níbí ń pa ìdáhùn lọ́wọ́lọ́wọ́ àti àyẹ̀wò tuntun jù lọ mọ́."
+    }
   },
   "outline": {
     "title": "oju Organizer",
@@ -19860,7 +19928,28 @@
     "adapt_only_original": "Nínú àkọsílẹ̀ àkọ́kọ́ nìkan",
     "adapt_only_adapted": "Nínú àtúnṣe nìkan",
     "adapt_review_more": "àti {count} mìíràn",
-    "edit_original_note": "Ṣíṣàtúnṣe àkọsílẹ̀ àkọ́kọ́ yóò yí ìwé orísun padà. Láti ṣe ẹ̀dà ọ̀tọ̀ọ̀tọ̀, yan Ó ti parí kí o sì ṣàtúnṣe ìpele ìkàwé."
+    "edit_original_note": "Ṣíṣàtúnṣe àkọsílẹ̀ àkọ́kọ́ yóò yí ìwé orísun padà. Láti ṣe ẹ̀dà ọ̀tọ̀ọ̀tọ̀, yan Ó ti parí kí o sì ṣàtúnṣe ìpele ìkàwé.",
+    "fit_both": "Àwọn ìṣirò méjèèjì",
+    "fit_review": "Àwọn ìbéèrè kíkà",
+    "fit_status_above": "Ó ju àfojúsùn lọ",
+    "fit_status_within": "Nínú àfojúsùn",
+    "fit_status_below": "Ó kéré sí àfojúsùn",
+    "fit_reference": "Ààlà àfojúsùn {range}",
+    "fit_details": "Àwọn ìpín-àárín gbólóhùn àti ọ̀rọ̀",
+    "fit_next": "Gbìyànjú èyí",
+    "fit_split": "Dákẹ́ díẹ̀ lẹ́yìn èrò kọ̀ọ̀kan nínú gbólóhùn gígùn. Béèrè lọ́wọ́ àwọn akẹ́kọ̀ọ́ kí wọ́n sọ ọ́ lọ́nà mìíràn kí o tó tẹ̀síwájú.",
+    "fit_term": "Ṣàfihàn “{term}” pẹ̀lú àpẹẹrẹ kí o tó kà á. Béèrè lọ́wọ́ àwọn akẹ́kọ̀ọ́ kí wọ́n wá a nínú àyíká ọ̀rọ̀.",
+    "fit_background": "Béèrè ohun tí àwọn akẹ́kọ̀ọ́ ti mọ̀ tẹ́lẹ̀ nípa “{term}” kí wọ́n tó kà á.",
+    "fit_background_general": "Ṣàyẹ̀wò èrò pàtàkì ṣáájú kí o sì béèrè àwọn ọ̀rọ̀ tí ó nílò àlàyé.",
+    "fit_connect": "Béèrè lọ́wọ́ àwọn akẹ́kọ̀ọ́ kí wọ́n ṣàlàyé “{term}” ní ọ̀rọ̀ tiwọn.",
+    "fit_extend": "Béèrè lọ́wọ́ àwọn akẹ́kọ̀ọ́ àwọn àlàyé wo ló ṣe àtìlẹ́yìn fún èrò pàtàkì àti bí wọ́n ṣe so pọ̀.",
+    "fit_contrast": "Àwọn ìṣirò yàtọ̀ síra.",
+    "fit_checked": "Àyẹ̀wò kíkún",
+    "fit_check_first": "Béèrè lọ́wọ́ àwọn akẹ́kọ̀ọ́ kí wọ́n ṣàlàyé àyọkà kúkúrú ní ọ̀rọ̀ tiwọn kí o tó pinnu láti ṣàtúnṣe rẹ̀.",
+    "fit_average_words": "Àwọn gbólóhùn ní ìpín-àárín ọ̀rọ̀ {value}. Gbìyànjú nǹkan bí {max} tàbí dín sí i.",
+    "fit_average_syllables": "Àwọn ọ̀rọ̀ ní ìpín-àárín sílébù {value}. Gbìyànjú nǹkan bí {max} tàbí dín sí i.",
+    "brief_html_downloaded": "A ti gba àkópọ̀ àyẹ̀wò HTML sílẹ̀.",
+    "reading_copy_html_downloaded": "A ti gba ẹ̀dà ìkàwé HTML sílẹ̀."
   },
   "udl_advice": {
     "title": "UDL ilana",
@@ -24648,7 +24737,8 @@
     "ppt_skipped": "Ohun-èlò {count} kò ní ọ̀nà sáláìdì a sì fi wọ́n sílẹ̀ kúrò nínú sáláìdì: {titles}. Lo ìgbéjáde HTML fún wọn.",
     "ppt_teacher_only_left_out": "Èyí jẹ́ sáláìdì akẹ́kọ̀ọ́, nítorí náà a fi ohun-èlò olùkọ́ {count} sílẹ̀: {titles}. Tan Kọ́kọ́rọ́ Olùkọ́ láti fi wọ́n kún.",
     "qti_images_omitted": "A kò lè kó àwòrán {count} sínú àpò (àwọn àwòrán tí a fi pamọ́ sínú ìdánwò nìkan ló lè rìn), nítorí náà àwọn ìbéèrè tàbí àṣàyàn wọ̀nyẹn ń hàn láìsí àwòrán wọn.",
-    "qti_images_packaged": "A kó àwòrán {count} sínú fáìlì QTI yìí. Ṣàyẹ̀wò wọn lẹ́yìn ìgbéwọlé, nítorí àwọn LMS kan kì í gbé àwọn àwòrán ìdánwò wọlé."
+    "qti_images_packaged": "A kó àwòrán {count} sínú fáìlì QTI yìí. Ṣàyẹ̀wò wọn lẹ́yìn ìgbéwọlé, nítorí àwọn LMS kan kì í gbé àwọn àwòrán ìdánwò wọlé.",
+    "ims_key_strip_stopped": "Ìfijáde IMS dá dúró: a kò lè fìdí rẹ̀ múlẹ̀ pé a ti yọ àwọn kọ́kọ́rọ́ ìdáhùn olùkọ́ kúrò."
   },
   "output": {
     "this_activity": "iṣẹ́ yìí",
@@ -25270,12 +25360,25 @@
       "desktop_title": "LAN lórí Desktop, Àwòkọ́ṣe Lórí Ẹ̀rọ àti Server Agbègbè Ẹ̀kọ́",
       "desktop": "Nínú Ibùdó Ìṣàkóso Desktop, yan LAN fún kíláàsì lórí nẹ́tíwọ́ọ̀kì inú ilé tí a lè dé. Orúkọ Wi-Fi kan náà kò dá àyè lójú. Àwòkọ́ṣe Lórí Ẹ̀rọ jẹ́ fún ìdánrawò nìkan. Server Agbègbè yóò wà lọ́jọ́ iwájú.",
       "offline_title": "Kò nílò ìsopọ̀ láàyè",
-      "offline": "Fún iṣẹ́ ẹnìkọ̀ọ̀kan, lo fáìlì ẹ̀kọ́ tàbí àkójọpọ̀ ìtẹ̀wé nísàlẹ̀. Àwọn akẹ́kọ̀ọ́ ń ṣiṣẹ́ báwọn ṣe lè ṣe, láìsí àkójọ alábàápín láàyè tàbí ìdápadà iṣẹ́ aládàáṣe."
+      "offline": "Fún iṣẹ́ ẹnìkọ̀ọ̀kan, lo fáìlì ẹ̀kọ́ tàbí àkójọpọ̀ ìtẹ̀wé nísàlẹ̀. Àwọn akẹ́kọ̀ọ́ ń ṣiṣẹ́ báwọn ṣe lè ṣe, láìsí àkójọ alábàápín láàyè tàbí ìdápadà iṣẹ́ aládàáṣe.",
+      "canvas_help": "Ìtọ́sọ́nà ìpínkiri Canvas ti Google",
+      "canvas_materials": "Lo àwọn ohun èlò ẹ̀kọ́ gbangba nìkan níbí. Yọ àwọn orúkọ àti àkọsílẹ̀ akẹ́kọ̀ọ́ kúrò.",
+      "canvas_options": "Fún iṣẹ́ akẹ́kọ̀ọ́, yan Àwọn Àpò Aláìsí Íńtánẹ́ẹ̀tì tàbí Àpótí Lẹ́tà Apps Script tàbí Ẹnu-ọ̀nà Àgbègbè tí agbègbè ilé-ìwé ń ṣàkóso.",
+      "canvas_public": "Ẹnikẹ́ni tí ó bá ní ìjápọ̀ gbangba sí ohun èlò Canvas olùlò-púpọ̀ yìí lè wo tàbí yí dátà tí a pín padà. Agbègbè ilé-ìwé rẹ kì í ṣàkóso ibi-ìkópamọ́ dátà Canvas yìí."
     },
     "how_to_share_badge": "Báwo ni o ṣe fẹ́ pín?",
     "section_canvas_live": "Láàyè nínú Gemini Canvas",
     "section_school_server": "Server ilé ẹ̀kọ́ tàbí nẹ́tíwọ́ọ̀kì inú ilé",
-    "other_ways_summary": "Àwọn ọ̀nà mìíràn láti kọ́ni láàyè tàbí pín"
+    "other_ways_summary": "Àwọn ọ̀nà mìíràn láti kọ́ni láàyè tàbí pín",
+    "switch_check_file": "Ṣàyẹ̀wò pé fáìlì rẹ ti ṣe ìgbàsílẹ̀ kí o tó kúrò. Fagi lé e láti jẹ́ kí iṣẹ́ rẹ lọ́wọ́lọ́wọ́ wà ní ṣíṣí.",
+    "switch_join": "Darapọ̀ mọ́ kíláàsì tuntun",
+    "switch_join_title": "Ṣé o ṣetán láti darapọ̀ mọ́ kíláàsì tuntun?",
+    "switch_save_file": "Fi iṣẹ́ mi pamọ́",
+    "switch_save_message": "Dídarapọ̀ mọ́ kíláàsì tuntun yóò rọ́pò àwọn ohun èlò àti ìdáhùn nínú táàbù yìí. Àwọn fáìlì tí o ti fi pamọ́ tẹ́lẹ̀ yóò wà lórí ẹ̀rọ rẹ.",
+    "switch_save_title": "Ṣé kí o fi iṣẹ́ rẹ pamọ́ kí o tó yí kíláàsì padà?",
+    "switch_without_saving": "Darapọ̀ láìfi pamọ́",
+    "timer_paused": "Ti dá dúró",
+    "timer_sync_failed": "Aago kíláàsì kò lè bá ara wọn mu. Ṣàyẹ̀wò ìsopọ̀ rẹ, lẹ́yìn náà dá a dúró kí o sì tẹ̀síwájú."
   },
   "student": {
     "save_banner_title": "Pamọ rẹ ilọsiwaju",
@@ -29617,7 +29720,23 @@
       "waiting_its_turn": "Ń dúró de ìgbà rẹ̀…",
       "you_can_begin_now_or_generate": "O lè bẹ̀rẹ̀ báyìí tàbí ṣẹ̀dá àwọn àwòrán ojú tó kù fún ìdúróṣinṣin àwòrán tó lágbára jù.",
       "your_cast_is_ready": "Àwọn ẹ̀dá ìtàn rẹ ti ṣetán."
-    }
+    },
+    "class_vote_ai_disabled_toast": "Ìbò Kíláàsì ṣì wà ní TÍTAN nígbà tí AI Akẹ́kọ̀ọ́ wà ní pípa (tan AI Akẹ́kọ̀ọ́ nínú ètò àkókò fún ìrìn-àjò ẹnìkọ̀ọ̀kan akẹ́kọ̀ọ́).",
+    "teacher_key_panel_aria": "Kọ́kọ́rọ́ ìdáhùn ìkọ̀kọ̀ olùkọ́ àti àwọn èrò àṣìṣe",
+    "filter_source_paragraphs_aria": "Ṣe àlẹ̀mọ́ àwọn ìpínrọ̀ ọ̀rọ̀ orísun",
+    "filter_source_placeholder": "Wá ọ̀rọ̀ pàtàkì tàbí nọ́ńbà ¶...",
+    "clear_source_filter_aria": "Pa àlẹ̀mọ́ ìpínrọ̀ orísun rẹ́",
+    "rationale_placeholder": "Àṣàyàn: Nínú ¶__, ọ̀rọ̀ náà ṣàlàyé..., nítorí náà àṣàyàn yìí yẹra fún...",
+    "live_rationale_check_aria": "Àyẹ̀wò ìdí lójú ẹsẹ̀",
+    "live_draft_check_aria": "Àyẹ̀wò àkọ́kọ́-kíkọ lójú ẹsẹ̀",
+    "class_vote_ballot_aria": "Ìwé ìbò kíláàsì",
+    "send_idea_teacher_aria": "Fi èrò tí a kọ ránṣẹ́ sí olùkọ́",
+    "write_idea_placeholder": "Kọ èrò rẹ fún ìgbésẹ̀ tó kàn...",
+    "write_idea_aria": "Kọ èrò rẹ fún ìgbésẹ̀ tó kàn",
+    "class_ideas_voting_aria": "Àwọn èrò kíláàsì àti ìbò ìtòlẹ́sẹẹsẹ àṣàyàn",
+    "voting_method_aria": "Ọ̀nà ìbò",
+    "voting_timer_aria": "Aago ìbò",
+    "vote_timer_aria": "Àkókò ìbò"
   },
   "grades": {
     "k": "Ilé-ìwé Àkọ́bẹ̀rẹ̀",
@@ -30301,7 +30420,8 @@
     "guided_resume_short": "Tẹ̀síwájú ìdarí",
     "guided_resume_step": "Ìgbésẹ̀ {n}",
     "reading_tools_open": "Ṣí Àwọn irinṣẹ́ ìkàwé",
-    "reading_tools_close": "Pa Àwọn irinṣẹ́ ìkàwé dé"
+    "reading_tools_close": "Pa Àwọn irinṣẹ́ ìkàwé dé",
+    "setup_wizard": "Olùrànlọ́wọ́ ètò"
   },
   "about": {
     "title": "Nípa AlloFlow",
@@ -35786,7 +35906,27 @@
     "book_expand": "Fi iṣẹ́ hàn",
     "book_delete": "Yọ kúrò nínú ìwé máàkì orí ẹ̀rọ",
     "book_empty": "Kò sí máàkì tí a fi pamọ́ síbẹ̀. Fún àwọn ìfìwéránṣẹ́ kan ní máàkì kí o sì tẹ \"💾 Fi gbogbo èyí tí a fún ní máàkì pamọ́\" tàbí bọ́tìnì \"Fi pamọ́ sínú ìwé máàkì\" ti ìlà kọ̀ọ̀kan láti kún àtòjọ yìí.",
-    "rehearsal_material": "Àwọn ìtọ́ni ìdánrawò"
+    "rehearsal_material": "Àwọn ìtọ́ni ìdánrawò",
+    "ph_course": "àpẹẹrẹ, Ìṣirò Kíláàsì 4",
+    "ph_sender": "àpẹẹrẹ, Ọ̀gbẹ́ni Alvarez",
+    "ph_student_note": "àpẹẹrẹ, [Student] pín àwọn èrò tó ní òye nígbà ìjíròrò alábàáṣiṣẹ́pọ̀ wa.",
+    "ph_family_action": "àpẹẹrẹ, Jọ̀wọ́ fọwọ́ sí kí o sì dá ìwé àkọsílẹ̀ ìkàwé padà kí Ọjọ́ Ẹtì tó pé, tàbí jẹ́ kí n mọ̀ bí o bá fẹ́ ìpè fóònù.",
+    "ph_lesson_topic": "àpẹẹrẹ, Àdánwò ìdá onígbésẹ̀-púpọ̀ àti àyẹ̀wò ìparí",
+    "ph_video_title": "àpẹẹrẹ, Bí Ìyípo Omi Ṣe Ń Lọ",
+    "ph_transcript": "Lẹ àwọn gbólóhùn àkọsílẹ̀ ọ̀rọ̀ síbí láti ṣẹ̀dá àwọn ìbéèrè àti kọ́kọ́rọ́ ìdáhùn...",
+    "ph_concepts": "àpẹẹrẹ, Àwọn ìdá tó dọ́gba, agbára ìfàmọ́ra, ẹ̀rí ìyíni-lọ́kàn-padà",
+    "ph_interests": "àpẹẹrẹ, Bọ́ọ̀lù àfẹsẹ̀gbá, dídín búrẹ́dì, eré fídíò, ìgbì omi Casco Bay",
+    "ph_objective": "àpẹẹrẹ, Ṣàlàyé okùnfà àti èsì pẹ̀lú àpẹẹrẹ kan",
+    "ph_criteria": "àpẹẹrẹ, Ìyékíyè kókó-ọ̀rọ̀, ẹ̀rí orísun àkọ́kọ́, àtakò èrò, ìlànà ìkọ̀wé",
+    "ph_writing_sample": "Lẹ ìkọ̀wé akẹ́kọ̀ọ́ tí kò ní orúkọ síbí láti ṣe àkọsílẹ̀ Àwọn Ìmọ́lẹ̀, Àwọn Ìdàgbàsókè, àti Àwọn Ìgbésẹ̀ Tó Kàn Tó Dájú...",
+    "ph_standard": "àpẹẹrẹ, MS-PS1-4: Ṣẹ̀dá àwòkọ́ṣe tó ń sọtẹ́lẹ̀ tó sì ń ṣàlàyé ìyípadà nínú ìṣíkiri àwọn pátíkù, ìwọ̀n ooru, àti ipò ohun mímọ́...",
+    "ph_dok_topic": "àpẹẹrẹ, Àwọn orísun àkọ́kọ́ Ẹ̀tọ́ Ọmọnìyàn, ìtẹ̀sí ìlà tààrà, ìyípo omi",
+    "ph_dok_excerpt": "Lẹ àyọkà kúkúrú tàbí àwọn òtítọ́ pàtàkì kíláàsì láti fi ìpìlẹ̀ lélẹ̀ fún àwọn ìbéèrè DOK 1–4...",
+    "ph_unit_topics": "àpẹẹrẹ, Ìdá, Àwọn ètò àyíká, Ìyípadà Amẹ́ríkà",
+    "ph_vocab_words": "àpẹẹrẹ, òkè-ìdá, ìsàlẹ̀-ìdá, tó dọ́gba, ìwọ̀n àṣàmúlò",
+    "ph_unit_title": "àpẹẹrẹ, Ìpín 4 Àwọn Ìdá Tó Dọ́gba",
+    "ph_coach_topic": "àpẹẹrẹ, Àwọn ìdá tó dọ́gba, Harriet Tubman, àtúnṣe àròkọ ìyíni-lọ́kàn-padà",
+    "ph_learner_seat": "àpẹẹrẹ, Ìjókòó 14 tàbí Akẹ́kọ̀ọ́ A"
   },
   "report_writer": {
     "loading": "Ń kó Akọ̀wé Ìròyìn wọlé...",
@@ -36534,7 +36674,9 @@
     "source_sentence_label": "Gbólóhùn orísun:",
     "aria_edit_fact_chunk": "Ṣàtúnṣe òtítọ́ yìí",
     "aria_section_title": "Àkọlé abala {num}",
-    "how_this_was_checked": "Bí a ṣe ṣàyẹ̀wò èyí"
+    "how_this_was_checked": "Bí a ṣe ṣàyẹ̀wò èyí",
+    "toast_json_size_limit": "JSON ìròyìn kọjá ààlà 2 MB",
+    "toast_could_not_read_file": "A kò lè ka fáìlì náà"
   },
   "learning_hub": {
     "title": "Learning irinṣẹ",
@@ -38150,7 +38292,10 @@
     "vision_model_aria": "Àwòṣe AI ìríran",
     "vision_model_hint": "(ìtúpalẹ̀ àwòrán / OCR)",
     "vision_model_label": "Àwòṣe Ìríran",
-    "personal_key_notice": "Kọ́kọ́rọ́ rẹ wà fún lílò rẹ nìkan. Àwọn akẹ́kọ̀ọ́ gbọ́dọ̀ lo AI nípasẹ̀ Gemini ti ilé-ìwé rẹ, pẹ̀lú ìfọwọ́sí agbègbè ẹ̀kọ́ rẹ."
+    "personal_key_notice": "Kọ́kọ́rọ́ rẹ wà fún lílò rẹ nìkan. Àwọn akẹ́kọ̀ọ́ gbọ́dọ̀ lo AI nípasẹ̀ Gemini ti ilé-ìwé rẹ, pẹ̀lú ìfọwọ́sí agbègbè ẹ̀kọ́ rẹ.",
+    "key_terms_education": "Google AI Studio jẹ́ iṣẹ́ àfikún tí ó wà lóde àdéhùn ìtọ́jú dátà (DPA) ti Google Workspace for Education. Àwọn kọ́kọ́rọ́ rẹ̀ ń lo àwọn òfin Gemini Developer API lọ́tọ̀. Lórí ìpele ọ̀fẹ́ ti US, àwọn ènìyàn lè ṣàyẹ̀wò àwọn ìbéèrè àti ìdáhùn. Google lè lò wọ́n láti mú àwọn àwòṣe sunwọ̀n sí i. Má ṣe fi ìsọfúnni tó ń fi akẹ́kọ̀ọ́ hàn ránṣẹ́ láé, kódà bí ìsanwó bá wà ní títàn.",
+    "key_terms_link": "Ka àwọn òfin Gemini API ti Google",
+    "key_terms_unlocked": "Aṣàwárí yìí lè fi kọ́kọ́rọ́ pamọ́ láìsí ìdáàbòbò kóòdù. Lo ẹ̀rọ àdáni tí a fọwọ́ sí nìkan kí o sì yọ kọ́kọ́rọ́ rẹ kúrò lẹ́yìn lílo."
   },
   "diff_view": {
     "title": "orisun PDF ↔ Remediated HTML · Diff",
@@ -39905,7 +40050,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Ilé-iṣẹ́ Sinimá",
+    "submission_inbox_title": "Àpótí ìfìwéránṣẹ́ iṣẹ́",
+    "reading_no_match": "Mi ò tíì rí èyí tó bá a mu gan-an",
+    "reading_match": "Mo rí èyí tó dára tó bá a mu",
+    "reading_index_loading": "Àtọ́kasí ilé-ìkàwé ṣì ń gbé sókè. Gbìyànjú àkòrí yẹn lẹ́ẹ̀kan sí i láìpẹ́.",
+    "stem_named_unavailable": "Ìtẹ̀jáde yìí kò lè fò tààrà sí irinṣẹ́ tí a dárúkọ.",
+    "stem_name_prompt": "Dárúkọ irinṣẹ́ kan, mo sì lè lọ tààrà sí i.",
+    "stem_catalog_unavailable": "Àkójọ irinṣẹ́ kò sí níbẹ̀, nítorí náà ṣàwárí nínú àtòjọ náà.",
+    "word_sounds_goal_request": "Ó ń ṣí Àwọn Ìró Ọ̀rọ̀ pẹ̀lú àwọn àfojúsùn rẹ nínú Ṣàlàyé àwọn àfojúsùn rẹ. Tẹ Dábàá ẹ̀kọ́ kan, lẹ́yìn náà ṣàyẹ̀wò rẹ̀ kí o tó lò ó.",
+    "canvas_setup_request": "Ó ń ṣí Ètò AI. Káàdì àkọ́kọ́ ṣàlàyé lílo AlloFlow nínú Gemini Canvas láìsí ìtòlẹ́sẹẹsẹ kankan.",
+    "block_suggestions_request": "Ó ń ṣí Olùkọ́ Ìwé. Wá Àwọn àbá ìpín nínú pánẹ́lì tí a sààmì sí nítòsí òkè.",
+    "poll_review_before_broadcast": "Ṣàyẹ̀wò rẹ̀ kí o tó gbé e jáde. A kò fi ohunkóhun ránṣẹ́."
   },
   "palette": {
     "aria": "Pátákó àṣẹ AlloFlow",
@@ -39969,7 +40126,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "kù",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -41586,7 +41743,12 @@
       "organizer_mode_activity": "Iṣẹ́ akẹ́kọ̀ọ́",
       "organizer_mode_both": "Méjèèjì (iṣẹ́ + kọ́kọ́rọ́ ìdáhùn tó pé)",
       "organizer_mode_completed": "Olùtò àwòrán tó pé",
-      "organizer_mode_hint": "Ó kan àwọn olùtò àwòrán tí ó ní iṣẹ́ ìpín sí ìsọ̀rí tàbí ìtòlẹ́sẹẹsẹ nínú áàpù, bí àwòrán Venn, àtẹ T, máàpù èrò, ìlà àti àtẹ ìṣàn. Nínú HTML, àwọn akẹ́kọ̀ọ́ máa ń pín àwọn káàdì sí ìsọ̀rí tàbí yan ohun tí ó tẹ̀lé ìgbésẹ̀ kọ̀ọ̀kan. Àwọn ẹ̀dà PDF àti Ìwé iṣẹ́ máa ń tẹ ẹ̀dà kan jáde láti parí pẹ̀lú ọwọ́."
+      "organizer_mode_hint": "Ó kan àwọn olùtò àwòrán tí ó ní iṣẹ́ ìpín sí ìsọ̀rí tàbí ìtòlẹ́sẹẹsẹ nínú áàpù, bí àwòrán Venn, àtẹ T, máàpù èrò, ìlà àti àtẹ ìṣàn. Nínú HTML, àwọn akẹ́kọ̀ọ́ máa ń pín àwọn káàdì sí ìsọ̀rí tàbí yan ohun tí ó tẹ̀lé ìgbésẹ̀ kọ̀ọ̀kan. Àwọn ẹ̀dà PDF àti Ìwé iṣẹ́ máa ń tẹ ẹ̀dà kan jáde láti parí pẹ̀lú ọwọ́.",
+      "preview_estimate": "Ìṣirò àwòkọ́",
+      "preview_pages": "Àwọn ojú-ìwé àwòkọ́",
+      "print_page_hint": "Àwọn ojú-ìwé àwòkọ́ jẹ́ ìfojúdíwọ̀n. Ṣàyẹ̀wò iye ojú-ìwé ìkẹyìn nínú fèrèsé ìtẹ̀wé.",
+      "review_resources": "Ṣàyẹ̀wò àwọn ohun èlò ({included} nínú {total})",
+      "more_tabs": "Àwọn táàbù síi"
     },
     "audience_filter_label": "Àsẹ̀ àwùjọ àwòkọ́kọ́",
     "cloze_frequency_label": "Ìgbàgbogbo àlàfo òfo",
@@ -43798,7 +43960,14 @@
     "offline_hint": "Ṣíṣàtúnṣe ń pa pínpín. Ẹ̀rọ yìí lè pa àkọsílẹ̀ ìgbìyànjú mọ́. Yẹ iṣẹ́ rẹ wò kí o tó pín.",
     "offline_withheld": "A yọ ìkọ̀wé yìí kúrò nínú ìfisílẹ̀ àti ìtẹ̀jáde rẹ tó kàn.",
     "offline_shared": "A óò fi ìkọ̀wé yìí kún un. Àwọn ẹ̀dà tẹ́lẹ̀ ń pa ohun tí o pín nígbà náà mọ́.",
-    "offline_app_goal": "Parí àwọn àfojúsùn eré àti XP nínú AlloFlow. Wọn kò kà sí àtòjọ àyẹ̀wò orí ìwé tàbí àìsí-orí-ayélujára yìí."
+    "offline_app_goal": "Parí àwọn àfojúsùn eré àti XP nínú AlloFlow. Wọn kò kà sí àtòjọ àyẹ̀wò orí ìwé tàbí àìsí-orí-ayélujára yìí.",
+    "audio_muted": "Ohùn wà ní pípa. Tan kíkà sókè nínú AlloFlow láti gbọ́.",
+    "audio_unavailable": "Kíkà sókè kò sí lọ́wọ́lọ́wọ́. Gbìyànjú lẹ́ẹ̀kan sí i tàbí ka ọ̀rọ̀ orí ìbòjú.",
+    "listen_to_task": "Gbọ́ iṣẹ́ ṣíṣe",
+    "offline_html": "fún lílo láìsí íńtánẹ́ẹ̀tì (HTML)",
+    "open_picture": "Ṣí àwòrán",
+    "save_checklist": "Fi àkójọ àyẹ̀wò pamọ́",
+    "short_goal": "Èròǹgbà ẹ̀kọ́ kúkúrú"
   },
   "universal": {
     "report_language_note": "Àwọn ìjábọ̀ olùkọ́, bíi àyẹ̀wò orísun, ń lo èdè àpù.",
@@ -50218,7 +50387,8 @@
     "role_teacher_lower": "àwọn olùkọ́",
     "section_all": "Gbogbo",
     "read_a_book": "Ka ìwé kan",
-    "explore_a_lab": "Ṣàwárí yàrá ìwádìí"
+    "explore_a_lab": "Ṣàwárí yàrá ìwádìí",
+    "ai_tools_unavailable": "A ti fi àwọn irinṣẹ́ tó nílò AI pamọ́ nínú ìpele yìí."
   },
   "lesson_import": {
     "activities_description": "Àwọn síláìdì àti ohun èlò orísun ń wọlé, ṣùgbọ́n àwọn ìdìbò àdáni, àwọsánmà ọ̀rọ̀, àwọn ìtọ́ni yíya àwòrán, èsì AI, àti dátà ìdáhùn kì í wọlé. Tún ṣẹ̀dá àwọn yẹn gẹ́gẹ́ bí iṣẹ́-ṣíṣe AlloFlow, lẹ́yìn náà bẹ̀rẹ̀ wọn láti Pátákó Ìṣàkóso Tààrà nígbà tí o ń kọ́ni.",
@@ -55369,7 +55539,28 @@
     "aac_fitzgerald_key_colors_title": "Fi àwọ̀ sàmì sí etí àpótí AAC nípa lílo àwọn apá ọ̀rọ̀ Modified Fitzgerald Key",
     "copy_sentence_title": "Da gbólóhùn àmì yìí kọ láti lẹ̀ mọ́ inú àkọsílẹ̀ tàbí ìjíròrò",
     "close_word_forms_bar_aria": "Pa ìlà ìrísí ọ̀rọ̀",
-    "show_word_forms_title": "Fi ìrísí ọ̀rọ̀ hàn (ọ̀pọ̀, àkókò)"
+    "show_word_forms_title": "Fi ìrísí ọ̀rọ̀ hàn (ọ̀pọ̀, àkókò)",
+    "vs_open_aria": "Ṣí Àtìlẹ́yìn Àwòrán àti Àyẹ̀wò Iṣẹ́",
+    "vs_exported_html_toast": "A ti fi HTML tó ṣeé tẹ̀ jáde láìsí sákíríìtì ránṣẹ́ ({file})",
+    "vs_back_quick_boards_aria": "Padà sí Àwọn Pátákó Kíákíá",
+    "vs_tools_group_aria": "Àwọn irinṣẹ́ àtìlẹ́yìn àwòrán",
+    "vs_learner_code_aria": "Orúkọ ìkọ̀kọ̀ kóòdù akẹ́kọ̀ọ́",
+    "vs_language_aria": "Èdè àtìlẹ́yìn àwòrán",
+    "vs_first_panel_aria": "Àmì pátákó 'Àkọ́kọ́' nínú Àkọ́kọ́-Lẹ́yìn Náà",
+    "vs_then_panel_aria": "Àmì pátákó 'Lẹ́yìn Náà' nínú Àkọ́kọ́-Lẹ́yìn Náà",
+    "vs_export_first_then_aria": "Fi HTML Àkọ́kọ́-Lẹ́yìn Náà tó ṣeé tẹ̀ jáde",
+    "vs_schedule_title_aria": "Àkọlé ìtòlẹ́sẹẹsẹ àwòrán ojoojúmọ́",
+    "vs_schedule_steps_aria": "Àwọn ìgbésẹ̀ ìtòlẹ́sẹẹsẹ àwòrán ojoojúmọ́",
+    "vs_export_schedule_aria": "Fi HTML Ìtòlẹ́sẹẹsẹ Àwòrán Ojoojúmọ́ tó ṣeé tẹ̀ jáde",
+    "vs_reinforcement_target_aria": "Àfojúsùn ìmúṣẹ ìṣírí",
+    "vs_token_goal_aria": "Àfojúsùn àmì ẹ̀bùn rere",
+    "vs_token_slot_aria": "Àyè àmì ẹ̀bùn àwòrán {index} nínú {total}",
+    "vs_export_token_aria": "Fi HTML Ètò Àmì Ẹ̀bùn tó ṣeé tẹ̀ jáde",
+    "vs_ta_title_aria": "Àkọlé ìlànà àyẹ̀wò iṣẹ́",
+    "vs_chaining_method_aria": "Ọ̀nà ìsopọ̀ ìgbésẹ̀",
+    "vs_ta_steps_aria": "Àwọn ìgbésẹ̀ àyẹ̀wò iṣẹ́",
+    "vs_ta_step_prompt_aria": "Ìpele ìtọ́sọ́nà fún ìgbésẹ̀ {step} ìdánwò {trial}",
+    "vs_export_ta_aria": "Fi HTML Ìwé Dátà Àyẹ̀wò Iṣẹ́ tó ṣeé tẹ̀ jáde"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Ṣàyẹ̀wò ohun tí AI gbà",
@@ -57384,7 +57575,8 @@
     "find_resource": "Wá ohun èlò ẹ̀kọ́ kan",
     "result_count": "Àwọn ohun èlò tí a rí: {count}",
     "no_results": "Kò sí ohun èlò tí ó bá a mu",
-    "show_more": "Fi síwájú hàn"
+    "show_more": "Fi síwájú hàn",
+    "next_activity": "Iṣẹ́ tó kàn"
   },
   "resource_read_aloud": {
     "cancel": "Fagilee ìpamọ́",
@@ -58631,7 +58823,55 @@
     "show_all_activities": "Fi gbogbo àwọn iṣẹ́ hàn",
     "finder_empty": "Kò sí èyí tí ó bá mu níbí. Ṣàwárí gbogbo ohun èlò ní Ibùdó Iṣẹ́ Kíkún.",
     "finder_results_aria": "Àwọn ohun èlò tí ó bá mu",
-    "quick_lang": "Àwọn èdè tí a máa ń lò"
+    "quick_lang": "Àwọn èdè tí a máa ń lò",
+    "guide_more_tasks": "Àwọn iṣẹ́ ìkọ́ni síi",
+    "guide_hide_tasks": "Fi àwọn iṣẹ́ ìkọ́ni pamọ́",
+    "start_material_hint": "Lẹ̀ ọ̀rọ̀ mọ́, gbé fáìlì sókè, tàbí lo ìjápọ̀ tàbí àkòrí.",
+    "start_tool_hint": "Gbìyànjú àkójọ ọ̀rọ̀, àyẹ̀wò, tàbí ìṣirò láìsí àyọkà.",
+    "resume_lesson": "Tẹ̀síwájú ẹ̀kọ́",
+    "example_kept_work": "Iṣẹ́ rẹ ṣì wà níhìn-ín. Bẹ̀rẹ̀ ẹ̀kọ́ tuntun láti gbìyànjú àpẹẹrẹ náà.",
+    "replace_source_sample": "Rọ́pò ọ̀rọ̀ rẹ pẹ̀lú àyọkà àpẹẹrẹ yìí?",
+    "delivery_stale": "Ẹ̀kọ́ náà ti yípadà. Ṣàyẹ̀wò àtòjọ náà kí o sì tún yan àwọn ohun èlò.",
+    "delivery_no_document": "Yan ó kéré tán ohun èlò kan tí a sàmì sí Olùkọ́ Ìwé láti wo àwòkọ́ ìwé.",
+    "delivery_unavailable": "Ìjápọ̀ akẹ́kọ̀ọ́ kò sí fún yíyàn yìí. Yan àwọn ohun èlò tí a sàmì sí Ìjápọ̀ Akẹ́kọ̀ọ́ tàbí lo àwòkọ́ ìwé.",
+    "delivery_limit": "Yan àwọn ohun èlò díẹ̀ sí i. Ìjápọ̀ akẹ́kọ̀ọ́ lè ní tó 25, pẹ̀lú àwọn kíkà àti iṣẹ́ tí a so pọ̀.",
+    "delivery_cross_unit": "Ohun èlò tí a so mọ́ jẹ́ ti apá mìíràn. Yípadà sí Gbogbo apá láti ṣàyẹ̀wò rẹ̀, tàbí yọ àmì kúrò lára iṣẹ́ tó nílò rẹ̀.",
+    "delivery_count": "A yan {selected} nínú {total}",
+    "delivery_scope": "Àwọn àṣàyàn rẹ kan àwọn àwòkọ́ ìwé àti ìjápọ̀ akẹ́kọ̀ọ́. Àwọn ìṣe mìíràn ń pa ètò tiwọn mọ́.",
+    "delivery_select": "Yan àwọn ohun èlò",
+    "delivery_student_only": "Yan àwọn ohun èlò akẹ́kọ̀ọ́",
+    "reset": "Tún tò",
+    "glossary_builtin_opt": "Ìwé-ìtúmọ̀-ọ̀rọ̀ Inú (Láìsí íńtánẹ́ẹ̀tì)",
+    "done_customizing": "Mo ti parí ṣíṣàtúnṣe",
+    "more_settings": "Àwọn ètò síi",
+    "writer_options": "Àkójọ ọ̀rọ̀, ìtọ́ni, ìwọ̀n àti ìpele kíkà",
+    "separate_source_level": "Ṣètò kíláàsì ọ̀tọ̀ fún àyọkà yìí nìkan",
+    "write_ai_target_grade_prefix": "Ń kọ ní ìpele:",
+    "open_source_editor": "Ṣí olóòtú kíkún",
+    "upload_formats": "Ju ìwé, àtẹ àfihàn, ìwé ìṣirò, àwòrán, fáìlì ohùn tàbí fídíò síbí, tàbí yan fáìlì kan.",
+    "diff_pick_tool": "Yan iṣẹ́ kan nínú Àwọn àṣàyàn síi láti lo àwọn kíláàsì wọ̀nyí.",
+    "diff_targets": "Kọ́ iṣẹ́ kọ̀ọ̀kan tí a yàn fún {grades}.",
+    "saved_default_active": "Àìyípadà kíláàsì tí a fi pamọ́: {grade} · {lang}",
+    "defaults_saved": "A ti fi {grade} · {lang} pamọ́ gẹ́gẹ́ bí àìyípadà Àwòrán Ẹ̀kọ́ rẹ.",
+    "save_my_default": "Fi {grade} · {lang} pamọ́ gẹ́gẹ́ bí àìyípadà",
+    "blueprint_refine_summary": "Tún ṣe pẹ̀lú AlloBot",
+    "blueprint_refine_draft": "Àkọ́kọ́",
+    "blueprint_add_more_label": "Fi kún Àwòkọ́ yìí, tàbí yí i padà, pẹ̀lú AlloBot. Lẹ́yìn náà yan Ṣiṣẹ́ ètò lẹ́ẹ̀kan sí i: a ń pa àwọn ohun èlò tí a ti parí mọ́.",
+    "blueprint_refine_label": "Tún Àwòkọ́ yìí ṣe pẹ̀lú AlloBot (tàbí ṣí Ìfọ̀rọ̀wérọ̀ fún àwọn ìbéèrè & àyípadà ètò):",
+    "blueprint_add_more_placeholder": "àpẹẹrẹ, \"fi Ìtẹ̀léra Àkókò kún un\", \"fi àyẹ̀wò kejì kún un\", tàbí \"yí àyẹ̀wò padà sí DBQ\"",
+    "blueprint_refine_placeholder": "àpẹẹrẹ, \"yí àyẹ̀wò padà sí DBQ\", \"fi Ìtẹ̀léra Àkókò kún un\", tàbí \"fún òye kíkà ní àfiyèsí sí i\"",
+    "blueprint_refine_cta": "Tún Àwòkọ́ ṣe",
+    "more_tool_options_aria": "Ṣàtúnṣe àwọn àṣàyàn fún {tool}",
+    "delivery_attached": "Ìjápọ̀ akẹ́kọ̀ọ́ tún ní {titles}.",
+    "delivery_hint": "Yan àwọn ohun èlò àti ìrísí",
+    "research_settings": "Àwọn ètò",
+    "plan_review_passage": "Ṣàyẹ̀wò àyọkà tuntun kí o tó kọ́ àwọn iṣẹ́ tí a ṣètò.",
+    "use_one_tool": "Lo irinṣẹ́ kan",
+    "add_material_cta": "Fi ohun èlò kún un →",
+    "choose_tool_cta": "Yan irinṣẹ́ kan →",
+    "dbq_focus_placeholder": "àpẹẹrẹ, Àwọn Afẹ́-Ìjọba-Àpapọ̀ sí Àwọn Atakò-Ìjọba-Àpapọ̀",
+    "social_story_focus_placeholder": "àpẹẹrẹ, dúró de ìgbà rẹ, bíbèrè fún ìrànwọ́",
+    "standards_placeholder": "àpẹẹrẹ, NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Àwòrán akẹ́kọ̀ọ́",
@@ -62549,7 +62789,10 @@
       "transfer_failed": "Ìgbélọ sí Olùkọ̀wé Ìròyìn kò lè parí."
     },
     "print_packet_aria": "Àpò títẹ̀jáde — ìròyìn àkíyèsí ilé-ìwòsàn",
-    "print_packet_title": "Ṣẹ̀dá PDF tàbí títẹ̀jáde dúdú-àti-funfun tó dá dúró ti ìpàdé náà fún lẹ̀mọ́ sínú ìròyìn ilé-ìwòsàn."
+    "print_packet_title": "Ṣẹ̀dá PDF tàbí títẹ̀jáde dúdú-àti-funfun tó dá dúró ti ìpàdé náà fún lẹ̀mọ́ sínú ìròyìn ilé-ìwòsàn.",
+    "incomplete_saved_toast": "A fi àkọsílẹ̀ ìdánwò tí kò pé pamọ́ láìsí ìtumọ̀.",
+    "generate_all_outputs_aria": "Ṣẹ̀dá gbogbo pátákó èsì márùn-ún ní ẹ̀ẹ̀kan náà",
+    "generate_all_outputs_title": "Ṣiṣẹ́ àwọn àfojúsùn IEP + àwọn àtúnṣe ìrànwọ́ + lẹ́tà ìdílé + ìgbéjáde fún olùkọ́ + ètò ìṣàkóso ní ẹ̀ẹ̀kan náà"
   },
   "error_reporter_description_help": "Má ṣe fi kúlẹ̀kúlẹ̀ akẹ́kọ̀ọ́ tàbí àlàyé àṣírí mìíràn kún un. Títí dé lẹ́tà 2,000.",
   "error_reporter_description_label": "Kí ló ṣẹlẹ̀? (àṣàyàn)",
@@ -62706,7 +62949,8 @@
     "type_label": "Irú ìlà-àkókò",
     "urgent_short": "ìparí ≤14 ọjọ́",
     "vault_locked": "Ṣí àpótí ìpamọ́ Ààyè Iṣẹ́ Ẹlẹ́gẹ́ kí o tó fi àwọn ìlà-àkókò kún un.",
-    "vault_locked_banner": "Ààyè Iṣẹ́ Ẹlẹ́gẹ́ wà ní títì. Ṣí i kí o tó fi kún un tàbí ṣàtúnṣe àwọn ìlà-àkókò."
+    "vault_locked_banner": "Ààyè Iṣẹ́ Ẹlẹ́gẹ́ wà ní títì. Ṣí i kí o tó fi kún un tàbí ṣàtúnṣe àwọn ìlà-àkókò.",
+    "import_read_error": "Ìgbéwọlé kùnà: àṣìṣe kíkà"
   },
   "timeline_studio": {
     "ai_off": "Kíkọ́ ìlà-àkókò pẹ̀lú ọwọ́ ṣì ń ṣiṣẹ́ nígbà tí AI kò bá sí.",
@@ -63531,5 +63775,23 @@
     "language_hint": "Ó ń ṣètò ọ̀rọ̀ sísọ àti ìtọ́sọ́nà ìkàwé. Ó ń pa ọ̀rọ̀ rẹ mọ́.",
     "stop_reading": "Dá ìkàwé dúró",
     "back_to_prompt": "Padà sí ìbéèrè ìtọ́sọ́nà"
+  },
+  "change_review": {
+    "passage": "Fi àwọn àyọkà wé ara wọn",
+    "updated_draft": "Àkọ́kọ́ rẹ yípadà. Fi ọ̀rọ̀ tuntun jù lọ wé àyọkà tí a dábàá.",
+    "keep": "Pa àkọ́kọ́ mọ́",
+    "save": "Fi àwọn àyípadà pamọ́",
+    "saved": "A ti fi àyọkà tuntun pamọ́.",
+    "restored": "A ti dá àyọkà àkọ́kọ́ padà.",
+    "undo": "Dá ìrọ́pò padà",
+    "redo": "Tún lo àyọkà tuntun",
+    "no_text": "Kò sí ọ̀rọ̀",
+    "spacing": "Ààyè tàbí ìfọ́ ìlà nìkan ló yípadà.",
+    "no_changes": "Ọ̀rọ̀ náà kò yípadà.",
+    "show_full": "Fi gbogbo ọ̀rọ̀ hàn",
+    "show_edits": "Fi àwọn àyọkà hàn",
+    "excerpts": "A ti gé ọ̀rọ̀ tí kò yípadà kúrú",
+    "jump_before": "Wo ọ̀rọ̀ àkọ́kọ́",
+    "jump_after": "Wo ọ̀rọ̀ tí a dábàá"
   }
 }

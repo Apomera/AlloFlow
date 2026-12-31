@@ -3281,7 +3281,12 @@
       "whisper_ready": "✓ Whisper paratum",
       "whisper_speech_recognition": "Agnitio sermonis per Whisper",
       "whisper_unavailable_for_this_language": "Whisper huic linguae praesto non est"
-    }
+    },
+    "practice_files": "Fasciculi exercitationis velocis",
+    "practice_web_hint": "Primum te coniunge. Serva initiatorem et fasciculum exercitationis separatim ad usum sine rete.",
+    "practice_desktop_hint": "Instrumenta exercitationis in hoc apparatu includuntur. Serva fasciculum exercitationis ut sine rete eo utaris.",
+    "practice_open_saved": "Aperi fasciculum exercitationis servatum",
+    "practice_same_tab": "Aperi instrumenta in hac scheda"
   },
   "guided": {
     "indicator_title": "Guided modus",
@@ -11819,7 +11824,8 @@
     "study_sheet_fold_note": "Plica paginam retro secundum lineam interruptam ut significationes celes. Dic quamque significationem, deinde proba.",
     "study_sheet_customize_label": "Paginam studii accommoda",
     "study_sheet_customize": "Accommoda",
-    "study_sheet_options": "In pagina studii ostende"
+    "study_sheet_options": "In pagina studii ostende",
+    "sort_filter": "Ordina et filtra"
   },
   "text_tools": {
     "click_to_add": "Pulsā ad adde ad glōssārium",
@@ -13244,7 +13250,16 @@
     "original_reading": "Lectio originalis",
     "turn_off": "Exstingue",
     "compact_audio_fast_tip": "Visne apparatum Anglicum celeriorem fieri sine mensura nubila consumenda?",
-    "compact_audio_use_fast": "Utere Heart Fast (~2.3 MB)"
+    "compact_audio_use_fast": "Utere Heart Fast (~2.3 MB)",
+    "role_linked_original": "Textus originalis servatus coniunctus est. Compara eum antequam communices.",
+    "role_source_unverified": "Fons servatus comprobari non potuit. Inspice eum antequam communices.",
+    "role_source_ambiguous": "Plures fontes huic indicio respondent. Inspice lectiones servatas antequam communices.",
+    "review_saved_readings": "Compara lectiones servatas",
+    "review_choose_reading": "Elige lectionem servatam",
+    "review_selected_reading": "Lectio selecta",
+    "review_source_help": "Aperi lectionem congruentem in lectione tua aut adde textum originalem. Deinde utramque versionem recense antequam communices.",
+    "student_source_missing": "Textus originalis non captus est.",
+    "offline_reading_downloaded": "HTML exemplaris lectionis sine interreti receptum est."
   },
   "quiz": {
     "live_student": {
@@ -13712,7 +13727,8 @@
       "saving": "Responsa tua servantur…",
       "submission_failed": "Aestimatio tua submissa non est quia hoc navigatrum eam servare non potuit. Hanc paginam apertam serva, adumbrationem demitte, aut submissionem iterum tempta cum servatio localis praesto erit.",
       "unsaved": "Ultima responsa tua in hoc apparatu servata non sunt.",
-      "use_saved": "Responsa servata utere"
+      "use_saved": "Responsa servata utere",
+      "label": "Forma probationis"
     },
     "earlier_version_note": "Opus tuum servatum ex priore versione huius muneris demitti potest. Quaestiones mutatae sunt, itaque haec responsa separata servata sunt.",
     "earlier_work_note": "Opus prius servatum pro hac serie quaestionum praesto est. Fortasse ad aliud munus aut priorem versionem pertinet, itaque huic conatui additum non est.",
@@ -14523,7 +14539,8 @@
       "type_fill_blank": "Comple lacunam",
       "type_self_explanation": "Explica ratiocinationem tuam",
       "type_short_answer": "Breve responsum scriptum",
-      "type_to_enable_submit": "Inscribe responsum ut missionem permittas"
+      "type_to_enable_submit": "Inscribe responsum ut missionem permittas",
+      "next_unanswered": "Proxima sine responso"
     },
     "total_score": ":score ex :maxScore recta",
     "your_reflection_aria": "Cogitatio tua",
@@ -14564,7 +14581,58 @@
     "settings_drawer": "Optiones, praevisum et exportatio",
     "skip_to_questions": "Transi ad quaestiones",
     "student_view_help": "Responde quaestionibus infra. Responsa tua ante missionem recensere potes.",
-    "student_view_title": "Probatio tua"
+    "student_view_title": "Probatio tua",
+    "teacher_actions": "Praesenta, lude, emenda et clavis responsorum",
+    "change_review": {
+      "conflict": "Textus responsi et numerus electionis servatus dissentiunt. Recense clavem huius quaestionis.",
+      "review_suggestion": "Recense clavem propositam pro Q{n}",
+      "check": "Comproba Q{n} tantum",
+      "rewrite": "Rescribe Q{n} tantum",
+      "correct": "Corrige clavem pro Q{n}",
+      "compare": "Compara mutationes",
+      "all": "Refice totam aestimationem",
+      "whole_warning": "Hoc omnem quaestionem, optionem responsi et explicationem rescribere potest. Aestimationem propositam comparare potes antequam serves.",
+      "media": "Fasciculus insertus",
+      "type": "Genus quaestionis",
+      "prompt": "Quaestio",
+      "position": "Numerus electionis rectae",
+      "answers": "Responsa recta",
+      "explanation": "Explicatio",
+      "rationale": "Ratio",
+      "feedback": "Judicium",
+      "option_feedback": "Judicium pro unaquaque optione",
+      "previous_check": "Prior verificatio factorum",
+      "verdict": "Status comprobationis",
+      "concept": "Notio",
+      "updated": "{name} (renovatum)",
+      "question": "Quaestio {n}",
+      "all_title": "Recense totam aestimationem",
+      "item_title": "Recense mutationes quaestionis {n}",
+      "count": "{changed} quaestiones mutatae aut additae sunt. Recense omnes mutationes antequam serves.",
+      "limited": "Sola quaestio {n} mutabitur. Ceterae omnes quaestiones immutatae manebunt.",
+      "verify_note": "Comproba utrum explicatio et judicia optionum responso adhuc conveniant. Iterum age verificationem factorum ut novam clavem comprobes.",
+      "drafted": "Prior verificatio hanc adumbrationem explicationis praebuit. Emenda eam antequam cum discipulis communices.",
+      "reuse": "Utere priore verificatione ut adumbratione",
+      "restore_note": "Utere explicatione originali",
+      "removal": "Explicationes vel judicia quae tollentur recensui.",
+      "stale": "Haec quaestio vel aestimatio inter recensionem mutata est. Claude hanc comparationem et denuo incipe.",
+      "saving": "Servatur…",
+      "save_all": "Serva omnes mutationes",
+      "failed": "Mutatio comprobari non potuit. Opus tuum praesens servatum est. Aperi quaestionem iterum ut denuo temptes.",
+      "invalid": "Quaestiones propositae probationes clavis responsorum vel formae non superaverunt. Aestimatio tua servata est.",
+      "restored": "Originale restitutum est.",
+      "unconfirmed": "Mutatio adhuc non confirmata est. Inspice quaestionem praesentem antequam iterum temptes.",
+      "saved_all": "Mutationes huic aestimationi adhibitae sunt.",
+      "saved": "Mutationes quaestioni {n} adhibitae sunt.",
+      "undo_all": "Infectas redde omnes mutationes",
+      "undo": "Infectam redde quaestionem {n}",
+      "incomplete": "Responsum imperfectum erat aut mixturam quaestionum mutavit. Aestimatio tua originalis servata est.",
+      "compare_checks": "Compara verificationes pro Q{n}",
+      "earlier_check": "Utere priore verborum forma",
+      "latest_check": "Utere novissima verborum forma",
+      "check_diff": "Verborum forma verificationis factorum",
+      "note_only": "Recense explicationem antequam eam cum discipulis communices. Hic servando responsum praesens et novissima verificatio retinentur."
+    }
   },
   "outline": {
     "title": "vīsuālis Organizer",
@@ -15464,7 +15532,28 @@
     "adapt_only_original": "Tantum in originali",
     "adapt_only_adapted": "Tantum in accommodatione",
     "adapt_review_more": "et {count} plura",
-    "edit_original_note": "Recensio originalis locum fontis mutat. Ut exemplar separatum facias, elige Factum et gradum lectionis accommoda."
+    "edit_original_note": "Recensio originalis locum fontis mutat. Ut exemplar separatum facias, elige Factum et gradum lectionis accommoda.",
+    "fit_both": "Utraque aestimatio",
+    "fit_review": "Postulationes lectionis",
+    "fit_status_above": "Supra propositum",
+    "fit_status_within": "Intra propositum",
+    "fit_status_below": "Infra propositum",
+    "fit_reference": "Ambitus propositus {range}",
+    "fit_details": "Mediae sententiarum et verborum",
+    "fit_next": "Hoc tempta",
+    "fit_split": "Subsiste post unamquamque sententiam in longa periodo. Roga discipulos ut eam suis verbis repetant antequam pergant.",
+    "fit_term": "Introduce «{term}» cum exemplo ante lectionem. Roga discipulos ut id in contextu inveniant.",
+    "fit_background": "Interroga quid discipuli iam de «{term}» sciant antequam legant.",
+    "fit_background_general": "Praevide summam sententiam et roga quae verba explicatione egeant.",
+    "fit_connect": "Roga discipulos ut «{term}» suis ipsorum verbis explicent.",
+    "fit_extend": "Roga discipulos quae singularia summam sententiam sustineant et quomodo inter se coniungantur.",
+    "fit_contrast": "Aestimationes inter se differunt.",
+    "fit_checked": "Inquisitio accurata",
+    "fit_check_first": "Roga discipulos ut brevem locum suis verbis reddant antequam decernas num eum accommodes.",
+    "fit_average_words": "Sententiae mediocriter {value} verba habent. Pete circiter {max} vel pauciora.",
+    "fit_average_syllables": "Verba mediocriter {value} syllabas habent. Pete circiter {max} vel pauciores.",
+    "brief_html_downloaded": "HTML summarii analyseos receptum est.",
+    "reading_copy_html_downloaded": "HTML exemplaris lectionis receptum est."
   },
   "udl_advice": {
     "title": "UDL cōnsilium",
@@ -20252,7 +20341,8 @@
     "ppt_skipped": "{count} subsidium(a) formam tabularum non habet et ex serie omissum est: {titles}. Utere exportatione HTML pro eis.",
     "ppt_teacher_only_left_out": "Haec est series discipulorum, itaque {count} subsidium(a) magistri omissum est: {titles}. Clavem Magistri accende ut ea includas.",
     "qti_images_packaged": "{count} imago(ines) in hoc fasciculo QTI inclusa est. Post importationem eas inspice, quia quaedam systemata LMS imagines interrogatorii non important.",
-    "qti_images_omitted": "{count} imago(ines) includi non potuit (solae imagines intra interrogatorium servatae transferri possunt), itaque illae quaestiones aut optiones sine imagine sua apparent."
+    "qti_images_omitted": "{count} imago(ines) includi non potuit (solae imagines intra interrogatorium servatae transferri possunt), itaque illae quaestiones aut optiones sine imagine sua apparent.",
+    "ims_key_strip_stopped": "Exportatio IMS intermissa est: verificari non potuit claves responsorum magistri amotas esse."
   },
   "output": {
     "this_activity": "hanc actionem",
@@ -20874,12 +20964,25 @@
       "desktop_title": "LAN computatri, praevisio localis et servitor regionis",
       "desktop": "In centro moderationis computatri elige LAN pro classe in reti locali accessibili. Idem nomen Wi-Fi aditum non praestat. Praevisio localis est ad solum exercendum. Servitor regionis postea praesto erit.",
       "offline_title": "Nexus vivus non requiritur",
-      "offline": "Ad opus singulorum utere fasciculo lectionis vel chartis infra. Discipuli suo quisque gradu laborant sine indice praesentium vivo aut traditione automatica."
+      "offline": "Ad opus singulorum utere fasciculo lectionis vel chartis infra. Discipuli suo quisque gradu laborant sine indice praesentium vivo aut traditione automatica.",
+      "canvas_help": "Dēmonstrātiō societātis Google dē commūnicātiōne in Canvas",
+      "canvas_materials": "Hīc sōlā māteriā pūblicā lēctiōnis ūtere. Nōmina et tabulās discipulōrum omitte.",
+      "canvas_options": "Prō operibus discipulōrum, ēlige Fasciculōs sine rētī aut Capsam epistulārum Apps Script vel Portāle dominiī ā regiōne scholārī administrātum.",
+      "canvas_public": "Quīvis quī nexum pūblicum ad hoc prōgramma Canvas plūrium ūtentium habet data eius commūnia vidēre aut mūtāre potest. Regiō tua scholāris hoc repositorium datōrum Canvas nōn administrat."
     },
     "how_to_share_badge": "Quomodo communicare vis?",
     "section_canvas_live": "Vive in Gemini Canvas",
     "section_school_server": "Servitor scholae vel rete locale",
-    "other_ways_summary": "Alii modi vive docendi vel communicandi"
+    "other_ways_summary": "Alii modi vive docendi vel communicandi",
+    "switch_check_file": "Īnspice num fasciculus tuus dēprōmptus sit antequam discēdās. Abrogā ut opus tuum praesēns apertum maneat.",
+    "switch_join": "Accēde ad novam classem",
+    "switch_join_title": "Parātusne es ad novam classem accēdere?",
+    "switch_save_file": "Servā opus meum",
+    "switch_save_message": "Accessus ad novam classem subsidia et respōnsa in hāc tabellā commūtābit. Fasciculī quōs iam servāvistī in apparātū tuō manēbunt.",
+    "switch_save_title": "Vīsne opus tuum servāre antequam classēs mūtēs?",
+    "switch_without_saving": "Accēde sine servātiōne",
+    "timer_paused": "Intermissum",
+    "timer_sync_failed": "Hōrologium classis cōnsentīre nōn potuit. Cōnexiōnem tuam īnspice, deinde intermitte et resūme."
   },
   "student": {
     "save_banner_title": "Serva progressum tuum",
@@ -25115,7 +25218,23 @@
     "protagonist_age_adult": "Adultus",
     "protagonist_age_older_adult": "Senior",
     "protagonist_age_help": "Quam personam discipulus agit. Sponte gradum scopi sequitur. Gradus lectionis utroque modo immutatus manet.",
-    "wait_for_class_vote": "Cum magister tuus suffragium classis aperiet, hic eligere poteris."
+    "wait_for_class_vote": "Cum magister tuus suffragium classis aperiet, hic eligere poteris.",
+    "class_vote_ai_disabled_toast": "Suffragium classis ACTIVUM manet dum AI discipulorum inhibita est (AI discipulorum in optionibus sessionis pro singulis itineribus discipulorum activa).",
+    "teacher_key_panel_aria": "Clavis privata responsorum magistri et errores communes",
+    "filter_source_paragraphs_aria": "Cola paragraphos textus fontis",
+    "filter_source_placeholder": "Inveni verbum clavem vel numerum ¶...",
+    "clear_source_filter_aria": "Purga colum paragraphorum fontis",
+    "rationale_placeholder": "Ad libitum: In ¶__, textus explicat..., itaque haec electio vitat...",
+    "live_rationale_check_aria": "Probatio rationis in tempore reali",
+    "live_draft_check_aria": "Probatio adumbrationis in tempore reali",
+    "class_vote_ballot_aria": "Tabella suffragii classis",
+    "send_idea_teacher_aria": "Mitte sententiam scriptam ad magistrum",
+    "write_idea_placeholder": "Scribe consilium tuum pro proximo gradu...",
+    "write_idea_aria": "Scribe consilium tuum pro proximo gradu",
+    "class_ideas_voting_aria": "Consilia classis et suffragium ordinatum",
+    "voting_method_aria": "Ratio suffragii",
+    "voting_timer_aria": "Horologium suffragii",
+    "vote_timer_aria": "Tempus suffragii"
   },
   "grades": {
     "k": "Schola Infantium",
@@ -25799,7 +25918,8 @@
     "guided_resume_short": "Perge ducte",
     "guided_resume_step": "Gradus {n}",
     "reading_tools_open": "Aperi Instrumenta legendi",
-    "reading_tools_close": "Claude Instrumenta legendi"
+    "reading_tools_close": "Claude Instrumenta legendi",
+    "setup_wizard": "Adiutor institutionis"
   },
   "about": {
     "title": "De AlloFlow",
@@ -31285,7 +31405,27 @@
     "book_expand": "Opus ostende",
     "book_delete": "Ex libro notarum locali remove",
     "book_empty": "Nullae notae servatae adhuc. Aliquot traditiones aestima et preme \"💾 Omnia aestimata serva\" vel globulum cuiusque ordinis \"In libro notarum serva\" ad hunc indicem complendum.",
-    "rehearsal_material": "Praecepta ad exercendum"
+    "rehearsal_material": "Praecepta ad exercendum",
+    "ph_course": "e.g. Mathematica Gradus IV",
+    "ph_sender": "e.g. Magister Alvarez",
+    "ph_student_note": "e.g. [Student] sententias prudentes in colloquio binorum contulit.",
+    "ph_family_action": "e.g. Quaeso subsigna et redde indicem lectionis ante diem Veneris, aut fac me certiorem si colloquium telephonicum mavis.",
+    "ph_lesson_topic": "e.g. Exercitatio fractionum plurium graduum et probatio finalis",
+    "ph_video_title": "e.g. Quomodo Cyclus Aquae Movetur",
+    "ph_transcript": "Sententias transcriptionis hic insere ad quaestiones et clavem responsorum generandas...",
+    "ph_concepts": "e.g. Fractiones aequivalentes, gravitas, argumenta suasoria",
+    "ph_interests": "e.g. Pediludium, pistorium, ludi televisifici, aestus Sinus Casco",
+    "ph_objective": "e.g. Explica causam et effectum uno exemplo",
+    "ph_criteria": "e.g. Perspicuitas thesis, Testimonium fontis primarii, Obiectio, Grammatica",
+    "ph_writing_sample": "Scriptum discipuli sine nomine hic insere ad laudes, emendanda et proximos gradus certos adumbrandos...",
+    "ph_standard": "e.g. MS-PS1-4: Exemplar elabora quod mutationes in motu particularum, temperatura et statu substantiae purae praedicit et describit...",
+    "ph_dok_topic": "e.g. Fontes primarii iurium civilium, Inclinatio linearis, Cyclus aquae",
+    "ph_dok_excerpt": "Breve excerptum vel facta praecipua scholae insere ad quaestiones DOK 1–4 firmandas...",
+    "ph_unit_topics": "e.g. Fractiones, Oecosystemata, Revolutio Americana",
+    "ph_vocab_words": "e.g. numerator, denominator, aequivalens, norma comparationis",
+    "ph_unit_title": "e.g. Unitas IV Fractiones Aequivalentes",
+    "ph_coach_topic": "e.g. Fractiones aequivalentes, Harriet Tubman, Emendatio dissertationis suasoriae",
+    "ph_learner_seat": "e.g. Sedes 14 aut Discipulus A"
   },
   "report_writer": {
     "loading": "Loading Relātiō Writer...",
@@ -31356,7 +31496,9 @@
     "source_sentence_label": "Sententia fontis:",
     "aria_edit_fact_chunk": "Edere hoc factum",
     "aria_section_title": "Titulus sectionis {num}",
-    "how_this_was_checked": "Quomodo hoc probatum sit"
+    "how_this_was_checked": "Quomodo hoc probatum sit",
+    "toast_json_size_limit": "Relatio JSON modum 2 MB excedit",
+    "toast_could_not_read_file": "Fasciculus legi non potuit"
   },
   "learning_hub": {
     "title": "Learning īnstrūmenta",
@@ -32972,7 +33114,10 @@
     "vision_model_aria": "Exemplar AI vīsiōnis",
     "vision_model_hint": "(analysis imāginis / OCR)",
     "vision_model_label": "Exemplar Vīsiōnis",
-    "personal_key_notice": "Clavis tua ad usum tuum proprium tantum est. Discipuli intellegentia artificiali per Gemini scholae tuae, cum approbatione districtus tui, uti debent."
+    "personal_key_notice": "Clavis tua ad usum tuum proprium tantum est. Discipuli intellegentia artificiali per Gemini scholae tuae, cum approbatione districtus tui, uti debent.",
+    "key_terms_education": "Google AI Studio est ministerium additīcium extrā pactum dē trāctātiōne datōrum (DPA) Google Workspace for Education. Clāvēs eius sēparātīs condiciōnibus Gemini Developer API ūtuntur. In gradū US grātuītō, hominēs rogātiōnēs et respōnsa recēnsēre possunt. Google eīs ad exemplāria ēmendanda ūtī potest. Numquam nōtitiam dē discipulō agnōscendō mīseris, etiam sī solūtiō āctīva est.",
+    "key_terms_link": "Lege condiciōnēs Gemini API societātis Google",
+    "key_terms_unlocked": "Hic nāvigātor clāvem sine cōdicātiōne servāre potest. Sōlō apparātū prīvātō probātō ūtere et clāvem tuam post ūsum removē."
   },
   "diff_view": {
     "title": "fōns PDF ↔ Remediated HTML · Diff",
@@ -34529,7 +34674,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Cinematic Studio",
+    "submission_inbox_title": "Capsa traditionum",
+    "reading_no_match": "Nondum congruum firmum inveni",
+    "reading_match": "Congruum bonum inveni",
+    "reading_index_loading": "Index bibliothecarii adhuc oneratur. Tempta illud argumentum iterum post momentum.",
+    "stem_named_unavailable": "Haec editio recta ad instrumentum nominatum salire non potest.",
+    "stem_name_prompt": "Nomina instrumentum et recta ad illud ire possum.",
+    "stem_catalog_unavailable": "Catalogus instrumentorum non erat praesto, itaque indicem perlustra.",
+    "word_sounds_goal_request": "Aperitur Soni Verborum cum propositis tuis in «Describe proposita tua». Preme «Suade lectionem», deinde eam recense antequam utaris.",
+    "canvas_setup_request": "Aperitur institutio AI. Prima charta explicat quomodo AlloFlow intra Gemini Canvas sine ulla institutione adhibeatur.",
+    "block_suggestions_request": "Aperitur Structor Documentorum. Quaere «Suggestiones partium» in tabella illustrata prope summum.",
+    "poll_review_before_broadcast": "Recense eam antequam emittas. Nihil adhuc missum est."
   },
   "palette": {
     "aria": "AlloFlow tabula mandatorum",
@@ -34593,7 +34750,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "reliquum",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -36000,7 +36157,12 @@
       "organizer_mode_activity": "Actio discipulorum",
       "organizer_mode_both": "Utrumque (actio + clavis completa)",
       "organizer_mode_completed": "Ordinator completus",
-      "organizer_mode_hint": "Pertinet ad ordinatores qui in applicatione actionem ordinandi vel disponendi habent, ut diagrammata Venn, tabulas T, tabulas notionum, schemata et tabulas fluxus. In HTML discipuli chartas ordinant aut eligunt quid post quemque gradum sequatur. Exportationes PDF et Schedae exercitationis versionem manu complendam imprimunt."
+      "organizer_mode_hint": "Pertinet ad ordinatores qui in applicatione actionem ordinandi vel disponendi habent, ut diagrammata Venn, tabulas T, tabulas notionum, schemata et tabulas fluxus. In HTML discipuli chartas ordinant aut eligunt quid post quemque gradum sequatur. Exportationes PDF et Schedae exercitationis versionem manu complendam imprimunt.",
+      "preview_estimate": "Aestimatio praevisus",
+      "preview_pages": "Paginae praevisus",
+      "print_page_hint": "Paginae praevisus aestimationes sunt. Numerum paginarum finalem in fenestra impressionis inspice.",
+      "review_resources": "Recense subsidia ({included} ex {total})",
+      "more_tabs": "Plures schedae"
     },
     "ims_student_copy_only": "Fasciculus IMS solum exemplar discipuli continet. Sectiones solum magistris destinatae, velut clavis responsorum aut consilium lectionis, omissae sunt. Utere Deducere HTML pro exemplari privato magistri.",
     "worksheet_page_per_activity": "Incipe quamque actionem in nova pagina",
@@ -38422,7 +38584,14 @@
     "offline_hint": "Emendatio communicationem exstinguit. Hoc instrumentum adumbrationem servare potest. Inspice opus tuum antequam communices.",
     "offline_withheld": "Haec scriptio extra proximam traditionem et impressionem tuam relinquitur.",
     "offline_shared": "Haec scriptio includetur. Exemplaria priora servant quae tunc communicavisti.",
-    "offline_app_goal": "Perfice proposita ludi et XP in AlloFlow. Haec in hoc indice chartaceo vel extra rete non numerantur."
+    "offline_app_goal": "Perfice proposita ludi et XP in AlloFlow. Haec in hoc indice chartaceo vel extra rete non numerantur.",
+    "audio_muted": "Sonus exstīnctus est. Clāram lēctiōnem in AlloFlow accende ut audiās.",
+    "audio_unavailable": "Clāra lēctiō nunc praestō nōn est. Iterum cōnāre aut textum in tabulā lege.",
+    "listen_to_task": "Audī pēnsum",
+    "offline_html": "ad ūsum sine rētī (HTML)",
+    "open_picture": "Aperī imāginem",
+    "save_checklist": "Servā indicem recognitiōnis",
+    "short_goal": "Breve prōpositum lēctiōnis"
   },
   "universal": {
     "report_language_note": "Relationes magistri, ut inspectio fontis, lingua applicationis utuntur.",
@@ -44842,7 +45011,8 @@
     "role_teacher_lower": "praeceptores",
     "section_all": "Omnia",
     "read_a_book": "Librum lege",
-    "explore_a_lab": "Labōrātōrium explōrā"
+    "explore_a_lab": "Labōrātōrium explōrā",
+    "ai_tools_unavailable": "Instrumenta quae AI requirunt in hac sessione celantur."
   },
   "lesson_import": {
     "activities_description": "Slides and source material import, but proprietary polls, word clouds, drawing prompts, AI feedback, and response data do not. Recreate those as AlloFlow activities, then launch them from the Live Dashboard while teaching.",
@@ -47907,7 +48077,28 @@
     "scanning_speed": "Celeritas perlustrationis",
     "exit_scanning_mode": "Exi e modo perlustrationis",
     "close_symbol_studio": "Claude Officinam Symbolorum",
-    "studio_sections": "Sectiones officinae"
+    "studio_sections": "Sectiones officinae",
+    "vs_open_aria": "Aperi Auxilia Visualia et Analysin Pensi",
+    "vs_exported_html_toast": "HTML sine scriptis ad imprimendum exportatum ({file})",
+    "vs_back_quick_boards_aria": "Redi ad Tabulas Celeres",
+    "vs_tools_group_aria": "Instrumenta auxilii visualis",
+    "vs_learner_code_aria": "Pseudonymum codicis discipuli",
+    "vs_language_aria": "Lingua auxilii visualis",
+    "vs_first_panel_aria": "Titulus tabulae primae Primum-Deinde",
+    "vs_then_panel_aria": "Titulus tabulae sequentis Primum-Deinde",
+    "vs_export_first_then_aria": "Exporta HTML Primum-Deinde ad imprimendum",
+    "vs_schedule_title_aria": "Titulus horarii visualis cotidiani",
+    "vs_schedule_steps_aria": "Gradus horarii visualis cotidiani",
+    "vs_export_schedule_aria": "Exporta HTML Horarii Visualis Cotidiani ad imprimendum",
+    "vs_reinforcement_target_aria": "Scopus confirmationis",
+    "vs_token_goal_aria": "Scopus positivus tesserarum",
+    "vs_token_slot_aria": "Locus tesserae visualis {index} ex {total}",
+    "vs_export_token_aria": "Exporta HTML Systematis Tesserarum ad imprimendum",
+    "vs_ta_title_aria": "Titulus ordinis analyseos pensi",
+    "vs_chaining_method_aria": "Methodus catenationis",
+    "vs_ta_steps_aria": "Gradus analyseos pensi",
+    "vs_ta_step_prompt_aria": "Gradus {step} {trial} modus auxilii",
+    "vs_export_ta_aria": "Exporta HTML Schedae Datorum Analyseos Pensi ad imprimendum"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Review what AI receives",
@@ -49887,7 +50078,55 @@
     "show_all_activities": "Ostende omnes exercitationes",
     "finder_empty": "Nulla congruentia hic. Perlustra omnia instrumenta in Spatio Operis Pleno.",
     "finder_results_aria": "Instrumenta congruentia",
-    "quick_lang": "Linguae communes"
+    "quick_lang": "Linguae communes",
+    "guide_more_tasks": "Plura munera docendi",
+    "guide_hide_tasks": "Cela munera docendi",
+    "start_material_hint": "Insere textum, fasciculum impone, vel nexu aut argumento utere.",
+    "start_tool_hint": "Tempta vocabularium, probationem, vel mathematicam sine textu.",
+    "resume_lesson": "Resume lectionem",
+    "example_kept_work": "Opus tuum adhuc hic est. Incipe novam lectionem ut exemplum temptes.",
+    "replace_source_sample": "Substitue textum tuum hoc textu exemplari?",
+    "delivery_stale": "Lectio mutata est. Recense indicem et subsidia iterum selige.",
+    "delivery_no_document": "Selige saltem unum subsidium signo «Structor Documentorum» notatum ut documentum praevideas.",
+    "delivery_unavailable": "Nexus Discipuli huic selectioni praesto non est. Elige subsidia signo «Nexus Discipuli» notata aut utere praevisu documenti.",
+    "delivery_limit": "Elige pauciora subsidia. Nexus Discipuli usque ad 25 includere potest, lectionibus et actionibus coniunctis inclusis.",
+    "delivery_cross_unit": "Subsidium coniunctum ad aliam unitatem pertinet. Transi ad «Omnes unitates» ut illud recenseas, aut actionem quae eo eget deselige.",
+    "delivery_count": "{selected} ex {total} selecta",
+    "delivery_scope": "Electiones tuae ad praevisus documentorum et Nexus Discipulorum pertinent. Aliae actiones suas praepositiones servant.",
+    "delivery_select": "Elige subsidia",
+    "delivery_student_only": "Selige subsidia discipulorum",
+    "reset": "Restitue",
+    "glossary_builtin_opt": "Dictionarium insitum (Sine rete)",
+    "done_customizing": "Accommodatio perfecta",
+    "more_settings": "Plures configurationes",
+    "writer_options": "Vocabularium, praecepta, normae et gradus lectionis",
+    "separate_source_level": "Constitue alium gradum huic soli textui",
+    "write_ai_target_grade_prefix": "Scribitur ad gradum:",
+    "open_source_editor": "Aperi editorem plenum",
+    "upload_formats": "Demitte documentum, praesentationem, tabulam calculatoriam, imaginem, sonum vel pelliculam huc, aut elige fasciculum.",
+    "diff_pick_tool": "Elige actionem in «Plures optiones» ut his gradibus utaris.",
+    "diff_targets": "Exstrue unamquamque actionem selectam pro {grades}.",
+    "saved_default_active": "Praepositio scholae servata: {grade} · {lang}",
+    "defaults_saved": "Servatum est {grade} · {lang} ut praepositio Tabulae Lectionis.",
+    "save_my_default": "Serva {grade} · {lang} ut praepositionem",
+    "blueprint_refine_summary": "Perpolire cum AlloBot",
+    "blueprint_refine_draft": "Adumbratio",
+    "blueprint_add_more_label": "Adde ad hanc Formam Consilii, aut eam muta, cum AlloBot. Deinde iterum elige «Exsequere consilium»: subsidia perfecta servantur.",
+    "blueprint_refine_label": "Perpoli hanc Formam Consilii cum AlloBot (aut aperi Colloquium ad quaestiones et mutationes configurationum):",
+    "blueprint_add_more_placeholder": "e.g., \"adde Lineam Temporis\", \"adde secundam probationem\", aut \"commuta probationem pro DBQ\"",
+    "blueprint_refine_placeholder": "e.g., \"commuta probationem pro DBQ\", \"adde Lineam Temporis\", aut \"magis intende in intellegentiam lectionis\"",
+    "blueprint_refine_cta": "Perpoli Formam Consilii",
+    "more_tool_options_aria": "Accommoda optiones pro {tool}",
+    "delivery_attached": "Nexus Discipuli etiam {titles} includit.",
+    "delivery_hint": "Elige subsidia et formas",
+    "research_settings": "Configurationes",
+    "plan_review_passage": "Recense novum textum antequam actiones propositas exstruas.",
+    "use_one_tool": "Utere uno instrumento",
+    "add_material_cta": "Adde materiam →",
+    "choose_tool_cta": "Elige instrumentum →",
+    "dbq_focus_placeholder": "e.g., Foederalistae contra Antifoederalistas",
+    "social_story_focus_placeholder": "e.g., vicissim agere, auxilium petere",
+    "standards_placeholder": "e.g., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Delineatio discipuli",
@@ -51954,7 +52193,8 @@
     "find_resource": "Subsidium invenī",
     "result_count": "Subsidia inventa: {count}",
     "no_results": "Nūlla subsidia congruunt",
-    "show_more": "Plūra ostende"
+    "show_more": "Plūra ostende",
+    "next_activity": "Actio proxima"
   },
   "help_menu": {
     "explain": "Quid hoc facit?",
@@ -54818,7 +55058,10 @@
       "transfer_failed": "Translatio ad Scriptorem Relationum perfici non potuit."
     },
     "print_packet_aria": "Fasciculum imprimere — relatio observationis clinicae",
-    "print_packet_title": "Generat PDF/impressionem nigram et albam sui iuris sessionis ad relationem clinicam inserendam."
+    "print_packet_title": "Generat PDF/impressionem nigram et albam sui iuris sessionis ad relationem clinicam inserendam.",
+    "incomplete_saved_toast": "Tabula aestimationis imperfecta sine interpretatione servata est.",
+    "generate_all_outputs_aria": "Omnia quinque tabulata simul genera",
+    "generate_all_outputs_title": "Proposita IEP + accommodationes + epistulam ad familiam + traditionem magistrorum + consilium observationis simul exsequere"
   },
   "error_reporter_description_help": "Noli indicia discipulorum aut alias res privatas includere. Usque ad 2 000 litteras.",
   "error_reporter_description_label": "Quid accidit? (ad libitum)",
@@ -54975,7 +55218,8 @@
     "type_label": "Genus termini",
     "urgent_short": "debetur ≤14d",
     "vault_locked": "Arcam Spatii Laboris Sensibilis resera antequam terminos addas.",
-    "vault_locked_banner": "Spatium Laboris Sensibile clausum est. Resera illud antequam terminos addas aut mutes."
+    "vault_locked_banner": "Spatium Laboris Sensibile clausum est. Resera illud antequam terminos addas aut mutes.",
+    "import_read_error": "Importatio defecit: error legendi"
   },
   "timeline_studio": {
     "ai_off": "Constructio manualis linearum temporis etiam sine IA fungitur.",
@@ -56069,5 +56313,23 @@
     "description_hint": "Sub graphio ostenditur. Dic quid ostendat et praecipuam rationem, pro lectoribus qui id videre non possunt.",
     "update_chart": "Graphium renova",
     "insert_chart": "Graphium insere"
+  },
+  "change_review": {
+    "passage": "Compara textus",
+    "updated_draft": "Adumbratio tua mutata est. Compara novissimum textum cum textu proposito.",
+    "keep": "Serva originale",
+    "save": "Serva mutationes",
+    "saved": "Novus textus servatus est.",
+    "restored": "Textus originalis restitutus est.",
+    "undo": "Infectam redde substitutionem",
+    "redo": "Utere novo textu iterum",
+    "no_text": "Nullus textus",
+    "spacing": "Sola spatia vel interruptiones linearum mutatae sunt.",
+    "no_changes": "Textus immutatus est.",
+    "show_full": "Ostende totum textum",
+    "show_edits": "Ostende excerpta",
+    "excerpts": "Textus immutatus contractus",
+    "jump_before": "Vide textum originalem",
+    "jump_after": "Vide textum propositum"
   }
 }

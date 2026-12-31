@@ -44,8 +44,8 @@
       "factVerified": false,
       "type": "acronym-acrostic",
       "mode": "scaffolded",
-      "aiExample": "For this meadow, P-C-D can cue Plants Cook Dinner: photosynthetic Producers make food, Consumers eat, and Decomposers help recycle nutrients. Energy flows through the web and disperses as heat; it is not cooked up from nothing or recycled.",
-      "mapping": "The three letters cue roles in the meadow food web. The kitchen is a metaphor for making and eating food and returning nutrients; it does not mean energy is created or recycled.",
+      "aiExample": "For this meadow, P-C-D can stand for Plants Cook Dinner. Producers make food using light. Consumers eat. Decomposers break down dead matter and return nutrients to soil. Energy flows through the web and leaves as heat. It is not made from nothing or recycled.",
+      "mapping": "The three letters cue the three jobs in a meadow food web. The kitchen picture links making food, eating, and returning nutrients. It does not mean energy is made from nothing or recycled.",
       "scaffoldStarter": "P ____, C ____, D ____.",
       "scaffoldSteps": [
         "Write the three roles and circle P, C, D.",
@@ -117,8 +117,8 @@
       "factVerified": false,
       "type": "chunking",
       "mode": "scaffolded",
-      "aiExample": "Chunk it as a shrinking stack: 1,000 grass units, 100 grasshopper units, 10 mouse units, 1 hawk unit. Each floor of the stack is one tenth of the floor below.",
-      "mapping": "The shrinking stack represents relative energy amounts in this chosen 10% model, not an exact count of organisms in a real food web.",
+      "aiExample": "Picture a shrinking stack: 1,000 grass units, 100 bug units, 10 mouse units, and 1 hawk unit. Each step up holds one tenth of the energy from the step below.",
+      "mapping": "The stack shows how energy drops at each step in a simple 10% model. It is not an exact count of how many animals live in a real food web.",
       "scaffoldStarter": "1,000 ____, 100 ____, 10 ____, 1 ____.",
       "scaffoldSteps": [
         "Choose four organisms from one food chain, producer first.",
@@ -190,8 +190,8 @@
       "factVerified": true,
       "type": "story-chain",
       "mode": "scaffolded",
-      "aiExample": "No wolves → more elk → bare riverbanks → no willow for beavers, no cover for songbirds → crumbling banks. Wolves back → fewer elk by the rivers → willows return → beavers and birds return → banks hold.",
-      "mapping": "Each arrow is one connection in the web. Reading the chain forward and backward shows the same species list moving in opposite directions, which is the lesson: no change happens alone.",
+      "aiExample": "No wolves → more elk → bare stream banks → no willow for beavers, no cover for birds → banks wash away. Wolves come back → fewer elk by streams → willows grow back → beavers and birds return → banks hold.",
+      "mapping": "Each arrow is one link in the web. Reading the chain forward and back shows the same list moving two ways. One change pulls on the whole web.",
       "scaffoldStarter": "No ____ → more ____ → ____ → ____.",
       "scaffoldSteps": [
         "Start with the species that was removed.",

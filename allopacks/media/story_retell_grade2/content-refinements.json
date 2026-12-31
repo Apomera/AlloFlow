@@ -3,7 +3,7 @@
     "resourceId": "st-directions",
     "path": "data.body",
     "from": "**Due:** (your teacher will tell you)\n\nWhen someone asks what a book was about, it is easy to say \"it was good\" and get stuck. This week you learn a way to tell it back that always works.\n\n1. Read **Three Parts of Every Story**.\n2. Learn the words in **Story Words**, then win the **Crossword** and the **Matching** game.\n3. Keep the **Retell It in Three Parts** chart where you can see it.\n4. Sort the cards in **Beginning, Middle, or End?**\n5. Use the **Retelling Frames** out loud with a partner before you write anything.\n6. Take **Story Check**.\n7. Lock it in with **Remember the Three Parts**.\n8. Peek at **Story Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Retelling Card for a Reading Buddy** — make something a younger kid can really use.\n\nYour job this week: retell one book out loud to somebody at home, in order, without skipping the middle. 📚\n\nPicture panels: Meet the story; Trouble and attempts; An ending; Retell and check. Pictures support the lesson text and do not replace decoding or evidence from narration. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.",
-    "to": "**Due:** (your teacher will tell you)\n\nWhen someone asks what a book was about, it is easy to say \"it was good\" and get stuck. This week you learn a useful way to organize a retelling.\n\n1. Read **Retell a Story in Three Parts**.\n2. Learn the words in **Story Words**, then win the **Crossword** and the **Matching** game.\n3. Keep the **Retell It in Three Parts** chart where you can see it.\n4. Sort the cards in **Beginning, Middle, or End?**\n5. Use the **Retelling Frames** out loud with a partner before you write anything.\n6. Take **Story Check**.\n7. Lock it in with **Remember the Three Parts**.\n8. Peek at **Story Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Retelling Card for a Reading Buddy** — make something a younger kid can really use.\n\nYour job this week: retell one book out loud to somebody at home, in order, without skipping the middle. 📚\n\nPicture panels: Meet the story; Trouble and attempts; An ending; Retell and check. Pictures support the lesson text and do not replace decoding or evidence from narration. Key lesson word-part examples have native editable labels; other schematic marks illustrate organization. Read sort statements in their supplied context. Educator review is pending.\n\nSort context: Sam receives a bike on a summer morning in his driveway. Its wheel wobbles; trying to straighten it himself does not work. He stops riding. His aunt helps repair it and checks that it is safe. He reaches the park, puts away the wrench and thanks her. Sort the cards within this sequence, not by assuming a bicycle or wrench always belongs in one story part."
+    "to": "## Tell how a problem gets solved\n\nI can retell a story in order. First, a bird builds a nest. Next, the wind blows it down. Last, the bird rebuilds it in a sheltered spot.\n\n**Your turn**\n\nAda brings a puppy home. It chews her shoe. Ada gives it a rope toy, and the puppy chews that instead. Use the shoe picture, draw three scenes or tell the story in order.\n\n**Check your thinking**\n\nDid you include the problem in the middle? Show how Ada’s idea helped at the end.\n\nYou can use paper or share your idea in your own way. You can stop here.\n\n## More practice\n\n**Due:** (your teacher will tell you)\n\nWhen someone asks what a book was about, it is easy to say \"it was good\" and get stuck. This week you learn a useful way to organize a retelling.\n\n1. Read **Retell a Story in Three Parts**.\n2. Learn the words in **Story Words**. For extra practice, try **Crossword** with a helper or play **Matching**. On paper, sketch or explain one term in your own words.\n3. Keep the **Retell It in Three Parts** chart where you can see it.\n4. Sort the cards in **Beginning, Middle, or End?**\n5. Use the **Retelling Frames** to draw, sign, write or tell what happens.\n6. Take **Story Check**.\n7. Review with **Remember the Three Parts**.\n8. Peek at **Story Questions Kids Ask** if something is bugging you.\n9. Finish with **Design: A Retelling Card for a Reading Buddy** — make something a younger kid can really use.\n\nChoose a story in class or at home. Retell it in order. Use three pictures, words or a communication device.\n\nPicture panels: Meet the story; Trouble and attempts; An ending; Retell and check. Pictures support the lesson text and do not replace decoding or evidence from narration. Educator review is pending.\n\nSort context: Sam receives a bike on a summer morning in his driveway. Its wheel wobbles; trying to straighten it himself does not work. He stops riding. His aunt helps repair it and checks that it is safe. He reaches the park, puts away the wrench and thanks her. Sort the cards within this sequence, not by assuming a bicycle or wrench always belongs in one story part."
   },
   {
     "resourceId": "st-reading",
@@ -213,25 +213,25 @@
     "resourceId": "st-quiz",
     "path": "data.questions.0.question",
     "from": "Which part tells you who the character is and where they are?",
-    "to": "In our three-part practice frame, which part introduces the character and setting?"
+    "to": "“Ada lives with her puppy in a blue house.” Where does this fit our story plan?"
   },
   {
     "resourceId": "st-quiz",
     "path": "data.questions.3.options.1",
     "from": "The end stops making sense if it comes first",
-    "to": "It helps listeners follow how one event leads to another"
+    "to": "To show what led to what"
   },
   {
     "resourceId": "st-quiz",
     "path": "data.questions.3.correctAnswer",
     "from": "The end stops making sense if it comes first",
-    "to": "It helps listeners follow how one event leads to another"
+    "to": "To show what led to what"
   },
   {
     "resourceId": "st-quiz",
     "path": "data.questions.4.question",
     "from": "Where in a sentence is a story most likely to turn?",
-    "to": "Where in a story can a clue word like \"but\" show that events are changing (even though it is not a strict rule)?"
+    "to": "“Ada wants to play, but it starts to rain.” Which word signals a change?"
   },
   {
     "resourceId": "st-quiz",

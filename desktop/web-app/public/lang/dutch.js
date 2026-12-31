@@ -7060,7 +7060,12 @@
       "whisper_ready": "✓ Whisper is klaar",
       "whisper_speech_recognition": "Spraakherkenning met Whisper",
       "whisper_unavailable_for_this_language": "Whisper is niet beschikbaar voor deze taal"
-    }
+    },
+    "practice_files": "Snelle oefenbestanden",
+    "practice_web_hint": "Maak de eerste keer verbinding. Sla de starter en je oefenbestand apart op voor offline gebruik.",
+    "practice_desktop_hint": "Oefentools zijn op dit apparaat inbegrepen. Sla het oefenbestand op om het offline te gebruiken.",
+    "practice_open_saved": "Een opgeslagen oefenbestand openen",
+    "practice_same_tab": "Tools in dit tabblad openen"
   },
   "guided": {
     "indicator_title": "Begeleide Modus",
@@ -15788,7 +15793,8 @@
     "study_sheet_fold_note": "Vouw de pagina langs de stippellijn naar achteren om de betekenissen te verbergen. Zeg elke betekenis en controleer daarna.",
     "study_sheet_customize_label": "Studieblad aanpassen",
     "study_sheet_customize": "Aanpassen",
-    "study_sheet_options": "Tonen op het studieblad"
+    "study_sheet_options": "Tonen op het studieblad",
+    "sort_filter": "Sorteren & filteren"
   },
   "text_tools": {
     "click_to_add": "Klik om toe te voegen aan woordenlijst",
@@ -17838,7 +17844,16 @@
     "original_reading": "Originele tekst",
     "turn_off": "Uitschakelen",
     "compact_audio_fast_tip": "Snellere voorbereiding voor Engels zonder cloudtegoed te gebruiken?",
-    "compact_audio_use_fast": "Heart Fast gebruiken (~2.3 MB)"
+    "compact_audio_use_fast": "Heart Fast gebruiken (~2.3 MB)",
+    "role_linked_original": "Er is een opgeslagen origineel gekoppeld. Vergelijk dit vóór het delen.",
+    "role_source_unverified": "De opgeslagen bron kon niet worden geverifieerd. Controleer deze vóór het delen.",
+    "role_source_ambiguous": "Meerdere bronnen komen overeen met deze verwijzing. Controleer de opgeslagen leesteksten vóór het delen.",
+    "review_saved_readings": "Opgeslagen leesteksten vergelijken",
+    "review_choose_reading": "Kies een opgeslagen leestekst",
+    "review_selected_reading": "Geselecteerde leestekst",
+    "review_source_help": "Open de bijbehorende leestekst in je les of voeg de oorspronkelijke tekst toe. Controleer daarna beide versies vóór het delen.",
+    "student_source_missing": "Origineel niet vastgelegd.",
+    "offline_reading_downloaded": "HTML van de offline leesversie gedownload."
   },
   "quiz": {
     "live_student": {
@@ -18306,7 +18321,8 @@
       "saving": "Je antwoorden worden opgeslagen…",
       "submission_failed": "Je toets is niet ingediend, omdat deze browser hem niet kon opslaan. Laat deze pagina open, download je concept of probeer opnieuw in te dienen zodra lokaal opslaan weer kan.",
       "unsaved": "Je nieuwste antwoorden zijn niet op dit apparaat opgeslagen.",
-      "use_saved": "Opgeslagen antwoorden gebruiken"
+      "use_saved": "Opgeslagen antwoorden gebruiken",
+      "label": "Quizconcept"
     },
     "earlier_version_note": "Je opgeslagen werk van een eerdere versie van deze opdracht kun je downloaden. De vragen zijn veranderd, daarom zijn deze antwoorden apart bewaard.",
     "earlier_work_note": "Er is eerder opgeslagen werk voor deze vragenset. Het hoort mogelijk bij een andere opdracht of een eerdere versie en is daarom niet aan deze poging toegevoegd.",
@@ -18486,7 +18502,8 @@
       "confidence_need_support": "Ik heb hulp nodig",
       "confidence_unsure_now": "Ik twijfel",
       "selected": "Geselecteerd",
-      "skipped": "Antwoord overgeslagen"
+      "skipped": "Antwoord overgeslagen",
+      "next_unanswered": "Volgende onbeantwoorde"
     },
     "student_view_help": "Beantwoord de vragen hieronder. Je kunt je antwoorden vóór het inleveren nog nakijken.",
     "student_view_title": "Jouw toets",
@@ -19158,7 +19175,58 @@
     "solution_list": "Oplossingenlijst",
     "total_score": ":score van :maxScore juist",
     "your_reflection_aria": "Jouw reflectie",
-    "your_result": "Jouw resultaat:"
+    "your_result": "Jouw resultaat:",
+    "teacher_actions": "Presenteren, spelen, bewerken & antwoordsleutel",
+    "change_review": {
+      "conflict": "De antwoordtekst en het opgeslagen keuzenummer komen niet overeen. Controleer de antwoordsleutel voor deze vraag.",
+      "review_suggestion": "Voorgestelde sleutel voor V{n} bekijken",
+      "check": "Alleen V{n} controleren",
+      "rewrite": "Alleen V{n} herschrijven",
+      "correct": "Sleutel voor V{n} corrigeren",
+      "compare": "Wijzigingen vergelijken",
+      "all": "Hele toets herstellen",
+      "whole_warning": "Hiermee kunnen alle vragen, antwoordopties en toelichtingen worden herschreven. Je kunt de voorgestelde toets vergelijken voordat je opslaat.",
+      "media": "Ingesloten bestand",
+      "type": "Vraagtype",
+      "prompt": "Vraag",
+      "position": "Nummer van het juiste antwoord",
+      "answers": "Juiste antwoorden",
+      "explanation": "Uitleg",
+      "rationale": "Onderbouwing",
+      "feedback": "Feedback",
+      "option_feedback": "Feedback per antwoordoptie",
+      "previous_check": "Vorige feitencontrole",
+      "verdict": "Controlestatus",
+      "concept": "Begrip",
+      "updated": "{name} (bijgewerkt)",
+      "question": "Vraag {n}",
+      "all_title": "Hele toets bekijken",
+      "item_title": "Wijzigingen aan vraag {n} bekijken",
+      "count": "{changed} vragen gewijzigd of toegevoegd. Controleer elke wijziging voordat je opslaat.",
+      "limited": "Alleen vraag {n} wordt gewijzigd. Alle andere vragen blijven zoals ze zijn.",
+      "verify_note": "Controleer of de uitleg en de feedback bij de opties nog bij het antwoord passen. Voer de feitencontrole opnieuw uit om de nieuwe sleutel te verifiëren.",
+      "drafted": "De vorige controle leverde deze conceptuitleg op. Bewerk deze voordat je hem met leerlingen deelt.",
+      "reuse": "Vorige controle als concept gebruiken",
+      "restore_note": "Oorspronkelijke uitleg gebruiken",
+      "removal": "Ik heb de uitleg of feedback bekeken die wordt verwijderd.",
+      "stale": "Deze vraag of toets is tijdens het bekijken gewijzigd. Sluit deze vergelijking en begin opnieuw.",
+      "saving": "Opslaan…",
+      "save_all": "Alle wijzigingen opslaan",
+      "failed": "De wijziging kon niet worden geverifieerd. Je huidige werk is behouden. Open de vraag opnieuw om het nog eens te proberen.",
+      "invalid": "De voorgestelde vragen voldeden niet aan de controles voor de antwoordsleutel of indeling. Je toets is behouden.",
+      "restored": "Origineel hersteld.",
+      "unconfirmed": "De wijziging is nog niet bevestigd. Controleer de huidige vraag voordat je het opnieuw probeert.",
+      "saved_all": "Wijzigingen toegepast op deze toets.",
+      "saved": "Wijzigingen toegepast op vraag {n}.",
+      "undo_all": "Alle wijzigingen ongedaan maken",
+      "undo": "Vraag {n} ongedaan maken",
+      "incomplete": "Het antwoord was onvolledig of veranderde de samenstelling van de vragen. Je oorspronkelijke toets is behouden.",
+      "compare_checks": "Controles voor V{n} vergelijken",
+      "earlier_check": "Eerdere formulering gebruiken",
+      "latest_check": "Nieuwste formulering gebruiken",
+      "check_diff": "Formulering van de feitencontrole",
+      "note_only": "Bekijk de uitleg voordat je deze met leerlingen deelt. Als je hier opslaat, blijven het huidige antwoord en de nieuwste controle behouden."
+    }
   },
   "outline": {
     "title": "Visuele organizer",
@@ -20058,7 +20126,28 @@
     "adapt_only_original": "Alleen in het origineel",
     "adapt_only_adapted": "Alleen in de aanpassing",
     "adapt_review_more": "en nog {count}",
-    "edit_original_note": "Het bewerken van het origineel verandert de brontekst. Kies Klaar en pas het leesniveau aan om een aparte kopie te maken."
+    "edit_original_note": "Het bewerken van het origineel verandert de brontekst. Kies Klaar en pas het leesniveau aan om een aparte kopie te maken.",
+    "fit_both": "Beide schattingen",
+    "fit_review": "Leesvereisten",
+    "fit_status_above": "Boven doelbereik",
+    "fit_status_within": "Binnen doelbereik",
+    "fit_status_below": "Onder doelbereik",
+    "fit_reference": "Doelbereik {range}",
+    "fit_details": "Gemiddelde zins- en woordlengte",
+    "fit_next": "Probeer dit",
+    "fit_split": "Pauzeer na elke gedachte in een lange zin. Vraag leerlingen deze in eigen woorden te herhalen voordat jullie verder lezen.",
+    "fit_term": "Introduceer “{term}” vóór het lezen met een voorbeeld. Vraag leerlingen het woord in de context te vinden.",
+    "fit_background": "Vraag vóór het lezen wat leerlingen al weten over “{term}”.",
+    "fit_background_general": "Verken samen de hoofdgedachte en vraag welke woorden uitleg nodig hebben.",
+    "fit_connect": "Vraag leerlingen om “{term}” in hun eigen woorden uit te leggen.",
+    "fit_extend": "Vraag leerlingen welke details de hoofdgedachte ondersteunen en hoe ze met elkaar samenhangen.",
+    "fit_contrast": "De schattingen lopen uiteen.",
+    "fit_checked": "Gedetailleerde controle",
+    "fit_check_first": "Vraag leerlingen een kort fragment samen te vatten voordat je besluit of je het wilt aanpassen.",
+    "fit_average_words": "Zinnen bevatten gemiddeld {value} woorden. Streef naar ongeveer {max} of minder.",
+    "fit_average_syllables": "Woorden bevatten gemiddeld {value} lettergrepen. Streef naar ongeveer {max} of minder.",
+    "brief_html_downloaded": "HTML van de analyse-samenvatting gedownload.",
+    "reading_copy_html_downloaded": "HTML van de leesversie gedownload."
   },
   "udl_advice": {
     "title": "UDL-strategie",
@@ -22018,7 +22107,12 @@
       "left_out_add_teacher_copy": "Docentversie toevoegen",
       "left_out_interactive": "(interactief: exporteert vanuit de eigen tool)",
       "left_out_details": "Details",
-      "left_out_dismiss": "Deze melding verbergen"
+      "left_out_dismiss": "Deze melding verbergen",
+      "preview_estimate": "Geschat voorbeeld",
+      "preview_pages": "Voorbeeldpagina's",
+      "print_page_hint": "Voorbeeldpagina's zijn schattingen. Controleer het definitieve aantal pagina's in het afdrukvenster.",
+      "review_resources": "Materialen bekijken ({included} van {total})",
+      "more_tabs": "Meer tabbladen"
     },
     "e_g_500": "bijv. 500",
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
@@ -26343,7 +26437,8 @@
     "ppt_skipped": "{count} bron(nen) hebben geen diaformaat en zijn weggelaten uit de presentatie: {titles}. Gebruik hiervoor de HTML-export.",
     "ppt_teacher_only_left_out": "Dit is een leerlingpresentatie, dus {count} docentbron(nen) zijn weggelaten: {titles}. Schakel Docentsleutel in om ze op te nemen.",
     "qti_images_omitted": "{count} afbeelding(en) konden niet worden meegepakt (alleen afbeeldingen die in de quiz zijn opgeslagen kunnen mee), waardoor die vragen of keuzes zonder afbeelding verschijnen.",
-    "qti_images_packaged": "{count} afbeelding(en) zijn verpakt in dit QTI-bestand. Controleer ze na het importeren, want sommige LMS'en importeren geen quizafbeeldingen."
+    "qti_images_packaged": "{count} afbeelding(en) zijn verpakt in dit QTI-bestand. Controleer ze na het importeren, want sommige LMS'en importeren geen quizafbeeldingen.",
+    "ims_key_strip_stopped": "IMS-export gestopt: kon niet bevestigen dat de antwoordsleutels van de docent zijn verwijderd."
   },
   "output": {
     "this_activity": "Deze activiteit",
@@ -26965,12 +27060,25 @@
       "desktop_title": "Desktop-LAN, lokaal voorbeeld en server van het schooldistrict",
       "desktop": "Kies in het bedieningscentrum van de desktopapp LAN voor een klas op een bereikbaar lokaal netwerk. Dezelfde wifinaam garandeert geen toegang. Het lokale voorbeeld is om alleen te oefenen. De districtserver is een toekomstige optie.",
       "offline_title": "Geen liveverbinding nodig",
-      "offline": "Gebruik voor zelfstandig werk hieronder een lesbestand of afdrukpakket. Leerlingen werken in eigen tempo zonder live deelnemerslijst of automatisch inleveren."
+      "offline": "Gebruik voor zelfstandig werk hieronder een lesbestand of afdrukpakket. Leerlingen werken in eigen tempo zonder live deelnemerslijst of automatisch inleveren.",
+      "canvas_help": "Richtlijnen van Google voor delen in Canvas",
+      "canvas_materials": "Gebruik hier alleen openbaar lesmateriaal. Laat namen en leerlinggegevens weg.",
+      "canvas_options": "Kies voor leerlingenwerk Offline Pakketten of een door het schoolbestuur beheerde Apps Script-postbus of domeinportaal.",
+      "canvas_public": "Iedereen met de openbare link naar deze Canvas-app voor meerdere gebruikers kan de gedeelde gegevens bekijken of wijzigen. Je schoolbestuur beheert deze Canvas-database niet."
     },
     "how_to_share_badge": "Hoe wil je delen?",
     "section_canvas_live": "Live in Gemini Canvas",
     "section_school_server": "Schoolserver of lokaal netwerk",
-    "other_ways_summary": "Andere manieren om live les te geven of te delen"
+    "other_ways_summary": "Andere manieren om live les te geven of te delen",
+    "switch_check_file": "Controleer of je bestand is gedownload voordat je weggaat. Annuleer om je huidige werk open te houden.",
+    "switch_join": "Deelnemen aan nieuwe klas",
+    "switch_join_title": "Klaar om deel te nemen aan de nieuwe klas?",
+    "switch_save_file": "Mijn werk opslaan",
+    "switch_save_message": "Door deel te nemen aan de nieuwe klas worden de materialen en antwoorden op dit tabblad vervangen. Bestanden die je al hebt opgeslagen, blijven op je apparaat staan.",
+    "switch_save_title": "Je werk opslaan voordat je van klas wisselt?",
+    "switch_without_saving": "Deelnemen zonder op te slaan",
+    "timer_paused": "Gepauzeerd",
+    "timer_sync_failed": "De klastimer kon niet worden gesynchroniseerd. Controleer je verbinding en klik daarna op pauzeren en hervatten."
   },
   "student": {
     "save_banner_title": "Bewaar je voortgang",
@@ -31206,7 +31314,23 @@
       "waiting_its_turn": "Wacht op zijn beurt…",
       "you_can_begin_now_or_generate": "Je kunt nu beginnen of de overige portretten genereren voor sterkere visuele samenhang.",
       "your_cast_is_ready": "Je personages zijn klaar."
-    }
+    },
+    "class_vote_ai_disabled_toast": "Klasstemming blijft AAN terwijl Leerling-AI is uitgeschakeld (schakel Leerling-AI in bij de sessie-instellingen voor individuele leerlingavonturen).",
+    "teacher_key_panel_aria": "Privé-antwoordsleutel en misvattingen voor de docent",
+    "filter_source_paragraphs_aria": "Alinea's van de brontekst filteren",
+    "filter_source_placeholder": "Zoek een trefwoord of ¶-nummer...",
+    "clear_source_filter_aria": "Filter voor bronalinea's wissen",
+    "rationale_placeholder": "Optioneel: In ¶__ legt de tekst uit..., dus deze keuze vermijdt...",
+    "live_rationale_check_aria": "Live controle van onderbouwing",
+    "live_draft_check_aria": "Live controle van concept",
+    "class_vote_ballot_aria": "Stembiljet voor klasstemming",
+    "send_idea_teacher_aria": "Geschreven idee naar docent sturen",
+    "write_idea_placeholder": "Schrijf je idee voor de volgende stap...",
+    "write_idea_aria": "Schrijf je idee voor de volgende stap",
+    "class_ideas_voting_aria": "Klasideeën en voorkeurstemmen",
+    "voting_method_aria": "Stemmethode",
+    "voting_timer_aria": "Stemtimer",
+    "vote_timer_aria": "Timer voor stemronde"
   },
   "grades": {
     "k": "Kleuterklas",
@@ -31890,7 +32014,8 @@
     "guided_resume_short": "Begeleid hervatten",
     "guided_resume_step": "Stap {n}",
     "reading_tools_open": "Leeshulpmiddelen openen",
-    "reading_tools_close": "Leeshulpmiddelen sluiten"
+    "reading_tools_close": "Leeshulpmiddelen sluiten",
+    "setup_wizard": "Installatiewizard"
   },
   "about": {
     "title": "Over AlloFlow",
@@ -37375,7 +37500,27 @@
     "book_expand": "Werk tonen",
     "book_delete": "Verwijderen uit lokale cijferlijst",
     "book_empty": "Nog geen opgeslagen cijfers. Beoordeel enkele inleveringen en klik op \"💾 Alle beoordeelde opslaan\" of op de knop \"Opslaan in cijferlijst\" per rij om deze lijst te vullen.",
-    "rehearsal_material": "Instructies om te oefenen"
+    "rehearsal_material": "Instructies om te oefenen",
+    "ph_course": "bijv. Rekenen groep 6",
+    "ph_sender": "bijv. Meneer Alvarez",
+    "ph_student_note": "bijv. [Student] bracht doordachte ideeën in tijdens ons tweegesprek.",
+    "ph_family_action": "bijv. Wilt u het leeslogboek vóór vrijdag ondertekenen en terugsturen, of laat het weten als u liever belt.",
+    "ph_lesson_topic": "bijv. Meertraps oefening met breuken en afrondende check",
+    "ph_video_title": "bijv. Hoe de waterkringloop werkt",
+    "ph_transcript": "Plak hier zinnen uit het transcript om vragen en een antwoordsleutel te genereren...",
+    "ph_concepts": "bijv. Gelijkwaardige breuken, zwaartekracht, overtuigend bewijs",
+    "ph_interests": "bijv. Voetbal, bakken, videogames, getijden van Casco Bay",
+    "ph_objective": "bijv. Oorzaak en gevolg uitleggen met één voorbeeld",
+    "ph_criteria": "bijv. Duidelijkheid van de stelling, bewijs uit primaire bronnen, tegenargument, taalverzorging",
+    "ph_writing_sample": "Plak hier geanonimiseerd schrijfwerk van een leerling voor Tops, Tips en Concrete vervolgstappen...",
+    "ph_standard": "bijv. MS-PS1-4: Ontwikkel een model dat veranderingen in deeltjesbeweging, temperatuur en aggregatietoestand van een zuivere stof voorspelt en beschrijft...",
+    "ph_dok_topic": "bijv. Primaire bronnen over burgerrechten, lineaire hellingen, waterkringloop",
+    "ph_dok_excerpt": "Plak een kort fragment of belangrijke lesfeiten om de DOK 1–4-vragen op te baseren...",
+    "ph_unit_topics": "bijv. Breuken, ecosystemen, Amerikaanse Revolutie",
+    "ph_vocab_words": "bijv. teller, noemer, gelijkwaardig, referentiepunt",
+    "ph_unit_title": "bijv. Hoofdstuk 4 Gelijkwaardige breuken",
+    "ph_coach_topic": "bijv. Gelijkwaardige breuken, Harriet Tubman, betoog herzien",
+    "ph_learner_seat": "bijv. Plaats 14 of Leerling A"
   },
   "report_writer": {
     "loading": "Report Writer wordt geladen...",
@@ -38123,7 +38268,9 @@
     "source_sentence_label": "Bronzin:",
     "aria_edit_fact_chunk": "Dit feit bewerken",
     "aria_section_title": "Titel van sectie {num}",
-    "how_this_was_checked": "Hoe dit is gecontroleerd"
+    "how_this_was_checked": "Hoe dit is gecontroleerd",
+    "toast_json_size_limit": "Rapport-JSON overschrijdt de limiet van 2 MB",
+    "toast_could_not_read_file": "Kan bestand niet lezen"
   },
   "learning_hub": {
     "title": "Leertools",
@@ -39870,7 +40017,10 @@
     "vision_model_aria": "Visueel AI-model",
     "vision_model_hint": "(beeldanalyse / OCR)",
     "vision_model_label": "Visueel model",
-    "personal_key_notice": "Je sleutel is alleen voor eigen gebruik. Leerlingen dienen AI te gebruiken via het Gemini-account van je school, met goedkeuring van het schoolbestuur."
+    "personal_key_notice": "Je sleutel is alleen voor eigen gebruik. Leerlingen dienen AI te gebruiken via het Gemini-account van je school, met goedkeuring van het schoolbestuur.",
+    "key_terms_education": "Google AI Studio is een aanvullende dienst buiten de verwerkersovereenkomst (DPA) van Google Workspace for Education. Voor de sleutels gelden afzonderlijke voorwaarden van de Gemini Developer API. In het gratis US-niveau kunnen mensen prompts en antwoorden beoordelen, en Google kan deze gebruiken om modellen te verbeteren. Stuur nooit gegevens waarmee leerlingen te identificeren zijn, zelfs niet als facturering is ingeschakeld.",
+    "key_terms_link": "Lees de Gemini API-voorwaarden van Google",
+    "key_terms_unlocked": "Deze browser kan een sleutel zonder versleuteling opslaan. Gebruik alleen een goedgekeurd privéapparaat en verwijder je sleutel na gebruik."
   },
   "diff_view": {
     "title": "Bron-PDF ↔ Geremedieerde HTML · Verschil",
@@ -41252,7 +41402,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Cinematic Studio",
+    "submission_inbox_title": "Inleverpostvak",
+    "reading_no_match": "Ik kon nog geen goede overeenkomst vinden",
+    "reading_match": "Ik heb een goede overeenkomst gevonden",
+    "reading_index_loading": "De bibliotheekindex wordt nog geladen. Probeer dat onderwerp over een moment opnieuw.",
+    "stem_named_unavailable": "Deze versie kan niet rechtstreeks naar een genoemde tool springen.",
+    "stem_name_prompt": "Noem een tool, dan kan ik er rechtstreeks naartoe gaan.",
+    "stem_catalog_unavailable": "De toolcatalogus was niet beschikbaar, dus blader door de lijst.",
+    "word_sounds_goal_request": "Woordklanken wordt geopend met jouw doelen bij 'Beschrijf je doelen'. Druk op 'Les voorstellen' en bekijk het voorstel voordat je het gebruikt.",
+    "canvas_setup_request": "AI instellen wordt geopend. De eerste kaart legt uit hoe je AlloFlow in Gemini Canvas gebruikt zonder installatie.",
+    "block_suggestions_request": "Documentbouwer wordt geopend. Kijk naar 'Bloksuggesties' in het gemarkeerde paneel bovenaan.",
+    "poll_review_before_broadcast": "Bekijk de peiling voordat je deze verstuurt. Er is nog niets verzonden."
   },
   "palette": {
     "aria": "AlloFlow-opdrachtenpalet",
@@ -41316,7 +41478,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "over",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -43508,7 +43670,14 @@
     "offline_hint": "Bewerken zet delen uit. Dit apparaat bewaart mogelijk een concept. Controleer je werk voordat je het deelt.",
     "offline_withheld": "Deze tekst wordt weggelaten uit je volgende inlevering en afdruk.",
     "offline_shared": "Deze tekst wordt opgenomen. Eerdere kopieën bewaren wat je toen hebt gedeeld.",
-    "offline_app_goal": "Voltooi spel- en XP-doelen in AlloFlow. Ze tellen niet mee voor deze papieren of offline checklist."
+    "offline_app_goal": "Voltooi spel- en XP-doelen in AlloFlow. Ze tellen niet mee voor deze papieren of offline checklist.",
+    "audio_muted": "Het geluid staat uit. Zet voorlezen aan in AlloFlow om te luisteren.",
+    "audio_unavailable": "Voorlezen is nu niet beschikbaar. Probeer het opnieuw of lees de tekst op het scherm.",
+    "listen_to_task": "Luister naar de opdracht",
+    "offline_html": "voor offline gebruik (HTML)",
+    "open_picture": "Afbeelding openen",
+    "save_checklist": "Controlelijst opslaan",
+    "short_goal": "Kort lesdoel"
   },
   "universal": {
     "report_language_note": "Rapporten voor leerkrachten, zoals de broncontrole, gebruiken de taal van de app.",
@@ -49928,7 +50097,8 @@
     "role_teacher_lower": "docenten",
     "section_all": "Alle",
     "read_a_book": "Lees een boek",
-    "explore_a_lab": "Verken een lab"
+    "explore_a_lab": "Verken een lab",
+    "ai_tools_unavailable": "Tools die AI vereisen zijn in deze sessie verborgen."
   },
   "lesson_import": {
     "activities_description": "Dia's en bronmateriaal worden geïmporteerd, maar eigen peilingen, woordwolken, tekenopdrachten, AI-feedback en antwoordgegevens niet. Maak die opnieuw als AlloFlow-activiteiten en start ze tijdens het lesgeven vanuit het Live-dashboard.",
@@ -55079,7 +55249,28 @@
     "aac_fitzgerald_key_colors_title": "Kleurcodeer randen van AAC-vakken volgens de woordsoorten van de Modified Fitzgerald Key",
     "copy_sentence_title": "Kopieer deze symbolenzin om te plakken in documenten of chat",
     "close_word_forms_bar_aria": "Balk met woordvormen sluiten",
-    "show_word_forms_title": "Woordvormen tonen (meervouden, werkwoordstijden)"
+    "show_word_forms_title": "Woordvormen tonen (meervouden, werkwoordstijden)",
+    "vs_open_aria": "Visuele ondersteuning en taakanalyse openen",
+    "vs_exported_html_toast": "Afdrukbare HTML zonder scripts geëxporteerd ({file})",
+    "vs_back_quick_boards_aria": "Terug naar Snelle borden",
+    "vs_tools_group_aria": "Hulpmiddelen voor visuele ondersteuning",
+    "vs_learner_code_aria": "Pseudoniem voor leerlingcode",
+    "vs_language_aria": "Taal voor visuele ondersteuning",
+    "vs_first_panel_aria": "Label voor het vak 'Eerst' van Eerst-Dan",
+    "vs_then_panel_aria": "Label voor het vak 'Dan' van Eerst-Dan",
+    "vs_export_first_then_aria": "Afdrukbare Eerst-Dan-HTML exporteren",
+    "vs_schedule_title_aria": "Titel van dagelijks visueel schema",
+    "vs_schedule_steps_aria": "Stappen van dagelijks visueel schema",
+    "vs_export_schedule_aria": "Afdrukbare HTML voor dagelijks visueel schema exporteren",
+    "vs_reinforcement_target_aria": "Beloningsdoel",
+    "vs_token_goal_aria": "Positief doel voor tokens",
+    "vs_token_slot_aria": "Visueel tokenvak {index} van {total}",
+    "vs_export_token_aria": "Afdrukbare HTML voor tokeneconomie exporteren",
+    "vs_ta_title_aria": "Titel van taakanalyseroutine",
+    "vs_chaining_method_aria": "Ketenmethode",
+    "vs_ta_steps_aria": "Stappen van taakanalyse",
+    "vs_ta_step_prompt_aria": "Ondersteuningsniveau voor stap {step} {trial}",
+    "vs_export_ta_aria": "Afdrukbare HTML voor gegevensblad taakanalyse exporteren"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Controleren wat AI ontvangt",
@@ -57094,7 +57285,8 @@
     "find_resource": "Zoek een leermiddel",
     "result_count": "Gevonden leermiddelen: {count}",
     "no_results": "Geen overeenkomende leermiddelen",
-    "show_more": "Meer tonen"
+    "show_more": "Meer tonen",
+    "next_activity": "Volgende activiteit"
   },
   "resource_read_aloud": {
     "cancel": "Opslaan annuleren",
@@ -58341,7 +58533,55 @@
     "packet_word_work": "Offline woordoefening",
     "packet_work_tip": "Kies leswoorden en download daarna het pakket. Open ingeleverde bestanden en een lijst met codenamen in Resultaten optellen. Alleen de totalen komen terug naar dit tabblad wanneer jij dat kiest.",
     "packet_prepare": "Pakket voorbereiden",
-    "packet_review": "Resultaten optellen"
+    "packet_review": "Resultaten optellen",
+    "guide_more_tasks": "Meer onderwijstaken",
+    "guide_hide_tasks": "Onderwijstaken verbergen",
+    "start_material_hint": "Plak tekst, upload een bestand of gebruik een link of onderwerp.",
+    "start_tool_hint": "Probeer woordenschat, een quiz of rekenen zonder leestekst.",
+    "resume_lesson": "Les hervatten",
+    "example_kept_work": "Je werk staat er nog. Start een nieuwe les om het voorbeeld te proberen.",
+    "replace_source_sample": "Je tekst vervangen door deze voorbeeldtekst?",
+    "delivery_stale": "De les is gewijzigd. Controleer de lijst en selecteer de materialen opnieuw.",
+    "delivery_no_document": "Selecteer minstens één materiaal met het label Documentbouwer om een documentvoorbeeld te bekijken.",
+    "delivery_unavailable": "Een leerlinglink is voor deze selectie niet beschikbaar. Kies materialen met het label Leerlinglink of gebruik een documentvoorbeeld.",
+    "delivery_limit": "Kies minder materialen. Een leerlinglink kan maximaal 25 onderdelen bevatten, inclusief gekoppelde leesteksten en activiteiten.",
+    "delivery_cross_unit": "Een gekoppeld materiaal hoort bij een andere eenheid. Schakel over naar 'Alle eenheden' om het te bekijken, of deselecteer de activiteit die het nodig heeft.",
+    "delivery_count": "{selected} van {total} geselecteerd",
+    "delivery_scope": "Je keuzes gelden voor documentvoorbeelden en leerlinglinks. Andere acties behouden hun eigen instellingen.",
+    "delivery_select": "Materialen kiezen",
+    "delivery_student_only": "Leerlingmaterialen selecteren",
+    "reset": "Herstellen",
+    "glossary_builtin_opt": "Ingebouwd woordenboek (offline)",
+    "done_customizing": "Klaar met aanpassen",
+    "more_settings": "Meer instellingen",
+    "writer_options": "Woordenschat, instructies, leerdoelen en leesniveau",
+    "separate_source_level": "Alleen voor deze tekst een ander leerjaar instellen",
+    "write_ai_target_grade_prefix": "Schrijfniveau:",
+    "open_source_editor": "Volledige editor openen",
+    "upload_formats": "Sleep een document, presentatie, spreadsheet, afbeelding, audio- of videobestand hierheen, of kies een bestand.",
+    "diff_pick_tool": "Kies een activiteit bij Meer opties om deze leerjaren te gebruiken.",
+    "diff_targets": "Bouw elke geselecteerde activiteit voor {grades}.",
+    "saved_default_active": "Opgeslagen klasstandaard: {grade} · {lang}",
+    "defaults_saved": "{grade} · {lang} opgeslagen als standaard voor je Lesplan.",
+    "save_my_default": "{grade} · {lang} opslaan als standaard",
+    "blueprint_refine_summary": "Verfijnen met AlloBot",
+    "blueprint_refine_draft": "Concept",
+    "blueprint_add_more_label": "Voeg iets toe aan deze Blauwdruk of wijzig hem met AlloBot. Kies daarna opnieuw 'Plan uitvoeren': voltooide materialen blijven behouden.",
+    "blueprint_refine_label": "Verfijn deze Blauwdruk met AlloBot (of open de Chat voor vragen en wijzigingen in instellingen):",
+    "blueprint_add_more_placeholder": "bijv. \"voeg een Tijdlijn toe\", \"voeg een tweede quiz toe\" of \"vervang de quiz door een DBQ\"",
+    "blueprint_refine_placeholder": "bijv. \"vervang de quiz door een DBQ\", \"voeg een Tijdlijn toe\" of \"leg meer nadruk op begrijpend lezen\"",
+    "blueprint_refine_cta": "Blauwdruk verfijnen",
+    "more_tool_options_aria": "Opties aanpassen voor {tool}",
+    "delivery_attached": "De leerlinglink bevat ook {titles}.",
+    "delivery_hint": "Kies materialen en indelingen",
+    "research_settings": "Instellingen",
+    "plan_review_passage": "Controleer de nieuwe leestekst voordat de geplande activiteiten worden gemaakt.",
+    "use_one_tool": "Eén tool gebruiken",
+    "add_material_cta": "Materiaal toevoegen →",
+    "choose_tool_cta": "Kies een tool →",
+    "dbq_focus_placeholder": "bijv. Federalisten vs. Antifederalisten",
+    "social_story_focus_placeholder": "bijv. op je beurt wachten, om hulp vragen",
+    "standards_placeholder": "bijv. NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Tekening van leerling",
@@ -63256,7 +63496,10 @@
       "transfer_failed": "Overdracht naar de Rapportageschrijver kon niet worden voltooid."
     },
     "print_packet_aria": "Pakket afdrukken — klinisch observatierapport",
-    "print_packet_title": "Genereert een op zichzelf staande zwart-wit PDF/afdruk van de sessie om in een klinisch rapport te plakken."
+    "print_packet_title": "Genereert een op zichzelf staande zwart-wit PDF/afdruk van de sessie om in een klinisch rapport te plakken.",
+    "incomplete_saved_toast": "Onvolledig beoordelingsverslag opgeslagen zonder interpretatie.",
+    "generate_all_outputs_aria": "Alle vijf uitvoerpanelen tegelijk genereren",
+    "generate_all_outputs_title": "IEP-doelen + aanpassingen + brief aan gezin + overdracht docent + monitoringsplan tegelijk uitvoeren"
   },
   "error_reporter_description_help": "Vermeld geen leerlinggegevens of andere privégegevens. Maximaal 2.000 tekens.",
   "error_reporter_description_label": "Wat is er gebeurd? (optioneel)",
@@ -63413,7 +63656,8 @@
     "type_label": "Type tijdlijn",
     "urgent_short": "vervalt ≤14d",
     "vault_locked": "Ontgrendel de kluis Gevoelige werkruimte voordat u tijdlijnen toevoegt.",
-    "vault_locked_banner": "Gevoelige werkruimte is vergrendeld. Ontgrendel deze voordat u tijdlijnen toevoegt of bewerkt."
+    "vault_locked_banner": "Gevoelige werkruimte is vergrendeld. Ontgrendel deze voordat u tijdlijnen toevoegt of bewerkt.",
+    "import_read_error": "Importeren mislukt: leesfout"
   },
   "timeline_studio": {
     "ai_off": "Handmatig een tijdlijn maken werkt nog steeds wanneer AI niet beschikbaar is.",
@@ -64238,5 +64482,23 @@
     "language_hint": "Stelt spraak en leesrichting in. Behoudt je eigen formulering.",
     "stop_reading": "Stoppen met voorlezen",
     "back_to_prompt": "Terug naar opdracht"
+  },
+  "change_review": {
+    "passage": "Teksten vergelijken",
+    "updated_draft": "Je concept is gewijzigd. Vergelijk de nieuwste tekst met het voorgestelde fragment.",
+    "keep": "Origineel behouden",
+    "save": "Wijzigingen opslaan",
+    "saved": "Nieuw fragment opgeslagen.",
+    "restored": "Oorspronkelijk fragment hersteld.",
+    "undo": "Vervanging ongedaan maken",
+    "redo": "Nieuw fragment opnieuw gebruiken",
+    "no_text": "Geen tekst",
+    "spacing": "Alleen spaties of regeleinden zijn gewijzigd.",
+    "no_changes": "De tekst is ongewijzigd.",
+    "show_full": "Volledige tekst tonen",
+    "show_edits": "Fragmenten tonen",
+    "excerpts": "Ongewijzigde tekst ingekort",
+    "jump_before": "Oorspronkelijke tekst bekijken",
+    "jump_after": "Voorgestelde tekst bekijken"
   }
 }

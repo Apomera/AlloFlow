@@ -7060,7 +7060,12 @@
       "whisper_ready": "✓ Whisper hazır",
       "whisper_speech_recognition": "Whisper ile konuşma tanıma",
       "whisper_unavailable_for_this_language": "Whisper bu dil için kullanılamıyor"
-    }
+    },
+    "practice_files": "Hızlı alıştırma dosyaları",
+    "practice_web_hint": "İlk seferde bağlanın. Çevrimdışı kullanım için başlatıcıyı ve alıştırma dosyanızı ayrı ayrı kaydedin.",
+    "practice_desktop_hint": "Alıştırma araçları bu cihaza dahildir. Çevrimdışı kullanmak için alıştırma dosyasını kaydedin.",
+    "practice_open_saved": "Kayıtlı bir alıştırma dosyasını aç",
+    "practice_same_tab": "Araçları bu sekmede aç"
   },
   "guided": {
     "indicator_title": "Rehberli Mod",
@@ -15788,7 +15793,8 @@
     "study_sheet_fold_note": "Anlamları gizlemek için sayfayı kesikli çizgi boyunca geriye katla. Her anlamı söyle, sonra kontrol et.",
     "study_sheet_customize_label": "Çalışma kâğıdını özelleştir",
     "study_sheet_customize": "Özelleştir",
-    "study_sheet_options": "Çalışma kâğıdında göster"
+    "study_sheet_options": "Çalışma kâğıdında göster",
+    "sort_filter": "Sırala ve filtrele"
   },
   "text_tools": {
     "click_to_add": "Sözlüğe eklemek için tıklayın",
@@ -17838,7 +17844,16 @@
     "original_reading": "Özgün okuma",
     "turn_off": "Kapat",
     "compact_audio_fast_tip": "Bulut kotasını kullanmadan daha hızlı İngilizce hazırlığı ister misiniz?",
-    "compact_audio_use_fast": "Heart Fast Kullan (~2.3 MB)"
+    "compact_audio_use_fast": "Heart Fast Kullan (~2.3 MB)",
+    "role_linked_original": "Kayıtlı bir özgün metin bağlı. Paylaşmadan önce karşılaştırın.",
+    "role_source_unverified": "Kayıtlı kaynak doğrulanamadı. Paylaşmadan önce kontrol edin.",
+    "role_source_ambiguous": "Bu başvuruyla birden fazla kaynak eşleşiyor. Paylaşmadan önce kayıtlı okumaları kontrol edin.",
+    "review_saved_readings": "Kayıtlı okumaları karşılaştır",
+    "review_choose_reading": "Kayıtlı bir okuma seçin",
+    "review_selected_reading": "Seçili okuma",
+    "review_source_help": "Dersinizde eşleşen okumayı açın veya özgün metni ekleyin. Ardından paylaşmadan önce her iki sürümü de inceleyin.",
+    "student_source_missing": "Özgün metin yakalanamadı.",
+    "offline_reading_downloaded": "Çevrimdışı okuma kopyası HTML indirildi."
   },
   "quiz": {
     "live_student": {
@@ -18306,7 +18321,8 @@
       "saving": "Cevapların kaydediliyor…",
       "submission_failed": "Değerlendirmen gönderilmedi çünkü bu tarayıcı onu kaydedemedi. Bu sayfayı açık tut, taslağını indir veya yerel kaydetme kullanılabilir olduğunda göndermeyi yeniden dene.",
       "unsaved": "En son cevapların bu cihaza kaydedilmedi.",
-      "use_saved": "Kayıtlı cevapları kullan"
+      "use_saved": "Kayıtlı cevapları kullan",
+      "label": "Sınav taslağı"
     },
     "earlier_version_note": "Bu ödevin önceki bir sürümünden kayıtlı çalışman indirilebilir. Sorular değiştiği için bu cevaplar ayrı tutuldu.",
     "earlier_work_note": "Bu soru seti için daha önce kaydedilmiş çalışma var. Başka bir ödeve veya önceki bir sürüme ait olabilir, bu yüzden bu denemeye eklenmedi.",
@@ -18486,7 +18502,8 @@
       "confidence_need_support": "Desteğe ihtiyacım var",
       "confidence_unsure_now": "Emin değilim",
       "selected": "Seçildi",
-      "skipped": "Yanıt atlandı"
+      "skipped": "Yanıt atlandı",
+      "next_unanswered": "Sonraki yanıtlanmamış"
     },
     "student_view_help": "Aşağıdaki soruları yanıtla. Göndermeden önce yanıtlarını gözden geçirebilirsin.",
     "student_view_title": "Değerlendirmen",
@@ -19158,7 +19175,58 @@
     "solution_list": "Çözüm listesi",
     "total_score": ":maxScore sorudan :score doğru",
     "your_reflection_aria": "Yansıtmanız",
-    "your_result": "Sonucunuz:"
+    "your_result": "Sonucunuz:",
+    "teacher_actions": "Sun, oynat, düzenle ve cevap anahtarı",
+    "change_review": {
+      "conflict": "Yanıt metni ile kayıtlı seçenek numarası uyuşmuyor. Bu sorunun anahtarını inceleyin.",
+      "review_suggestion": "S{n} için önerilen anahtarı incele",
+      "check": "Yalnızca S{n} sorusunu kontrol et",
+      "rewrite": "Yalnızca S{n} sorusunu yeniden yaz",
+      "correct": "S{n} için anahtarı düzelt",
+      "compare": "Değişiklikleri karşılaştır",
+      "all": "Tüm değerlendirmeyi onar",
+      "whole_warning": "Bu işlem tüm soruları, yanıt seçeneklerini ve açıklamaları yeniden yazabilir. Kaydetmeden önce önerilen değerlendirmeyi karşılaştırabilirsiniz.",
+      "media": "Gömülü dosya",
+      "type": "Soru türü",
+      "prompt": "Soru",
+      "position": "Doğru seçenek numarası",
+      "answers": "Doğru yanıtlar",
+      "explanation": "Açıklama",
+      "rationale": "Gerekçe",
+      "feedback": "Geri bildirim",
+      "option_feedback": "Her seçenek için geri bildirim",
+      "previous_check": "Önceki doğruluk kontrolü",
+      "verdict": "Doğrulama durumu",
+      "concept": "Kavram",
+      "updated": "{name} (güncellendi)",
+      "question": "Soru {n}",
+      "all_title": "Tüm değerlendirmeyi incele",
+      "item_title": "{n}. sorudaki değişiklikleri incele",
+      "count": "{changed} soru değiştirildi veya eklendi. Kaydetmeden önce her değişikliği inceleyin.",
+      "limited": "Yalnızca {n}. soru değişecek. Diğer tüm sorular olduğu gibi kalacak.",
+      "verify_note": "Açıklamanın ve seçenek geri bildirimlerinin yanıtla hâlâ uyumlu olduğunu kontrol edin. Yeni anahtarı doğrulamak için doğruluk kontrolünü yeniden çalıştırın.",
+      "drafted": "Önceki kontrol bu taslak açıklamayı sağladı. Öğrencilerle paylaşmadan önce düzenleyin.",
+      "reuse": "Önceki kontrolü taslak olarak kullan",
+      "restore_note": "Özgün açıklamayı kullan",
+      "removal": "Kaldırılacak açıklamaları veya geri bildirimleri inceledim.",
+      "stale": "Bu soru veya değerlendirme inceleme sırasında değişti. Bu karşılaştırmayı kapatıp baştan başlayın.",
+      "saving": "Kaydediliyor…",
+      "save_all": "Tüm değişiklikleri kaydet",
+      "failed": "Değişiklik doğrulanamadı. Mevcut çalışmanız korundu. Yeniden denemek için soruyu tekrar açın.",
+      "invalid": "Önerilen sorular cevap anahtarı veya biçim kontrollerinden geçemedi. Değerlendirmeniz korundu.",
+      "restored": "Özgün hâli geri yüklendi.",
+      "unconfirmed": "Değişiklik henüz onaylanmadı. Yeniden denemeden önce mevcut soruyu kontrol edin.",
+      "saved_all": "Değişiklikler bu değerlendirmeye uygulandı.",
+      "saved": "Değişiklikler {n}. soruya uygulandı.",
+      "undo_all": "Tüm değişiklikleri geri al",
+      "undo": "{n}. soruyu geri al",
+      "incomplete": "Yanıt eksikti veya soru dağılımını değiştirdi. Özgün değerlendirmeniz korundu.",
+      "compare_checks": "S{n} için kontrolleri karşılaştır",
+      "earlier_check": "Önceki ifadeyi kullan",
+      "latest_check": "En son ifadeyi kullan",
+      "check_diff": "Doğruluk kontrolü ifadesi",
+      "note_only": "Öğrencilerle paylaşmadan önce açıklamayı inceleyin. Burada kaydetmek mevcut yanıtı ve en son kontrolü korur."
+    }
   },
   "outline": {
     "title": "Görsel Düzenleyici",
@@ -20058,7 +20126,28 @@
     "adapt_only_original": "Yalnızca özgün metinde",
     "adapt_only_adapted": "Yalnızca uyarlamada",
     "adapt_review_more": "ve {count} tane daha",
-    "edit_original_note": "Özgün metni düzenlemek kaynak metni değiştirir. Ayrı bir kopya oluşturmak için Bitti'yi seçin ve okuma düzeyini ayarlayın."
+    "edit_original_note": "Özgün metni düzenlemek kaynak metni değiştirir. Ayrı bir kopya oluşturmak için Bitti'yi seçin ve okuma düzeyini ayarlayın.",
+    "fit_both": "Her iki tahmin",
+    "fit_review": "Okuma gereksinimleri",
+    "fit_status_above": "Hedefin üzerinde",
+    "fit_status_within": "Hedef aralığında",
+    "fit_status_below": "Hedefin altında",
+    "fit_reference": "Hedef aralık {range}",
+    "fit_details": "Cümle ve sözcük ortalamaları",
+    "fit_next": "Bunu deneyin",
+    "fit_split": "Uzun bir cümledeki her düşünceden sonra duraklayın. Devam etmeden önce öğrencilerden bunu kendi sözleriyle ifade etmelerini isteyin.",
+    "fit_term": "Okumadan önce “{term}” terimini bir örnekle tanıtın. Öğrencilerden bunu bağlam içinde bulmalarını isteyin.",
+    "fit_background": "Okumadan önce öğrencilere “{term}” hakkında neler bildiklerini sorun.",
+    "fit_background_general": "Ana fikri önceden gözden geçirin ve hangi sözcüklerin açıklanması gerektiğini sorun.",
+    "fit_connect": "Öğrencilerden “{term}” terimini kendi sözcükleriyle açıklamalarını isteyin.",
+    "fit_extend": "Öğrencilere hangi ayrıntıların ana fikri desteklediğini ve nasıl bağlandığını sorun.",
+    "fit_contrast": "Tahminler farklılık gösteriyor.",
+    "fit_checked": "Ayrıntılı kontrol",
+    "fit_check_first": "Uyarlamaya karar vermeden önce öğrencilerden kısa bir bölümü kendi sözleriyle özetlemelerini isteyin.",
+    "fit_average_words": "Cümleler ortalama {value} sözcük içeriyor. Yaklaşık {max} veya daha azını hedefleyin.",
+    "fit_average_syllables": "Sözcükler ortalama {value} hece içeriyor. Yaklaşık {max} veya daha azını hedefleyin.",
+    "brief_html_downloaded": "Analiz özeti HTML indirildi.",
+    "reading_copy_html_downloaded": "Okuma kopyası HTML indirildi."
   },
   "udl_advice": {
     "title": "UDL Stratejisi",
@@ -22018,7 +22107,12 @@
       "left_out_add_teacher_copy": "Öğretmen kopyası ekle",
       "left_out_interactive": "(etkileşimli: kendi aracından dışa aktarılır)",
       "left_out_details": "Ayrıntılar",
-      "left_out_dismiss": "Bu bildirimi gizle"
+      "left_out_dismiss": "Bu bildirimi gizle",
+      "preview_estimate": "Önizleme tahmini",
+      "preview_pages": "Sayfaları önizle",
+      "print_page_hint": "Önizleme sayfaları tahminidir. Son sayfa sayısını yazdırma penceresinden kontrol edin.",
+      "review_resources": "Kaynakları incele ({included} / {total})",
+      "more_tabs": "Diğer sekmeler"
     },
     "e_g_500": "örn. 500",
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
@@ -26343,7 +26437,8 @@
     "ppt_skipped": "{count} kaynağın slayt biçimi olmadığı için sunumdan çıkarıldı: {titles}. Bunlar için HTML dışa aktarımını kullanın.",
     "ppt_teacher_only_left_out": "Bu bir öğrenci sunumu olduğundan {count} öğretmen kaynağı çıkarıldı: {titles}. Bunları dahil etmek için Öğretmen Anahtarını açın.",
     "qti_images_omitted": "{count} resim paketlenemedi (yalnızca sınavın içinde saklanan resimler taşınabilir), bu nedenle o sorular veya seçenekler resimsiz görünür.",
-    "qti_images_packaged": "Bu QTI dosyasında {count} resim paketlendi. Bazı LMS'ler sınav resimlerini içe aktarmadığından içe aktarma sonrası bunları kontrol edin."
+    "qti_images_packaged": "Bu QTI dosyasında {count} resim paketlendi. Bazı LMS'ler sınav resimlerini içe aktarmadığından içe aktarma sonrası bunları kontrol edin.",
+    "ims_key_strip_stopped": "IMS dışa aktarımı durduruldu: öğretmen cevap anahtarlarının kaldırıldığı doğrulanamadı."
   },
   "output": {
     "this_activity": "Bu etkinlik",
@@ -26965,12 +27060,25 @@
       "desktop_title": "Masaüstü LAN, Yerel Önizleme ve Eğitim Bölgesi Sunucusu",
       "desktop": "Erişilebilir yerel ağdaki sınıf için Masaüstü Komut Merkezi’nde LAN’ı seçin. Aynı Wi-Fi adı erişimi garanti etmez. Yerel Önizleme tek başına prova içindir. Eğitim Bölgesi Sunucusu ileride sunulacak.",
       "offline_title": "Canlı bağlantı gerekmez",
-      "offline": "Bağımsız çalışma için aşağıdaki ders dosyasını veya çıktı paketini kullanın. Öğrenciler canlı katılımcı listesi ve otomatik çalışma iadesi olmadan kendi hızlarında çalışır."
+      "offline": "Bağımsız çalışma için aşağıdaki ders dosyasını veya çıktı paketini kullanın. Öğrenciler canlı katılımcı listesi ve otomatik çalışma iadesi olmadan kendi hızlarında çalışır.",
+      "canvas_help": "Google’ın Canvas paylaşım kılavuzu",
+      "canvas_materials": "Burada yalnızca herkese açık ders materyallerini kullanın. Öğrenci adlarını ve kayıtlarını dışarıda bırakın.",
+      "canvas_options": "Öğrenci çalışmaları için Çevrimdışı Paketleri veya okul bölgesi tarafından yönetilen bir Apps Script Posta Kutusunu ya da Alan Portalını seçin.",
+      "canvas_public": "Bu çok kullanıcılı Canvas uygulamasının herkese açık bağlantısına sahip herkes paylaşılan verilerini görebilir veya değiştirebilir. Okul bölgeniz bu Canvas veritabanını yönetmez."
     },
     "how_to_share_badge": "Nasıl paylaşmak istersiniz?",
     "section_canvas_live": "Gemini Canvas içinde canlı",
     "section_school_server": "Okul sunucusu veya yerel ağ",
-    "other_ways_summary": "Canlı ders vermenin veya paylaşmanın diğer yolları"
+    "other_ways_summary": "Canlı ders vermenin veya paylaşmanın diğer yolları",
+    "switch_check_file": "Ayrılmadan önce dosyanızın indirildiğinden emin olun. Mevcut çalışmanızı açık tutmak için iptal edin.",
+    "switch_join": "Yeni sınıfa katıl",
+    "switch_join_title": "Yeni sınıfa katılmaya hazır mısınız?",
+    "switch_save_file": "Çalışmamı kaydet",
+    "switch_save_message": "Yeni sınıfa katılmak bu sekmedeki kaynakları ve yanıtları değiştirecektir. Daha önce kaydettiğiniz dosyalar cihazınızda kalır.",
+    "switch_save_title": "Sınıf değiştirmeden önce çalışmanızı kaydetmek ister misiniz?",
+    "switch_without_saving": "Kaydetmeden katıl",
+    "timer_paused": "Duraklatıldı",
+    "timer_sync_failed": "Sınıf zamanlayıcısı eşzamanlanamadı. Bağlantınızı kontrol edin, ardından duraklatıp devam ettirin."
   },
   "student": {
     "save_banner_title": "İlerlemenizi Kaydedin",
@@ -31206,7 +31314,23 @@
       "waiting_its_turn": "Sırasını bekliyor…",
       "you_can_begin_now_or_generate": "Şimdi başlayabilir veya daha güçlü görsel tutarlılık için kalan portreleri oluşturabilirsiniz.",
       "your_cast_is_ready": "Karakter kadronuz hazır."
-    }
+    },
+    "class_vote_ai_disabled_toast": "Öğrenci Yapay Zekâsı kapalıyken Sınıf Oylaması AÇIK kalır (bireysel öğrenci maceraları için oturum ayarlarından Öğrenci Yapay Zekâsını açın).",
+    "teacher_key_panel_aria": "Özel öğretmen cevap anahtarı ve kavram yanılgıları",
+    "filter_source_paragraphs_aria": "Kaynak okuma paragraflarını filtrele",
+    "filter_source_placeholder": "Anahtar kelime veya ¶ numarası bul...",
+    "clear_source_filter_aria": "Kaynak paragraf filtresini temizle",
+    "rationale_placeholder": "İsteğe bağlı: ¶__ içinde metin şunu açıklıyor..., bu yüzden bu seçim şundan kaçınıyor...",
+    "live_rationale_check_aria": "Canlı gerekçe kontrolü",
+    "live_draft_check_aria": "Canlı taslak kontrolü",
+    "class_vote_ballot_aria": "Sınıf oylama pusulası",
+    "send_idea_teacher_aria": "Yazılı fikri öğretmene gönder",
+    "write_idea_placeholder": "Bir sonraki hamle için fikrini yaz...",
+    "write_idea_aria": "Bir sonraki hamle için fikrini yaz",
+    "class_ideas_voting_aria": "Sınıf fikirleri ve sıralamalı oylama",
+    "voting_method_aria": "Oylama yöntemi",
+    "voting_timer_aria": "Oylama zamanlayıcısı",
+    "vote_timer_aria": "Oy zamanlayıcısı"
   },
   "grades": {
     "k": "Anaokulu",
@@ -31890,7 +32014,8 @@
     "guided_resume_short": "Rehberliye devam",
     "guided_resume_step": "Adım {n}",
     "reading_tools_open": "Okuma araçlarını aç",
-    "reading_tools_close": "Okuma araçlarını kapat"
+    "reading_tools_close": "Okuma araçlarını kapat",
+    "setup_wizard": "Kurulum sihirbazı"
   },
   "about": {
     "title": "AlloFlow Hakkında",
@@ -37376,7 +37501,27 @@
     "book_expand": "Çalışmayı göster",
     "book_delete": "Yerel not defterinden kaldır",
     "book_empty": "Henüz kayıtlı not yok. Bazı teslimleri notlandırın ve bu listeyi doldurmak için \"💾 Notlandırılanların tümünü kaydet\" veya satır bazındaki \"Not defterine kaydet\" düğmesine tıklayın.",
-    "rehearsal_material": "Prova edilecek yönergeler"
+    "rehearsal_material": "Prova edilecek yönergeler",
+    "ph_course": "örn., 4. Sınıf Matematik",
+    "ph_sender": "örn., Bay Alvarez",
+    "ph_student_note": "örn., [Student] eşli tartışmamız sırasında düşünceli fikirler paylaştı.",
+    "ph_family_action": "örn., Lütfen okuma günlüğünü imzalayıp cuma gününe kadar geri gönderin veya telefon görüşmesini tercih ediyorsanız bana bildirin.",
+    "ph_lesson_topic": "örn., Çok adımlı kesir alıştırması ve çıkış kontrolü",
+    "ph_video_title": "örn., Su Döngüsü Nasıl İlerler",
+    "ph_transcript": "Sorular ve cevap anahtarı oluşturmak için konuşma metni cümlelerini buraya yapıştırın...",
+    "ph_concepts": "örn., Denk kesirler, yer çekimi, ikna edici kanıtlar",
+    "ph_interests": "örn., Futbol, hamur işi, video oyunları, Casco Bay gelgitleri",
+    "ph_objective": "örn., Bir örnekle neden-sonuç ilişkisini açıklamak",
+    "ph_criteria": "örn., Tez netliği, birincil kaynak kanıtı, karşı argüman, yazım kuralları",
+    "ph_writing_sample": "Güçlü Yönler, Gelişim Alanları ve Somut Sonraki Adımlar taslağı için kimlikten arındırılmış öğrenci yazısını buraya yapıştırın...",
+    "ph_standard": "örn., MS-PS1-4: Saf bir maddenin tanecik hareketi, sıcaklık ve hal değişikliklerini öngören ve açıklayan bir model geliştirin...",
+    "ph_dok_topic": "örn., Medeni Haklar birincil kaynakları, doğrusal eğimler, su döngüsü",
+    "ph_dok_excerpt": "DOK 1–4 sorularına dayanak olması için kısa bir alıntı veya temel ders bilgilerini yapıştırın...",
+    "ph_unit_topics": "örn., Kesirler, Ekosistemler, Amerikan Devrimi",
+    "ph_vocab_words": "örn., pay, payda, denk, ölçüt",
+    "ph_unit_title": "örn., Ünite 4 Denk Kesirler",
+    "ph_coach_topic": "örn., Denk kesirler, Harriet Tubman, ikna edici deneme düzeltme",
+    "ph_learner_seat": "örn., Sıra 14 veya Öğrenci A"
   },
   "report_writer": {
     "loading": "Report Writer yükleniyor...",
@@ -38124,7 +38269,9 @@
     "source_sentence_label": "Kaynak cümle:",
     "aria_edit_fact_chunk": "Bu olguyu düzenle",
     "aria_section_title": "{num}. bölüm başlığı",
-    "how_this_was_checked": "Nasıl kontrol edildi"
+    "how_this_was_checked": "Nasıl kontrol edildi",
+    "toast_json_size_limit": "Rapor JSON dosyası 2 MB sınırını aşıyor",
+    "toast_could_not_read_file": "Dosya okunamadı"
   },
   "learning_hub": {
     "title": "Öğrenme Araçları",
@@ -39871,7 +40018,10 @@
     "vision_model_aria": "Görsel yapay zekâ modeli",
     "vision_model_hint": "(görsel analizi / OCR)",
     "vision_model_label": "Görsel Modeli",
-    "personal_key_notice": "Anahtarınız yalnızca kişisel kullanımınız içindir. Öğrenciler yapay zekâyı, eğitim bölgenizin onayıyla okulunuzun Gemini hesabı üzerinden kullanmalıdır."
+    "personal_key_notice": "Anahtarınız yalnızca kişisel kullanımınız içindir. Öğrenciler yapay zekâyı, eğitim bölgenizin onayıyla okulunuzun Gemini hesabı üzerinden kullanmalıdır.",
+    "key_terms_education": "Google AI Studio, Google Workspace for Education veri işleme sözleşmesinin (DPA) dışında kalan ek bir hizmettir. Anahtarları ayrı Gemini Developer API koşullarını kullanır. Ücretsiz US katmanında görevliler istemleri ve yanıtları inceleyebilir. Google bunları modelleri geliştirmek için kullanabilir. Faturalandırma açık olsa bile öğrenciyi tanımlayan bilgileri asla göndermeyin.",
+    "key_terms_link": "Google’ın Gemini API koşullarını okuyun",
+    "key_terms_unlocked": "Bu tarayıcı bir anahtarı şifrelemeden kaydedebilir. Yalnızca onaylı kişisel bir cihaz kullanın ve işiniz bittiğinde anahtarınızı kaldırın."
   },
   "diff_view": {
     "title": "Kaynak PDF ↔ Düzeltilmiş HTML · Fark",
@@ -41253,7 +41403,19 @@
       "wikisource": "Wikisource"
     },
     "cancelled_short": "Stopped",
-    "preparing_tools": "Loading lesson generation tools..."
+    "preparing_tools": "Loading lesson generation tools...",
+    "cinematic_studio_title": "Sinematik Stüdyo",
+    "submission_inbox_title": "Gönderim gelen kutusu",
+    "reading_no_match": "Henüz güçlü bir eşleşme bulamadım",
+    "reading_match": "İyi bir eşleşme buldum",
+    "reading_index_loading": "Kütüphane dizini hâlâ yükleniyor. Bu konuyu birazdan tekrar deneyin.",
+    "stem_named_unavailable": "Bu sürüm doğrudan adlandırılmış bir araca atlayamıyor.",
+    "stem_name_prompt": "Bir araç adı söyleyin, doğrudan oraya gideyim.",
+    "stem_catalog_unavailable": "Araç kataloğu kullanılamadı, bu yüzden listeye göz atın.",
+    "word_sounds_goal_request": "Hedefleriniz Hedeflerinizi açıklayın bölümünde yer alacak şekilde Kelime Sesleri açılıyor. Ders öner düğmesine basın, ardından kullanmadan önce inceleyin.",
+    "canvas_setup_request": "YZ kurulumu açılıyor. İlk kart, AlloFlow'un Gemini Canvas içinde kurulum gerektirmeden nasıl kullanılacağını açıklar.",
+    "block_suggestions_request": "Belge Oluşturucu açılıyor. Üst kısma yakın vurgulanan panelde Blok önerileri bölümüne bakın.",
+    "poll_review_before_broadcast": "Yayınlamadan önce inceleyin. Henüz hiçbir şey gönderilmedi."
   },
   "palette": {
     "aria": "AlloFlow komut paleti",
@@ -41317,7 +41479,7 @@
     "expand_progress": "Expand progress details",
     "minimize_progress": "Minimize progress to a compact tab",
     "progress_failed": "failed",
-    "progress_left": "left",
+    "progress_left": "kaldı",
     "progress_paused": "Paused",
     "progress_ready": "ready",
     "row_failed": "failed",
@@ -43509,7 +43671,14 @@
     "offline_hint": "Düzenleme paylaşımı kapatır. Bu cihaz bir taslak saklayabilir. Paylaşmadan önce çalışmanı kontrol et.",
     "offline_withheld": "Bu yazı bir sonraki tesliminin ve yazdırılacak kopyanın dışında bırakıldı.",
     "offline_shared": "Bu yazı dahil edilecek. Önceki kopyalar o zaman paylaştıklarını saklar.",
-    "offline_app_goal": "Oyun ve XP hedeflerini AlloFlow'da tamamla. Bunlar bu kâğıt veya çevrimdışı kontrol listesine dahil edilmez."
+    "offline_app_goal": "Oyun ve XP hedeflerini AlloFlow'da tamamla. Bunlar bu kâğıt veya çevrimdışı kontrol listesine dahil edilmez.",
+    "audio_muted": "Ses kapalı. Dinlemek için AlloFlow içinde sesli okumayı açın.",
+    "audio_unavailable": "Sesli okuma şu anda kullanılamıyor. Tekrar deneyin veya ekrandaki metni okuyun.",
+    "listen_to_task": "Görevi dinle",
+    "offline_html": "çevrimdışı kullanım için (HTML)",
+    "open_picture": "Resmi aç",
+    "save_checklist": "Kontrol listesini kaydet",
+    "short_goal": "Kısa ders hedefi"
   },
   "universal": {
     "report_language_note": "Kaynak denetimi gibi öğretmen raporları uygulama dilini kullanır.",
@@ -49929,7 +50098,8 @@
     "role_teacher_lower": "öğretmenler",
     "section_all": "Tümü",
     "read_a_book": "Kitap oku",
-    "explore_a_lab": "Laboratuvar keşfet"
+    "explore_a_lab": "Laboratuvar keşfet",
+    "ai_tools_unavailable": "Bu oturumda YZ gerektiren araçlar gizlidir."
   },
   "lesson_import": {
     "activities_description": "Slaytlar ve kaynak materyaller içe aktarılır; ancak özel anketler, kelime bulutları, çizim istemleri, Yapay Zeka geri bildirimleri ve yanıt verileri aktarılmaz. Bunları AlloFlow etkinlikleri olarak yeniden oluşturun ve ders sırasında Canlı Kontrol Panelinden başlatın.",
@@ -55080,7 +55250,28 @@
     "aac_fitzgerald_key_colors_title": "AAC hücre kenarlıklarını Modified Fitzgerald Key sözcük türlerine göre renk kodla",
     "copy_sentence_title": "Belgelere veya sohbete yapıştırmak için bu simge cümlesini kopyala",
     "close_word_forms_bar_aria": "Sözcük biçimleri çubuğunu kapat",
-    "show_word_forms_title": "Sözcük biçimlerini göster (çoğullar, zamanlar)"
+    "show_word_forms_title": "Sözcük biçimlerini göster (çoğullar, zamanlar)",
+    "vs_open_aria": "Görsel Destekler ve Görev Analizini Aç",
+    "vs_exported_html_toast": "Betiksiz yazdırılabilir HTML dışa aktarıldı ({file})",
+    "vs_back_quick_boards_aria": "Hızlı Panolara Dön",
+    "vs_tools_group_aria": "Görsel destek araçları",
+    "vs_learner_code_aria": "Öğrenci kodu takma adı",
+    "vs_language_aria": "Görsel destek dili",
+    "vs_first_panel_aria": "Önce–Sonra 'Önce' panel etiketi",
+    "vs_then_panel_aria": "Önce–Sonra 'Sonra' panel etiketi",
+    "vs_export_first_then_aria": "Yazdırılabilir Önce–Sonra HTML dışa aktar",
+    "vs_schedule_title_aria": "Günlük görsel program başlığı",
+    "vs_schedule_steps_aria": "Günlük görsel program adımları",
+    "vs_export_schedule_aria": "Yazdırılabilir Günlük Görsel Program HTML dışa aktar",
+    "vs_reinforcement_target_aria": "Pekiştirme hedefi",
+    "vs_token_goal_aria": "Olumlu jeton hedefi",
+    "vs_token_slot_aria": "Görsel jeton yuvası {index} / {total}",
+    "vs_export_token_aria": "Yazdırılabilir Jeton Ekonomisi HTML dışa aktar",
+    "vs_ta_title_aria": "Görev analizi rutini başlığı",
+    "vs_chaining_method_aria": "Zincirleme yöntemi",
+    "vs_ta_steps_aria": "Görev analizi adımları",
+    "vs_ta_step_prompt_aria": "Adım {step} {trial} ipucu düzeyi",
+    "vs_export_ta_aria": "Yazdırılabilir Görev Analizi Veri Formu HTML dışa aktar"
   },
   "identifier_redaction": {
     "a11y_review_what_ai_receives": "Yapay Zekanın ne aldığını incele",
@@ -57095,7 +57286,8 @@
     "find_resource": "Kaynak bul",
     "result_count": "Bulunan kaynaklar: {count}",
     "no_results": "Eşleşen kaynak yok",
-    "show_more": "Daha fazla göster"
+    "show_more": "Daha fazla göster",
+    "next_activity": "Sonraki etkinlik"
   },
   "resource_read_aloud": {
     "cancel": "Kaydetmeyi iptal et",
@@ -58342,7 +58534,55 @@
     "packet_word_work": "Çevrimdışı kelime alıştırması",
     "packet_work_tip": "Ders kelimelerini seçin, ardından paketi indirin. Geri dönen dosyaları ve kod adları listesini Sonuçları topla içinde açın. Yalnızca siz seçtiğinizde toplamlar bu sekmeye geri gelir.",
     "packet_prepare": "Paket hazırla",
-    "packet_review": "Sonuçları topla"
+    "packet_review": "Sonuçları topla",
+    "guide_more_tasks": "Diğer öğretim görevleri",
+    "guide_hide_tasks": "Öğretim görevlerini gizle",
+    "start_material_hint": "Metin yapıştırın, dosya yükleyin veya bir bağlantı ya da konu kullanın.",
+    "start_tool_hint": "Okuma parçası olmadan sözcük bilgisi, sınav veya matematik deneyin.",
+    "resume_lesson": "Derse devam et",
+    "example_kept_work": "Çalışmanız hâlâ burada. Örneği denemek için yeni bir ders başlatın.",
+    "replace_source_sample": "Metniniz bu örnek okuma parçasıyla değiştirilsin mi?",
+    "delivery_stale": "Ders değişti. Listeyi inceleyin ve kaynakları yeniden seçin.",
+    "delivery_no_document": "Bir belgeyi önizlemek için Belge Oluşturucu olarak işaretlenmiş en az bir kaynak seçin.",
+    "delivery_unavailable": "Bu seçim için öğrenci bağlantısı kullanılamıyor. Öğrenci Bağlantısı olarak işaretlenmiş kaynakları seçin veya belge önizlemesini kullanın.",
+    "delivery_limit": "Daha az kaynak seçin. Bir öğrenci bağlantısı, bağlı okumalar ve etkinlikler dahil en fazla 25 kaynak içerebilir.",
+    "delivery_cross_unit": "Bağlı bir kaynak başka bir üniteye ait. İncelemek için Tüm üniteler görünümüne geçin veya bu kaynağı gerektiren etkinliğin seçimini kaldırın.",
+    "delivery_count": "{selected} / {total} seçildi",
+    "delivery_scope": "Seçimleriniz belge önizlemeleri ve öğrenci bağlantıları için geçerlidir. Diğer işlemler kendi ayarlarını korur.",
+    "delivery_select": "Kaynakları seç",
+    "delivery_student_only": "Öğrenci kaynaklarını seç",
+    "reset": "Sıfırla",
+    "glossary_builtin_opt": "Yerleşik Sözlük (Çevrimdışı)",
+    "done_customizing": "Özelleştirme tamamlandı",
+    "more_settings": "Diğer ayarlar",
+    "writer_options": "Sözcük bilgisi, yönergeler, standartlar ve okuma düzeyi",
+    "separate_source_level": "Yalnızca bu okuma parçası için farklı bir sınıf düzeyi belirle",
+    "write_ai_target_grade_prefix": "Yazım düzeyi:",
+    "open_source_editor": "Tam düzenleyiciyi aç",
+    "upload_formats": "Buraya bir belge, sunu, elektronik tablo, görsel, ses veya video dosyası bırakın ya da bir dosya seçin.",
+    "diff_pick_tool": "Bu sınıf düzeylerini kullanmak için Diğer seçenekler bölümünden bir etkinlik seçin.",
+    "diff_targets": "Seçilen her etkinliği {grades} için oluştur.",
+    "saved_default_active": "Kayıtlı sınıf varsayılanı: {grade} · {lang}",
+    "defaults_saved": "{grade} · {lang}, Ders Haritası varsayılanınız olarak kaydedildi.",
+    "save_my_default": "{grade} · {lang} ayarını varsayılan olarak kaydet",
+    "blueprint_refine_summary": "AlloBot ile geliştir",
+    "blueprint_refine_draft": "Taslak",
+    "blueprint_add_more_label": "AlloBot ile bu Taslak Plan'a ekleme yapın veya onu değiştirin. Ardından Planı çalıştır seçeneğini yeniden seçin: tamamlanmış kaynaklar korunur.",
+    "blueprint_refine_label": "Bu Taslak Plan'ı AlloBot ile geliştirin (veya sorular ve ayar değişiklikleri için Sohbet'i açın):",
+    "blueprint_add_more_placeholder": "ör. \"bir Zaman Çizelgesi ekle\", \"ikinci bir sınav ekle\" veya \"sınavı bir DBQ ile değiştir\"",
+    "blueprint_refine_placeholder": "ör. \"sınavı bir DBQ ile değiştir\", \"bir Zaman Çizelgesi ekle\" veya \"okuduğunu anlamaya daha fazla odaklan\"",
+    "blueprint_refine_cta": "Planı geliştir",
+    "more_tool_options_aria": "{tool} için seçenekleri özelleştir",
+    "delivery_attached": "Öğrenci bağlantısı şu kaynakları da içerir: {titles}.",
+    "delivery_hint": "Kaynakları ve biçimleri seçin",
+    "research_settings": "Ayarlar",
+    "plan_review_passage": "Planlanan etkinlikleri oluşturmadan önce yeni okuma parçasını inceleyin.",
+    "use_one_tool": "Tek araç kullan",
+    "add_material_cta": "Materyal ekle →",
+    "choose_tool_cta": "Bir araç seç →",
+    "dbq_focus_placeholder": "örn., Federalistler ve Antifederalistler",
+    "social_story_focus_placeholder": "örn., sıra bekleme, yardım isteme",
+    "standards_placeholder": "örn., NGSS MS-LS1-6, CCSS.ELA-LITERACY.RI.5.2"
   },
   "submission_inbox": {
     "student_drawing": "Öğrenci çizimi",
@@ -63257,7 +63497,10 @@
       "transfer_failed": "Rapor Yazıcı aktarımı tamamlanamadı."
     },
     "print_packet_aria": "Paketi yazdır — klinik gözlem raporu",
-    "print_packet_title": "Klinik rapora yapıştırmak için oturumun bağımsız siyah beyaz PDF/çıktısını oluşturur."
+    "print_packet_title": "Klinik rapora yapıştırmak için oturumun bağımsız siyah beyaz PDF/çıktısını oluşturur.",
+    "incomplete_saved_toast": "Eksik değerlendirme kaydı yorumlanmadan kaydedildi.",
+    "generate_all_outputs_aria": "Beş çıktı panelinin tamamını paralel olarak oluştur",
+    "generate_all_outputs_title": "IEP hedefleri + uyarlamalar + aile mektubu + öğretmen devri + izleme planını paralel olarak çalıştır"
   },
   "error_reporter_description_help": "Öğrenci ayrıntılarını veya diğer gizli bilgileri eklemeyin. En fazla 2.000 karakter.",
   "error_reporter_description_label": "Ne oldu? (isteğe bağlı)",
@@ -63414,7 +63657,8 @@
     "type_label": "Süre türü",
     "urgent_short": "≤14 gün kaldı",
     "vault_locked": "Süre eklemeden önce Hassas Çalışma Alanı kasasının kilidini açın.",
-    "vault_locked_banner": "Hassas Çalışma Alanı kilitli. Süre eklemeden veya düzenlemeden önce kilidini açın."
+    "vault_locked_banner": "Hassas Çalışma Alanı kilitli. Süre eklemeden veya düzenlemeden önce kilidini açın.",
+    "import_read_error": "İçe aktarma başarısız: okuma hatası"
   },
   "timeline_studio": {
     "ai_off": "Yapay zeka kullanılamadığında manuel zaman çizelgesi oluşturma çalışmaya devam eder.",
@@ -64239,5 +64483,23 @@
     "language_hint": "Konuşma ve okuma yönünü ayarlar. İfadenizi korur.",
     "stop_reading": "Okumayı durdur",
     "back_to_prompt": "İsteme dön"
+  },
+  "change_review": {
+    "passage": "Okuma parçalarını karşılaştır",
+    "updated_draft": "Taslağınız değişti. En son metni önerilen parçayla karşılaştırın.",
+    "keep": "Özgünü koru",
+    "save": "Değişiklikleri kaydet",
+    "saved": "Yeni okuma parçası kaydedildi.",
+    "restored": "Özgün okuma parçası geri yüklendi.",
+    "undo": "Değiştirmeyi geri al",
+    "redo": "Yeni okuma parçasını yeniden kullan",
+    "no_text": "Metin yok",
+    "spacing": "Yalnızca boşluklar veya satır sonları değişti.",
+    "no_changes": "Metinde değişiklik yok.",
+    "show_full": "Tam metni göster",
+    "show_edits": "Alıntıları göster",
+    "excerpts": "Değişmeyen metin kısaltıldı",
+    "jump_before": "Özgün metni gör",
+    "jump_after": "Önerilen metni gör"
   }
 }
