@@ -1107,10 +1107,10 @@
       "difficulty": "foundational",
       "prompt": "To remain active on the Maine Registry of Certified Nursing Assistants, what core ongoing requirement must a CNA meet every 24 months?",
       "choices": [
-        "Complete qualifying paid nursing-related work hours under a nurse and renew registration.",
+        "Complete qualifying paid nursing-related work and renew registration.",
         "Retake the entire state nursing school clinical degree from the beginning.",
         "Pay an annual physician sponsorship fee without working in direct care.",
-        "Pass a hospital pharmacy technician board examination every other autumn."
+        "Pass a hospital pharmacy technician board exam on a biennial schedule."
       ],
       "answerIndex": 0,
       "rationale": "Federal OBRA and Maine DHHS registry rules require qualifying compensated nursing-related employment under licensed supervision within each 24-month period and timely renewal to remain active.",
@@ -1190,8 +1190,8 @@
       "prompt": "During morning care, a resident tells a CNA that his blood pressure pill makes him dizzy and asks whether he should skip it today. What is the appropriate CNA action?",
       "choices": [
         "Advise him to skip the morning dose whenever he feels slightly lightheaded.",
-        "Tell him he must swallow every prescribed tablet regardless of how he feels.",
-        "Listen calmly, keep him safely seated, and notify the nurse right away so she can evaluate him.",
+        "Tell him to swallow his prescribed morning tablet regardless of how he feels.",
+        "Listen calmly, keep him seated safely, and notify the nurse right away.",
         "Cut the tablet in half with clean bandage scissors to reduce potential side effects."
       ],
       "answerIndex": 2,
@@ -1273,7 +1273,7 @@
       "choices": [
         "Post an anonymous warning message in a public community forum before notifying staff.",
         "Wait for the annual state inspection team to visit the building months later.",
-        "Report the concern first to the charge nurse or immediate supervisor, escalating upward if unresolved.",
+        "Report the concern to the charge nurse first, escalating upward if needed.",
         "Ignore the observation unless a resident suffers a visible hospital-level injury."
       ],
       "answerIndex": 2,
@@ -1354,7 +1354,7 @@
       "prompt": "Before beginning a partial bed bath for a resident in a shared two-bed room, which step best protects the resident right to privacy?",
       "choices": [
         "Ask the roommate to turn his head toward the window while leaving the curtain open.",
-        "Close the hallway door, draw the privacy curtain completely, and cover unwashed areas with a bath blanket.",
+        "Close the door, draw the privacy curtain, and cover unwashed areas with a blanket.",
         "Leave the room door ajar so passing coworkers can verify that the bath is finished quickly.",
         "Remove the resident entire gown at once so washing takes fewer minutes."
       ],
@@ -1520,7 +1520,7 @@
         "Open the envelope first to verify that it contains no upsetting family news.",
         "Hold the letter at the nursing station until a relative visits next weekend.",
         "Photocopy the envelope and file a duplicate copy inside the resident medical chart.",
-        "Deliver the unopened letter promptly to the resident and offer to read it aloud only if asked."
+        "Deliver the unopened letter promptly and offer to read it aloud if requested."
       ],
       "answerIndex": 3,
       "rationale": "OBRA guarantees residents the right to send and receive unopened private mail promptly; staff may assist with opening or reading mail only when the resident requests help.",
@@ -1599,7 +1599,7 @@
       "difficulty": "intermediate",
       "prompt": "A resident tells the CNA she prefers to wear her own blue cardigan and slacks instead of a facility hospital gown during physical therapy. What should the CNA do?",
       "choices": [
-        "Explain that hospital gowns are mandatory for every resident undergoing therapy.",
+        "Explain that hospital gowns are required for residents undergoing therapy.",
         "Pick a bright yellow track suit from the shared closet because it washes faster.",
         "Delay her dressing until lunch so she skips morning physical therapy.",
         "Help her put on her chosen blue cardigan and slacks with safe non-skid shoes."
@@ -1683,7 +1683,7 @@
       "choices": [
         "Tell him he must bathe today or the nurse will cancel his evening television time.",
         "Escort him into the bathing room gently despite his objection so the assignment sheet stays complete.",
-        "Respect his refusal calmly, offer a warm blanket or alternative time, and report the refusal to the nurse.",
+        "Respect his refusal, offer a warm blanket or later time, and inform the nurse.",
         "Mark the bath as completed in the flowsheet so the next shift does not have extra work."
       ],
       "answerIndex": 2,
@@ -1927,10 +1927,10 @@
       "difficulty": "foundational",
       "prompt": "A resident enjoys a birthday party in the dining room, and a CNA snaps a cheerful smartphone photo to post on her personal social media page without typing the resident name. Why is this prohibited?",
       "choices": [
-        "A recognizable resident photograph inside a care facility still discloses private health details.",
+        "A recognizable facility photograph still discloses private resident health data.",
         "Facility Wi-Fi networks charge extra fees for uploading weekend photos.",
-        "Posting photos is permitted only if at least three other staff members appear in the background.",
-        "HIPAA applies strictly to paper medical charts and never covers digital cameras."
+        "Posting photos is acceptable when at least three other staff members appear in frame.",
+        "HIPAA governs paper medical charts rather than personal smartphone cameras."
       ],
       "answerIndex": 0,
       "rationale": "Under HIPAA, recognizable facial images and facility context constitute protected health information; photographing or posting residents on personal devices without legal authorization violates federal privacy law.",
@@ -2093,8 +2093,8 @@
       "choices": [
         "Read the lab values aloud after asking the caller to spell the resident last name.",
         "Confirm the resident room number and diagnosis so the caller knows he dialed the right building.",
-        "Hang up immediately without speaking because phone calls are never permitted.",
-        "Politely state that CNAs cannot release medical information and transfer the caller to the licensed nurse."
+        "End the call abruptly without speaking because family phone inquiries violate policy.",
+        "Politely explain that CNAs cannot share medical details and transfer to the nurse."
       ],
       "answerIndex": 3,
       "rationale": "CNAs cannot verify caller HIPAA authorization or disclose clinical lab values; politely transferring the inquiry to the licensed nurse protects confidentiality while remaining courteous.",
@@ -2173,8 +2173,8 @@
       "difficulty": "foundational",
       "prompt": "Which situation is an example of resident neglect rather than an unavoidable clinical change?",
       "choices": [
-        "A resident skin stays dry and intact because staff turn him every two hours.",
-        "A bedbound resident is left repeatedly in wet soiled briefs with water out of reach.",
+        "A resident skin stays dry and intact through regular two-hour turning schedules.",
+        "A bedbound resident is left repeatedly in wet briefs with water out of reach.",
         "A resident declines afternoon pudding because he still feels full from lunch.",
         "A resident sleeps peacefully after receiving scheduled evening comfort care."
       ],
@@ -2338,7 +2338,7 @@
       "prompt": "Which observation most strongly suggests possible financial exploitation of an older resident in long-term care?",
       "choices": [
         "The resident keeps a framed photograph of her dog on the bedside table.",
-        "Valuable jewelry vanishes repeatedly and a visitor pressures a confused resident to sign checks.",
+        "Jewelry goes missing and a visitor pressures the resident to sign checks.",
         "The resident buys two paperback novels from the facility volunteer book cart.",
         "The resident daughter brings fresh seasonal apples from a local Maine orchard."
       ],
@@ -2419,7 +2419,7 @@
       "difficulty": "intermediate",
       "prompt": "A resident with cognitive decline says softly, \"The night aide pinched my ribs when I asked for the bedpan.\" You did not personally witness the event. What is your legal duty?",
       "choices": [
-        "Dismiss the comment because residents with memory loss never recall care accurately.",
+        "Dismiss the comment because residents with memory loss rarely recall care accurately.",
         "Call the night aide at home to hear her side before telling any supervisor.",
         "Report the resident exact statement promptly to the nurse even without witnessing it.",
         "Wait until another staff member personally witnesses a pinch before reporting."
@@ -2501,10 +2501,10 @@
       "difficulty": "advanced",
       "prompt": "Under Maine Adult Protective Services and federal OBRA protections, what legal protection applies when a CNA reports suspected resident mistreatment in good faith?",
       "choices": [
-        "The CNA is legally protected from employer retaliation and civil liability for making a good-faith report.",
+        "The CNA is protected from retaliation and civil liability for good-faith reports.",
         "The CNA must prove criminal guilt in court before submitting an internal report.",
         "The facility may suspend the CNA unpaid until the investigation finishes.",
-        "Only licensed physicians are protected when reporting suspected nursing-home neglect."
+        "Good-faith reporting protection applies to licensed physicians rather than care aides."
       ],
       "answerIndex": 0,
       "rationale": "State and federal laws grant immunity from civil liability and prohibit workplace retaliation against healthcare workers who report suspected abuse or neglect in good faith.",
@@ -2583,10 +2583,10 @@
       "difficulty": "foundational",
       "prompt": "When washing hands with soap and water at a clinical sink, how long should a CNA vigorously rub palms, backs of hands, between fingers, and thumbs before rinsing?",
       "choices": [
-        "At least 5 seconds using very hot water.",
-        "At least 20 seconds with thorough friction across all hand surfaces.",
+        "At least 5 seconds of quick rinsing in very hot water.",
+        "At least 20 seconds of thorough friction across both hands.",
         "Exactly 3 seconds if disposable gloves were worn during care.",
-        "Only until visible soap bubbles disappear under cold running water."
+        "Until visible soap bubbles rinse away under cold running water."
       ],
       "answerIndex": 1,
       "rationale": "CDC hand-hygiene standards require at least 20 seconds of vigorous lathering and friction over all hand surfaces, followed by rinsing downward and drying with a clean paper towel.",
@@ -2668,7 +2668,7 @@
         "Shake the fitted sheet vigorously to release loose crumbs before folding.",
         "Stack the damp sheets briefly on the hallway floor while fetching clean blankets.",
         "Hug the bundle tightly against your chest scrubs so nothing drops on the carpet.",
-        "Roll the soiled linen inward away from your uniform and place it directly into a lined hamper."
+        "Roll soiled linen inward away from scrubs and place it directly in a hamper."
       ],
       "answerIndex": 3,
       "rationale": "Rolling soiled linens inward, holding them away from your body, and placing them immediately into a closed or lined hamper prevents airborne dispersal and uniform cross-contamination.",
@@ -2832,7 +2832,7 @@
         "It eliminates the infectious agent permanently from the healthcare building.",
         "It cures the resident underlying chronic illness without antibiotics.",
         "It blocks the mode of transmission and portal of entry through broken skin.",
-        "It removes all portals of exit from the resident respiratory tract."
+        "It blocks portals of exit coming from the resident respiratory tract."
       ],
       "answerIndex": 2,
       "rationale": "Disposable gloves create a physical barrier that interrupts direct-contact transmission and protects minor cuts on caregiver hands from serving as portals of entry.",
@@ -2911,9 +2911,9 @@
       "difficulty": "advanced",
       "prompt": "A resident skin tears slightly during dressing and drops a small spot of blood onto a bedside chair vinyl cushion. Which infection-control rule applies under CDC Standard Precautions?",
       "choices": [
-        "Only wear gloves if the resident chart specifically lists hepatitis or HIV.",
+        "Wear disposable gloves when the resident chart lists hepatitis or HIV status.",
         "Wipe the blood spot quickly with a dry facial tissue using bare hands.",
-        "Treat all blood as infectious, wear gloves, alert the nurse, and disinfect properly.",
+        "Treat blood as infectious, wear gloves, alert the nurse, and disinfect.",
         "Leave the vinyl cushion untouched until the resident discharges next month."
       ],
       "answerIndex": 2,
@@ -2995,7 +2995,7 @@
       "choices": [
         "Standard Precautions alone without any respiratory gear.",
         "Airborne Precautions.",
-        "Contact Precautions with gown and gloves only.",
+        "Contact Precautions using an isolation gown and gloves.",
         "Protective dietary precautions."
       ],
       "answerIndex": 1,
@@ -3075,9 +3075,9 @@
       "difficulty": "intermediate",
       "prompt": "When removing (doffing) soiled gown and gloves inside a Contact Precautions room, which item is removed FIRST under standard CDC sequence?",
       "choices": [
-        "The disposable gloves, peeled off inside-out cleanly first.",
-        "The surgical mask straps behind the ears.",
-        "The clean undershirt beneath the uniform.",
+        "The disposable gloves, peeled off inside-out.",
+        "The surgical face mask ties behind the ears first.",
+        "The clean cotton undershirt beneath the uniform.",
         "The resident bedside privacy curtain."
       ],
       "answerIndex": 0,
@@ -3157,7 +3157,7 @@
       "difficulty": "foundational",
       "prompt": "A resident is diagnosed with seasonal influenza and placed on Droplet Precautions. What PPE is specifically required when entering within close range to assist with meals?",
       "choices": [
-        "Sterile operating-room shoe covers only.",
+        "Sterile operating-room shoe covers at the door.",
         "Double cloth aprons without any facial covering.",
         "No mask is needed if the resident promises not to speak.",
         "A surgical face mask covering both nose and mouth."
@@ -3241,7 +3241,7 @@
       "choices": [
         "So the gown can be hung neatly on a hook and reused for another resident.",
         "To test whether the paper seams are waterproof before discarding.",
-        "Because facility trash cans only accept tightly folded rectangular squares.",
+        "Because facility trash bins are sized for tightly folded square bundles.",
         "To trap contaminants on the inside of the bundle without touching clean scrubs."
       ],
       "answerIndex": 3,
@@ -3404,9 +3404,9 @@
       "prompt": "When finishing bedside care and preparing to leave a resident resting in bed, which final safety checklist prevents common preventable falls?",
       "choices": [
         "Bed raised to waist height, wheels unlocked, and call light tucked behind the headboard.",
-        "Bed in lowest position, wheels locked, call light within reach, and clear dry floor pathways.",
-        "All four full-length side rails raised to prevent the resident from standing up alone.",
-        "Room lights switched completely off even while the resident asks to read."
+        "Lowest locked bed height, call light within reach, and clear dry floor paths.",
+        "Four full-length side rails raised to prevent the resident from standing up alone.",
+        "Room lights switched off to keep the unit dim while the resident asks to read."
       ],
       "answerIndex": 1,
       "rationale": "Lowering the bed fully, locking brakes, placing the call light within immediate reach, and clearing clutter or spills form the universal fall-prevention exit check.",
@@ -3485,8 +3485,8 @@
       "difficulty": "intermediate",
       "prompt": "When operating a portable fire extinguisher during a small contained fire after rescuing residents and pulling the alarm, what do the four letters of PASS stand for?",
       "choices": [
-        "Pull the pin, Aim at the base of the fire, Squeeze the handle, Sweep side to side.",
-        "Push, Alert, Spray, Step back.",
+        "Pull the pin, Aim at the fire base, Squeeze the handle, Sweep.",
+        "Push the handle, Alert the hallway, Spray water, Step back.",
         "Point upward, Activate siren, Shake canister, Spray flames from above.",
         "Pause briefly, Assess smoke color, Seal vents, Spray near the ceiling."
       ],
@@ -3567,8 +3567,8 @@
       "difficulty": "foundational",
       "prompt": "Why do Maine and federal OBRA standards strictly discourage physical restraints except as a temporary, physician-ordered last resort?",
       "choices": [
-        "Restraints risk strangulation, pressure sores, muscle loss, agitation, and lost dignity.",
-        "Restraints increase laundry costs for soft cotton sheets.",
+        "Restraints risk strangulation, pressure sores, agitation, and lost dignity.",
+        "Restraints increase weekly facility laundry costs for cotton bed linens.",
         "Restraints make blood pressure readings artificially higher by twenty points.",
         "Restraints prevent residents from listening to hallway announcements."
       ],
@@ -3651,7 +3651,7 @@
       "choices": [
         "Apply petroleum jelly generously inside the resident nostrils to prevent dry skin.",
         "Store spare oxygen cylinders horizontally underneath the resident fabric bed skirt.",
-        "Post an Oxygen in Use sign and keep flames, sparks, and petroleum-based ointments away from the unit.",
+        "Post an Oxygen in Use sign and keep flames, sparks, and petroleum products away.",
         "Allow visitors to light scented birthday candles as long as the window is cracked open."
       ],
       "answerIndex": 2,
@@ -3898,7 +3898,7 @@
         "Give her two glasses of cold water to see if her speech becomes clearer.",
         "Help her lie down and recheck her face in two hours after lunch.",
         "Ask her to practice reciting the alphabet loudly to exercise her facial muscles.",
-        "Stay beside her safely, note onset time, and summon the nurse immediately."
+        "Stay beside her safely, note onset time, and summon the nurse right away."
       ],
       "answerIndex": 3,
       "rationale": "Sudden facial droop and slurred speech are classic FAST stroke signs; rapid emergency activation and noting exact onset time are vital because clot-dissolving stroke treatments are strictly time-sensitive.",
@@ -3980,7 +3980,7 @@
         "Place a padded wooden tongue depressor between his teeth to protect his tongue.",
         "Call the nurse, cushion his head, clear furniture, and time the episode.",
         "Hold his arms and legs pinned tightly against the floor until shaking stops.",
-        "Leave the room immediately to search for a cold washcloth in the kitchen."
+        "Step out of the room quickly to fetch a cold washcloth from the kitchen."
       ],
       "answerIndex": 1,
       "rationale": "During a seizure, never restrain limbs or place anything in the mouth; protecting the head, clearing hazards, timing duration, and summoning the nurse keep the resident safe.",
@@ -4061,7 +4061,7 @@
       "choices": [
         "Lift the resident swiftly back onto the bed before anyone else sees the fall.",
         "Ask the resident to stand up on one foot to test whether the hip is broken.",
-        "Keep the resident still, stay beside them warmly, and call the nurse immediately.",
+        "Keep the resident still, stay beside them warmly, and call the nurse right away.",
         "Give the resident an over-the-counter pain reliever from the hallway supply closet."
       ],
       "answerIndex": 2,
@@ -4305,10 +4305,10 @@
       "difficulty": "intermediate",
       "prompt": "Why should a CNA count a resident respirations right after counting the radial pulse without announcing \"Now I am counting your breaths\"?",
       "choices": [
-        "Medical watches stop ticking automatically if the CNA speaks aloud during measurement.",
-        "Respirations can only be measured accurately while a resident holds their breath.",
+        "Clinical wristwatches pause their second hand when the CNA speaks during measurement.",
+        "Respirations are measured accurately while a resident briefly holds their breath.",
         "Counting breaths separately requires a sterile physician prescription form.",
-        "Residents often alter their breathing speed consciously when they realize someone is watching their chest."
+        "Residents often change their breathing pace once they know someone is watching."
       ],
       "answerIndex": 3,
       "rationale": "Breathing is partly under voluntary control; keeping fingers on the wrist while quietly observing chest rise and fall yields an accurate resting respiratory rate.",
@@ -4387,7 +4387,7 @@
       "difficulty": "foundational",
       "prompt": "A resident had a left-sided mastectomy with lymph node removal and also has an arteriovenous (AV) dialysis shunt in her left forearm. Where should the CNA measure her blood pressure?",
       "choices": [
-        "On her right arm, keeping cuffs completely off the restricted left arm.",
+        "On her right arm, keeping cuffs off the left arm.",
         "Over the left upper arm just above the dialysis shunt.",
         "Directly over her left wrist using a tight pediatric cuff.",
         "Over thick winter sweater sleeves on her left bicep."
@@ -4715,8 +4715,8 @@
       "difficulty": "intermediate",
       "prompt": "Why should a CNA have an older resident sit on the edge of the bed with legs dangling for one to two minutes before standing up?",
       "choices": [
-        "To allow blood pressure to adjust gradually and check for orthostatic hypotension dizziness.",
-        "Because facility clocks require waiting two minutes between every care step.",
+        "To let blood pressure adjust and check for orthostatic dizziness first.",
+        "Because facility timers require pausing two minutes between clinical care steps.",
         "To cool down warm bed socks before touching linoleum flooring.",
         "So the resident can practice swinging both legs rapidly without holding on."
       ],
@@ -4881,7 +4881,7 @@
       "choices": [
         "One CNA working quickly while the resident holds the lift frame.",
         "Zero staff members if a visiting relative watches the sling straps.",
-        "One staff member only during night shifts when hallways are quiet.",
+        "One staff member during quiet overnight shifts when hallways are empty.",
         "At least two trained staff members guiding the lift and resident."
       ],
       "answerIndex": 3,
@@ -4961,7 +4961,7 @@
       "difficulty": "advanced",
       "prompt": "How should a CNA position a bedbound resident who is ordered Semi-Fowler position for easier breathing?",
       "choices": [
-        "Lying completely flat on the stomach with pillows removed.",
+        "Lying flat on the stomach with head pillows removed from bed.",
         "Lying on the left side with the head lower than the feet.",
         "Lying on the back with the head of the bed elevated between 30 and 45 degrees.",
         "Sitting upright at a strict 90-degree angle with legs hanging off the mattress."
@@ -5453,10 +5453,10 @@
       "difficulty": "foundational",
       "prompt": "A resident with low vision wants to eat independently without someone feeding him. Which mealtime technique best supports his dignity and independence?",
       "choices": [
-        "Take his fork away and feed him quietly so food never drops on the tablecloth.",
-        "Describe food placement on the plate using clock-face numbers such as meatloaf at 6 and peas at 2.",
-        "Mix all side dishes into one corner of the tray without explaining what was served.",
-        "Move his water glass to a different side of the table at every meal to keep him alert."
+        "Take his fork away and feed him quietly so food does not spill on the tablecloth.",
+        "Orient foods by clock-face positions, such as meatloaf at 6 and peas at 2.",
+        "Combine side dishes into one corner of the tray without describing what was served.",
+        "Switch his water glass to a new side of the table at lunch and dinner to keep him alert."
       ],
       "answerIndex": 1,
       "rationale": "Using clock-face orientation lets residents with visual impairment locate every food item and beverage reliably and eat independently with dignity.",
@@ -5620,7 +5620,7 @@
         "Pale clear yellow urine, moist pink tongue, and steady blood pressure.",
         "Dark concentrated urine, dry cracked lips, dizziness, and decreased urinary output.",
         "Comfortable skin warmth, brisk appetite, and steady morning weight.",
-        "Normal 240 mL fluid intake at every meal and calm alertness."
+        "Steady 240 mL fluid intake during meals paired with calm alertness."
       ],
       "answerIndex": 1,
       "rationale": "Dark amber concentrated urine, dry oral mucosa, orthostatic dizziness, confusion, and low urine volume are classic early indicators of dehydration in older adults.",
@@ -5782,7 +5782,7 @@
       "prompt": "A resident receiving continuous enteral nutrition via a gastrostomy (PEG) tube is resting in bed. What bed elevation and CNA boundary apply?",
       "choices": [
         "Keep head of bed raised 30 to 45 degrees and report pump alarms promptly.",
-        "Lay the bed completely flat during feedings so formula distributes evenly.",
+        "Lower the bed flat during feedings so liquid formula distributes more evenly.",
         "Flush the PEG tube with tap water and adjust the infusion pump rate whenever the alarm beeps.",
         "Unplug the feeding pump for two hours during family visits without telling the nurse."
       ],
@@ -5866,7 +5866,7 @@
         "Speak loudly in fast English idioms while gesturing quickly toward the bed.",
         "Use warm body language, show the cuff calmly, and request a medical interpreter.",
         "Ask the resident teenage grandchild in the hallway to interpret confidential surgical consent.",
-        "Skip explaining the procedure completely so she does not feel confused by English words."
+        "Skip explaining the procedure beforehand so she avoids unfamiliar English words."
       ],
       "answerIndex": 1,
       "rationale": "Warm nonverbal reassurance, showing equipment calmly before touch, and arranging a qualified medical interpreter through the nurse protect both clinical accuracy and resident dignity.",
@@ -5945,7 +5945,7 @@
       "difficulty": "intermediate",
       "prompt": "A resident with expressive aphasia after a stroke understands what you say but struggles to find spoken words when choosing breakfast. How should the CNA assist?",
       "choices": [
-        "Finish every sentence rapidly for him so breakfast delivery stays ahead of schedule.",
+        "Finish his sentences rapidly for him so breakfast delivery stays ahead of schedule.",
         "Assume he cannot understand speech and stop talking to him during care.",
         "Tell him to write a three-paragraph menu order before bringing any food.",
         "Ask simple yes/no questions, show visual choices, and wait patiently."
@@ -6273,10 +6273,10 @@
       "difficulty": "foundational",
       "prompt": "A resident with moderate dementia becomes overwhelmed and refuses to get dressed when shown six shirts and four pairs of pants at once. How should the CNA adapt the routine?",
       "choices": [
-        "Dress the resident completely in silence without letting him pick anything.",
-        "Offer two simple clothing choices, give calm one-step instructions, and allow unhurried time.",
-        "Explain all twelve garments in rapid detail until he selects a matching set.",
-        "Leave the resident in pajamas for the entire week so dressing never causes frustration."
+        "Dress the resident quietly from start to finish without asking for choices.",
+        "Offer two simple outfits, give calm one-step cues, and allow extra time.",
+        "Describe twelve garments in rapid detail until he selects a coordinated set.",
+        "Leave the resident in pajamas for the week so dressing avoids daily frustration."
       ],
       "answerIndex": 1,
       "rationale": "Limiting choices to two options and breaking tasks into single calm steps reduces cognitive overload while preserving resident participation and self-esteem.",
@@ -6355,10 +6355,10 @@
       "difficulty": "intermediate",
       "prompt": "A resident with Alzheimer disease repeatedly asks every three minutes, \"What time does the bus come?\" How should the CNA respond?",
       "choices": [
-        "Answer calmly each time with reassurance and gently engage him in a comforting conversation or familiar activity.",
+        "Answer calmly with reassurance and gently redirect him to a comforting activity.",
         "Say firmly, \"I already told you five times—there is no bus here!\"",
         "Turn away and stop answering after the second repetition so he learns to stop asking.",
-        "Tell him the bus arrives in five minutes even though none is coming, leaving him waiting at the door."
+        "Promise the bus arrives in five minutes though no bus is scheduled, leaving him waiting at the door."
       ],
       "answerIndex": 0,
       "rationale": "Short-term memory loss makes each question feel brand new to the resident; calm reassurance paired with meaningful redirection eases anxiety without scolding or false promises.",
@@ -6437,7 +6437,7 @@
       "difficulty": "foundational",
       "prompt": "Which environmental change in late afternoon helps reduce sundowning restlessness on a memory-care unit?",
       "choices": [
-        "Turn off every hallway lamp at 16:00 and play loud fast action movies in the lounge.",
+        "Switch off hallway lamps at 16:00 and play loud fast-paced action movies in the lounge.",
         "Serve double cups of strong caffeinated coffee right after dinner.",
         "Rearrange bedroom furniture weekly so the resident stays mentally surprised.",
         "Close curtains early, use warm soft lighting, lower noise, and keep routines calm."
@@ -6519,7 +6519,7 @@
       "difficulty": "intermediate",
       "prompt": "During a shower, a resident with dementia suddenly shouts and pulls back when water hits his shoulders. What is the best immediate CNA action?",
       "choices": [
-        "Hold both shoulders firmly under the spray until all shampoo is rinsed out.",
+        "Hold both shoulders firmly under the spray until the shampoo rinses clear.",
         "Raise your voice and tell him he is behaving like a stubborn child.",
         "Leave him standing alone on the wet shower floor while you fetch three coworkers.",
         "Pause calmly, check water warmth, drape a warm towel, and slow down."
@@ -6602,9 +6602,9 @@
       "prompt": "A resident with dementia regularly collects small magazines from common tables and hides them under his bed pillow, then accuses others of stealing when he forgets where they are. How should the CNA handle this?",
       "choices": [
         "Scold him publicly in the lounge for hoarding facility magazines.",
-        "Lock his bedroom door all afternoon so he cannot enter his own room.",
+        "Lock his bedroom door during the afternoon so he cannot enter his room.",
         "Validate his frustration, look together calmly, and offer safe rummage items.",
-        "Search his pillow secretly while he sleeps and discard all magazines permanently."
+        "Search his pillow secretly while he sleeps and discard the magazines for good."
       ],
       "answerIndex": 2,
       "rationale": "Rummaging and hiding objects often bring security in dementia; validating feelings, searching kindly together, and supporting safe care-plan rummage baskets reduce paranoia and distress.",
@@ -6850,7 +6850,7 @@
         "They prevent joint contractures, support circulation, and preserve flexibility.",
         "They replace the need for meals and daily hydration on rest days.",
         "They permanently cure chronic arthritis within a single afternoon session.",
-        "They eliminate the need to check skin over bony heels every shift."
+        "They eliminate the need for routine shift skin checks over bony heels."
       ],
       "answerIndex": 0,
       "rationale": "Routine joint movement and neutral positioning keep muscles and tendons from permanently shortening into painful contractures while supporting blood flow and comfort.",
@@ -6932,7 +6932,7 @@
         "Hold the walker high off the floor while taking rapid wide strides.",
         "Push the walker three feet ahead and lean far forward on tiptoes to catch up.",
         "Advance the walker slightly, step with the weaker leg, then the stronger leg.",
-        "Use only one hand on the walker frame while carrying a full laundry basket."
+        "Hold the walker frame with one hand while carrying a full laundry basket."
       ],
       "answerIndex": 2,
       "rationale": "Advancing the walker smoothly, stepping forward with the weaker leg inside the frame while arms support weight, and following with the stronger leg maintains continuous balanced support.",
@@ -7013,8 +7013,8 @@
       "choices": [
         "Take the buttonhook gently away and button the shirt yourself in twenty seconds.",
         "Tell him to wear pullover sweatshirts permanently so buttonhooks are unnecessary.",
-        "Leave the room immediately while he is standing unsteady beside the bed.",
-        "Encourage his effort patiently, offer assistance only if he asks or tires, and praise his progress."
+        "Step out of the room briefly while he stands unsteady beside the bed.",
+        "Encourage his effort patiently, assist when he asks or tires, and praise him."
       ],
       "answerIndex": 3,
       "rationale": "Restorative nursing prioritizes patience and encouraging every task the resident can accomplish safely with adaptive tools, strengthening fine-motor coordination and confidence.",
@@ -7094,8 +7094,8 @@
       "prompt": "Which physical sign commonly appears as a resident approaches the final hours of life on comfort-focused hospice care?",
       "choices": [
         "Sudden rapid weight gain and unusually brisk hallway walking.",
-        "Cool mottled limbs, irregular breathing pauses, and decreased urine output.",
-        "Bright flushed cheeks with loud energetic singing all night.",
+        "Cool mottled limbs, breathing pauses, and low urine output.",
+        "Bright flushed cheeks with loud energetic singing through the night.",
         "Strong appetite for three full steak dinners in one afternoon."
       ],
       "answerIndex": 1,
@@ -7257,7 +7257,7 @@
       "difficulty": "foundational",
       "prompt": "During post-mortem care after a licensed clinician has pronounced death, which step preserves the body appearance and respects family viewing wishes?",
       "choices": [
-        "Remove all hospital identification wristbands immediately before the funeral director arrives.",
+        "Remove hospital identification wristbands right away before the funeral director arrives.",
         "Position supine with a small head pillow, close eyes gently, and cleanse soiled skin.",
         "Pull out surgical drains and IV catheters without checking nurse or medical-examiner rules.",
         "Place the resident eyeglasses and wedding ring into the general biohazard trash bin."
@@ -7422,7 +7422,7 @@
       "prompt": "A resident family follows specific cultural and religious customs requiring that only family members wash the body after death. How should the CNA respond?",
       "choices": [
         "Respect their wish, alert the charge nurse promptly, and provide clean supplies.",
-        "Insist that standard facility routines always override family religious traditions.",
+        "Insist that standard facility routines override family religious traditions.",
         "Wash the body quickly before the family arrives back from the parking lot.",
         "Leave the room without notifying the nurse or documenting anything."
       ],
@@ -7995,9 +7995,9 @@
       "difficulty": "intermediate",
       "prompt": "A resident with chronic obstructive pulmonary disease (COPD) leans forward resting his elbows on the overbed table and breathes out slowly through pursed lips. What should the CNA recognize?",
       "choices": [
-        "Tripod posture helps breathing; report any worsening distress or cyanosis promptly.",
+        "Tripod posture aids breathing; report worsening distress or cyanosis.",
         "He is trying to hide contraband snacks under the mattress pillows.",
-        "The CNA should lay the bed flat immediately so his lungs compress.",
+        "The CNA should flatten the bed right away so his lungs compress.",
         "The CNA should turn his oxygen flow knob up to maximum without checking the nurse."
       ],
       "answerIndex": 0,
@@ -8569,7 +8569,7 @@
       "difficulty": "intermediate",
       "prompt": "A resident care plan notes \"HOB elevated 30 deg\" and \"amb BID with walker.\" What is the CNA being asked to support?",
       "choices": [
-        "Keep the hospital bed completely flat and restrict walking for two weeks.",
+        "Keep the hospital bed flat at zero degrees and restrict walking for two weeks.",
         "Give hot oat bran at 30 minutes past noon and bathe twice overnight.",
         "Raise head of bed 30 degrees and walk with a walker twice daily.",
         "Hold oral beverages for 30 hours and keep the walker locked in storage."
@@ -8815,7 +8815,7 @@
       "difficulty": "intermediate",
       "prompt": "While writing on a paper intake flowsheet, a CNA accidentally writes \"340 mL\" instead of \"240 mL.\" What is the legally proper way to correct a paper medical charting mistake?",
       "choices": [
-        "Cover the mistake completely with white correction fluid and write over it neatly.",
+        "Cover the mistake neatly with white correction fluid and write over it.",
         "Tear the entire flowsheet page out of the binder and copy the shift numbers onto a blank sheet.",
         "Scribble heavily with black marker until nobody can read the earlier digits.",
         "Draw one straight line through it, write \"240 mL,\" and add initials and date."
@@ -8900,7 +8900,7 @@
         "Computer clocks refuse to save any entry typed before 15:00.",
         "Charting unfinished care falsifies a legal record if emergencies change plans.",
         "Pre-charting is permitted as long as the CNA promises to finish before going home.",
-        "Only night-shift staff are allowed to document turns ahead of schedule."
+        "Night-shift staff are allowed to document routine turns ahead of schedule."
       ],
       "answerIndex": 1,
       "rationale": "Documenting care that has not yet been performed is falsification of a medical record; if an emergency interrupts the 14:00 turn, the chart would falsely claim care was completed.",
@@ -8981,7 +8981,7 @@
       "choices": [
         "Ate well and liked the chicken very much.",
         "Barely touched anything because the kitchen made dry food.",
-        "Ate 50% of lunch (all soup, half sandwich) and 180 mL water.",
+        "Ate 50% of lunch (full soup, half sandwich) and 180 mL water.",
         "Refused healthy vegetables due to stubborn attitude."
       ],
       "answerIndex": 2,

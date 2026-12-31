@@ -82,9 +82,9 @@ afterEach(() => {
 });
 
 describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedia K–3', () => {
-  describe('PAE Learning Lab (?lang= and #lang= receiver across all 12 UI_I18N languages)', () => {
+  describe('PAE Learning Lab (?lang= and #lang= receiver across all 16 UI_I18N languages)', () => {
     it.each(paeData.i18n.order)('boots the full library in %s and keeps the language on the guided return link', async code => {
-      expect(paeData.i18n.order).toHaveLength(12);
+      expect(paeData.i18n.order).toHaveLength(16);
       const expectedDir = paeData.i18n.languages[code].dir === 'rtl' ? 'rtl' : 'ltr';
       const expectedTitle = paeData.i18n.languages[code].strings.pageTitle;
       const { win, $ } = openPae(`http://localhost/pae-library.html?lang=${code}`);
@@ -125,7 +125,6 @@ describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedi
         'http://localhost/pae-library.html',
         'http://localhost/pae-library.html?lang=',
         'http://localhost/pae-library.html?lang=zz',
-        'http://localhost/pae-library.html?lang=km',
         'http://localhost/pae-library.html?lang=__proto__',
         'http://localhost/pae-library.html?lang=constructor',
       ]) {
@@ -133,7 +132,6 @@ describe('Wave I — Multilingual ?lang= Handoff for PAE Learning Lab & AlloPedi
         expect(win.document.documentElement.lang, url).toBe('en');
         expect(win.document.documentElement.dir, url).toBe('ltr');
         expect($('ui-lang').value, url).toBe('en');
-        if (url.endsWith('?lang=km')) expect($('pae-return-guided').href).toBe('http://localhost/pae-study.html?lang=km');
         win.close();
         await new Promise(resolve => setTimeout(resolve, 0));
       }

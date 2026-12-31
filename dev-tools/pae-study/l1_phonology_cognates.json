@@ -1,0 +1,1164 @@
+{
+  "version": "1.0.0",
+  "title": "L1 Phonology & Honest Language Bridge (15 PAE Languages)",
+  "note": "Cross-linguistic transfer is a normal, strength-based part of learning English. Dialect and prior schooling vary widely across speakers.",
+  "phonologyByLang": {
+    "pt": {
+      "languageName": "Portuguese",
+      "summary": "Portuguese has a clear five-vowel core and strong syllable rhythm, so English lax short vowels, tongue-between-teeth th, and silent-vowel -ed endings benefit from quick ear practice.",
+      "focusPairs": [
+        "pair-01",
+        "pair-05",
+        "pair-19"
+      ],
+      "tips": [
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Smile and hold long ee in sheep; relax your lips and shorten the sound in ship.",
+          "example": "sheep / ship · leave / live"
+        },
+        {
+          "contrast": "θ / t (soft th vs t)",
+          "tip": "Place your tongue tip gently between your teeth and blow soft air for th instead of tapping behind the teeth.",
+          "example": "thank / tank · three / tree"
+        },
+        {
+          "contrast": "-ed endings (1 beat vs 2 beats)",
+          "tip": "Do not add an extra vowel beat after k, p, or sh; worked has one syllable, while waited has two.",
+          "example": "worked (1 beat) / waited (2 beats)"
+        }
+      ]
+    },
+    "fr": {
+      "languageName": "French",
+      "summary": "French speakers already share rich English vocabulary; focusing on tongue-between-teeth th sounds and the short relaxed i vowel makes workplace English instantly clearer.",
+      "focusPairs": [
+        "pair-01",
+        "pair-05",
+        "pair-06"
+      ],
+      "tips": [
+        {
+          "contrast": "θ / t and s (voiceless th)",
+          "tip": "Touch the tip of your tongue lightly between your front teeth and push steady air—never stop the air like t or pull back like s.",
+          "example": "thank / tank · think / sink"
+        },
+        {
+          "contrast": "ð / d and z (voiced th)",
+          "tip": "Keep your tongue tip lightly between your teeth while turning your voice on in your throat for words like they and this.",
+          "example": "they / day · breathe / breed"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "French i matches English long ee; relax your mouth slightly and make the vowel shorter for short i in ship and live.",
+          "example": "sheep / ship · leave / live"
+        }
+      ]
+    },
+    "ar": {
+      "languageName": "Arabic",
+      "summary": "Arabic does not contrast p with b or v with f/b as separate sounds, so practicing the puff of air on p and gentle top-teeth vibration on v brings big clarity gains right away.",
+      "focusPairs": [
+        "pair-09",
+        "pair-03",
+        "pair-19"
+      ],
+      "tips": [
+        {
+          "contrast": "p / b (puff of air vs voiced lips)",
+          "tip": "Hold a tissue or hand near your mouth: p should push a strong puff of unvoiced air, while b vibrates your throat.",
+          "example": "pay / bay · pack / back"
+        },
+        {
+          "contrast": "v / b (top teeth on lip vs two lips)",
+          "tip": "Rest your top teeth lightly on your lower lip and hum gently for v, instead of closing both lips together for b.",
+          "example": "vest / best · vote / boat"
+        },
+        {
+          "contrast": "-ed endings and consonant clusters",
+          "tip": "Keep final -ed tight without adding an extra vowel unless the verb ends in t or d.",
+          "example": "worked (1 beat) / waited (2 beats)"
+        }
+      ]
+    },
+    "so": {
+      "languageName": "Somali",
+      "summary": "Somali already distinguishes short and long vowels well, which is a huge advantage; targeting English p vs b, v vs f/b, and soft th unlocks fast workplace clarity.",
+      "focusPairs": [
+        "pair-09",
+        "pair-03",
+        "pair-05"
+      ],
+      "tips": [
+        {
+          "contrast": "p / b (strong puff of air)",
+          "tip": "Because Somali does not use p, release a crisp burst of unvoiced air from closed lips so pay sounds distinct from bay.",
+          "example": "pay / bay · pack / back"
+        },
+        {
+          "contrast": "v / b (lip-teeth vibration)",
+          "tip": "Make an f mouth position with top teeth on your bottom lip, then turn your voice on to produce a clear English v.",
+          "example": "vest / best · vote / boat"
+        },
+        {
+          "contrast": "θ / t (tongue-between-teeth th)",
+          "tip": "Let your tongue tip peek gently between your front teeth for steady air on thank and Thursday.",
+          "example": "thank / tank · Thursday"
+        }
+      ]
+    },
+    "sw": {
+      "languageName": "Swahili",
+      "summary": "Swahili’s clean open syllables make English easy to read, while contrasting l vs r, short i vs long ee, and final consonant endings without adding an extra vowel sharpens spoken clarity.",
+      "focusPairs": [
+        "pair-07",
+        "pair-01",
+        "pair-19"
+      ],
+      "tips": [
+        {
+          "contrast": "l / r (tongue touch vs curl back)",
+          "tip": "Press your tongue tip firmly behind your top teeth for l; curl it slightly back without touching the roof for r.",
+          "example": "light / right · glass / grass"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Keep long ee tight and stretched in leave, then loosen your tongue for quick short i in live.",
+          "example": "sheep / ship · leave / live"
+        },
+        {
+          "contrast": "Final -ed without extra vowels",
+          "tip": "Stop cleanly on the final consonant of worked or helped instead of adding a final vowel sound.",
+          "example": "worked / waited · shifts / classes"
+        }
+      ]
+    },
+    "es": {
+      "languageName": "Spanish",
+      "summary": "Spanish shares thousands of academic words with English; sharpening short i vs long ee, lip-teeth v vs b, and sh vs ch makes everyday and job-interview speech stand out.",
+      "focusPairs": [
+        "pair-01",
+        "pair-03",
+        "pair-13"
+      ],
+      "tips": [
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Spanish i matches English long ee; relax your lips and keep the vowel short and open in ship and live.",
+          "example": "sheep / ship · leave / live"
+        },
+        {
+          "contrast": "v / b (top teeth on bottom lip)",
+          "tip": "In English, v and b always contrast—touch your top teeth to your lower lip and buzz gently for vest and vote.",
+          "example": "vest / best · vote / boat"
+        },
+        {
+          "contrast": "ʃ / tʃ (smooth sh vs sharp ch)",
+          "tip": "Keep continuous smooth air flowing for sh in share and wash; block the air briefly with your tongue for ch in chair and watch.",
+          "example": "share / chair · wash / watch"
+        }
+      ]
+    },
+    "ht": {
+      "languageName": "Haitian Creole",
+      "summary": "Haitian Creole shares many everyday roots with English through French; focusing on English th sounds and relaxed short i helps learners switch smoothly from print to speech.",
+      "focusPairs": [
+        "pair-01",
+        "pair-05",
+        "pair-06"
+      ],
+      "tips": [
+        {
+          "contrast": "θ / t (voiceless th)",
+          "tip": "Slide your tongue tip gently between your front teeth and blow soft air for thank and third instead of stopping on t.",
+          "example": "thank / tank · third / turn"
+        },
+        {
+          "contrast": "ð / d (voiced th)",
+          "tip": "Keep your tongue lightly between your teeth while humming for they, this, and that so they stay distinct from day.",
+          "example": "they / day · there / dare"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Stretch long ee with a smile in sheep and leave; drop your jaw slightly and shorten the vowel in ship and live.",
+          "example": "sheep / ship · leave / live"
+        }
+      ]
+    },
+    "vi": {
+      "languageName": "Vietnamese",
+      "summary": "Vietnamese words end cleanly without plural -s or past -ed clusters, so releasing English word endings clearly and rounding your lips for sh vs s creates instant listener clarity.",
+      "focusPairs": [
+        "pair-19",
+        "pair-20",
+        "pair-15"
+      ],
+      "tips": [
+        {
+          "contrast": "-ed past tense endings",
+          "tip": "Pronounce the crisp ending sound on past verbs: /t/ on worked (1 beat) and /ɪd/ on waited (2 beats).",
+          "example": "worked / waited"
+        },
+        {
+          "contrast": "-s / -es plural and verb endings",
+          "tip": "Hold a clear ending hiss on shifts and add a full second beat on words ending in s, sh, or ch like classes.",
+          "example": "shifts / classes"
+        },
+        {
+          "contrast": "s / ʃ (sharp s vs rounded sh)",
+          "tip": "Keep lips flat for sharp s in seat and sign; push lips forward in a small circle for smooth sh in sheet and shine.",
+          "example": "seat / sheet · sign / shine"
+        }
+      ]
+    },
+    "zh": {
+      "languageName": "Chinese (Simplified)",
+      "summary": "Mandarin speakers excel at clear syllable structure; practicing tongue position for l vs r, tongue-between-teeth th, and relaxed short i improves everyday listening and speaking.",
+      "focusPairs": [
+        "pair-07",
+        "pair-05",
+        "pair-01"
+      ],
+      "tips": [
+        {
+          "contrast": "l / r (touch vs curl back)",
+          "tip": "Tap your tongue tip firmly against the ridge behind your top teeth for l; pull the tongue back with slightly rounded lips for r.",
+          "example": "light / right · glass / grass"
+        },
+        {
+          "contrast": "θ / t and s (soft th)",
+          "tip": "Place your tongue tip gently between your teeth for thank so it does not merge with tank or sank.",
+          "example": "thank / tank · they / day"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Make long ee tense and longer in sheep and leave, then relax your mouth for brief short i in ship and live.",
+          "example": "sheep / ship · leave / live"
+        }
+      ]
+    },
+    "ln": {
+      "languageName": "Lingala",
+      "summary": "Lingala has smooth open vowels and clear rhythm; focusing on English th sounds, short i vs long ee, and final plural -s endings strengthens workplace and phone clarity.",
+      "focusPairs": [
+        "pair-05",
+        "pair-01",
+        "pair-20"
+      ],
+      "tips": [
+        {
+          "contrast": "θ / t and ð / d (th sounds)",
+          "tip": "Bring your tongue tip gently between your front teeth for thank and they instead of tapping behind the teeth like t or d.",
+          "example": "thank / tank · they / day"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Hold long ee tightly in leave and sheep; relax your lips and keep short i brief in live and ship.",
+          "example": "sheep / ship · leave / live"
+        },
+        {
+          "contrast": "-s / -es word endings",
+          "tip": "Release final s clearly on plural nouns and third-person verbs like shifts and classes so listeners hear singular vs plural.",
+          "example": "shifts / classes · works"
+        }
+      ]
+    },
+    "rw": {
+      "languageName": "Kinyarwanda",
+      "summary": "In Kinyarwanda, l and r often share one fluid flap sound; training separate tongue targets for English l vs r, plus soft th and short i, makes Portland workplace speech super clear.",
+      "focusPairs": [
+        "pair-07",
+        "pair-05",
+        "pair-01"
+      ],
+      "tips": [
+        {
+          "contrast": "l / r (clear separation)",
+          "tip": "Hold your tongue tip pressed behind your top teeth for l in light and glass; pull it back without tapping for r in right and grass.",
+          "example": "light / right · glass / grass"
+        },
+        {
+          "contrast": "θ / t (tongue-between-teeth th)",
+          "tip": "Let your tongue tip touch gently between your front teeth and blow soft air for thank and third.",
+          "example": "thank / tank · they / day"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Keep long ee bright and held in sheep and leave; shorten and relax your vowel in ship and live.",
+          "example": "sheep / ship · leave / live"
+        }
+      ]
+    },
+    "km": {
+      "languageName": "Khmer",
+      "summary": "Khmer has a rich vowel system and gentle final stops; practicing lip-teeth v vs b, tongue-between-teeth th, and audible final -s/-ed clusters helps English listeners catch every detail.",
+      "focusPairs": [
+        "pair-03",
+        "pair-05",
+        "pair-20"
+      ],
+      "tips": [
+        {
+          "contrast": "v / b (top teeth on lip vs closed lips)",
+          "tip": "Touch your top teeth lightly to your bottom lip with steady voice for vest and vote instead of closing both lips.",
+          "example": "vest / best · vote / boat"
+        },
+        {
+          "contrast": "θ / t (continuous air on th)",
+          "tip": "Keep gentle air flowing with your tongue tip between your front teeth for thank instead of stopping on t.",
+          "example": "thank / tank · they / day"
+        },
+        {
+          "contrast": "Audible -s and -ed endings",
+          "tip": "Release final s and t sounds clearly at the end of English words like shifts, classes, and worked.",
+          "example": "shifts / classes · worked / waited"
+        }
+      ]
+    },
+    "rn": {
+      "languageName": "Kirundi",
+      "summary": "Kirundi uses a single fluid liquid sound where English splits l and r; separating l vs r clearly and practicing soft th and short i rapidly improves workplace communication.",
+      "focusPairs": [
+        "pair-07",
+        "pair-05",
+        "pair-01"
+      ],
+      "tips": [
+        {
+          "contrast": "l / r (distinct tongue positions)",
+          "tip": "Press your tongue tip squarely behind your upper teeth for l in light; curl it back freely without tapping for r in right.",
+          "example": "light / right · glass / grass"
+        },
+        {
+          "contrast": "θ / t (soft air th)",
+          "tip": "Rest your tongue tip gently between your teeth and blow steady air for thank and Thursday.",
+          "example": "thank / tank · they / day"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Stretch long ee in sheep and leave, then relax your lips and keep short i crisp in ship and live.",
+          "example": "sheep / ship · leave / live"
+        }
+      ]
+    },
+    "ps": {
+      "languageName": "Pashto",
+      "summary": "Pashto speakers have strong consonant control; separating lip-teeth v from b/w, practicing English th, and hearing stressed syllables in numbers and nouns boosts everyday accuracy.",
+      "focusPairs": [
+        "pair-03",
+        "pair-05",
+        "pair-17"
+      ],
+      "tips": [
+        {
+          "contrast": "v / b (lip-teeth buzz)",
+          "tip": "Rest your top teeth gently on your lower lip and buzz steadily for vest and vote so v stays distinct from b or w.",
+          "example": "vest / best · vote / boat"
+        },
+        {
+          "contrast": "θ / t (tongue-between-teeth th)",
+          "tip": "Push steady air softly past your tongue tip between your teeth for thank instead of tapping behind the teeth.",
+          "example": "thank / tank · they / day"
+        },
+        {
+          "contrast": "English word stress",
+          "tip": "Make the stressed syllable louder and slightly longer—stress shifts meaning in PREsent vs preSENT and fourTEEN vs FORty.",
+          "example": "PREsent / preSENT · fourTEEN / FORty"
+        }
+      ]
+    },
+    "fa": {
+      "languageName": "Persian",
+      "summary": "Persian already has clear p, v, f, and sh sounds—a major head start in English; focusing on tongue-between-teeth th and relaxed short i vs long ee polishes spoken fluency quickly.",
+      "focusPairs": [
+        "pair-05",
+        "pair-06",
+        "pair-01"
+      ],
+      "tips": [
+        {
+          "contrast": "θ / t and s (voiceless th)",
+          "tip": "Place your tongue tip gently between your front teeth and blow soft air for thank so it stays distinct from tank or sank.",
+          "example": "thank / tank · think / sink"
+        },
+        {
+          "contrast": "ð / d and z (voiced th)",
+          "tip": "Keep your tongue lightly between your teeth while voicing they, this, and that rather than pulling back to d or z.",
+          "example": "they / day · then / den"
+        },
+        {
+          "contrast": "iː / ɪ (long ee vs short i)",
+          "tip": "Hold long ee tight in leave and sheep, then relax your lips and shorten the sound for live and ship.",
+          "example": "sheep / ship · leave / live"
+        }
+      ]
+    }
+  },
+  "cognatesByLang": {
+    "pt": {
+      "bridgeType": "cognates",
+      "note": "Portuguese and English share hundreds of genuine Latin-root cognates in healthcare, civics, and education—use them as fast reading anchors while watching pronunciation differences.",
+      "entries": [
+        {
+          "english": "clinic",
+          "homeForm": "clínica",
+          "meaningTip": "Medical office for checkups and follow-up visits."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "hospital",
+          "meaningTip": "Large medical center for emergencies and inpatient care."
+        },
+        {
+          "english": "document",
+          "homeForm": "documento",
+          "meaningTip": "Official printed or digital paper, such as an ID or lease."
+        },
+        {
+          "english": "emergency",
+          "homeForm": "emergência",
+          "meaningTip": "Urgent danger requiring immediate help or calling 911."
+        },
+        {
+          "english": "information",
+          "homeForm": "informação",
+          "meaningTip": "Useful facts, directions, or details on a notice."
+        },
+        {
+          "english": "education",
+          "homeForm": "educação",
+          "meaningTip": "Schooling, classes, and adult learning programs."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "farmácia",
+          "meaningTip": "Store where you pick up prescription medicine."
+        },
+        {
+          "english": "license",
+          "homeForm": "licença",
+          "meaningTip": "Official state card allowing you to drive or work in a trade."
+        },
+        {
+          "english": "certificate",
+          "homeForm": "certificado",
+          "meaningTip": "Written proof that you finished a course or credential."
+        }
+      ]
+    },
+    "fr": {
+      "bridgeType": "cognates",
+      "note": "French and English share a deep layer of genuine historical cognates across workplace, legal, and medical English—spot the shared root and watch English stress and vowel shifts.",
+      "entries": [
+        {
+          "english": "clinic",
+          "homeForm": "clinique",
+          "meaningTip": "Community health office for regular visits."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "hôpital",
+          "meaningTip": "Medical center for urgent care and surgery."
+        },
+        {
+          "english": "document",
+          "homeForm": "document",
+          "meaningTip": "Official paper needed for school, work, or housing."
+        },
+        {
+          "english": "address",
+          "homeForm": "adresse",
+          "meaningTip": "Street number, apartment, city, and zip code."
+        },
+        {
+          "english": "information",
+          "homeForm": "information",
+          "meaningTip": "Key facts on a form, flyer, or transit sign."
+        },
+        {
+          "english": "education",
+          "homeForm": "éducation",
+          "meaningTip": "Classes and training programs like Portland Adult Education."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "pharmacie",
+          "meaningTip": "Counter where you fill medicine prescriptions."
+        },
+        {
+          "english": "certificate",
+          "homeForm": "certificat",
+          "meaningTip": "Official document confirming a completed skill or exam."
+        },
+        {
+          "english": "constitution",
+          "homeForm": "constitution",
+          "meaningTip": "The supreme written law of the United States."
+        }
+      ]
+    },
+    "es": {
+      "bridgeType": "cognates",
+      "note": "Spanish and English share thousands of true Latin cognates across clinics, job forms, and HiSET reading—notice predictable endings like -tion / -ción and -ty / -dad.",
+      "entries": [
+        {
+          "english": "clinic",
+          "homeForm": "clínica",
+          "meaningTip": "Neighborhood health office for routine appointments."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "hospital",
+          "meaningTip": "Emergency and inpatient medical center."
+        },
+        {
+          "english": "document",
+          "homeForm": "documento",
+          "meaningTip": "Official paper such as a lease, ID, or pay stub."
+        },
+        {
+          "english": "emergency",
+          "homeForm": "emergencia",
+          "meaningTip": "Serious urgent situation requiring fast help or 911."
+        },
+        {
+          "english": "information",
+          "homeForm": "información",
+          "meaningTip": "Facts and instructions printed on notices or forms."
+        },
+        {
+          "english": "education",
+          "homeForm": "educación",
+          "meaningTip": "Learning classes, diplomas, and career training."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "farmacia",
+          "meaningTip": "Place where a pharmacist fills your prescription."
+        },
+        {
+          "english": "license",
+          "homeForm": "licencia",
+          "meaningTip": "Official state card such as a Maine driver’s license."
+        },
+        {
+          "english": "community",
+          "homeForm": "comunidad",
+          "meaningTip": "Neighbors, schools, and services sharing one city."
+        }
+      ]
+    },
+    "ht": {
+      "bridgeType": "cognates",
+      "note": "Haitian Creole shares many genuine French-origin roots with English in healthcare, work, and public services—spelling follows clean phonetic Creole rules, so listen to the shared root.",
+      "entries": [
+        {
+          "english": "clinic",
+          "homeForm": "klinik",
+          "meaningTip": "Health center for doctor checkups and follow-ups."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "lopital",
+          "meaningTip": "Emergency and inpatient medical facility."
+        },
+        {
+          "english": "document",
+          "homeForm": "dokiman",
+          "meaningTip": "Official paper such as an ID, bill, or form."
+        },
+        {
+          "english": "address",
+          "homeForm": "adrès",
+          "meaningTip": "Your street number, apartment, and city."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "famasi",
+          "meaningTip": "Store where you pick up medicine prescriptions."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "telefòn",
+          "meaningTip": "Phone used to call the clinic, school, or supervisor."
+        },
+        {
+          "english": "license",
+          "homeForm": "lisans",
+          "meaningTip": "Official permit or card to drive or practice a job."
+        },
+        {
+          "english": "certificate",
+          "homeForm": "sètifika",
+          "meaningTip": "Official proof of completing a training program."
+        },
+        {
+          "english": "information",
+          "homeForm": "enfòmasyon",
+          "meaningTip": "Important facts and details on a sign or form."
+        }
+      ]
+    },
+    "ar": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Arabic and English belong to different language families, so most words do not share ancient roots—instead, bridge with genuine historical cross-borrowings and shared modern international terms.",
+      "entries": [
+        {
+          "english": "coffee",
+          "homeForm": "قهوة (qahwa)",
+          "meaningTip": "Historical Arabic-to-English borrowing heard in every café and break room."
+        },
+        {
+          "english": "sugar",
+          "homeForm": "سكر (sukkar)",
+          "meaningTip": "Historical Arabic-to-English word seen on every grocery label."
+        },
+        {
+          "english": "cotton",
+          "homeForm": "قطن (quṭn)",
+          "meaningTip": "Historical Arabic-to-English word on clothing and linen tags."
+        },
+        {
+          "english": "alcohol",
+          "homeForm": "كحول (kuḥūl)",
+          "meaningTip": "Historical Arabic-to-English word used on sanitizer and clinic labels."
+        },
+        {
+          "english": "doctor",
+          "homeForm": "دكتور (duktūr)",
+          "meaningTip": "Shared international medical title used in hospitals and clinics."
+        },
+        {
+          "english": "bus",
+          "homeForm": "باص (bāṣ)",
+          "meaningTip": "Everyday international transit word for city public buses."
+        },
+        {
+          "english": "bank",
+          "homeForm": "بنك (bank)",
+          "meaningTip": "Shared international word for checking, savings, and deposits."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "تاكسي (tāksī)",
+          "meaningTip": "Shared international transportation word."
+        },
+        {
+          "english": "check",
+          "homeForm": "شيك (shīk)",
+          "meaningTip": "Shared international banking word for paper rent or pay checks."
+        }
+      ]
+    },
+    "so": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Somali and English belong to separate families, yet Somali communities use many genuine everyday international loanwords for clinics, transit, and offices—a practical bridge into English reading.",
+      "entries": [
+        {
+          "english": "bus",
+          "homeForm": "bas",
+          "meaningTip": "Everyday loanword for city transit like Greater Portland METRO."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "isbitaal",
+          "meaningTip": "Loanword for a full emergency and inpatient hospital."
+        },
+        {
+          "english": "doctor",
+          "homeForm": "dhakhtar",
+          "meaningTip": "Everyday loanword for a medical clinician."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "telefoon",
+          "meaningTip": "Loanword for calling a clinic, school, or work supervisor."
+        },
+        {
+          "english": "bank",
+          "homeForm": "bangi",
+          "meaningTip": "Loanword for a bank or credit union account."
+        },
+        {
+          "english": "license",
+          "homeForm": "liisan",
+          "meaningTip": "Loanword for a state driver’s license or trade permit."
+        },
+        {
+          "english": "ticket",
+          "homeForm": "tigidh",
+          "meaningTip": "Loanword for a bus pass, transit ticket, or parking slip."
+        },
+        {
+          "english": "receipt",
+          "homeForm": "rasiid",
+          "meaningTip": "Loanword for the printed proof of rent or grocery payment."
+        },
+        {
+          "english": "office",
+          "homeForm": "xafiis",
+          "meaningTip": "Loanword for a front desk, intake room, or workplace office."
+        }
+      ]
+    },
+    "sw": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Swahili is a Bantu language with many genuine everyday English and international loanwords adapted to clean vowel endings—drop the final -i or -o sound to spot the matching English word.",
+      "entries": [
+        {
+          "english": "bus",
+          "homeForm": "basi",
+          "meaningTip": "Shared loanword for public city buses (drop final -i)."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "hospitali",
+          "meaningTip": "Shared loanword for a medical hospital (drop final -i)."
+        },
+        {
+          "english": "clinic",
+          "homeForm": "kliniki",
+          "meaningTip": "Shared loanword for a community health clinic."
+        },
+        {
+          "english": "doctor",
+          "homeForm": "daktari",
+          "meaningTip": "Shared medical title used across East Africa and Maine clinics."
+        },
+        {
+          "english": "bank",
+          "homeForm": "benki",
+          "meaningTip": "Shared loanword for personal banking and checking accounts."
+        },
+        {
+          "english": "office",
+          "homeForm": "ofisi",
+          "meaningTip": "Shared loanword for a school, clinic, or employer office."
+        },
+        {
+          "english": "ticket",
+          "homeForm": "tiketi",
+          "meaningTip": "Shared loanword for transit passes and event entry."
+        },
+        {
+          "english": "receipt",
+          "homeForm": "risiti",
+          "meaningTip": "Shared loanword for a store or rent payment receipt."
+        },
+        {
+          "english": "police",
+          "homeForm": "polisi",
+          "meaningTip": "Shared loanword for emergency law enforcement."
+        }
+      ]
+    },
+    "vi": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Vietnamese and English are unrelated languages; bridge using genuine French/international everyday loanwords and notice how Vietnamese two-word compounds (room + examine = clinic) map cleanly to English meanings.",
+      "entries": [
+        {
+          "english": "bus",
+          "homeForm": "xe buýt",
+          "meaningTip": "Everyday French/English loanword (xe = vehicle + buýt = bus)."
+        },
+        {
+          "english": "coffee",
+          "homeForm": "cà phê",
+          "meaningTip": "Familiar French-route loanword heard in every workplace break room."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "taxi",
+          "meaningTip": "Shared international transit word."
+        },
+        {
+          "english": "soap",
+          "homeForm": "xà phòng",
+          "meaningTip": "French-route loanword used for hand hygiene and cleaning."
+        },
+        {
+          "english": "vitamin",
+          "homeForm": "vitamin",
+          "meaningTip": "Shared international health and nutrition word."
+        },
+        {
+          "english": "gas",
+          "homeForm": "ga",
+          "meaningTip": "Shared everyday loanword for fuel and heating gas."
+        },
+        {
+          "english": "internet",
+          "homeForm": "internet",
+          "meaningTip": "Shared digital literacy term for online portals."
+        },
+        {
+          "english": "email",
+          "homeForm": "email",
+          "meaningTip": "Shared digital term for sending resumes and messages."
+        },
+        {
+          "english": "clinic",
+          "homeForm": "phòng khám",
+          "meaningTip": "Clear compound bridge: phòng (room) + khám (examine) = clinic."
+        }
+      ]
+    },
+    "zh": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Chinese and English belong to different language families; bridge using genuine modern phonetic loanwords plus transparent meaning compounds where each character explains the exact English concept.",
+      "entries": [
+        {
+          "english": "coffee",
+          "homeForm": "咖啡 (kāfēi)",
+          "meaningTip": "Phonetic loanword heard in cafés and break rooms."
+        },
+        {
+          "english": "bus",
+          "homeForm": "巴士 (bāshì)",
+          "meaningTip": "Phonetic loanword for public city buses."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "的士 (dīshì)",
+          "meaningTip": "Phonetic loanword for metered city taxis."
+        },
+        {
+          "english": "vitamin",
+          "homeForm": "维他命 (wéitāmìng)",
+          "meaningTip": "Phonetic loanword seen on pharmacy and food labels."
+        },
+        {
+          "english": "sofa",
+          "homeForm": "沙发 (shāfā)",
+          "meaningTip": "Phonetic loanword for household furniture."
+        },
+        {
+          "english": "chocolate",
+          "homeForm": "巧克力 (qiǎokèlì)",
+          "meaningTip": "Phonetic loanword on grocery labels."
+        },
+        {
+          "english": "email",
+          "homeForm": "电子邮件 (diànzǐ yóujiàn)",
+          "meaningTip": "Meaning compound: electronic (电子) + mail (邮件) = email."
+        },
+        {
+          "english": "hospital",
+          "homeForm": "医院 (yīyuàn)",
+          "meaningTip": "Meaning compound: medical (医) + institution (院) = hospital."
+        },
+        {
+          "english": "bank",
+          "homeForm": "银行 (yínháng)",
+          "meaningTip": "Meaning compound: silver/money (银) + firm (行) = bank."
+        }
+      ]
+    },
+    "ln": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Lingala is a Bantu language that shares many genuine everyday French and international loanwords with English in hospitals, offices, and transit—great recognition anchors for reading.",
+      "entries": [
+        {
+          "english": "hospital",
+          "homeForm": "lopitalo",
+          "meaningTip": "Everyday French-route loanword for a medical hospital."
+        },
+        {
+          "english": "address",
+          "homeForm": "adrɛsɛ",
+          "meaningTip": "Everyday loanword for your street address on forms."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "telefone",
+          "meaningTip": "Everyday loanword for calling clinics, schools, or work."
+        },
+        {
+          "english": "bus",
+          "homeForm": "bisi",
+          "meaningTip": "Everyday loanword for public city transit."
+        },
+        {
+          "english": "bank",
+          "homeForm": "banki",
+          "meaningTip": "Everyday loanword for checking and savings accounts."
+        },
+        {
+          "english": "signature",
+          "homeForm": "sinyatirɛ",
+          "meaningTip": "Everyday loanword for signing a lease or intake form."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "farmasi",
+          "meaningTip": "Everyday loanword for picking up prescription medicine."
+        },
+        {
+          "english": "class",
+          "homeForm": "kelasi",
+          "meaningTip": "Everyday loanword for school or adult education class."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "taksi",
+          "meaningTip": "Shared international transit loanword."
+        }
+      ]
+    },
+    "rw": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Kinyarwanda is a Bantu language that uses many genuine everyday international and French/English loanwords for healthcare, banking, and travel—helping you recognize key print words quickly.",
+      "entries": [
+        {
+          "english": "bus",
+          "homeForm": "bisi",
+          "meaningTip": "Everyday loanword for city public transit."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "telefoni",
+          "meaningTip": "Everyday loanword for phone numbers on forms."
+        },
+        {
+          "english": "bank",
+          "homeForm": "banki",
+          "meaningTip": "Everyday loanword for bank and credit union accounts."
+        },
+        {
+          "english": "address",
+          "homeForm": "aderesi",
+          "meaningTip": "Everyday loanword for your home street address."
+        },
+        {
+          "english": "doctor",
+          "homeForm": "dogiteri",
+          "meaningTip": "Everyday loanword for a medical doctor."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "farumasi",
+          "meaningTip": "Everyday loanword for a prescription medicine counter."
+        },
+        {
+          "english": "receipt",
+          "homeForm": "resi",
+          "meaningTip": "Everyday loanword for written proof of payment."
+        },
+        {
+          "english": "police",
+          "homeForm": "polisi",
+          "meaningTip": "Everyday loanword for emergency police assistance."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "tagisi",
+          "meaningTip": "Shared international transportation loanword."
+        }
+      ]
+    },
+    "km": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Khmer and English belong to separate families; bridge using genuine French and international everyday loanwords heard in clinics and offices alongside clear descriptive Khmer compounds.",
+      "entries": [
+        {
+          "english": "clinic",
+          "homeForm": "គ្លីនិក (klinik)",
+          "meaningTip": "Direct international loanword for a neighborhood health clinic."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "តាក់ស៊ី (taksi)",
+          "meaningTip": "Direct international loanword for a taxi ride."
+        },
+        {
+          "english": "coffee",
+          "homeForm": "កាហ្វេ (kafe)",
+          "meaningTip": "Everyday French-route loanword in cafés and break rooms."
+        },
+        {
+          "english": "computer",
+          "homeForm": "កុំព្យូទ័រ (kompyutea)",
+          "meaningTip": "Direct loanword used in Digital Literacy and the Learning Lab."
+        },
+        {
+          "english": "internet",
+          "homeForm": "អ៊ីនធឺណិត (intheunit)",
+          "meaningTip": "Direct loanword for online portals and Wi-Fi access."
+        },
+        {
+          "english": "email",
+          "homeForm": "អ៊ីមែល (imel)",
+          "meaningTip": "Direct loanword for sending job applications and messages."
+        },
+        {
+          "english": "vitamin",
+          "homeForm": "វីតាមីន (vitamin)",
+          "meaningTip": "Direct loanword on nutrition and pharmacy labels."
+        },
+        {
+          "english": "gas",
+          "homeForm": "ហ្គាស (gas)",
+          "meaningTip": "Direct loanword for fuel and heating gas."
+        },
+        {
+          "english": "plastic",
+          "homeForm": "ប្លាស្ទិក (plastik)",
+          "meaningTip": "Direct loanword seen on recycling and grocery signs."
+        }
+      ]
+    },
+    "rn": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Kirundi is a Bantu language that incorporates many genuine everyday French and international loanwords for clinics, banking, and city transit—useful stepping stones for English reading.",
+      "entries": [
+        {
+          "english": "bus",
+          "homeForm": "bisi",
+          "meaningTip": "Everyday loanword for city public buses."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "telefone",
+          "meaningTip": "Everyday loanword for calling offices and clinics."
+        },
+        {
+          "english": "bank",
+          "homeForm": "banki",
+          "meaningTip": "Everyday loanword for banking and direct deposit."
+        },
+        {
+          "english": "doctor",
+          "homeForm": "dogiteri",
+          "meaningTip": "Everyday loanword for a medical clinician."
+        },
+        {
+          "english": "pharmacy",
+          "homeForm": "farumasi",
+          "meaningTip": "Everyday loanword for filling prescriptions."
+        },
+        {
+          "english": "receipt",
+          "homeForm": "resi",
+          "meaningTip": "Everyday loanword for proof of rent or store payment."
+        },
+        {
+          "english": "police",
+          "homeForm": "polisi",
+          "meaningTip": "Everyday loanword for emergency police help."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "tagisi",
+          "meaningTip": "Shared international transit loanword."
+        },
+        {
+          "english": "minute",
+          "homeForm": "umunota",
+          "meaningTip": "Loanword for time schedules and bus arrival minutes."
+        }
+      ]
+    },
+    "ps": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Pashto and English are distant Indo-European cousins with a few deep shared family roots plus many modern everyday international loanwords used in clinics, banks, and technology.",
+      "entries": [
+        {
+          "english": "name",
+          "homeForm": "نوم (num)",
+          "meaningTip": "Deep shared Indo-European family word printed on every intake form."
+        },
+        {
+          "english": "brother",
+          "homeForm": "ورور (wror)",
+          "meaningTip": "Deep shared Indo-European family word for relatives."
+        },
+        {
+          "english": "mother",
+          "homeForm": "مور (mor)",
+          "meaningTip": "Deep shared Indo-European family word."
+        },
+        {
+          "english": "doctor",
+          "homeForm": "ډاکټر (daktar)",
+          "meaningTip": "Everyday international loanword used in clinics and hospitals."
+        },
+        {
+          "english": "clinic",
+          "homeForm": "کلینیک (klinik)",
+          "meaningTip": "Shared international word for a community health office."
+        },
+        {
+          "english": "bus",
+          "homeForm": "بس (bas)",
+          "meaningTip": "Everyday loanword for city transit buses."
+        },
+        {
+          "english": "bank",
+          "homeForm": "بانک (bank)",
+          "meaningTip": "Shared international word for checking and savings accounts."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "ټیلیفون (telifon)",
+          "meaningTip": "Shared international word for phone calls and numbers."
+        },
+        {
+          "english": "computer",
+          "homeForm": "کمپیوټر (kampyutar)",
+          "meaningTip": "Shared digital literacy term used in the Learning Lab."
+        }
+      ]
+    },
+    "fa": {
+      "bridgeType": "loanwords_and_patterns",
+      "note": "Persian and English are distant Indo-European cousins sharing genuine core roots (like name and brother) alongside widely used modern international words in healthcare, banking, and digital skills.",
+      "entries": [
+        {
+          "english": "name",
+          "homeForm": "نام (nām)",
+          "meaningTip": "Genuine shared Indo-European root found at the top of every form."
+        },
+        {
+          "english": "brother",
+          "homeForm": "برادر (barādar)",
+          "meaningTip": "Genuine shared Indo-European family root."
+        },
+        {
+          "english": "mother",
+          "homeForm": "مادر (mādar)",
+          "meaningTip": "Genuine shared Indo-European family root."
+        },
+        {
+          "english": "star",
+          "homeForm": "ستاره (setāreh)",
+          "meaningTip": "Genuine shared Indo-European root (also on the U.S. flag)."
+        },
+        {
+          "english": "clinic",
+          "homeForm": "کلینیک (klinik)",
+          "meaningTip": "Shared international word for a neighborhood health office."
+        },
+        {
+          "english": "bank",
+          "homeForm": "بانک (bānk)",
+          "meaningTip": "Shared international word for personal accounts and deposits."
+        },
+        {
+          "english": "telephone",
+          "homeForm": "تلفن (telefon)",
+          "meaningTip": "Shared international word for calling clinics and workplaces."
+        },
+        {
+          "english": "taxi",
+          "homeForm": "تاکسی (tāksi)",
+          "meaningTip": "Shared international transportation word."
+        },
+        {
+          "english": "computer",
+          "homeForm": "کامپیوتر (kāmpyuter)",
+          "meaningTip": "Shared digital literacy term used for online learning and jobs."
+        }
+      ]
+    }
+  }
+}

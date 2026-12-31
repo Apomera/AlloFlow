@@ -59,6 +59,8 @@
       .replace(/'/g, '&#39;');
   }
 
+  const RTL_LANGS = new Set(['ar', 'ps', 'fa']);
+
   function normalizeLangCode(raw) {
     const trimmed = String(raw || '').trim().toLowerCase();
     if (!trimmed) return 'en';
@@ -104,7 +106,28 @@
     return Promise.resolve(false);
   }
 
-  // ==================== UPGRADE #1: 12-LANGUAGE WAITLIST WELCOME PACKET ====================
+  function resolvePracticeRecordings(win) {
+    if (
+      win &&
+      win.practiceRecordings &&
+      typeof win.practiceRecordings.create === 'function' &&
+      typeof win.practiceRecordings.play === 'function'
+    ) {
+      return win.practiceRecordings;
+    }
+    if (
+      (!win || typeof window === 'undefined' || win === window) &&
+      typeof practiceRecordings !== 'undefined' &&
+      practiceRecordings &&
+      typeof practiceRecordings.create === 'function' &&
+      typeof practiceRecordings.play === 'function'
+    ) {
+      return practiceRecordings;
+    }
+    return null;
+  }
+
+  // ==================== UPGRADE #1: 16-LANGUAGE WAITLIST WELCOME PACKET ====================
 
   function sanitizeQrSvgMarkup(rawSvg) {
     const text = String(rawSvg || '').trim();
@@ -129,7 +152,7 @@
       code: requested,
       label: 'English',
       nativeName: 'English',
-      dir: requested === 'ar' ? 'rtl' : 'ltr',
+      dir: RTL_LANGS.has(requested) ? 'rtl' : 'ltr',
       title: 'Welcome to Portland Adult Education Self-Study',
       subtitle: 'Optional practice while you wait for a class.',
       steps: [
@@ -144,7 +167,7 @@
       privacyNote: 'No account required. Keep your record private.',
     };
     const code = normalizeLangCode(entry.code || requested);
-    const dir = (entry.dir === 'rtl' || code === 'ar') ? 'rtl' : 'ltr';
+    const dir = (entry.dir === 'rtl' || RTL_LANGS.has(code)) ? 'rtl' : 'ltr';
     return {
       code,
       dir,
@@ -212,7 +235,7 @@
     const weekRowsHtml = info.weekLabels
       .map(label => (
         '<tr>' +
-        '<th>' + escHtml(label) + '</th>' +
+        '<th scope="row">' + escHtml(label) + '</th>' +
         '<td class="days">[ ] M &nbsp;[ ] T &nbsp;[ ] W &nbsp;[ ] Th &nbsp;[ ] F &nbsp;[ ] Sa &nbsp;[ ] Su</td>' +
         '<td>_____ min</td>' +
         '<td></td>' +
@@ -333,7 +356,18 @@
           audioUrl = audioBase + 'nmrc-' + turn.id + '.mp3';
         }
       }
-      return { id, index: idx, speaker, promptText, modelReply, tip, audioUrl };
+      const safeSlug = val => String(val || '').replace(/[^a-z0-9_-]/gi, '');
+      let modelAudioUrl = String(turn.modelAudioUrl || '').trim();
+      if (!modelAudioUrl) {
+        if (mode === 'roleplay' && roleplayId && turn.turnId) {
+          modelAudioUrl = './pae_bridge_audio/rp-model-' + safeSlug(roleplayId) + '-' + safeSlug(turn.turnId) + '.mp3';
+        } else if (mode === 'n400' && turn.id) {
+          modelAudioUrl = './pae_bridge_audio/uscis-ans-' + safeSlug(turn.id) + '.mp3';
+        } else if (mode === 'nmrc' && turn.id) {
+          modelAudioUrl = './pae_bridge_audio/nmrc-ans-' + safeSlug(turn.id) + '.mp3';
+        }
+      }
+      return { id, index: idx, speaker, promptText, modelReply, tip, audioUrl, modelAudioUrl };
     }).filter(t => t.promptText);
   }
 
@@ -358,6 +392,10 @@
     let activeChunks = [];
     let recordTimer = null;
     let activeAudio = null;
+    let activeAudioContext = null;
+    let activeBufferSource = null;
+    let activeAudioFinish = null;
+    let activeAudioGen = 0;
     let playbackToken = 0;
     let isPlayingConversation = false;
     let destroyed = false;
@@ -374,11 +412,37 @@
       );
     }
 
+    function releaseActiveBuffer() {
+      if (activeBufferSource) {
+        activeBufferSource.onended = null;
+        try { activeBufferSource.stop(); } catch (_) {}
+        try { activeBufferSource.disconnect(); } catch (_) {}
+        activeBufferSource = null;
+      }
+      if (activeAudioContext) {
+        const ctx = activeAudioContext;
+        activeAudioContext = null;
+        try {
+          const closeRes = ctx.close();
+          if (closeRes && typeof closeRes.catch === 'function') closeRes.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
     function stopActiveAudio() {
+      activeAudioGen += 1;
+      releaseActiveBuffer();
       if (activeAudio) {
+        activeAudio.onended = null;
+        activeAudio.onerror = null;
         try { activeAudio.pause(); } catch (_) {}
         try { activeAudio.removeAttribute && activeAudio.removeAttribute('src'); } catch (_) {}
         activeAudio = null;
+      }
+      if (activeAudioFinish) {
+        const cancelFinish = activeAudioFinish;
+        activeAudioFinish = null;
+        cancelFinish(false);
       }
       if (win && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
         try { win.speechSynthesis.cancel(); } catch (_) {}
@@ -414,31 +478,105 @@
     }
 
     function playAudioUrl(url, slow) {
-      if (!url || !win || typeof win.Audio !== 'function') return Promise.resolve(false);
+      const cleanUrl = String(url || '').trim();
+      if (!cleanUrl || !win) return Promise.resolve(false);
+      const isBlobUrl = /^blob:/i.test(cleanUrl);
+      if (!isBlobUrl && typeof cfg.playAudioUrl === 'function') {
+        stopActiveAudio();
+        return Promise.resolve()
+          .then(() => cfg.playAudioUrl(cleanUrl, { slow: Boolean(slow) }))
+          .then(res => res !== false)
+          .catch(() => false);
+      }
+      const recordings = !isBlobUrl ? resolvePracticeRecordings(win) : null;
+      if (!recordings && typeof win.Audio !== 'function') return Promise.resolve(false);
       stopActiveAudio();
+      const myGen = activeAudioGen;
+      const rate = slow ? 0.72 : 1;
       return new Promise(resolve => {
         let settled = false;
+        let usedBuffered = false;
+        let audio = null;
         const finish = ok => {
           if (!settled) {
             settled = true;
+            if (activeAudioFinish === finish) activeAudioFinish = null;
+            if (activeAudio === audio) activeAudio = null;
             resolve(ok);
           }
         };
+        activeAudioFinish = finish;
+        const isActive = () => !destroyed && activeAudioGen === myGen && !settled;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw new Error('Decoder unavailable');
+          const engine = new AudioEngine();
+          activeAudioContext = engine;
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') {
+              await engine.resume();
+            }
+            if (!isActive()) {
+              if (engine === activeAudioContext) releaseActiveBuffer();
+              return;
+            }
+            const rawBytes = blob && typeof blob.arrayBuffer === 'function'
+              ? await blob.arrayBuffer()
+              : blob;
+            const data = await engine.decodeAudioData(rawBytes);
+            if (!isActive()) {
+              if (engine === activeAudioContext) releaseActiveBuffer();
+              return;
+            }
+            if (!data || !(data.duration > 0) || (engine.state && engine.state !== 'running')) {
+              throw new Error('Decoder unavailable');
+            }
+            const source = engine.createBufferSource();
+            activeBufferSource = source;
+            source.buffer = data;
+            if (source.playbackRate && typeof source.playbackRate === 'object') {
+              source.playbackRate.value = rate;
+            }
+            source.connect(engine.destination);
+            source.onended = () => {
+              if (engine === activeAudioContext) releaseActiveBuffer();
+              finish(true);
+            };
+            usedBuffered = true;
+            source.start();
+          } catch (error) {
+            usedBuffered = false;
+            if (engine === activeAudioContext) releaseActiveBuffer();
+            throw error;
+          }
+        };
         try {
-          const audio = new win.Audio(url);
+          audio = recordings ? recordings.create(cleanUrl) : new win.Audio(cleanUrl);
           activeAudio = audio;
-          if (slow) audio.playbackRate = 0.72;
-          audio.onended = () => finish(true);
-          audio.onerror = () => finish(false);
-          const playRes = audio.play();
+          audio.defaultPlaybackRate = audio.playbackRate = rate;
+          audio.preservesPitch = true;
+          audio.onended = () => {
+            if (isActive()) finish(true);
+          };
+          audio.onerror = () => {
+            if (!usedBuffered && isActive()) finish(false);
+          };
+          const playRes = recordings
+            ? recordings.play(audio, isActive, { buffered })
+            : audio.play();
           if (playRes && typeof playRes.then === 'function') {
             playRes.then(() => {
+              if (usedBuffered || !isActive()) return;
               // If audio does not emit onended in a mock environment, resolve cleanly.
               if (audio.duration === undefined || Number.isNaN(audio.duration)) {
-                win.setTimeout(() => finish(true), 25);
+                win.setTimeout(() => {
+                  if (isActive()) finish(true);
+                }, 25);
               }
-            }).catch(() => finish(false));
-          } else {
+            }).catch(() => {
+              if (!usedBuffered) finish(false);
+            });
+          } else if (!usedBuffered) {
             finish(true);
           }
         } catch (_) {
@@ -456,15 +594,38 @@
       }
       if (turn.audioUrl) {
         const token = playbackToken;
+        const startGen = activeAudioGen;
         const played = await playAudioUrl(turn.audioUrl, slow);
-        if (token !== playbackToken) return false;
+        if (destroyed || token !== playbackToken) return false;
         if (played) return true;
+        if (activeAudioGen > startGen + 1) return false;
       }
       if (typeof cfg.speakFallback === 'function') {
         await cfg.speakFallback(turn.promptText, { slow });
         return true;
       }
       return speakWithFallback(win, turn.promptText, { slow });
+    }
+
+    async function playModelReply(turn, opts) {
+      const slow = Boolean(opts && opts.slow);
+      stopActiveAudio();
+      if (turn.modelAudioUrl) {
+        const token = playbackToken;
+        const startGen = activeAudioGen;
+        const played = await playAudioUrl(turn.modelAudioUrl, slow);
+        if (destroyed || token !== playbackToken) return false;
+        if (played) return true;
+        if (activeAudioGen > startGen + 1) return false;
+      }
+      if (turn.modelReply) {
+        if (typeof cfg.speakFallback === 'function') {
+          await cfg.speakFallback(turn.modelReply, { slow });
+          return true;
+        }
+        return speakWithFallback(win, turn.modelReply, { slow });
+      }
+      return false;
     }
 
     // Build pure-DOM shell
@@ -535,8 +696,12 @@
     const modelDetails = mk(doc, 'details');
     const modelSummary = mk(doc, 'summary', 'Show sample response & coaching tip');
     const modelTextEl = mk(doc, 'p', '');
+    const modelActions = mk(doc, 'div', null, 'actions pae-vs-model-actions');
+    const playModelBtn = mkBtn(doc, 'Hear model reply', () => handlePlayModel(false), { className: 'pae-vs-play-model-btn' });
+    const playModelSlowBtn = mkBtn(doc, 'Slow (0.75×)', () => handlePlayModel(true), { className: 'pae-vs-play-model-slow-btn' });
+    modelActions.append(playModelBtn, playModelSlowBtn);
     const tipTextEl = mk(doc, 'p', '', 'small');
-    modelDetails.append(modelSummary, modelTextEl, tipTextEl);
+    modelDetails.append(modelSummary, modelTextEl, modelActions, tipTextEl);
 
     yourTurnBox.append(yourTurnBanner, replyControls, fallbackBox, modelDetails);
 
@@ -593,6 +758,15 @@
       awaitingReply = true;
       setStatus('Your Turn — Tap Mic to Reply (or use Text Rehearsal).');
       render();
+    }
+
+    async function handlePlayModel(slow) {
+      const turn = turns[currentIdx];
+      if (!turn || (!turn.modelAudioUrl && !turn.modelReply)) return;
+      setStatus('Playing sample model reply (Turn ' + (currentIdx + 1) + ')...');
+      await playModelReply(turn, { slow });
+      if (destroyed) return;
+      setStatus('Finished playing sample model reply (Turn ' + (currentIdx + 1) + ').');
     }
 
     async function handlePlayLearnerTurn(idx) {
@@ -801,6 +975,10 @@
       toggleTextBtn.textContent = fallbackOpen ? 'Hide Text Rehearsal' : 'Use Text Rehearsal';
 
       modelTextEl.textContent = turn.modelReply ? ('Sample reply: ' + turn.modelReply) : 'Practice a clear, polite answer in your own words.';
+      const hasModelAudio = Boolean(turn.modelAudioUrl || turn.modelReply);
+      modelActions.hidden = !hasModelAudio;
+      playModelBtn.dataset.audioUrl = turn.modelAudioUrl || '';
+      playModelSlowBtn.dataset.audioUrl = turn.modelAudioUrl || '';
       tipTextEl.textContent = turn.tip ? ('Tip: ' + turn.tip) : '';
 
       prevBtn.disabled = currentIdx === 0;
@@ -811,13 +989,15 @@
     function cleanup(opts) {
       playbackToken += 1;
       isPlayingConversation = false;
+      if (opts && opts.destroy) {
+        destroyed = true;
+      }
       stopRecording(true);
       stopActiveAudio();
       revokeAllBlobs();
       for (const k of Object.keys(replies)) delete replies[k];
       awaitingReply = false;
       if (opts && opts.destroy) {
-        destroyed = true;
         if (win) win.removeEventListener('pagehide', onPageHide);
         if (doc) doc.removeEventListener('visibilitychange', onVisibilityChange);
       } else {
@@ -1692,6 +1872,7 @@
     let activeFormKey = formKeys.includes('formA') ? 'formA' : (formKeys[0] || '');
     let currentIdx = 0;
     let answers = Object.create(null);
+    let struck = Object.create(null);
     let submitted = false;
     let paused = false;
     let remainingSec = ((forms[activeFormKey] && forms[activeFormKey].timeLimitMin) || 25) * 60;
@@ -1763,14 +1944,54 @@
     topbar.append(progressPill, timerPill, topbarActions);
 
     const stage = mk(doc, 'div', null, 'pae-v4-shell');
+    const toolkitHost = mk(doc, 'div', null, 'pae-toolkit-host');
+    const casasToolkit = mountExamToolkit(toolkitHost, h.formulaSheet);
     const reportWrap = mk(doc, 'div');
     reportWrap.hidden = true;
 
-    shell.append(header, disclaimerEl, topbar, stage, reportWrap);
+    shell.append(header, disclaimerEl, topbar, stage, toolkitHost, reportWrap);
     container.replaceChildren(shell);
 
     function currentForm() {
       return forms[activeFormKey] || { title: 'CASAS Practice', timeLimitMin: 25, items: [] };
+    }
+
+    let activeCasasAudio = null;
+    let activeCasasContext = null;
+    let activeCasasSource = null;
+    let casasAudioToken = 0;
+
+    function releaseCasasBuffer() {
+      if (activeCasasSource) {
+        const src = activeCasasSource;
+        activeCasasSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+      if (activeCasasContext) {
+        const ctx = activeCasasContext;
+        activeCasasContext = null;
+        try {
+          const closed = ctx.close && ctx.close();
+          if (closed && typeof closed.catch === 'function') closed.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function stopCasasAudio() {
+      casasAudioToken += 1;
+      releaseCasasBuffer();
+      if (activeCasasAudio) {
+        const cur = activeCasasAudio;
+        activeCasasAudio = null;
+        try {
+          cur.onerror = null;
+          cur.onended = null;
+          cur.pause();
+          if (typeof cur.removeAttribute === 'function') cur.removeAttribute('src');
+        } catch (_) {}
+      }
     }
 
     function speakScenario(text, slow) {
@@ -1778,6 +1999,101 @@
         h.speakText(text, { slow: Boolean(slow) });
       } else {
         speakWithFallback(win, text, { slow: Boolean(slow) });
+      }
+    }
+
+    function playPracticeItemAudio(item, slow) {
+      stopCasasAudio();
+      const safeId = item && item.id ? String(item.id).replace(/[^a-z0-9_-]/gi, '') : '';
+      const audioUrl = safeId ? ('./pae_bridge_audio/casas-prac-' + safeId + '.mp3') : '';
+      const fallbackText = [
+        item && item.stimulusTitle,
+        ...(Array.isArray(item && item.stimulusLines) ? item.stimulusLines : []),
+        item && item.prompt,
+      ].filter(Boolean).join('. ');
+      if (audioUrl && typeof h.playItemAudio === 'function') {
+        h.playItemAudio(audioUrl, fallbackText, { slow: Boolean(slow), item });
+        return;
+      }
+      if (!audioUrl || !win || typeof win.Audio !== 'function') {
+        speakScenario(fallbackText, slow);
+        return;
+      }
+      const token = casasAudioToken;
+      const playRate = slow ? 0.75 : 1;
+      const isActive = () => token === casasAudioToken;
+      let fellBack = false;
+      const fail = () => {
+        if (fellBack || !isActive()) return;
+        fellBack = true;
+        stopCasasAudio();
+        speakScenario(fallbackText, slow);
+      };
+      const done = () => {
+        if (!isActive()) return;
+        releaseCasasBuffer();
+        activeCasasAudio = null;
+      };
+      const recordings = resolvePracticeRecordings(win);
+      if (recordings) {
+        let audio;
+        try {
+          audio = recordings.create(audioUrl);
+        } catch (_) {
+          fail();
+          return;
+        }
+        activeCasasAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = playRate;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw Error('Decoder unavailable');
+          releaseCasasBuffer();
+          const engine = activeCasasContext = new AudioEngine();
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') await engine.resume();
+            const decoded = await engine.decodeAudioData(await blob.arrayBuffer());
+            if (!isActive()) {
+              if (engine === activeCasasContext) releaseCasasBuffer();
+              return;
+            }
+            if (!(decoded && decoded.duration > 0) || engine.state !== 'running') throw Error('Decoder unavailable');
+            const source = activeCasasSource = engine.createBufferSource();
+            source.buffer = decoded;
+            if (source.playbackRate) source.playbackRate.value = playRate;
+            source.connect(engine.destination);
+            source.onended = () => {
+              if (activeCasasSource === source) releaseCasasBuffer();
+              done();
+            };
+            source.start();
+          } catch (error) {
+            if (engine === activeCasasContext) releaseCasasBuffer();
+            throw error;
+          }
+        };
+        try {
+          const res = recordings.play(audio, isActive, { buffered });
+          if (res && typeof res.catch === 'function') res.catch(fail);
+        } catch (_) {
+          fail();
+        }
+        return;
+      }
+      try {
+        const audio = new win.Audio(audioUrl);
+        activeCasasAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = playRate;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const res = audio.play();
+        if (res && typeof res.catch === 'function') res.catch(fail);
+      } catch (_) {
+        fail();
       }
     }
 
@@ -1819,6 +2135,24 @@
         stimCard.append(ul);
       }
 
+      const pracSafeId = item && item.id ? String(item.id).replace(/[^a-z0-9_-]/gi, '') : '';
+      const pracUrl = pracSafeId ? ('./pae_bridge_audio/casas-prac-' + pracSafeId + '.mp3') : '';
+      const readBar = mk(doc, 'div', null, 'actions pae-casas-read-bar');
+      const listenItemBtn = mkBtn(doc, 'Listen', () => playPracticeItemAudio(item, false), {
+        className: 'pae-casas-listen-btn',
+        ariaLabel: 'Listen to practice item ' + (currentIdx + 1),
+      });
+      const listenItemSlowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPracticeItemAudio(item, true), {
+        className: 'pae-casas-listen-slow-btn',
+        ariaLabel: 'Listen slowly to practice item ' + (currentIdx + 1),
+      });
+      if (pracUrl) {
+        listenItemBtn.dataset.audioUrl = pracUrl;
+        listenItemSlowBtn.dataset.audioUrl = pracUrl;
+      }
+      readBar.append(listenItemBtn, listenItemSlowBtn);
+      stimCard.append(readBar);
+
       if (item.audioText) {
         const audioBox = mk(doc, 'div', null, 'pae-casas-audio-box');
         audioBox.append(mk(doc, 'strong', 'Listening Scenario Audio'));
@@ -1840,7 +2174,13 @@
       fieldset.append(mk(doc, 'legend', String(item.prompt || 'Choose the best answer:')));
       const groupName = nextUid('casas-q-' + currentIdx);
       const choices = Array.isArray(item.choices) ? item.choices : [];
+      if (!struck[item.id]) struck[item.id] = new Set();
+      const struckSet = struck[item.id];
       for (let cIdx = 0; cIdx < choices.length; cIdx += 1) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const letter = letters[cIdx] || String(cIdx + 1);
+        const isStruck = struckSet.has(cIdx);
+        const row = mk(doc, 'div', null, 'pae-choice-row' + (isStruck ? ' is-struck' : ''));
         const optLabel = mk(doc, 'label', null, 'pae-choice-option');
         const radio = mk(doc, 'input');
         radio.type = 'radio';
@@ -1849,23 +2189,49 @@
         radio.checked = answers[item.id] === cIdx;
         radio.addEventListener('change', () => {
           answers[item.id] = cIdx;
+          if (struckSet.has(cIdx)) {
+            struckSet.delete(cIdx);
+            row.classList.remove('is-struck');
+            strikeBtn.setAttribute('aria-pressed', 'false');
+            strikeBtn.textContent = 'Strike out';
+          }
           progressPill.textContent = 'Item ' + (currentIdx + 1) + ' of ' + items.length + ' · ' + Object.keys(answers).length + ' answered';
         });
-        const letters = ['A', 'B', 'C', 'D'];
-        optLabel.append(radio, mk(doc, 'span', (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choices[cIdx])));
-        fieldset.append(optLabel);
+        optLabel.append(radio, mk(doc, 'span', letter + '. ' + String(choices[cIdx])));
+        const toggleStrike = () => {
+          if (struckSet.has(cIdx)) struckSet.delete(cIdx);
+          else struckSet.add(cIdx);
+          const nowStruck = struckSet.has(cIdx);
+          row.classList.toggle('is-struck', nowStruck);
+          strikeBtn.setAttribute('aria-pressed', String(nowStruck));
+          strikeBtn.textContent = nowStruck ? 'Restore' : 'Strike out';
+        };
+        const strikeBtn = mkBtn(doc, isStruck ? 'Restore' : 'Strike out', toggleStrike, {
+          className: 'pae-strike-btn',
+          ariaLabel: (isStruck ? 'Restore' : 'Strike out') + ' option ' + letter,
+          ariaPressed: isStruck,
+        });
+        strikeBtn.dataset.strikeIdx = String(cIdx);
+        row.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          toggleStrike();
+        });
+        row.append(optLabel, strikeBtn);
+        fieldset.append(row);
       }
 
       const nav = mk(doc, 'div', null, 'actions');
       nav.append(
         mkBtn(doc, 'Previous Item', () => {
           if (currentIdx > 0) {
+            stopCasasAudio();
             currentIdx -= 1;
             renderStage();
           }
         }, { disabled: currentIdx === 0 }),
         mkBtn(doc, 'Next Item', () => {
           if (currentIdx < items.length - 1) {
+            stopCasasAudio();
             currentIdx += 1;
             renderStage();
           }
@@ -1918,9 +2284,15 @@
       for (const [domId, stat] of Object.entries(byDomain)) {
         const box = mk(doc, 'div', null, 'pae-domain-stat');
         const domPct = stat.total ? Math.round((stat.correct / stat.total) * 100) : 0;
+        const domLabel = domainLabels[domId] || domId;
+        const meter = mk(doc, 'progress', null, 'pae-domain-meter');
+        meter.max = stat.total || 1;
+        meter.value = stat.correct;
+        meter.setAttribute('aria-label', domLabel + ': ' + stat.correct + ' of ' + stat.total + ' (' + domPct + '%)');
         box.append(
-          mk(doc, 'strong', domainLabels[domId] || domId),
-          mk(doc, 'span', stat.correct + ' / ' + stat.total + ' (' + domPct + '%)')
+          mk(doc, 'strong', domLabel),
+          mk(doc, 'span', stat.correct + ' / ' + stat.total + ' (' + domPct + '%)'),
+          meter
         );
         domGrid.append(box);
       }
@@ -1947,9 +2319,15 @@
         row.append(
           mk(doc, 'strong', 'Q' + (i + 1) + ': ' + it.prompt),
           mk(doc, 'p', 'Your answer: ' + (picked !== undefined ? it.choices[picked] : 'Not answered') +
-            ' · Correct: ' + it.choices[it.answerIndex], 'small'),
-          mk(doc, 'p', String(it.rationale || ''), 'small')
+            ' · Correct: ' + it.choices[it.answerIndex], 'small')
         );
+        const pickedWhy = (picked !== undefined && Array.isArray(it.choiceRationales)) ? it.choiceRationales[picked] : '';
+        if (pickedWhy) {
+          const whyEl = mk(doc, 'p', null, 'small pae-choice-rationale ' + (ok ? 'is-correct' : 'is-wrong'));
+          whyEl.append(mk(doc, 'strong', (ok ? 'Why this answer works: ' : 'About your choice: ')), doc.createTextNode(String(pickedWhy)));
+          row.append(whyEl);
+        }
+        row.append(mk(doc, 'p', String(it.rationale || ''), 'small'));
         revList.append(row);
       }
       reviewDetails.append(revList);
@@ -1964,6 +2342,7 @@
     function submitForm() {
       if (submitted) return lastReport;
       submitted = true;
+      stopCasasAudio();
       stopTimer();
       renderStage();
       return lastReport;
@@ -1971,9 +2350,12 @@
 
     function selectForm(key) {
       if (!forms[key]) return;
+      stopCasasAudio();
       activeFormKey = key;
       currentIdx = 0;
       answers = Object.create(null);
+      struck = Object.create(null);
+      if (casasToolkit && typeof casasToolkit.reset === 'function') casasToolkit.reset();
       submitted = false;
       paused = false;
       lastReport = null;
@@ -1994,7 +2376,10 @@
       selectForm,
       submit: submitForm,
       reset: () => selectForm(activeFormKey),
-      cleanup: stopTimer,
+      cleanup: () => {
+        stopCasasAudio();
+        stopTimer();
+      },
       getState() {
         return {
           activeFormKey,
@@ -2023,12 +2408,155 @@
 
     let currentIdx = 0;
     let answers = Object.create(null);
+    let struck = Object.create(null);
     let flagged = new Set();
     let submitted = false;
     let paused = false;
     let remainingSec = totalSecondsInit;
     let timerId = null;
     let lastSummary = null;
+    let activeExamAudio = null;
+    let activeExamContext = null;
+    let activeExamSource = null;
+    let examAudioToken = 0;
+
+    const rawPrefix = h.audioPrefix || cfg.audioPrefix ||
+      (String(cfg.id || '').toLowerCase().includes('cdl') ? 'cdl-exam-' :
+        String(cfg.id || '').toLowerCase().includes('cna') ? 'cna-exam-' : '');
+    const audioPrefix = String(rawPrefix || '').replace(/[^a-z0-9_-]/gi, '');
+
+    function releaseExamBuffer() {
+      if (activeExamSource) {
+        const src = activeExamSource;
+        activeExamSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+      if (activeExamContext) {
+        const ctx = activeExamContext;
+        activeExamContext = null;
+        try {
+          const closed = ctx.close && ctx.close();
+          if (closed && typeof closed.catch === 'function') closed.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function stopExamAudio() {
+      examAudioToken += 1;
+      releaseExamBuffer();
+      if (activeExamAudio) {
+        const a = activeExamAudio;
+        activeExamAudio = null;
+        a.onended = null;
+        a.onerror = null;
+        try { a.pause(); } catch (_) {}
+        try { a.removeAttribute && a.removeAttribute('src'); } catch (_) {}
+      }
+      if (typeof h.stopItemAudio === 'function') {
+        try { h.stopItemAudio(); } catch (_) {}
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
+          win.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+
+    function examAudioUrlFor(item) {
+      const safeId = item && item.id ? String(item.id).replace(/[^a-z0-9_-]/gi, '') : '';
+      return (audioPrefix && safeId) ? ('./pae_bridge_audio/' + audioPrefix + safeId + '.mp3') : '';
+    }
+
+    function playExamItemAudio(item) {
+      stopExamAudio();
+      const promptText = String(item && item.prompt || '').trim();
+      const audioUrl = examAudioUrlFor(item);
+      if (audioUrl && typeof h.playItemAudio === 'function') {
+        h.playItemAudio(audioUrl, promptText, { item });
+        return;
+      }
+      if (!audioUrl || !win || typeof win.Audio !== 'function') {
+        speakWithFallback(win, promptText, { slow: false });
+        return;
+      }
+      const token = examAudioToken;
+      const isActive = () => token === examAudioToken;
+      let fellBack = false;
+      const fail = () => {
+        if (fellBack || !isActive()) return;
+        fellBack = true;
+        stopExamAudio();
+        speakWithFallback(win, promptText, { slow: false });
+      };
+      const done = () => {
+        if (!isActive()) return;
+        releaseExamBuffer();
+        activeExamAudio = null;
+      };
+      const recordings = resolvePracticeRecordings(win);
+      if (recordings) {
+        let audio;
+        try {
+          audio = recordings.create(audioUrl);
+        } catch (_) {
+          fail();
+          return;
+        }
+        activeExamAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = 1;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const buffered = async blob => {
+          const AudioEngine = win.AudioContext || win.webkitAudioContext;
+          if (!AudioEngine || !isActive()) throw Error('Decoder unavailable');
+          releaseExamBuffer();
+          const engine = activeExamContext = new AudioEngine();
+          try {
+            if (engine.state === 'suspended' && typeof engine.resume === 'function') await engine.resume();
+            const decoded = await engine.decodeAudioData(await blob.arrayBuffer());
+            if (!isActive()) {
+              if (engine === activeExamContext) releaseExamBuffer();
+              return;
+            }
+            if (!(decoded && decoded.duration > 0) || engine.state !== 'running') throw Error('Decoder unavailable');
+            const source = activeExamSource = engine.createBufferSource();
+            source.buffer = decoded;
+            if (source.playbackRate) source.playbackRate.value = 1;
+            source.connect(engine.destination);
+            source.onended = () => {
+              if (activeExamSource === source) releaseExamBuffer();
+              done();
+            };
+            source.start();
+          } catch (error) {
+            if (engine === activeExamContext) releaseExamBuffer();
+            throw error;
+          }
+        };
+        try {
+          const res = recordings.play(audio, isActive, { buffered });
+          if (res && typeof res.catch === 'function') res.catch(fail);
+        } catch (_) {
+          fail();
+        }
+        return;
+      }
+      try {
+        const audio = new win.Audio(audioUrl);
+        activeExamAudio = audio;
+        audio.defaultPlaybackRate = audio.playbackRate = 1;
+        audio.preservesPitch = true;
+        audio.onended = done;
+        audio.onerror = fail;
+        const res = audio.play();
+        if (res && typeof res.catch === 'function') res.catch(fail);
+      } catch (_) {
+        fail();
+      }
+    }
 
     function stopTimer() {
       if (timerId && win) {
@@ -2088,10 +2616,12 @@
     paletteNav.setAttribute('aria-label', 'Question navigation palette');
 
     const questionStage = mk(doc, 'div', null, 'pae-v4-shell');
+    const toolkitHost = mk(doc, 'div', null, 'pae-toolkit-host');
+    const examToolkit = mountExamToolkit(toolkitHost, h.formulaSheet);
     const summaryWrap = mk(doc, 'div');
     summaryWrap.hidden = true;
 
-    shell.append(header, disclaimerEl, topbar, paletteNav, questionStage, summaryWrap);
+    shell.append(header, disclaimerEl, topbar, paletteNav, questionStage, toolkitHost, summaryWrap);
     container.replaceChildren(shell);
 
     function renderPalette() {
@@ -2148,11 +2678,26 @@
       );
       metaRow.append(flagBtn);
 
+      const audioBar = mk(doc, 'div', null, 'actions pae-cred-audio-bar');
+      const listenBtn = mkBtn(doc, 'Listen to question', () => playExamItemAudio(item), {
+        className: 'pae-exam-listen-btn',
+        ariaLabel: 'Listen to question ' + (currentIdx + 1),
+      });
+      const itemAudioUrl = examAudioUrlFor(item);
+      if (itemAudioUrl) listenBtn.dataset.audioUrl = itemAudioUrl;
+      audioBar.append(listenBtn);
+
       const fieldset = mk(doc, 'fieldset', null, 'pae-choice-fieldset');
       fieldset.append(mk(doc, 'legend', 'Q' + (currentIdx + 1) + '. ' + String(item.prompt || '')));
       const groupName = nextUid('cred-q-' + currentIdx);
       const choices = Array.isArray(item.choices) ? item.choices : [];
+      if (!struck[item.id]) struck[item.id] = new Set();
+      const struckSet = struck[item.id];
       for (let cIdx = 0; cIdx < choices.length; cIdx += 1) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const letter = letters[cIdx] || String(cIdx + 1);
+        const isStruck = struckSet.has(cIdx);
+        const row = mk(doc, 'div', null, 'pae-choice-row' + (isStruck ? ' is-struck' : ''));
         const optLabel = mk(doc, 'label', null, 'pae-choice-option');
         const radio = mk(doc, 'input');
         radio.type = 'radio';
@@ -2161,13 +2706,37 @@
         radio.checked = answers[item.id] === cIdx;
         radio.addEventListener('change', () => {
           answers[item.id] = cIdx;
+          if (struckSet.has(cIdx)) {
+            struckSet.delete(cIdx);
+            row.classList.remove('is-struck');
+            strikeBtn.setAttribute('aria-pressed', 'false');
+            strikeBtn.textContent = 'Strike out';
+          }
           progressPill.textContent = 'Question ' + (currentIdx + 1) + ' of ' + items.length +
             ' · ' + Object.keys(answers).length + ' answered · ' + flagged.size + ' flagged';
           renderPalette();
         });
-        const letters = ['A', 'B', 'C', 'D'];
-        optLabel.append(radio, mk(doc, 'span', (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choices[cIdx])));
-        fieldset.append(optLabel);
+        optLabel.append(radio, mk(doc, 'span', letter + '. ' + String(choices[cIdx])));
+        const toggleStrike = () => {
+          if (struckSet.has(cIdx)) struckSet.delete(cIdx);
+          else struckSet.add(cIdx);
+          const nowStruck = struckSet.has(cIdx);
+          row.classList.toggle('is-struck', nowStruck);
+          strikeBtn.setAttribute('aria-pressed', String(nowStruck));
+          strikeBtn.textContent = nowStruck ? 'Restore' : 'Strike out';
+        };
+        const strikeBtn = mkBtn(doc, isStruck ? 'Restore' : 'Strike out', toggleStrike, {
+          className: 'pae-strike-btn',
+          ariaLabel: (isStruck ? 'Restore' : 'Strike out') + ' option ' + letter,
+          ariaPressed: isStruck,
+        });
+        strikeBtn.dataset.strikeIdx = String(cIdx);
+        row.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          toggleStrike();
+        });
+        row.append(optLabel, strikeBtn);
+        fieldset.append(row);
       }
 
       const nav = mk(doc, 'div', null, 'actions');
@@ -2188,7 +2757,7 @@
       }
       nav.append(mkBtn(doc, 'Submit Exam', () => submitExam(), { className: currentIdx === items.length - 1 ? 'primary' : '' }));
 
-      questionStage.append(metaRow, fieldset, nav);
+      questionStage.append(metaRow, audioBar, fieldset, nav);
     }
 
     function renderSummary() {
@@ -2244,9 +2813,14 @@
       const domGrid = mk(doc, 'div', null, 'pae-domain-breakdown');
       for (const d of domains) {
         const tile = mk(doc, 'div', null, 'pae-domain-stat');
+        const meter = mk(doc, 'progress', null, 'pae-domain-meter');
+        meter.max = d.total || 1;
+        meter.value = d.correct;
+        meter.setAttribute('aria-label', d.domain + ': ' + d.correct + ' of ' + d.total + ' (' + d.pct + '%)');
         tile.append(
           mk(doc, 'strong', d.domain),
-          mk(doc, 'span', d.correct + ' / ' + d.total + ' (' + d.pct + '%)')
+          mk(doc, 'span', d.correct + ' / ' + d.total + ' (' + d.pct + '%)'),
+          meter
         );
         domGrid.append(tile);
       }
@@ -2267,9 +2841,15 @@
         row.append(
           mk(doc, 'strong', 'Q' + (i + 1) + ' (' + it.domain + '): ' + it.prompt),
           mk(doc, 'p', 'Your answer: ' + (picked !== undefined ? it.choices[picked] : 'Not answered') +
-            ' · Correct: ' + it.choices[it.answerIndex], 'small'),
-          mk(doc, 'p', String(it.rationale || ''), 'small')
+            ' · Correct: ' + it.choices[it.answerIndex], 'small')
         );
+        const pickedWhy = (picked !== undefined && Array.isArray(it.choiceRationales)) ? it.choiceRationales[picked] : '';
+        if (pickedWhy) {
+          const whyEl = mk(doc, 'p', null, 'small pae-choice-rationale ' + (ok ? 'is-correct' : 'is-wrong'));
+          whyEl.append(mk(doc, 'strong', (ok ? 'Why this answer works: ' : 'About your choice: ')), doc.createTextNode(String(pickedWhy)));
+          row.append(whyEl);
+        }
+        row.append(mk(doc, 'p', String(it.rationale || ''), 'small'));
         revList.append(row);
       }
       details.append(revList);
@@ -2283,6 +2863,7 @@
 
     function goTo(idx) {
       if (!items.length || submitted) return;
+      stopExamAudio();
       currentIdx = Math.max(0, Math.min(items.length - 1, Number(idx) || 0));
       renderStage();
     }
@@ -2299,15 +2880,19 @@
     function submitExam() {
       if (submitted) return lastSummary;
       submitted = true;
+      stopExamAudio();
       stopTimer();
       renderStage();
       return lastSummary;
     }
 
     function reset() {
+      stopExamAudio();
       currentIdx = 0;
       answers = Object.create(null);
+      struck = Object.create(null);
       flagged.clear();
+      if (examToolkit && typeof examToolkit.reset === 'function') examToolkit.reset();
       submitted = false;
       paused = false;
       lastSummary = null;
@@ -2326,7 +2911,10 @@
       toggleFlag,
       submit: submitExam,
       reset,
-      cleanup: stopTimer,
+      cleanup: () => {
+        stopExamAudio();
+        stopTimer();
+      },
       getState() {
         return {
           examId: cfg.id || 'timed-exam',
@@ -2340,6 +2928,2454 @@
           lastSummary,
         };
       },
+    };
+  }
+
+  // ==================== PHASE 10: LESLLA SURVIVAL NUMERACY VISUAL STUDIO ====================
+
+  function svgNamespace(doc) {
+    const existing = doc && typeof doc.querySelector === 'function' ? doc.querySelector('svg') : null;
+    if (existing && existing.namespaceURI) return existing.namespaceURI;
+    return ['http', '//www.w3.org/2000/svg'].join(':');
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    const node = doc.createElementNS(svgNamespace(doc), tag);
+    if (attrs && typeof attrs === 'object') {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function renderNumeracySvg(doc, visual, title) {
+    const v = visual && typeof visual === 'object' ? visual : { type: 'money' };
+    const type = String(v.type || 'money');
+    const svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 360 200',
+      role: 'img',
+      'aria-label': String(title || 'Everyday numeracy visual'),
+    });
+    svg.dataset.visualType = type;
+
+    if (type === 'money') {
+      svg.append(svgEl(doc, 'rect', { x: 4, y: 4, width: 352, height: 192, rx: 14, fill: '#f3f9f7', stroke: '#9bb7b5', 'stroke-width': 2 }));
+      const bills = Array.isArray(v.bills) ? v.bills : [];
+      const coins = Array.isArray(v.coins) ? v.coins : [];
+      const billW = bills.length > 3 ? 74 : 92;
+      const billGap = 10;
+      const startX = Math.max(18, Math.round((360 - (bills.length * billW + Math.max(0, bills.length - 1) * billGap)) / 2));
+      bills.forEach((denom, idx) => {
+        const x = startX + idx * (billW + billGap);
+        const y = 26;
+        svg.append(
+          svgEl(doc, 'rect', { x, y, width: billW, height: 54, rx: 6, fill: '#d7efe0', stroke: '#1d6b45', 'stroke-width': 2 }),
+          svgEl(doc, 'rect', { x: x + 5, y: y + 5, width: billW - 10, height: 44, rx: 3, fill: 'none', stroke: '#2f855a', 'stroke-width': 1 }),
+          svgEl(doc, 'ellipse', { cx: x + billW / 2, cy: y + 27, rx: 22, ry: 14, fill: '#ffffff', stroke: '#1d6b45', 'stroke-width': 1.2 }),
+          svgEl(doc, 'text', { x: x + billW / 2, y: y + 33, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 'bold', fill: '#14532d' }, '$' + denom)
+        );
+      });
+      const coinR = 22;
+      const coinGap = 14;
+      const coinY = bills.length ? 116 : 82;
+      const coinStartX = Math.max(40, Math.round((360 - (coins.length * (coinR * 2) + Math.max(0, coins.length - 1) * coinGap)) / 2)) + coinR;
+      coins.forEach((cents, idx) => {
+        const cx = coinStartX + idx * (coinR * 2 + coinGap);
+        svg.append(
+          svgEl(doc, 'circle', { cx, cy: coinY, r: coinR, fill: '#e2e8f0', stroke: '#475569', 'stroke-width': 2.2 }),
+          svgEl(doc, 'circle', { cx, cy: coinY, r: coinR - 4, fill: 'none', stroke: '#64748b', 'stroke-width': 1 }),
+          svgEl(doc, 'text', { x: cx, y: coinY + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#1e293b' }, cents + '¢')
+        );
+      });
+      if (v.priceTag) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 238, y: 94, width: 104, height: 38, rx: 8, fill: '#fef3c7', stroke: '#9c5a00', 'stroke-width': 2 }),
+          svgEl(doc, 'text', { x: 290, y: 118, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#5c3200' }, String(v.priceTag))
+        );
+      }
+      if (v.caption) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 18, y: 152, width: 324, height: 32, rx: 8, fill: '#ffffff', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+          svgEl(doc, 'text', { x: 180, y: 173, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#162f39' }, String(v.caption))
+        );
+      }
+      return svg;
+    }
+
+    if (type === 'clock') {
+      const hour = Number(v.hour) || 12;
+      const minute = Number(v.minute) || 0;
+      const period = String(v.period || 'a.m.');
+      svg.append(svgEl(doc, 'rect', { x: 4, y: 4, width: 352, height: 192, rx: 14, fill: '#f3f9f7', stroke: '#9bb7b5', 'stroke-width': 2 }));
+      const cx = 108;
+      const cy = 104;
+      const r = 72;
+      svg.append(svgEl(doc, 'circle', { cx, cy, r, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 4 }));
+      for (let i = 0; i < 12; i += 1) {
+        const ang = (i * 30 - 90) * (Math.PI / 180);
+        const x1 = cx + Math.cos(ang) * (r - 10);
+        const y1 = cy + Math.sin(ang) * (r - 10);
+        const x2 = cx + Math.cos(ang) * (r - 3);
+        const y2 = cy + Math.sin(ang) * (r - 3);
+        svg.append(svgEl(doc, 'line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: '#162f39', 'stroke-width': i % 3 === 0 ? 3 : 1.5 }));
+      }
+      svg.append(
+        svgEl(doc, 'text', { x: cx, y: cy - r + 24, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '12'),
+        svgEl(doc, 'text', { x: cx + r - 18, y: cy + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '3'),
+        svgEl(doc, 'text', { x: cx, y: cy + r - 14, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '6'),
+        svgEl(doc, 'text', { x: cx - r + 18, y: cy + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, '9')
+      );
+      const hourAngle = (((hour % 12) + minute / 60) * 30 - 90) * (Math.PI / 180);
+      const minAngle = (minute * 6 - 90) * (Math.PI / 180);
+      svg.append(
+        svgEl(doc, 'line', { x1: cx, y1: cy, x2: (cx + Math.cos(hourAngle) * 38).toFixed(1), y2: (cy + Math.sin(hourAngle) * 38).toFixed(1), stroke: '#162f39', 'stroke-width': 5, 'stroke-linecap': 'round' }),
+        svgEl(doc, 'line', { x1: cx, y1: cy, x2: (cx + Math.cos(minAngle) * 54).toFixed(1), y2: (cy + Math.sin(minAngle) * 54).toFixed(1), stroke: '#005f59', 'stroke-width': 3.5, 'stroke-linecap': 'round' }),
+        svgEl(doc, 'circle', { cx, cy, r: 5, fill: '#16454d' })
+      );
+      if (v.badge) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 198, y: 34, width: 142, height: 34, rx: 8, fill: '#16454d' }),
+          svgEl(doc, 'text', { x: 269, y: 56, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#ffffff' }, String(v.badge))
+        );
+      }
+      const mm = String(minute).padStart(2, '0');
+      const digitalText = v.showDigital ? (hour + ':' + mm + ' ' + period) : period;
+      svg.append(
+        svgEl(doc, 'rect', { x: 198, y: 84, width: 142, height: 54, rx: 10, fill: '#ffffff', stroke: '#005f59', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 269, y: 118, 'text-anchor': 'middle', 'font-size': v.showDigital ? 22 : 24, 'font-weight': 'bold', fill: '#162f39' }, digitalText)
+      );
+      svg.append(svgEl(doc, 'text', { x: 269, y: 162, 'text-anchor': 'middle', 'font-size': 12.5, fill: '#415b63' }, v.showDigital ? 'Analog + Digital' : 'Read the clock'));
+      return svg;
+    }
+
+    if (type === 'calendar') {
+      const month = String(v.month || 'October');
+      const year = String(v.year || 2026);
+      const startDay = Math.max(0, Math.min(6, Number(v.startDay) || 0));
+      const daysInMonth = Math.max(28, Math.min(31, Number(v.daysInMonth) || 30));
+      const hi = Number(v.highlightDay) || 0;
+      const sec = Number(v.secondaryDay) || 0;
+      svg.append(
+        svgEl(doc, 'rect', { x: 8, y: 4, width: 344, height: 192, rx: 12, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 2 }),
+        svgEl(doc, 'rect', { x: 8, y: 4, width: 344, height: 32, rx: 12, fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 8, y: 20, width: 344, height: 16, fill: '#16454d' }),
+        svgEl(doc, 'text', { x: 180, y: 25, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 'bold', fill: '#ffffff' }, month + ' ' + year)
+      );
+      const daysHdr = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      daysHdr.forEach((d, idx) => {
+        svg.append(svgEl(doc, 'text', { x: 34 + idx * 48, y: 52, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#415b63' }, d));
+      });
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const slot = startDay + (day - 1);
+        const col = slot % 7;
+        const row = Math.floor(slot / 7);
+        const cx = 34 + col * 48;
+        const cy = 71 + row * 21;
+        if (day === hi) {
+          svg.append(svgEl(doc, 'circle', { cx, cy: cy - 4, r: 10, fill: '#005f59' }));
+          svg.append(svgEl(doc, 'text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#ffffff' }, String(day)));
+        } else if (sec && day === sec) {
+          svg.append(svgEl(doc, 'circle', { cx, cy: cy - 4, r: 10, fill: '#9c5a00' }));
+          svg.append(svgEl(doc, 'text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#ffffff' }, String(day)));
+        } else {
+          svg.append(svgEl(doc, 'text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#162f39' }, String(day)));
+        }
+      }
+      const legendParts = [];
+      if (hi && v.highlightLabel) legendParts.push(month.slice(0, 3) + ' ' + hi + ': ' + v.highlightLabel);
+      if (sec && v.secondaryLabel) legendParts.push(month.slice(0, 3) + ' ' + sec + ': ' + v.secondaryLabel);
+      if (legendParts.length) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 18, y: 170, width: 324, height: 21, rx: 6, fill: '#e9f6f2' }),
+          svgEl(doc, 'text', { x: 180, y: 184, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 'bold', fill: '#162f39' }, legendParts.join('  ·  '))
+        );
+      }
+      return svg;
+    }
+
+    if (type === 'transit') {
+      svg.append(
+        svgEl(doc, 'rect', { x: 8, y: 6, width: 344, height: 188, rx: 14, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 3 }),
+        svgEl(doc, 'rect', { x: 8, y: 6, width: 344, height: 48, rx: 12, fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 8, y: 36, width: 344, height: 18, fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 20, y: 14, width: 96, height: 30, rx: 8, fill: '#facc15' }),
+        svgEl(doc, 'text', { x: 68, y: 34, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#162f39' }, String(v.route || 'Route')),
+        svgEl(doc, 'text', { x: 230, y: 35, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 'bold', fill: '#e9f6f2' }, String(v.badge || 'METRO Bus Sign')),
+        svgEl(doc, 'text', { x: 180, y: 84, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 'bold', fill: '#162f39' }, String(v.destination || '')),
+        svgEl(doc, 'rect', { x: 22, y: 100, width: 316, height: 36, rx: 8, fill: '#e9f6f2', stroke: '#9bb7b5', 'stroke-width': 1.2 }),
+        svgEl(doc, 'text', { x: 180, y: 123, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#005f59' },
+          'Departs ' + String(v.departure || '') + (v.arrival ? ('  →  Arrives ' + String(v.arrival)) : '')),
+        svgEl(doc, 'rect', { x: 22, y: 146, width: 150, height: 34, rx: 8, fill: '#f8fbfb', stroke: '#648b89', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 97, y: 168, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#162f39' }, String(v.bay || '')),
+        svgEl(doc, 'rect', { x: 188, y: 146, width: 150, height: 34, rx: 8, fill: '#fef3c7', stroke: '#9c5a00', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 263, y: 168, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#5c3200' }, 'Fare: ' + String(v.fare || ''))
+      );
+      return svg;
+    }
+
+    // dosage ('cup' or 'bottle')
+    svg.append(svgEl(doc, 'rect', { x: 4, y: 4, width: 352, height: 192, rx: 14, fill: '#f8fbfb', stroke: '#9bb7b5', 'stroke-width': 2 }));
+    if (v.form === 'cup') {
+      const maxMl = Math.max(5, Number(v.maxMl) || 20);
+      const fillMl = Math.max(0, Math.min(maxMl, Number(v.fillMl) || 5));
+      const cupTop = 36;
+      const cupBot = 166;
+      const cupH = cupBot - cupTop;
+      const fillH = Math.round((fillMl / maxMl) * (cupH - 16));
+      const fillY = cupBot - fillH;
+      svg.append(
+        svgEl(doc, 'polygon', { points: '34,36 126,36 114,166 46,166', fill: '#ffffff', stroke: '#16454d', 'stroke-width': 2.5 }),
+        svgEl(doc, 'rect', { x: 44, y: fillY, width: 72, height: fillH, rx: 3, fill: '#52c7b1', opacity: '0.7' })
+      );
+      for (let ml = 5; ml <= maxMl; ml += 5) {
+        const y = Math.round(cupBot - ((ml / maxMl) * (cupH - 16)));
+        svg.append(
+          svgEl(doc, 'line', { x1: 52, y1: y, x2: 76, y2: y, stroke: '#162f39', 'stroke-width': 1.8 }),
+          svgEl(doc, 'text', { x: 82, y: y + 4, 'font-size': 11, 'font-weight': 'bold', fill: '#162f39' }, ml + ' mL')
+        );
+      }
+    } else {
+      svg.append(
+        svgEl(doc, 'rect', { x: 44, y: 24, width: 72, height: 22, rx: 5, fill: '#ffffff', stroke: '#16454d', 'stroke-width': 2.2 }),
+        svgEl(doc, 'rect', { x: 34, y: 46, width: 92, height: 124, rx: 12, fill: '#d97706', stroke: '#78350f', 'stroke-width': 2.5 }),
+        svgEl(doc, 'rect', { x: 42, y: 66, width: 76, height: 84, rx: 6, fill: '#ffffff', stroke: '#78350f', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 80, y: 92, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 'bold', fill: '#16454d' }, 'Rx')
+      );
+      const tabs = Math.max(0, Math.min(4, Number(v.tabletsPerDose) || 0));
+      for (let i = 0; i < tabs; i += 1) {
+        const cx = 80 + (i - (tabs - 1) / 2) * 20;
+        svg.append(svgEl(doc, 'circle', { cx: cx.toFixed(1), cy: 124, r: 7.5, fill: '#e9f6f2', stroke: '#005f59', 'stroke-width': 2 }));
+      }
+    }
+    svg.append(
+      svgEl(doc, 'rect', { x: 146, y: 24, width: 196, height: 152, rx: 10, fill: '#ffffff', stroke: '#648b89', 'stroke-width': 1.8 }),
+      svgEl(doc, 'text', { x: 158, y: 50, 'font-size': 13.5, 'font-weight': 'bold', fill: '#005f59' }, String(v.medicine || 'Medicine')),
+      svgEl(doc, 'text', { x: 158, y: 80, 'font-size': 14, 'font-weight': 'bold', fill: '#162f39' }, String(v.doseText || '')),
+      svgEl(doc, 'rect', { x: 158, y: 98, width: 170, height: 28, rx: 6, fill: '#e9f6f2' }),
+      svgEl(doc, 'text', { x: 243, y: 117, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#162f39' },
+        String(v.timesPerDay || 1) + '× per day' + (v.days ? (' · ' + v.days + ' days') : '')),
+      svgEl(doc, 'text', { x: 158, y: 154, 'font-size': 11.5, fill: '#415b63' }, 'Practice label only — follow your Rx')
+    );
+    return svg;
+  }
+
+  function mountSurvivalNumeracy(container, itemsInput, helpers) {
+    if (!container) throw new Error('mountSurvivalNumeracy requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const allItems = Array.isArray(itemsInput) ? itemsInput.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let activeCategory = 'all';
+    let currentIdx = 0;
+    let slowMode = false;
+    let marks = Object.create(null);
+    let pickedMap = Object.create(null);
+    let activeAudio = null;
+    let activeContext = null;
+    let activeSource = null;
+    let audioToken = 0;
+
+    const categoryLabels = {
+      all: 'All',
+      money: 'Money',
+      clock: 'Clock',
+      calendar: 'Calendar',
+      transit: 'Transit',
+      dosage: 'Dosage',
+    };
+
+    function visibleItems() {
+      return activeCategory === 'all' ? allItems : allItems.filter(it => it.category === activeCategory);
+    }
+
+    function releaseBuffer() {
+      if (activeSource) {
+        const src = activeSource;
+        activeSource = null;
+        src.onended = null;
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+      if (activeContext) {
+        const ctx = activeContext;
+        activeContext = null;
+        try {
+          const closed = ctx.close && ctx.close();
+          if (closed && typeof closed.catch === 'function') closed.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function stopAudio() {
+      audioToken += 1;
+      releaseBuffer();
+      if (activeAudio) {
+        const a = activeAudio;
+        activeAudio = null;
+        a.onended = null;
+        a.onerror = null;
+        try { a.pause(); } catch (_) {}
+        try { a.removeAttribute('src'); } catch (_) {}
+      }
+      if (typeof h.stopItemAudio === 'function') {
+        try { h.stopItemAudio(); } catch (_) {}
+      }
+    }
+
+    function clipUrlFor(item) {
+      const safeId = String(item && item.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safeId ? ('./pae_bridge_audio/leslla-num-' + safeId + '.mp3') : '';
+    }
+
+    function playItem(item) {
+      const url = clipUrlFor(item);
+      const text = String(item && (item.audioText || item.prompt) || '');
+      const rate = slowMode ? 0.75 : 1;
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, text, { slow: slowMode, rate, item });
+        return;
+      }
+      stopAudio();
+      const myToken = audioToken;
+      if (!url || !win || typeof win.Audio !== 'function') return;
+      try {
+        const audio = win.practiceRecordings ? win.practiceRecordings.create(url) : new win.Audio(url);
+        activeAudio = audio;
+        const isActive = () => audioToken === myToken && activeAudio === audio;
+        const buffered = blob => {
+          const Ctx = win.AudioContext || win.webkitAudioContext;
+          if (!Ctx || !blob || typeof blob.arrayBuffer !== 'function') return Promise.resolve(false);
+          return blob.arrayBuffer().then(buf => {
+            if (!isActive()) return true;
+            const ctx = new Ctx();
+            activeContext = ctx;
+            return ctx.decodeAudioData(buf).then(decoded => {
+              if (!isActive()) { releaseBuffer(); return true; }
+              const src = ctx.createBufferSource();
+              src.buffer = decoded;
+              if (src.playbackRate) src.playbackRate.value = rate;
+              src.connect(ctx.destination);
+              src.onended = () => { if (isActive()) releaseBuffer(); };
+              activeSource = src;
+              src.start(0);
+              return true;
+            });
+          }).catch(() => { releaseBuffer(); return false; });
+        };
+        if (win.practiceRecordings && typeof win.practiceRecordings.play === 'function') {
+          win.practiceRecordings.play(audio, isActive, { buffered });
+        } else if (typeof audio.play === 'function') {
+          audio.playbackRate = rate;
+          Promise.resolve(audio.play()).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const titleEl = mk(doc, 'h3', 'Everyday Numbers & Survival Math');
+    const progressEl = mk(doc, 'span', '0 of ' + allItems.length + ' completed', 'count');
+    headRow.append(titleEl, progressEl);
+
+    const filterBar = mk(doc, 'div', null, 'pae-num-filters');
+    filterBar.setAttribute('role', 'group');
+    filterBar.setAttribute('aria-label', 'Filter survival numeracy category');
+
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(headRow, filterBar, stage);
+    container.replaceChildren(shell);
+
+    function getState() {
+      const completed = Object.keys(marks).length;
+      const correct = Object.values(marks).filter(Boolean).length;
+      const byCategory = Object.create(null);
+      for (const cat of ['money', 'clock', 'calendar', 'transit', 'dosage']) {
+        const pool = allItems.filter(it => it.category === cat);
+        byCategory[cat] = {
+          total: pool.length,
+          completed: pool.filter(it => typeof marks[it.id] === 'boolean').length,
+          correct: pool.filter(it => marks[it.id] === true).length,
+        };
+      }
+      return { total: allItems.length, completed, correct, byCategory, activeCategory, currentIdx, slowMode };
+    }
+
+    function updateProgress() {
+      const st = getState();
+      progressEl.textContent = st.completed + ' of ' + st.total + ' completed' + (st.completed ? (' (' + st.correct + ' correct)') : '');
+    }
+
+    function renderFilters() {
+      filterBar.replaceChildren();
+      for (const cat of ['all', 'money', 'clock', 'calendar', 'transit', 'dosage']) {
+        const count = cat === 'all' ? allItems.length : allItems.filter(it => it.category === cat).length;
+        if (cat !== 'all' && !count) continue;
+        const btn = mkBtn(doc, (categoryLabels[cat] || cat) + ' (' + count + ')', () => {
+          stopAudio();
+          activeCategory = cat;
+          currentIdx = 0;
+          renderFilters();
+          renderStage();
+        }, { ariaPressed: activeCategory === cat });
+        btn.dataset.numCategory = cat;
+        filterBar.append(btn);
+      }
+    }
+
+    function renderStage() {
+      stage.replaceChildren();
+      updateProgress();
+      const vis = visibleItems();
+      if (!vis.length) {
+        stage.append(mk(doc, 'p', 'No survival numeracy drills available.', 'small'));
+        return;
+      }
+      if (currentIdx >= vis.length) currentIdx = 0;
+      const item = vis[currentIdx];
+      const topMeta = mk(doc, 'div', null, 'score-heading');
+      topMeta.append(
+        mk(doc, 'strong', 'Drill ' + (currentIdx + 1) + ' of ' + vis.length + ' · ' + String(item.title || '')),
+        mk(doc, 'span', String(categoryLabels[item.category] || item.category), 'count')
+      );
+
+      const visWrap = mk(doc, 'div', null, 'pae-num-visual');
+      visWrap.append(renderNumeracySvg(doc, item.visual, item.title));
+
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen', () => playItem(item), {
+        className: 'primary pae-num-listen-btn',
+        ariaLabel: 'Listen to ' + String(item.title || 'drill'),
+      });
+      listenBtn.dataset.audioUrl = clipUrlFor(item);
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        slowMode = !slowMode;
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+      }, {
+        className: 'pae-num-slow-toggle',
+        ariaPressed: slowMode,
+      });
+      audioRow.append(listenBtn, slowBtn);
+
+      const promptEl = mk(doc, 'p', String(item.prompt || ''), 'big-sentence');
+
+      const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+
+      function renderFeedback(picked) {
+        if (picked === undefined) {
+          fb.hidden = true;
+          fb.replaceChildren();
+          return;
+        }
+        const ok = picked === item.answerIndex;
+        fb.hidden = false;
+        fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+        fb.replaceChildren();
+        fb.append(mk(doc, 'strong', ok ? 'Correct! ' : 'Try again · '));
+        const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
+        const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+        if (cr) fb.append(doc.createTextNode(cr));
+        if (item.rationale) {
+          fb.append(mk(doc, 'span', String(item.rationale), 'pae-num-fb-why'));
+        }
+      }
+
+      const choices = Array.isArray(item.choices) ? item.choices : [];
+      const letters = ['A', 'B', 'C', 'D'];
+      const alreadyPicked = pickedMap[item.id];
+      choices.forEach((choiceText, cIdx) => {
+        const cls = ['pae-num-choice-btn'];
+        if (alreadyPicked === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
+        const cBtn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
+          pickedMap[item.id] = cIdx;
+          marks[item.id] = cIdx === item.answerIndex;
+          updateProgress();
+          for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+            const idx = Number(b.dataset.choiceIdx);
+            b.classList.toggle('is-correct', idx === cIdx && idx === item.answerIndex);
+            b.classList.toggle('is-wrong', idx === cIdx && idx !== item.answerIndex);
+          }
+          renderFeedback(cIdx);
+          if (typeof h.onChange === 'function') h.onChange(getState());
+        }, { className: cls.join(' ') });
+        cBtn.dataset.choiceIdx = String(cIdx);
+        choicesWrap.append(cBtn);
+      });
+      renderFeedback(alreadyPicked);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => {
+          if (currentIdx > 0) {
+            stopAudio();
+            currentIdx -= 1;
+            renderStage();
+          }
+        }, { disabled: currentIdx === 0 }),
+        mkBtn(doc, 'Next →', () => {
+          if (currentIdx < vis.length - 1) {
+            stopAudio();
+            currentIdx += 1;
+            renderStage();
+          }
+        }, { disabled: currentIdx >= vis.length - 1, className: currentIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(topMeta, visWrap, audioRow, promptEl, choicesWrap, fb, nav);
+    }
+
+    function goTo(idx) {
+      const vis = visibleItems();
+      if (!vis.length) return;
+      stopAudio();
+      currentIdx = Math.max(0, Math.min(vis.length - 1, Number(idx) || 0));
+      renderStage();
+    }
+
+    function setCategory(cat) {
+      stopAudio();
+      activeCategory = categoryLabels[cat] ? cat : 'all';
+      currentIdx = 0;
+      renderFilters();
+      renderStage();
+    }
+
+    function reset() {
+      stopAudio();
+      activeCategory = 'all';
+      currentIdx = 0;
+      slowMode = false;
+      marks = Object.create(null);
+      pickedMap = Object.create(null);
+      renderFilters();
+      renderStage();
+    }
+
+    renderFilters();
+    renderStage();
+
+    return { goTo, setCategory, reset, cleanup: stopAudio, getState };
+  }
+
+  // ==================== PHASE 11: PURE-JS SHA-256 + EXAM TOOLKIT + VOICE COMPARE + ESOL LABS ====================
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder === 'function') return new TextEncoder().encode(String(str));
+    const s = String(str);
+    const out = [];
+    for (let i = 0; i < s.length; i += 1) {
+      let c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        const lo = s.charCodeAt(i + 1);
+        if (lo >= 0xdc00 && lo <= 0xdfff) {
+          c = ((c - 0xd800) << 10) + (lo - 0xdc00) + 0x10000;
+          i += 1;
+        }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return new Uint8Array(out);
+  }
+
+  const SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+
+  function sha256Hex(input) {
+    const msg = utf8Bytes(input);
+    const bitLen = msg.length * 8;
+    const totalLen = (((msg.length + 9 + 63) >> 6) << 6);
+    const buf = new Uint8Array(totalLen);
+    buf.set(msg);
+    buf[msg.length] = 0x80;
+    const hiBits = Math.floor(bitLen / 0x100000000);
+    const loBits = bitLen >>> 0;
+    buf[totalLen - 8] = (hiBits >>> 24) & 0xff;
+    buf[totalLen - 7] = (hiBits >>> 16) & 0xff;
+    buf[totalLen - 6] = (hiBits >>> 8) & 0xff;
+    buf[totalLen - 5] = hiBits & 0xff;
+    buf[totalLen - 4] = (loBits >>> 24) & 0xff;
+    buf[totalLen - 3] = (loBits >>> 16) & 0xff;
+    buf[totalLen - 2] = (loBits >>> 8) & 0xff;
+    buf[totalLen - 1] = loBits & 0xff;
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Int32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+    for (let off = 0; off < totalLen; off += 64) {
+      for (let i = 0; i < 16; i += 1) {
+        w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
+      }
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i += 1) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + temp1) | 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  function canonicalJson(val) {
+    if (val === null || typeof val !== 'object') return JSON.stringify(val);
+    if (Array.isArray(val)) return '[' + val.map(canonicalJson).join(',') + ']';
+    const keys = Object.keys(val).filter(k => val[k] !== undefined).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(val[k])).join(',') + '}';
+  }
+
+  function computeSlipVerificationCode(payload) {
+    const clean = Object.create(null);
+    if (payload && typeof payload === 'object') {
+      for (const [k, v] of Object.entries(payload)) {
+        if (k !== 'verificationCode' && v !== undefined) clean[k] = v;
+      }
+    }
+    const hex = sha256Hex('pae-slip-v1|' + canonicalJson(clean));
+    return 'PAE-' + hex.slice(0, 4).toUpperCase() + '-' + hex.slice(4, 8).toUpperCase();
+  }
+
+  const CLINICAL_WORKPLACE_CONVERSIONS = {
+    title: 'Clinical & Workplace Conversions (CNA / Everyday Math)',
+    formulas: [
+      { name: 'Fluid Ounces to mL', formula: '1 fl oz = 30 mL · 1 cup (8 oz) = 240 mL', note: 'Standard Maine CNA Intake & Output' },
+      { name: 'Weight (lb ↔ kg)', formula: '1 kg = 2.2 lb · kg = lb ÷ 2.2', note: 'Medication & patient weight' },
+      { name: 'Temperature (°F ↔ °C)', formula: '°F = (°C × 1.8) + 32 · °C = (°F − 32) ÷ 1.8', note: 'Normal body temp: 98.6°F = 37°C' },
+      { name: 'Overtime Pay', formula: 'Overtime rate = 1.5 × base hourly wage (over 40 hrs/wk)', note: 'Standard Maine wage math' },
+    ],
+  };
+
+  function mountExamToolkit(container, formulaSheet) {
+    if (!container) throw new Error('mountExamToolkit requires a container element.');
+    const doc = getDoc(container);
+    const baseSheet = (formulaSheet && Array.isArray(formulaSheet.sections) && formulaSheet.sections.length)
+      ? formulaSheet
+      : DEFAULT_HISET_FORMULA_SHEET;
+
+    const drawer = mk(doc, 'details', null, 'pae-toolkit-drawer');
+    const summary = mk(doc, 'summary', 'Exam Toolkit · Calculator · Formula Sheet · Scratchpad', 'pae-toolkit-summary');
+    drawer.append(summary);
+
+    const body = mk(doc, 'div', null, 'pae-toolkit-body');
+    const tabBar = mk(doc, 'div', null, 'pae-toolkit-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'Exam toolkit panels');
+
+    const tabs = [
+      { key: 'calc', label: 'Calculator' },
+      { key: 'formulas', label: 'Formula Sheet' },
+      { key: 'scratch', label: 'Scratchpad' },
+      { key: 'visual', label: 'Visual Math' },
+    ];
+    const tabBtns = Object.create(null);
+    const panels = Object.create(null);
+    let activeTab = 'calc';
+
+    function setTab(key) {
+      activeTab = key;
+      for (const t of tabs) {
+        const on = t.key === key;
+        tabBtns[t.key].setAttribute('aria-selected', String(on));
+        panels[t.key].hidden = !on;
+      }
+    }
+
+    for (const t of tabs) {
+      const btnId = nextUid('tk-tab-' + t.key);
+      const panId = nextUid('tk-pan-' + t.key);
+      const btn = mkBtn(doc, t.label, () => setTab(t.key), { className: 'pae-toolkit-tab-btn' });
+      btn.id = btnId;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-controls', panId);
+      btn.setAttribute('aria-selected', String(t.key === 'calc'));
+      btn.dataset.toolkitTab = t.key;
+      tabBtns[t.key] = btn;
+      tabBar.append(btn);
+
+      const pan = mk(doc, 'div', null, 'pae-toolkit-panel');
+      pan.id = panId;
+      pan.setAttribute('role', 'tabpanel');
+      pan.setAttribute('aria-labelledby', btnId);
+      pan.hidden = t.key !== 'calc';
+      panels[t.key] = pan;
+    }
+
+    // Panel 1: Safe Recursive-Descent Calculator (+ x^2 and +/-)
+    const calcInputId = nextUid('tk-calc-expr');
+    const calcLbl = mk(doc, 'label', 'Expression (+, -, *, /, ^, %, (), sqrt(), pi)', 'pae-calc-expr-label');
+    calcLbl.setAttribute('for', calcInputId);
+    const calcInput = mk(doc, 'input', null, 'pae-calc-expr-input');
+    calcInput.type = 'text';
+    calcInput.id = calcInputId;
+    calcInput.setAttribute('autocomplete', 'off');
+    const readout = mk(doc, 'div', null, 'pae-calc-readout');
+    readout.setAttribute('role', 'status');
+    readout.setAttribute('aria-live', 'polite');
+    const readoutVal = mk(doc, 'span', '0', 'pae-calc-readout-val');
+    readout.append(mk(doc, 'span', 'Result'), readoutVal);
+    const errEl = mk(doc, 'p', '', 'pae-calc-error');
+    errEl.setAttribute('role', 'alert');
+
+    function evalCalc() {
+      const res = evaluateMathExpression(calcInput.value);
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        return res;
+      }
+      errEl.textContent = '';
+      readoutVal.textContent = res.formatted;
+      calcInput.value = res.formatted;
+      return res;
+    }
+
+    calcInput.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); evalCalc(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); calcInput.value = ''; readoutVal.textContent = '0'; errEl.textContent = ''; }
+    });
+
+    const tkKeys = [
+      { label: 'C', insert: 'CLEAR', cls: 'pae-calc-clear', aria: 'Clear calculator' },
+      { label: '(', insert: '(', cls: 'pae-calc-fn', aria: 'Open parenthesis' },
+      { label: ')', insert: ')', cls: 'pae-calc-fn', aria: 'Close parenthesis' },
+      { label: '⌫', insert: 'BACK', cls: 'pae-calc-fn', aria: 'Backspace' },
+      { label: '√(', insert: 'sqrt(', cls: 'pae-calc-fn', aria: 'Square root' },
+      { label: 'x²', insert: '^2', cls: 'pae-calc-fn', aria: 'Square' },
+      { label: '±', insert: 'NEG', cls: 'pae-calc-fn', aria: 'Toggle negative sign' },
+      { label: 'π', insert: 'pi', cls: 'pae-calc-fn', aria: 'Pi' },
+      { label: '7', insert: '7', cls: '', aria: '7' },
+      { label: '8', insert: '8', cls: '', aria: '8' },
+      { label: '9', insert: '9', cls: '', aria: '9' },
+      { label: '÷', insert: '/', cls: 'pae-calc-op', aria: 'Divide' },
+      { label: '4', insert: '4', cls: '', aria: '4' },
+      { label: '5', insert: '5', cls: '', aria: '5' },
+      { label: '6', insert: '6', cls: '', aria: '6' },
+      { label: '×', insert: '*', cls: 'pae-calc-op', aria: 'Multiply' },
+      { label: '1', insert: '1', cls: '', aria: '1' },
+      { label: '2', insert: '2', cls: '', aria: '2' },
+      { label: '3', insert: '3', cls: '', aria: '3' },
+      { label: '−', insert: '-', cls: 'pae-calc-op', aria: 'Subtract' },
+      { label: '0', insert: '0', cls: '', aria: '0' },
+      { label: '.', insert: '.', cls: '', aria: 'Decimal point' },
+      { label: '%', insert: '%', cls: 'pae-calc-op', aria: 'Percent' },
+      { label: '+', insert: '+', cls: 'pae-calc-op', aria: 'Add' },
+      { label: '=', insert: 'EVAL', cls: 'pae-calc-eq pae-toolkit-eq-span', aria: 'Equals' },
+    ];
+    const keypad = mk(doc, 'div', null, 'pae-calc-keypad');
+    for (const k of tkKeys) {
+      const b = mkBtn(doc, k.label, () => {
+        errEl.textContent = '';
+        if (k.insert === 'CLEAR') { calcInput.value = ''; readoutVal.textContent = '0'; return; }
+        if (k.insert === 'BACK') { calcInput.value = calcInput.value.slice(0, -1); return; }
+        if (k.insert === 'NEG') {
+          const v = calcInput.value.trim();
+          calcInput.value = v.startsWith('-') ? v.slice(1) : (v ? '-' + v : '-');
+          return;
+        }
+        if (k.insert === 'EVAL') { evalCalc(); return; }
+        calcInput.value += k.insert;
+      }, { className: k.cls, ariaLabel: k.aria });
+      b.dataset.toolkitCalcKey = k.insert;
+      keypad.append(b);
+    }
+    panels.calc.append(calcLbl, calcInput, readout, errEl, keypad);
+
+    // Panel 2: Formula Sheet + Clinical Conversions
+    const fGrid = mk(doc, 'div', null, 'pae-formula-sections');
+    for (const sec of [...baseSheet.sections, CLINICAL_WORKPLACE_CONVERSIONS]) {
+      const card = mk(doc, 'article', null, 'pae-formula-card');
+      card.append(mk(doc, 'h4', sec.title));
+      const ul = mk(doc, 'ul', null, 'pae-formula-list');
+      for (const f of (sec.formulas || [])) {
+        const li = mk(doc, 'li', null, 'pae-formula-item');
+        li.append(mk(doc, 'strong', f.name), doc.createElement('br'), mk(doc, 'code', f.formula, 'pae-formula-code'));
+        ul.append(li);
+      }
+      card.append(ul);
+      fGrid.append(card);
+    }
+    panels.formulas.append(fGrid);
+
+    // Panel 3: In-Memory Scratchpad
+    const spId = nextUid('tk-scratch');
+    const spLbl = mk(doc, 'label', 'Scratchpad notes (stays in memory only; cleared on Clear all)', 'pae-calc-expr-label');
+    spLbl.setAttribute('for', spId);
+    const spArea = mk(doc, 'textarea', null, 'pae-scratchpad-input');
+    spArea.id = spId;
+    spArea.rows = 4;
+    spArea.setAttribute('autocomplete', 'off');
+    spArea.placeholder = 'Work out steps, keywords, or numbers here…';
+    const spClear = mkBtn(doc, 'Clear notes', () => { spArea.value = ''; spArea.focus(); }, { className: 'pae-scratchpad-clear' });
+    panels.scratch.append(spLbl, spArea, spClear);
+
+    // Panel 4: Interactive Pure-DOM SVG Visual Math Manipulatives
+    const visualMathCtrl = mountVisualMathLab(panels.visual, { initialTool: 'bars' });
+
+    body.append(tabBar, panels.calc, panels.formulas, panels.scratch, panels.visual);
+    drawer.append(body);
+    container.replaceChildren(drawer);
+
+    function reset() {
+      calcInput.value = '';
+      readoutVal.textContent = '0';
+      errEl.textContent = '';
+      spArea.value = '';
+      if (visualMathCtrl && typeof visualMathCtrl.reset === 'function') visualMathCtrl.reset();
+      drawer.open = false;
+      setTab('calc');
+    }
+
+    return {
+      open() { drawer.open = true; },
+      close() { drawer.open = false; },
+      setTab,
+      setExpression(v) { calcInput.value = String(v == null ? '' : v); },
+      evaluate: evalCalc,
+      getScratchpad: () => spArea.value,
+      setScratchpad(v) { spArea.value = String(v == null ? '' : v); },
+      getVisualMath: () => visualMathCtrl,
+      reset,
+      clear: reset,
+      getState: () => ({ open: drawer.open, activeTab, expression: calcInput.value, result: readoutVal.textContent, scratchpad: spArea.value }),
+    };
+  }
+
+  function createVoiceCompareWidget(container, config) {
+    if (!container) throw new Error('createVoiceCompareWidget requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const cfg = config && typeof config === 'object' ? config : {};
+
+    let currentLabel = String(cfg.label || 'Studio model');
+    let playModelFn = typeof cfg.playModel === 'function' ? cfg.playModel : null;
+    let recording = false;
+    let recorder = null;
+    let stream = null;
+    let stopTimer = null;
+    let blobUrl = null;
+    let audioEl = null;
+    let compareSeq = 0;
+
+    const wrap = mk(doc, 'div', null, 'pae-vc-box');
+    const titleEl = mk(doc, 'strong', 'Record & Compare My Voice (optional, stays on this device)', 'pae-vc-title');
+    const statusEl = mk(doc, 'p', 'Optional: hear the studio model, record up to 8 seconds in memory, and compare. Never uploaded or saved.', 'small pae-vc-status');
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+
+    const row = mk(doc, 'div', null, 'actions pae-vc-actions');
+    const modelBtn = mkBtn(doc, 'Hear model', () => {
+      stopUserAudio();
+      if (typeof playModelFn === 'function') playModelFn();
+    }, { className: 'pae-vc-model-btn' });
+
+    const recBtn = mkBtn(doc, 'Record my voice (8s)', () => {
+      if (recording) stopCapture();
+      else startCapture();
+    }, { className: 'pae-vc-record-btn', ariaPressed: false });
+
+    const playMineBtn = mkBtn(doc, 'Play my voice', () => playUserAudio(), { className: 'pae-vc-play-btn' });
+    playMineBtn.hidden = true;
+
+    const compareBtn = mkBtn(doc, 'Compare: Model → Mine', () => {
+      stopUserAudio();
+      const seq = ++compareSeq;
+      if (typeof playModelFn === 'function') {
+        playModelFn(() => {
+          if (seq === compareSeq && blobUrl) playUserAudio();
+        });
+      } else if (blobUrl) {
+        playUserAudio();
+      }
+    }, { className: 'primary pae-vc-compare-btn' });
+    compareBtn.hidden = true;
+
+    const eraseBtn = mkBtn(doc, 'Erase recording', () => {
+      erase();
+      statusEl.textContent = 'Recording erased from memory.';
+    }, { className: 'pae-vc-erase-btn' });
+    eraseBtn.hidden = true;
+
+    row.append(modelBtn, recBtn, playMineBtn, compareBtn, eraseBtn);
+    wrap.append(titleEl, row, statusEl);
+    container.replaceChildren(wrap);
+
+    function syncButtons() {
+      const hasClip = Boolean(blobUrl);
+      recBtn.textContent = recording ? 'Stop recording' : 'Record my voice (8s)';
+      recBtn.setAttribute('aria-pressed', String(recording));
+      playMineBtn.hidden = !hasClip || recording;
+      compareBtn.hidden = !hasClip || recording;
+      eraseBtn.hidden = !hasClip || recording;
+    }
+
+    function stopUserAudio() {
+      compareSeq += 1;
+      if (audioEl) {
+        try { audioEl.pause(); } catch (_) {}
+        audioEl = null;
+      }
+    }
+
+    function playUserAudio() {
+      if (!blobUrl || !win || typeof win.Audio !== 'function') return;
+      stopUserAudio();
+      try {
+        const a = new win.Audio(blobUrl);
+        audioEl = a;
+        a.onended = () => { if (audioEl === a) audioEl = null; };
+        Promise.resolve(a.play()).catch(() => {});
+      } catch (_) {}
+    }
+
+    function releaseStream() {
+      if (stopTimer && win) { win.clearTimeout(stopTimer); stopTimer = null; }
+      if (stream && typeof stream.getTracks === 'function') {
+        for (const tr of stream.getTracks()) {
+          try { tr.stop(); } catch (_) {}
+        }
+      }
+      stream = null;
+    }
+
+    function stopCapture() {
+      recording = false;
+      if (stopTimer && win) { win.clearTimeout(stopTimer); stopTimer = null; }
+      if (recorder && recorder.state !== 'inactive') {
+        try { recorder.stop(); } catch (_) {}
+      }
+      releaseStream();
+      syncButtons();
+    }
+
+    function erase() {
+      stopUserAudio();
+      stopCapture();
+      if (blobUrl && win && win.URL && typeof win.URL.revokeObjectURL === 'function') {
+        try { win.URL.revokeObjectURL(blobUrl); } catch (_) {}
+      }
+      blobUrl = null;
+      syncButtons();
+    }
+
+    async function startCapture() {
+      erase();
+      if (!win || !win.navigator || !win.navigator.mediaDevices || typeof win.navigator.mediaDevices.getUserMedia !== 'function' || typeof win.MediaRecorder !== 'function') {
+        statusEl.textContent = 'Microphone is unavailable on this browser. Listen to the studio model and repeat out loud!';
+        return;
+      }
+      recording = true;
+      syncButtons();
+      statusEl.textContent = 'Recording up to 8 seconds for "' + currentLabel + '"…';
+      try {
+        const s = await win.navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        if (!recording) {
+          for (const tr of (s.getTracks ? s.getTracks() : [])) { try { tr.stop(); } catch (_) {} }
+          return;
+        }
+        stream = s;
+        const chunks = [];
+        const mr = new win.MediaRecorder(s);
+        recorder = mr;
+        mr.ondataavailable = ev => { if (ev && ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        mr.onstop = () => {
+          releaseStream();
+          recording = false;
+          if (chunks.length && win.URL && typeof win.URL.createObjectURL === 'function') {
+            try {
+              const BlobCtor = win.Blob || Blob;
+              blobUrl = win.URL.createObjectURL(new BlobCtor(chunks, { type: mr.mimeType || 'audio/webm' }));
+              statusEl.textContent = 'Voice clip ready in memory. Compare with the studio model or erase anytime.';
+            } catch (_) {
+              statusEl.textContent = 'Could not prepare audio playback. Practice aloud with the studio model.';
+            }
+          }
+          syncButtons();
+        };
+        mr.onerror = () => {
+          erase();
+          statusEl.textContent = 'Recording stopped. Listen to the studio model and practice aloud.';
+        };
+        mr.start();
+        stopTimer = win.setTimeout(() => stopCapture(), 8000);
+      } catch (_) {
+        erase();
+        statusEl.textContent = 'Microphone permission was declined or unavailable. Listen to the studio model and practice aloud!';
+      }
+    }
+
+    const onHide = () => { if (doc.hidden) erase(); };
+    const onPageHide = () => erase();
+    if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('visibilitychange', onHide);
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', onPageHide);
+
+    return {
+      setPrompt(next) {
+        erase();
+        if (next && typeof next.label === 'string') currentLabel = next.label;
+        if (next && typeof next.playModel === 'function') playModelFn = next.playModel;
+        statusEl.textContent = 'Optional: hear the studio model, record up to 8 seconds in memory, and compare. Never uploaded or saved.';
+      },
+      erase,
+      reset: erase,
+      cleanup() {
+        erase();
+        if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('visibilitychange', onHide);
+        if (win && typeof win.removeEventListener === 'function') win.removeEventListener('pagehide', onPageHide);
+      },
+      getState: () => ({ recording, hasRecording: Boolean(blobUrl), label: currentLabel }),
+    };
+  }
+
+  function mountPronunciationLab(container, pairsInput, helpers) {
+    if (!container) throw new Error('mountPronunciationLab requires a container element.');
+    const doc = getDoc(container);
+    const pairs = Array.isArray(pairsInput) ? pairsInput.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let currentIdx = 0;
+    let earMarks = Object.create(null);
+    let voiceCompare = null;
+
+    const shell = mk(doc, 'div', null, 'pae-pron-shell');
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', 'Pair 1 of ' + pairs.length);
+    const scoreEl = mk(doc, 'span', '0 of ' + pairs.length + ' ear checks matched', 'count');
+    headRow.append(posEl, scoreEl);
+
+    const pickerRow = mk(doc, 'div', null, 'hiset-toolbar');
+    const selId = nextUid('pron-select');
+    const selLbl = mk(doc, 'label', 'Choose sound contrast: ');
+    selLbl.setAttribute('for', selId);
+    const sel = mk(doc, 'select');
+    sel.id = selId;
+    pairs.forEach((p, idx) => {
+      const opt = doc.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = (idx + 1) + '. ' + p.contrast + ' (' + p.wordA + ' / ' + p.wordB + ')';
+      sel.append(opt);
+    });
+    sel.addEventListener('change', () => {
+      currentIdx = Number(sel.value) || 0;
+      renderPair();
+    });
+    pickerRow.append(selLbl, sel);
+
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    const vcHost = mk(doc, 'div');
+    shell.append(headRow, pickerRow, stage, vcHost);
+    container.replaceChildren(shell);
+
+    function clipUrl(pair) {
+      const safe = String(pair && pair.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/pron-' + safe + '.mp3') : '';
+    }
+
+    function playPair(pair, slow, onDone) {
+      const url = clipUrl(pair);
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, pair.audioText || pair.sentence || '', { slow: Boolean(slow), rate: slow ? 0.75 : 1, item: pair, onEnd: onDone });
+      } else if (typeof onDone === 'function') {
+        onDone();
+      }
+    }
+
+    voiceCompare = createVoiceCompareWidget(vcHost, { label: pairs[0]?.contrast || 'Pronunciation' });
+
+    function getState() {
+      return {
+        total: pairs.length,
+        completed: Object.keys(earMarks).length,
+        correct: Object.values(earMarks).filter(Boolean).length,
+        currentIdx,
+      };
+    }
+
+    function renderPair() {
+      stage.replaceChildren();
+      const st = getState();
+      scoreEl.textContent = st.completed + ' of ' + st.total + ' ear checks (' + st.correct + ' correct)';
+      if (!pairs.length) {
+        stage.append(mk(doc, 'p', 'No pronunciation pairs available.', 'small'));
+        return;
+      }
+      const pair = pairs[currentIdx];
+      sel.value = String(currentIdx);
+      posEl.textContent = 'Pair ' + (currentIdx + 1) + ' of ' + pairs.length + ' · ' + pair.contrast;
+
+      const wordsBox = mk(doc, 'div', null, 'pae-pron-words');
+      wordsBox.append(
+        mk(doc, 'div', 'A · ' + pair.wordA, 'pae-pron-word-pill'),
+        mk(doc, 'span', 'vs', 'small'),
+        mk(doc, 'div', 'B · ' + pair.wordB, 'pae-pron-word-pill')
+      );
+
+      const tipEl = mk(doc, 'p', 'Mouth & tongue tip: ' + pair.tip, 'small');
+      const sentEl = mk(doc, 'p', 'Practice sentence: “' + pair.sentence + '”', 'big-sentence');
+
+      const audioRow = mk(doc, 'div', null, 'actions');
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playPair(pair, false), { className: 'primary pae-pron-listen-btn' });
+      listenBtn.dataset.audioUrl = clipUrl(pair);
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playPair(pair, true), { className: 'pae-pron-slow-btn' });
+      slowBtn.dataset.audioUrl = clipUrl(pair);
+      audioRow.append(listenBtn, slowBtn);
+
+      const earBox = mk(doc, 'div', null, 'pae-pron-ear');
+      earBox.append(mk(doc, 'strong', 'Ear-Training Check: ' + pair.earPrompt));
+      const earBtns = mk(doc, 'div', null, 'actions');
+      const earFb = mk(doc, 'p', '', 'pae-num-fb');
+      earFb.setAttribute('role', 'status');
+      earFb.setAttribute('aria-live', 'polite');
+      earFb.hidden = true;
+
+      for (const side of ['A', 'B']) {
+        const word = side === 'A' ? pair.wordA : pair.wordB;
+        const b = mkBtn(doc, side + ': ' + word, () => {
+          const ok = side === pair.earTarget;
+          earMarks[pair.id] = ok;
+          earFb.hidden = false;
+          earFb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          const targetWord = pair.earTarget === 'A' ? pair.wordA : pair.wordB;
+          earFb.textContent = ok
+            ? ('Correct! The target word is ' + pair.earTarget + ' (“' + targetWord + '”). ' + pair.tip)
+            : ('Listen again — the target word is ' + pair.earTarget + ' (“' + targetWord + '”). ' + pair.tip);
+          const nextSt = getState();
+          scoreEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' ear checks (' + nextSt.correct + ' correct)';
+          if (typeof h.onChange === 'function') h.onChange(nextSt);
+        }, { className: 'pae-num-choice-btn pae-pron-ear-btn' });
+        b.dataset.earSide = side;
+        earBtns.append(b);
+      }
+      earBox.append(earBtns, earFb);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous pair', () => {
+          if (currentIdx > 0) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            currentIdx -= 1;
+            renderPair();
+          }
+        }, { disabled: currentIdx === 0 }),
+        mkBtn(doc, 'Next pair →', () => {
+          if (currentIdx < pairs.length - 1) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            currentIdx += 1;
+            renderPair();
+          }
+        }, { disabled: currentIdx >= pairs.length - 1, className: currentIdx < pairs.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(wordsBox, tipEl, sentEl, audioRow, earBox, nav);
+      if (voiceCompare) {
+        voiceCompare.setPrompt({
+          label: pair.wordA + ' / ' + pair.wordB,
+          playModel: onDone => playPair(pair, false, onDone),
+        });
+      }
+    }
+
+    function reset() {
+      earMarks = Object.create(null);
+      currentIdx = 0;
+      if (voiceCompare) voiceCompare.reset();
+      renderPair();
+    }
+
+    renderPair();
+    return {
+      goTo(idx) { currentIdx = Math.max(0, Math.min(pairs.length - 1, Number(idx) || 0)); renderPair(); },
+      selectPairById(pairId) {
+        const idx = pairs.findIndex(p => p && p.id === pairId);
+        if (idx >= 0) {
+          currentIdx = idx;
+          renderPair();
+        }
+      },
+      reset,
+      cleanup() {
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        if (voiceCompare) voiceCompare.cleanup();
+      },
+      getState,
+    };
+  }
+
+  function deterministicShuffle(list, seedStr) {
+    const arr = list.slice();
+    let hash = 2166136261;
+    const s = String(seedStr || 'seed');
+    for (let i = 0; i < s.length; i += 1) {
+      hash ^= s.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
+      const j = hash % (i + 1);
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function mountSentenceAndGrammarStudio(container, esolLab, helpers) {
+    if (!container) throw new Error('mountSentenceAndGrammarStudio requires a container element.');
+    const doc = getDoc(container);
+    const data = esolLab && typeof esolLab === 'object' ? esolLab : {};
+    const sentences = Array.isArray(data.sentenceBuilder) ? data.sentenceBuilder.filter(Boolean) : [];
+    const grammar = Array.isArray(data.grammarCloze) ? data.grammarCloze.filter(Boolean) : [];
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let mode = 'sentence';
+    let sentIdx = 0;
+    let gramCat = 'all';
+    let gramIdx = 0;
+    let slowMode = false;
+    let sentDone = Object.create(null);
+    let gramMarks = Object.create(null);
+    let gramPicked = Object.create(null);
+    let placedTileIds = [];
+
+    const gramCatLabels = {
+      all: 'All',
+      be_do_have: 'Be / Do / Have',
+      prepositions: 'Prepositions',
+      tenses: 'Verb Tenses',
+      polite_requests: 'Polite Requests',
+      questions_negatives: 'Questions & Negatives',
+    };
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const modeRow = mk(doc, 'div', null, 'pae-num-filters');
+    modeRow.setAttribute('role', 'tablist');
+    modeRow.setAttribute('aria-label', 'Sentence Builder and Workplace Grammar tabs');
+    const sentTabBtn = mkBtn(doc, 'Sentence Builder (' + sentences.length + ')', () => setMode('sentence'), { className: 'pae-sg-tab' });
+    sentTabBtn.setAttribute('role', 'tab');
+    sentTabBtn.dataset.sgMode = 'sentence';
+    const gramTabBtn = mkBtn(doc, 'Workplace Grammar (' + grammar.length + ')', () => setMode('grammar'), { className: 'pae-sg-tab' });
+    gramTabBtn.setAttribute('role', 'tab');
+    gramTabBtn.dataset.sgMode = 'grammar';
+    modeRow.append(sentTabBtn, gramTabBtn);
+
+    const body = mk(doc, 'div', null, 'pae-num-stage');
+    shell.append(modeRow, body);
+    container.replaceChildren(shell);
+
+    function getState() {
+      return {
+        mode,
+        totalSentences: sentences.length,
+        sentencesCompleted: Object.values(sentDone).filter(Boolean).length,
+        totalGrammar: grammar.length,
+        grammarCompleted: Object.keys(gramMarks).length,
+        grammarCorrect: Object.values(gramMarks).filter(Boolean).length,
+      };
+    }
+
+    function setMode(next) {
+      mode = next === 'grammar' ? 'grammar' : 'sentence';
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      sentTabBtn.setAttribute('aria-selected', String(mode === 'sentence'));
+      gramTabBtn.setAttribute('aria-selected', String(mode === 'grammar'));
+      renderBody();
+    }
+
+    function normSentence(str) {
+      return String(str || '').trim().replace(/\s+([?.!,])/g, '$1').replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function renderSentenceMode() {
+      body.replaceChildren();
+      if (!sentences.length) {
+        body.append(mk(doc, 'p', 'No sentence builder drills available.', 'small'));
+        return;
+      }
+      const item = sentences[sentIdx];
+      const st = getState();
+      const head = mk(doc, 'div', null, 'score-heading');
+      head.append(
+        mk(doc, 'strong', 'Sentence ' + (sentIdx + 1) + ' of ' + sentences.length + ' · ' + String(item.context || 'Everyday Maine')),
+        mk(doc, 'span', st.sentencesCompleted + ' of ' + st.totalSentences + ' built', 'count')
+      );
+
+      const promptEl = mk(doc, 'p', String(item.prompt || 'Tap the words in order to build the sentence:'), 'big-sentence');
+      const sentUrl = './pae_bridge_audio/esol-' + String(item.id || '').replace(/[^a-z0-9_-]/gi, '') + '.mp3';
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(sentUrl, item.audioText || item.targetSentence, { slow: slowMode, rate: slowMode ? 0.75 : 1, item });
+      }, { className: 'primary pae-sent-listen-btn' });
+      listenBtn.dataset.audioUrl = sentUrl;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        slowMode = !slowMode;
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+      }, { ariaPressed: slowMode });
+      audioRow.append(listenBtn, slowBtn);
+
+      const rawPool = [
+        ...(Array.isArray(item.tiles) ? item.tiles : []),
+        ...(Array.isArray(item.distractorTiles) ? item.distractorTiles : []),
+      ].map((word, idx) => ({ id: 't' + idx, word: String(word) }));
+      const shuffledPool = deterministicShuffle(rawPool, item.id);
+      const tileById = Object.create(null);
+      shuffledPool.forEach(t => { tileById[t.id] = t.word; });
+
+      const trayWrap = mk(doc, 'div', null, 'pae-sent-tray');
+      trayWrap.setAttribute('aria-label', 'Your sentence');
+      const bankWrap = mk(doc, 'div', null, 'pae-sent-bank');
+      bankWrap.setAttribute('aria-label', 'Word tiles');
+      const hintBox = mk(doc, 'p', '', 'small');
+      hintBox.hidden = true;
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+      fb.hidden = true;
+
+      function renderTiles() {
+        trayWrap.replaceChildren();
+        if (!placedTileIds.length) {
+          trayWrap.append(mk(doc, 'span', 'Tap word tiles below in order…', 'small'));
+        } else {
+          placedTileIds.forEach((tid, pos) => {
+            const b = mkBtn(doc, tileById[tid], () => {
+              placedTileIds.splice(pos, 1);
+              fb.hidden = true;
+              renderTiles();
+            }, { className: 'pae-tile-btn is-placed', ariaLabel: 'Remove ' + tileById[tid] });
+            b.dataset.placedPos = String(pos);
+            trayWrap.append(b);
+          });
+        }
+        bankWrap.replaceChildren();
+        shuffledPool.forEach(tile => {
+          const used = placedTileIds.includes(tile.id);
+          const b = mkBtn(doc, tile.word, () => {
+            if (placedTileIds.includes(tile.id)) return;
+            placedTileIds.push(tile.id);
+            fb.hidden = true;
+            renderTiles();
+          }, { className: 'pae-tile-btn', disabled: used });
+          b.dataset.tileWord = tile.word;
+          bankWrap.append(b);
+        });
+      }
+
+      const ctrlRow = mk(doc, 'div', null, 'actions');
+      ctrlRow.append(
+        mkBtn(doc, 'Check sentence', () => {
+          const built = placedTileIds.map(id => tileById[id]).join(' ');
+          const ok = normSentence(built) === normSentence(item.targetSentence);
+          fb.hidden = false;
+          fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          if (ok) {
+            sentDone[item.id] = true;
+            fb.textContent = 'Correct! “' + item.targetSentence + '”';
+            const nextSt = getState();
+            head.lastChild.textContent = nextSt.sentencesCompleted + ' of ' + nextSt.totalSentences + ' built';
+            if (typeof h.onChange === 'function') h.onChange(nextSt);
+          } else {
+            fb.textContent = 'Not quite yet — check the word order or tap Hint. Target structure: ' + (item.hint || 'Try putting the subject and verb first.');
+          }
+        }, { className: 'primary pae-sent-check-btn' }),
+        mkBtn(doc, 'Undo', () => { placedTileIds.pop(); fb.hidden = true; renderTiles(); }),
+        mkBtn(doc, 'Reset', () => { placedTileIds = []; fb.hidden = true; renderTiles(); }),
+        mkBtn(doc, 'Hint', () => {
+          hintBox.hidden = false;
+          hintBox.textContent = 'Hint: ' + String(item.hint || ('Starts with “' + (item.tiles && item.tiles[0] || '') + '”.'));
+        })
+      );
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => {
+          if (sentIdx > 0) { sentIdx -= 1; placedTileIds = []; renderSentenceMode(); }
+        }, { disabled: sentIdx === 0 }),
+        mkBtn(doc, 'Next →', () => {
+          if (sentIdx < sentences.length - 1) { sentIdx += 1; placedTileIds = []; renderSentenceMode(); }
+        }, { disabled: sentIdx >= sentences.length - 1, className: sentIdx < sentences.length - 1 ? 'primary' : '' })
+      );
+
+      renderTiles();
+      body.append(head, promptEl, audioRow, trayWrap, bankWrap, ctrlRow, hintBox, fb, nav);
+    }
+
+    function visibleGrammar() {
+      return gramCat === 'all' ? grammar : grammar.filter(g => g.category === gramCat);
+    }
+
+    function renderGrammarMode() {
+      body.replaceChildren();
+      const filters = mk(doc, 'div', null, 'pae-num-filters');
+      filters.setAttribute('role', 'group');
+      filters.setAttribute('aria-label', 'Filter workplace grammar category');
+      for (const cat of ['all', 'be_do_have', 'prepositions', 'tenses', 'polite_requests', 'questions_negatives']) {
+        const count = cat === 'all' ? grammar.length : grammar.filter(g => g.category === cat).length;
+        if (cat !== 'all' && !count) continue;
+        const b = mkBtn(doc, (gramCatLabels[cat] || cat) + ' (' + count + ')', () => {
+          gramCat = cat;
+          gramIdx = 0;
+          renderGrammarMode();
+        }, { ariaPressed: gramCat === cat });
+        b.dataset.gramCategory = cat;
+        filters.append(b);
+      }
+      body.append(filters);
+
+      const vis = visibleGrammar();
+      if (!vis.length) {
+        body.append(mk(doc, 'p', 'No grammar drills available.', 'small'));
+        return;
+      }
+      if (gramIdx >= vis.length) gramIdx = 0;
+      const item = vis[gramIdx];
+      const st = getState();
+      const head = mk(doc, 'div', null, 'score-heading');
+      head.append(
+        mk(doc, 'strong', 'Grammar ' + (gramIdx + 1) + ' of ' + vis.length + ' · ' + String(item.title || '')),
+        mk(doc, 'span', st.grammarCompleted + ' of ' + st.totalGrammar + ' completed (' + st.grammarCorrect + ' correct)', 'count')
+      );
+
+      const gramUrl = './pae_bridge_audio/esol-' + String(item.id || '').replace(/[^a-z0-9_-]/gi, '') + '.mp3';
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen', () => {
+        if (typeof h.playItemAudio === 'function') h.playItemAudio(gramUrl, item.audioText || item.prompt, { slow: slowMode, rate: slowMode ? 0.75 : 1, item });
+      }, { className: 'primary pae-gram-listen-btn' });
+      listenBtn.dataset.audioUrl = gramUrl;
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => {
+        slowMode = !slowMode;
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+      }, { ariaPressed: slowMode });
+      audioRow.append(listenBtn, slowBtn);
+
+      const promptEl = mk(doc, 'p', String(item.prompt || ''), 'big-sentence');
+      const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+      const fb = mk(doc, 'div', null, 'pae-num-fb');
+      fb.setAttribute('role', 'status');
+      fb.setAttribute('aria-live', 'polite');
+
+      function showGramFb(picked) {
+        if (picked === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+        const ok = picked === item.answerIndex;
+        fb.hidden = false;
+        fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+        fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+        const rawCr = Array.isArray(item.choiceRationales) ? item.choiceRationales[picked] : '';
+        const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+        if (cr) fb.append(doc.createTextNode(cr));
+        if (item.rationale) fb.append(mk(doc, 'span', String(item.rationale), 'pae-num-fb-why'));
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const already = gramPicked[item.id];
+      (item.choices || []).forEach((choiceText, cIdx) => {
+        const cls = ['pae-num-choice-btn'];
+        if (already === cIdx) cls.push(cIdx === item.answerIndex ? 'is-correct' : 'is-wrong');
+        const b = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
+          gramPicked[item.id] = cIdx;
+          gramMarks[item.id] = cIdx === item.answerIndex;
+          for (const btn of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+            const idx = Number(btn.dataset.choiceIdx);
+            btn.classList.toggle('is-correct', idx === cIdx && idx === item.answerIndex);
+            btn.classList.toggle('is-wrong', idx === cIdx && idx !== item.answerIndex);
+          }
+          showGramFb(cIdx);
+          const nextSt = getState();
+          head.lastChild.textContent = nextSt.grammarCompleted + ' of ' + nextSt.totalGrammar + ' completed (' + nextSt.grammarCorrect + ' correct)';
+          if (typeof h.onChange === 'function') h.onChange(nextSt);
+        }, { className: cls.join(' ') });
+        b.dataset.choiceIdx = String(cIdx);
+        choicesWrap.append(b);
+      });
+      showGramFb(already);
+
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous', () => { if (gramIdx > 0) { gramIdx -= 1; renderGrammarMode(); } }, { disabled: gramIdx === 0 }),
+        mkBtn(doc, 'Next →', () => { if (gramIdx < vis.length - 1) { gramIdx += 1; renderGrammarMode(); } }, { disabled: gramIdx >= vis.length - 1, className: gramIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      body.append(head, audioRow, promptEl, choicesWrap, fb, nav);
+    }
+
+    function renderBody() {
+      if (mode === 'grammar') renderGrammarMode();
+      else renderSentenceMode();
+    }
+
+    function reset() {
+      sentIdx = 0;
+      gramCat = 'all';
+      gramIdx = 0;
+      slowMode = false;
+      sentDone = Object.create(null);
+      gramMarks = Object.create(null);
+      gramPicked = Object.create(null);
+      placedTileIds = [];
+      setMode('sentence');
+    }
+
+    setMode('sentence');
+    return {
+      setMode,
+      goToSentence(idx) { sentIdx = Math.max(0, Math.min(sentences.length - 1, Number(idx) || 0)); placedTileIds = []; setMode('sentence'); },
+      goToGrammar(idx) { gramIdx = Math.max(0, Math.min(visibleGrammar().length - 1, Number(idx) || 0)); setMode('grammar'); },
+      setGrammarCategory(cat) { gramCat = gramCatLabels[cat] ? cat : 'all'; gramIdx = 0; setMode('grammar'); },
+      reset,
+      cleanup() { if (typeof h.stopItemAudio === 'function') h.stopItemAudio(); },
+      getState,
+    };
+  }
+
+  // ==================== PHASE 12: LEVELED READ-ALONG PORTLAND STORIES (EFL 1-4) ====================
+
+  function stripLeadingCorrectPrefix(text) {
+    return String(text == null ? '' : text).replace(/^Correct:\s*/i, '').trim();
+  }
+
+  function escapeRegExpChars(s) {
+    return String(s == null ? '' : s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function mountReadAlongStudio(container, storiesInput, helpers) {
+    if (!container) throw new Error('mountReadAlongStudio requires a container element.');
+    const doc = getDoc(container);
+    const win = getWin(container);
+    const rawStories = Array.isArray(storiesInput)
+      ? storiesInput
+      : (storiesInput && Array.isArray(storiesInput.stories) ? storiesInput.stories : []);
+    const allStories = rawStories.filter(s => s && s.id && Array.isArray(s.sentences));
+    const h = helpers && typeof helpers === 'object' ? helpers : {};
+
+    let eflFilter = 'all';
+    let storyIdx = 0;
+    let followMode = true;
+    let activeSentenceIdx = 0;
+    let selectedVocabKey = '';
+    let qAnswers = Object.create(null);
+    let storiesDone = Object.create(null);
+    if (h.initialDone && typeof h.initialDone === 'object') {
+      for (const st of allStories) {
+        if (h.initialDone[st.id] === true) storiesDone[st.id] = true;
+      }
+    }
+
+    const shell = mk(doc, 'div', null, 'pae-num-shell');
+    const filterRow = mk(doc, 'div', null, 'pae-num-filters');
+    filterRow.setAttribute('role', 'group');
+    filterRow.setAttribute('aria-label', 'Filter stories by EFL level');
+
+    const headRow = mk(doc, 'div', null, 'score-heading');
+    const posEl = mk(doc, 'strong', '');
+    const countEl = mk(doc, 'span', '', 'count');
+    headRow.append(posEl, countEl);
+
+    const pickerRow = mk(doc, 'div', null, 'hiset-toolbar');
+    const selId = nextUid('ra-story-select');
+    const selLbl = mk(doc, 'label', 'Choose story: ');
+    selLbl.setAttribute('for', selId);
+    const sel = mk(doc, 'select');
+    sel.id = selId;
+    pickerRow.append(selLbl, sel);
+
+    const stage = mk(doc, 'div', null, 'pae-num-stage');
+    const vcHost = mk(doc, 'div');
+    shell.append(filterRow, headRow, pickerRow, stage, vcHost);
+    container.replaceChildren(shell);
+
+    const voiceCompare = createVoiceCompareWidget(vcHost, { label: allStories[0]?.title || 'Read-Along Story' });
+
+    function visibleStories() {
+      if (eflFilter === 'all') return allStories;
+      return allStories.filter(s => Number(s.eflLevel) === Number(eflFilter));
+    }
+
+    function clipUrl(story) {
+      const safe = String(story && story.id || '').replace(/[^a-z0-9_-]/gi, '');
+      return safe ? ('./pae_bridge_audio/' + safe + '.mp3') : '';
+    }
+
+    function playStory(story, slow, onDone) {
+      const url = clipUrl(story);
+      if (typeof h.playItemAudio === 'function' && url) {
+        h.playItemAudio(url, story.audioText || story.sentences.join(' '), {
+          slow: Boolean(slow),
+          rate: slow ? 0.75 : 1,
+          item: story,
+          onEnd: onDone,
+        });
+      } else if (typeof onDone === 'function') {
+        onDone();
+      }
+    }
+
+    function speakWord(word) {
+      if (typeof h.speakWord === 'function') {
+        h.speakWord(String(word || ''));
+        return;
+      }
+      try {
+        if (win && win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function') {
+          win.speechSynthesis.cancel();
+          const u = new win.SpeechSynthesisUtterance(String(word || ''));
+          u.lang = 'en-US';
+          u.rate = 0.9;
+          win.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+
+    function getState() {
+      let answeredQuestions = 0;
+      let correctQuestions = 0;
+      for (const st of allStories) {
+        for (const q of (st.questions || [])) {
+          if (qAnswers[q.id] !== undefined) {
+            answeredQuestions += 1;
+            if (qAnswers[q.id] === q.answerIndex) correctQuestions += 1;
+          }
+        }
+      }
+      const doneCopy = {};
+      for (const k of Object.keys(storiesDone)) {
+        if (storiesDone[k] === true) doneCopy[k] = true;
+      }
+      return {
+        total: allStories.length,
+        completed: Object.keys(doneCopy).length,
+        storiesDone: doneCopy,
+        eflFilter,
+        storyIdx,
+        activeSentenceIdx,
+        followMode,
+        answeredQuestions,
+        correctQuestions,
+      };
+    }
+
+    function notifyChange() {
+      if (typeof h.onChange === 'function') h.onChange(getState());
+    }
+
+    function renderFilters() {
+      filterRow.replaceChildren();
+      const opts = [
+        ['all', 'All (' + allStories.length + ')'],
+        ...([1, 2, 3, 4].map(lvl => [String(lvl), 'EFL ' + lvl + ' (' + allStories.filter(s => Number(s.eflLevel) === lvl).length + ')'])),
+      ];
+      for (const [key, label] of opts) {
+        const active = String(eflFilter) === key;
+        const b = mkBtn(doc, label, () => {
+          if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+          eflFilter = key === 'all' ? 'all' : Number(key);
+          storyIdx = 0;
+          activeSentenceIdx = 0;
+          selectedVocabKey = '';
+          renderAll();
+        }, { ariaPressed: active });
+        b.dataset.raEfl = key;
+        filterRow.append(b);
+      }
+    }
+
+    function renderPicker(vis) {
+      sel.replaceChildren();
+      vis.forEach((st, idx) => {
+        const opt = doc.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = (storiesDone[st.id] ? '✓ ' : '') + 'EFL ' + st.eflLevel + ' · ' + st.title;
+        sel.append(opt);
+      });
+      sel.value = String(storyIdx);
+    }
+
+    sel.addEventListener('change', () => {
+      if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+      storyIdx = Number(sel.value) || 0;
+      activeSentenceIdx = 0;
+      selectedVocabKey = '';
+      renderAll();
+    });
+
+    function appendSentenceWithVocab(pEl, text, vocabList, onPickVocab) {
+      if (!vocabList.length) {
+        pEl.textContent = text;
+        return;
+      }
+      const sorted = vocabList
+        .filter(v => v && v.word)
+        .slice()
+        .sort((a, b) => b.word.length - a.word.length);
+      if (!sorted.length) {
+        pEl.textContent = text;
+        return;
+      }
+      const byLower = Object.create(null);
+      for (const v of sorted) byLower[v.word.toLowerCase()] = v;
+      const pattern = sorted.map(v => {
+        const esc = escapeRegExpChars(v.word);
+        const startBound = /^\w/.test(v.word) ? '\\b' : '';
+        const endBound = /\w$/.test(v.word) ? '\\b' : '';
+        return startBound + esc + endBound;
+      }).join('|');
+      const re = new RegExp('(' + pattern + ')', 'gi');
+      let lastIndex = 0;
+      let match;
+      while ((match = re.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          pEl.append(doc.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const matchedStr = match[0];
+        const vObj = byLower[matchedStr.toLowerCase()];
+        if (vObj) {
+          const isSelected = selectedVocabKey === vObj.word.toLowerCase();
+          const vBtn = mkBtn(doc, matchedStr, ev => {
+            if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+            onPickVocab(vObj);
+          }, {
+            className: 'read-along-vocab-btn',
+            ariaPressed: isSelected,
+            ariaLabel: 'Define ' + vObj.word,
+          });
+          vBtn.dataset.vocabWord = vObj.word;
+          pEl.append(vBtn);
+        } else {
+          pEl.append(doc.createTextNode(matchedStr));
+        }
+        lastIndex = re.lastIndex;
+        if (match[0].length === 0) re.lastIndex += 1;
+      }
+      if (lastIndex < text.length) {
+        pEl.append(doc.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    function renderStage(vis) {
+      stage.replaceChildren();
+      const stAll = getState();
+      countEl.textContent = stAll.completed + ' of ' + stAll.total + ' stories completed';
+      if (!vis.length) {
+        posEl.textContent = 'No stories available';
+        stage.append(mk(doc, 'p', 'No read-along stories available.', 'small'));
+        return;
+      }
+      if (storyIdx >= vis.length) storyIdx = 0;
+      const story = vis[storyIdx];
+      const sentences = story.sentences || [];
+      if (activeSentenceIdx >= sentences.length) activeSentenceIdx = 0;
+      const vocabList = Array.isArray(story.vocab) ? story.vocab : [];
+      const questions = Array.isArray(story.questions) ? story.questions : [];
+      const isDone = Boolean(storiesDone[story.id]);
+
+      posEl.textContent = 'Story ' + (storyIdx + 1) + ' of ' + vis.length + ' · ' + story.title;
+
+      const storyBox = mk(doc, 'article', null, 'pae-ra-story-box');
+      const metaRow = mk(doc, 'div', null, 'pae-ra-meta');
+      metaRow.append(
+        mk(doc, 'span', String(story.eflLabel || ('EFL ' + story.eflLevel)), 'pae-ra-efl-badge'),
+        mk(doc, 'span', String(story.setting || 'Portland, Maine'), 'small')
+      );
+      if (isDone) {
+        metaRow.append(mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge'));
+      }
+      storyBox.append(metaRow, mk(doc, 'h3', story.title));
+
+      // Audio + Follow controls
+      const audioRow = mk(doc, 'div', null, 'actions pae-num-actions');
+      const listenBtn = mkBtn(doc, 'Listen (1.0×)', () => playStory(story, false), { className: 'primary pae-ra-listen-btn' });
+      listenBtn.dataset.audioUrl = clipUrl(story);
+      const slowBtn = mkBtn(doc, 'Slow (0.75×)', () => playStory(story, true), { className: 'pae-ra-slow-btn' });
+      slowBtn.dataset.audioUrl = clipUrl(story);
+      const followBtn = mkBtn(doc, 'Follow sentence-by-sentence', () => {
+        followMode = !followMode;
+        renderStage(vis);
+      }, { className: 'pae-ra-follow-toggle', ariaPressed: followMode });
+      audioRow.append(listenBtn, slowBtn, followBtn);
+      storyBox.append(audioRow);
+
+      // Follow navigation bar
+      const followBar = mk(doc, 'div', null, 'read-along-follow-bar');
+      followBar.hidden = !followMode;
+      const prevSentBtn = mkBtn(doc, '← Previous sentence', () => {
+        if (activeSentenceIdx > 0) {
+          activeSentenceIdx -= 1;
+          renderStage(vis);
+        }
+      }, { className: 'pae-ra-sent-prev', disabled: activeSentenceIdx <= 0 });
+      const sentPos = mk(doc, 'span', 'Sentence ' + (activeSentenceIdx + 1) + ' of ' + sentences.length, 'small pae-ra-sent-pos');
+      const nextSentBtn = mkBtn(doc, 'Next sentence →', () => {
+        if (activeSentenceIdx < sentences.length - 1) {
+          activeSentenceIdx += 1;
+          renderStage(vis);
+        }
+      }, { className: 'pae-ra-sent-next', disabled: activeSentenceIdx >= sentences.length - 1 });
+      followBar.append(prevSentBtn, sentPos, nextSentBtn);
+      storyBox.append(followBar);
+
+      const onPickVocab = vObj => {
+        const key = vObj.word.toLowerCase();
+        selectedVocabKey = selectedVocabKey === key ? '' : key;
+        renderStage(vis);
+      };
+
+      // Story sentences with inline pure-DOM vocabulary buttons
+      const sentencesWrap = mk(doc, 'div', null, 'read-along-sentences');
+      sentences.forEach((sentText, sIdx) => {
+        const p = mk(doc, 'p', null, 'read-along-sentence' + (followMode && sIdx === activeSentenceIdx ? ' is-active' : ''));
+        p.dataset.sentenceIdx = String(sIdx);
+        p.addEventListener('click', () => {
+          if (followMode && activeSentenceIdx !== sIdx) {
+            activeSentenceIdx = sIdx;
+            renderStage(vis);
+          }
+        });
+        appendSentenceWithVocab(p, String(sentText), vocabList, onPickVocab);
+        sentencesWrap.append(p);
+      });
+      storyBox.append(sentencesWrap);
+
+      // Key vocabulary chip bar
+      if (vocabList.length) {
+        const vocabBar = mk(doc, 'div', null, 'read-along-vocab-bar');
+        vocabBar.append(mk(doc, 'span', 'Key words (tap to define):', 'small'));
+        for (const vObj of vocabList) {
+          const isSel = selectedVocabKey === vObj.word.toLowerCase();
+          const chip = mkBtn(doc, vObj.word, () => onPickVocab(vObj), {
+            className: 'read-along-vocab-btn',
+            ariaPressed: isSel,
+            ariaLabel: 'Define ' + vObj.word,
+          });
+          chip.dataset.vocabChip = vObj.word;
+          vocabBar.append(chip);
+        }
+        storyBox.append(vocabBar);
+      }
+
+      // Inline vocabulary definition callout
+      const activeVocab = vocabList.find(v => v && v.word && v.word.toLowerCase() === selectedVocabKey);
+      const vocabCard = mk(doc, 'div', null, 'read-along-vocab-card');
+      vocabCard.setAttribute('role', 'status');
+      vocabCard.setAttribute('aria-live', 'polite');
+      if (activeVocab) {
+        vocabCard.append(
+          mk(doc, 'strong', activeVocab.word + ' — ' + activeVocab.plainDef),
+          mk(doc, 'p', 'Example: ' + activeVocab.example, 'small')
+        );
+        const vActs = mk(doc, 'div', null, 'actions');
+        vActs.append(
+          mkBtn(doc, 'Hear word', () => speakWord(activeVocab.word), { className: 'primary read-along-hear-word-btn' }),
+          mkBtn(doc, 'Close definition', () => { selectedVocabKey = ''; renderStage(vis); })
+        );
+        vocabCard.append(vActs);
+      } else {
+        vocabCard.hidden = true;
+      }
+      storyBox.append(vocabCard);
+
+      // Comprehension MCQs (2 questions)
+      const qList = mk(doc, 'div', null, 'read-along-q-list');
+      const letters = ['A', 'B', 'C', 'D'];
+      questions.forEach((q, qIdx) => {
+        const qCard = mk(doc, 'div', null, 'read-along-q-card');
+        qCard.dataset.raQid = q.id;
+        qCard.append(mk(doc, 'strong', 'Comprehension Check ' + (qIdx + 1) + ': ' + q.prompt));
+        const choicesWrap = mk(doc, 'div', null, 'pae-num-choices');
+        const fb = mk(doc, 'div', null, 'pae-num-fb');
+        fb.setAttribute('role', 'status');
+        fb.setAttribute('aria-live', 'polite');
+
+        function showQFb(picked) {
+          if (picked === undefined) { fb.hidden = true; fb.replaceChildren(); return; }
+          const ok = picked === q.answerIndex;
+          fb.hidden = false;
+          fb.className = 'pae-num-fb' + (ok ? '' : ' is-wrong');
+          fb.replaceChildren(mk(doc, 'strong', ok ? 'Correct! ' : 'Review · '));
+          const rawCr = Array.isArray(q.choiceRationales) ? q.choiceRationales[picked] : '';
+          const cr = ok ? stripLeadingCorrectPrefix(rawCr) : String(rawCr || '').trim();
+          if (cr) fb.append(doc.createTextNode(cr));
+          if (q.rationale) fb.append(mk(doc, 'span', String(q.rationale), 'pae-num-fb-why'));
+        }
+
+        const already = qAnswers[q.id];
+        (q.choices || []).forEach((choiceText, cIdx) => {
+          const cls = ['pae-num-choice-btn'];
+          if (already === cIdx) cls.push(cIdx === q.answerIndex ? 'is-correct' : 'is-wrong');
+          const btn = mkBtn(doc, (letters[cIdx] || String(cIdx + 1)) + '. ' + String(choiceText), () => {
+            qAnswers[q.id] = cIdx;
+            const allAnswered = questions.every(item => qAnswers[item.id] !== undefined);
+            if (allAnswered && !storiesDone[story.id]) {
+              storiesDone[story.id] = true;
+            }
+            for (const b of choicesWrap.querySelectorAll('button.pae-num-choice-btn')) {
+              const idx = Number(b.dataset.choiceIdx);
+              b.classList.toggle('is-correct', idx === cIdx && idx === q.answerIndex);
+              b.classList.toggle('is-wrong', idx === cIdx && idx !== q.answerIndex);
+            }
+            showQFb(cIdx);
+            const nextSt = getState();
+            countEl.textContent = nextSt.completed + ' of ' + nextSt.total + ' stories completed';
+            renderPicker(vis);
+            if (storiesDone[story.id] && !metaRow.querySelector('.pae-ra-done-badge')) {
+              metaRow.append(mk(doc, 'span', 'Completed ✓', 'pae-ra-done-badge'));
+            }
+            notifyChange();
+          }, { className: cls.join(' ') });
+          btn.dataset.choiceIdx = String(cIdx);
+          btn.dataset.raChoice = q.id + ':' + cIdx;
+          choicesWrap.append(btn);
+        });
+        showQFb(already);
+        qCard.append(choicesWrap, fb);
+        qList.append(qCard);
+      });
+
+      // Story navigation
+      const nav = mk(doc, 'div', null, 'actions pae-num-nav');
+      nav.append(
+        mkBtn(doc, '← Previous story', () => {
+          if (storyIdx > 0) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            storyIdx -= 1;
+            activeSentenceIdx = 0;
+            selectedVocabKey = '';
+            renderAll();
+          }
+        }, { disabled: storyIdx <= 0 }),
+        mkBtn(doc, 'Next story →', () => {
+          if (storyIdx < vis.length - 1) {
+            if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+            storyIdx += 1;
+            activeSentenceIdx = 0;
+            selectedVocabKey = '';
+            renderAll();
+          }
+        }, { disabled: storyIdx >= vis.length - 1, className: storyIdx < vis.length - 1 ? 'primary' : '' })
+      );
+
+      stage.append(storyBox, qList, nav);
+      voiceCompare.setPrompt({
+        label: story.title,
+        playModel: onDone => playStory(story, false, onDone),
+      });
+    }
+
+    function renderAll() {
+      const vis = visibleStories();
+      renderFilters();
+      renderPicker(vis);
+      renderStage(vis);
+    }
+
+    function reset() {
+      eflFilter = 'all';
+      storyIdx = 0;
+      followMode = true;
+      activeSentenceIdx = 0;
+      selectedVocabKey = '';
+      qAnswers = Object.create(null);
+      storiesDone = Object.create(null);
+      voiceCompare.reset();
+      renderAll();
+    }
+
+    renderAll();
+    return {
+      setEflFilter(level) {
+        eflFilter = level === 'all' ? 'all' : Number(level);
+        storyIdx = 0;
+        activeSentenceIdx = 0;
+        selectedVocabKey = '';
+        renderAll();
+      },
+      goTo(idx) {
+        const vis = visibleStories();
+        storyIdx = Math.max(0, Math.min(vis.length - 1, Number(idx) || 0));
+        activeSentenceIdx = 0;
+        selectedVocabKey = '';
+        renderAll();
+      },
+      selectStoryById(id) {
+        const idx = allStories.findIndex(s => s.id === id);
+        if (idx < 0) return;
+        eflFilter = 'all';
+        storyIdx = idx;
+        activeSentenceIdx = 0;
+        selectedVocabKey = '';
+        renderAll();
+      },
+      stepSentence(delta) {
+        const vis = visibleStories();
+        const story = vis[storyIdx];
+        if (!story) return;
+        const max = Math.max(0, (story.sentences || []).length - 1);
+        activeSentenceIdx = Math.max(0, Math.min(max, activeSentenceIdx + (Number(delta) || 0)));
+        renderStage(vis);
+      },
+      reset,
+      cleanup() {
+        if (typeof h.stopItemAudio === 'function') h.stopItemAudio();
+        voiceCompare.cleanup();
+      },
+      getState,
+    };
+  }
+
+  // ==================== PHASE 13: COMPACT SLIP QR (PAE1) & 4 PURE-DOM SVG MATH MANIPULATIVES ====================
+
+  const SLIP_QR_ACTIVITY_ORDER = ['hiset', 'casas', 'uscis', 'esol', 'diglit', 'career', 'hours'];
+  const SLIP_QR_TRACK_ORDER = ['hiset', 'casas', 'uscis', 'cna', 'cdl', 'acc'];
+  const SLIP_QR_DRILL_ORDER = ['lessons', 'minimalPairs', 'sentenceBuilder', 'grammarCloze', 'lesllaNumeracy', 'readAlongStories'];
+  const SLIP_QR_ALLOWED_KEYS = new Set(['d', 'm', 'a', 't', 'l', 'e', 'g', 'x', 'c']);
+  const SLIP_QR_PII_RE = /^(?:name|fullName|firstName|lastName|learnerName|studentName|email|phone|telephone|mobile|dob|birthDate|dateOfBirth|studentId|learnerId|learnerCode|ssn|address|street|notes?)$/i;
+
+  function toNonNegInt(v) {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  }
+
+  function encodeSlipQrPayload(slip) {
+    if (!slip || typeof slip !== 'object') throw new Error('Invalid slip object');
+    const act = slip.activeMinutesByTrack || {};
+    const tr = slip.tracks || {};
+    const ed = slip.esolDrills || {};
+    const dg = slip.diagnostic || {};
+    const compact = {
+      d: String(slip.date || ''),
+      m: [
+        toNonNegInt(slip.activeMinutes),
+        toNonNegInt(slip.loggedMinutes),
+        toNonNegInt(slip.totalMinutes),
+        toNonNegInt(slip.sessions),
+      ],
+      a: SLIP_QR_ACTIVITY_ORDER.map(k => toNonNegInt(act[k])),
+      t: SLIP_QR_TRACK_ORDER.map(k => {
+        const row = tr[k] || {};
+        return [toNonNegInt(row.tried), toNonNegInt(row.correct), toNonNegInt(row.mastered), toNonNegInt(row.due)];
+      }),
+      l: toNonNegInt(slip.lessonsCompleted),
+      e: SLIP_QR_DRILL_ORDER.map(k => toNonNegInt(ed[k])),
+      g: toNonNegInt(slip.diglitCompleted),
+      x: [
+        dg.formA === null || dg.formA === undefined ? null : toNonNegInt(dg.formA),
+        dg.formB === null || dg.formB === undefined ? null : toNonNegInt(dg.formB),
+      ],
+      c: String(slip.verificationCode || computeSlipVerificationCode(slip)),
+    };
+    return 'PAE1|' + JSON.stringify(compact);
+  }
+
+  function decodeSlipQrPayload(rawText) {
+    const raw = String(rawText == null ? '' : rawText).trim();
+    if (!raw.startsWith('PAE1|')) throw new Error('Slip QR must start with PAE1|');
+    const parsed = JSON.parse(raw.slice(5));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid PAE1 payload');
+    for (const k of Object.keys(parsed)) {
+      if (SLIP_QR_PII_RE.test(k)) throw new Error('Personal information field rejected (' + k + ')');
+      if (!SLIP_QR_ALLOWED_KEYS.has(k)) throw new Error('Unexpected PAE1 field: ' + k);
+    }
+    if (typeof parsed.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(parsed.d)) throw new Error('Invalid date');
+    if (!Array.isArray(parsed.m) || parsed.m.length !== 4) throw new Error('Invalid minutes tuple');
+    if (!Array.isArray(parsed.a) || parsed.a.length !== SLIP_QR_ACTIVITY_ORDER.length) throw new Error('Invalid activity tuple');
+    if (!Array.isArray(parsed.t) || parsed.t.length !== SLIP_QR_TRACK_ORDER.length) throw new Error('Invalid tracks tuple');
+    if (!Array.isArray(parsed.e) || (parsed.e.length !== 5 && parsed.e.length !== 6)) throw new Error('Invalid drills tuple');
+    if (!Array.isArray(parsed.x) || parsed.x.length !== 2) throw new Error('Invalid diagnostic tuple');
+    if (typeof parsed.c !== 'string' || !/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/.test(parsed.c)) throw new Error('Invalid verification code');
+
+    const activeMinutesByTrack = {};
+    SLIP_QR_ACTIVITY_ORDER.forEach((k, i) => { activeMinutesByTrack[k] = toNonNegInt(parsed.a[i]); });
+    const tracks = {};
+    SLIP_QR_TRACK_ORDER.forEach((k, i) => {
+      const row = parsed.t[i];
+      if (!Array.isArray(row) || row.length !== 4) throw new Error('Invalid track tuple: ' + k);
+      tracks[k] = {
+        tried: toNonNegInt(row[0]),
+        correct: toNonNegInt(row[1]),
+        mastered: toNonNegInt(row[2]),
+        due: toNonNegInt(row[3]),
+      };
+    });
+    const esolDrills = {};
+    SLIP_QR_DRILL_ORDER.forEach((k, i) => {
+      if (i < parsed.e.length) esolDrills[k] = toNonNegInt(parsed.e[i]);
+    });
+    const expanded = {
+      type: 'pae-waitlist-summary-slip-v1',
+      date: parsed.d,
+      activeMinutes: toNonNegInt(parsed.m[0]),
+      loggedMinutes: toNonNegInt(parsed.m[1]),
+      totalMinutes: toNonNegInt(parsed.m[2]),
+      sessions: toNonNegInt(parsed.m[3]),
+      activeMinutesByTrack,
+      tracks,
+      lessonsCompleted: toNonNegInt(parsed.l),
+      esolDrills,
+      diglitCompleted: toNonNegInt(parsed.g),
+      diagnostic: {
+        formA: parsed.x[0] === null ? null : toNonNegInt(parsed.x[0]),
+        formB: parsed.x[1] === null ? null : toNonNegInt(parsed.x[1]),
+      },
+      verificationCode: parsed.c,
+    };
+    const expected = computeSlipVerificationCode(expanded);
+    if (expected !== parsed.c) throw new Error('Verification code mismatch');
+    return expanded;
+  }
+
+  function mountVisualMathLab(container, opts) {
+    if (!container) throw new Error('mountVisualMathLab requires a container element.');
+    const doc = getDoc(container);
+    const cfg = opts && typeof opts === 'object' ? opts : {};
+    const validTools = ['bars', 'balance', 'doubleline', 'slope'];
+    let activeTool = validTools.includes(cfg.initialTool) ? cfg.initialTool : 'bars';
+
+    // Tool 1: Fraction & Percent Bars state
+    let numA = 3; let denA = 4;
+    let numB = 2; let denB = 5;
+
+    // Tool 2: Algebra Balance Scale (ax + b = c) state
+    const balancePresets = [
+      { a: 2, b: 4, c: 12 },
+      { a: 3, b: 6, c: 21 },
+      { a: 4, b: 5, c: 25 },
+      { a: 5, b: 10, c: 35 },
+    ];
+    let balIdx = 0;
+    let balStep = 0; // 0: ax + b = c, 1: ax = c - b, 2: x = (c - b)/a
+
+    // Tool 3: Double Number Line state
+    const dnlPresets = [
+      { id: 'tax', title: 'Maine 5.5% Sales Tax', topUnit: '$ purchase', bottomUnit: '$ tax (5.5%)', baseTop: 20, baseBottom: 1.1 },
+      { id: 'wage', title: 'Hourly Wage ($18/hr)', topUnit: 'hours', bottomUnit: '$ earned', baseTop: 1, baseBottom: 18 },
+      { id: 'discount', title: '25% Store Discount', topUnit: '$ price', bottomUnit: '$ saved (25%)', baseTop: 40, baseBottom: 10 },
+    ];
+    let dnlIdx = 0;
+    let dnlMult = 2;
+
+    // Tool 4: Coordinate Plane & Slope (y = mx + b) state
+    let slopeM = 2;
+    let slopeB = 1;
+
+    const shell = mk(doc, 'div', null, 'pae-vmath-shell');
+    const tabBar = mk(doc, 'div', null, 'pae-vmath-tabs');
+    tabBar.setAttribute('role', 'tablist');
+    tabBar.setAttribute('aria-label', 'Interactive visual math tools');
+    const toolDefs = [
+      { key: 'bars', label: 'Fraction & % Bars' },
+      { key: 'balance', label: 'Balance Scale' },
+      { key: 'doubleline', label: 'Double Number Line' },
+      { key: 'slope', label: 'Coordinate Plane' },
+    ];
+    const tabBtns = Object.create(null);
+    const panel = mk(doc, 'div', null, 'pae-vmath-panel');
+    panel.setAttribute('role', 'tabpanel');
+
+    for (const td of toolDefs) {
+      const btnId = nextUid('vm-tab-' + td.key);
+      const b = mkBtn(doc, td.label, () => setTool(td.key), { className: 'pae-vmath-tab-btn' });
+      b.id = btnId;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(td.key === activeTool));
+      b.dataset.vmathTab = td.key;
+      tabBtns[td.key] = b;
+      tabBar.append(b);
+    }
+
+    shell.append(tabBar, panel);
+    container.replaceChildren(shell);
+
+    function setTool(key) {
+      activeTool = validTools.includes(key) ? key : 'bars';
+      for (const td of toolDefs) {
+        tabBtns[td.key].setAttribute('aria-selected', String(td.key === activeTool));
+      }
+      panel.setAttribute('aria-labelledby', tabBtns[activeTool].id);
+      renderTool();
+    }
+
+    function renderBars() {
+      panel.replaceChildren();
+      const decA = numA / denA;
+      const decB = numB / denB;
+      const pctA = Math.round(decA * 1000) / 10;
+      const pctB = Math.round(decB * 1000) / 10;
+      const cmp = Math.abs(decA - decB) < 1e-9 ? '=' : (decA > decB ? '>' : '<');
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 360 156', role: 'img', 'aria-label': 'Fraction bars comparing ' + numA + '/' + denA + ' and ' + numB + '/' + denB });
+      svg.dataset.vmathSvg = 'bars';
+      svg.append(svgEl(doc, 'rect', { x: 2, y: 2, width: 356, height: 152, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }));
+
+      function drawBar(y, num, den, fillHex, labelStr) {
+        const bx = 20; const bw = 320; const bh = 36;
+        svg.append(svgEl(doc, 'text', { x: bx, y: y - 7, 'font-size': 13, 'font-weight': 'bold', fill: '#162f39' }, labelStr));
+        const segW = bw / den;
+        for (let i = 0; i < den; i += 1) {
+          svg.append(svgEl(doc, 'rect', {
+            x: (bx + i * segW).toFixed(2),
+            y,
+            width: segW.toFixed(2),
+            height: bh,
+            fill: i < num ? fillHex : '#ffffff',
+            stroke: '#162f39',
+            'stroke-width': 1.5,
+          }));
+        }
+      }
+      drawBar(28, numA, denA, '#005f59', 'Bar A: ' + numA + '/' + denA + ' = ' + decA.toFixed(2) + ' (' + pctA + '%)');
+      drawBar(98, numB, denB, '#1e40af', 'Bar B: ' + numB + '/' + denB + ' = ' + decB.toFixed(2) + ' (' + pctB + '%)');
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const readout = mk(doc, 'p', numA + '/' + denA + ' (' + pctA + '%)  ' + cmp + '  ' + numB + '/' + denB + ' (' + pctB + '%)', 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const ctrlA = mk(doc, 'div', null, 'pae-vmath-controls');
+      ctrlA.append(
+        mk(doc, 'strong', 'Bar A:'),
+        mkBtn(doc, 'Num −', () => { numA = Math.max(0, numA - 1); renderBars(); }, { ariaLabel: 'Decrease Bar A numerator' }),
+        mkBtn(doc, 'Num +', () => { numA = Math.min(denA, numA + 1); renderBars(); }, { ariaLabel: 'Increase Bar A numerator' }),
+        mkBtn(doc, 'Den −', () => { denA = Math.max(1, denA - 1); numA = Math.min(numA, denA); renderBars(); }, { ariaLabel: 'Decrease Bar A denominator' }),
+        mkBtn(doc, 'Den +', () => { denA = Math.min(12, denA + 1); renderBars(); }, { ariaLabel: 'Increase Bar A denominator' })
+      );
+      const ctrlB = mk(doc, 'div', null, 'pae-vmath-controls');
+      ctrlB.append(
+        mk(doc, 'strong', 'Bar B:'),
+        mkBtn(doc, 'Num −', () => { numB = Math.max(0, numB - 1); renderBars(); }, { ariaLabel: 'Decrease Bar B numerator' }),
+        mkBtn(doc, 'Num +', () => { numB = Math.min(denB, numB + 1); renderBars(); }, { ariaLabel: 'Increase Bar B numerator' }),
+        mkBtn(doc, 'Den −', () => { denB = Math.max(1, denB - 1); numB = Math.min(numB, denB); renderBars(); }, { ariaLabel: 'Decrease Bar B denominator' }),
+        mkBtn(doc, 'Den +', () => { denB = Math.min(12, denB + 1); renderBars(); }, { ariaLabel: 'Increase Bar B denominator' })
+      );
+      panel.append(wrap, readout, ctrlA, ctrlB);
+    }
+
+    function renderBalance() {
+      panel.replaceChildren();
+      const p = balancePresets[balIdx];
+      const rem = p.c - p.b;
+      const sol = rem / p.a;
+      const leftXCount = balStep === 2 ? 1 : p.a;
+      const leftUnits = balStep === 0 ? p.b : 0;
+      const rightUnits = balStep === 0 ? p.c : (balStep === 1 ? rem : sol);
+      const eqStr = balStep === 0
+        ? (p.a + 'x + ' + p.b + ' = ' + p.c)
+        : (balStep === 1 ? (p.a + 'x = ' + rem) : ('x = ' + sol));
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 360 170', role: 'img', 'aria-label': 'Algebra balance scale showing ' + eqStr });
+      svg.dataset.vmathSvg = 'balance';
+      svg.append(
+        svgEl(doc, 'rect', { x: 2, y: 2, width: 356, height: 166, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+        svgEl(doc, 'polygon', { points: '164,154 196,154 180,122', fill: '#16454d' }),
+        svgEl(doc, 'rect', { x: 42, y: 116, width: 276, height: 8, rx: 4, fill: '#005f59' }),
+        svgEl(doc, 'rect', { x: 34, y: 104, width: 126, height: 12, rx: 4, fill: '#335962' }),
+        svgEl(doc, 'rect', { x: 200, y: 104, width: 126, height: 12, rx: 4, fill: '#335962' }),
+        svgEl(doc, 'text', { x: 180, y: 24, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#162f39' }, eqStr)
+      );
+
+      // Left pan: x-blocks (teal) + constant badge (amber)
+      for (let i = 0; i < leftXCount; i += 1) {
+        const bx = 42 + i * 24;
+        svg.append(
+          svgEl(doc, 'rect', { x: bx, y: 74, width: 20, height: 26, rx: 4, fill: '#005f59', stroke: '#0b3c39', 'stroke-width': 1.5 }),
+          svgEl(doc, 'text', { x: bx + 10, y: 92, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#ffffff' }, 'x')
+        );
+      }
+      if (leftUnits > 0) {
+        svg.append(
+          svgEl(doc, 'rect', { x: 42, y: 42, width: 64, height: 24, rx: 5, fill: '#fff1cc', stroke: '#8a5300', 'stroke-width': 1.5 }),
+          svgEl(doc, 'text', { x: 74, y: 59, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#5c3200' }, '+' + leftUnits)
+        );
+      }
+      // Right pan: value block
+      svg.append(
+        svgEl(doc, 'rect', { x: 222, y: 66, width: 82, height: 34, rx: 6, fill: '#fff1cc', stroke: '#8a5300', 'stroke-width': 2 }),
+        svgEl(doc, 'text', { x: 263, y: 88, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#5c3200' }, String(rightUnits))
+      );
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const stepExplain = balStep === 0
+        ? ('Balanced: ' + eqStr + '. First subtract ' + p.b + ' from both pans.')
+        : (balStep === 1 ? ('Both pans subtracted ' + p.b + ': ' + eqStr + '. Now divide both pans by ' + p.a + '.') : ('Solved! Each x equals ' + sol + ' (' + p.a + ' × ' + sol + ' + ' + p.b + ' = ' + p.c + ').'));
+      const readout = mk(doc, 'p', stepExplain, 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const presRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      balancePresets.forEach((pr, idx) => {
+        const b = mkBtn(doc, pr.a + 'x + ' + pr.b + ' = ' + pr.c, () => { balIdx = idx; balStep = 0; renderBalance(); }, { ariaPressed: idx === balIdx });
+        presRow.append(b);
+      });
+      const stepRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      const subBtn = mkBtn(doc, 'Subtract ' + p.b + ' (− ' + p.b + ')', () => { if (balStep < 1) { balStep = 1; renderBalance(); } }, { className: balStep === 0 ? 'primary' : '', disabled: balStep >= 1 });
+      subBtn.dataset.balanceAction = 'sub';
+      const divBtn = mkBtn(doc, 'Divide by ' + p.a + ' (÷ ' + p.a + ')', () => { if (balStep === 1) { balStep = 2; renderBalance(); } }, { className: balStep === 1 ? 'primary' : '', disabled: balStep !== 1 });
+      divBtn.dataset.balanceAction = 'div';
+      const rstBtn = mkBtn(doc, 'Reset equation', () => { balStep = 0; renderBalance(); });
+      stepRow.append(subBtn, divBtn, rstBtn);
+      panel.append(presRow, wrap, readout, stepRow);
+    }
+
+    function renderDoubleLine() {
+      panel.replaceChildren();
+      const pr = dnlPresets[dnlIdx];
+      const topVal = Math.round(pr.baseTop * dnlMult * 100) / 100;
+      const botVal = Math.round(pr.baseBottom * dnlMult * 100) / 100;
+      const maxMult = 5;
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 360 156', role: 'img', 'aria-label': 'Double number line for ' + pr.title });
+      svg.dataset.vmathSvg = 'doubleline';
+      svg.append(
+        svgEl(doc, 'rect', { x: 2, y: 2, width: 356, height: 152, rx: 10, fill: '#f8fbfb', stroke: '#cbdad9', 'stroke-width': 1.5 }),
+        svgEl(doc, 'text', { x: 18, y: 24, 'font-size': 13, 'font-weight': 'bold', fill: '#005f59' }, 'Top (' + pr.topUnit + ')'),
+        svgEl(doc, 'text', { x: 18, y: 142, 'font-size': 13, 'font-weight': 'bold', fill: '#1e40af' }, 'Bottom (' + pr.bottomUnit + ')'),
+        svgEl(doc, 'line', { x1: 28, y1: 56, x2: 332, y2: 56, stroke: '#005f59', 'stroke-width': 3 }),
+        svgEl(doc, 'line', { x1: 28, y1: 108, x2: 332, y2: 108, stroke: '#1e40af', 'stroke-width': 3 })
+      );
+      for (let m = 0; m <= maxMult; m += 1) {
+        const x = 28 + (304 * m) / maxMult;
+        const isSel = Math.abs(m - dnlMult) < 0.01;
+        svg.append(
+          svgEl(doc, 'line', { x1: x.toFixed(1), y1: 50, x2: x.toFixed(1), y2: 114, stroke: isSel ? '#8d2432' : '#9bb7b5', 'stroke-width': isSel ? 2.5 : 1, 'stroke-dasharray': isSel ? '' : '3,3' }),
+          svgEl(doc, 'circle', { cx: x.toFixed(1), cy: 56, r: isSel ? 5.5 : 3.5, fill: isSel ? '#8d2432' : '#005f59' }),
+          svgEl(doc, 'circle', { cx: x.toFixed(1), cy: 108, r: isSel ? 5.5 : 3.5, fill: isSel ? '#8d2432' : '#1e40af' }),
+          svgEl(doc, 'text', { x: x.toFixed(1), y: 44, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': isSel ? 'bold' : 'normal', fill: '#162f39' }, String(Math.round(pr.baseTop * m * 100) / 100)),
+          svgEl(doc, 'text', { x: x.toFixed(1), y: 127, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': isSel ? 'bold' : 'normal', fill: '#1e40af' }, String(Math.round(pr.baseBottom * m * 100) / 100))
+        );
+      }
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const readout = mk(doc, 'p', pr.title + ' · ×' + dnlMult + ': ' + topVal + ' ' + pr.topUnit + ' → ' + botVal + ' ' + pr.bottomUnit, 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const presRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      dnlPresets.forEach((item, idx) => {
+        presRow.append(mkBtn(doc, item.title, () => { dnlIdx = idx; dnlMult = 2; renderDoubleLine(); }, { ariaPressed: idx === dnlIdx }));
+      });
+      const multRow = mk(doc, 'div', null, 'pae-vmath-controls');
+      multRow.append(mk(doc, 'strong', 'Scale:'));
+      for (const m of [1, 2, 3, 4, 5]) {
+        const b = mkBtn(doc, m + '×', () => { dnlMult = m; renderDoubleLine(); }, { ariaPressed: dnlMult === m });
+        b.dataset.dnlMult = String(m);
+        multRow.append(b);
+      }
+      panel.append(presRow, wrap, readout, multRow);
+    }
+
+    function renderSlope() {
+      panel.replaceChildren();
+      const bSign = slopeB >= 0 ? (' + ' + slopeB) : (' − ' + Math.abs(slopeB));
+      const eq = 'y = ' + slopeM + 'x' + (slopeB === 0 ? '' : bSign);
+      const size = 240;
+      const cx = 120; const cy = 120; const step = 18;
+      const px = x => cx + x * step;
+      const py = y => cy - y * step;
+
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 240 240', role: 'img', 'aria-label': 'Coordinate plane graphing ' + eq });
+      svg.dataset.vmathSvg = 'slope';
+      svg.append(svgEl(doc, 'rect', { x: 2, y: 2, width: size - 4, height: size - 4, rx: 10, fill: '#ffffff', stroke: '#cbdad9', 'stroke-width': 1.5 }));
+
+      for (let g = -5; g <= 5; g += 1) {
+        const gx = px(g); const gy = py(g);
+        svg.append(
+          svgEl(doc, 'line', { x1: gx, y1: py(5), x2: gx, y2: py(-5), stroke: g === 0 ? '#162f39' : '#e2eceb', 'stroke-width': g === 0 ? 2 : 1 }),
+          svgEl(doc, 'line', { x1: px(-5), y1: gy, x2: px(5), y2: gy, stroke: g === 0 ? '#162f39' : '#e2eceb', 'stroke-width': g === 0 ? 2 : 1 })
+        );
+      }
+      // Line segment clipped cleanly inside -5..5 box
+      const x1 = -5; const y1 = slopeM * x1 + slopeB;
+      const x2 = 5; const y2 = slopeM * x2 + slopeB;
+      const clampY = y => Math.max(-5.4, Math.min(5.4, y));
+      const p1x = slopeM !== 0 ? Math.max(-5, Math.min(5, (clampY(y1) - slopeB) / slopeM)) : x1;
+      const p2x = slopeM !== 0 ? Math.max(-5, Math.min(5, (clampY(y2) - slopeB) / slopeM)) : x2;
+      const p1y = slopeM * p1x + slopeB;
+      const p2y = slopeM * p2x + slopeB;
+      svg.append(svgEl(doc, 'line', { x1: px(p1x).toFixed(1), y1: py(p1y).toFixed(1), x2: px(p2x).toFixed(1), y2: py(p2y).toFixed(1), stroke: '#005f59', 'stroke-width': 3 }));
+
+      // Rise / Run triangle from (0, b) to (1, b + m) when inside bounds
+      const yNext = slopeB + slopeM;
+      if (Math.abs(yNext) <= 5.5) {
+        svg.append(
+          svgEl(doc, 'line', { x1: px(0), y1: py(slopeB), x2: px(1), y2: py(slopeB), stroke: '#8d2432', 'stroke-width': 2, 'stroke-dasharray': '4,3' }),
+          svgEl(doc, 'line', { x1: px(1), y1: py(slopeB), x2: px(1), y2: py(yNext), stroke: '#8d2432', 'stroke-width': 2, 'stroke-dasharray': '4,3' }),
+          svgEl(doc, 'circle', { cx: px(1), cy: py(yNext), r: 4.5, fill: '#1e40af' })
+        );
+      }
+      svg.append(
+        svgEl(doc, 'circle', { cx: px(0), cy: py(slopeB), r: 5, fill: '#8d2432' }),
+        svgEl(doc, 'text', { x: 224, y: cy - 6, 'font-size': 12, 'font-weight': 'bold', fill: '#162f39' }, 'x'),
+        svgEl(doc, 'text', { x: cx + 6, y: 20, 'font-size': 12, 'font-weight': 'bold', fill: '#162f39' }, 'y')
+      );
+
+      const wrap = mk(doc, 'div', null, 'pae-vmath-svg-wrap');
+      wrap.append(svg);
+
+      const readout = mk(doc, 'p', eq + ' · Slope m = ' + slopeM + ' (rise ' + slopeM + ', run 1) · y-intercept (0, ' + slopeB + ')', 'pae-vmath-readout');
+      readout.setAttribute('role', 'status');
+
+      const ctrls = mk(doc, 'div', null, 'pae-vmath-controls');
+      ctrls.append(
+        mk(doc, 'strong', 'Slope m:'),
+        mkBtn(doc, 'm −', () => { slopeM = Math.max(-5, slopeM - 1); renderSlope(); }, { ariaLabel: 'Decrease slope m' }),
+        mkBtn(doc, 'm +', () => { slopeM = Math.min(5, slopeM + 1); renderSlope(); }, { ariaLabel: 'Increase slope m' }),
+        mk(doc, 'strong', 'Intercept b:'),
+        mkBtn(doc, 'b −', () => { slopeB = Math.max(-5, slopeB - 1); renderSlope(); }, { ariaLabel: 'Decrease y-intercept b' }),
+        mkBtn(doc, 'b +', () => { slopeB = Math.min(5, slopeB + 1); renderSlope(); }, { ariaLabel: 'Increase y-intercept b' }),
+        mkBtn(doc, 'Reset', () => { slopeM = 2; slopeB = 1; renderSlope(); })
+      );
+      panel.append(wrap, readout, ctrls);
+    }
+
+    function renderTool() {
+      if (activeTool === 'balance') renderBalance();
+      else if (activeTool === 'doubleline') renderDoubleLine();
+      else if (activeTool === 'slope') renderSlope();
+      else renderBars();
+    }
+
+    function reset() {
+      numA = 3; denA = 4; numB = 2; denB = 5;
+      balIdx = 0; balStep = 0;
+      dnlIdx = 0; dnlMult = 2;
+      slopeM = 2; slopeB = 1;
+      setTool(validTools.includes(cfg.initialTool) ? cfg.initialTool : 'bars');
+    }
+
+    setTool(activeTool);
+    return {
+      setTool,
+      reset,
+      getState: () => ({
+        activeTool,
+        bars: { numA, denA, numB, denB },
+        balance: { preset: balancePresets[balIdx], step: balStep },
+        doubleline: { preset: dnlPresets[dnlIdx].id, mult: dnlMult },
+        slope: { m: slopeM, b: slopeB },
+      }),
     };
   }
 
@@ -2445,6 +5481,19 @@
     estimateCasasEflBand,
     mountCasasSimulator,
     mountTimedCredentialExam,
+    mountSurvivalNumeracy,
+    sha256Hex,
+    canonicalJson,
+    computeSlipVerificationCode,
+    mountExamToolkit,
+    createVoiceCompareWidget,
+    mountPronunciationLab,
+    mountSentenceAndGrammarStudio,
+    stripLeadingCorrectPrefix,
+    mountReadAlongStudio,
+    encodeSlipQrPayload,
+    decodeSlipQrPayload,
+    mountVisualMathLab,
     createMobileAudioBar,
   };
 });

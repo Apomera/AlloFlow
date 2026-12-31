@@ -230,6 +230,12 @@ async function run(base) {
       // Exercise a phone with no matching voices, regardless of the host's installed voices.
       await borrower.addInitScript(() => {
         Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [] } });
+        const play = HTMLMediaElement.prototype.play;
+        window.played = [];
+        HTMLMediaElement.prototype.play = function () {
+          this.addEventListener('playing', () => window.played.push(this.currentSrc), { once: true });
+          return play.apply(this, arguments);
+        };
       });
       await offline(true);
       try {
@@ -241,7 +247,21 @@ async function run(base) {
         // Changing it must not change the borrowed link or a stored profile.
         const tap = name => borrower.locator('[data-do="' + name + '"]').first().click();
         await tap('language');
+        // All 16 greeting previews (including km and fa) now play cached offline audio without falling back.
+        for (const code of ['km', 'fa']) {
+          const beforePlay = await borrower.evaluate(() => window.played.length);
+          await borrower.locator('[data-do="play:preview-' + code + '"]').press('Enter');
+          await borrower.waitForFunction(n => window.played.slice(n).some(url => url.startsWith('blob:')), beforePlay);
+          assert.equal(await borrower.locator('#message').isVisible(), false, code + ' recorded greeting should not fall back');
+        }
+        await tap('back');
+        // Verify inline #message placement under .language-tile (km at 100%, fa RTL at 200% zoom) in quiet mode.
+        await tap('quiet');
+        await tap('language');
         for (const [code, size] of [['km', '100%'], ['fa', '200%']]) {
+          await tap('language:' + code);
+          await borrower.locator('html[lang="' + code + '"] body[data-screen="people"]').waitFor();
+          await tap('language');
           await borrower.setViewportSize({ width: 320, height: 640 });
           await borrower.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
           const preview = borrower.locator('[data-do="play:preview-' + code + '"]');
@@ -259,14 +279,14 @@ async function run(base) {
                 return r.bottom <= box.top || r.top >= box.bottom;
               });
           }), true, 'Preview must leave every language choice unobscured');
+          await borrower.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+          await borrower.setViewportSize(compact);
         }
-        await borrower.evaluate(() => document.documentElement.style.removeProperty('font-size'));
-        await borrower.setViewportSize(compact);
         await tap('language:so');
         assert.equal(await borrower.locator('#message').isVisible(), false);
         await borrower.locator('html[lang="so"][dir="ltr"] body[data-screen="people"]').waitFor();
         assert.equal(borrower.url(), link);
-        await tap('quiet');
+        assert.equal(await borrower.locator('[data-do="quiet"]').getAttribute('aria-pressed'), 'true');
         await tap('guest');
         await borrower.locator('body[data-screen="goal"]').waitFor();
         assert.equal(await borrower.locator('[data-do="quiet"]').getAttribute('aria-pressed'), 'true');
@@ -282,8 +302,14 @@ async function run(base) {
         await borrower.locator('[data-do="guest"]').click();
         await borrower.locator('[data-do="goal:english"]').click();
         await borrower.locator('[data-do="offline"]').first().click();
-        await borrower.locator('#library-badge').waitFor();
+        await borrower.locator('#saved-languages').waitFor();
+        assert.ok((await borrower.locator('#installed-names').innerText()).includes('English'));
+        assert.equal(await borrower.locator('#library-badge').isVisible(), false);
+        // Clicking a.library while fa audio is not downloaded stays in the guide with #library-notice.
         await borrower.locator('a.library').first().click();
+        await borrower.locator('#library-notice').waitFor();
+        // Direct offline navigation to the cached library page still preserves ?lang=fa&shared=1 round-trip.
+        await borrower.goto(base + mount + '/pae-library.html?lang=fa&shared=1');
         await borrower.locator('#pae-return-guided').waitFor();
         assert.equal(borrower.url(), base + mount + '/pae-library.html?lang=fa&shared=1');
         await borrower.locator('#pae-return-guided').click();

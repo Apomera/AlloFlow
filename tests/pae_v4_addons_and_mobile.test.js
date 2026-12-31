@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -9,10 +10,15 @@ const { JSDOM } = require('jsdom');
 const root = resolve(import.meta.dirname, '..');
 
 const addonsPath = resolve(root, 'dev-tools/pae-study/study_v4_addons.js');
+const guidedPathsPath = resolve(root, 'dev-tools/pae-study/study_v4_guided_paths.js');
 const mobileCssPath = resolve(root, 'dev-tools/pae-study/study_v4_mobile.css');
 const addonsSrc = readFileSync(addonsPath, 'utf8');
 const mobileCssSrc = readFileSync(mobileCssPath, 'utf8');
 const Addons = require(addonsPath);
+const GuidedPaths = require(guidedPathsPath);
+const guidedPathsData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/guided_learning_paths.json'), 'utf8'));
+const prelitData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/preliterate_phonics.json'), 'utf8'));
+const esolLabData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/esol_pronunciation_grammar.json'), 'utf8'));
 
 const welcomeData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/waitlist_welcome_12lang.json'), 'utf8'));
 const casasData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/casas_steps_goals_practice.json'), 'utf8'));
@@ -119,15 +125,15 @@ describe('PAE v4 Modular Addons & Mobile CSS — Security, CSP & Responsive Cont
   });
 });
 
-describe('Upgrade #1 — 12-Language Waitlist Welcome Packet & SMS Share', () => {
+describe('Upgrade #1 — 16-Language Waitlist Welcome Packet & SMS Share', () => {
   const sampleQrSvg = '<svg viewBox="0 0 29 29" width="160" height="160" shape-rendering="crispEdges" role="img" aria-label="Waitlist QR code"><rect x="0" y="0" width="29" height="29" fill="#ffffff"/><path d="M4,4h1v1h-1z" fill="#111827"/></svg>';
 
-  it('generates standalone zero-script 1-page printable HTML across all 12 PAE languages including Arabic RTL', () => {
-    expect(welcomeData.order).toHaveLength(12);
+  it('generates standalone zero-script 1-page printable HTML across all 16 PAE languages including ar/ps/fa RTL', () => {
+    expect(welcomeData.order).toHaveLength(16);
     for (const code of welcomeData.order) {
       const shareUrl = 'http://localhost/pae-study.html?lang=' + code;
       const html = Addons.buildWaitlistWelcomeHtml(code, welcomeData, sampleQrSvg, shareUrl);
-      const expectedDir = code === 'ar' ? 'rtl' : 'ltr';
+      const expectedDir = ['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr';
 
       expect(html).toContain('<html lang="' + code + '" dir="' + expectedDir + '">');
       expect(html).toContain("script-src 'none'");
@@ -156,12 +162,12 @@ describe('Upgrade #1 — 12-Language Waitlist Welcome Packet & SMS Share', () =>
     }
   });
 
-  it('rejects malicious QR SVG payloads and passes axe-core on English LTR and Arabic RTL sheets', async () => {
+  it('rejects malicious QR SVG payloads and passes axe-core on English LTR and Arabic/Pashto/Persian RTL sheets', async () => {
     const evilSvg = '<svg onload="alert(1)"><script>alert(1)</script></svg>';
     const safeHtml = Addons.buildWaitlistWelcomeHtml('en', welcomeData, evilSvg, 'pae-study.html?lang=en');
     expect(/onload=|<script/i.test(safeHtml)).toBe(false);
 
-    for (const lang of ['en', 'ar']) {
+    for (const lang of ['en', 'ar', 'ps', 'fa']) {
       const html = Addons.buildWaitlistWelcomeHtml(lang, welcomeData, sampleQrSvg, 'pae-study.html?lang=' + lang);
       const dom = new JSDOM(html, { url: 'http://localhost/welcome.html' });
       activeDoms.push(dom);
@@ -345,6 +351,351 @@ describe('Upgrade #4 — Interactive Voice Conversation & Interview Simulator', 
 
     expect(sim.getState().recordedTurnIndices).toEqual([0]);
     expect(mount.textContent).toContain('My full legal name is Alex Rivera.');
+  });
+
+  it('uses practiceRecordings + Web Audio buffered fallback when HTMLAudioElement fails and tears down AudioContext cleanly on end, stopPlayback, and destroy', async () => {
+    const { win, mount } = createTestHost();
+    const contexts = [];
+    const createdUrls = [];
+    const speakFallback = vi.fn();
+
+    win.AudioContext = class FakeAudioContext {
+      constructor() {
+        this.state = 'suspended';
+        this.destination = { kind: 'destination' };
+        this.resumed = 0;
+        this.closed = 0;
+        this.decodedBuffers = [];
+        this.sources = [];
+        contexts.push(this);
+      }
+      async resume() {
+        this.resumed += 1;
+        this.state = 'running';
+      }
+      async decodeAudioData(buf) {
+        this.decodedBuffers.push(buf);
+        return { duration: 1.4 };
+      }
+      createBufferSource() {
+        const src = {
+          buffer: null,
+          playbackRate: { value: 1 },
+          connectedTo: null,
+          started: 0,
+          stopped: 0,
+          disconnected: 0,
+          onended: null,
+          connect(dest) { this.connectedTo = dest; },
+          start() { this.started += 1; },
+          stop() { this.stopped += 1; },
+          disconnect() { this.disconnected += 1; },
+        };
+        this.sources.push(src);
+        return src;
+      }
+      close() {
+        this.closed += 1;
+        this.state = 'closed';
+        return Promise.resolve();
+      }
+    };
+
+    const fakeBlob = {
+      arrayBuffer: vi.fn(async () => new Uint8Array([1, 2, 3, 4]).buffer),
+    };
+    win.practiceRecordings = {
+      create: vi.fn(url => {
+        createdUrls.push(url);
+        return {
+          src: '',
+          playbackRate: 1,
+          defaultPlaybackRate: 1,
+          preservesPitch: false,
+          paused: false,
+          pause() { this.paused = true; },
+          removeAttribute() {},
+        };
+      }),
+      play: vi.fn(async (audio, isActive, options) => {
+        // Simulate HTMLAudioElement failing with NotSupportedError and delegating to Web Audio buffered(blob).
+        expect(typeof isActive).toBe('function');
+        expect(isActive()).toBe(true);
+        expect(typeof options.buffered).toBe('function');
+        await options.buffered(fakeBlob);
+      }),
+    };
+
+    const sim = Addons.createVoiceSimulator(mount, {
+      mode: 'roleplay',
+      roleplay: roleplaysData.roleplays[0],
+      roleplayId: roleplaysData.roleplays[0].id,
+      audioBase: './pae_audio/',
+      speakFallback,
+    });
+    cleanups.push(() => sim.destroy());
+
+    // 1. Normal speed via Web Audio buffered fallback -> completes on source.onended and closes AudioContext.
+    const playBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Partner Turn');
+    playBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(1));
+    await vi.waitFor(() => expect(contexts[0].sources).toHaveLength(1));
+    expect(createdUrls[0]).toMatch(/^\.\/pae_audio\/roleplay-.*\.mp3$/);
+    expect(contexts[0].resumed).toBe(1);
+    expect(contexts[0].sources[0].playbackRate.value).toBe(1);
+    expect(contexts[0].sources[0].started).toBe(1);
+    expect(contexts[0].closed).toBe(0);
+    contexts[0].sources[0].onended();
+    await vi.waitFor(() => expect(sim.getState().awaitingReply).toBe(true));
+    expect(contexts[0].closed).toBe(1);
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    // 2. Slow speed (0.72x) -> stopped mid-playback via stopPlayback() tears down BufferSource and AudioContext cleanly.
+    const playSlowBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Slow (0.7×)');
+    playSlowBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(2));
+    await vi.waitFor(() => expect(contexts[1].sources).toHaveLength(1));
+    expect(contexts[1].sources[0].playbackRate.value).toBe(0.72);
+    sim.stopPlayback();
+    expect(contexts[1].sources[0].stopped).toBe(1);
+    expect(contexts[1].sources[0].disconnected).toBe(1);
+    expect(contexts[1].closed).toBe(1);
+    await new Promise(r => setTimeout(r, 15));
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    // 3. Active Web Audio playback torn down cleanly on destroy().
+    playBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(3));
+    await vi.waitFor(() => expect(contexts[2].sources).toHaveLength(1));
+    sim.destroy();
+    expect(contexts[2].sources[0].stopped).toBe(1);
+    expect(contexts[2].sources[0].disconnected).toBe(1);
+    expect(contexts[2].closed).toBe(1);
+    expect(speakFallback).not.toHaveBeenCalled();
+  });
+
+  it('delegates partner audio to optional cfg.playAudioUrl hook and falls back to speakFallback on false', async () => {
+    const { mount } = createTestHost();
+    const delegated = [];
+    const speakFallback = vi.fn();
+    let allow = true;
+
+    const sim = Addons.createVoiceSimulator(mount, {
+      mode: 'roleplay',
+      roleplay: roleplaysData.roleplays[0],
+      roleplayId: roleplaysData.roleplays[0].id,
+      audioBase: './pae_audio/',
+      playAudioUrl: async (url, opts) => {
+        delegated.push({ url, slow: opts.slow });
+        return allow;
+      },
+      speakFallback,
+    });
+    cleanups.push(() => sim.destroy());
+
+    const playSlowBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Slow (0.7×)');
+    playSlowBtn.click();
+    await vi.waitFor(() => expect(delegated).toHaveLength(1));
+    expect(delegated[0].url).toMatch(/^\.\/pae_audio\/roleplay-.*\.mp3$/);
+    expect(delegated[0].slow).toBe(true);
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    allow = false;
+    const playBtn = Array.from(mount.querySelectorAll('button')).find(b => b.textContent === 'Play Partner Turn');
+    playBtn.click();
+    await vi.waitFor(() => expect(speakFallback).toHaveBeenCalledTimes(1));
+  });
+
+  it('plays sample modelAudioUrl studio clips (1.0x/0.75x) for roleplay and N-400 turns with speakFallback on failure', async () => {
+    const { mount } = createTestHost();
+    const delegated = [];
+    const speakFallback = vi.fn();
+    let allow = true;
+
+    const rp = roleplaysData.roleplays[0];
+    const rpSim = Addons.createVoiceSimulator(mount, {
+      mode: 'roleplay',
+      roleplay: rp,
+      roleplayId: rp.id,
+      audioBase: './pae_audio/',
+      playAudioUrl: async (url, opts) => {
+        delegated.push({ url, slow: opts.slow });
+        return allow;
+      },
+      speakFallback,
+    });
+    cleanups.push(() => rpSim.destroy());
+
+    const rpModelBtn = mount.querySelector('.pae-vs-play-model-btn');
+    const rpModelSlowBtn = mount.querySelector('.pae-vs-play-model-slow-btn');
+    const expectedRpUrl = './pae_bridge_audio/rp-model-' + rp.id + '-' + rp.turns[0].turnId + '.mp3';
+    expect(rpModelBtn.dataset.audioUrl).toBe(expectedRpUrl);
+    rpModelBtn.click();
+    await vi.waitFor(() => expect(delegated).toHaveLength(1));
+    expect(delegated[0]).toEqual({ url: expectedRpUrl, slow: false });
+    rpModelSlowBtn.click();
+    await vi.waitFor(() => expect(delegated).toHaveLength(2));
+    expect(delegated[1]).toEqual({ url: expectedRpUrl, slow: true });
+    expect(speakFallback).not.toHaveBeenCalled();
+
+    // When audio fails, falls back to speakFallback with the turn's idealSpokenModel
+    allow = false;
+    rpModelBtn.click();
+    await vi.waitFor(() => expect(speakFallback).toHaveBeenCalledTimes(1));
+    expect(speakFallback).toHaveBeenCalledWith(rp.turns[0].idealSpokenModel, { slow: false });
+    rpSim.destroy();
+
+    // N-400 mode auto-derives uscis-ans-<id>.mp3 and updates cleanly across turns
+    allow = true;
+    const n400Delegated = [];
+    const n400Sim = Addons.createVoiceSimulator(mount, {
+      mode: 'n400',
+      n400Practice: uscisData.n400Practice.slice(0, 2),
+      playAudioUrl: async (url, opts) => {
+        n400Delegated.push({ url, slow: opts.slow });
+        return true;
+      },
+    });
+    cleanups.push(() => n400Sim.destroy());
+    const n400ModelBtn = mount.querySelector('.pae-vs-play-model-btn');
+    expect(n400ModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/uscis-ans-' + uscisData.n400Practice[0].id + '.mp3');
+    n400ModelBtn.click();
+    await vi.waitFor(() => expect(n400Delegated).toHaveLength(1));
+    expect(n400Delegated[0]).toEqual({ url: './pae_bridge_audio/uscis-ans-' + uscisData.n400Practice[0].id + '.mp3', slow: false });
+    n400Sim.destroy();
+
+    // NMRC mode auto-derives nmrc-ans-<id>.mp3 so all 3 Voice Simulators have 100% prompt + model audio
+    const nmrcDelegated = [];
+    const nmrcSim = Addons.createVoiceSimulator(mount, {
+      mode: 'nmrc',
+      questions: nmrcData.questions.slice(0, 2),
+      audioBase: './pae_audio/',
+      playAudioUrl: async (url, opts) => {
+        nmrcDelegated.push({ url, slow: opts.slow });
+        return true;
+      },
+    });
+    cleanups.push(() => nmrcSim.destroy());
+    const nmrcModelBtn = mount.querySelector('.pae-vs-play-model-btn');
+    expect(nmrcModelBtn.dataset.audioUrl).toBe('./pae_bridge_audio/nmrc-ans-' + nmrcData.questions[0].id + '.mp3');
+    nmrcModelBtn.click();
+    await vi.waitFor(() => expect(nmrcDelegated).toHaveLength(1));
+    expect(nmrcDelegated[0]).toEqual({ url: './pae_bridge_audio/nmrc-ans-' + nmrcData.questions[0].id + '.mp3', slow: false });
+  });
+});
+
+describe('Guided Paths Fallback Audio — practiceRecordings + Web Audio Parity', () => {
+  it('uses practiceRecordings + Web Audio buffered fallback before speechSynthesis and releases AudioContext on end, error, and destroy', async () => {
+    const { win, mount } = createTestHost();
+    const contexts = [];
+    const spoken = [];
+    let shouldDecodeFail = false;
+
+    win.speechSynthesis = {
+      cancel: vi.fn(),
+      speak: vi.fn(u => spoken.push({ text: u.text, lang: u.lang })),
+    };
+    win.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) {
+        this.text = text;
+        this.lang = '';
+      }
+    };
+    win.webkitAudioContext = class FakeWebkitAudioContext {
+      constructor() {
+        this.state = 'running';
+        this.destination = { kind: 'destination' };
+        this.closed = 0;
+        this.sources = [];
+        contexts.push(this);
+      }
+      async decodeAudioData() {
+        if (shouldDecodeFail) throw new Error('Decode failed');
+        return { duration: 0.9 };
+      }
+      createBufferSource() {
+        const src = {
+          buffer: null,
+          playbackRate: { value: 1 },
+          started: 0,
+          stopped: 0,
+          disconnected: 0,
+          onended: null,
+          connect() {},
+          start() { this.started += 1; },
+          stop() { this.stopped += 1; },
+          disconnect() { this.disconnected += 1; },
+        };
+        this.sources.push(src);
+        return src;
+      }
+      close() {
+        this.closed += 1;
+        this.state = 'closed';
+        return Promise.resolve();
+      }
+    };
+
+    const fakeBlob = {
+      arrayBuffer: vi.fn(async () => new Uint8Array([9, 8, 7]).buffer),
+    };
+    win.practiceRecordings = {
+      create: vi.fn(url => ({
+        src: url,
+        playbackRate: 1,
+        defaultPlaybackRate: 1,
+        preservesPitch: false,
+        pause() {},
+        removeAttribute() {},
+      })),
+      play: vi.fn(async (audio, active, options) => {
+        expect(typeof active).toBe('function');
+        expect(active()).toBe(true);
+        await options.buffered(fakeBlob);
+      }),
+    };
+
+    // 1. Direct fallbackPlayAudio: Web Audio buffered playback succeeds without touching speechSynthesis and closes context on onended.
+    const okPromise = GuidedPaths.fallbackPlayAudio(win, './pae_audio/prelit-alpha-a.mp3', 'Letter A', 'en');
+    await vi.waitFor(() => expect(contexts).toHaveLength(1));
+    await vi.waitFor(() => expect(contexts[0].sources).toHaveLength(1));
+    expect(contexts[0].sources[0].started).toBe(1);
+    expect(contexts[0].closed).toBe(0);
+    expect(spoken).toHaveLength(0);
+    contexts[0].sources[0].onended();
+    expect(await okPromise).toBe(true);
+    expect(contexts[0].closed).toBe(1);
+    expect(spoken).toHaveLength(0);
+
+    // 2. When Web Audio decodeAudioData fails: releases AudioContext cleanly and falls back to speechSynthesis.
+    shouldDecodeFail = true;
+    const fallbackRes = await GuidedPaths.fallbackPlayAudio(win, './pae_audio/prelit-alpha-b.mp3', 'Letter B', 'es');
+    expect(fallbackRes).toBe(true);
+    expect(contexts).toHaveLength(2);
+    expect(contexts[1].closed).toBe(1);
+    expect(spoken).toEqual([{ text: 'Letter B', lang: 'es' }]);
+
+    // 3. Through mountGuidedPaths Listen button (no cfg.playAudio override): destroy() stops and closes active AudioContext cleanly.
+    shouldDecodeFail = false;
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, {
+      pathsData: guidedPathsData,
+      paeData: { prelitPhonics: prelitData },
+      lang: 'en',
+      startOpen: true,
+    });
+    cleanups.push(() => ctrl.destroy());
+
+    const listenBtn = mount.querySelector('.pae-gp-listen-en');
+    expect(listenBtn).not.toBeNull();
+    listenBtn.click();
+    await vi.waitFor(() => expect(contexts).toHaveLength(3));
+    await vi.waitFor(() => expect(contexts[2].sources).toHaveLength(1));
+    expect(contexts[2].closed).toBe(0);
+    ctrl.destroy();
+    expect(contexts[2].sources[0].stopped).toBe(1);
+    expect(contexts[2].sources[0].disconnected).toBe(1);
+    expect(contexts[2].closed).toBe(1);
+    expect(spoken).toHaveLength(1);
   });
 });
 
@@ -540,6 +891,116 @@ describe('Upgrade #5 — CASAS STEPS & GOALS Practice Simulator', () => {
 
     await expectZeroAxeViolations(win, doc.documentElement);
   }, 15000);
+
+  it('plays studio MP3s for every Form A & Form B item via playItemAudio or standalone Web Audio decodeAudioData fallback', async () => {
+    const { win, mount } = createTestHost();
+    const calls = [];
+    const sim = Addons.mountCasasSimulator(mount, casasData, {
+      playItemAudio: (url, text, opts) => calls.push({ url, text, slow: opts.slow, id: opts.item.id }),
+    });
+    cleanups.push(() => sim.cleanup());
+
+    const formA0 = casasData.forms.formA.items[0];
+    const listenBtn = mount.querySelector('.pae-casas-listen-btn');
+    const slowBtn = mount.querySelector('.pae-casas-listen-slow-btn');
+    expect(listenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/casas-prac-' + formA0.id + '.mp3');
+    listenBtn.click();
+    slowBtn.click();
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toMatchObject({ url: './pae_bridge_audio/casas-prac-' + formA0.id + '.mp3', slow: false, id: formA0.id });
+    expect(calls[1]).toMatchObject({ url: './pae_bridge_audio/casas-prac-' + formA0.id + '.mp3', slow: true, id: formA0.id });
+
+    // Switch to Form B -> resolves Form B clip URL
+    const formB0 = casasData.forms.formB.items[0];
+    mount.querySelector('[data-casas-form="formB"]').click();
+    mount.querySelector('.pae-casas-listen-btn').click();
+    expect(calls[2]).toMatchObject({ url: './pae_bridge_audio/casas-prac-' + formB0.id + '.mp3', slow: false, id: formB0.id });
+    sim.cleanup();
+
+    // Standalone practiceRecordings + Web Audio decodeAudioData fallback + cleanup teardown
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const fakeBlob = { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    win.AudioContext = class {
+      state = 'running';
+      async decodeAudioData() { return { duration: 1.2 }; }
+      close = closeSpy;
+      createBufferSource() {
+        const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+        nodes.push(node);
+        return node;
+      }
+    };
+    win.Audio = class {};
+    win.practiceRecordings = {
+      create: url => ({ src: url, pause: vi.fn(), removeAttribute: vi.fn() }),
+      play: async (_audio, _isActive, opts) => opts.buffered(fakeBlob),
+    };
+    const standalone = Addons.mountCasasSimulator(mount, casasData, {});
+    cleanups.push(() => standalone.cleanup());
+    mount.querySelector('.pae-casas-listen-slow-btn').click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    expect(nodes[0].playbackRate.value).toBe(0.75);
+    standalone.cleanup();
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(closeSpy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Phase 4 — 16-Language Guided Paths Bridge Audio Routing (km/rn/ps/fa + ar/ps/fa RTL)', () => {
+  it('routes km/rn/ps/fa sight words, survival signs, and phrases through extraBridgeAudio and applies dir=rtl for ps/fa', () => {
+    const extraBridgeAudio = {
+      'prelit-sight-01': './pae_bridge_audio/@/card-pol-01.mp3',
+      'prelit-sight-02': './pae_bridge_audio/@/lib-prelit-sight-02.mp3',
+      'prelit-sign-01': './pae_bridge_audio/@/card-sign-01.mp3',
+      'pb-lab-01': './pae_bridge_audio/@/lib-pb-lab-01.mp3',
+    };
+    expect(GuidedPaths.getAudioUrlsForItem('sightWord', { id: 'prelit-sight-01', audioId: 'prelit-sight-01' }, 'fa', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_audio/prelit-sight-01.mp3', nativeUrl: './pae_bridge_audio/fa/card-pol-01.mp3' });
+    expect(GuidedPaths.getAudioUrlsForItem('sightWord', { id: 'prelit-sight-02', audioId: 'prelit-sight-02' }, 'km', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_audio/prelit-sight-02.mp3', nativeUrl: './pae_bridge_audio/km/lib-prelit-sight-02.mp3' });
+    expect(GuidedPaths.getAudioUrlsForItem('survivalSign', { id: 'prelit-sign-01', audioId: 'prelit-sign-01' }, 'ps', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_audio/prelit-sign-01.mp3', nativeUrl: './pae_bridge_audio/ps/card-sign-01.mp3' });
+    expect(GuidedPaths.getAudioUrlsForItem('phrase', { id: 'pb-lab-01' }, 'rn', extraBridgeAudio))
+      .toEqual({ enUrl: './pae_multilingual_audio/en/pb-lab-01.mp3', nativeUrl: './pae_bridge_audio/rn/lib-pb-lab-01.mp3' });
+    // Without extraBridgeAudio, km/rn/ps/fa never emit nonexistent pae_prelit_audio/ or pae_multilingual_audio/ paths
+    expect(GuidedPaths.getAudioUrlsForItem('phrase', { id: 'pb-lab-01' }, 'fa').nativeUrl).toBe('');
+    expect(GuidedPaths.getAudioUrlsForItem('sightWord', { id: 'prelit-sight-01', audioId: 'prelit-sight-01' }, 'km').nativeUrl).toBe('');
+    // PPS 12 languages continue routing to pae_prelit_audio/ and pae_multilingual_audio/
+    expect(GuidedPaths.getAudioUrlsForItem('phrase', { id: 'pb-lab-01' }, 'ar', extraBridgeAudio).nativeUrl)
+      .toBe('./pae_multilingual_audio/ar/pb-lab-01.mp3');
+
+    const { mount } = createTestHost();
+    const played = [];
+    const firstSight = prelitData.sightWords[0];
+    const ctrl = GuidedPaths.mountGuidedPaths(mount, {
+      pathsData: guidedPathsData,
+      paeData: {
+        prelitPhonics: prelitData,
+        extraBridgeAudio: { [firstSight.id]: './pae_bridge_audio/@/lib-' + firstSight.id + '.mp3' },
+      },
+      lang: 'fa',
+      nativeLang: 'fa',
+      startOpen: true,
+      playAudio: (url, text, lang) => played.push({ url, text, lang }),
+    });
+    cleanups.push(() => ctrl.destroy());
+
+    expect(ctrl.element.getAttribute('dir')).toBe('rtl');
+    expect(ctrl.element.getAttribute('lang')).toBe('fa');
+    const faNatBtn = mount.querySelector('.pae-gp-sight-card .pae-gp-listen-native');
+    expect(faNatBtn).not.toBeNull();
+    expect(mount.querySelector('.pae-gp-sight-card .pae-gp-item-gloss').getAttribute('dir')).toBe('rtl');
+    faNatBtn.click();
+    expect(played[0].url).toBe('./pae_bridge_audio/fa/lib-' + firstSight.id + '.mp3');
+    expect(played[0].lang).toBe('fa');
+
+    ctrl.setLanguage('ps');
+    expect(ctrl.element.getAttribute('dir')).toBe('rtl');
+    ctrl.setLanguage('km');
+    expect(ctrl.element.getAttribute('dir')).toBe('ltr');
+  });
 });
 
 describe('Upgrade #6B — Reusable Timed Credential Exam Runner (Maine CNA & Maine CDL-B)', () => {
@@ -597,5 +1058,505 @@ describe('Upgrade #6B — Reusable Timed Credential Exam Runner (Maine CNA & Mai
     expect(cdlSummary.pct).toBe(50);
     expect(cdlSummary.passed).toBe(false);
     expect(mount.textContent).toContain('Keep Practicing (<80%)');
+  }, 15000);
+
+  it('plays studio MP3s for CNA & CDL-B timed exam items via playItemAudio or standalone Web Audio fallback and stops on navigation/submit/cleanup', async () => {
+    const { win, mount } = createTestHost();
+    const calls = [];
+    const stops = vi.fn();
+
+    const cna = Addons.mountTimedCredentialExam(mount, hisetTools.timedCredentialExams.maineCna, {
+      audioPrefix: 'cna-exam-',
+      playItemAudio: (url, text, opts) => calls.push({ url, text, id: opts.item.id }),
+      stopItemAudio: stops,
+    });
+    cleanups.push(() => cna.cleanup());
+
+    const cnaFirst = hisetTools.timedCredentialExams.maineCna.items[0];
+    const cnaSecond = hisetTools.timedCredentialExams.maineCna.items[1];
+    const listenBtn = mount.querySelector('.pae-exam-listen-btn');
+    expect(listenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cna-exam-' + cnaFirst.id + '.mp3');
+    listenBtn.click();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ url: './pae_bridge_audio/cna-exam-' + cnaFirst.id + '.mp3', id: cnaFirst.id });
+
+    // Navigating stops active audio and updates URL to item 2
+    const stopsBeforeNav = stops.mock.calls.length;
+    cna.goTo(1);
+    expect(stops.mock.calls.length).toBeGreaterThan(stopsBeforeNav);
+    mount.querySelector('.pae-exam-listen-btn').click();
+    expect(calls[1]).toMatchObject({ url: './pae_bridge_audio/cna-exam-' + cnaSecond.id + '.mp3', id: cnaSecond.id });
+    cna.submit();
+    cna.cleanup();
+
+    // CDL-B auto-derives cdl-exam- prefix and plays via standalone practiceRecordings + Web Audio decodeAudioData
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const fakeBlob = { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    win.AudioContext = class {
+      state = 'running';
+      async decodeAudioData() { return { duration: 1.1 }; }
+      close = closeSpy;
+      createBufferSource() {
+        const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+        nodes.push(node);
+        return node;
+      }
+    };
+    win.Audio = class {};
+    win.practiceRecordings = {
+      create: url => ({ src: url, pause: vi.fn(), removeAttribute: vi.fn() }),
+      play: async (_audio, _isActive, opts) => opts.buffered(fakeBlob),
+    };
+    const cdl = Addons.mountTimedCredentialExam(mount, hisetTools.timedCredentialExams.maineCdl, {});
+    cleanups.push(() => cdl.cleanup());
+    const cdlFirst = hisetTools.timedCredentialExams.maineCdl.items[0];
+    const cdlListenBtn = mount.querySelector('.pae-exam-listen-btn');
+    expect(cdlListenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/cdl-exam-' + cdlFirst.id + '.mp3');
+    cdlListenBtn.click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    cdl.cleanup();
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(closeSpy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Phase 10 — LESLLA Survival Numeracy Interactive Visual Studio', () => {
+  it('renders all 5 pure-DOM SVG visual types, plays studio MP3s (1.0x / 0.75x + Web Audio fallback), shows choiceRationales, resets cleanly, and passes axe-core', async () => {
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+    const changes = [];
+    const items = prelitData.survivalNumeracy;
+    expect(Array.isArray(items) && items.length === 25).toBe(true);
+
+    const ctrl = Addons.mountSurvivalNumeracy(mount, items, {
+      playItemAudio: (url, text, opts) => played.push({ url, text, slow: opts.slow, rate: opts.rate, id: opts.item.id }),
+      onChange: st => changes.push(st),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    // All 5 visual categories render inline SVG with matching data-visual-type
+    for (const cat of ['money', 'clock', 'calendar', 'transit', 'dosage']) {
+      ctrl.setCategory(cat);
+      const svg = mount.querySelector('.pae-num-visual svg');
+      expect(svg, cat + ' svg').not.toBeNull();
+      expect(svg.dataset.visualType).toBe(cat);
+      expect(svg.getAttribute('role')).toBe('img');
+    }
+
+    // Back to money-01: test Listen (1.0x) and Slow (0.75x) toggle
+    ctrl.setCategory('money');
+    const firstMoney = items.find(it => it.category === 'money');
+    const listenBtn = mount.querySelector('.pae-num-listen-btn');
+    const slowBtn = mount.querySelector('.pae-num-slow-toggle');
+    expect(listenBtn.dataset.audioUrl).toBe('./pae_bridge_audio/leslla-num-' + firstMoney.id + '.mp3');
+    listenBtn.click();
+    slowBtn.click();
+    expect(slowBtn.getAttribute('aria-pressed')).toBe('true');
+    listenBtn.click();
+    expect(played).toHaveLength(2);
+    expect(played[0]).toMatchObject({ url: './pae_bridge_audio/leslla-num-' + firstMoney.id + '.mp3', slow: false, rate: 1 });
+    expect(played[1]).toMatchObject({ url: './pae_bridge_audio/leslla-num-' + firstMoney.id + '.mp3', slow: true, rate: 0.75 });
+
+    // Wrong answer shows item-specific choiceRationale; right answer marks completed & correct
+    const wrongIdx = (firstMoney.answerIndex + 1) % 4;
+    mount.querySelector('[data-choice-idx="' + wrongIdx + '"]').click();
+    expect(mount.querySelector('.pae-num-fb').textContent).toContain(firstMoney.choiceRationales[wrongIdx]);
+    expect(ctrl.getState()).toMatchObject({ total: 25, completed: 1, correct: 0 });
+
+    mount.querySelector('[data-choice-idx="' + firstMoney.answerIndex + '"]').click();
+    const okFb = mount.querySelector('.pae-num-fb').textContent;
+    expect(okFb).toContain(firstMoney.choiceRationales[firstMoney.answerIndex].replace(/^Correct:\s*/i, ''));
+    expect(okFb).not.toMatch(/Correct!\s*Correct:/i);
+    expect(ctrl.getState()).toMatchObject({ total: 25, completed: 1, correct: 1 });
+    expect(changes.length).toBeGreaterThanOrEqual(2);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Reset wipes in-memory marks cleanly
+    ctrl.reset();
+    expect(ctrl.getState()).toMatchObject({ total: 25, completed: 0, correct: 0, slowMode: false });
+
+    // Standalone practiceRecordings + Web Audio decodeAudioData fallback
+    const nodes = [];
+    const closeSpy = vi.fn(async () => {});
+    const fakeBlob = { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    win.AudioContext = class {
+      state = 'running';
+      async decodeAudioData() { return { duration: 1.4 }; }
+      close = closeSpy;
+      createBufferSource() {
+        const node = { start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } };
+        nodes.push(node);
+        return node;
+      }
+    };
+    win.Audio = class {};
+    win.practiceRecordings = {
+      create: url => ({ src: url, pause: vi.fn(), removeAttribute: vi.fn() }),
+      play: async (_audio, _isActive, opts) => opts.buffered(fakeBlob),
+    };
+    const standalone = Addons.mountSurvivalNumeracy(mount, items, {});
+    cleanups.push(() => standalone.cleanup());
+    mount.querySelector('.pae-num-slow-toggle').click();
+    mount.querySelector('.pae-num-listen-btn').click();
+    await vi.waitFor(() => expect(nodes).toHaveLength(1));
+    expect(nodes[0].start).toHaveBeenCalledOnce();
+    expect(nodes[0].playbackRate.value).toBe(0.75);
+    standalone.cleanup();
+    expect(nodes[0].stop).toHaveBeenCalledOnce();
+    expect(closeSpy).toHaveBeenCalledOnce();
+  }, 15000);
+});
+
+describe('Phase 11 — Exam Toolkit, Voice Compare, Pronunciation Lab, Sentence/Grammar Studio & SHA-256 Slip Checksum', () => {
+  it('computes pure-JS FIPS 180-4 SHA-256 and deterministic PAE-XXXX-XXXX verification codes matching Node crypto', () => {
+    const vectors = ['', 'abc', 'pae-slip-v1|{"a":1,"b":"سلام"}', 'The quick brown fox jumps over the lazy dog'];
+    for (const v of vectors) {
+      const expected = createHash('sha256').update(v, 'utf8').digest('hex');
+      expect(Addons.sha256Hex(v)).toBe(expected);
+    }
+
+    const payloadA = {
+      type: 'pae-waitlist-summary-slip-v1',
+      date: '2026-12-30',
+      activeMinutes: 12,
+      loggedMinutes: 15,
+      totalMinutes: 27,
+      sessions: 1,
+      tracks: { hiset: { tried: 5, correct: 4, mastered: 4, due: 1 } },
+      lessonsCompleted: 2,
+    };
+    const payloadB = {
+      lessonsCompleted: 2,
+      tracks: { hiset: { due: 1, mastered: 4, correct: 4, tried: 5 } },
+      sessions: 1,
+      totalMinutes: 27,
+      loggedMinutes: 15,
+      activeMinutes: 12,
+      date: '2026-12-30',
+      type: 'pae-waitlist-summary-slip-v1',
+      verificationCode: 'PAE-FFFF-FFFF',
+    };
+    const codeA = Addons.computeSlipVerificationCode(payloadA);
+    const codeB = Addons.computeSlipVerificationCode(payloadB);
+    expect(codeA).toMatch(/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/);
+    expect(codeB).toBe(codeA);
+    const canonical = Addons.canonicalJson(payloadA);
+    const nodeHex = createHash('sha256').update('pae-slip-v1|' + canonical, 'utf8').digest('hex');
+    expect(codeA).toBe('PAE-' + nodeHex.slice(0, 4).toUpperCase() + '-' + nodeHex.slice(4, 8).toUpperCase());
+  });
+
+  it('mounts collapsible Exam Toolkit (Calculator, Formula Sheet + Clinical Conversions, Scratchpad), resets cleanly, and passes axe-core', async () => {
+    const { win, doc, mount } = createTestHost();
+    const tk = Addons.mountExamToolkit(mount, hisetTools.hisetFormulaSheet);
+    tk.open();
+    tk.setExpression('sqrt(144)+8');
+    const res = tk.evaluate();
+    expect(res.ok).toBe(true);
+    expect(res.formatted).toBe('20');
+    expect(tk.getState().result).toBe('20');
+
+    // Formula Sheet tab includes HiSET formulas + Clinical Conversions
+    tk.setTab('formulas');
+    expect(mount.textContent).toContain('Clinical & Workplace Conversions');
+    expect(mount.textContent).toContain('30 mL');
+
+    // Scratchpad tab stores in-memory notes and clears on reset()
+    tk.setTab('scratchpad');
+    tk.setScratchpad('Step 1: 12 + 8 = 20');
+    expect(tk.getScratchpad()).toBe('Step 1: 12 + 8 = 20');
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    tk.reset();
+    expect(tk.getScratchpad()).toBe('');
+    expect(tk.getState()).toMatchObject({ open: false, activeTab: 'calc', expression: '' });
+  });
+
+  it('handles RAM-only Voice Compare gracefully without mic and revokes Object URLs on erase/reset with 0 axe violations', async () => {
+    const { win, doc, mount } = createTestHost();
+    const modelPlayed = [];
+    const vc = Addons.createVoiceCompareWidget(mount, {
+      label: 'Test phrase',
+      playModel: onDone => { modelPlayed.push('model'); if (typeof onDone === 'function') onDone(); },
+    });
+    cleanups.push(() => vc.cleanup());
+
+    // Graceful no-mic fallback
+    mount.querySelector('.pae-vc-record-btn').click();
+    expect(mount.textContent).toMatch(/unavailable|not available/i);
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Mock MediaRecorder + getUserMedia RAM capture -> play -> compare -> erase revokes URL
+    const trackStop = vi.fn();
+    const revokeSpy = vi.fn();
+    win.URL.createObjectURL = vi.fn(() => 'blob:voice-compare-1');
+    win.URL.revokeObjectURL = revokeSpy;
+    win.Audio = class {
+      constructor(src) { this.src = src; }
+      play = vi.fn(async () => { if (typeof this.onended === 'function') this.onended(); });
+      pause = vi.fn();
+    };
+    win.Blob = Blob;
+    Object.defineProperty(win.navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: trackStop }] })) },
+    });
+    win.MediaRecorder = class {
+      constructor() { this.state = 'inactive'; }
+      start() { this.state = 'recording'; }
+      stop() {
+        this.state = 'inactive';
+        if (typeof this.ondataavailable === 'function') this.ondataavailable({ data: new Blob(['abc']) });
+        if (typeof this.onstop === 'function') this.onstop();
+      }
+    };
+
+    mount.querySelector('.pae-vc-record-btn').click();
+    await vi.waitFor(() => expect(vc.getState().recording).toBe(true));
+    mount.querySelector('.pae-vc-record-btn').click();
+    await vi.waitFor(() => expect(vc.getState().hasRecording).toBe(true));
+    expect(trackStop).toHaveBeenCalledOnce();
+
+    mount.querySelector('.pae-vc-compare-btn').click();
+    expect(modelPlayed).toContain('model');
+
+    mount.querySelector('.pae-vc-erase-btn').click();
+    expect(vc.getState().hasRecording).toBe(false);
+    expect(revokeSpy).toHaveBeenCalledWith('blob:voice-compare-1');
+  });
+
+  it('mounts Pronunciation Lab (20 pairs) and Sentence Builder + Workplace Grammar Studio (20 + 25) with studio audio, feedback, reset, and 0 axe violations', async () => {
+    const { win, doc, mount } = createTestHost();
+    const pronHost = doc.createElement('div');
+    const sgHost = doc.createElement('div');
+    mount.append(pronHost, sgHost);
+    const played = [];
+
+    const pron = Addons.mountPronunciationLab(pronHost, esolLabData.minimalPairs, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => pron.cleanup());
+    expect(pron.getState().total).toBe(20);
+    const firstPair = esolLabData.minimalPairs[0];
+    pronHost.querySelector('.pae-pron-listen-btn').click();
+    pronHost.querySelector('.pae-pron-slow-btn').click();
+    expect(played).toEqual([
+      { url: './pae_bridge_audio/pron-' + firstPair.id + '.mp3', rate: 1 },
+      { url: './pae_bridge_audio/pron-' + firstPair.id + '.mp3', rate: 0.75 },
+    ]);
+    pronHost.querySelector('[data-ear-side="' + firstPair.earTarget + '"]').click();
+    expect(pron.getState()).toMatchObject({ total: 20, completed: 1, correct: 1 });
+
+    const sg = Addons.mountSentenceAndGrammarStudio(sgHost, esolLabData, {
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate }),
+    });
+    cleanups.push(() => sg.cleanup());
+    expect(sg.getState()).toMatchObject({ totalSentences: 20, totalGrammar: 25, sentencesCompleted: 0, grammarCompleted: 0 });
+    const firstSent = esolLabData.sentenceBuilder[0];
+    sgHost.querySelector('.pae-sent-listen-btn').click();
+    expect(played.at(-1).url).toBe('./pae_bridge_audio/esol-' + firstSent.id + '.mp3');
+    for (const word of firstSent.tiles) {
+      const btn = Array.from(sgHost.querySelectorAll('.pae-sent-bank button')).find(b => !b.disabled && b.dataset.tileWord === word);
+      expect(btn, 'tile ' + word).toBeDefined();
+      btn.click();
+    }
+    sgHost.querySelector('.pae-sent-check-btn').click();
+    expect(sg.getState().sentencesCompleted).toBe(1);
+
+    // Switch to Workplace Grammar tab and answer item 1
+    sgHost.querySelector('[data-sg-mode="grammar"]').click();
+    const firstGram = esolLabData.grammarCloze[0];
+    sgHost.querySelector('.pae-gram-listen-btn').click();
+    expect(played.at(-1).url).toBe('./pae_bridge_audio/esol-' + firstGram.id + '.mp3');
+    sgHost.querySelector('[data-choice-idx="' + firstGram.answerIndex + '"]').click();
+    expect(sg.getState()).toMatchObject({ grammarCompleted: 1, grammarCorrect: 1 });
+    expect(sgHost.querySelector('.pae-num-fb').textContent).toContain(firstGram.choiceRationales[firstGram.answerIndex]);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    pron.reset();
+    sg.reset();
+    expect(pron.getState()).toMatchObject({ completed: 0, correct: 0 });
+    expect(sg.getState()).toMatchObject({ sentencesCompleted: 0, grammarCompleted: 0, grammarCorrect: 0 });
+  }, 15000);
+});
+
+describe('Phase 12 — Leveled Read-Along Portland Stories Studio & Duplicate Correct! Guard', () => {
+  it('strips leading Correct: prefixes across Survival Numeracy, Grammar Cloze, and Read-Along Stories', () => {
+    expect(Addons.stripLeadingCorrectPrefix('Correct: $5 + $3 = $8.')).toBe('$5 + $3 = $8.');
+    expect(Addons.stripLeadingCorrectPrefix('correct:   Exact match.')).toBe('Exact match.');
+    expect(Addons.stripLeadingCorrectPrefix('Already clean.')).toBe('Already clean.');
+
+    const { mount } = createTestHost();
+    const numHost = mount.ownerDocument.createElement('div');
+    const sgHost = mount.ownerDocument.createElement('div');
+    mount.append(numHost, sgHost);
+
+    const firstNum = prelitData.survivalNumeracy[0];
+    Addons.mountSurvivalNumeracy(numHost, [firstNum], {});
+    numHost.querySelector('[data-choice-idx="' + firstNum.answerIndex + '"]').click();
+    expect(numHost.querySelector('.pae-num-fb').textContent).toContain('Correct! ');
+    expect(numHost.querySelector('.pae-num-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+
+    const firstGram = esolLabData.grammarCloze[0];
+    const sg = Addons.mountSentenceAndGrammarStudio(sgHost, { sentenceBuilder: [], grammarCloze: [firstGram] }, {});
+    cleanups.push(() => sg.cleanup());
+    sg.setMode('grammar');
+    sgHost.querySelector('[data-choice-idx="' + firstGram.answerIndex + '"]').click();
+    expect(sgHost.querySelector('.pae-num-fb').textContent).toContain('Correct! ');
+    expect(sgHost.querySelector('.pae-num-fb').textContent).not.toMatch(/Correct!\s*Correct:/i);
+  });
+
+  it('mounts all 12 Read-Along Portland Stories (EFL 1-4) with audio, follow mode, pure-DOM vocab pills, comprehension checks, voice compare, reset, and 0 axe violations', async () => {
+    const storiesData = JSON.parse(readFileSync(resolve(root, 'dev-tools/pae-study/read_along_stories.json'), 'utf8'));
+    expect(storiesData.stories).toHaveLength(12);
+
+    const { win, doc, mount } = createTestHost();
+    const played = [];
+    const spokenWords = [];
+    const changes = [];
+
+    const ctrl = Addons.mountReadAlongStudio(mount, storiesData, {
+      initialDone: { 'story-efl4-workforce': true },
+      playItemAudio: (url, text, opts) => played.push({ url, rate: opts.rate, slow: opts.slow }),
+      speakWord: word => spokenWords.push(word),
+      onChange: st => changes.push(st),
+    });
+    cleanups.push(() => ctrl.cleanup());
+
+    expect(ctrl.getState()).toMatchObject({ total: 12, completed: 1, eflFilter: 'all', activeSentenceIdx: 0, followMode: true });
+    expect(mount.querySelectorAll('[data-ra-efl]')).toHaveLength(5);
+
+    // Filter to EFL 1 (3 stories) and test Listen 1.0x / Slow 0.75x
+    mount.querySelector('[data-ra-efl="1"]').click();
+    expect(mount.querySelectorAll('select option')).toHaveLength(3);
+    const firstStory = storiesData.stories.find(s => s.eflLevel === 1);
+    expect(mount.querySelector('.pae-ra-listen-btn').dataset.audioUrl).toBe('./pae_bridge_audio/' + firstStory.id + '.mp3');
+    mount.querySelector('.pae-ra-listen-btn').click();
+    mount.querySelector('.pae-ra-slow-btn').click();
+    expect(played).toEqual([
+      { url: './pae_bridge_audio/' + firstStory.id + '.mp3', rate: 1, slow: false },
+      { url: './pae_bridge_audio/' + firstStory.id + '.mp3', rate: 0.75, slow: true },
+    ]);
+
+    // Sentence-by-sentence follow mode stepping
+    expect(mount.querySelector('.read-along-sentence.is-active').dataset.sentenceIdx).toBe('0');
+    mount.querySelector('.pae-ra-sent-next').click();
+    expect(mount.querySelector('.read-along-sentence.is-active').dataset.sentenceIdx).toBe('1');
+    expect(mount.querySelector('.pae-ra-sent-pos').textContent).toContain('Sentence 2 of');
+
+    // Pure-DOM clickable vocabulary pill -> inline definition + Hear word
+    const inlineVocabBtn = mount.querySelector('.read-along-sentence .read-along-vocab-btn');
+    expect(inlineVocabBtn).not.toBeNull();
+    const targetWord = inlineVocabBtn.dataset.vocabWord;
+    inlineVocabBtn.click();
+    const vocabCard = mount.querySelector('.read-along-vocab-card');
+    expect(vocabCard.hidden).toBe(false);
+    expect(vocabCard.textContent).toContain(targetWord);
+    vocabCard.querySelector('.read-along-hear-word-btn').click();
+    expect(spokenWords).toEqual([targetWord]);
+
+    // Embedded Voice Compare widget present
+    expect(mount.querySelector('.pae-vc-box')).not.toBeNull();
+
+    // Answer both comprehension MCQs -> zero double Correct!, story auto-marks completed
+    for (const q of firstStory.questions) {
+      const qCard = mount.querySelector('[data-ra-qid="' + q.id + '"]');
+      qCard.querySelector('[data-choice-idx="' + q.answerIndex + '"]').click();
+      const fbText = qCard.querySelector('.pae-num-fb').textContent;
+      expect(fbText).toContain('Correct! ');
+      expect(fbText).not.toMatch(/Correct!\s*Correct:/i);
+    }
+    expect(ctrl.getState().completed).toBe(2);
+    expect(ctrl.getState().storiesDone[firstStory.id]).toBe(true);
+    expect(changes.length).toBeGreaterThanOrEqual(2);
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Reset wipes all completion & answers cleanly
+    ctrl.reset();
+    expect(ctrl.getState()).toMatchObject({ total: 12, completed: 0, answeredQuestions: 0, activeSentenceIdx: 0 });
+  }, 15000);
+});
+
+describe('Phase 13 — Compact Slip QR (PAE1) & 4 Pure-DOM Inline-SVG Visual Math Manipulatives', () => {
+  it('encodes and decodes PAE1 compact Slip QR losslessly with SHA-256 verification and rejects tampering or PII keys', () => {
+    const body = {
+      type: 'pae-waitlist-summary-slip-v1',
+      date: '2026-12-31',
+      activeMinutes: 14,
+      loggedMinutes: 20,
+      totalMinutes: 34,
+      sessions: 2,
+      activeMinutesByTrack: { hiset: 6, casas: 0, uscis: 0, esol: 8, diglit: 0, career: 0, hours: 0 },
+      tracks: {
+        hiset: { tried: 5, correct: 4, mastered: 4, due: 1 },
+        casas: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        uscis: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cna: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        cdl: { tried: 0, correct: 0, mastered: 0, due: 0 },
+        acc: { tried: 0, correct: 0, mastered: 0, due: 0 },
+      },
+      lessonsCompleted: 2,
+      esolDrills: { lessons: 1, minimalPairs: 3, sentenceBuilder: 2, grammarCloze: 4, lesllaNumeracy: 1, readAlongStories: 2 },
+      diglitCompleted: 1,
+      diagnostic: { formA: 11, formB: null },
+    };
+    const fullSlip = Object.assign({}, body, { verificationCode: Addons.computeSlipVerificationCode(body) });
+    const qr = Addons.encodeSlipQrPayload(fullSlip);
+    expect(qr.startsWith('PAE1|')).toBe(true);
+    expect(qr.length).toBeLessThan(230);
+    expect(Addons.decodeSlipQrPayload(qr)).toEqual(fullSlip);
+
+    // Tampered digit breaks SHA-256 verification
+    const tampered = qr.replace('"l":2', '"l":9');
+    expect(() => Addons.decodeSlipQrPayload(tampered)).toThrow(/mismatch/i);
+
+    // PII key rejected immediately
+    const withPii = qr.slice(0, -1) + ',"email":"student@example.org"}';
+    expect(() => Addons.decodeSlipQrPayload(withPii)).toThrow(/Personal information/i);
+  });
+
+  it('mounts all 4 interactive pure-DOM SVG Visual Math Manipulatives standalone and inside Exam Toolkit Visual Math tab with 0 axe violations', async () => {
+    const { win, doc, mount } = createTestHost();
+    const vm = Addons.mountVisualMathLab(mount, { initialTool: 'bars' });
+    expect(mount.querySelector('svg[data-vmath-svg="bars"]')).not.toBeNull();
+    expect(mount.textContent).toContain('3/4 (75%)');
+
+    // Switch to Algebra Balance Scale and step through 2x + 4 = 12 -> x = 4
+    mount.querySelector('[data-vmath-tab="balance"]').click();
+    expect(mount.querySelector('svg[data-vmath-svg="balance"]')).not.toBeNull();
+    expect(mount.textContent).toContain('2x + 4 = 12');
+    mount.querySelector('[data-balance-action="sub"]').click();
+    expect(mount.textContent).toContain('2x = 8');
+    mount.querySelector('[data-balance-action="div"]').click();
+    expect(mount.textContent).toContain('Each x equals 4');
+
+    // Switch to Double Number Line (Maine 5.5% tax) & scale 4x
+    mount.querySelector('[data-vmath-tab="doubleline"]').click();
+    expect(mount.querySelector('svg[data-vmath-svg="doubleline"]')).not.toBeNull();
+    mount.querySelector('[data-dnl-mult="4"]').click();
+    expect(mount.textContent).toContain('80 $ purchase');
+
+    // Switch to Coordinate Plane & Slope (y = 2x + 1)
+    mount.querySelector('[data-vmath-tab="slope"]').click();
+    expect(mount.querySelector('svg[data-vmath-svg="slope"]')).not.toBeNull();
+    expect(mount.textContent).toContain('y = 2x + 1');
+
+    await expectZeroAxeViolations(win, doc.documentElement);
+
+    // Also verify 4th Visual Math tab inside Exam Toolkit
+    const tkHost = doc.createElement('div');
+    mount.append(tkHost);
+    const tk = Addons.mountExamToolkit(tkHost, hisetTools.hisetFormulaSheet);
+    tk.open();
+    tk.setTab('visual');
+    expect(tkHost.querySelector('svg[data-vmath-svg="bars"]')).not.toBeNull();
+    await expectZeroAxeViolations(win, doc.documentElement);
+    tk.reset();
+    expect(tk.getState().activeTab).toBe('calc');
   }, 15000);
 });

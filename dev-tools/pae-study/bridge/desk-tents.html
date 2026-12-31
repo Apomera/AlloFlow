@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE__'; script-src 'sha256-__SCRIPT__'">
+<title>Learning Lab QR Table Tents · AlloFlow PAE</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#143248;background:#f6f6ef;--ink:#143248;--green:#005c53;--line:#9ebdb4}
+body,h1,h2,h3,p,ul{margin:0}
+main{width:min(76rem,100%);margin:auto;padding:clamp(1rem,3vw,2.2rem)}
+header{border-top:5px solid var(--green);margin-bottom:1.4rem;padding-top:.85rem}
+header strong{display:block;color:var(--green);font-size:.94rem;letter-spacing:.03em}
+h1{line-height:1.15;font-size:clamp(1.8rem,4.8vw,2.45rem);letter-spacing:-.03em;margin:.35rem 0}
+header p{max-width:74ch}
+#work{display:grid;grid-template-columns:minmax(18rem,22rem) minmax(0,1fr);gap:clamp(1.2rem,3vw,2rem);align-items:start}
+#setup{min-width:0;background:white;border:1px solid var(--line);border-radius:1rem;padding:1.1rem}
+label.field-label{display:block;font-weight:700;margin:0 0 .35rem}
+input[type=url],button{display:block;width:100%;min-height:48px;padding:.65rem .8rem;font:inherit;color:inherit;border:1px solid #4d726d;border-radius:.65rem;background:white}
+button{margin:.75rem 0 .4rem;background:var(--green);color:white;border:none;font-weight:700;cursor:pointer}
+button.secondary{background:white;color:#005c53;border:1px solid #337569;margin:.45rem 0}
+button:disabled{color:#3b535b;background:#dce4e1;cursor:default}
+:is(input,button):focus-visible{outline:3px solid #145bc2;outline-offset:3px}
+[aria-invalid=true]{border:2px solid #982a0b}
+#status{color:#005c53;font-size:.94rem;margin:.5rem 0;min-height:1.4em}
+#status.warning{color:#8a2b0d;font-weight:650}
+fieldset{margin:.85rem 0 .5rem;padding:.75rem;border:1px solid #8bb3aa;border-radius:.75rem;background:#fbfdfc}
+legend{font-weight:700;color:var(--green);padding:0 .35rem}
+.station-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.25rem 0 .6rem}
+.station-actions button{width:auto;flex:1 1 auto;margin:0;padding:.45rem .65rem;font-size:.92rem}
+.station-list{display:grid;gap:.4rem}
+.check-row{display:flex;align-items:center;gap:.6rem;min-height:48px;padding:.45rem .65rem;border:1px solid #aac9bf;border-radius:.6rem;background:white;font-weight:600;font-size:.94rem;cursor:pointer}
+.check-row:has(:checked){border:2px solid var(--green);background:#e6f4ee;color:#004a43}
+.check-row input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:none;accent-color:var(--green);cursor:pointer}
+.check-text{min-width:0;line-height:1.25}
+.check-sub{display:block;font-weight:400;font-size:.86rem;color:#2b4a59}
+.projector-opt{margin:.65rem 0 .2rem}
+.help-note{margin-top:.85rem;padding-top:.75rem;border-top:1px solid #c2d6cf;font-size:.92rem;color:#2c4a59}
+#tents{min-width:0;display:grid;gap:1rem}
+.blank-msg{background:white;border:2px dashed #8bb3aa;border-radius:.9rem;padding:1.4rem;text-align:center;color:#2e4e5c}
+.tent{background:white;border:1px solid #96b7ae;border-radius:1rem;overflow:hidden;min-width:0}
+.tent-fold{background:#eef6f3;border-bottom:2px dashed #6b9188;padding:.55rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.86rem;font-weight:700;color:#264754}
+.tent-body{padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.7rem}
+.tent-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;border-bottom:2px solid #cfe2dc;padding-bottom:.55rem}
+.tent-kicker{font-size:.84rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+.tent h2{font-size:1.38rem;line-height:1.18;margin-top:.15rem;color:#113245}
+.tent-sub{font-size:.95rem;color:#2b4a59;margin-top:.2rem}
+.tent-badge{flex:none;background:#dff2ec;color:#043e42;border:1px solid #8eb8b0;border-radius:.5rem;padding:.3rem .65rem;font-size:.86rem;font-weight:750;white-space:nowrap}
+.tent-main{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1rem;align-items:center}
+.tent-qr{background:white;aspect-ratio:1;display:grid;place-items:center;border:1px solid #c5dbd4;border-radius:.6rem;padding:.3rem}
+.tent-qr svg{display:block;width:100%;height:auto}
+.tent-qr.empty{border:2px dashed #8bb3aa;padding:.7rem;text-align:center;font-size:.88rem;color:#345461}
+.tent-steps{padding:0;list-style:none;display:grid;gap:.45rem}
+.tent-steps li{background:#f2f9f6;border:1px solid #bed7cf;border-radius:.6rem;padding:.5rem .7rem;font-size:.95rem;line-height:1.35;color:#143248}
+.tent-url{font-family:ui-monospace,Consolas,monospace;font-size:.84rem;color:#164558;background:#f7fbf9;border:1px solid #d1e2dc;border-radius:.45rem;padding:.38rem .6rem;overflow-wrap:anywhere}
+.tent-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-top:1px solid #cfe2dc;padding-top:.5rem;font-size:.86rem;font-weight:650;color:#264754}
+#no-print{display:none}
+@media screen and (max-width:900px){
+ #work{grid-template-columns:minmax(0,1fr)}
+ main{max-width:46rem}
+}
+@media screen and (max-width:560px){
+ .tent-head,.tent-fold{flex-direction:column;align-items:flex-start}
+ .tent-main{grid-template-columns:minmax(0,1fr)}
+ .tent-qr{width:min(13rem,100%);justify-self:center}
+}
+@media(forced-colors:active){.check-row:has(:checked){outline:2px solid Highlight}}
+@page{size:letter;margin:.38in}
+@media print{
+ :root{background:white;font-size:11pt}
+ header,#setup{display:none}
+ main,#work{display:block;width:100%;padding:0}
+ body:not(.ready) #tents{display:none}
+ body:not(.ready) #no-print{display:block;padding:1rem;border:1px solid #8a2b0d;color:#8a2b0d;font-weight:700}
+ #tents{display:block}
+ .tent{border:1.2pt solid #5d8279;border-radius:.1in;min-height:4.78in;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid;margin:0}
+ .tent:nth-child(even){margin-top:.24in}
+ .tent:nth-child(even):not(:last-child){break-after:page;page-break-after:always}
+ .tent-fold{padding:.09in .16in;font-size:9pt}
+ .tent-body{padding:.14in .18in;gap:.1in;flex:1;justify-content:space-between}
+ .tent-head{padding-bottom:.08in}
+ .tent h2{font-size:15pt}
+ .tent-sub{font-size:10pt}
+ .tent-main{grid-template-columns:1.72in minmax(0,1fr);gap:.18in}
+ .tent-qr{padding:.04in}
+ .tent-steps{gap:.06in}
+ .tent-steps li{padding:.07in .1in;font-size:10.5pt;line-height:1.28}
+ .tent-url{font-size:8.8pt;padding:.05in .08in}
+ .tent-foot{padding-top:.06in;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>AlloFlow · Portland Adult Education · Learning Lab</strong>
+<h1>Learning Lab QR Table Tents</h1>
+<p>Enter your program-approved public HTTPS address once to generate printable 2-up foldable QR table tents for six Learning Lab study stations. Each code opens the matching study station directly with zero login and zero tracking.</p>
+</header>
+<div id="work">
+<section id="setup" aria-label="Table tent setup">
+<label class="field-label" for="address">Approved public HTTPS address</label>
+<input type="url" id="address" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-site.org/pae-library.html">
+<p id="status" role="status" aria-live="polite"></p>
+<fieldset id="station-picker">
+<legend>Learning Lab stations (2 tents per Letter page)</legend>
+<div class="station-actions">
+<button type="button" id="select-all" class="secondary">All 6 stations</button>
+<button type="button" id="clear-all" class="secondary">Clear all</button>
+</div>
+<div id="station-list" class="station-list"></div>
+</fieldset>
+<div class="projector-opt">
+<label class="check-row"><input type="checkbox" id="include-projector"><span class="check-text">Launch in Projector Mode<span class="check-sub">Appends <code>&amp;projector=1</code> for wall displays or Lab monitors</span></span></label>
+</div>
+<button type="button" id="print" disabled>Print QR table tents (2 per page)</button>
+<p class="help-note">Accepts the approved HTTPS URL ending in <code>/pae-library.html</code> (or <code>/pae-study.html</code>, automatically converted to <code>/pae-library.html</code>). Print on US Letter cardstock, cut along the page midpoint, and fold on the dashed crease line. Keep this staff file off the public <code>site/</code> folder.</p>
+</section>
+<section id="tents" aria-label="Table tent print preview"></section>
+<p id="no-print">Enter a valid public HTTPS link ending in /pae-library.html (or /pae-study.html) and select at least one station before printing.</p>
+</div>
+</main>
+<script type="application/json" id="station-data">__STATIONS__</script>
+<script>
+'use strict';
+__ENCODER__
+const $ = id => document.getElementById(id);
+const stations = JSON.parse($('station-data').textContent);
+const input = $('address');
+const printBtn = $('print');
+const statusEl = $('status');
+const listEl = $('station-list');
+const tentsEl = $('tents');
+const projBox = $('include-projector');
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function normalizeLibraryBase(raw) {
+  if (!/^https:\/\/[^/]+\/(?:[^/?#]+\/)*pae-(?:library|study)\.html$/i.test(raw) || /[\s\\@?#]/.test(raw)) return null;
+  let url;
+  try { url = new URL(raw); } catch (_) { return null; }
+  const host = url.hostname.replace(/\.$/, '');
+  if (url.username || url.password ||
+    /(^|\.)(localhost|local)$|^(0|127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\.|^\[(:{2}1?|f[cd][\da-f]{2}:.*|fe[89ab][\da-f]:.*)\]$/i.test(host) ||
+    (!host.includes('.') && !host.startsWith('['))) return null;
+  const converted = /\/pae-study\.html$/i.test(url.pathname);
+  if (converted) url.pathname = url.pathname.replace(/\/pae-study\.html$/i, '/pae-library.html');
+  else if (!/\/pae-library\.html$/i.test(url.pathname)) return null;
+  return { base: url.origin + url.pathname, converted };
+}
+
+function qrSvg(targetUrl) {
+  const qr = qrcode(0, 'M');
+  qr.addData(targetUrl, 'Byte');
+  qr.make();
+  const size = qr.getModuleCount();
+  const width = size + 8;
+  let cells = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (qr.isDark(r, c)) cells += 'M' + (c + 4) + ',' + (r + 4) + 'h1v1h-1z';
+    }
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + width);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', targetUrl);
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  const bg = document.createElementNS(svg.namespaceURI, 'rect');
+  bg.setAttribute('width', width);
+  bg.setAttribute('height', width);
+  bg.setAttribute('fill', '#fff');
+  const ink = document.createElementNS(svg.namespaceURI, 'path');
+  ink.setAttribute('d', cells);
+  ink.setAttribute('fill', '#000');
+  svg.append(bg, ink);
+  return svg;
+}
+
+function buildStationCheckboxes() {
+  listEl.replaceChildren();
+  for (const st of stations) {
+    const label = el('label', 'check-row');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = st.id;
+    cb.checked = true;
+    const textWrap = el('span', 'check-text', st.num + '. ' + st.title);
+    textWrap.append(el('span', 'check-sub', st.hash));
+    label.append(cb, textWrap);
+    listEl.append(label);
+  }
+}
+
+function selectedStations() {
+  const checked = new Set([...listEl.querySelectorAll('input[type=checkbox]:checked')].map(cb => cb.value));
+  return stations.filter(st => checked.has(st.id));
+}
+
+function renderTent(st, targetUrl, svg) {
+  const art = el('article', 'tent');
+  art.dataset.station = st.id;
+
+  const fold = el('div', 'tent-fold');
+  fold.append(
+    el('span', '', 'Fold along dashed line · Place upright on Learning Lab table'),
+    el('span', '', 'Station ' + st.num + ' · ' + st.trackTag)
+  );
+
+  const body = el('div', 'tent-body');
+  const head = el('div', 'tent-head');
+  const headLeft = el('div');
+  headLeft.append(
+    el('p', 'tent-kicker', 'AlloFlow · Portland Adult Education · Learning Lab'),
+    el('h2', '', 'Station ' + st.num + ': ' + st.title),
+    el('p', 'tent-sub', st.subtitle)
+  );
+  head.append(headLeft, el('span', 'tent-badge', st.badge));
+
+  const main = el('div', 'tent-main');
+  const qrBox = el('div', svg ? 'tent-qr' : 'tent-qr empty');
+  if (svg) qrBox.append(svg);
+  else qrBox.textContent = 'Preview only. Enter the approved HTTPS link to create this QR code.';
+
+  const steps = el('ul', 'tent-steps');
+  for (const line of st.steps) {
+    steps.append(el('li', '', line));
+  }
+  main.append(qrBox, steps);
+
+  body.append(head, main);
+  if (targetUrl) {
+    const urlLine = el('p', 'tent-url', targetUrl);
+    urlLine.dir = 'ltr';
+    body.append(urlLine);
+  }
+
+  const foot = el('div', 'tent-foot');
+  foot.append(
+    el('span', '', 'Scan with your phone camera · 16 languages · Zero login'),
+    el('span', '', 'Voluntary practice · Works offline')
+  );
+  body.append(foot);
+
+  art.append(fold, body);
+  return art;
+}
+
+function render() {
+  tentsEl.replaceChildren();
+  printBtn.disabled = true;
+  document.body.classList.remove('ready');
+
+  const raw = input.value.trim();
+  const parsed = raw ? normalizeLibraryBase(raw) : null;
+  const chosen = selectedStations();
+  const withProj = projBox.checked;
+  let tooLong = false;
+  const built = [];
+
+  for (const st of chosen) {
+    const hash = withProj ? st.hash + '&projector=1' : st.hash;
+    const targetUrl = parsed ? parsed.base + hash : null;
+    let svg = null;
+    if (targetUrl) {
+      try { svg = qrSvg(targetUrl); }
+      catch (_) { tooLong = true; }
+    }
+    built.push({ st, targetUrl, svg });
+  }
+  if (tooLong) {
+    for (const row of built) { row.svg = null; row.targetUrl = null; }
+  }
+
+  const badUrl = Boolean(raw && (!parsed || tooLong));
+  const ready = Boolean(parsed && !tooLong && chosen.length > 0);
+  let msg;
+  if (badUrl) {
+    msg = tooLong
+      ? 'This address is too long for a QR code. Ask the program for a shorter HTTPS address.'
+      : 'Use the public HTTPS link ending in /pae-library.html (or /pae-study.html). Remove any query string or #.';
+  } else if (!chosen.length) {
+    msg = 'Select at least one Learning Lab station to build printable table tents.';
+  } else if (ready) {
+    const pages = Math.ceil(chosen.length / 2);
+    msg = 'Ready: ' + chosen.length + (chosen.length === 1 ? ' station tent (' : ' station tents (') +
+      pages + (pages === 1 ? ' Letter sheet, 2 per page).' : ' Letter sheets, 2 per page).') +
+      (parsed.converted ? ' Linked to pae-library.html automatically.' : '') +
+      (withProj ? ' Projector Mode enabled.' : '');
+  } else {
+    msg = 'Paste your approved public HTTPS address to generate QR codes for ' + chosen.length + ' selected stations.';
+  }
+
+  input.setAttribute('aria-invalid', String(badUrl));
+  statusEl.classList.toggle('warning', badUrl || (!chosen.length && Boolean(raw)));
+  statusEl.textContent = msg;
+
+  if (!chosen.length) {
+    tentsEl.append(el('p', 'blank-msg', 'Select one or more stations on the left to preview foldable QR table tents.'));
+  } else {
+    for (const { st, targetUrl, svg } of built) {
+      tentsEl.append(renderTent(st, targetUrl, svg));
+    }
+  }
+
+  if (ready) {
+    document.body.classList.add('ready');
+    printBtn.disabled = false;
+  }
+}
+
+buildStationCheckboxes();
+input.addEventListener('input', render);
+listEl.addEventListener('change', render);
+projBox.addEventListener('change', render);
+$('select-all').addEventListener('click', () => {
+  for (const cb of listEl.querySelectorAll('input[type=checkbox]')) cb.checked = true;
+  render();
+});
+$('clear-all').addEventListener('click', () => {
+  for (const cb of listEl.querySelectorAll('input[type=checkbox]')) cb.checked = false;
+  render();
+});
+printBtn.addEventListener('click', () => {
+  if (!printBtn.disabled) window.print();
+});
+render();
+</script>
+</body>
+</html>

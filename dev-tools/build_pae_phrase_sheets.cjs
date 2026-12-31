@@ -38,6 +38,27 @@ async function build(out = path.resolve(__dirname, '../output')) {
     });
     if (pages !== 16 || errors.length) throw Error('Check phrase sheet layout (' + pages + ' pages) ' + errors.join(', '));
     const pdf = await page.pdf({ preferCSSPageSize:true, printBackground:true, tagged:true, outline:true });
+    const topicErrors = await page.evaluate(async () => {
+      const problems = [];
+      for (const radio of document.querySelectorAll('input[name="pack"]:not([value="starter"])')) {
+        radio.checked = true;
+        await new Promise(r => requestAnimationFrame(r));
+        const sheets = Array.from(document.querySelectorAll('.pack-group[data-pack="' + radio.value + '"] .topic-sheet'));
+        if (sheets.length !== 16) problems.push(radio.value + ':count=' + sheets.length);
+        for (const sheet of sheets) {
+          const cards = sheet.querySelectorAll('li');
+          if (cards.length !== 8 || !sheet.offsetWidth) problems.push(sheet.id);
+          for (const item of [sheet, ...sheet.querySelectorAll('header,ol,li,footer')]) {
+            if (item.scrollHeight > item.clientHeight + 1 || item.scrollWidth > item.clientWidth + 1) {
+              problems.push(sheet.id + ' ' + (item.dataset.key || item.tagName));
+            }
+          }
+        }
+      }
+      document.getElementById('pack-starter').checked = true;
+      return problems;
+    });
+    if (topicErrors.length) throw Error('Check topic phrase sheet layout: ' + topicErrors.join(', '));
     fs.mkdirSync(path.join(out, 'pdf'), { recursive: true });
     const output = path.join(out, 'pdf', name + '.pdf');
     writeGeneratedFile(path.join(out, name + '.html'), html);

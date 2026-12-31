@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-aaHeUZ9l9KmP61UUn7H2TQ4qDiNXnyHkAVi79rLmIAg='; script-src 'sha256-j3M4wksAu1za8qyxwTBA8hp31LY6XhMbXTdlfCYhsfs='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-bZDhFNFQ6VPb+qQeVIZb/Oxmj2EpaDFfdk0ru3K5IkQ='; script-src 'sha256-gLFJUqmEnr4AVExquh0ZBBCurlXIzANnsSNqhs+ZU+g='">
 <title>Waitlist Bridge pilot totals</title>
 <style>
 *{box-sizing:border-box}
@@ -21,7 +21,27 @@ input,textarea{margin-top:.3rem;min-width:0;width:100%;font-variant-numeric:tabu
 textarea{resize:vertical}button{font-weight:700;color:white;background:#00665a;border:0;cursor:pointer}
 button.secondary{color:#184659;background:white;border:1px solid #456467}
 :focus-visible{outline:3px solid #175cc7;outline-offset:3px}
-.pair{grid-template-columns:repeat(2,1fr)}.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}.note{color:#425e69;font-size:.94rem}
+.pair{grid-template-columns:repeat(2,1fr)}.btns{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}.btns button{min-height:48px}.note{color:#425e69;font-size:.94rem}
+#totals-file,#slip-files{display:none!important}#file-notice,#slip-notice,#slip-privacy{margin:.4rem 0 0}#file-notice:empty,#slip-notice:empty,#slip-privacy:empty{margin:0}#file-notice.warning,#slip-notice.warning,#slip-privacy{color:#943e0b;font-weight:650}
+.slip-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:.9rem 0}
+.slip-kpi{background:#f3f8f6;border:1px solid #b7cdc6;border-radius:.75rem;padding:.75rem .85rem}
+.slip-kpi strong{display:block;font-size:1.35rem;color:#005a4f;font-variant-numeric:tabular-nums;line-height:1.2}
+.slip-kpi span{display:block;font-size:.88rem;color:#355362;margin-top:.2rem}
+.slip-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0 0;padding:0;list-style:none}
+.slip-chips li{display:inline-flex;align-items:center;gap:.45rem;background:#f3f8f6;border:1px solid #b7cdc6;border-radius:.6rem;padding:.35rem .6rem;font-size:.9rem}
+.slip-chips button{min-height:44px;min-width:44px;padding:.3rem .65rem;font-size:.88rem}
+#slip-rollup h3{font-size:1.05rem;margin:1rem 0 .4rem;color:#16334a}
+#slip-empty-note{margin-top:.5rem}
+.slip-activity-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .75rem}
+.slip-activity-pill{background:#eef6f3;border:1px solid #c2d3ce;border-radius:999px;padding:.25rem .7rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.slip-qr-box{margin:.75rem 0 .35rem;padding:.75rem .9rem;background:#f5faf8;border:1px solid #b7cdc6;border-radius:.75rem}
+.slip-qr-label{display:block;font-weight:650;margin:0}
+.slip-qr-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:stretch;margin-top:.35rem}
+.slip-qr-row input{margin:0;flex:1 1 16rem;min-height:48px}
+.slip-qr-row button{min-height:48px;flex:0 0 auto}
+.slip-qr-camera{margin:.65rem 0 0;padding:.7rem;background:#edf5f2;border:1px solid #9abcb6;border-radius:.65rem;display:flex;flex-direction:column;gap:.55rem;align-items:flex-start}
+.slip-qr-camera[hidden]{display:none}
+.slip-qr-camera video{width:100%;max-width:22rem;max-height:16rem;background:#112636;border-radius:.5rem}
 table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 th,td{padding:.75rem .5rem;border-bottom:1px solid #c2d3ce;vertical-align:top}thead{background:#e4f2ed}
 [data-met=yes]{color:#006353;font-weight:750}[data-met=no]{color:#943e0b;font-weight:750}
@@ -54,7 +74,7 @@ fieldset .grid{margin-top:.35rem}
 #tasks:empty,#sources:empty,#bounds:empty,#coverage:empty,#detail:empty,#timing:empty{display:none}
 #bounds{padding:.8rem 1rem;background:#edf5f2;border-inline-start:4px solid #00665a}
 @media screen and (max-width:660px){
- section{padding:1rem min(4vw,1rem)}.grid{grid-template-columns:1fr;gap:.6rem}
+ section{padding:1rem min(4vw,1rem)}.grid,.slip-kpis{grid-template-columns:1fr;gap:.6rem}
  table,tbody,tr,td,th{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
  td,th{border:0;padding:.1rem 0}td:before{content:attr(data-label) "  ";color:#46616a;font-weight:500}
  tr{border-bottom:1px solid #c2d3ce;padding:.6rem 0}
@@ -62,10 +82,11 @@ fieldset .grid{margin-top:.35rem}
 @page{size:letter;margin:.58in}
 @media print{
  :root{font:11pt/1.35 Arial,sans-serif;background:white}main{padding:0}h1{font-size:24pt}
- .entry,button,.btns,header .note{display:none}#results{margin:1rem 0;border:none;padding:0}
+ .entry,button,.btns,.slip-qr-box,#file-notice,#slip-notice,#slip-privacy,header .note,#slip-rollup.is-empty{display:none}#results,#slip-rollup{margin:1rem 0;border:none;padding:0}
+ .slip-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
  th,td{padding:.43rem .4rem}#errors{display:block}
  #bounds{padding:.5rem .75rem;border:1pt solid #456467}#results{margin-bottom:.5rem}
- p{max-width:none}p,footer,tr{break-inside:avoid}.note,footer{font-size:10.5pt}
+ p{max-width:none}p,footer,tr,.slip-kpi{break-inside:avoid}.note,footer{font-size:10.5pt}
 }
 </style>
 </head>
@@ -75,7 +96,7 @@ fieldset .grid{margin-top:.35rem}
 <p>ALLOFLOW / LEARNING LAB</p>
 <h1>Waitlist Bridge pilot totals</h1>
 <p>Use one observation per volunteer over six weeks. These suggested targets are for evaluating the pilot only. They have no role in attendance reporting or placement.</p>
-<p class="note">Enter counts and seconds only. Leave missing figures blank. No names or codes. This page does not send or save entries. Print the summary before closing this tab.</p>
+<p class="note">Enter counts and seconds only. Leave missing figures blank. No names or codes. This page does not send entries or store them in your browser. Print the summary or save working totals (.json) before closing this tab.</p>
 </header>
 <noscript>Open this sheet with JavaScript enabled for local calculations.</noscript>
 <section class="entry">
@@ -169,7 +190,47 @@ fieldset .grid{margin-top:.35rem}
 <div id="tasks" class="note"></div>
 <div class="btns">
 <button type="button" id="print">Print or save summary as PDF</button>
+<button type="button" id="save-totals" class="secondary">Save working totals (.json)</button>
+<button type="button" id="load-totals" class="secondary">Reopen totals (.json)</button>
 <button type="button" id="clear" class="secondary">Clear entries</button>
+<input type="file" id="totals-file" accept=".json,application/json" aria-label="Working pilot totals file">
+</div>
+<p id="file-notice" class="note" role="status" aria-live="polite"></p>
+</section>
+<section id="slip-rollup" class="is-empty" aria-labelledby="slip-rollup-title">
+<h2 id="slip-rollup-title">Cohort Study Summary Slip Rollup (optional)</h2>
+<p class="note">Import one or more learner-shared Zero-PII Waitlist Study Summary Slip files (<code>pae-waitlist-summary-slip-v1</code>), or scan/paste a compact <code>PAE1|</code> Slip QR code from a printed summary slip. Every slip is verified locally against its deterministic <code>PAE-XXXX-XXXX</code> SHA-256 code, and any file or QR payload containing personal-information fields is rejected automatically. Practice totals are for voluntary coaching and pilot review only—not official MaineSTARS attendance.</p>
+<div class="btns">
+<button type="button" id="load-slips">Import Study Slips (.json)</button>
+<button type="button" id="scan-slip-qr" class="secondary">Scan Slip QR (Camera)</button>
+<button type="button" id="clear-slips" class="secondary" hidden>Clear imported slips</button>
+<input type="file" id="slip-files" accept=".json,application/json" multiple aria-label="Learner study summary slip JSON files">
+</div>
+<div class="slip-qr-box">
+<label for="slip-qr-input" class="slip-qr-label">Paste scanned Slip QR code (<code>PAE1|…</code>)</label>
+<div class="slip-qr-row">
+<input type="text" id="slip-qr-input" autocomplete="off" spellcheck="false" placeholder='PAE1|{"d":"2026-12-31",...}'>
+<button type="button" id="import-slip-qr" class="secondary">Add Slip QR</button>
+</div>
+<div id="slip-qr-camera" class="slip-qr-camera" hidden>
+<video id="slip-qr-video" playsinline muted aria-label="Camera preview for study summary slip QR code"></video>
+<button type="button" id="stop-slip-qr" class="secondary">Stop camera</button>
+</div>
+</div>
+<p id="slip-notice" class="note" role="status" aria-live="polite"></p>
+<p id="slip-privacy" role="alert"></p>
+<p id="slip-empty-note" class="note">No study summary slips imported yet.</p>
+<div id="slip-output" hidden>
+<div id="slip-kpis" class="slip-kpis"></div>
+<h3>Active study minutes by activity</h3>
+<div id="slip-activities" class="slip-activity-row"></div>
+<h3>Cohort track progress</h3>
+<table aria-label="Cohort track progress">
+<thead><tr><th scope="col">Track</th><th scope="col">Tried</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Mastered</th><th scope="col">Due</th></tr></thead>
+<tbody id="slip-tracks-body"></tbody>
+</table>
+<h3>Verified slips in this cohort rollup</h3>
+<ul id="slip-list" class="slip-chips"></ul>
 </div>
 </section>
 <footer>Report follow-up coverage and assistance with all results. A small sample or incomplete follow-up can change the interpretation. Share totals only.</footer>
@@ -244,13 +305,379 @@ fieldset .grid{margin-top:.35rem}
     $(key + 'Up').closest('fieldset').append(tally);
   }
   for (const [key, title] of tasksToCompare) addTally(key, title);
-  const fields = Array.from(document.querySelectorAll('input,textarea'));
+  const numberFields = Array.from(document.querySelectorAll('input[type=number]'));
+  const timingFields = Array.from(document.querySelectorAll('textarea'));
+  const fields = [...numberFields, ...timingFields];
+  const tallyIdMap = {
+    bus: new Set(scoreCells.bus.map(({ field }) => field.id)),
+    clock: new Set(scoreCells.clock.map(({ field }) => field.id))
+  };
+  const allTallyIds = new Set([...tallyIdMap.bus, ...tallyIdMap.clock]);
+  const countFields = numberFields.filter(field => !allTallyIds.has(field.id));
+  const countIdSet = new Set(countFields.map(field => field.id));
+  const timingIdSet = new Set(timingFields.map(field => field.id));
+  const totalsFormat = 'pae-pilot-totals-v1';
+  const slipType = 'pae-waitlist-summary-slip-v1';
+  const fileInput = $('totals-file');
+  const fileNotice = $('file-notice');
+  const slipInput = $('slip-files');
+  const slipNotice = $('slip-notice');
+  const slipPrivacy = $('slip-privacy');
+  const importedSlips = [];
   const count = value => /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
+  const setNotice = (text, warning = false) => {
+    fileNotice.textContent = text;
+    fileNotice.classList.toggle('warning', warning);
+  };
+  const setSlipNotice = (text, warning = false) => {
+    slipNotice.textContent = text;
+    slipNotice.classList.toggle('warning', warning);
+  };
+  // Pure-JS FIPS 180-4 SHA-256 (works identically offline on file:// and https://)
+  const SHA_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  function utf8Bytes(str) {
+    const out = [];
+    for (let i = 0; i < str.length; i += 1) {
+      let cp = str.charCodeAt(i);
+      if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < str.length) {
+        const lo = str.charCodeAt(i + 1);
+        if (lo >= 0xdc00 && lo <= 0xdfff) {
+          cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00);
+          i += 1;
+        }
+      }
+      if (cp < 0x80) out.push(cp);
+      else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+      else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+    return out;
+  }
+  function sha256Hex(str) {
+    const bytes = utf8Bytes(str);
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000);
+    const lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+    bytes.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Int32Array(64);
+    const rotr = (v, n) => (v >>> n) | (v << (32 - n));
+    for (let off = 0; off < bytes.length; off += 64) {
+      for (let i = 0; i < 16; i += 1) {
+        const j = off + i * 4;
+        w[i] = (bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3];
+      }
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i += 1) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA_K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  function canonicalJson(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+    const keys = Object.keys(value).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+  }
+  const SLIP_PII_KEY_RE = /^(?:name|fullName|firstName|lastName|learnerName|studentName|email|phone|telephone|mobile|dob|birthDate|dateOfBirth|studentId|learnerId|learnerCode|ssn|address|street|notes?)$/i;
+  const SLIP_TRACK_META = [
+    ['hiset', 'HiSET'],
+    ['casas', 'CASAS'],
+    ['uscis', 'USCIS'],
+    ['cna', 'Maine CNA'],
+    ['cdl', 'Maine Driver / CDL-B'],
+    ['acc', 'ACCUPLACER']
+  ];
+  const SLIP_ACTIVITY_META = [
+    ['hiset', 'HiSET'],
+    ['casas', 'CASAS'],
+    ['uscis', 'USCIS'],
+    ['esol', 'ESOL & LESLLA'],
+    ['diglit', 'Digital Skills'],
+    ['career', 'Career'],
+    ['hours', 'Other / Hours']
+  ];
+  const SLIP_DRILL_KEYS = ['lessons', 'minimalPairs', 'sentenceBuilder', 'grammarCloze', 'lesllaNumeracy', 'readAlongStories'];
+  function findSlipPiiKey(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    if (Array.isArray(obj)) {
+      for (const item of obj) {
+        const found = findSlipPiiKey(item);
+        if (found) return found;
+      }
+      return null;
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      if (SLIP_PII_KEY_RE.test(k)) return k;
+      if (typeof v === 'string' && (/\S+@\S+\.\S+/.test(v) || /\b\d{3}-\d{2}-\d{4}\b/.test(v))) return k;
+      const nested = findSlipPiiKey(v);
+      if (nested) return nested;
+    }
+    return null;
+  }
+  function validateSlipPayload(parsed) {
+    if (!isPlainObject(parsed)) throw Error('Not a JSON object');
+    const piiKey = findSlipPiiKey(parsed);
+    if (piiKey) {
+      const err = Error('Personal information field rejected (' + piiKey + ')');
+      err.pii = true;
+      throw err;
+    }
+    if (parsed.type !== slipType) throw Error('Wrong slip type');
+    const allowedTop = new Set([
+      'type', 'date', 'activeMinutes', 'loggedMinutes', 'totalMinutes', 'sessions',
+      'activeMinutesByTrack', 'tracks', 'lessonsCompleted', 'esolDrills',
+      'diglitCompleted', 'diagnostic', 'verificationCode'
+    ]);
+    for (const key of Object.keys(parsed)) {
+      if (!allowedTop.has(key)) throw Error('Unexpected slip field: ' + key);
+    }
+    if (typeof parsed.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) throw Error('Invalid date');
+    for (const key of ['activeMinutes', 'loggedMinutes', 'totalMinutes', 'sessions', 'lessonsCompleted', 'diglitCompleted']) {
+      if (!isNonNegInt(parsed[key])) throw Error('Invalid integer field: ' + key);
+    }
+    if (!isPlainObject(parsed.activeMinutesByTrack)) throw Error('Invalid activeMinutesByTrack');
+    const allowedAct = new Set(SLIP_ACTIVITY_META.map(([k]) => k));
+    for (const [k, v] of Object.entries(parsed.activeMinutesByTrack)) {
+      if (!allowedAct.has(k) || !isNonNegInt(v)) throw Error('Invalid activity minutes: ' + k);
+    }
+    if (!isPlainObject(parsed.tracks)) throw Error('Invalid tracks');
+    const allowedTracks = new Set(SLIP_TRACK_META.map(([k]) => k));
+    for (const [k, row] of Object.entries(parsed.tracks)) {
+      if (!allowedTracks.has(k) || !isPlainObject(row)) throw Error('Invalid track: ' + k);
+      for (const field of ['tried', 'correct', 'mastered', 'due']) {
+        if (!isNonNegInt(row[field])) throw Error('Invalid track stat: ' + k + '.' + field);
+      }
+      if (row.correct > row.tried) throw Error('Correct exceeds tried in ' + k);
+    }
+    if (!isPlainObject(parsed.esolDrills)) throw Error('Invalid esolDrills');
+    const allowedDrills = new Set(SLIP_DRILL_KEYS);
+    for (const [k, v] of Object.entries(parsed.esolDrills)) {
+      if (!allowedDrills.has(k) || !isNonNegInt(v)) throw Error('Invalid ESOL drill count: ' + k);
+    }
+    if (!isPlainObject(parsed.diagnostic)) throw Error('Invalid diagnostic');
+    for (const k of Object.keys(parsed.diagnostic)) {
+      if (k !== 'formA' && k !== 'formB') throw Error('Unexpected diagnostic field: ' + k);
+      const val = parsed.diagnostic[k];
+      if (val !== null && (!isNonNegInt(val) || val > 100)) throw Error('Invalid diagnostic score: ' + k);
+    }
+    if (typeof parsed.verificationCode !== 'string' || !/^PAE-[0-9A-F]{4}-[0-9A-F]{4}$/.test(parsed.verificationCode)) {
+      throw Error('Invalid verification code format');
+    }
+    const body = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (k !== 'verificationCode') body[k] = v;
+    }
+    const digest = sha256Hex('pae-slip-v1|' + canonicalJson(body));
+    const expectedCode = 'PAE-' + digest.slice(0, 4).toUpperCase() + '-' + digest.slice(4, 8).toUpperCase();
+    if (parsed.verificationCode !== expectedCode) {
+      const err = Error('Verification code mismatch');
+      err.checksum = true;
+      throw err;
+    }
+    return { slip: parsed, digest };
+  }
+  const SLIP_COMPACT_KEYS = new Set(['d', 'm', 'a', 't', 'l', 'e', 'g', 'x', 'c']);
+  function decodeCompactSlipQr(rawText) {
+    const text = String(rawText ?? '').trim();
+    if (!text) throw Error('Empty QR code');
+    if (text.length > 8192) throw Error('QR payload exceeds 8 KB');
+    if (!text.startsWith('PAE1|')) throw Error('QR code must start with PAE1|');
+    let compact;
+    try { compact = JSON.parse(text.slice(5)); } catch (_) { throw Error('Malformed PAE1 QR JSON'); }
+    if (!isPlainObject(compact)) throw Error('QR payload must be a JSON object');
+    const piiKey = findSlipPiiKey(compact);
+    if (piiKey) {
+      const err = Error('Personal information field rejected (' + piiKey + ')');
+      err.pii = true;
+      throw err;
+    }
+    for (const k of Object.keys(compact)) {
+      if (!SLIP_COMPACT_KEYS.has(k)) throw Error('Unexpected QR field: ' + k);
+    }
+    for (const req of SLIP_COMPACT_KEYS) {
+      if (!Object.hasOwn(compact, req)) throw Error('Missing QR field: ' + req);
+    }
+    if (!Array.isArray(compact.m) || compact.m.length !== 4) throw Error('Invalid QR minutes array');
+    if (!Array.isArray(compact.a) || compact.a.length !== SLIP_ACTIVITY_META.length) throw Error('Invalid QR activity array');
+    if (!Array.isArray(compact.t) || compact.t.length !== SLIP_TRACK_META.length) throw Error('Invalid QR tracks array');
+    if (!Array.isArray(compact.e) || (compact.e.length !== 5 && compact.e.length !== 6)) throw Error('Invalid QR ESOL drills array');
+    if (!Array.isArray(compact.x) || compact.x.length !== 2) throw Error('Invalid QR diagnostic array');
+
+    const activeMinutesByTrack = {};
+    SLIP_ACTIVITY_META.forEach(([k], idx) => { activeMinutesByTrack[k] = compact.a[idx]; });
+    const tracks = {};
+    SLIP_TRACK_META.forEach(([k], idx) => {
+      const row = compact.t[idx];
+      if (!Array.isArray(row) || row.length !== 4) throw Error('Invalid QR track row: ' + k);
+      tracks[k] = { tried: row[0], correct: row[1], mastered: row[2], due: row[3] };
+    });
+    const esolDrills = {
+      lessons: compact.e[0],
+      minimalPairs: compact.e[1],
+      sentenceBuilder: compact.e[2],
+      grammarCloze: compact.e[3],
+      lesllaNumeracy: compact.e[4],
+      readAlongStories: compact.e.length === 6 ? compact.e[5] : 0
+    };
+    const expanded = {
+      type: slipType,
+      date: compact.d,
+      activeMinutes: compact.m[0],
+      loggedMinutes: compact.m[1],
+      totalMinutes: compact.m[2],
+      sessions: compact.m[3],
+      activeMinutesByTrack,
+      tracks,
+      lessonsCompleted: compact.l,
+      esolDrills,
+      diglitCompleted: compact.g,
+      diagnostic: { formA: compact.x[0], formB: compact.x[1] },
+      verificationCode: compact.c
+    };
+    return validateSlipPayload(expanded);
+  }
+  function renderSlipRollup() {
+    const section = $('slip-rollup');
+    const out = $('slip-output');
+    const emptyNote = $('slip-empty-note');
+    const clearBtn = $('clear-slips');
+    const hasSlips = importedSlips.length > 0;
+    section.classList.toggle('is-empty', !hasSlips);
+    out.hidden = !hasSlips;
+    emptyNote.hidden = hasSlips;
+    clearBtn.hidden = !hasSlips;
+    if (!hasSlips) {
+      $('slip-kpis').replaceChildren();
+      $('slip-activities').replaceChildren();
+      $('slip-tracks-body').replaceChildren();
+      $('slip-list').replaceChildren();
+      return;
+    }
+
+    let activeMin = 0, totalMin = 0, sessions = 0, quickLessons = 0, esolDrillSum = 0, diglitDone = 0, reachedHour = 0;
+    const actTotals = Object.fromEntries(SLIP_ACTIVITY_META.map(([k]) => [k, 0]));
+    const trackTotals = Object.fromEntries(SLIP_TRACK_META.map(([k]) => [k, { tried: 0, correct: 0, mastered: 0, due: 0 }]));
+
+    for (const { slip } of importedSlips) {
+      activeMin += slip.activeMinutes;
+      totalMin += slip.totalMinutes;
+      sessions += slip.sessions;
+      quickLessons += slip.lessonsCompleted;
+      diglitDone += slip.diglitCompleted;
+      if (slip.totalMinutes >= 60 || slip.activeMinutes >= 60) reachedHour += 1;
+      for (const dk of SLIP_DRILL_KEYS) esolDrillSum += (slip.esolDrills[dk] || 0);
+      for (const [ak] of SLIP_ACTIVITY_META) actTotals[ak] += (slip.activeMinutesByTrack[ak] || 0);
+      for (const [tk] of SLIP_TRACK_META) {
+        const row = slip.tracks[tk];
+        if (!row) continue;
+        trackTotals[tk].tried += row.tried;
+        trackTotals[tk].correct += row.correct;
+        trackTotals[tk].mastered += row.mastered;
+        trackTotals[tk].due += row.due;
+      }
+    }
+
+    const kpis = $('slip-kpis');
+    kpis.replaceChildren();
+    const activeHrs = (activeMin / 60).toFixed(1);
+    for (const [big, label] of [
+      [String(importedSlips.length), 'Verified slips (' + reachedHour + ' reached ≥1 hr)'],
+      [activeMin + ' min (' + activeHrs + ' hr)', 'Active timer study (' + totalMin + ' total min · ' + sessions + ' sessions)'],
+      [String(quickLessons), 'Domain Quick Lessons completed'],
+      [esolDrillSum + ' ESOL · ' + diglitDone + ' DigLit', 'ESOL/LESLLA drills & DigLit modules']
+    ]) {
+      const card = document.createElement('div');
+      card.className = 'slip-kpi';
+      const st = document.createElement('strong');
+      st.textContent = big;
+      const sp = document.createElement('span');
+      sp.textContent = label;
+      card.append(st, sp);
+      kpis.append(card);
+    }
+
+    const actBox = $('slip-activities');
+    actBox.replaceChildren();
+    for (const [ak, label] of SLIP_ACTIVITY_META) {
+      const pill = document.createElement('span');
+      pill.className = 'slip-activity-pill';
+      pill.textContent = label + ': ' + actTotals[ak] + ' min';
+      actBox.append(pill);
+    }
+
+    const tbody = $('slip-tracks-body');
+    tbody.replaceChildren();
+    for (const [tk, label] of SLIP_TRACK_META) {
+      const t = trackTotals[tk];
+      const tr = document.createElement('tr');
+      const acc = t.tried > 0 ? Math.round((t.correct / t.tried) * 100) + '%' : '—';
+      [label, String(t.tried), String(t.correct), acc, String(t.mastered), String(t.due)].forEach((val, idx) => {
+        const cell = document.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.scope = 'row';
+        else cell.dataset.label = ['', 'Tried', 'Correct', 'Accuracy', 'Mastered', 'Due'][idx];
+        cell.textContent = val;
+        tr.append(cell);
+      });
+      tbody.append(tr);
+    }
+
+    const list = $('slip-list');
+    list.replaceChildren();
+    importedSlips.forEach((entry, idx) => {
+      const { slip } = entry;
+      const li = document.createElement('li');
+      const drills = SLIP_DRILL_KEYS.reduce((acc, k) => acc + (slip.esolDrills[k] || 0), 0);
+      const info = document.createElement('span');
+      info.textContent = slip.verificationCode + ' · ' + slip.date + ' · ' + slip.activeMinutes + ' active min · ' + slip.lessonsCompleted + ' lessons · ' + drills + ' drills';
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'secondary';
+      rm.textContent = 'Remove';
+      rm.setAttribute('aria-label', 'Remove slip ' + slip.verificationCode);
+      rm.addEventListener('click', () => {
+        importedSlips.splice(idx, 1);
+        setSlipNotice('Removed slip ' + slip.verificationCode + '.');
+        slipPrivacy.textContent = '';
+        renderSlipRollup();
+      });
+      li.append(info, rm);
+      list.append(li);
+    });
+  }
   function render() {
     const problems = new Set();
     const n = {};
     const known = (...list) => list.every(value => value !== null);
-    for (const field of document.querySelectorAll('input')) {
+    for (const field of numberFields) {
       const valid = !field.validity.badInput && (!field.value || count(field.value));
       field.setAttribute('aria-invalid', String(!valid));
       if (!valid) problems.add('Use whole, nonnegative counts.');
@@ -466,8 +893,279 @@ fieldset .grid{margin-top:.35rem}
     }
     $('print').disabled = !valid;
   }
-  document.addEventListener('input',render);
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  }
+  function isNonNegInt(value) {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  }
+  function saveTotals() {
+    render();
+    if (!fields.some(field => field.value.trim())) {
+      setNotice('Enter at least one count or timing before saving working totals.', true);
+      return;
+    }
+    const badNumber = numberFields.some(field => field.validity.badInput || (field.value && !count(field.value)));
+    const badTiming = timingFields.some(field => !field.value.trim().split(/[\s,]+/).filter(Boolean).every(count));
+    if (badNumber || badTiming) {
+      setNotice('Fix invalid counts or timings before saving working totals.', true);
+      return;
+    }
+    const counts = {};
+    for (const field of countFields) {
+      if (field.value) counts[field.id] = Number(field.value);
+    }
+    const timings = {};
+    for (const field of timingFields) {
+      timings[field.id] = field.value.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    }
+    const tallies = { bus: {}, clock: {} };
+    for (const [key] of tasksToCompare) {
+      for (const { field } of scoreCells[key]) {
+        if (field.value) tallies[key][field.id] = Number(field.value);
+      }
+    }
+    const payload = { format: totalsFormat, counts, timings, tallies };
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }));
+    link.href = url;
+    link.download = 'PAE-pilot-totals.json';
+    document.body.append(link);
+    try {
+      link.click();
+      setNotice('Check your downloads for PAE-pilot-totals.json. Keep pilot totals with staff.');
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  }
+  function validateTotalsPayload(parsed) {
+    if (!isPlainObject(parsed) || parsed.format !== totalsFormat) throw Error('Wrong format');
+    const allowedTop = new Set(['format', 'counts', 'timings', 'tallies']);
+    for (const key of Object.keys(parsed)) if (!allowedTop.has(key)) throw Error('Unexpected field');
+    if (!isPlainObject(parsed.counts) || !isPlainObject(parsed.timings) || !isPlainObject(parsed.tallies)) {
+      throw Error('Invalid sections');
+    }
+    const nextValues = new Map();
+    for (const [id, val] of Object.entries(parsed.counts)) {
+      if (!countIdSet.has(id) || !isNonNegInt(val)) throw Error('Invalid count');
+      nextValues.set(id, String(val));
+    }
+    for (const [id, list] of Object.entries(parsed.timings)) {
+      if (!timingIdSet.has(id) || !Array.isArray(list) || list.length > 5000 || !list.every(isNonNegInt)) {
+        throw Error('Invalid timing');
+      }
+      if (list.length) nextValues.set(id, list.join(' '));
+    }
+    for (const [taskKey, group] of Object.entries(parsed.tallies)) {
+      if (!Object.hasOwn(tallyIdMap, taskKey) || !isPlainObject(group)) throw Error('Invalid tally group');
+      for (const [id, val] of Object.entries(group)) {
+        if (!tallyIdMap[taskKey].has(id) || !isNonNegInt(val)) throw Error('Invalid tally count');
+        nextValues.set(id, String(val));
+      }
+    }
+    if (!nextValues.size) throw Error('Empty file');
+    return nextValues;
+  }
+  const slipQrInput = $('slip-qr-input');
+  const slipQrCamera = $('slip-qr-camera');
+  const slipQrVideo = $('slip-qr-video');
+  let qrStream = null;
+  let qrRaf = 0;
+  let qrScanning = false;
+
+  function stopSlipQrCamera() {
+    qrScanning = false;
+    if (qrRaf) { cancelAnimationFrame(qrRaf); qrRaf = 0; }
+    if (qrStream) {
+      for (const track of qrStream.getTracks()) track.stop();
+      qrStream = null;
+    }
+    if (slipQrVideo) slipQrVideo.srcObject = null;
+    if (slipQrCamera) slipQrCamera.hidden = true;
+  }
+
+  function importSlipQrString(rawText, sourceLabel = 'QR code') {
+    const existingCount = importedSlips.length;
+    try {
+      if (importedSlips.length >= 100) throw Error('limit of 100 slips reached');
+      const verified = decodeCompactSlipQr(rawText);
+      if (importedSlips.some(item => item.digest === verified.digest)) {
+        slipPrivacy.textContent = '';
+        setSlipNotice('Skipped 1 duplicate slip. 0 new valid slips added (' + existingCount + (existingCount === 1 ? ' existing slip kept).' : ' existing slips kept).'), true);
+        return false;
+      }
+      importedSlips.push(verified);
+      slipPrivacy.textContent = '';
+      setSlipNotice('Verified and added 1 study summary slip from ' + sourceLabel + ' (' + verified.slip.verificationCode + ').');
+      renderSlipRollup();
+      return true;
+    } catch (err) {
+      const msg = err && err.message ? err.message : 'invalid QR code';
+      if (err && err.pii) {
+        slipPrivacy.textContent = 'Privacy block: rejected 1 QR payload containing personal information (' + sourceLabel + ': ' + msg + ').';
+        setSlipNotice(existingCount > 0 ? '0 new valid slips added (' + existingCount + (existingCount === 1 ? ' existing slip kept).' : ' existing slips kept).') : 'No valid study summary slips imported.', true);
+      } else {
+        slipPrivacy.textContent = '';
+        const kept = existingCount > 0 ? ' 0 new valid slips added (' + existingCount + (existingCount === 1 ? ' existing slip kept).' : ' existing slips kept).') : '';
+        setSlipNotice('Rejected ' + sourceLabel + ': ' + msg + '.' + kept, true);
+      }
+      return false;
+    }
+  }
+
+  async function startSlipQrCamera() {
+    stopSlipQrCamera();
+    if (typeof window.BarcodeDetector !== 'function' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      slipPrivacy.textContent = '';
+      setSlipNotice('Camera QR scanning is unavailable in this browser. Paste a scanned PAE1| QR code below or import the slip .json file.', true);
+      if (slipQrInput) slipQrInput.focus();
+      return;
+    }
+    let detector;
+    try {
+      detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    } catch (_) {
+      slipPrivacy.textContent = '';
+      setSlipNotice('QR detection is not supported in this browser. Paste a scanned PAE1| QR code below or import the slip .json file.', true);
+      if (slipQrInput) slipQrInput.focus();
+      return;
+    }
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      slipQrVideo.srcObject = qrStream;
+      slipQrCamera.hidden = false;
+      await slipQrVideo.play();
+      qrScanning = true;
+      slipPrivacy.textContent = '';
+      setSlipNotice('Camera ready. Hold a printed Waitlist Study Summary Slip QR code steady in view.');
+      let lastTick = 0;
+      const tick = async now => {
+        if (!qrScanning) return;
+        if (now - lastTick >= 180 && slipQrVideo.readyState >= 2) {
+          lastTick = now;
+          try {
+            const codes = await detector.detect(slipQrVideo);
+            for (const code of codes || []) {
+              const raw = String(code && code.rawValue || '').trim();
+              if (raw) {
+                stopSlipQrCamera();
+                importSlipQrString(raw, 'camera QR');
+                return;
+              }
+            }
+          } catch (_) { /* continue scanning */ }
+        }
+        if (qrScanning) qrRaf = requestAnimationFrame(tick);
+      };
+      qrRaf = requestAnimationFrame(tick);
+    } catch (_) {
+      stopSlipQrCamera();
+      slipPrivacy.textContent = '';
+      setSlipNotice('Camera access was unavailable or denied. Paste a scanned PAE1| QR code below or import the slip .json file.', true);
+      if (slipQrInput) slipQrInput.focus();
+    }
+  }
+
+  document.addEventListener('input', event => {
+    if (event.target === fileInput || event.target === slipInput || event.target === slipQrInput) return;
+    setNotice('');
+    render();
+  });
   $('print').addEventListener('click', () => window.print());
+  $('save-totals').addEventListener('click', saveTotals);
+  $('load-totals').addEventListener('click', () => fileInput.click());
+  $('load-slips').addEventListener('click', () => slipInput.click());
+  $('scan-slip-qr').addEventListener('click', startSlipQrCamera);
+  $('stop-slip-qr').addEventListener('click', () => {
+    stopSlipQrCamera();
+    setSlipNotice('Camera stopped.');
+  });
+  $('import-slip-qr').addEventListener('click', () => {
+    const raw = slipQrInput.value;
+    if (importSlipQrString(raw, 'pasted QR')) slipQrInput.value = '';
+  });
+  slipQrInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      $('import-slip-qr').click();
+    }
+  });
+  window.addEventListener('pagehide', stopSlipQrCamera);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSlipQrCamera(); });
+  $('clear-slips').addEventListener('click', () => {
+    stopSlipQrCamera();
+    if (!importedSlips.length) return;
+    importedSlips.length = 0;
+    setSlipNotice('Cleared all imported study summary slips.');
+    slipPrivacy.textContent = '';
+    renderSlipRollup();
+  });
+  slipInput.addEventListener('change', async event => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+    const existingCount = importedSlips.length;
+    let added = 0;
+    let dupes = 0;
+    const rejected = [];
+    const piiBlocked = [];
+    for (const file of files) {
+      if (importedSlips.length >= 100) {
+        rejected.push('limit of 100 slips reached');
+        break;
+      }
+      try {
+        if (file.size > 32768) throw Error('File exceeds 32 KB');
+        const parsed = JSON.parse(await file.text());
+        const verified = validateSlipPayload(parsed);
+        if (importedSlips.some(item => item.digest === verified.digest)) {
+          dupes += 1;
+          continue;
+        }
+        importedSlips.push(verified);
+        added += 1;
+      } catch (err) {
+        const label = file.name ? file.name : 'file';
+        if (err && err.pii) piiBlocked.push(label + ': ' + err.message);
+        else rejected.push(label + ': ' + (err && err.message ? err.message : 'invalid slip'));
+      }
+    }
+    slipPrivacy.textContent = piiBlocked.length
+      ? 'Privacy block: rejected ' + piiBlocked.length + (piiBlocked.length === 1 ? ' file containing personal information (' : ' files containing personal information (') + piiBlocked.join('; ') + ').'
+      : '';
+    const parts = [];
+    if (added) parts.push('Verified and added ' + added + (added === 1 ? ' study summary slip.' : ' study summary slips.'));
+    if (dupes) parts.push('Skipped ' + dupes + (dupes === 1 ? ' duplicate slip.' : ' duplicate slips.'));
+    if (rejected.length) parts.push('Rejected ' + rejected.length + ': ' + rejected.join('; ') + '.');
+    if (!added && existingCount > 0) {
+      parts.push('0 new valid slips added (' + existingCount + (existingCount === 1 ? ' existing slip kept).' : ' existing slips kept).'));
+    }
+    setSlipNotice(parts.join(' ') || 'No valid study summary slips imported.', rejected.length > 0 || piiBlocked.length > 0 || (!added && dupes > 0));
+    renderSlipRollup();
+  });
+  fileInput.addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 100000) throw Error('Large file');
+      const parsed = JSON.parse(await file.text());
+      const nextValues = validateTotalsPayload(parsed);
+      fields.forEach(field => { field.value = nextValues.get(field.id) || ''; });
+      $('soundBreakdown').open = ['choseQuiet', 'noSound', 'soundUnknown'].some(id => nextValues.has(id));
+      $('hourBreakdown').open = ['saidKnown', 'saidHour', 'shownKnown', 'shownHour'].some(id => nextValues.has(id));
+      const hasBusTally = [...tallyIdMap.bus].some(id => nextValues.has(id));
+      const hasClockTally = [...tallyIdMap.clock].some(id => nextValues.has(id));
+      $('busTally').open = hasBusTally;
+      $('clockTally').open = hasClockTally;
+      $('breakdown').open = hasBusTally || hasClockTally || ['busUp', 'busSame', 'busDown', 'clockUp', 'clockSame', 'clockDown'].some(id => nextValues.has(id));
+      render();
+      setNotice('Reopened working totals (' + nextValues.size + (nextValues.size === 1 ? ' field).' : ' fields).') + ' Check the summary above.');
+    } catch (_) {
+      setNotice('Use a valid PAE pilot totals file (.json). Current entries were not changed.', true);
+    }
+  });
   $('clear').addEventListener('click', () => {
     if (fields.some(field => field.value) && !confirm('Clear all counts and timings?')) return;
     fields.forEach(field => { field.value = ''; });
@@ -475,11 +1173,13 @@ fieldset .grid{margin-top:.35rem}
     $('breakdown').open = false;
     $('hourBreakdown').open = false;
     $('soundBreakdown').open = false;
+    setNotice('');
     render();
     fields[0].focus();
   });
   window.addEventListener('pageshow',render);
   render();
+  renderSlipRollup();
 })();</script>
 </body>
 </html>

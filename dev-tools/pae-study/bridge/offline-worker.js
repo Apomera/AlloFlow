@@ -9,6 +9,7 @@ const currentCache = prefix + manifest.version;
 const directory = prefix + 'catalog';
 const pointer = absolute('pae-offline-sw.js');
 const languages = manifest.languages;
+const tracks = ['esol', 'hiset', 'uscis', 'workforce', 'diglit'];
 const pages = ['pae-study.html', 'pae-library.html'];
 let activeJob = null;
 let clearing = null;
@@ -37,6 +38,73 @@ function include(lang, library) {
     const [, , core, language] = manifest.files[file];
     return (core || library) && (!language || language === lang);
   });
+}
+function fileTrack(file) {
+  if (pages.includes(file)) return 'shell';
+  const entry = manifest.files[file];
+  const core = entry ? entry[2] : 0;
+  const language = entry ? entry[3] : '';
+  if (/^pae_bridge_audio\/(?:mcq-hiset-|mcq-acc-|lesson-hiset-|lesson-acc-|hiset-passage-|hiset-write-|ch-hiset-)/.test(file)) return 'hiset';
+  if (/^pae_bridge_audio\/(?:mcq-uscis-|lesson-uscis-|uscis-civics-|uscis-ans-|uscis-n400-)/.test(file) ||
+      /^pae_audio\/uscis-(?:read|write)-/.test(file)) return 'uscis';
+  if (/^pae_bridge_audio\/(?:mcq-cna-|mcq-cdl-|lesson-cna-|lesson-cdl-|cna-exam-|cdl-exam-|cna-math-|bmv-sign-|ch-sign-|nmrc-ans-)/.test(file) ||
+      /^pae_audio\/nmrc-/.test(file)) return 'workforce';
+  if (/^pae_bridge_audio\/diglit-(?:mod|task)-/.test(file)) return 'diglit';
+  if (/^pae_bridge_audio\/(?:mcq-casas-|lesson-casas-|pron-pair-|esol-sent-|esol-gram-|story-|casas-prac-|casas-doc-|diag-|esol-q-|rp-model-|leslla-num-)/.test(file) ||
+      /^pae_audio\/(?:casas-|esol-|prelit-|roleplay-|shadow-)/.test(file) ||
+      /^pae_prelit_audio\//.test(file) ||
+      /^pae_bridge_audio\/[a-z]{2}\/lib-/.test(file)) return 'esol';
+  if (/^pae_multilingual_audio\//.test(file)) {
+    return core && !language && !file.startsWith('pae_multilingual_audio/en/') ? 'shared' : 'esol';
+  }
+  return 'shared';
+}
+function includeSharedCore(lang) {
+  return Object.keys(manifest.files).filter(file => {
+    const [, , , language] = manifest.files[file];
+    if (language && language !== lang) return false;
+    const group = fileTrack(file);
+    return group === 'shell' || group === 'shared';
+  });
+}
+function includeTrack(lang, track) {
+  return Object.keys(manifest.files).filter(file => {
+    const [, , , language] = manifest.files[file];
+    if (language && language !== lang) return false;
+    const group = fileTrack(file);
+    return group === 'shell' || group === 'shared' || group === track;
+  });
+}
+function sumBytes(files) {
+  let total = 0;
+  for (const file of files) {
+    const entry = manifest.files[file];
+    if (entry) total += entry[1];
+  }
+  return total;
+}
+function sizeSummary(lang) {
+  const trackSizes = {};
+  for (const track of tracks) trackSizes[track] = sumBytes(includeTrack(lang, track));
+  return {
+    trackSizes,
+    fullLibraryBytes: sumBytes(include(lang, true)),
+    guidedBytes: sumBytes(include(lang, false)),
+  };
+}
+function normalizeTracks(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const track of tracks) {
+    const list = raw[track];
+    if (Array.isArray(list)) {
+      const clean = [...new Set(list.filter(code => languages.includes(code)))];
+      if (clean.length) out[track] = clean;
+    } else if (list === true) {
+      out[track] = ['en'];
+    }
+  }
+  return out;
 }
 function respond(event, type, fields = {}) {
   const id = event.data?.requestId;
@@ -93,11 +161,21 @@ async function verifiedBytes(response, file) {
   if (await fingerprint(bytes) !== (stamped ? districtDigest : expected)) throw Error('Study material changed');
   return bytes;
 }
-async function download(file) {
+function isQuotaError(err) {
+  if (!err) return false;
+  return err.name === 'QuotaExceededError' || /quota/i.test(String(err.name || '')) || /quota/i.test(String(err.message || err));
+}
+async function downloadOnce(file) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18000);
   try {
     const result = await fetch(absolute(file), { cache: 'no-store', credentials: 'omit', mode: 'same-origin', signal: controller.signal });
+    if (result && ((result.status >= 400 && result.status < 500) || result.type === 'opaque' ||
+        (result.url && cleanPath(result.url) !== file))) {
+      const permanent = Error('Missing study material');
+      permanent.permanent = true;
+      throw permanent;
+    }
     const bytes = await verifiedBytes(result, file);
     // A fresh response also handles clean-URL redirects and compressed transfers.
     return new Response(bytes, { headers: {
@@ -109,17 +187,65 @@ async function download(file) {
     } });
   } finally { clearTimeout(timeout); }
 }
+function canRetryDownload(err) {
+  if (!err || self.navigator.onLine === false) return false;
+  if (err.permanent || isQuotaError(err)) return false;
+  if (err.message === 'Cancelled' || err.message === 'Study material changed') return false;
+  return true;
+}
+async function download(file, interrupted) {
+  try {
+    return await downloadOnce(file);
+  } catch (err) {
+    interrupted?.();
+    if (!canRetryDownload(err)) throw err;
+    await new Promise(resolve => setTimeout(resolve, 400));
+    interrupted?.();
+    return downloadOnce(file);
+  }
+}
 async function inBatches(files, callback) {
   for (let i = 0; i < files.length; i += 5) {
     const batch = await Promise.allSettled(files.slice(i, i + 5).map(callback));
-    const failure = batch.find(item => item.status === 'rejected');
-    if (failure) throw failure.reason;
+    const failures = batch.filter(item => item.status === 'rejected');
+    if (failures.length) {
+      const quota = failures.find(item => isQuotaError(item.reason));
+      throw (quota || failures[0]).reason;
+    }
   }
 }
-async function check(event, lang, library, verify) {
+function cacheStats(index, paths, lang) {
+  const sizes = sizeSummary(lang);
+  if (!index || index.version !== manifest.version) {
+    return { savedLangs: [], savedTracks: [], cachedFiles: 0, cachedBytes: 0, langBytes: {}, ...sizes };
+  }
+  const valid = new Set();
+  let cachedBytes = 0;
+  for (const file of Object.keys(index.files)) {
+    const entry = manifest.files[file];
+    if (entry && index.files[file] === entry[0] && paths.has(absolute(file))) {
+      valid.add(file);
+      cachedBytes += entry[1];
+    }
+  }
+  const savedLangs = languages.filter(code => Object.prototype.hasOwnProperty.call(index.packs, code) &&
+    include(code, false).every(file => valid.has(file)));
+  const savedTracks = tracks.filter(track => includeTrack(lang, track).every(file => valid.has(file)));
+  const langBytes = {};
+  for (const code of savedLangs) {
+    let bytes = 0;
+    for (const file of valid) {
+      const entry = manifest.files[file];
+      if (entry[3] === code) bytes += entry[1];
+    }
+    langBytes[code] = bytes;
+  }
+  return { savedLangs, savedTracks, cachedFiles: valid.size, cachedBytes, langBytes, ...sizes };
+}
+async function check(event, lang, library, verify, extra = {}, track = '') {
   const token = generation;
   const index = await readIndex();
-  const needed = include(lang, library);
+  const needed = track ? includeTrack(lang, track) : include(lang, library);
   const hasCache = (await caches.keys()).includes(currentCache);
   const cache = hasCache && await caches.open(currentCache);
   const paths = new Set(cache ? (await cache.keys()).map(item => item.url).filter(belongsHere) : []);
@@ -143,7 +269,7 @@ async function check(event, lang, library, verify) {
           paths.delete(url);
           return;
         } finally {
-          if (++count % 12 === 0 || count === expected) respond(event, 'PROGRESS', { lang, library, verify, cached: count, total: expected });
+          if (++count % 12 === 0 || count === expected) respond(event, 'PROGRESS', { lang, library, verify, ...(track ? { track } : {}), cached: count, total: expected });
         }
       }
       found.add(file);
@@ -151,27 +277,41 @@ async function check(event, lang, library, verify) {
   }
   const cached = needed.filter(file => found.has(file)).length;
   const libraryReady = found.size === full.length;
-  const requested = !!index && Object.prototype.hasOwnProperty.call(index.packs, lang);
-  const available = !index || stale ? [] : languages.filter(code => Object.prototype.hasOwnProperty.call(index.packs, code) &&
-    include(code, false).every(file => index.files[file] === manifest.files[file][0] && paths.has(absolute(file))));
+  const requested = !!index && (Object.prototype.hasOwnProperty.call(index.packs, lang) ||
+    (track ? Boolean(normalizeTracks(index.tracks)[track]?.includes(lang)) : false));
+  const { savedLangs, savedTracks, cachedFiles, cachedBytes, langBytes, trackSizes, fullLibraryBytes, guidedBytes } = cacheStats(index, paths, lang);
   if (token !== generation) return;
-  respond(event, 'STATUS', { cached, total: needed.length, ready: cached === needed.length, available, requested,
+  respond(event, 'STATUS', { cached, total: needed.length, ready: cached === needed.length,
+    available: savedLangs, savedLangs, savedTracks, trackSizes, fullLibraryBytes, guidedBytes,
+    cachedFiles, cachedBytes, langBytes, requested,
     present: cachedOnDevice, stale, lang, library, verify, libraryReady,
-    incomplete: !!index?.packs[lang] && !libraryReady });
+    ...(track ? { track } : {}),
+    incomplete: !!index?.packs[lang] && !libraryReady, ...extra });
 }
-async function save(event, lang, library, token) {
+async function save(event, lang, library, token, track = '') {
   const previous = await readIndex();
   const packs = { ...previous?.packs };
-  packs[lang] = library || !!packs[lang];
-  // Keep other learners' languages on the device when updating a release.
+  const savedTrackMap = normalizeTracks(previous?.tracks);
+  if (track) {
+    const existingLangs = savedTrackMap[track] || [];
+    if (!existingLangs.includes(lang)) savedTrackMap[track] = [...existingLangs, lang];
+  } else {
+    packs[lang] = library || !!packs[lang];
+  }
+  // Keep other learners' languages and previously saved tracks on the device.
   const files = new Set();
   for (const code of Object.keys(packs)) {
     if (languages.includes(code)) include(code, packs[code]).forEach(file => files.add(file));
   }
+  for (const trackId of tracks) {
+    for (const code of (savedTrackMap[trackId] || [])) {
+      includeTrack(code, trackId).forEach(file => files.add(file));
+    }
+  }
   const cache = await caches.open(currentCache);
   const total = files.size;
   let cached = 0;
-  const progress = () => respond(event, 'PROGRESS', { cached, total, lang, library });
+  const progress = () => respond(event, 'PROGRESS', { cached, total, lang, library, ...(track ? { track } : {}) });
   const interrupted = () => { if (token !== generation) throw Error('Cancelled'); };
   progress();
   await inBatches([...files], async file => {
@@ -186,14 +326,17 @@ async function save(event, lang, library, token) {
           await verifiedBytes(earlier.clone(), file);
           await cache.put(key, earlier);
           existing = await cache.match(key);
-        } catch (_) { existing = null; }
+        } catch (err) {
+          if (isQuotaError(err)) throw err;
+          existing = null;
+        }
       }
     }
     if (existing) {
       try { await verifiedBytes(existing, file); } catch (_) { existing = null; }
     }
     if (!existing) {
-      const result = await download(file);
+      const result = await download(file, interrupted);
       interrupted();
       await cache.put(key, result);
       await verifiedBytes(await cache.match(key), file);
@@ -207,25 +350,216 @@ async function save(event, lang, library, token) {
   const meta = await caches.open(directory);
   interrupted();
   // Commit only after every requested byte has been read back and checked.
-  await meta.put(pointer, new Response(JSON.stringify({ version: manifest.version, packs, files: entries })));
+  const indexRecord = { version: manifest.version, packs, files: entries };
+  if (Object.keys(savedTrackMap).length) indexRecord.tracks = savedTrackMap;
+  await meta.put(pointer, new Response(JSON.stringify(indexRecord)));
   interrupted();
-  respond(event, 'READY', { cached, total, lang, library, available: languages.filter(code => Object.prototype.hasOwnProperty.call(packs, code)),
+  const savedLangs = languages.filter(code => Object.prototype.hasOwnProperty.call(packs, code) &&
+    include(code, false).every(file => files.has(file)));
+  const savedTracks = tracks.filter(trackId => includeTrack(lang, trackId).every(file => files.has(file)));
+  const { trackSizes, fullLibraryBytes, guidedBytes } = sizeSummary(lang);
+  let cachedBytes = 0;
+  const langBytes = Object.fromEntries(savedLangs.map(code => [code, 0]));
+  for (const file of files) {
+    const entry = manifest.files[file];
+    cachedBytes += entry[1];
+    if (entry[3] && Object.prototype.hasOwnProperty.call(langBytes, entry[3])) langBytes[entry[3]] += entry[1];
+  }
+  respond(event, 'READY', { cached, total, lang, library, ...(track ? { track } : {}),
+    available: savedLangs, savedLangs, savedTracks, trackSizes, fullLibraryBytes, guidedBytes,
+    cachedFiles: files.size, cachedBytes, langBytes,
     libraryReady: include(lang, true).every(file => files.has(file)) });
   for (const name of await caches.keys()) {
     if (name.startsWith(prefix) && name !== directory && name !== currentCache) await purge(name).catch(() => {});
   }
 }
-async function clear(event) {
-  generation++;
-  if (activeJob) await activeJob.catch(() => {});
+async function purgeAll(event) {
   const keys = await caches.keys();
   await Promise.all(keys.filter(key => key.startsWith(prefix) || key === 'alloflow-pae-offline-v1').map(purge));
   respond(event, 'CLEARED');
   await notifyOtherPages(event, 'CLEARED');
 }
+async function clear(event) {
+  generation++;
+  if (activeJob) await activeJob.catch(() => {});
+  await purgeAll(event);
+}
+async function removeLanguage(event, lang, library, token) {
+  const interrupted = () => { if (token !== generation) throw Error('Cancelled'); };
+  const index = await readIndex();
+  if (library && lang === 'en') {
+    await check(event, 'en', true, false, { removed: false, removedLang: '', removedFiles: 0, removedBytes: 0, protected: true });
+    return;
+  }
+  const packs = { ...index?.packs };
+  const savedTrackMap = normalizeTracks(index?.tracks);
+  let hadInTracks = false;
+  for (const trackId of tracks) {
+    if (savedTrackMap[trackId]?.includes(lang)) {
+      hadInTracks = true;
+      const next = savedTrackMap[trackId].filter(code => code !== lang);
+      if (next.length) savedTrackMap[trackId] = next;
+      else if (library) savedTrackMap[trackId] = ['en'];
+      else delete savedTrackMap[trackId];
+    }
+  }
+  const hadPack = Object.prototype.hasOwnProperty.call(packs, lang) || hadInTracks;
+  const hadLibrary = Object.values(packs).some(Boolean);
+  delete packs[lang];
+  let remaining = Object.keys(packs).filter(code => languages.includes(code));
+  const hasRemainingTracks = Object.keys(savedTrackMap).length > 0;
+  if (!index) {
+    if (library) {
+      await check(event, lang, true, false, { removed: false, removedLang: '', removedFiles: 0, removedBytes: 0 });
+      return;
+    }
+    interrupted();
+    generation++;
+    await purgeAll(event);
+    return;
+  }
+  if (!remaining.length && !hasRemainingTracks) {
+    if (!library) {
+      interrupted();
+      generation++;
+      await purgeAll(event);
+      return;
+    }
+    // Library per-language removal strictly protects English and active shells.
+    packs.en = hadLibrary;
+    remaining = ['en'];
+  } else if (library && hadLibrary && !remaining.some(code => packs[code])) {
+    packs.en = true;
+    if (!remaining.includes('en')) remaining.push('en');
+  }
+  const keepFiles = new Set();
+  for (const code of remaining) include(code, packs[code]).forEach(file => keepFiles.add(file));
+  for (const trackId of tracks) {
+    for (const code of (savedTrackMap[trackId] || [])) includeTrack(code, trackId).forEach(file => keepFiles.add(file));
+  }
+  if (library) {
+    for (const file of includeSharedCore('en')) if (index.files[file]) keepFiles.add(file);
+  }
+  const keepUrls = new Set([...keepFiles].map(absolute));
+  const nextFiles = {};
+  for (const file of keepFiles) {
+    if (Object.prototype.hasOwnProperty.call(index.files, file)) nextFiles[file] = index.files[file];
+  }
+  interrupted();
+  const meta = await caches.open(directory);
+  interrupted();
+  // Update the catalog before removing obsolete entries so remaining packs stay atomic.
+  const nextRecord = { version: index.version, packs, files: nextFiles };
+  if (Object.keys(savedTrackMap).length) nextRecord.tracks = savedTrackMap;
+  await meta.put(pointer, new Response(JSON.stringify(nextRecord)));
+  interrupted();
+  let removedFiles = 0;
+  let removedBytes = 0;
+  const cacheName = prefix + index.version;
+  if ((await caches.keys()).includes(cacheName)) {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    const obsolete = keys.filter(key => belongsHere(key.url) && !keepUrls.has(key.url));
+    await inBatches(obsolete, async key => {
+      interrupted();
+      if (await cache.delete(key.url)) {
+        removedFiles++;
+        const rel = key.url.startsWith(base.href) ? key.url.slice(base.href.length) : '';
+        const entry = manifest.files[rel];
+        if (entry) removedBytes += entry[1];
+      }
+    });
+  }
+  interrupted();
+  await check(event, lang, library, false, {
+    removed: hadPack || removedFiles > 0,
+    removedLang: hadPack || removedFiles > 0 ? lang : '',
+    removedFiles,
+    removedBytes
+  });
+}
+async function removeTrack(event, lang, track, token) {
+  const interrupted = () => { if (token !== generation) throw Error('Cancelled'); };
+  const index = await readIndex();
+  if (!index) {
+    await check(event, lang, true, false, { removed: false, removedTrack: '', removedFiles: 0, removedBytes: 0 });
+    return;
+  }
+  const packs = { ...index.packs };
+  const savedTrackMap = normalizeTracks(index.tracks);
+  let hadTrack = Boolean(savedTrackMap[track]?.length);
+  // If full library was saved for any language, decompose into the remaining 4 tracks + guided core.
+  for (const code of Object.keys(packs)) {
+    if (languages.includes(code) && packs[code] === true) {
+      hadTrack = true;
+      packs[code] = false;
+      for (const other of tracks) {
+        if (other === track) continue;
+        const list = savedTrackMap[other] || [];
+        if (!list.includes(code)) savedTrackMap[other] = [...list, code];
+      }
+    }
+  }
+  delete savedTrackMap[track];
+  const keepFiles = new Set();
+  for (const code of Object.keys(packs)) {
+    if (languages.includes(code)) include(code, packs[code]).forEach(file => keepFiles.add(file));
+  }
+  for (const trackId of tracks) {
+    for (const code of (savedTrackMap[trackId] || [])) includeTrack(code, trackId).forEach(file => keepFiles.add(file));
+  }
+  // Always protect core shells and en core UI audio (plus active homeLang core UI if already cached).
+  for (const file of includeSharedCore('en')) {
+    if (Object.prototype.hasOwnProperty.call(index.files, file)) keepFiles.add(file);
+  }
+  if (lang !== 'en') {
+    for (const file of includeSharedCore(lang)) {
+      if (Object.prototype.hasOwnProperty.call(index.files, file)) keepFiles.add(file);
+    }
+  }
+  const keepUrls = new Set([...keepFiles].map(absolute));
+  const nextFiles = {};
+  for (const file of keepFiles) {
+    if (Object.prototype.hasOwnProperty.call(index.files, file)) nextFiles[file] = index.files[file];
+  }
+  interrupted();
+  const meta = await caches.open(directory);
+  interrupted();
+  const nextRecord = { version: index.version, packs, files: nextFiles };
+  if (Object.keys(savedTrackMap).length) nextRecord.tracks = savedTrackMap;
+  await meta.put(pointer, new Response(JSON.stringify(nextRecord)));
+  interrupted();
+  let removedFiles = 0;
+  let removedBytes = 0;
+  const cacheName = prefix + index.version;
+  if ((await caches.keys()).includes(cacheName)) {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    const obsolete = keys.filter(key => belongsHere(key.url) && !keepUrls.has(key.url));
+    await inBatches(obsolete, async key => {
+      interrupted();
+      if (await cache.delete(key.url)) {
+        removedFiles++;
+        const rel = key.url.startsWith(base.href) ? key.url.slice(base.href.length) : '';
+        const entry = manifest.files[rel];
+        if (entry) removedBytes += entry[1];
+      }
+    });
+  }
+  interrupted();
+  await check(event, lang, true, false, {
+    removed: hadTrack || removedFiles > 0,
+    removedTrack: hadTrack || removedFiles > 0 ? track : '',
+    removedFiles,
+    removedBytes
+  });
+}
 async function message(event) {
-  const { type, homeLang = 'en', mode = 'library', verify = false } = event.data;
-  if (!languages.includes(homeLang) || !['library', 'guided'].includes(mode)) return;
+  const { type, homeLang, lang: altLang, mode = 'library', verify = false, track = '' } = event.data;
+  const targetLang = homeLang ?? altLang ?? 'en';
+  if (!languages.includes(targetLang) || !['library', 'guided'].includes(mode)) return;
+  const safeTrack = track ? (tracks.includes(track) ? track : null) : '';
+  if (safeTrack === null) return;
   // Wait for the purge to finish before checking or writing the same cache.
   if (type === 'CLEAR_PAE_OFFLINE') {
     if (clearing) { await clearing; return respond(event, 'CLEARED'); }
@@ -235,24 +569,39 @@ async function message(event) {
   }
   if (clearing) await clearing;
   const checking = type === 'CHECK_PAE_OFFLINE';
-  if (checking && !verify) return check(event, homeLang, mode === 'library', false);
-  if (type !== 'CACHE_PAE_OFFLINE' && !checking) return;
+  const saving = type === 'CACHE_PAE_OFFLINE' || type === 'SAVE_PAE_OFFLINE';
+  const removingLang = type === 'REMOVE_PAE_LANG';
+  const removingTrack = type === 'REMOVE_PAE_TRACK';
+  if (safeTrack && mode !== 'library' && (saving || checking)) return;
+  if (removingTrack && !safeTrack) return;
+  if (checking && !verify) return check(event, targetLang, mode === 'library', false, {}, safeTrack);
+  if (!saving && !checking && !removingLang && !removingTrack) return;
   if (activeJob) return respond(event, 'ERROR', { busy: true });
   const token = generation;
   try {
-    activeJob = checking ? check(event, homeLang, mode === 'library', true) : save(event, homeLang, mode === 'library', token);
+    activeJob = checking ? check(event, targetLang, mode === 'library', true, {}, safeTrack) :
+      removingTrack ? removeTrack(event, targetLang, safeTrack, token) :
+      removingLang ? removeLanguage(event, targetLang, mode === 'library', token) :
+      save(event, targetLang, mode === 'library', token, safeTrack);
     await activeJob;
-  } catch (_) {
-    if (token === generation) respond(event, 'ERROR', { lang: homeLang, library: mode === 'library' });
+  } catch (err) {
+    if (token === generation) {
+      respond(event, 'ERROR', {
+        lang: targetLang,
+        library: mode === 'library',
+        ...(safeTrack ? { track: safeTrack } : {}),
+        ...(isQuotaError(err) ? { quota: true } : {})
+      });
+    }
   } finally { activeJob = null; }
   // A failed save may have added files. A full check may have removed a
-  // damaged clip. Passive status requests above never send this signal.
+  // damaged clip. A partial removal may have updated remaining packs.
   if (token === generation) await notifyOtherPages(event, 'CHANGED');
 }
 self.addEventListener('message', event => {
   if (!event.source || !event.source.url || !event.data || (event.origin && event.origin !== base.origin)) return;
   if (!pages.includes(cleanPath(event.source.url))) return;
-  event.waitUntil(message(event).catch(() => respond(event, 'ERROR')));
+  event.waitUntil(message(event).catch(err => respond(event, 'ERROR', isQuotaError(err) ? { quota: true } : {})));
 });
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));

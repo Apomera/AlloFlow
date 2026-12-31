@@ -80,7 +80,13 @@
             "On Saturday at 9:00 a.m."
           ],
           "answerIndex": 0,
-          "rationale": "Friday intake hours are 8:30 a.m. to 12:30 p.m., so 10:00 a.m. is the only open time listed."
+          "rationale": "Friday intake hours are 8:30 a.m. to 12:30 p.m., so 10:00 a.m. is the only open time listed.",
+          "choiceRationales": [
+            "Correct: Friday intake hours run from 8:30 a.m. to 12:30 p.m., so 10:00 a.m. falls squarely inside the open morning window.",
+            "This afternoon time falls outside the Friday schedule, because the Locust Street intake office closes at 12:30 p.m. on Fridays and only stays open into the afternoon Monday through Thursday.",
+            "This early evening time is only available Monday through Thursday when registration runs until 6:30 p.m.; on Fridays the office shuts down at 12:30 p.m. right after lunchtime.",
+            "Weekend registration is not available at all, because the front door notice clearly states that the office is completely closed on both Saturday and Sunday."
+          ]
         },
         {
           "id": "casas-a-02",
@@ -96,13 +102,19 @@
           ],
           "prompt": "Why does the card ask Nadia to arrive at 1:45 p.m.?",
           "choices": [
-            "The clinic closes at 2:00 p.m.",
-            "Interpreters only work before 1:45 p.m.",
-            "She needs to check in 15 minutes before her 2:00 p.m. appointment.",
+            "The clinic closes its desk at 2:00 p.m.",
+            "Medical interpreters leave the clinic at 1:45 p.m.",
+            "Check-in begins 15 minutes before her visit.",
             "She must pick up new medicine bottles at 1:45 p.m."
           ],
           "answerIndex": 2,
-          "rationale": "The card lists Check-In Time as 1:45 p.m. for a 2:00 p.m. appointment (15 minutes early)."
+          "rationale": "The card lists Check-In Time as 1:45 p.m. for a 2:00 p.m. appointment (15 minutes early).",
+          "choiceRationales": [
+            "The reminder card lists 2:00 p.m. as the scheduled medical appointment itself rather than a clinic closing time, so arriving earlier is for registration paperwork before seeing the provider.",
+            "Interpreters are not restricted to morning or early hours on the card; the notice simply instructs patients to call the clinic phone line at least 24 hours ahead to reserve language help.",
+            "Correct: The reminder separates Check-In Time (1:45 p.m.) from the 2:00 p.m. appointment so Nadia can complete registration 15 minutes early.",
+            "The card asks Nadia to bring her current medicine bottles from home so the clinician can review them, not to pick up brand-new prescriptions at the check-in desk."
+          ]
         },
         {
           "id": "casas-a-03",
@@ -124,7 +136,13 @@
             "Mix bleach with ammonia or window cleaner"
           ],
           "answerIndex": 3,
-          "rationale": "The warning states directly: 'Never mix bleach with ammonia or window cleaner' because it creates toxic fumes."
+          "rationale": "The warning states directly: 'Never mix bleach with ammonia or window cleaner' because it creates toxic fumes.",
+          "choiceRationales": [
+            "Wearing nitrile gloves is a mandatory protective step listed on the safety poster, not a prohibited action; staff are instructed to use gloves whenever handling supply room chemicals.",
+            "Keeping every spray bottle properly labeled is explicitly required on the notice so staff know what chemical is inside; failing to label bottles would be unsafe rather than doing it.",
+            "Notifying the floor supervisor promptly about an empty eyewash bottle is required emergency readiness, not a banned action, so responders can refill wash stations before an accident occurs.",
+            "Correct: The notice warns that combining bleach with ammonia or window cleaner creates toxic fumes and must never happen."
+          ]
         },
         {
           "id": "casas-a-04",
@@ -140,13 +158,19 @@
           ],
           "prompt": "Where should a rider board an outbound Route 7 bus on Tuesday at 11:30 a.m.?",
           "choices": [
-            "At the usual Congress St. stop",
-            "At the temporary stop on Spring St. & High St.",
-            "At any stop after 3:00 p.m. only",
-            "Route 7 is canceled all week"
+            "At the regular Congress St. bus stop",
+            "At the temporary Spring St. & High St. stop",
+            "At the Civic Garage entrance after 3:00 p.m.",
+            "Nowhere because Route 7 is canceled Tuesday"
           ],
           "answerIndex": 1,
-          "rationale": "Tuesday at 11:30 a.m. falls inside the Monday–Wednesday 7:00 a.m.–3:00 p.m. detour, so riders board at Spring St. & High St."
+          "rationale": "Tuesday at 11:30 a.m. falls inside the Monday–Wednesday 7:00 a.m.–3:00 p.m. detour, so riders board at Spring St. & High St.",
+          "choiceRationales": [
+            "Water-main repairs close the usual Congress Street outbound stop between 7:00 a.m. and 3:00 p.m. Monday through Wednesday, so buses bypass that street during a Tuesday 11:30 a.m. trip.",
+            "Correct: Tuesday at 11:30 a.m. falls inside the weekday detour window, when outbound Route 1 and Route 7 buses pick up riders at Spring St. & High St.",
+            "Waiting until after 3:00 p.m. would miss the 11:30 a.m. trip entirely, and once 3:00 p.m. arrives regular Congress Street boarding resumes instead of using the Civic Garage detour location.",
+            "Route 7 continues running on Tuesday during the road work; the bulletin announces a temporary street reroute via Spring Street rather than canceling bus service for the week."
+          ]
         },
         {
           "id": "casas-a-05",
@@ -161,13 +185,19 @@
           ],
           "prompt": "According to the notice, what should a tenant do if the apartment heat stops working at 11:00 p.m.?",
           "choices": [
-            "Turn on the kitchen oven with the door open until morning",
-            "Wait until Monday morning to submit a paper letter",
+            "Turn on the kitchen oven with the door open until dawn",
+            "Wait until Monday morning to submit a written repair letter",
             "Place furniture directly against the radiator to trap warmth",
-            "Call the 24-hour maintenance line at (207) 555-0192 right away"
+            "Call the 24-hour maintenance line at (207) 555-0192 now"
           ],
           "answerIndex": 3,
-          "rationale": "The notice instructs tenants to report any heat outage immediately to the 24-hour maintenance line and forbids using ovens or propane heaters."
+          "rationale": "The notice instructs tenants to report any heat outage immediately to the 24-hour maintenance line and forbids using ovens or propane heaters.",
+          "choiceRationales": [
+            "Using a kitchen oven or outdoor propane heater to warm an apartment is explicitly forbidden by the winter reminder because it creates severe fire and carbon monoxide dangers.",
+            "Tenants should not delay reporting a nighttime heating failure until the next business week; Maine habitability rules require 68°F capability and the landlord staffs an around-the-clock line for outages.",
+            "Pushing chairs or sofas against radiator vents blocks heat circulation and creates a fire hazard, which is why the management notice specifically instructs residents to keep vents clear.",
+            "Correct: The winter reminder directs tenants to report any heat outage right away using the 24-hour maintenance phone number."
+          ]
         },
         {
           "id": "casas-a-06",
@@ -183,13 +213,19 @@
           ],
           "prompt": "Elena wants to trade her Friday shift with Sam, who has already worked 36 hours this week. What rule applies?",
           "choices": [
-            "Because an 8-hour shift would push Sam over 40 hours, they need manager pre-approval and supervisor sign-off at least 48 hours ahead.",
-            "They can trade verbally on Thursday night with no form.",
-            "Sam is never allowed to trade shifts with anyone.",
-            "Elena is no longer responsible as soon as Sam sends a text message."
+            "They need manager pre-approval for overtime and 48-hour signed forms.",
+            "They can swap verbally Thursday night since both work under 40 hours.",
+            "Sam cannot take extra shifts after reaching 36 hours in any pay week.",
+            "Elena stops being responsible for the shift once Sam texts his agreement."
           ],
           "answerIndex": 0,
-          "rationale": "Rule 2 requires 48 hours' notice, Rule 3 requires manager pre-approval when a trade exceeds 40 hours, and Rule 4 keeps the original worker responsible until supervisor sign-off."
+          "rationale": "Rule 2 requires 48 hours' notice, Rule 3 requires manager pre-approval when a trade exceeds 40 hours, and Rule 4 keeps the original worker responsible until supervisor sign-off.",
+          "choiceRationales": [
+            "Correct: Taking an 8-hour shift pushes Sam from 36 to 44 hours, triggering Rule 3 manager pre-approval plus Rule 2 written forms 48 hours ahead and Rule 4 supervisor sign-off.",
+            "Rule 2 requires a signed Shift-Swap Form at least 48 hours in advance rather than an informal verbal trade the night before, and adding Friday hours also puts Sam over the 40-hour overtime limit.",
+            "The policy does not ban employees at 36 hours from trading shifts altogether; Rule 3 permits trades that exceed 40 weekly hours as long as a manager grants pre-approval beforehand.",
+            "Rule 4 makes clear that a coworker text message does not transfer accountability; the originally scheduled staff member remains responsible until the supervisor actually signs the form."
+          ]
         },
         {
           "id": "casas-a-07",
@@ -204,13 +240,19 @@
           ],
           "prompt": "A newly hired full-time worker has been employed for 60 calendar days and has accrued 6 hours of leave. What does the policy allow?",
           "choices": [
-            "The worker may only use earned paid leave with a hospital note.",
-            "The worker does not earn any hours until after 120 days.",
-            "The worker has already begun accruing leave, but cannot use it until completing 120 calendar days of employment.",
-            "The worker can earn up to 120 hours of paid leave in one year."
+            "The worker can spend accrued hours now if a clinic signs a doctor note.",
+            "The worker earns no paid leave hours until reaching 120 calendar days on the job.",
+            "The worker accrues leave now, but must complete 120 calendar days to use it.",
+            "The worker can carry and earn up to 120 paid leave hours during the first year."
           ],
           "answerIndex": 2,
-          "rationale": "Accrual begins on day one, up to 40 hours per year, and use begins after 120 calendar days of employment."
+          "rationale": "Accrual begins on day one, up to 40 hours per year, and use begins after 120 calendar days of employment.",
+          "choiceRationales": [
+            "Submitting a medical note does not shorten the waiting period; although leave can eventually be used for any personal or health reason, employees must finish 120 calendar days before using hours.",
+            "Accrual starts on the very first day of employment at 1 hour earned per 40 hours worked, so a 60-day employee has legitimately accumulated time even though the waiting period for usage is still active.",
+            "Correct: Under Maine Earned Paid Leave, hours accrue from day one, while using accrued leave begins after 120 calendar days of employment.",
+            "The annual accrual cap in the handbook excerpt is 40 hours per year rather than 120 hours; the number 120 refers to the calendar-day waiting period before an employee may use earned time."
+          ]
         },
         {
           "id": "casas-a-08",
@@ -225,13 +267,19 @@
           ],
           "prompt": "Which applicant action would violate the voucher funding procedure?",
           "choices": [
-            "Completing the intake assessment and CareerCenter orientation first",
-            "Paying tuition out-of-pocket before receiving the written authorization letter",
-            "Conducting two informational interviews with Portland employers",
-            "Using an authorized voucher for CDL-B tuition and exam fees"
+            "Completing the intake assessment and CareerCenter orientation",
+            "Paying tuition out-of-pocket before getting written authorization",
+            "Conducting two informational interviews with Portland area employers",
+            "Using an approved training voucher for CDL-B tuition and exam fees"
           ],
           "answerIndex": 1,
-          "rationale": "The memo explicitly warns that vouchers are paid directly to the training provider and students should never pay out-of-pocket before written authorization."
+          "rationale": "The memo explicitly warns that vouchers are paid directly to the training provider and students should never pay out-of-pocket before written authorization.",
+          "choiceRationales": [
+            "Finishing the intake assessment and CareerCenter orientation is a mandatory eligibility step listed in the memo before funding approval, so doing both follows procedure rather than breaking it.",
+            "Correct: Vouchers are paid directly to approved providers, and the memo warns students not to pay out-of-pocket prior to receiving written authorization.",
+            "Completing two employer informational interviews is explicitly listed as one of the three prerequisite tasks applicants must submit before the CareerCenter authorizes training funds.",
+            "CDL-B is named as an eligible high-demand Maine occupation whose tuition and exam fees are covered once written voucher authorization has been granted."
+          ]
         },
         {
           "id": "casas-a-09",
@@ -245,13 +293,19 @@
           "audioText": "Hello Portland Adult Education students. Because of heavy snow today, all evening classes at 14 Locust Street are canceled for tonight, Wednesday. Morning classes are expected to reopen tomorrow, Thursday, at nine a.m. Please check the snow hotline at 207-555-0108 after seven a.m. tomorrow before traveling.",
           "prompt": "What should an evening student do based on this voicemail?",
           "choices": [
-            "Go to 14 Locust Street at 6:00 p.m. tonight",
-            "Attend class on Saturday morning instead",
-            "Call the hotline tonight at midnight",
-            "Stay home tonight because Wednesday evening classes are canceled"
+            "Go to 14 Locust Street for evening class at 6:00 p.m.",
+            "Attend a makeup evening class on Saturday morning instead",
+            "Call the snow hotline at midnight for evening class news",
+            "Stay home tonight while evening classes are canceled"
           ],
           "answerIndex": 3,
-          "rationale": "The message states that all Wednesday evening classes at 14 Locust Street are canceled due to heavy snow."
+          "rationale": "The message states that all Wednesday evening classes at 14 Locust Street are canceled due to heavy snow.",
+          "choiceRationales": [
+            "Traveling to the Locust Street campus tonight would lead to a locked building, because heavy snow caused Portland Adult Education to cancel all Wednesday evening classes.",
+            "The recorded announcement mentions morning classes reopening tomorrow, Thursday at 9:00 a.m., and makes no mention of moving tonight’s session to a Saturday makeup class.",
+            "The voicemail advises checking the snow hotline after 7:00 a.m. tomorrow morning before Thursday travel, not calling at midnight when Wednesday evening classes are already called off.",
+            "Correct: The announcement clearly tells students that all Wednesday evening classes at 14 Locust Street are canceled due to heavy snow."
+          ]
         },
         {
           "id": "casas-a-10",
@@ -271,7 +325,13 @@
             "7:00 p.m., copay $0"
           ],
           "answerIndex": 0,
-          "rationale": "The pharmacist says the counter closes tonight at 7:00 p.m. and the copay is $4."
+          "rationale": "The pharmacist says the counter closes tonight at 7:00 p.m. and the copay is $4.",
+          "choiceRationales": [
+            "Correct: Congress Street Pharmacy states it closes tonight at 7:00 p.m. and Marcus owes a $4 copay.",
+            "This option understates the closing hour by two full hours and mishears four dollars as fourteen dollars; the voicemail explicitly states seven p.m. and a four-dollar copay.",
+            "Arriving at 8:00 p.m. would be an hour too late because the drive-up and walk-in counter closes at 7:00 p.m., even though the $4 copay figure matches the message.",
+            "While 7:00 p.m. is the right closing time, the pharmacist specifically informs Marcus that a $4 copay is due at pickup rather than zero dollars."
+          ]
         },
         {
           "id": "casas-a-11",
@@ -291,7 +351,13 @@
             "Whenever the clipboard is stored in the office"
           ],
           "answerIndex": 1,
-          "rationale": "The supervisor instructs staff to reject and log any milk delivery measuring above 41°F."
+          "rationale": "The supervisor instructs staff to reject and log any milk delivery measuring above 41°F.",
+          "choiceRationales": [
+            "Unloading at the side alley door at 8:30 a.m. is the approved schedule adjustment for today’s late truck, not a food-safety violation that requires refusing the shipment.",
+            "Correct: The supervisor tells kitchen staff to measure milk temperatures before signing and reject anything warmer than 41°F.",
+            "A late arrival changes where and when the crew unloads the truck—forty minutes late at the side door—but lateness alone is not the criterion for rejecting dairy products.",
+            "The clipboard is used to log rejected temperatures rather than serving as a rejection trigger itself; staff reject dairy only when the thermometer reading exceeds safe cold-holding limits."
+          ]
         },
         {
           "id": "casas-a-12",
@@ -305,13 +371,19 @@
           "audioText": "Welcome everyone to the Greater Portland Hiring Fair. General employer booths are open in the main hall until three p.m. If you brought a printed resume and want a ten-minute practice review first, stop by the NMRC coach table near Entrance B. Healthcare employers conducting on-the-spot CNA and dietary interviews are located upstairs in Room 204—sign up on the clipboard there before one-thirty p.m.",
           "prompt": "Where should a CNA applicant go before 1:30 p.m. for an on-the-spot interview?",
           "choices": [
-            "The main hall after 3:00 p.m.",
-            "The parking lot outside Entrance B",
-            "Upstairs in Room 204 to sign up on the clipboard",
-            "14 Locust Street intake office"
+            "The main hall employer booths after 3:00 p.m.",
+            "The NMRC resume coach table near Entrance B",
+            "Upstairs in Room 204 to sign the clipboard",
+            "The 14 Locust Street adult education office"
           ],
           "answerIndex": 2,
-          "rationale": "Healthcare employers doing on-the-spot CNA and dietary interviews are upstairs in Room 204, with sign-up before 1:30 p.m."
+          "rationale": "Healthcare employers doing on-the-spot CNA and dietary interviews are upstairs in Room 204, with sign-up before 1:30 p.m.",
+          "choiceRationales": [
+            "General employer booths in the main hall close at 3:00 p.m. and are not where healthcare recruiters conduct same-day CNA interviews, which require signing up before 1:30 p.m.",
+            "The NMRC coach table near Entrance B offers quick 10-minute printed resume reviews before you meet employers, whereas on-the-spot CNA interviews are held upstairs.",
+            "Correct: Healthcare employers holding on-the-spot CNA and dietary interviews are upstairs in Room 204 with clipboard sign-up before 1:30 p.m.",
+            "Although Portland Adult Education operates at 14 Locust Street, this hiring fair and its live healthcare interviews take place at the Portland Expo building rather than the intake office."
+          ]
         },
         {
           "id": "casas-a-13",
@@ -332,7 +404,13 @@
             "$40.00"
           ],
           "answerIndex": 0,
-          "rationale": "40 single rides cost 40 × $2.00 = $80.00. Subtracting the $60.00 Monthly Pass saves $80.00 − $60.00 = $20.00."
+          "rationale": "40 single rides cost 40 × $2.00 = $80.00. Subtracting the $60.00 Monthly Pass saves $80.00 − $60.00 = $20.00.",
+          "choiceRationales": [
+            "Correct: Paying $2.00 per ride for 40 rides totals $80.00, so buying the $60.00 Monthly Pass saves $20.00.",
+            "This figure matches the price of one 10-Ride Pass ($18.00) rather than the savings between 40 single rides ($80.00) and the $60.00 Monthly Pass, which equals $20.00.",
+            "Twelve dollars represents the difference between buying four 10-Ride Passes ($72.00) and the $60.00 Monthly Pass, whereas the question compares the Monthly Pass against $2.00 single rides ($80.00).",
+            "Forty dollars confuses the total number of monthly trips (40 rides) with the dollar savings; you must multiply 40 rides by $2.00 to get $80.00 before subtracting the $60.00 pass."
+          ]
         },
         {
           "id": "casas-a-14",
@@ -353,7 +431,13 @@
             "$931.00"
           ],
           "answerIndex": 3,
-          "rationale": "Regular pay: 40 × $19.00 = $760.00. Overtime pay: 6 × $28.50 = $171.00. Total gross pay = $760.00 + $171.00 = $931.00."
+          "rationale": "Regular pay: 40 × $19.00 = $760.00. Overtime pay: 6 × $28.50 = $171.00. Total gross pay = $760.00 + $171.00 = $931.00.",
+          "choiceRationales": [
+            "This amount multiplies all 46 hours by the $19.00 regular rate ($874.00) and forgets to pay the 1.5x overtime rate ($28.50/hr) for the 6 hours worked above 40.",
+            "Calculating $912.00 gives the worker only 4 overtime hours at the premium rate instead of 6, leaving $19.00 of earned overtime pay unaccounted for on a 46-hour paystub.",
+            "This overstated total adds $38.00 too much—equivalent to counting 4 extra overtime hours or applying too high a multiplier—whereas 40 regular hours ($760) plus 6 overtime hours ($171) equals $931.",
+            "Correct: 40 regular hours at $19.00 ($760.00) plus 6 overtime hours at $28.50 ($171.00) equals $931.00 gross pay."
+          ]
         },
         {
           "id": "casas-a-15",
@@ -372,7 +456,13 @@
             "$0.55 per pound"
           ],
           "answerIndex": 1,
-          "rationale": "Brand A costs $7.50 ÷ 5 = $1.50/lb. Brand B costs $13.00 ÷ 10 = $1.30/lb. The difference is $1.50 − $1.30 = $0.20 per pound."
+          "rationale": "Brand A costs $7.50 ÷ 5 = $1.50/lb. Brand B costs $13.00 ÷ 10 = $1.30/lb. The difference is $1.50 − $1.30 = $0.20 per pound.",
+          "choiceRationales": [
+            "Fifteen cents understates the unit-price difference by five cents; dividing each bag price by its weight gives $1.50 per pound for Brand A and $1.30 per pound for Brand B.",
+            "Correct: Brand A is $1.50/lb ($7.50 ÷ 5) and Brand B is $1.30/lb ($13.00 ÷ 10), so Brand B saves $0.20 per pound.",
+            "Twenty-five cents overstates the savings by miscalculating Brand B’s unit price as $1.25 per pound instead of dividing $13.00 accurately by 10 pounds to get $1.30 per pound.",
+            "Fifty-five cents divides the $5.50 gap in total bag prices ($13.00 minus $7.50) by 10 pounds without accounting for the fact that the two bags hold different weights."
+          ]
         },
         {
           "id": "casas-a-16",
@@ -392,7 +482,13 @@
             "6 days"
           ],
           "answerIndex": 2,
-          "rationale": "Daily volume is 4 × 7.5 mL = 30 mL per day. Dividing 120 mL ÷ 30 mL/day = 4 full days."
+          "rationale": "Daily volume is 4 × 7.5 mL = 30 mL per day. Dividing 120 mL ÷ 30 mL/day = 4 full days.",
+          "choiceRationales": [
+            "Three days would use only 90 mL of suspension (3 days times 30 mL per day), leaving 30 mL—an entire fourth day of medication—still remaining inside the 120 mL bottle.",
+            "Five days requires 150 mL total (5 times 30 mL per day), which exceeds the 120 mL bottle volume by one full day of doses.",
+            "Correct: Four daily doses of 7.5 mL equal 30 mL per day, and 120 mL divided by 30 mL per day lasts exactly 4 full days.",
+            "Six days assumes only 20 mL per day—or mistakenly divides 120 by 20 instead of multiplying 4 doses by 7.5 mL to get 30 mL used each day."
+          ]
         },
         {
           "id": "casas-a-17",
@@ -413,7 +509,13 @@
             "$640.00"
           ],
           "answerIndex": 3,
-          "rationale": "Total monthly housing cost is $1,650 + $180 + $90 = $1,920. Divided by 3 roommates: $1,920 ÷ 3 = $640.00 each."
+          "rationale": "Total monthly housing cost is $1,650 + $180 + $90 = $1,920. Divided by 3 roommates: $1,920 ÷ 3 = $640.00 each.",
+          "choiceRationales": [
+            "This figure divides only the $1,650.00 monthly rent by 3 roommates ($550.00 each) and forgets to include the shared $180.00 heating oil budget and $90.00 electricity bill.",
+            "Dividing rent plus heating oil ($1,830.00) by 3 gives $610.00, which leaves out each roommate’s $30.00 share of the $90.00 monthly electricity bill.",
+            "This amount overcharges each roommate by $30.00, as if electricity were counted twice ($2,010 divided by 3), whereas the three combined bills total exactly $1,920.00.",
+            "Correct: Adding rent ($1,650), heating oil ($180), and electricity ($90) gives $1,920.00, which splits to $640.00 per roommate."
+          ]
         },
         {
           "id": "casas-a-18",
@@ -433,7 +535,13 @@
             "$1,061.25"
           ],
           "answerIndex": 0,
-          "rationale": "Total deductions = $104.50 + $46.25 + $79.36 + $18.56 + $16.33 = $265.00. Net pay = $1,280.00 − $265.00 = $1,015.00."
+          "rationale": "Total deductions = $104.50 + $46.25 + $79.36 + $18.56 + $16.33 = $265.00. Net pay = $1,280.00 − $265.00 = $1,015.00.",
+          "choiceRationales": [
+            "Correct: All five deductions sum to $265.00, leaving $1,280.00 − $265.00 = $1,015.00 in take-home net pay.",
+            "This lower total subtracts $30.00 too much from gross pay, typically from a carrying mistake when adding the five dollar-and-cent deduction lines together.",
+            "This result leaves out the $16.33 dental plan deduction, subtracting only the four tax lines ($248.67) from the $1,280.00 gross pay instead of all five deductions.",
+            "This higher balance omits the $46.25 Maine state income tax deduction when totaling withholdings, leaving the worker’s estimated take-home pay $46.25 too high."
+          ]
         },
         {
           "id": "casas-a-19",
@@ -453,7 +561,13 @@
             "7:43 a.m. (55 minutes)"
           ],
           "answerIndex": 2,
-          "rationale": "The bus ride from 6:48 a.m. to 7:22 a.m. is 34 minutes. Adding an 11-minute walk gives 45 minutes total and arrival at 7:33 a.m."
+          "rationale": "The bus ride from 6:48 a.m. to 7:22 a.m. is 34 minutes. Adding an 11-minute walk gives 45 minutes total and arrival at 7:33 a.m.",
+          "choiceRationales": [
+            "Arriving at 7:31 a.m. counts only 9 minutes for the walk from Monument Square instead of 11 minutes, making both the arrival time and total trip duration 2 minutes too short.",
+            "Arriving at 7:35 a.m. adds 13 minutes to the 7:22 a.m. bus arrival instead of the 11-minute walk listed on the timetable, overstating the commute by 2 minutes.",
+            "Correct: The bus ride from 6:48 a.m. to 7:22 a.m. takes 34 minutes, and adding the 11-minute walk gives 45 minutes total (7:33 a.m.).",
+            "Arriving at 7:43 a.m. adds 21 minutes after 7:22 a.m. (an extra 10 minutes), double-counting walking time rather than adding 11 minutes to 7:22 a.m."
+          ]
         },
         {
           "id": "casas-a-20",
@@ -473,7 +587,13 @@
             "8.5%"
           ],
           "answerIndex": 1,
-          "rationale": "Percent increase = $105 ÷ $1,400 = 0.075, which is 7.5%."
+          "rationale": "Percent increase = $105 ÷ $1,400 = 0.075, which is 7.5%.",
+          "choiceRationales": [
+            "A 6.5% raise on $1,400.00 would be only $91.00 per month (0.065 times 1,400), which is $14.00 lower than the proposed $105.00 monthly increase.",
+            "Correct: Dividing the $105.00 raise by the original $1,400.00 rent yields 0.075, which equals a 7.5% increase.",
+            "Dividing $105.00 by the new rent of $1,505.00 produces roughly 7.0% (6.98%), a classic error; percent increase is calculated by dividing the raise by the original $1,400.00 rent.",
+            "An 8.5% increase on $1,400.00 would add $119.00 per month (0.085 times 1,400), which overstates the actual $105.00 rent raise by $14.00."
+          ]
         }
       ]
     },
@@ -495,13 +615,19 @@
           ],
           "prompt": "What two items should a Portland resident bring to get a free library card?",
           "choices": [
-            "A photo ID and a piece of mail with their Portland address",
-            "Two library books and $10 cash",
-            "A passport and a bus pass only",
-            "A letter from an employer in another state"
+            "A photo ID and mail showing a Portland address",
+            "Two Portland library books and a $10 cash fee",
+            "A valid passport and a Portland METRO bus pass",
+            "A Portland utility receipt and a work contract"
           ],
           "answerIndex": 0,
-          "rationale": "The sign lists 1 Photo ID plus 1 piece of mail showing a Portland address."
+          "rationale": "The sign lists 1 Photo ID plus 1 piece of mail showing a Portland address.",
+          "choiceRationales": [
+            "Correct: The Portland Public Library sign asks residents to bring 1 photo ID plus 1 piece of mail showing their Portland address.",
+            "Library cards are completely free for Portland residents and workers—no $10 cash fee is charged—and you do not bring books from home to open a new account.",
+            "While a passport can count as a photo ID, a bus pass does not verify a home street address; the sign specifically requests a piece of mail displaying your Portland address.",
+            "An employer work contract is not listed as the required photo identification on the sign; applicants must show one photo ID alongside proof of their local address."
+          ]
         },
         {
           "id": "casas-b-02",
@@ -522,7 +648,13 @@
             "It is washed and returned to the break table."
           ],
           "answerIndex": 2,
-          "rationale": "The notice states that every Friday at 4:00 p.m., unlabeled food or containers older than 3 days will be thrown away."
+          "rationale": "The notice states that every Friday at 4:00 p.m., unlabeled food or containers older than 3 days will be thrown away.",
+          "choiceRationales": [
+            "The break room sign never mentions moving unclaimed lunches to a manager’s office for safekeeping; any unlabeled containers left during the Friday clean-out are discarded.",
+            "Food without a name and date is not held over the weekend until Monday; the refrigerator clean-out occurs every Friday afternoon at 4:00 p.m. sharp.",
+            "Correct: The break room policy states that every Friday at 4:00 p.m., unlabeled food or containers over 3 days old are thrown away.",
+            "Staff do not wash and return unlabeled lunch containers to the break table; containers lacking a name and date are disposed of during the weekly Friday clean-out."
+          ]
         },
         {
           "id": "casas-b-03",
@@ -537,13 +669,19 @@
           ],
           "prompt": "Why should a person check the label of their headache pills before taking this cold medicine?",
           "choices": [
-            "Because cold medicine cannot be taken during the daytime",
-            "To see if the headache pills cost less money",
-            "To make sure they take at least 6 doses in 24 hours",
-            "To make sure they do not accidentally take two medicines containing acetaminophen"
+            "Because daytime cold liquid should not be taken before evening",
+            "To compare the price per dose with over-the-counter pain pills",
+            "To verify they take at least six full doses within 24 hours",
+            "To avoid doubling up on medicines that contain acetaminophen"
           ],
           "answerIndex": 3,
-          "rationale": "The Drug Facts warning states not to use this medicine with any other product containing acetaminophen to avoid liver overdose."
+          "rationale": "The Drug Facts warning states not to use this medicine with any other product containing acetaminophen to avoid liver overdose.",
+          "choiceRationales": [
+            "This product is specifically labeled as daytime liquid for use during waking hours, so timing of day is not why a shopper must check other pain relievers before combining them.",
+            "The Drug Facts box focuses on safe active-ingredient limits rather than retail pricing, so comparing cost per dose does not address the safety warning on the bottle.",
+            "Taking six doses in 24 hours would actually violate the dosing cap, since the label explicitly warns users not to exceed 4 doses (120 mL) in any 24-hour period.",
+            "Correct: Each dose contains 650 mg of acetaminophen, and the warning forbids taking it with any other acetaminophen product."
+          ]
         },
         {
           "id": "casas-b-04",
@@ -565,7 +703,13 @@
             "Bus pickup stays at 7:25 a.m., and dismissal is 2 hours early."
           ],
           "answerIndex": 1,
-          "rationale": "Morning pickups shift 2 hours later (7:25 a.m. → 9:25 a.m.), while K–12 dismissal times remain unchanged (2:40 p.m.)."
+          "rationale": "Morning pickups shift 2 hours later (7:25 a.m. → 9:25 a.m.), while K–12 dismissal times remain unchanged (2:40 p.m.).",
+          "choiceRationales": [
+            "While the morning bus pickup shifts two hours later to 9:25 a.m., K–12 dismissal does not shift later; the protocol states afternoon dismissal remains at the normal 2:40 p.m. time.",
+            "Correct: A 2-hour delay moves the 7:25 a.m. bus pickup to 9:25 a.m. while keeping K–12 dismissal unchanged at 2:40 p.m.",
+            "Only morning Pre-K classes are canceled on a 2-hour delay day; elementary grades K–5, including 4th grade, still attend school on the delayed opening schedule.",
+            "A 2-hour delay shifts morning arrival later rather than leaving morning pickup unchanged, and dismissal stays on the normal schedule instead of releasing students two hours early."
+          ]
         },
         {
           "id": "casas-b-05",
@@ -580,13 +724,19 @@
           ],
           "prompt": "What is the best step for a customer who cannot pay the full $134.80 bill by February 19?",
           "choices": [
-            "Ignore the statement until April 16",
-            "Cancel electricity service for the winter",
-            "Mail $10 cash without an account number",
-            "Call Customer Care at (207) 555-0164 before Feb 19 to arrange a payment plan and explore LIHEAP assistance"
+            "Wait until winter protection ends on April 16 to call Customer Care",
+            "Ask Customer Care to cancel electric service for the winter months",
+            "Mail a $10 cash payment without listing an account number",
+            "Call Customer Care before Feb 19 for a payment plan and LIHEAP info"
           ],
           "answerIndex": 3,
-          "rationale": "The bill recommends calling Customer Care before the due date to arrange a payment plan and noting LIHEAP assistance through the Community Action Agency."
+          "rationale": "The bill recommends calling Customer Care before the due date to arrange a payment plan and noting LIHEAP assistance through the Community Action Agency.",
+          "choiceRationales": [
+            "Ignoring the bill until April 16 lets unpaid charges pile up and risks disconnection once winter protection ends, instead of arranging affordable payments before the due date.",
+            "Shutting off winter electricity in Maine would leave a household without power and heating controls; the utility note offers payment plans and fuel assistance to keep service active.",
+            "Sending cash through the mail without an account number prevents the utility from crediting the right household and fails to establish a formal payment arrangement.",
+            "Correct: The statement advises calling Customer Care before the February 19 due date to set up a payment plan and exploring LIHEAP assistance."
+          ]
         },
         {
           "id": "casas-b-06",
@@ -608,7 +758,13 @@
             "Drive a forklift even without certification"
           ],
           "answerIndex": 0,
-          "rationale": "55 pounds falls in the 41–75 lb tier, which requires a two-person team lift or hand truck."
+          "rationale": "55 pounds falls in the 41–75 lb tier, which requires a two-person team lift or hand truck.",
+          "choiceRationales": [
+            "Correct: At 55 pounds, the box sits inside the 41–75 lb tier, which requires a two-person team lift or a hand truck.",
+            "SOP #12 sets the single-person manual lifting maximum at 40 pounds, so lifting a 55-pound seafood box alone violates safety rules and risks serious back injury.",
+            "Leaving shrink-wrap on aisle floors creates a slip-and-trip hazard that SOP #12 orders workers to clear immediately, rather than dragging heavy boxes across debris.",
+            "A forklift is designated for loads above 75 pounds and may be driven only by a certified operator; operating one without certification is a major warehouse violation."
+          ]
         },
         {
           "id": "casas-b-07",
@@ -623,13 +779,19 @@
           ],
           "prompt": "A tenant with a 1-year written lease moves out cleanly on June 30, leaving only slight carpet wear in the hallway. What does Maine law require?",
           "choices": [
-            "The landlord may keep half the deposit for normal carpet wear.",
-            "The landlord has 90 days to decide whether to return the deposit.",
-            "The landlord must return the full deposit within 30 days because normal wear and tear cannot be deducted.",
-            "Only month-to-month tenants are allowed to receive deposits back."
+            "The landlord may withhold half the deposit for hallway wear.",
+            "The landlord has 90 calendar days to decide on the deposit.",
+            "The landlord must return the full deposit within 30 days.",
+            "Month-to-month tenants are the sole renters due a deposit back."
           ],
           "answerIndex": 2,
-          "rationale": "Written leases carry a 30-day return deadline, and landlords cannot deduct for ordinary wear and tear."
+          "rationale": "Written leases carry a 30-day return deadline, and landlords cannot deduct for ordinary wear and tear.",
+          "choiceRationales": [
+            "Maine tenant law explicitly prohibits landlords from keeping any part of a security deposit for ordinary wear and tear such as slight hallway carpet wear or minor nail holes.",
+            "Ninety days is three times the legal window; for a written residential lease in Maine, landlords have 30 days—not 90—to return the deposit or send an itemized list of lawful deductions.",
+            "Correct: Written leases carry a 30-day deposit return deadline, and normal carpet wear cannot be deducted under Maine law.",
+            "Both written-lease tenants and month-to-month tenants at will are entitled to deposit returns; the only difference is the deadline—30 days for written leases versus 21 days for month-to-month."
+          ]
         },
         {
           "id": "casas-b-08",
@@ -643,13 +805,19 @@
           ],
           "prompt": "A student has a 95% classroom average but submits their TB test results 4 business days before clinicals start. What is the likely outcome?",
           "choices": [
-            "Their high classroom average automatically waives the TB requirement.",
-            "Their clinical placement will be deferred to the next cohort because the file was incomplete past the 10-business-day deadline.",
-            "They are permanently barred from becoming a CNA in Maine.",
-            "They can begin clinicals immediately and turn in background clearance next month."
+            "Their 95% classroom grade waives the TB rule for this clinical cohort.",
+            "Clinical placement defers to the next cohort for a late TB file.",
+            "The trainee is barred from future Maine CNA clinical programs.",
+            "They start clinical shifts on time and submit background forms later."
           ],
           "answerIndex": 1,
-          "rationale": "The memo explicitly states that incomplete files submitted fewer than 10 business days before clinical start defer placement to the next cohort regardless of classroom grades."
+          "rationale": "The memo explicitly states that incomplete files submitted fewer than 10 business days before clinical start defer placement to the next cohort regardless of classroom grades.",
+          "choiceRationales": [
+            "The placement memo specifically warns that even classroom grades above 90% do not override missing credentialing paperwork once the 10-business-day cutoff has passed.",
+            "Correct: Submitting required TB screening only 4 business days before start misses the 10-business-day deadline and defers placement to the next cohort.",
+            "Missing the paperwork deadline delays clinical rotation to the next scheduled cohort rather than permanently disqualifying the student from Maine CNA training.",
+            "Partner hospitals require completed TB screening, flu documentation, and Maine DHHS background clearance at least 10 business days before clinical shifts begin, not after starting."
+          ]
         },
         {
           "id": "casas-b-09",
@@ -669,7 +837,13 @@
             "Monday at 1:30 p.m."
           ],
           "answerIndex": 3,
-          "rationale": "The office moved Thursday's 10:00 a.m. visit to Monday at 1:30 p.m."
+          "rationale": "The office moved Thursday's 10:00 a.m. visit to Monday at 1:30 p.m.",
+          "choiceRationales": [
+            "Thursday at 10:00 a.m. was Amina’s original cleaning slot before the hygienist called out sick, so going at that time would mean arriving for a canceled appointment.",
+            "The dental office did not mention Friday anywhere in the voicemail; the staff reassigned the cleaning to the beginning of the next week on Monday afternoon.",
+            "While the rescheduled day is indeed Monday, the voicemail moved the time to 1:30 p.m. in the afternoon rather than keeping the old 10:00 a.m. morning hour.",
+            "Correct: Bayside Community Dental moved Amina’s visit from Thursday morning to Monday at 1:30 p.m."
+          ]
         },
         {
           "id": "casas-b-10",
@@ -689,7 +863,13 @@
             "Bay 1"
           ],
           "answerIndex": 0,
-          "rationale": "Because of maintenance on Bay 3, the 4:15 p.m. Route 2 bus boards at Bay 5."
+          "rationale": "Because of maintenance on Bay 3, the 4:15 p.m. Route 2 bus boards at Bay 5.",
+          "choiceRationales": [
+            "Correct: Because Bay 3 is undergoing maintenance, the 4:15 p.m. Route 2 bus toward Riverton temporarily boards at Bay 5.",
+            "The transit announcement does not assign any bus to Bay 2; riders confused the route number (Route 2) with the platform bay number instead of heading to Bay 5.",
+            "Bay 3 is the normal Route 2 platform, which is closed for maintenance during this announcement; waiting at Bay 3 would cause the rider to miss the Riverton bus.",
+            "Bay 1 is where Route 9B continues to board on its normal platform, not the relocated boarding bay for the 4:15 p.m. Route 2 trip."
+          ]
         },
         {
           "id": "casas-b-11",
@@ -703,13 +883,19 @@
           "audioText": "Congratulations on your job offer at Casco Senior Living, Jean. Orientation starts Tuesday at eight a.m. in the Cedar Conference Room. To complete your federal I-9 employment form on day one, please bring either your unexpired passport or your permanent resident card, or both your Maine driver's license and Social Security card. Photocopies cannot be accepted.",
           "prompt": "Why does HR remind Jean not to bring photocopies?",
           "choices": [
-            "Because orientation was canceled",
-            "Because original unexpired identity and work-authorization documents are required for federal Form I-9 verification",
-            "Because the Cedar Conference Room has no chairs",
-            "Because HR only accepts expired passports"
+            "Because Tuesday orientation in the Cedar Room moved online",
+            "Because federal Form I-9 requires original unexpired documents",
+            "Because the HR office scanner is out of service until next week",
+            "Because staff must mail certified copies to Social Security"
           ],
           "answerIndex": 1,
-          "rationale": "HR specifies that original unexpired I-9 documents are required on day one and photocopies cannot be accepted."
+          "rationale": "HR specifies that original unexpired I-9 documents are required on day one and photocopies cannot be accepted.",
+          "choiceRationales": [
+            "Orientation is still taking place in person on Tuesday at 8:00 a.m. in the Cedar Conference Room, so remote scheduling is not the reason photocopies are disallowed.",
+            "Correct: Federal Form I-9 employment verification requires inspecting original, unexpired identity and work-authorization documents on day one.",
+            "Equipment repair is never mentioned in the HR voicemail; employers refuse photocopies because federal employment verification rules mandate examining authentic physical documents.",
+            "New hires present their original documents directly to HR during onboarding rather than mailing certified copies away to the Social Security office."
+          ]
         },
         {
           "id": "casas-b-12",
@@ -723,13 +909,19 @@
           "audioText": "A reminder from Portland Public Works. Curbside trash must be placed in official City of Portland purple bags and set out by six-thirty a.m. on your pickup day. Clean cardboard, metal cans, and numbered plastic bottles go loose—never inside plastic bags—in your blue recycling cart. Plastic grocery bags jam the sorting machines and should be returned to supermarket drop-off bins.",
           "prompt": "Which item should be placed LOOSE in the blue recycling cart?",
           "choices": [
-            "Household trash tied inside a purple city bag",
-            "Plastic grocery bags full of cans",
-            "Clean flattened cardboard and rinsed metal cans (not bagged)",
-            "Food scraps wrapped in foil"
+            "Household trash sealed in an official purple bag",
+            "Plastic grocery bags tied shut around rinsed cans",
+            "Clean flattened cardboard and rinsed metal cans",
+            "Leftover kitchen food scraps wrapped in tin foil"
           ],
           "answerIndex": 2,
-          "rationale": "Clean cardboard, metal cans, and numbered plastic bottles go loose (not inside plastic bags) in the blue recycling cart."
+          "rationale": "Clean cardboard, metal cans, and numbered plastic bottles go loose (not inside plastic bags) in the blue recycling cart.",
+          "choiceRationales": [
+            "Official City of Portland purple bags are designated for curbside household trash pickup rather than the blue recycling cart, and recyclables must never be bagged.",
+            "Portland Public Works specifically warns against putting plastic grocery bags inside the blue recycling cart because thin film bags jam the facility’s sorting machinery.",
+            "Correct: Clean cardboard, rinsed metal cans, and numbered plastic bottles belong loose (unbagged) in the blue recycling cart.",
+            "Food scraps and soiled foil contaminate paper and metal recycling streams and belong in compost or curbside purple trash bags instead of the blue recycling cart."
+          ]
         },
         {
           "id": "casas-b-13",
@@ -749,7 +941,13 @@
             "$68.00"
           ],
           "answerIndex": 0,
-          "rationale": "Maine sales tax applies only to the $20.00 cleaning supplies: $20.00 × 0.055 = $1.10. Total = $42.50 + $20.00 + $1.10 = $63.60."
+          "rationale": "Maine sales tax applies only to the $20.00 cleaning supplies: $20.00 × 0.055 = $1.10. Total = $42.50 + $20.00 + $1.10 = $63.60.",
+          "choiceRationales": [
+            "Correct: Maine’s 5.5% sales tax applies only to the $20.00 cleaning supplies ($1.10 tax), making $42.50 + $20.00 + $1.10 = $63.60.",
+            "This subtotal simply adds the $42.50 groceries and $20.00 cleaning supplies without charging the required 5.5% Maine sales tax ($1.10) on the taxable household items.",
+            "Calculating $65.94 applies 5.5% sales tax ($3.44) to the entire $62.50 cart, forgetting that grocery staples like produce, milk, and bread are tax-exempt in Maine.",
+            "This inflated total treats 5.5% as if it were a flat $5.50 fee added onto $62.50 rather than multiplying 0.055 by the $20.00 taxable cleaning supplies."
+          ]
         },
         {
           "id": "casas-b-14",
@@ -769,7 +967,13 @@
             "$738.00"
           ],
           "answerIndex": 3,
-          "rationale": "Combined night-shift hourly rate is $18.00 + $2.50 = $20.50/hr. Multiplying 36 × $20.50 = $738.00."
+          "rationale": "Combined night-shift hourly rate is $18.00 + $2.50 = $20.50/hr. Multiplying 36 × $20.50 = $738.00.",
+          "choiceRationales": [
+            "This figure multiplies 36 hours by only the $18.00 base wage ($648.00) and completely leaves out the $2.50 per hour night-shift differential ($90.00 extra).",
+            "This result adds only $1.50 per hour instead of $2.50 per hour to the base wage (36 times $19.50 = $702.00), underpaying the worker by $36.00 for the week.",
+            "Multiplying 36 hours by $21.00 gives $756.00, which overstates the combined hourly rate by $0.50 per hour compared to $18.00 plus $2.50 ($20.50/hr).",
+            "Correct: Adding the $2.50/hr differential to the $18.00/hr base gives $20.50/hr, and 36 hours × $20.50/hr = $738.00."
+          ]
         },
         {
           "id": "casas-b-15",
@@ -789,7 +993,13 @@
             "18-minute wait; arrives 2:53 p.m."
           ],
           "answerIndex": 1,
-          "rationale": "From 2:17 p.m. to 2:35 p.m. is an 18-minute wait. Adding 28 minutes to 2:35 p.m. gives an arrival time of 3:03 p.m."
+          "rationale": "From 2:17 p.m. to 2:35 p.m. is an 18-minute wait. Adding 28 minutes to 2:35 p.m. gives an arrival time of 3:03 p.m.",
+          "choiceRationales": [
+            "Subtracting 2:17 p.m. from 2:35 p.m. gives 18 minutes—not 15 minutes—and adding 28 travel minutes to 2:35 p.m. brings the bus to USM at 3:03 p.m. rather than 3:00 p.m.",
+            "Correct: Waiting from 2:17 p.m. to 2:35 p.m. is 18 minutes, and a 28-minute ride after 2:35 p.m. arrives at 3:03 p.m.",
+            "Counting 22 minutes between 2:17 and 2:35 adds 4 extra minutes of wait time and pushes the calculated arrival time 4 minutes past the actual 3:03 p.m. arrival.",
+            "Although the 18-minute wait is right, 2:53 p.m. adds only 18 minutes to 2:35 p.m. instead of adding the full 28-minute Route 8 travel time to USM Portland."
+          ]
         },
         {
           "id": "casas-b-16",
@@ -809,7 +1019,13 @@
             "24 tablets"
           ],
           "answerIndex": 2,
-          "rationale": "Daily dose is 2 × 2 = 4 tablets/day. Over 14 days, total needed is 4 × 14 = 56 tablets. Remaining owed = 56 − 40 = 16 tablets."
+          "rationale": "Daily dose is 2 × 2 = 4 tablets/day. Over 14 days, total needed is 4 × 14 = 56 tablets. Remaining owed = 56 − 40 = 16 tablets.",
+          "choiceRationales": [
+            "Twelve tablets would bring the total dispensed to only 52 tablets (40 plus 12), leaving the patient one full day—4 tablets—short of a complete 14-day regimen.",
+            "Fourteen tablets equals the number of days in the prescription rather than the missing tablet count; at 4 tablets daily, 14 days require 56 tablets minus 40 already given.",
+            "Correct: Taking 2 tablets twice daily equals 4 tablets/day × 14 days = 56 tablets needed, so 56 − 40 already dispensed = 16 tablets owed.",
+            "Twenty-four tablets would make 64 total tablets—enough for 16 days instead of 14—overcounting by 8 tablets because 4 times 14 equals 56 rather than 64."
+          ]
         },
         {
           "id": "casas-b-17",
@@ -829,7 +1045,13 @@
             "5 overtime hours"
           ],
           "answerIndex": 3,
-          "rationale": "Divide the target amount by the overtime hourly rate: $165.00 ÷ $33.00/hr = 5 overtime hours."
+          "rationale": "Divide the target amount by the overtime hourly rate: $165.00 ÷ $33.00/hr = 5 overtime hours.",
+          "choiceRationales": [
+            "Four overtime hours at $33.00 per hour earn only $132.00 before taxes, leaving the worker $33.00 short of the $165.00 goal for winter steel-toe boots.",
+            "Dividing $165.00 by the $22.00 regular pay rate gives 7.5 hours, forgetting that overtime hours earn the 1.5x rate of $33.00 per hour.",
+            "Six overtime hours at $33.00 per hour produce $198.00—one full hour ($33.00) more than needed to reach the $165.00 target.",
+            "Correct: Dividing the $165.00 target by the $33.00/hr overtime rate equals exactly 5 overtime hours."
+          ]
         },
         {
           "id": "casas-b-18",
@@ -848,7 +1070,13 @@
             "Jug Y at $0.22 per load"
           ],
           "answerIndex": 0,
-          "rationale": "Jug X costs $12.80 ÷ 64 = $0.20/load. Jug Y costs $17.28 ÷ 96 = $0.18/load, making Jug Y the better value."
+          "rationale": "Jug X costs $12.80 ÷ 64 = $0.20/load. Jug Y costs $17.28 ÷ 96 = $0.18/load, making Jug Y the better value.",
+          "choiceRationales": [
+            "Correct: Jug Y costs $17.28 ÷ 96 = $0.18/load, beating Jug X’s $12.80 ÷ 64 = $0.20/load.",
+            "While Jug X accurately calculates to $0.20 per load ($12.80 divided by 64), it is actually 2 cents more expensive per load than Jug Y, so it is not the better value.",
+            "This option swaps Jug Y’s cheaper $0.18 unit price onto Jug X; dividing Jug X’s $12.80 price by 64 loads equals $0.20 per load, not $0.18.",
+            "Dividing $17.28 by 96 loads yields $0.18 per load rather than $0.22; estimating $0.22 per load would correspond to a jug priced at $21.12."
+          ]
         },
         {
           "id": "casas-b-19",
@@ -867,7 +1095,13 @@
             "$77.50"
           ],
           "answerIndex": 2,
-          "rationale": "Calculate 4% of $1,550.00: 0.04 × $1,550 = $62.00."
+          "rationale": "Calculate 4% of $1,550.00: 0.04 × $1,550 = $62.00.",
+          "choiceRationales": [
+            "This figure calculates 3% of $1,550.00 (0.03 times 1,550 = $46.50) instead of applying Maine’s statutory 4% late-fee cap written in the lease.",
+            "Fifty-five dollars comes from mistaking 4% for a flat subtraction or rough estimate rather than multiplying $1,550.00 by 0.04, which equals $62.00.",
+            "Correct: Under Maine’s 4% cap, 0.04 × $1,550.00 equals a maximum lawful late fee of $62.00.",
+            "This higher amount calculates 5% of $1,550.00 (0.05 times 1,550 = $77.50), which exceeds Maine’s 4% statutory maximum by $15.50."
+          ]
         },
         {
           "id": "casas-b-20",
@@ -888,7 +1122,13 @@
             "$748.00"
           ],
           "answerIndex": 1,
-          "rationale": "Gallons delivered = 220 − 55 = 165 gallons. Total cost = 165 × $3.40 = $561.00."
+          "rationale": "Gallons delivered = 220 − 55 = 165 gallons. Total cost = 165 × $3.40 = $561.00.",
+          "choiceRationales": [
+            "Multiplying 150 gallons by $3.40 produces $510.00, which underestimates the needed delivery by 15 gallons because raising the tank from 55 to 220 gallons takes 165 gallons.",
+            "Correct: Raising the tank from 55 gallons (20%) to 220 gallons (80%) requires 165 gallons × $3.40/gal = $561.00.",
+            "This amount charges for 175 gallons at $3.40 per gallon ($595.00), adding 10 gallons more than the 165-gallon gap between 220 gallons and 55 gallons.",
+            "Calculating $748.00 multiplies the entire 220-gallon target level by $3.40 per gallon and forgets to subtract the 55 gallons of heating oil already sitting inside the tank."
+          ]
         }
       ]
     }

@@ -1,0 +1,1058 @@
+{
+  "version": "1.0.0",
+  "lessons": [
+    {
+      "id": "lesson-hiset-reading",
+      "domainId": "hiset-reading",
+      "trackId": "hiset-complete-foundation-pilot",
+      "title": "Finding Main Idea, Evidence, and Author Purpose",
+      "plainSummary": "On HiSET Reading, every right answer rests on clues inside the passage—not outside guesses. Separate the central idea that unites the whole text from one minor supporting detail.",
+      "keyRule": "Match the whole passage’s claim and tone to exact wording in the text before eliminating tempting single-detail traps.",
+      "workedExample": {
+        "problem": "A short article explains that Portland added evening bus routes, then cites riders who reached night classes on time and employers who filled evening hospital shifts. What is the main idea?",
+        "steps": [
+          "Scan the opening and closing sentences to spot the recurring topic: expanded evening bus service.",
+          "Group the supporting examples: both adult learners and hospital employers benefited from the new hours.",
+          "Reject choices that mention only one rider or add opinions not stated in the passage."
+        ],
+        "takeaway": "The main idea covers every major example in the passage: evening bus expansion helped both commuters and local employers."
+      },
+      "guidedCheck": {
+        "prompt": "An editorial describes how community gardens cut grocery bills, cool paved blocks, and bring neighbors together. Which statement captures the central idea of the editorial?",
+        "choices": [
+          "Community gardens deliver financial, cooling, and social benefits across neighborhoods.",
+          "Community gardens replace grocery stores across every urban neighborhood.",
+          "Neighbors should plant tomatoes instead of flowers in public parks.",
+          "City blocks grow hotter whenever municipal budgets cut street trees."
+        ],
+        "answerIndex": 0,
+        "rationale": "Combining lower food costs, cooler streets, and neighbor connection covers all three supporting points without stretching beyond the editorial.",
+        "choiceRationales": [
+          "Correct: Summarizing financial, cooling, and social gains brings together all three reasons the editorial presents without exaggerating.",
+          "Claiming gardens replace grocery stores stretches far past cutting grocery bills, introducing an extreme claim the editorial never makes.",
+          "Advising residents to pick tomatoes over flowers invents a narrow planting preference that ignores the broader cooling and community points.",
+          "Focusing on municipal street-tree budgets shifts to a different topic not named in the editorial and leaves out grocery savings and neighbors."
+        ]
+      },
+      "audioText": "Welcome to HiSET Reading. Every right answer is backed by exact evidence in the passage. Look for the big idea that connects all the examples, rather than one small detail. Check the author’s tone and purpose, then reject any choice that adds outside claims."
+    },
+    {
+      "id": "lesson-hiset-writing",
+      "domainId": "hiset-writing",
+      "trackId": "hiset-complete-foundation-pilot",
+      "title": "Clear Sentences, Transitions, and Concise Editing",
+      "plainSummary": "HiSET Writing rewards clear, concise standard English. Fix run-on sentences with proper punctuation or linking words, match verbs to their true subjects, and trim wordy repetition.",
+      "keyRule": "Join two complete clauses with a comma plus a coordinating conjunction (for, and, nor, but, or, yet, so) or a period—never a bare comma splice.",
+      "workedExample": {
+        "problem": "Edit the comma splice: \"The winter storm delayed morning deliveries, the bakery opened an hour late.\"",
+        "steps": [
+          "Check both halves: \"The winter storm delayed morning deliveries\" and \"the bakery opened an hour late\" are both full sentences.",
+          "Identify the relationship between the two halves: the delay caused the late opening.",
+          "Insert the coordinating conjunction \"so\" after the comma (or use a semicolon or period) to connect cause and result cleanly."
+        ],
+        "takeaway": "Clean revision: \"The winter storm delayed morning deliveries, so the bakery opened an hour late.\""
+      },
+      "guidedCheck": {
+        "prompt": "Choose the sentence that fixes a comma splice and clearly expresses a contrast between two clinic schedule facts.",
+        "choices": [
+          "The downtown clinic closes at five, the urgent desk stays open until nine.",
+          "The downtown clinic closes at five, yet the urgent desk stays open until nine.",
+          "The downtown clinic closes at five because the urgent desk stays open until nine.",
+          "Because the downtown clinic closes at five, so the urgent desk stays open until nine."
+        ],
+        "answerIndex": 1,
+        "rationale": "A comma followed by the coordinating conjunction \"yet\" fixes the comma splice and accurately signals contrast between closing early and staying open late.",
+        "choiceRationales": [
+          "Joining two full sentences with a bare comma creates a comma splice error instead of properly linking the two independent clauses.",
+          "Correct: A comma plus the coordinating conjunction \"yet\" resolves the comma splice and highlights the contrast between five and nine.",
+          "Using \"because\" signals cause rather than contrast, illogically claiming that late urgent hours cause the main clinic to close early.",
+          "Combining both \"Because\" and \"so\" in one sentence creates a doubled-conjunction error that makes the sentence grammatically broken."
+        ]
+      },
+      "audioText": "Welcome to HiSET Writing. Strong editing fixes run-on sentences, keeps subjects and verbs aligned, and picks exact transition words. Remember that two complete sentences need a period, a semicolon, or a comma plus a linking word like but, so, or yet."
+    },
+    {
+      "id": "lesson-hiset-math",
+      "domainId": "hiset-math",
+      "trackId": "hiset-complete-foundation-pilot",
+      "title": "Solving Equations, Percents, and Applied Word Problems",
+      "plainSummary": "HiSET Math tests practical number sense, linear equations, percents, and geometry. Translate word problems step by step, undo operations in reverse order, and check units at the end.",
+      "keyRule": "To isolate x in ax + b = c, undo addition or subtraction first, then divide both sides by the coefficient a.",
+      "workedExample": {
+        "problem": "A courier charges a $12 base fee plus $1.50 per mile. If the total delivery bill is $30, how many miles was the trip?",
+        "steps": [
+          "Write the linear model: 12 + 1.50m = 30.",
+          "Subtract the $12 base fee from both sides: 1.50m = 18.",
+          "Divide both sides by 1.50: m = 18 / 1.50 = 12 miles.",
+          "Check your answer: $12 + (12 × $1.50) = $12 + $18 = $30."
+        ],
+        "takeaway": "Isolating the variable one inverse step at a time and plugging the number back in catches arithmetic slips before you submit."
+      },
+      "guidedCheck": {
+        "prompt": "A repair technician charges a $35 service fee plus $40 per hour. If a customer’s total bill is $155, how many hours did the job take?",
+        "choices": [
+          "2 hours",
+          "4 hours",
+          "3 hours",
+          "5 hours"
+        ],
+        "answerIndex": 2,
+        "rationale": "Subtracting the $35 service fee from $155 leaves $120 for labor, and dividing $120 by $40 per hour gives exactly 3 hours.",
+        "choiceRationales": [
+          "Two hours of labor cost $80 plus the $35 service fee, totaling $115—which falls $40 short of the $155 customer bill.",
+          "Four hours of labor cost $160 plus the $35 service fee, totaling $195—or $40 higher than the $155 bill stated in the problem.",
+          "Correct: Subtracting $35 from $155 leaves $120, and dividing $120 by $40 per hour gives 3 hours ($35 + $120 = $155).",
+          "Five hours of labor add $200 to the $35 fee for $235 total, mistakenly dividing the sum of $155 and $35 by $40 instead of subtracting."
+        ]
+      },
+      "audioText": "Welcome to HiSET Mathematics. Turn each word problem into a clear equation before calculating. To solve a linear equation, undo addition or subtraction first, then undo multiplication or division, and plug your answer back in to verify the total."
+    },
+    {
+      "id": "lesson-hiset-science",
+      "domainId": "hiset-science",
+      "trackId": "hiset-complete-foundation-pilot",
+      "title": "Variables, Controls, and Reading Science Data",
+      "plainSummary": "HiSET Science focuses on how experiments work and what graphs or tables prove. Always distinguish what scientists change on purpose from what they measure and what they hold constant.",
+      "keyRule": "The independent variable is the one factor the researcher deliberately changes; the dependent variable is the outcome measured afterward.",
+      "workedExample": {
+        "problem": "Students test three mulch thicknesses (0 cm, 3 cm, 6 cm) on identical tomato pots receiving equal sun and water, then measure soil moisture after five days. Identify the variables.",
+        "steps": [
+          "Spot what differs between groups by design: mulch thickness (0 cm, 3 cm, 6 cm) is the independent variable.",
+          "Spot what gets measured at the end: soil moisture after five days is the dependent variable.",
+          "Spot what stays identical across pots: pot size, plant type, sunlight, and water are controlled variables."
+        ],
+        "takeaway": "Changing one factor while holding all other conditions equal lets scientists link any measured difference directly to the tested factor."
+      },
+      "guidedCheck": {
+        "prompt": "A lab tests how water temperature affects dissolving speed by dropping identical sugar cubes into 200 mL of water at 10°C, 30°C, and 60°C, then timing how fast each dissolves. What is the dependent variable?",
+        "choices": [
+          "The 200 mL water volume kept equal in all three beakers",
+          "The three water temperatures chosen by the lab team",
+          "The matching mass and shape of every sugar cube used",
+          "The measured time it takes each sugar cube to dissolve"
+        ],
+        "answerIndex": 3,
+        "rationale": "Dissolving time is the outcome measured after changing water temperature, making it the dependent variable.",
+        "choiceRationales": [
+          "Keeping 200 mL of water constant in every beaker prevents volume from skewing results, which makes water volume a controlled variable.",
+          "Choosing 10°C, 30°C, and 60°C deliberately varies the test condition, making water temperature the independent variable rather than the outcome.",
+          "Using identical sugar cubes ensures equal surface area and mass across trials, making sugar cube size a controlled variable.",
+          "Correct: Measuring how many seconds each cube takes to dissolve captures the response to temperature—the dependent variable."
+        ]
+      },
+      "audioText": "Welcome to HiSET Science. In every experiment question, sort the three parts right away. The independent variable is what researchers change on purpose, the dependent variable is the result they measure, and controlled variables stay the same across groups."
+    },
+    {
+      "id": "lesson-hiset-social-studies",
+      "domainId": "hiset-social-studies",
+      "trackId": "hiset-complete-foundation-pilot",
+      "title": "Primary Sources, Civics Checks, and Supply & Demand",
+      "plainSummary": "HiSET Social Studies asks you to read historical excerpts, civic rules, and economic scenarios carefully. Distinguish firsthand primary sources from later commentary and check how markets respond to scarcity.",
+      "keyRule": "Primary sources come directly from the time of an event (letters, laws, speeches); secondary sources analyze those events afterward.",
+      "workedExample": {
+        "problem": "A historian studies a 1920 Maine newspaper editorial on women’s voting rights alongside a 2022 textbook chapter summarizing the Nineteenth Amendment. Which is the primary source?",
+        "steps": [
+          "Check when each document was created: the newspaper editorial was written in 1920 during the ratification era.",
+          "Check the textbook chapter: it was written more than a century later to summarize past events.",
+          "Classify the 1920 editorial as the primary source and the 2022 textbook chapter as a secondary source."
+        ],
+        "takeaway": "Look at the date and creator’s perspective first to separate direct historical evidence from later interpretation."
+      },
+      "guidedCheck": {
+        "prompt": "A student researching Maine’s 1820 statehood finds four documents in an archive. Which document is a primary source from that event?",
+        "choices": [
+          "A 2024 college textbook chapter reviewing Maine’s 1820 statehood",
+          "An 1820 letter written by a Portland delegate at the statehood convention",
+          "A modern documentary script explaining Maine’s 1820 statehood debate",
+          "An encyclopedia entry published last year on Maine’s founding history"
+        ],
+        "answerIndex": 1,
+        "rationale": "A letter written in 1820 by an actual convention delegate is firsthand evidence created during Maine’s statehood process.",
+        "choiceRationales": [
+          "A 2024 textbook chapter interprets events two centuries afterward using earlier records, which makes it a secondary source rather than firsthand evidence.",
+          "Correct: A delegate’s 1820 letter comes directly from a participant during the statehood convention, making it a primary source.",
+          "A modern documentary script synthesizes historians’ research long after 1820 instead of offering a contemporaneous record from the event.",
+          "A recently published encyclopedia article summarizes historical facts secondhand and does not originate from the 1820 period itself."
+        ]
+      },
+      "audioText": "Welcome to HiSET Social Studies. Read every historical document and civics scenario for author, date, and evidence. Primary sources are firsthand records from the time of an event, like letters or laws, while textbooks and encyclopedias are secondary sources."
+    },
+    {
+      "id": "lesson-casas-basic-comm",
+      "domainId": "casas-basic-comm",
+      "trackId": "casas-nrs-efl-foundation-pilot",
+      "title": "Scanning Everyday Signs, Notices, and Schedules",
+      "plainSummary": "Everyday signs, school flyers, and community notices pack key facts into headings, dates, times, and exceptions. Scan the question first, then jump straight to the matching line on the notice.",
+      "keyRule": "Always check small footnotes and day-of-week exceptions—Friday hours, holiday closures, and temporary detours often hold the deciding detail.",
+      "workedExample": {
+        "problem": "A community center door reads: \"Mon–Thu 9:00 a.m.–6:00 p.m. | Fri 9:00 a.m.–1:00 p.m. | Closed Sat & Sun.\" Can a resident drop off paperwork Friday at 3:00 p.m.?",
+        "steps": [
+          "Find the day asked in the question: Friday.",
+          "Read the exact Friday time range: 9:00 a.m. to 1:00 p.m. (do not borrow the 6:00 p.m. Monday–Thursday closing time).",
+          "Compare 3:00 p.m. to 1:00 p.m.: the center is already closed by 3:00 p.m. on Friday."
+        ],
+        "takeaway": "Match both the day and the time line before answering any schedule or notice question."
+      },
+      "guidedCheck": {
+        "prompt": "A school memo states: \"Parent conferences run Tuesday 4:00–7:00 p.m. Interpreters are free if requested by Monday noon.\" What must a parent do for free Tuesday language support?",
+        "choices": [
+          "Arrive after 7:00 p.m. Tuesday to meet an open school interpreter",
+          "Bring a paid private translator to the Tuesday school conference",
+          "Request the school interpreter before noon on Monday",
+          "Wait until Tuesday afternoon instead of calling Monday by noon"
+        ],
+        "answerIndex": 2,
+        "rationale": "The memo specifies that free school interpreters are arranged when parents submit a request by Monday at noon.",
+        "choiceRationales": [
+          "Arriving after 7:00 p.m. misses the entire 4:00–7:00 p.m. conference window and ignores the advance request deadline listed on the memo.",
+          "Paying a private translator is unnecessary because the school provides language support at no cost when requested on time.",
+          "Correct: Submitting the request by Monday noon meets the exact advance deadline stated in the school memo for free interpretation.",
+          "Waiting until Tuesday afternoon misses the Monday noon cutoff needed for the school office to schedule an interpreter."
+        ]
+      },
+      "audioText": "Welcome to CASAS Basic Communication. When reading a door sign, flyer, or memo, read the question first and scan for the exact day, time, and deadline. Watch closely for shorter Friday hours, holiday changes, and advance request rules."
+    },
+    {
+      "id": "lesson-casas-consumer-econ",
+      "domainId": "casas-consumer-econ",
+      "trackId": "casas-nrs-efl-foundation-pilot",
+      "title": "Comparing Unit Prices, Bills, and Maine Tenant Rules",
+      "plainSummary": "Smart consumer reading helps you save money at the grocery store and protect your housing rights. Divide total price by package size to compare unit costs, and know key Maine lease deadlines.",
+      "keyRule": "Unit price equals Total Price divided by Weight or Count; under Maine lease law, late rent fees require a 15-day grace period and cap at 4 percent.",
+      "workedExample": {
+        "problem": "Store A sells a 4-pound bag of oats for $6.00, while Store B sells a 5-pound bag for $7.00. Which bag costs less per pound?",
+        "steps": [
+          "Find Store A’s unit price: $6.00 ÷ 4 lb = $1.50 per pound.",
+          "Find Store B’s unit price: $7.00 ÷ 5 lb = $1.40 per pound.",
+          "Compare the two unit prices: $1.40/lb is $0.10 cheaper per pound than $1.50/lb."
+        ],
+        "takeaway": "Never judge by the sticker total alone—dividing price by size reveals the true better value."
+      },
+      "guidedCheck": {
+        "prompt": "A Portland market sells a 6-pack of yogurt for $4.80 and a 4-pack of the same yogurt for $3.60. Which pack is cheaper per cup, and by how much?",
+        "choices": [
+          "The 4-pack is cheaper by $0.10 per cup",
+          "Both packs cost the exact same $0.85 per cup",
+          "The 6-pack is cheaper by $0.20 per cup",
+          "The 6-pack is cheaper by $0.10 per cup"
+        ],
+        "answerIndex": 3,
+        "rationale": "The 6-pack costs $4.80 ÷ 6 = $0.80 per cup, while the 4-pack costs $3.60 ÷ 4 = $0.90 per cup, so the 6-pack saves $0.10 per cup.",
+        "choiceRationales": [
+          "Although the 4-pack has a smaller total sticker price ($3.60), dividing by 4 cups gives $0.90 per cup—ten cents more expensive than the 6-pack.",
+          "Dividing accurately shows $0.80 per cup for the 6-pack and $0.90 per cup for the 4-pack rather than matching at $0.85 per cup.",
+          "Twenty cents overstates the savings by double; subtracting $0.80 from $0.90 yields a ten-cent difference per yogurt cup.",
+          "Correct: At $0.80 per cup versus $0.90 per cup, the 6-pack saves $0.10 on every cup."
+        ]
+      },
+      "audioText": "Welcome to CASAS Consumer Economics. To compare two grocery sizes fairly, divide the total price by the number of pounds or items to find the unit price. On Maine leases and bills, check grace periods, fee caps, and due dates carefully."
+    },
+    {
+      "id": "lesson-casas-community-health",
+      "domainId": "casas-community-health",
+      "trackId": "casas-nrs-efl-foundation-pilot",
+      "title": "Reading Prescription Labels, Clinic Cards, and Transit Maps",
+      "plainSummary": "Healthcare and transit documents carry safety-critical details. Check dose strength, timing intervals, refill counts, and warning notes on prescriptions, and read bus timetables column by column.",
+      "keyRule": "On medication labels, separate how much to take per dose from how often to take it and the maximum 24-hour limit.",
+      "workedExample": {
+        "problem": "A prescription label reads: \"Take 1 tablet by mouth every 8 hours for 7 days. Refills: 0. Finish all tablets even if you feel better.\" How many tablets are taken each day?",
+        "steps": [
+          "Divide 24 hours in a day by the 8-hour spacing: 24 ÷ 8 = 3 doses per day.",
+          "Multiply 1 tablet per dose by 3 doses per day = 3 tablets daily.",
+          "Note the two extra safety rules: finish all 7 days (21 tablets) and call the doctor before a refill."
+        ],
+        "takeaway": "Checking both the dosing math and the warning footnotes prevents missed doses and accidental overdoses."
+      },
+      "guidedCheck": {
+        "prompt": "A liquid medicine label states: \"Give 5 mL every 6 hours as needed. Do not exceed 4 doses in 24 hours.\" What is the maximum total volume allowed in one day?",
+        "choices": [
+          "20 mL in 24 hours",
+          "30 mL in 24 hours",
+          "15 mL in 24 hours",
+          "24 mL in 24 hours"
+        ],
+        "answerIndex": 0,
+        "rationale": "Multiplying the 5 mL single dose by the maximum limit of 4 doses in 24 hours equals 5 × 4 = 20 mL.",
+        "choiceRationales": [
+          "Correct: Four maximum doses of 5 mL each add up to 20 mL total across a 24-hour day.",
+          "Thirty milliliters multiplies 5 mL by the 6-hour interval instead of multiplying 5 mL by the maximum of 4 doses in 24 hours.",
+          "Fifteen milliliters covers only 3 doses of 5 mL, falling 5 mL below the maximum 4-dose daily ceiling listed on the label.",
+          "Twenty-four milliliters mistakes the 24-hour period itself for the daily liquid dose rather than multiplying 5 mL by 4 doses."
+        ]
+      },
+      "audioText": "Welcome to CASAS Community Health and Navigation. Always read prescription labels slowly from top to bottom. Check the amount per dose, the hours between doses, the daily limit, and any special warnings like finishing all capsules or calling your clinic."
+    },
+    {
+      "id": "lesson-casas-employment",
+      "domainId": "casas-employment",
+      "trackId": "casas-nrs-efl-foundation-pilot",
+      "title": "Paystubs, Overtime Math, and Workplace Safety Rules",
+      "plainSummary": "Workplace reading covers shift policies, paystubs, and OSHA chemical or lifting rules. Know the difference between Gross Pay before taxes and Net Pay deposited into your bank account.",
+      "keyRule": "Gross Pay equals Regular Pay plus Overtime Pay (1.5x over 40 hours); Net Pay equals Gross Pay minus all tax and benefit deductions.",
+      "workedExample": {
+        "problem": "A worker earns $20.00/hr for 40 regular hours and $30.00/hr (1.5x) for 4 overtime hours. Deductions total $195.00. Find Gross Pay and Net Pay.",
+        "steps": [
+          "Multiply regular hours: 40 × $20.00 = $800.00.",
+          "Multiply overtime hours: 4 × $30.00 = $120.00.",
+          "Add both for Gross Pay: $800.00 + $120.00 = $920.00.",
+          "Subtract deductions for Net Pay: $920.00 − $195.00 = $725.00."
+        ],
+        "takeaway": "Verify your regular hours, overtime rate, and itemized deductions every payday so you can spot payroll errors early."
+      },
+      "guidedCheck": {
+        "prompt": "A weekly paystub lists Regular Pay of $720.00, Overtime Pay of $108.00, and Total Deductions of $178.00. What is the worker’s Net Pay (take-home pay)?",
+        "choices": [
+          "$828.00",
+          "$650.00",
+          "$542.00",
+          "$790.00"
+        ],
+        "answerIndex": 1,
+        "rationale": "Gross Pay is $720.00 + $108.00 = $828.00; subtracting $178.00 in deductions leaves $650.00 in Net Pay.",
+        "choiceRationales": [
+          "Eight hundred twenty-eight dollars is Gross Pay before payroll withholdings ($720 plus $108) and forgets to subtract the $178 in deductions.",
+          "Correct: Adding regular and overtime pay gives $828.00 gross, and subtracting $178.00 in deductions leaves $650.00 net pay.",
+          "Five hundred forty-two dollars subtracts $178 from the $720 regular pay alone, accidentally leaving out the worker’s $108 overtime earnings.",
+          "Seven hundred ninety dollars subtracts only $38 instead of the full $178 deduction total from the $828 gross paycheck."
+        ]
+      },
+      "audioText": "Welcome to CASAS Employment and Workplace Safety. On every paystub, add regular earnings and overtime earnings to get gross pay, then subtract taxes and benefits to verify net take-home pay. Follow posted safety and call-out rules closely."
+    },
+    {
+      "id": "lesson-casas-goals-math",
+      "domainId": "casas-goals-math",
+      "trackId": "casas-nrs-efl-foundation-pilot",
+      "title": "Everyday Fractions, Percents, Area, and Data Charts",
+      "plainSummary": "CASAS GOALS 2 Math turns workplace and household tasks—discounts, Maine sales tax, elapsed time, and room area—into clean arithmetic. Always check what the question asks for before picking a number.",
+      "keyRule": "To find a percent of an amount, convert the percent to a decimal (divide by 100) and multiply: 5.5% of $40 is 0.055 × $40 = $2.20.",
+      "workedExample": {
+        "problem": "A pair of work boots costs $80.00 and goes on sale for 20% off. What is the discounted price before sales tax?",
+        "steps": [
+          "Convert 20% to a decimal: 20 ÷ 100 = 0.20.",
+          "Multiply to find the discount dollars: 0.20 × $80.00 = $16.00 off.",
+          "Subtract the discount from the original price: $80.00 − $16.00 = $64.00."
+        ],
+        "takeaway": "Check whether the question asks for the discount amount ($16) or the final sale price ($64) so you do not stop one step early."
+      },
+      "guidedCheck": {
+        "prompt": "A work jacket priced at $60.00 is discounted by 15% at a Portland store. What is the sale price of the jacket before Maine sales tax?",
+        "choices": [
+          "$45.00",
+          "$54.00",
+          "$51.00",
+          "$69.00"
+        ],
+        "answerIndex": 2,
+        "rationale": "A 15% discount on $60.00 is 0.15 × $60.00 = $9.00 off, leaving a sale price of $60.00 − $9.00 = $51.00.",
+        "choiceRationales": [
+          "Forty-five dollars subtracts $15 directly as a dollar amount instead of calculating 15% of $60.00 (which equals $9.00, not $15.00).",
+          "Fifty-four dollars subtracts only 10% ($6.00 off $60.00) and leaves out the remaining 5% ($3.00) of the 15% discount.",
+          "Correct: Fifteen percent of $60.00 is $9.00 (10% is $6 plus 5% is $3), and $60.00 minus $9.00 equals $51.00.",
+          "Sixty-nine dollars adds the $9.00 discount onto $60.00 instead of subtracting it from the original retail price."
+        ]
+      },
+      "audioText": "Welcome to CASAS GOALS Applied Math. For percent discounts and sales tax, turn the percent into a decimal by moving the decimal two places left, then multiply. Check whether the question asks for the savings or the final price."
+    },
+    {
+      "id": "lesson-uscis-democracy",
+      "domainId": "uscis-democracy",
+      "trackId": "uscis-citizenship-foundation-pilot",
+      "title": "The Constitution, Rule of Law, and Bill of Rights",
+      "plainSummary": "American democracy rests on the U.S. Constitution—the supreme law of the land—and the Rule of Law, meaning every person and leader must obey the law. The first ten amendments form the Bill of Rights.",
+      "keyRule": "The First Amendment protects five core freedoms: speech, religion, assembly, the press, and petitioning the government.",
+      "workedExample": {
+        "problem": "During a naturalization interview, an officer asks: \"What is the supreme law of the land, and what do we call the first ten amendments to it?\"",
+        "steps": [
+          "Identify the supreme law of the land: the U.S. Constitution (written in 1787).",
+          "Recall how changes are added: each change or addition is called an amendment (there are 27 total).",
+          "Name the first ten amendments together: the Bill of Rights, protecting individual liberties."
+        ],
+        "takeaway": "Connecting Constitution -> 27 Amendments -> First 10 = Bill of Rights anchors nearly a dozen official USCIS civics questions."
+      },
+      "guidedCheck": {
+        "prompt": "Which foundational principle means that leaders, government officials, and everyday residents must all obey the same laws?",
+        "choices": [
+          "Freedom of assembly",
+          "Economic capitalism",
+          "Executive privilege",
+          "The rule of law"
+        ],
+        "answerIndex": 3,
+        "rationale": "The rule of law establishes that no person—including the President and lawmakers—is above the law.",
+        "choiceRationales": [
+          "Freedom of assembly is a First Amendment right allowing people to gather peacefully, not the principle that government leaders must obey the law.",
+          "Capitalism describes a market economic system of private enterprise rather than the constitutional principle governing equal legal accountability.",
+          "Executive privilege involves confidentiality of certain presidential communications and does not describe universal obedience to the law.",
+          "Correct: Under the rule of law, everyone—leaders, government institutions, and residents alike—must follow the law."
+        ]
+      },
+      "audioText": "Welcome to Principles of American Democracy. The U.S. Constitution is the supreme law of the land, and the rule of law means no one is above the law. Remember that the first ten amendments are the Bill of Rights, protecting core freedoms."
+    },
+    {
+      "id": "lesson-uscis-government",
+      "domainId": "uscis-government",
+      "trackId": "uscis-citizenship-foundation-pilot",
+      "title": "Three Branches of Government and Citizen Duties",
+      "plainSummary": "The Constitution divides federal power across three branches so no single branch becomes too strong: Legislative (Congress), Executive (President), and Judicial (courts). Some powers belong to states.",
+      "keyRule": "Congress makes federal laws (100 Senators for 6-year terms; 435 Representatives for 2-year terms), the President enforces laws (4-year term), and the Supreme Court reviews laws.",
+      "workedExample": {
+        "problem": "A civics question asks: \"How many U.S. Senators are there, how long is a Senator’s term, and why does each state have two?\"",
+        "steps": [
+          "Multiply 50 states by 2 Senators per state = 100 U.S. Senators total.",
+          "Recall the Senate term length: 6 years (longer than the House’s 2-year term).",
+          "Contrast with the House of Representatives: House seats (435 total) depend on each state’s population, whereas every state gets 2 equal Senators."
+        ],
+        "takeaway": "Memorize the quick trio of numbers: Senate 100 (6 years), House 435 (2 years), President 1 (4 years)."
+      },
+      "guidedCheck": {
+        "prompt": "Which power belongs specifically to state governments—such as Maine—rather than the federal government under the U.S. Constitution?",
+        "choices": [
+          "Issuing driver’s licenses and running public schools",
+          "Printing national paper money and declaring war",
+          "Signing defense treaties with foreign nations",
+          "Maintaining the United States Army and Navy"
+        ],
+        "answerIndex": 0,
+        "rationale": "Under federalism, states provide schooling, police and fire protection, and driver’s licenses, while the federal government prints money and handles defense.",
+        "choiceRationales": [
+          "Correct: Under the Constitution, powers reserved to states include public schooling, police protection, and issuing driver’s licenses.",
+          "Printing currency and declaring war are explicit federal powers belonging to the national government rather than individual states.",
+          "Making treaties with foreign countries is a federal power exercised by the President with Senate approval, not by state legislatures.",
+          "Creating and funding the national Army and Navy is a core federal power reserved for Congress and the President."
+        ]
+      },
+      "audioText": "Welcome to System of Government. Remember the three federal branches: Congress makes laws, the President signs and enforces laws, and the courts review laws. Also learn which powers belong to states, like schools and driver’s licenses."
+    },
+    {
+      "id": "lesson-uscis-history",
+      "domainId": "uscis-history",
+      "trackId": "uscis-citizenship-foundation-pilot",
+      "title": "Key Eras of U.S. History from 1776 to Civil Rights",
+      "plainSummary": "USCIS History tracks four major eras: the Colonial & Founding Era (1776–1787), the 1800s & Civil War, the 1900s World Wars & Cold War, and the Civil Rights Movement for equal rights.",
+      "keyRule": "Anchor each era to its signature leader and turning point: Washington (1776), Lincoln (Civil War/Emancipation), Roosevelt/Eisenhower (WWII), and Dr. Martin Luther King, Jr. (Civil Rights).",
+      "workedExample": {
+        "problem": "Match three big historical milestones: Declaration of Independence, Emancipation Proclamation, and Civil Rights Movement.",
+        "steps": [
+          "1776: Thomas Jefferson wrote the Declaration of Independence, announcing separation from Great Britain on July 4.",
+          "1863: During the Civil War, Abraham Lincoln issued the Emancipation Proclamation to free enslaved people in Confederate states.",
+          "1950s–1960s: Dr. Martin Luther King, Jr. and civil rights activists fought to end racial discrimination and secure equal voting rights."
+        ],
+        "takeaway": "Placing key leaders along a simple timeline keeps 1700s, 1800s, and 1900s civics answers clear during an oral interview."
+      },
+      "guidedCheck": {
+        "prompt": "What was one major accomplishment of President Abraham Lincoln during the American Civil War in the 1860s?",
+        "choices": [
+          "Writing the Federalist Papers to support the Constitution",
+          "Issuing the Emancipation Proclamation and preserving the Union",
+          "Leading the Continental Army at the Battle of Yorktown",
+          "Negotiating the Louisiana Purchase from France in 1803"
+        ],
+        "answerIndex": 1,
+        "rationale": "Abraham Lincoln led the United States during the Civil War, preserved the Union, and issued the Emancipation Proclamation freeing enslaved people.",
+        "choiceRationales": [
+          "The Federalist Papers were authored in the late 1780s by Alexander Hamilton, James Madison, and John Jay—decades before Lincoln’s presidency.",
+          "Correct: Abraham Lincoln freed enslaved people through the Emancipation Proclamation and preserved the Union during the Civil War.",
+          "George Washington—not Abraham Lincoln—commanded the Continental Army during the Revolutionary War in the 1770s and 1780s.",
+          "President Thomas Jefferson completed the Louisiana Purchase from France in 1803, nearly sixty years before the Civil War began."
+        ]
+      },
+      "audioText": "Welcome to American History. Build a simple mental timeline across four eras: Independence in seventeen seventy-six, Abraham Lincoln and the Civil War in the eighteen sixties, World War Two in the nineteen forties, and the Civil Rights Movement."
+    },
+    {
+      "id": "lesson-uscis-geography-symbols",
+      "domainId": "uscis-geography-symbols",
+      "trackId": "uscis-citizenship-foundation-pilot",
+      "title": "U.S. Borders, Flag Meaning, and National Holidays",
+      "plainSummary": "Geography and symbol questions connect where you live in Maine to the wider nation. Know the two longest U.S. rivers, the oceans on each coast, why the flag has 13 stripes and 50 stars, and national holidays.",
+      "keyRule": "The U.S. flag has 13 stripes for the 13 original colonies and 50 stars for the 50 states; Maine borders Canada on the Atlantic Ocean.",
+      "workedExample": {
+        "problem": "An officer in Portland asks: \"Name one state that borders Canada, which ocean lies on the East Coast, and why the flag has 13 stripes.\"",
+        "steps": [
+          "Start right at home: Maine borders Canada (other valid examples include New Hampshire, Vermont, New York, and Alaska).",
+          "Check the East Coast ocean: the Atlantic Ocean washes Portland’s coast (the Pacific Ocean is on the West Coast).",
+          "Recall the flag’s design: 13 stripes represent the 13 original colonies, while 50 stars represent today’s 50 states."
+        ],
+        "takeaway": "Using Maine as your anchor makes border, ocean, and state-capital questions effortless."
+      },
+      "guidedCheck": {
+        "prompt": "Why does the United States flag feature 13 alternating red and white stripes across its field?",
+        "choices": [
+          "Because the Constitution contains 13 total amendments",
+          "Because 13 states share a northern border with Canada",
+          "Because there were 13 original American colonies",
+          "Because Congress meets for 13 months each session"
+        ],
+        "answerIndex": 2,
+        "rationale": "The 13 stripes honor the 13 original colonies that declared independence in 1776, while the 50 stars represent the 50 current states.",
+        "choiceRationales": [
+          "The U.S. Constitution has 27 amendments—not 13—and the Bill of Rights contains the first 10 amendments rather than 13.",
+          "While 13 states do happen to touch Canada, the flag’s 13 stripes were designed in 1777 to honor the original colonies, not border states.",
+          "Correct: Each of the 13 stripes on the U.S. flag represents one of the 13 original colonies.",
+          "A calendar year has 12 months, not 13, and Congressional sessions are unrelated to the historical symbolism of the U.S. flag."
+        ]
+      },
+      "audioText": "Welcome to U.S. Geography, Symbols, and Holidays. Start with Maine: it sits on the Atlantic Ocean and borders Canada. Remember that the flag has thirteen stripes for the original colonies and fifty stars for the fifty states."
+    },
+    {
+      "id": "lesson-uscis-n400-interview",
+      "domainId": "uscis-n400-interview",
+      "trackId": "uscis-citizenship-foundation-pilot",
+      "title": "N-400 Reading, Writing Dictation, and Interview Readiness",
+      "plainSummary": "At the naturalization interview, most applicants read one of three short English sentences aloud and write one dictated sentence correctly using official USCIS vocabulary, plus review N-400 questions.",
+      "keyRule": "You have up to three chances to read one sentence and three chances to write one sentence; asking the officer to repeat slowly is always allowed.",
+      "workedExample": {
+        "problem": "During the writing test, the officer says: \"Citizens can vote.\" How should you handle the dictation calmly?",
+        "steps": [
+          "Listen carefully; if unsure of a word, politely say: \"Could you please repeat that slowly?\"",
+          "Capitalize the first word (\"Citizens\") and spell core civics vocabulary cleanly (\"can vote\").",
+          "Add a period at the end and reread your sentence before handing back the tablet."
+        ],
+        "takeaway": "Minor handwriting neatness does not fail you—clear spelling of USCIS civics words and asking for repeats keep you calm and accurate."
+      },
+      "guidedCheck": {
+        "prompt": "During the USCIS English reading and writing check, what should an applicant do if they do not catch a word the officer spoke?",
+        "choices": [
+          "Leave the screen blank and ask the officer to end the interview",
+          "Guess an unrelated civics fact without asking the officer",
+          "Ask a family member in the lobby to write the sentence",
+          "Politely ask the officer to repeat the sentence more slowly"
+        ],
+        "answerIndex": 3,
+        "rationale": "Applicants are allowed to ask the USCIS officer to repeat or slow down a question or dictation sentence during the interview.",
+        "choiceRationales": [
+          "Leaving the answer blank wastes one of your three official attempts when a polite clarification request is completely permitted.",
+          "Writing an unrelated sentence does not match the dictated sentence required to pass the USCIS English writing check.",
+          "Family members cannot enter the testing desk to take the English reading or writing test on an applicant’s behalf.",
+          "Correct: Politely asking \"Could you repeat that, please?\" is allowed and helps you hear every word accurately."
+        ]
+      },
+      "audioText": "Welcome to N-400 Reading, Writing, and Interview Readiness. Practice reading and writing short civics sentences like Citizens can vote. During the interview, you have three tries, and you may politely ask the officer to repeat any sentence."
+    },
+    {
+      "id": "lesson-cna-role-rights",
+      "domainId": "cna-role-rights",
+      "trackId": "maine-cna-medical-foundation-pilot",
+      "title": "Maine CNA Scope of Practice, HIPAA, and Resident Rights",
+      "plainSummary": "Maine CNAs provide vital personal care under licensed nurse supervision while protecting every resident’s dignity, privacy (HIPAA), and safety. Knowing what sits outside CNA scope keeps residents safe.",
+      "keyRule": "CNAs assist with ADLs and observe/report changes—CNAs do NOT administer medications, perform sterile procedures, diagnose, or take doctor phone orders.",
+      "workedExample": {
+        "problem": "A resident’s adult neighbor stops you in the hallway and asks what new blood pressure pill the resident started this morning. What should you do?",
+        "steps": [
+          "Apply HIPAA privacy rules: health details may not be shared with unauthorized visitors or discussed in hallways.",
+          "Apply CNA scope: CNAs do not give medical updates or explain prescriptions to family or friends.",
+          "Politely explain that privacy rules protect resident health information and direct the visitor to the charge nurse."
+        ],
+        "takeaway": "When a task involves medical info, medications, or suspected abuse, protect the resident and report promptly to the licensed nurse."
+      },
+      "guidedCheck": {
+        "prompt": "During morning care, a resident tells a Maine CNA that an aide grabbed their arm roughly last night and shows a fresh bruise. What is the CNA’s required action?",
+        "choices": [
+          "Report the allegation and bruise right away to the charge nurse",
+          "Wait several shifts to see whether another bruise shows up later",
+          "Question the night-shift coworker privately before telling staff",
+          "Promise the resident to keep the bruise confidential from nurses"
+        ],
+        "answerIndex": 0,
+        "rationale": "Maine CNAs are mandated reporters who must report any suspected abuse or unexplained injury immediately to the charge nurse or supervisor.",
+        "choiceRationales": [
+          "Correct: Mandated reporting rules require reporting suspected abuse and physical findings promptly to the nurse or supervisor to protect the resident.",
+          "Delaying a report leaves a vulnerable resident at immediate risk of further harm and violates Maine mandated-reporting law.",
+          "Investigating or confronting coworkers is outside CNA scope and can alert an abuser or interfere with an official facility investigation.",
+          "Keeping suspected abuse secret violates both resident safety obligations and state mandated-reporting requirements, even when asked for secrecy."
+        ]
+      },
+      "audioText": "Welcome to Maine CNA Role and Resident Rights. Protect resident privacy under HIPAA, honor resident choices, and stay inside CNA scope. Remember that CNAs observe and report to the nurse right away, and are mandated reporters for suspected abuse."
+    },
+    {
+      "id": "lesson-cna-infection-safety",
+      "domainId": "cna-infection-safety",
+      "trackId": "maine-cna-medical-foundation-pilot",
+      "title": "Hand Hygiene, PPE Order, and Fire Safety (RACE)",
+      "plainSummary": "Infection control breaks the chain of infection before germs spread between residents. Soap and water are required for visible soil or C. diff, and fire emergencies follow the RACE sequence.",
+      "keyRule": "Don PPE from Gown -> Mask -> Goggles -> Gloves; doff dirty-to-clean starting with Gloves first, and wash with soap and water for C. diff or visibly soiled hands.",
+      "workedExample": {
+        "problem": "You are entering a room under Contact Precautions for C. diff diarrhea and later exiting after changing soiled linens. Which hand hygiene method must you use?",
+        "steps": [
+          "Recognize C. diff spores: alcohol hand rub does NOT kill C. diff spores.",
+          "Before entering, perform hand hygiene and put on gown first, then gloves.",
+          "Before leaving, remove gloves first, then gown, and scrub thoroughly with soap and warm water for at least 20 seconds."
+        ],
+        "takeaway": "Remember: alcohol sanitizer works for routine clean hands, but visible soil, bathroom use, and C. diff require soap and water."
+      },
+      "guidedCheck": {
+        "prompt": "A CNA spots smoke coming from a wastebasket inside a resident’s bedroom. Following the RACE fire protocol, what is the very first step?",
+        "choices": [
+          "Pull the hallway alarm before checking inside the bedroom",
+          "Rescue and move the resident out of danger from the fire",
+          "Close every hallway door while leaving the resident inside",
+          "Look for a fire extinguisher down at the nurse’s station"
+        ],
+        "answerIndex": 1,
+        "rationale": "In RACE (Rescue, Alarm, Contain, Extinguish/Evacuate), R comes first: move any resident in immediate danger to safety right away.",
+        "choiceRationales": [
+          "Activating the alarm (A) is the second step in RACE—right after moving anyone in immediate danger out of the smoky room.",
+          "Correct: RACE starts with R for Rescue, meaning you remove the resident from immediate smoke and fire danger first.",
+          "Containing smoke by closing doors (C) comes after rescuing residents and sounding the alarm, never while a resident remains inside the room.",
+          "Extinguishing a small fire (E) is the final step in RACE, performed after residents are safe, the alarm is pulled, and doors are closed."
+        ]
+      },
+      "audioText": "Welcome to Infection Prevention and Safety. Hand hygiene is the number one way to stop germs. Use soap and water for visible dirt or C. diff. Put on gown before gloves, take off gloves first, and follow R A C E in a fire: Rescue first."
+    },
+    {
+      "id": "lesson-cna-personal-care",
+      "domainId": "cna-personal-care",
+      "trackId": "maine-cna-medical-foundation-pilot",
+      "title": "Vital Signs, Intake/Output, and Safe Transfers",
+      "plainSummary": "Basic nursing care combines careful measurement with body mechanics that protect both resident and aide. Measure liquids in milliliters, lock brakes before every transfer, and lead with the resident’s strong side.",
+      "keyRule": "1 ounce equals 30 mL; always lock bed and wheelchair brakes, place the wheelchair on the resident’s strong side, and keep a gait belt snug over clothing.",
+      "workedExample": {
+        "problem": "During lunch, a resident drinks a 6-ounce cup of water and half of an 8-ounce bowl of broth. How many milliliters of oral intake should you record?",
+        "steps": [
+          "Convert the water: 6 oz × 30 mL/oz = 180 mL.",
+          "Find the broth consumed: half of 8 oz = 4 oz, and 4 oz × 30 mL/oz = 120 mL.",
+          "Add both liquids together: 180 mL + 120 mL = 300 mL total intake."
+        ],
+        "takeaway": "Multiplying ounces by 30 mL and converting every fluid (including soup, ice cream, and gelatin) keeps I&O charts accurate."
+      },
+      "guidedCheck": {
+        "prompt": "A resident has right-sided weakness after a stroke and is transferring from bed to a wheelchair. Where should the CNA position the locked wheelchair?",
+        "choices": [
+          "Directly at the foot of the bed facing the hallway door",
+          "On the resident’s weaker right side with brakes locked",
+          "On the resident’s stronger left side with brakes locked",
+          "Two steps away from the bed so the resident walks first"
+        ],
+        "answerIndex": 2,
+        "rationale": "Placing the locked wheelchair on the resident’s stronger left side allows the resident to pivot safely using their stronger leg and arm.",
+        "choiceRationales": [
+          "Placing the chair at the foot of the bed forces extra walking steps and awkward turning, raising the risk of a fall during transfer.",
+          "Setting the chair on the weaker right side even with locked brakes blocks safe pivoting and leaves the resident without strong weight-bearing support.",
+          "Correct: Positioning the locked wheelchair angled on the stronger left side (with footrests swung away) lets the resident lead safely with strength.",
+          "Leaving a two-step gap forces an unsteady resident with post-stroke weakness to walk unassisted instead of making a short pivot transfer."
+        ]
+      },
+      "audioText": "Welcome to Basic Nursing Skills and Personal Care. Convert ounces to milliliters by multiplying by thirty. Before every bed-to-wheelchair transfer, lock both brakes, swing away footrests, use a gait belt, and place the chair on the resident’s strong side."
+    },
+    {
+      "id": "lesson-cna-psychosocial",
+      "domainId": "cna-psychosocial",
+      "trackId": "maine-cna-medical-foundation-pilot",
+      "title": "Dementia Validation, Restorative Care, and Dignity",
+      "plainSummary": "Supporting emotional well-being matters just as much as physical care. Use calm validation with residents living with dementia, encourage independence during restorative tasks, and respect cultural beliefs at end of life.",
+      "keyRule": "With a confused resident who has dementia, acknowledge their feelings and gently redirect—do not argue with or bluntly correct their memory.",
+      "workedExample": {
+        "problem": "A resident with Alzheimer’s disease becomes upset at 4:00 p.m., insisting she must walk home to cook dinner for her late mother. How should the CNA respond?",
+        "steps": [
+          "Stay calm, make gentle eye contact, and validate her feeling: \"You love taking care of your mother and miss her.\"",
+          "Avoid arguing (\"Your mother died ten years ago\"), which triggers grief and agitation.",
+          "Gently redirect toward a comforting activity: \"Let’s walk to the dining lounge for warm tea and tell me about her favorite meal.\""
+        ],
+        "takeaway": "Validation plus warm redirection calms distress while preserving the resident’s dignity."
+      },
+      "guidedCheck": {
+        "prompt": "While helping a restorative-care resident put on a cardigan, the resident takes extra time buttoning the front slowly. What is the best CNA approach?",
+        "choices": [
+          "Finish every button quickly yourself to save morning care time",
+          "Skip the cardigan today so the resident avoids taking extra time",
+          "Remind the resident that slow dressing delays other rooms",
+          "Allow extra time and let the resident button as much as able"
+        ],
+        "answerIndex": 3,
+        "rationale": "Restorative care promotes independence, self-esteem, and fine-motor strength by encouraging residents to do every step they safely can.",
+        "choiceRationales": [
+          "Taking over tasks the resident can still perform weakens hand mobility and undermines independence—the opposite of restorative care.",
+          "Skipping a chosen garment takes away personal choice and warmth instead of supporting the resident’s own pace.",
+          "Rushing or blaming a resident for moving slowly damages dignity and creates anxiety during everyday self-care.",
+          "Correct: Being patient and assisting only when needed maintains motor skills, autonomy, and confidence in restorative care."
+        ]
+      },
+      "audioText": "Welcome to Psychosocial and Dementia Care. Speak calmly at eye level and encourage residents to do everything they safely can during restorative care. When a resident with dementia feels confused, validate their feelings and gently redirect instead of arguing."
+    },
+    {
+      "id": "lesson-cna-med-term",
+      "domainId": "cna-med-term",
+      "trackId": "maine-cna-medical-foundation-pilot",
+      "title": "Medical Roots, 24-Hour Time, and Objective Charting",
+      "plainSummary": "Healthcare charting relies on precise word parts, 24-hour military time, and objective facts you directly see, hear, smell, or measure. Break unfamiliar medical terms into prefix, root, and suffix.",
+      "keyRule": "Chart objective facts (what you measured or observed) rather than opinions; for p.m. military times (1:00–11:59 p.m.), add 12 to the hour.",
+      "workedExample": {
+        "problem": "Decode \"bradycardia\" and convert 3:45 p.m. to 24-hour military time for an objective chart note.",
+        "steps": [
+          "Split the word parts: \"brady-\" means slow, \"cardi-\" means heart, and \"-ia\" means condition -> slow heart rate.",
+          "Convert 3:45 p.m. to military time: add 12 to 3 -> 1545.",
+          "Write an objective observation: \"1545: Radial pulse 54 bpm, regular; reported to RN\" (no opinions like \"looks bad\")."
+        ],
+        "takeaway": "Breaking words into parts and recording measured numbers in 24-hour time makes clinical documentation clear and legally sound."
+      },
+      "guidedCheck": {
+        "prompt": "Which documentation entry uses proper objective charting and accurate 24-hour time for a resident observed at 2:30 p.m.?",
+        "choices": [
+          "1430: Resident ate 25% of lunch and stated, \"My stomach hurts.\"",
+          "0230: Resident seemed grumpy and refused lunch for no reason.",
+          "1230: Resident appeared sick and probably caught a stomach virus.",
+          "2230: Resident felt lazy at lunch and barely touched the plate."
+        ],
+        "answerIndex": 0,
+        "rationale": "Adding 12 to 2:30 p.m. gives 1430, and recording exact intake percentage plus a direct quote keeps the chart purely objective.",
+        "choiceRationales": [
+          "Correct: 1430 accurately converts 2:30 p.m. to 24-hour time, and recording 25% intake with the resident’s own words states pure facts.",
+          "Zero-two-thirty (0230) is 2:30 in the morning—not afternoon—and calling a resident \"grumpy\" records a personal opinion instead of observed facts.",
+          "Twelve-thirty (1230) is two hours early for 2:30 p.m., and guessing a \"stomach virus\" diagnoses a condition outside CNA scope.",
+          "Twenty-two-thirty (2230) stands for 10:30 p.m., and labeling someone \"lazy\" is judgmental language that violates legal charting rules."
+        ]
+      },
+      "audioText": "Welcome to Medical Terminology and Documentation. Break long medical words into prefix, root, and suffix—like brady for slow and cardi for heart. Always chart objective facts you measure or quote, and add twelve to afternoon hours for military time."
+    },
+    {
+      "id": "lesson-cdl-maine-rules",
+      "domainId": "cdl-maine-rules",
+      "trackId": "maine-driver-cdl-b-foundation-pilot",
+      "title": "Maine Traffic Signs, School Bus Law, and Winter Hazards",
+      "plainSummary": "Maine road rules blend standard sign shapes with vital seasonal safety laws. Learn sign shapes from a distance, obey flashing red school bus lights in both directions on undivided roads, and respect Maine black ice and moose zones.",
+      "keyRule": "Sign shapes signal meaning before you can read words: octagon = Stop, inverted triangle = Yield, yellow diamond = Warning, pentagon = School Zone.",
+      "workedExample": {
+        "problem": "You approach a stopped yellow school bus flashing red lights on a two-lane Maine highway with no median divider. What must you do?",
+        "steps": [
+          "Check the road divider: a two-lane highway without a physical median requires BOTH directions of traffic to stop.",
+          "Stop safely well before reaching the bus and remain completely stopped while red lights flash.",
+          "Proceed only after the bus turns off its flashing red lights and pulls its stop arm back in."
+        ],
+        "takeaway": "Never pass a stopped school bus with flashing red lights—even from the opposite lane—unless a physical raised median separates the roadways."
+      },
+      "guidedCheck": {
+        "prompt": "Driving on a snowy Maine morning, you see a yellow pentagon (five-sided house-shaped) sign ahead on the right shoulder. What does that shape warn of?",
+        "choices": [
+          "A railroad grade crossing just ahead",
+          "A school zone or school crosswalk ahead",
+          "A no-passing zone on a two-lane hill",
+          "A highway merge lane entering from the right"
+        ],
+        "answerIndex": 1,
+        "rationale": "Five-sided pentagon signs are dedicated exclusively to school zones and school crossings so drivers slow down and watch for children.",
+        "choiceRationales": [
+          "Advance railroad crossing signs are round yellow circles with a black X and two R letters—not five-sided pentagons.",
+          "Correct: A five-sided house-shaped pentagon sign warns drivers of a school zone or school crosswalk ahead.",
+          "No-passing zones use a yellow pennant (long sideways triangle) posted on the left side of the road rather than a pentagon.",
+          "Lane merges and road curves appear on four-sided yellow diamond warning signs rather than five-sided school pentagons."
+        ]
+      },
+      "audioText": "Welcome to Maine Road Rules and Winter Safety. Learn sign shapes so you recognize them even in blowing snow: octagon means stop, triangle means yield, diamond warns of hazards, and a five-sided pentagon marks a school zone. Watch for black ice and stopped school buses."
+    },
+    {
+      "id": "lesson-cdl-safe-driving",
+      "domainId": "cdl-safe-driving",
+      "trackId": "maine-driver-cdl-b-foundation-pilot",
+      "title": "Space Cushion Math, Stopping Distance, and CDL BAC Limits",
+      "plainSummary": "Heavy vehicles take far longer to stop and carry larger blind spots (No-Zones) than passenger cars. Commercial drivers must keep a wider following cushion, stay hands-free, and obey Maine’s strict CDL alcohol cap.",
+      "keyRule": "For large vehicles, allow at least 1 second of following distance per 10 feet of vehicle length below 40 mph, plus 1 extra second above 40 mph; CDL BAC limit is 0.04%.",
+      "workedExample": {
+        "problem": "You are driving a 40-foot transit bus at 55 mph on I-295 in dry daylight. What is the minimum safe following distance in seconds?",
+        "steps": [
+          "Divide vehicle length by 10 feet: 40 feet ÷ 10 = 4 seconds base cushion.",
+          "Check speed: 55 mph is over 40 mph, so add 1 extra second -> 5 seconds minimum.",
+          "If snow, rain, or sleet hits the road, double that space cushion to stay safe."
+        ],
+        "takeaway": "40 feet = 4 seconds, plus 1 second over 40 mph = 5 seconds minimum following time in good weather."
+      },
+      "guidedCheck": {
+        "prompt": "Under federal and Maine CDL laws, what is the legal blood alcohol concentration (BAC) limit at which a commercial driver operating a CDL vehicle commits OUI?",
+        "choices": [
+          "0.08% BAC for commercial drivers",
+          "0.10% BAC for commercial drivers",
+          "0.04% BAC for commercial drivers",
+          "0.06% BAC for commercial drivers"
+        ],
+        "answerIndex": 2,
+        "rationale": "Commercial drivers face half the standard adult passenger limit—0.04% BAC—and any measurable alcohol triggers a 24-hour out-of-service order.",
+        "choiceRationales": [
+          "Zero point zero eight percent (0.08%) is the standard limit for adult non-commercial passenger cars, which is double the stricter CDL limit.",
+          "Zero point one zero percent (0.10%) is an outdated standard that exceeds both passenger car and commercial driver legal limits in Maine.",
+          "Correct: A commercial driver operating a CMV is legally impaired at 0.04% BAC or higher, risking immediate CDL disqualification.",
+          "Zero point zero six percent (0.06%) is already above Maine’s strict 0.04% commercial driver threshold for OUI enforcement."
+        ]
+      },
+      "audioText": "Welcome to Safe Driving and Space Management. For a large truck or bus, count one second of following space for every ten feet of length, and add one second over forty miles per hour. Remember that the legal commercial BAC limit is zero point zero four percent."
+    },
+    {
+      "id": "lesson-cdl-inspection-control",
+      "domainId": "cdl-inspection-control",
+      "trackId": "maine-driver-cdl-b-foundation-pilot",
+      "title": "CDL Class B Pre-Trip Inspection and Vehicle Control",
+      "plainSummary": "Every commercial shift starts with a systematic pre-trip walk-around covering fluids, belts, tires, steering, lights, and emergency gear. Knowing exact tire tread minimums and steering play limits keeps your rig roadworthy.",
+      "keyRule": "Minimum tire tread depth is 4/32 inch on front steer tires and 2/32 inch on all other tires; never mount recapped tires on the front steering axle of a bus.",
+      "workedExample": {
+        "problem": "During a Class B pre-trip inspection, you check the steer tires, lug nuts, emergency kit, and steering wheel free play. What confirms they pass?",
+        "steps": [
+          "Steer tires: at least 4/32 inch tread depth, even wear, no cuts/bulges, and properly inflated (other tires need at least 2/32 inch).",
+          "Wheels & lugs: no cracked rims, no missing lug nuts, and no rust trails signaling loose lugs.",
+          "Emergency kit: charged fire extinguisher, spare fuses (if equipped), and 3 red reflective triangles."
+        ],
+        "takeaway": "Checking tires, steering, fluids, lights, and emergency gear in the same order every morning prevents breakdowns and road-test misses."
+      },
+      "guidedCheck": {
+        "prompt": "During a CDL Class B pre-trip inspection, what is the minimum legal tread depth required in every major groove of a front steering axle tire?",
+        "choices": [
+          "1/32 of an inch",
+          "2/32 of an inch",
+          "3/32 of an inch",
+          "4/32 of an inch"
+        ],
+        "answerIndex": 3,
+        "rationale": "Federal and Maine CDL standards require at least 4/32 inch tread depth on front steer tires (twice the 2/32 inch minimum for rear tires).",
+        "choiceRationales": [
+          "One thirty-second of an inch is severely bald and fails inspection on every axle of both passenger vehicles and commercial trucks.",
+          "Two thirty-seconds of an inch is the legal minimum for rear drive or trailer tires, but front steer tires require double that depth.",
+          "Three thirty-seconds of an inch still falls short of the federal 4/32-inch minimum required for commercial steering-axle safety.",
+          "Correct: Front steering tires on commercial vehicles must have at least 4/32 inch of tread depth in every major groove."
+        ]
+      },
+      "audioText": "Welcome to CDL Pre-Trip Inspection and Vehicle Control. Walk around your bus or truck in the same order every day. Check fluid levels, belts, lights, three reflective triangles, and tire tread: at least four thirty-seconds on front steer tires and two thirty-seconds on other tires."
+    },
+    {
+      "id": "lesson-cdl-air-brakes",
+      "domainId": "cdl-air-brakes",
+      "trackId": "maine-driver-cdl-b-foundation-pilot",
+      "title": "Air Brake Pressure, Leak Limits, and Emergency Checks",
+      "plainSummary": "Air brakes use compressed air to apply service brakes and hold back powerful spring parking brakes. Memorize the exact governor cut-out, low-air warning, spring-brake pop-out, and leak-rate numbers for the CDL test.",
+      "keyRule": "Governor cuts out near 120–125 psi (cuts in ~100 psi); low-air warning activates at or before 55–60 psi; spring brakes pop out around 20–45 psi; single-vehicle applied leak max is 3 psi/min.",
+      "workedExample": {
+        "problem": "Run the classic 3-part Air Brake \"LAB\" cab check on a single Class B straight truck (engine off, key on, wheels chocked).",
+        "steps": [
+          "L — Applied Leak Test: release parking brake, hold service brake firm for 1 minute; single vehicle must lose no more than 3 psi (4 psi for combinations).",
+          "A — Low-Air Warning: fan the brake pedal; visual and audible warnings must activate before pressure drops below 55–60 psi.",
+          "B — Spring Brake Pop-Out: keep fanning the pedal; the parking brake valve must pop out automatically between 20 and 45 psi."
+        ],
+        "takeaway": "Remember L-A-B (Leak <= 3 psi/min, Alarm by 55–60 psi, Brakes pop out 20–45 psi) to ace both the written test and the skills exam."
+      },
+      "guidedCheck": {
+        "prompt": "During a static applied air-brake leakage test on a single Class B straight truck or bus, what is the maximum allowable air pressure drop in one minute?",
+        "choices": [
+          "No more than 3 psi in one minute",
+          "No more than 6 psi in one minute",
+          "No more than 10 psi in one minute",
+          "No more than 20 psi in one minute"
+        ],
+        "answerIndex": 0,
+        "rationale": "A single commercial vehicle with the service brake held down may lose at most 3 psi per minute (2 psi/min unapplied; 4 psi/min applied for combinations).",
+        "choiceRationales": [
+          "Correct: Federal CDL air-brake standards limit applied leakage on a single vehicle to 3 psi per minute (and 4 psi for combination rigs).",
+          "Losing 6 psi in one minute is double the maximum safe rate for a single truck or bus, signaling an unsafe air leak that puts the vehicle out of service.",
+          "A 10 psi drop in one minute represents a severe air-system leak that could trigger low-air alarms and lock up spring brakes on the highway.",
+          "Twenty psi is near the lower threshold where emergency spring brakes pop out—far beyond the 3 psi/min maximum applied leak limit."
+        ]
+      },
+      "audioText": "Welcome to Air Brakes. Memorize the three-part cab check: L, A, B. Applied air loss on a single vehicle must stay at three p s i per minute or less, low-air warnings must sound by fifty-five to sixty p s i, and spring brakes pop out between twenty and forty-five p s i."
+    },
+    {
+      "id": "lesson-cdl-passenger-cargo",
+      "domainId": "cdl-passenger-cargo",
+      "trackId": "maine-driver-cdl-b-foundation-pilot",
+      "title": "CDL Class B Thresholds, Cargo Checks, and Bus Safety",
+      "plainSummary": "Class B drivers haul heavy single vehicles (26,001+ lbs GVWR) or passengers/schoolchildren under strict federal safety rules. Know the railroad crossing stop rule for buses and the Hours of Service rest rules.",
+      "keyRule": "Inspect cargo securement within the first 50 miles and every 150 miles or 3 hours after; buses must stop 15 to 50 feet before every railroad crossing, open door/window, listen, and never shift gears on tracks.",
+      "workedExample": {
+        "problem": "A Class B bus driver approaches an active railroad crossing in Maine with passengers aboard. What exact procedure is required?",
+        "steps": [
+          "Activate 4-way hazard flashers, slow down smoothly, and stop 15 to 50 feet before the nearest rail.",
+          "Quiet passengers, open the service door and driver window, and look and listen carefully in both directions.",
+          "Once clear, close the door and cross smoothly in a low gear without shifting gears while crossing the tracks."
+        ],
+        "takeaway": "Stop 15–50 feet back, look and listen with door/window open, and cross without shifting gears."
+      },
+      "guidedCheck": {
+        "prompt": "After starting a trip with a loaded Class B cargo truck, within how many miles must the driver stop and inspect cargo securement?",
+        "choices": [
+          "Within the first 10 miles of the trip",
+          "Within the first 50 miles of the trip",
+          "Within the first 100 miles of the trip",
+          "Within the first 150 miles of the trip"
+        ],
+        "answerIndex": 1,
+        "rationale": "Federal CDL cargo rules require inspecting load securement within the first 50 miles after starting, then every 150 miles or 3 hours afterward.",
+        "choiceRationales": [
+          "Ten miles is shorter than the federal benchmark; drivers inspect cargo before departure and then re-check within the first 50 miles.",
+          "Correct: FMCSA cargo rules require checking tie-downs and load balance within the first 50 miles of a trip so shifting loads are caught early.",
+          "Waiting 100 miles doubles the permitted initial check distance and risks straps loosening unnoticed on the road.",
+          "One hundred fifty miles (or 3 hours) is the repeat interval for later checks after you have already completed the required 50-mile first check."
+        ]
+      },
+      "audioText": "Welcome to Passenger, Cargo, and Hours of Service. Check cargo tie-downs within the first fifty miles, then every one hundred fifty miles or three hours. On buses, stop fifteen to fifty feet before railroad tracks, open the door to listen, and cross without shifting gears."
+    },
+    {
+      "id": "lesson-acc-reading",
+      "domainId": "acc-reading",
+      "trackId": "accuplacer-college-transitions-foundation-pilot",
+      "title": "Close Reading, Vocabulary in Context, and Paired Passages",
+      "plainSummary": "ACCUPLACER Next-Generation Reading tests careful analysis of single and paired passages plus vocabulary in context. Common words often take secondary meanings, so always test your definition back inside the original sentence.",
+      "keyRule": "For vocabulary-in-context questions, cover the choices, substitute your own synonym into the sentence, and pick the choice that preserves the author’s exact logic.",
+      "workedExample": {
+        "problem": "Sentence: \"Although the harbor restoration budget remained modest, careful engineering yielded a remarkably resilient seawall.\" What does \"modest\" most nearly mean here?",
+        "steps": [
+          "Spot the contrast clue \"Although\": the budget had a limitation, yet the final seawall turned out remarkably strong.",
+          "Predict a replacement word for \"modest\" applied to a budget: \"limited\" or \"moderate in size.\"",
+          "Reject familiar but off-context meanings like \"shy\" or \"humble,\" which apply to people rather than funding."
+        ],
+        "takeaway": "Context clues like \"although,\" \"however,\" and surrounding nouns reveal the exact meaning even for everyday words."
+      },
+      "guidedCheck": {
+        "prompt": "Read the sentence: \"During the town meeting, the planner offered a trenchant critique that exposed the flaw in the parking proposal.\" Which word best matches \"trenchant\" here?",
+        "choices": [
+          "Hesitant and uncertain",
+          "Friendly and supportive",
+          "Sharp and incisive",
+          "Lengthy and repetitive"
+        ],
+        "answerIndex": 2,
+        "rationale": "Because the critique immediately exposed a specific flaw in the proposal, \"trenchant\" means sharp, clear, and incisive.",
+        "choiceRationales": [
+          "A hesitant critique would hold back instead of directly uncovering the central flaw in the town’s parking proposal.",
+          "A supportive remark praises a proposal rather than acting as a critique that reveals a major weakness.",
+          "Correct: Exposing a flaw clearly shows the critique was sharp, direct, and incisive—the precise meaning of \"trenchant.\"",
+          "Nothing in the sentence suggests the planner spoke at boring length; the clue focuses on cutting directly to the flaw."
+        ]
+      },
+      "audioText": "Welcome to ACCUPLACER Next-Generation Reading. For vocabulary in context, ignore the first dictionary meaning that pops into your head and read the surrounding clues. Plug each option back into the sentence to see which keeps the author’s exact meaning."
+    },
+    {
+      "id": "lesson-acc-writing",
+      "domainId": "acc-writing",
+      "trackId": "accuplacer-college-transitions-foundation-pilot",
+      "title": "Concision, Logical Transitions, and Standard Conventions",
+      "plainSummary": "ACCUPLACER Writing evaluates both clear organization and sentence mechanics. Favor the most concise phrasing that keeps all needed facts, choose transitions that fit the logic, and eliminate dangling modifiers.",
+      "keyRule": "Watch for wordy redundancies (\"past history,\" \"free gift,\" \"at this point in time\") and make sure every opening modifier sits right beside the noun it describes.",
+      "workedExample": {
+        "problem": "Fix the dangling modifier: \"Reviewing the lab checklist carefully, the missing thermometer was spotted before class.\"",
+        "steps": [
+          "Ask who was \"Reviewing the lab checklist carefully\": a person (the instructor or student), not the thermometer.",
+          "Check the noun right after the comma: \"the missing thermometer\" makes the sentence sound like the thermometer read the checklist.",
+          "Place the actual doer right after the comma: \"Reviewing the lab checklist carefully, the instructor spotted the missing thermometer before class.\""
+        ],
+        "takeaway": "Whoever performs the opening -ing action must be the very first subject named after the comma."
+      },
+      "guidedCheck": {
+        "prompt": "Choose the most concise, grammatically sound revision of: \"Walking down Congress Street, the public library’s bright glass entrance was admired by Maya.\"",
+        "choices": [
+          "Walking down Congress Street, the bright glass entrance of the library was admired.",
+          "Maya walking down Congress Street, she admired the library’s bright glass entrance.",
+          "The public library’s bright glass entrance, walking down Congress Street, Maya admired.",
+          "Walking down Congress Street, Maya admired the public library’s bright glass entrance."
+        ],
+        "answerIndex": 3,
+        "rationale": "Placing \"Maya\" immediately after the introductory phrase clarifies who was walking and uses crisp active voice.",
+        "choiceRationales": [
+          "Putting \"the bright glass entrance\" right after the comma creates a dangling modifier that makes the building entrance appear to walk down the street.",
+          "Combining a participle fragment (\"Maya walking\") with a redundant subject pronoun (\"she\") breaks standard sentence structure.",
+          "Placing \"walking down Congress Street\" right next to \"entrance\" still misplaces the modifier onto the doorway instead of Maya.",
+          "Correct: Naming Maya directly after \"Walking down Congress Street,\" resolves the dangling modifier cleanly in active voice."
+        ]
+      },
+      "audioText": "Welcome to ACCUPLACER Next-Generation Writing. Strong academic editing cuts wordy filler and fixes misplaced modifiers. Whenever a sentence opens with an action phrase like Walking down the street, make sure the person doing that action comes right after the comma."
+    },
+    {
+      "id": "lesson-acc-arithmetic",
+      "domainId": "acc-arithmetic",
+      "trackId": "accuplacer-college-transitions-foundation-pilot",
+      "title": "Fractions, Decimals, Order of Operations, and Percent Change",
+      "plainSummary": "ACCUPLACER Arithmetic builds fluency with fractions, decimals, signed numbers, and percent change without a calculator. Always respect PEMDAS order of operations and use common denominators before adding fractions.",
+      "keyRule": "Follow PEMDAS (Parentheses, Exponents, Multiply/Divide left-to-right, Add/Subtract left-to-right), and divide Change by the ORIGINAL value for percent change.",
+      "workedExample": {
+        "problem": "Evaluate 3/4 + 2/3 and express the result as a mixed number.",
+        "steps": [
+          "Find the least common denominator of 4 and 3: 12.",
+          "Convert both fractions: 3/4 = 9/12 and 2/3 = 8/12.",
+          "Add numerators and keep the denominator: 9/12 + 8/12 = 17/12.",
+          "Convert the improper fraction to a mixed number: 17 ÷ 12 = 1 remainder 5 -> 1 5/12."
+        ],
+        "takeaway": "Never add denominators straight across—convert to a shared denominator first, then simplify."
+      },
+      "guidedCheck": {
+        "prompt": "Evaluate the expression using standard order of operations: 18 − 3 × (4 + 2) ÷ 2.",
+        "choices": [
+          "9",
+          "45",
+          "12",
+          "6"
+        ],
+        "answerIndex": 0,
+        "rationale": "Inside parentheses, 4 + 2 = 6; multiplying 3 × 6 = 18; dividing 18 ÷ 2 = 9; finally subtracting 18 − 9 = 9.",
+        "choiceRationales": [
+          "Correct: Parentheses give 6, then 3 × 6 ÷ 2 = 9, and subtracting 9 from 18 leaves 9.",
+          "Forty-five comes from subtracting 18 − 3 = 15 before multiplying by 6 and dividing by 2, breaking the rule that multiplication comes before subtraction.",
+          "Twelve results from dividing 6 by 2 to get 3 and subtracting 3 twice incorrectly instead of multiplying 3 × 6 = 18 before dividing by 2.",
+          "Six results from evaluating 3 × 4 = 12 and subtracting 18 − 12 = 6 while dropping the \"+ 2\" and \"÷ 2\" operations."
+        ]
+      },
+      "audioText": "Welcome to ACCUPLACER Arithmetic. Keep order of operations sharp: parentheses first, then exponents, then multiply and divide from left to right, then add and subtract. For fractions, always find a common denominator before adding or subtracting."
+    },
+    {
+      "id": "lesson-acc-qas",
+      "domainId": "acc-qas",
+      "trackId": "accuplacer-college-transitions-foundation-pilot",
+      "title": "Ratios, Linear Slope-Intercept, and Basic Statistics",
+      "plainSummary": "Quantitative Reasoning, Algebra & Statistics (QAS) bridges arithmetic and college algebra. Master slope-intercept lines (y = mx + b), proportional ratios, inequalities, and mean vs. median.",
+      "keyRule": "In y = mx + b, m is the constant rate of change (slope = rise/run) and b is the starting value (y-intercept); multiplying or dividing an inequality by a negative flips its sign.",
+      "workedExample": {
+        "problem": "A line passes through (0, 5) and (4, 17). Find its slope and write its equation in slope-intercept form.",
+        "steps": [
+          "Compute slope m = (y2 − y1) / (x2 − x1) = (17 − 5) / (4 − 0) = 12 / 4 = 3.",
+          "Read the y-intercept b directly from (0, 5): b = 5.",
+          "Substitute m = 3 and b = 5 into y = mx + b -> y = 3x + 5."
+        ],
+        "takeaway": "Check your equation with the second point: 3(4) + 5 = 12 + 5 = 17, confirming accuracy."
+      },
+      "guidedCheck": {
+        "prompt": "Solve the linear inequality for x: −3x + 4 ≤ 19.",
+        "choices": [
+          "x ≤ −5",
+          "x ≥ −5",
+          "x ≥ 5",
+          "x ≤ 5"
+        ],
+        "answerIndex": 1,
+        "rationale": "Subtracting 4 gives −3x ≤ 15; dividing both sides by −3 flips the inequality symbol from ≤ to ≥, yielding x ≥ −5.",
+        "choiceRationales": [
+          "Dividing both sides by −3 without reversing the ≤ sign leaves the inequality pointing backward; testing x = 0 gives 4 ≤ 19 (true), proving x ≥ −5.",
+          "Correct: Subtracting 4 yields −3x ≤ 15, and dividing by −3 reverses the inequality sign to x ≥ −5.",
+          "Getting positive 5 drops the negative sign when dividing 15 by −3, missing solutions like x = 0 where −3(0) + 4 = 4 ≤ 19 holds true.",
+          "Dropping both the negative sign and the sign flip yields x ≤ 5, which wrongly includes numbers like x = −10 where −3(−10) + 4 = 34 > 19."
+        ]
+      },
+      "audioText": "Welcome to ACCUPLACER Quantitative Reasoning, Algebra, and Statistics. In y equals m x plus b, m is the slope or rate of change, and b is the starting y-intercept. When solving inequalities, remember to flip the inequality sign if you multiply or divide by a negative."
+    },
+    {
+      "id": "lesson-acc-aaf",
+      "domainId": "acc-aaf",
+      "trackId": "accuplacer-college-transitions-foundation-pilot",
+      "title": "Factoring Quadratics, Function Notation, and Right-Triangle Trig",
+      "plainSummary": "Advanced Algebra & Functions (AAF) prepares you for college precalculus and STEM courses. Practice factoring quadratics to find zeros, evaluating f(x) cleanly, and applying SOH-CAH-TOA on right triangles.",
+      "keyRule": "To factor x² + bx + c = 0, find two integers that multiply to c and add to b, then set each factor equal to zero.",
+      "workedExample": {
+        "problem": "Solve the quadratic equation x² − 5x + 6 = 0 by factoring.",
+        "steps": [
+          "Look for two numbers that multiply to +6 and add to −5: −2 and −3.",
+          "Write the factored form: (x − 2)(x − 3) = 0.",
+          "Apply the zero-product property: x − 2 = 0 -> x = 2, or x − 3 = 0 -> x = 3."
+        ],
+        "takeaway": "Notice the signs flip when solving each factor: (x − 2) = 0 gives positive x = 2, not −2."
+      },
+      "guidedCheck": {
+        "prompt": "What are the two solutions to the quadratic equation x^2 + 2x − 15 = 0?",
+        "choices": [
+          "x = −3 and x = 5",
+          "x = 3 and x = 5",
+          "x = 3 and x = −5",
+          "x = −3 and x = −5"
+        ],
+        "answerIndex": 2,
+        "rationale": "Factoring gives (x + 5)(x − 3) = 0 because 5 × (−3) = −15 and 5 + (−3) = +2, so the solutions are x = −5 and x = 3.",
+        "choiceRationales": [
+          "Using x = −3 and x = 5 matches (x + 3)(x − 5) = x^2 − 2x − 15 = 0, which flips the middle term sign to −2x instead of +2x.",
+          "Making both roots positive produces (x − 3)(x − 5) = x^2 − 8x + 15 = 0, giving the wrong middle term and a positive constant +15.",
+          "Correct: Factoring x^2 + 2x − 15 as (x + 5)(x − 3) = 0 sets x + 5 = 0 (x = −5) and x − 3 = 0 (x = 3).",
+          "Making both roots negative matches (x + 3)(x + 5) = x^2 + 8x + 15 = 0, which yields +8x and +15 instead of +2x and −15."
+        ]
+      },
+      "audioText": "Welcome to ACCUPLACER Advanced Algebra and Functions. To solve a quadratic like x squared plus b x plus c equals zero, find two numbers that multiply to c and add to b, factor the expression, and set each factor equal to zero."
+    }
+  ]
+}

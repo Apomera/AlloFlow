@@ -79,8 +79,9 @@ const practiceRecordings = (() => {
     if (!blob) return false;
     const item = new Audio();
     const url = URL.createObjectURL(blob);
+    let loaded = false;
     try {
-      return await new Promise(resolve => {
+      loaded = await new Promise(resolve => {
         const timer = setTimeout(() => resolve(false), 4500);
         item.onloadedmetadata = () => { clearTimeout(timer); resolve(item.duration > 0); };
         item.onerror = () => { clearTimeout(timer); resolve(false); };
@@ -89,6 +90,15 @@ const practiceRecordings = (() => {
         item.load();
       });
     } finally { URL.revokeObjectURL(url); }
+    if (loaded) return true;
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return false;
+    const engine = new AudioEngine();
+    try {
+      const decoded = await engine.decodeAudioData(await blob.arrayBuffer());
+      return decoded.duration > 0;
+    } catch (_) { return false; }
+    finally { try { await engine.close(); } catch (_) {} }
   }
   return { create, play, checkAudio };
 })();

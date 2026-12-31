@@ -176,15 +176,22 @@ function buildClipCatalog() {
   const phrasebook = loadJsonFile('phrasebook_12lang.json');
   const i18n = loadJsonFile('ui_i18n.json');
 
-  if (!Array.isArray(phrasebook.languages) || phrasebook.languages.length !== EXPECTED_LANG_COUNT) {
-    throw new Error(`Expected ${EXPECTED_LANG_COUNT} languages in phrasebook_12lang.json, got ${phrasebook.languages?.length || 0}.`);
+  const allLanguages = Array.isArray(phrasebook.languages) ? phrasebook.languages : [];
+  const bankLanguages = allLanguages.filter((code) => Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, code));
+  for (const code of Object.keys(LANGUAGE_NAMES)) {
+    if (!bankLanguages.includes(code)) {
+      throw new Error(`Missing required language "${code}" in phrasebook_12lang.json.`);
+    }
+  }
+  if (bankLanguages.length !== EXPECTED_LANG_COUNT) {
+    throw new Error(`Expected ${EXPECTED_LANG_COUNT} PPS audio languages in phrasebook_12lang.json, got ${bankLanguages.length}.`);
   }
   if (!Array.isArray(phrasebook.phrases) || phrasebook.phrases.length !== EXPECTED_PHRASE_COUNT) {
     throw new Error(`Expected ${EXPECTED_PHRASE_COUNT} phrases in phrasebook_12lang.json, got ${phrasebook.phrases?.length || 0}.`);
   }
 
   const langMetaMap = {};
-  for (const code of phrasebook.languages) {
+  for (const code of bankLanguages) {
     const info = i18n?.languages?.[code];
     langMetaMap[code] = {
       label: (info && info.label) || LANGUAGE_NAMES[code] || code,
@@ -196,7 +203,7 @@ function buildClipCatalog() {
   const clips = [];
   const seenKeys = new Set();
 
-  for (const lang of phrasebook.languages) {
+  for (const lang of bankLanguages) {
     if (!/^[a-z]{2}$/.test(lang)) {
       throw new Error(`Invalid language code in phrasebook_12lang.json: ${lang}`);
     }
@@ -235,7 +242,7 @@ function buildClipCatalog() {
   }
 
   return {
-    languages: phrasebook.languages.slice(),
+    languages: bankLanguages.slice(),
     phraseCount: phrasebook.phrases.length,
     langMetaMap,
     clips,

@@ -157,5 +157,11 @@
   "morePhrases": "Más frases",
   "phraseTip": "Guarda frases para encontrarlas aquí. Toca una tarjeta para mostrarle a alguien la frase en inglés.",
   "showPhrase": "Mostrar en inglés",
-  "allPhrases": "Frases cotidianas"
+  "allPhrases": "Frases cotidianas",
+  "storageFull": "El espacio del teléfono está lleno. Libera espacio o prueba la descarga más pequeña de Aprendizaje guiado.",
+  "practiceSay": "Practicar diciéndolo",
+  "sayNow": "Dilo en voz alta ahora",
+  "largeText": "Texto grande",
+  "highContrast": "Alto contraste",
+  "printSummary": "Imprimir hoja de resumen"
 }

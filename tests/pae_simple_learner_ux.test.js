@@ -119,9 +119,9 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
     expect(displayOf($('coach-rollup-lab'))).not.toBe('none');
   });
 
-  it('localizes the Learner/Coach mode toggle, Welcome Launcher, Diagnostic link, and Pre-Lit Big-Button toggle across all 12 PPS languages including Arabic RTL', () => {
+  it('localizes the Learner/Coach mode toggle, Welcome Launcher, Diagnostic link, and Pre-Lit Big-Button toggle across all 16 PAE languages including Arabic, Pashto, and Persian RTL', () => {
     const { win, $ } = openSimpleUx();
-    expect(data.i18n.order).toHaveLength(12);
+    expect(data.i18n.order).toHaveLength(16);
     const waveDKeys = [
       'viewModeGroupLabel', 'viewModeLearner', 'viewModeCoach',
       'coachBannerTitle', 'coachBannerDesc',
@@ -143,7 +143,7 @@ describe('PAE Learning Lab Wave D — Clean Learner UX & Audio-First Mode', () =
       expect($('pae-view-mode-switch').getAttribute('aria-label')).toBe(langStrings.viewModeGroupLabel);
       expect($('welcome-diagnostic-link').textContent).toBe(langStrings.welcomeDiagnosticLink);
       expect($('prelit-audio-first-toggle').textContent).toBe(langStrings.prelitAudioFirstBtn);
-      if (code === 'ar') {
+      if (['ar', 'ps', 'fa'].includes(code)) {
         expect(win.document.documentElement.dir).toBe('rtl');
       } else {
         expect(win.document.documentElement.dir).toBe('ltr');

@@ -3,7 +3,23 @@
   "version": "4.0",
   "audience": "Adult emergent readers, SLIFE learners, and ESOL waitlist beginners in Greater Portland, Maine",
   "summary": "Listen-first adult phonics ramp covering the A–Z everyday alphabet, 30 adult survival sight words and 18 pure-vector Portland community and safety signs with 11-language newcomer glosses and audio-by-ear support, plus 12 spoken-first tap drills.",
-  "translationLanguages": ["fr", "pt", "es", "ar", "so", "sw", "ht", "vi", "zh", "ln", "rw"],
+  "translationLanguages": [
+    "fr",
+    "pt",
+    "es",
+    "ar",
+    "so",
+    "sw",
+    "ht",
+    "vi",
+    "zh",
+    "ln",
+    "rw",
+    "km",
+    "rn",
+    "ps",
+    "fa"
+  ],
   "alphabet": [
     {
       "id": "prelit-alpha-a",
@@ -284,7 +300,11 @@
         "vi": "tên",
         "zh": "姓名",
         "ln": "nkómbó",
-        "rw": "izina"
+        "rw": "izina",
+        "km": "ឈ្មោះ",
+        "rn": "izina",
+        "ps": "نوم",
+        "fa": "نام"
       }
     },
     {
@@ -304,7 +324,11 @@
         "vi": "địa chỉ",
         "zh": "地址",
         "ln": "adrɛsɛ",
-        "rw": "aderesi"
+        "rw": "aderesi",
+        "km": "អាសយដ្ឋាន",
+        "rn": "aho uba",
+        "ps": "پته",
+        "fa": "نشانی"
       }
     },
     {
@@ -324,7 +348,11 @@
         "vi": "điện thoại",
         "zh": "电话",
         "ln": "telefone",
-        "rw": "telefoni"
+        "rw": "telefoni",
+        "km": "ទូរសព្ទ",
+        "rn": "telefone",
+        "ps": "ټیلیفون",
+        "fa": "تلفن"
       }
     },
     {
@@ -344,7 +372,11 @@
         "vi": "ngày tháng",
         "zh": "日期",
         "ln": "mokɔlɔ ya sanza",
-        "rw": "itariki"
+        "rw": "itariki",
+        "km": "កាលបរិច្ឆេទ",
+        "rn": "igenekerezo",
+        "ps": "نېټه",
+        "fa": "تاریخ"
       }
     },
     {
@@ -364,7 +396,11 @@
         "vi": "chữ ký",
         "zh": "签名",
         "ln": "sinyatirɛ",
-        "rw": "umukono"
+        "rw": "umukono",
+        "km": "ហត្ថលេខា",
+        "rn": "umukono",
+        "ps": "لاسلیک",
+        "fa": "امضا"
       }
     },
     {
@@ -384,7 +420,11 @@
         "vi": "mở cửa",
         "zh": "开放",
         "ln": "efungwami",
-        "rw": "birafunguye"
+        "rw": "birafunguye",
+        "km": "បើក",
+        "rn": "Huguruye",
+        "ps": "خلاص",
+        "fa": "باز"
       }
     },
     {
@@ -404,7 +444,11 @@
         "vi": "đóng cửa",
         "zh": "关闭",
         "ln": "ekangami",
-        "rw": "birafunze"
+        "rw": "birafunze",
+        "km": "បិទ",
+        "rn": "Hugaye",
+        "ps": "تړلی",
+        "fa": "بسته"
       }
     },
     {
@@ -424,7 +468,11 @@
         "vi": "đẩy",
         "zh": "推",
         "ln": "tindika",
-        "rw": "sunika"
+        "rw": "sunika",
+        "km": "រុញ",
+        "rn": "sunika",
+        "ps": "ټېل وهئ",
+        "fa": "فشار دهید"
       }
     },
     {
@@ -444,7 +492,11 @@
         "vi": "kéo",
         "zh": "拉",
         "ln": "benda",
-        "rw": "kurura"
+        "rw": "kurura",
+        "km": "ទាញ",
+        "rn": "kurura",
+        "ps": "راکش کړئ",
+        "fa": "بکشید"
       }
     },
     {
@@ -464,7 +516,11 @@
         "vi": "lối ra",
         "zh": "出口",
         "ln": "ekɔtelo ya kobima",
-        "rw": "aho basohokera"
+        "rw": "aho basohokera",
+        "km": "ច្រកចេញ",
+        "rn": "aho gusohokera",
+        "ps": "د وتلو لار",
+        "fa": "خروج"
       }
     },
     {
@@ -484,7 +540,11 @@
         "vi": "đi vào",
         "zh": "进入",
         "ln": "kɔta",
-        "rw": "injira"
+        "rw": "injira",
+        "km": "ចូល",
+        "rn": "injira",
+        "ps": "ننوتل",
+        "fa": "ورود"
       }
     },
     {
@@ -504,7 +564,11 @@
         "vi": "dừng lại",
         "zh": "停止",
         "ln": "telema",
-        "rw": "hagarara"
+        "rw": "hagarara",
+        "km": "ឈប់",
+        "rn": "hagarara",
+        "ps": "ودرېږئ",
+        "fa": "ایست"
       }
     },
     {
@@ -524,7 +588,11 @@
         "vi": "đi bộ",
         "zh": "步行",
         "ln": "tambola",
-        "rw": "genda"
+        "rw": "genda",
+        "km": "អាចដើរឆ្លងបាន",
+        "rn": "Jabuka n’amaguru",
+        "ps": "تېر شئ",
+        "fa": "عبور کنید"
       }
     },
     {
@@ -544,7 +612,11 @@
         "vi": "giúp đỡ",
         "zh": "帮助",
         "ln": "lisalisi",
-        "rw": "ubufasha"
+        "rw": "ubufasha",
+        "km": "ជំនួយ",
+        "rn": "imfashanyo",
+        "ps": "مرسته",
+        "fa": "کمک"
       }
     },
     {
@@ -564,7 +636,11 @@
         "vi": "công việc",
         "zh": "工作",
         "ln": "mosala",
-        "rw": "akazi"
+        "rw": "akazi",
+        "km": "ការងារ",
+        "rn": "akazi",
+        "ps": "کار",
+        "fa": "کار"
       }
     },
     {
@@ -584,7 +660,11 @@
         "vi": "trả tiền",
         "zh": "付款",
         "ln": "futa",
-        "rw": "ishyura"
+        "rw": "ishyura",
+        "km": "បង់ប្រាក់",
+        "rn": "kuriha",
+        "ps": "پیسې ورکول",
+        "fa": "پرداخت کردن"
       }
     },
     {
@@ -604,7 +684,11 @@
         "vi": "tiền thuê nhà",
         "zh": "房租",
         "ln": "lofuta ya ndako",
-        "rw": "ubukode bw'inzu"
+        "rw": "ubukode bw'inzu",
+        "km": "ថ្លៃជួលផ្ទះ",
+        "rn": "amafaranga y’inzu",
+        "ps": "کرایه",
+        "fa": "اجاره"
       }
     },
     {
@@ -624,7 +708,11 @@
         "vi": "xe buýt",
         "zh": "公交车",
         "ln": "bisi",
-        "rw": "bisi"
+        "rw": "bisi",
+        "km": "ឡានក្រុង",
+        "rn": "bisi",
+        "ps": "بس",
+        "fa": "اتوبوس"
       }
     },
     {
@@ -644,7 +732,11 @@
         "vi": "phòng khám",
         "zh": "诊所",
         "ln": "lopitalo moke",
-        "rw": "ivuriro"
+        "rw": "ivuriro",
+        "km": "គ្លីនិក",
+        "rn": "ivuriro",
+        "ps": "کلینیک",
+        "fa": "درمانگاه"
       }
     },
     {
@@ -664,7 +756,11 @@
         "vi": "bác sĩ",
         "zh": "医生",
         "ln": "monganga",
-        "rw": "muganga"
+        "rw": "muganga",
+        "km": "គ្រូពេទ្យ",
+        "rn": "umuganga",
+        "ps": "ډاکټر",
+        "fa": "پزشک"
       }
     },
     {
@@ -684,7 +780,11 @@
         "vi": "trường học",
         "zh": "学校",
         "ln": "kelasi",
-        "rw": "ishuri"
+        "rw": "ishuri",
+        "km": "សាលារៀន",
+        "rn": "ishure",
+        "ps": "ښوونځی",
+        "fa": "مدرسه"
       }
     },
     {
@@ -704,7 +804,11 @@
         "vi": "văn phòng",
         "zh": "办公室",
         "ln": "biro",
-        "rw": "ibiro"
+        "rw": "ibiro",
+        "km": "ការិយាល័យ",
+        "rn": "ibiro",
+        "ps": "دفتر",
+        "fa": "دفتر"
       }
     },
     {
@@ -724,7 +828,11 @@
         "vi": "hôm nay",
         "zh": "今天",
         "ln": "lelo",
-        "rw": "uyu munsi"
+        "rw": "uyu munsi",
+        "km": "ថ្ងៃនេះ",
+        "rn": "uyu musi",
+        "ps": "نن",
+        "fa": "امروز"
       }
     },
     {
@@ -744,7 +852,11 @@
         "vi": "ngày mai",
         "zh": "明天",
         "ln": "lobi ekoya",
-        "rw": "ejo hazaza"
+        "rw": "ejo hazaza",
+        "km": "ថ្ងៃស្អែក",
+        "rn": "ejo hazoba",
+        "ps": "سبا",
+        "fa": "فردا"
       }
     },
     {
@@ -764,7 +876,11 @@
         "vi": "buổi sáng",
         "zh": "早上",
         "ln": "ntɔngɔ",
-        "rw": "igitondo"
+        "rw": "igitondo",
+        "km": "ពេលព្រឹក",
+        "rn": "mu gitondo",
+        "ps": "سهار",
+        "fa": "صبح"
       }
     },
     {
@@ -784,7 +900,11 @@
         "vi": "buổi chiều",
         "zh": "下午",
         "ln": "nsima ya midi",
-        "rw": "nyuma ya saa sita"
+        "rw": "nyuma ya saa sita",
+        "km": "ពេលរសៀល",
+        "rn": "inyuma y’umutaga",
+        "ps": "ماسپښین",
+        "fa": "بعدازظهر"
       }
     },
     {
@@ -804,7 +924,11 @@
         "vi": "vâng",
         "zh": "是的",
         "ln": "ɛɛ",
-        "rw": "yego"
+        "rw": "yego",
+        "km": "បាទ / ចាស",
+        "rn": "ego",
+        "ps": "هو",
+        "fa": "بله"
       }
     },
     {
@@ -824,7 +948,11 @@
         "vi": "không",
         "zh": "不是",
         "ln": "tɛ",
-        "rw": "oya"
+        "rw": "oya",
+        "km": "ទេ",
+        "rn": "oya",
+        "ps": "نه",
+        "fa": "نه"
       }
     },
     {
@@ -844,7 +972,11 @@
         "vi": "xin vui lòng",
         "zh": "请",
         "ln": "nabondeli yo",
-        "rw": "ndakwinginze"
+        "rw": "ndakwinginze",
+        "km": "សូម",
+        "rn": "ndakwinginze",
+        "ps": "مهرباني وکړئ",
+        "fa": "لطفاً"
       }
     },
     {
@@ -864,7 +996,11 @@
         "vi": "cảm ơn",
         "zh": "谢谢",
         "ln": "matɔndi",
-        "rw": "murakoze"
+        "rw": "murakoze",
+        "km": "អរគុណ",
+        "rn": "urakoze",
+        "ps": "مننه",
+        "fa": "ممنون"
       }
     }
   ],
@@ -889,7 +1025,11 @@
         "vi": "Lối ra",
         "zh": "出口",
         "ln": "Ekɔtelo ya kobima",
-        "rw": "Aho basohokera"
+        "rw": "Aho basohokera",
+        "km": "ច្រកចេញ",
+        "rn": "Aho basohokera",
+        "ps": "د وتلو لار",
+        "fa": "خروج"
       }
     },
     {
@@ -912,7 +1052,11 @@
         "vi": "Lối thoát hiểm",
         "zh": "紧急出口",
         "ln": "Ekɔtelo ya kobima na ntango ya likama",
-        "rw": "Aho basohokera mu byihutirwa"
+        "rw": "Aho basohokera mu byihutirwa",
+        "km": "ច្រកចេញបន្ទាន់",
+        "rn": "aho gusohokera mu gihe c’ivyago",
+        "ps": "د بېړني وتلو لار",
+        "fa": "خروج اضطراری"
       }
     },
     {
@@ -935,7 +1079,11 @@
         "vi": "Dừng lại",
         "zh": "停止",
         "ln": "Telema",
-        "rw": "Hagarara"
+        "rw": "Hagarara",
+        "km": "ឈប់",
+        "rn": "Hagarara",
+        "ps": "ودرېږئ",
+        "fa": "ایست"
       }
     },
     {
@@ -958,7 +1106,11 @@
         "vi": "Cẩn thận: sàn ướt",
         "zh": "小心地滑",
         "ln": "Kebá: mabele ezali na mai",
-        "rw": "Witonde: hasi haranyerera"
+        "rw": "Witonde: hasi haranyerera",
+        "km": "ប្រយ័ត្ន ជាន់សើម",
+        "rn": "Uraba maso, hasi haratose",
+        "ps": "پام کوئ، ځمکه لمده ده",
+        "fa": "احتیاط، زمین خیس است"
       }
     },
     {
@@ -981,7 +1133,11 @@
         "vi": "Cấm hút thuốc",
         "zh": "禁止吸烟",
         "ln": "Epekisami komela likaya",
-        "rw": "Birabujijwe kunywa itabi"
+        "rw": "Birabujijwe kunywa itabi",
+        "km": "ហាមជក់បារី",
+        "rn": "Birabujijwe kunywa itabi",
+        "ps": "سګرټ څکول منع دي",
+        "fa": "سیگار کشیدن ممنوع"
       }
     },
     {
@@ -1004,7 +1160,11 @@
         "vi": "Trạm xe buýt Metro",
         "zh": "Metro 公交车站",
         "ln": "Esika ya bisi Metro",
-        "rw": "Aho bisi ya Metro ihagarara"
+        "rw": "Aho bisi ya Metro ihagarara",
+        "km": "ចំណតឡានក្រុង METRO",
+        "rn": "Aho bisi ya Metro ihagarara",
+        "ps": "د میټرو بس تمځای",
+        "fa": "ایستگاه اتوبوس مترو"
       }
     },
     {
@@ -1027,7 +1187,11 @@
         "vi": "Được đi bộ",
         "zh": "请通行",
         "ln": "Tambola",
-        "rw": "Ambuka"
+        "rw": "Ambuka",
+        "km": "អាចដើរឆ្លងបាន",
+        "rn": "Jabuka",
+        "ps": "تېر شئ",
+        "fa": "عبور کنید"
       }
     },
     {
@@ -1050,7 +1214,11 @@
         "vi": "Không đi bộ",
         "zh": "禁止通行",
         "ln": "Kotambola te",
-        "rw": "Ntiwambuke"
+        "rw": "Ntiwambuke",
+        "km": "កុំដើរឆ្លង",
+        "rn": "Ntujabuke",
+        "ps": "مه تېرېږئ",
+        "fa": "عبور نکنید"
       }
     },
     {
@@ -1073,7 +1241,11 @@
         "vi": "Lối sang đường",
         "zh": "人行横道",
         "ln": "Esika ya kokatisa balabala",
-        "rw": "Aho abanyamaguru bambukira"
+        "rw": "Aho abanyamaguru bambukira",
+        "km": "គំនូសឆ្លងផ្លូវសម្រាប់អ្នកថ្មើរជើង",
+        "rn": "Aho abanyamaguru bajabukira",
+        "ps": "د پلي کسانو د تېرېدو لار",
+        "fa": "گذرگاه عابر پیاده"
       }
     },
     {
@@ -1096,7 +1268,11 @@
         "vi": "Đang mở cửa",
         "zh": "正在营业",
         "ln": "Efungwami",
-        "rw": "Birafunguye"
+        "rw": "Birafunguye",
+        "km": "បើក",
+        "rn": "Biruguruye",
+        "ps": "خلاص",
+        "fa": "باز"
       }
     },
     {
@@ -1119,7 +1295,11 @@
         "vi": "Đã đóng cửa",
         "zh": "暂停营业",
         "ln": "Ekangami",
-        "rw": "Birafunze"
+        "rw": "Birafunze",
+        "km": "បិទ",
+        "rn": "Birugaye",
+        "ps": "تړلی",
+        "fa": "بسته"
       }
     },
     {
@@ -1142,7 +1322,11 @@
         "vi": "Đẩy vào",
         "zh": "推门",
         "ln": "Tindika",
-        "rw": "Sunika"
+        "rw": "Sunika",
+        "km": "រុញ",
+        "rn": "Sunika",
+        "ps": "ټېل وهئ",
+        "fa": "فشار دهید"
       }
     },
     {
@@ -1165,7 +1349,11 @@
         "vi": "Kéo ra",
         "zh": "拉门",
         "ln": "Benda",
-        "rw": "Kurura"
+        "rw": "Kurura",
+        "km": "ទាញ",
+        "rn": "Kurura",
+        "ps": "راکش کړئ",
+        "fa": "بکشید"
       }
     },
     {
@@ -1188,7 +1376,11 @@
         "vi": "Nhà vệ sinh",
         "zh": "洗手间",
         "ln": "Twalɛti",
-        "rw": "Ubwiherero"
+        "rw": "Ubwiherero",
+        "km": "បន្ទប់ទឹក",
+        "rn": "Utuzu twa surwumwe",
+        "ps": "تشنابونه",
+        "fa": "سرویس بهداشتی"
       }
     },
     {
@@ -1211,7 +1403,11 @@
         "vi": "Bệnh viện",
         "zh": "医院",
         "ln": "Lopitalo",
-        "rw": "Ibitaro"
+        "rw": "Ibitaro",
+        "km": "មន្ទីរពេទ្យ",
+        "rn": "Ibitaro",
+        "ps": "روغتون",
+        "fa": "بیمارستان"
       }
     },
     {
@@ -1234,7 +1430,11 @@
         "vi": "Cấp cứu",
         "zh": "急诊室",
         "ln": "Lisungi ya mbangu",
-        "rw": "Ubutabazi bwihuse"
+        "rw": "Ubutabazi bwihuse",
+        "km": "បន្ទាន់",
+        "rn": "Ivyihutirwa",
+        "ps": "بېړنی حالت",
+        "fa": "اورژانس"
       }
     },
     {
@@ -1257,7 +1457,11 @@
         "vi": "Nhà thuốc",
         "zh": "药房",
         "ln": "Famasi",
-        "rw": "Farumasi"
+        "rw": "Farumasi",
+        "km": "ឱសថស្ថាន",
+        "rn": "Iduka ry’imiti",
+        "ps": "درملتون",
+        "fa": "داروخانه"
       }
     },
     {
@@ -1280,7 +1484,11 @@
         "vi": "Rửa tay",
         "zh": "请洗手",
         "ln": "Sokola mabɔkɔ",
-        "rw": "Karaba intoki"
+        "rw": "Karaba intoki",
+        "km": "លាងដៃ",
+        "rn": "Karaba iminwe",
+        "ps": "خپل لاسونه ومینځئ",
+        "fa": "دست‌هایتان را بشویید"
       }
     }
   ],
@@ -1291,9 +1499,18 @@
       "spokenScript": "You want to leave the building safely. Tap the Exit sign.",
       "audioId": "prelit-drill-01",
       "choices": [
-        { "label": "EXIT", "svgKind": "sign-exit" },
-        { "label": "RESTROOMS", "svgKind": "sign-restrooms" },
-        { "label": "PHARMACY", "svgKind": "sign-pharmacy" }
+        {
+          "label": "EXIT",
+          "svgKind": "sign-exit"
+        },
+        {
+          "label": "RESTROOMS",
+          "svgKind": "sign-restrooms"
+        },
+        {
+          "label": "PHARMACY",
+          "svgKind": "sign-pharmacy"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Great job! EXIT shows the safe way out of a building."
@@ -1304,9 +1521,18 @@
       "spokenScript": "The crosswalk light shows an orange raised hand. Tap Don't Walk.",
       "audioId": "prelit-drill-02",
       "choices": [
-        { "label": "WALK", "svgKind": "sign-walk" },
-        { "label": "DON'T WALK", "svgKind": "sign-dont-walk" },
-        { "label": "METRO BUS STOP", "svgKind": "sign-bus-stop" }
+        {
+          "label": "WALK",
+          "svgKind": "sign-walk"
+        },
+        {
+          "label": "DON'T WALK",
+          "svgKind": "sign-dont-walk"
+        },
+        {
+          "label": "METRO BUS STOP",
+          "svgKind": "sign-bus-stop"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Correct! DON'T WALK means wait safely on the sidewalk."
@@ -1317,9 +1543,18 @@
       "spokenScript": "The lobby floor was just mopped after a Maine snowstorm. Tap Caution Wet Floor.",
       "audioId": "prelit-drill-03",
       "choices": [
-        { "label": "NO SMOKING", "svgKind": "sign-no-smoking" },
-        { "label": "OPEN", "svgKind": "sign-open" },
-        { "label": "CAUTION: WET FLOOR", "svgKind": "sign-wet-floor" }
+        {
+          "label": "NO SMOKING",
+          "svgKind": "sign-no-smoking"
+        },
+        {
+          "label": "OPEN",
+          "svgKind": "sign-open"
+        },
+        {
+          "label": "CAUTION: WET FLOOR",
+          "svgKind": "sign-wet-floor"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Well done! The yellow CAUTION: WET FLOOR sign warns you to walk slowly."
@@ -1330,9 +1565,18 @@
       "spokenScript": "Your doctor sent your prescription to the store. Tap Pharmacy.",
       "audioId": "prelit-drill-04",
       "choices": [
-        { "label": "PHARMACY", "svgKind": "sign-pharmacy" },
-        { "label": "HOSPITAL", "svgKind": "sign-hospital" },
-        { "label": "WASH HANDS", "svgKind": "sign-wash-hands" }
+        {
+          "label": "PHARMACY",
+          "svgKind": "sign-pharmacy"
+        },
+        {
+          "label": "HOSPITAL",
+          "svgKind": "sign-hospital"
+        },
+        {
+          "label": "WASH HANDS",
+          "svgKind": "sign-wash-hands"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Yes! PHARMACY is the counter where you pick up prescription medicine."
@@ -1343,9 +1587,18 @@
       "spokenScript": "Please write your signature at the bottom of the form. Tap the word signature.",
       "audioId": "prelit-drill-05",
       "choices": [
-        { "label": "address", "word": "address" },
-        { "label": "signature", "word": "signature" },
-        { "label": "tomorrow", "word": "tomorrow" }
+        {
+          "label": "address",
+          "word": "address"
+        },
+        {
+          "label": "signature",
+          "word": "signature"
+        },
+        {
+          "label": "tomorrow",
+          "word": "tomorrow"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Nice work! Signature starts with S and goes at the bottom of a form."
@@ -1356,9 +1609,18 @@
       "spokenScript": "The Portland clinic opens at eight in the morning. Tap the word clinic.",
       "audioId": "prelit-drill-06",
       "choices": [
-        { "label": "school", "word": "school" },
-        { "label": "office", "word": "office" },
-        { "label": "clinic", "word": "clinic" }
+        {
+          "label": "school",
+          "word": "school"
+        },
+        {
+          "label": "office",
+          "word": "office"
+        },
+        {
+          "label": "clinic",
+          "word": "clinic"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Correct! Clinic starts with the letter C and is where you see a nurse or doctor."
@@ -1369,9 +1631,18 @@
       "spokenScript": "Wait at the corner for the Metro bus. Tap the word bus.",
       "audioId": "prelit-drill-07",
       "choices": [
-        { "label": "bus", "word": "bus" },
-        { "label": "rent", "word": "rent" },
-        { "label": "pay", "word": "pay" }
+        {
+          "label": "bus",
+          "word": "bus"
+        },
+        {
+          "label": "rent",
+          "word": "rent"
+        },
+        {
+          "label": "pay",
+          "word": "pay"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Exact match! Bus starts with the /b/ sound of the letter B."
@@ -1382,9 +1653,18 @@
       "spokenScript": "Your appointment is tomorrow afternoon. Tap the word tomorrow.",
       "audioId": "prelit-drill-08",
       "choices": [
-        { "label": "today", "word": "today" },
-        { "label": "tomorrow", "word": "tomorrow" },
-        { "label": "morning", "word": "morning" }
+        {
+          "label": "today",
+          "word": "today"
+        },
+        {
+          "label": "tomorrow",
+          "word": "tomorrow"
+        },
+        {
+          "label": "morning",
+          "word": "morning"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Great listening! Tomorrow is the day after today."
@@ -1395,9 +1675,18 @@
       "spokenScript": "Hold the handle and pull the door toward you. Tap Pull.",
       "audioId": "prelit-drill-09",
       "choices": [
-        { "label": "PUSH", "svgKind": "sign-push" },
-        { "label": "CLOSED", "svgKind": "sign-closed" },
-        { "label": "PULL", "svgKind": "sign-pull" }
+        {
+          "label": "PUSH",
+          "svgKind": "sign-push"
+        },
+        {
+          "label": "CLOSED",
+          "svgKind": "sign-closed"
+        },
+        {
+          "label": "PULL",
+          "svgKind": "sign-pull"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Right! PULL means bring the handle toward your body."
@@ -1408,9 +1697,18 @@
       "spokenScript": "Doctor starts with the sound d. Tap the letter D.",
       "audioId": "prelit-drill-10",
       "choices": [
-        { "label": "D d", "word": "D d" },
-        { "label": "B b", "word": "B b" },
-        { "label": "P p", "word": "P p" }
+        {
+          "label": "D d",
+          "word": "D d"
+        },
+        {
+          "label": "B b",
+          "word": "B b"
+        },
+        {
+          "label": "P p",
+          "word": "P p"
+        }
       ],
       "answerIndex": 0,
       "feedback": "Spot on! D makes the /d/ sound at the beginning of doctor and date."
@@ -1421,9 +1719,18 @@
       "spokenScript": "Metro and morning start with the sound m. Tap the letter M.",
       "audioId": "prelit-drill-11",
       "choices": [
-        { "label": "N n", "word": "N n" },
-        { "label": "M m", "word": "M m" },
-        { "label": "W w", "word": "W w" }
+        {
+          "label": "N n",
+          "word": "N n"
+        },
+        {
+          "label": "M m",
+          "word": "M m"
+        },
+        {
+          "label": "W w",
+          "word": "W w"
+        }
       ],
       "answerIndex": 1,
       "feedback": "Awesome! M makes the /m/ sound in Metro and morning."
@@ -1434,12 +1741,778 @@
       "spokenScript": "Before starting your kitchen or clinic shift, wash with soap and warm water. Tap Wash Hands.",
       "audioId": "prelit-drill-12",
       "choices": [
-        { "label": "EMERGENCY", "svgKind": "sign-emergency" },
-        { "label": "CROSSWALK", "svgKind": "sign-crosswalk" },
-        { "label": "WASH HANDS", "svgKind": "sign-wash-hands" }
+        {
+          "label": "EMERGENCY",
+          "svgKind": "sign-emergency"
+        },
+        {
+          "label": "CROSSWALK",
+          "svgKind": "sign-crosswalk"
+        },
+        {
+          "label": "WASH HANDS",
+          "svgKind": "sign-wash-hands"
+        }
       ],
       "answerIndex": 2,
       "feedback": "Well done! Washing hands for twenty seconds keeps coworkers, patients, and families healthy."
+    }
+  ],
+  "survivalNumeracy": [
+    {
+      "id": "money-01",
+      "category": "money",
+      "title": "Counting Bus Fare Bills",
+      "audioText": "Count the dollar bills on the table. There are two one-dollar bills. How much money is shown for the bus?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          1,
+          1
+        ],
+        "coins": [],
+        "caption": "2 one-dollar bills"
+      },
+      "prompt": "Count the dollar bills on the table. How much money is shown for the bus?",
+      "choices": [
+        "$2.00",
+        "$1.00",
+        "$5.00",
+        "$3.00"
+      ],
+      "answerIndex": 0,
+      "rationale": "Two one-dollar bills add up to $2.00, which is the exact adult cash fare for one Greater Portland METRO bus ride.",
+      "choiceRationales": [
+        "Correct: Counting each one-dollar bill gives $1.00 plus $1.00, totaling $2.00 for a standard METRO adult bus ride.",
+        "One dollar counts only a single bill instead of adding both one-dollar bills shown side by side on the table.",
+        "Five dollars is the value of a single green $5 bill, whereas the picture displays two separate $1 bills worth $2.00.",
+        "Three dollars adds an extra dollar bill that is not shown; counting carefully shows exactly two $1 bills totaling $2.00."
+      ]
+    },
+    {
+      "id": "money-02",
+      "category": "money",
+      "title": "Counting Three Quarters",
+      "audioText": "Count the three silver quarters shown. Each quarter is worth twenty-five cents. How many cents do you have in total?",
+      "visual": {
+        "type": "money",
+        "bills": [],
+        "coins": [
+          25,
+          25,
+          25
+        ],
+        "caption": "3 quarters (25¢ each)"
+      },
+      "prompt": "Count the three silver quarters shown. How many cents do you have in total?",
+      "choices": [
+        "50 cents",
+        "75 cents",
+        "25 cents",
+        "60 cents"
+      ],
+      "answerIndex": 1,
+      "rationale": "Each U.S. quarter equals 25 cents, so three quarters add up to 25 + 25 + 25 = 75 cents.",
+      "choiceRationales": [
+        "Fifty cents equals the value of only two quarters (25 plus 25), leaving out the third silver quarter shown in the picture.",
+        "Correct: Three quarters count by twenty-fives—25, 50, 75—giving 75 cents in total.",
+        "Twenty-five cents is the value of just one quarter, whereas the display shows three matching quarters together.",
+        "Sixty cents counts each coin as 20 cents instead of 25 cents; U.S. quarters are worth 25 cents each, so three make 75 cents."
+      ]
+    },
+    {
+      "id": "money-03",
+      "category": "money",
+      "title": "Adding Bills and Coins",
+      "audioText": "Count the bills and coins together. You have one five-dollar bill, one one-dollar bill, and two quarters. What is the total amount?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          5,
+          1
+        ],
+        "coins": [
+          25,
+          25
+        ],
+        "caption": "$5 bill, $1 bill, and 2 quarters"
+      },
+      "prompt": "Count the bills and coins together. What is the total amount of money shown?",
+      "choices": [
+        "$5.50",
+        "$6.25",
+        "$6.50",
+        "$7.00"
+      ],
+      "answerIndex": 2,
+      "rationale": "Adding the bills ($5 + $1 = $6.00) and the two quarters (25¢ + 25¢ = $0.50) gives a total of $6.50.",
+      "choiceRationales": [
+        "Five dollars and fifty cents includes the $5 bill and both quarters ($0.50) but forgets to count the extra $1 bill beside them.",
+        "Six dollars and twenty-five cents counts both paper bills ($6.00) and only one quarter ($0.25), missing the second quarter.",
+        "Correct: One $5 bill plus one $1 bill equals $6.00, and two quarters add 50 cents for a total of $6.50.",
+        "Seven dollars would require four quarters ($1.00) alongside the $6.00 in bills, whereas only two quarters ($0.50) are shown."
+      ]
+    },
+    {
+      "id": "money-04",
+      "category": "money",
+      "title": "Checking Grocery Change",
+      "audioText": "Your fresh produce costs seven dollars, and you hand the cashier a ten-dollar bill. How much change should you get back?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          10
+        ],
+        "coins": [],
+        "priceTag": "$7.00",
+        "caption": "Pay $10.00 for a $7.00 item"
+      },
+      "prompt": "Your fresh produce costs $7.00 and you hand the cashier a $10 bill. How much change should you get back?",
+      "choices": [
+        "$2.00",
+        "$4.00",
+        "$7.00",
+        "$3.00"
+      ],
+      "answerIndex": 3,
+      "rationale": "Subtracting the $7.00 produce cost from the $10.00 bill leaves $10.00 − $7.00 = $3.00 in change.",
+      "choiceRationales": [
+        "Two dollars shortchanges you by one full dollar when you pay with a $10 bill; counting up from $7.00 to $10.00 goes 8, 9, 10—which equals three dollars.",
+        "Four dollars would be the correct change from a $10 bill only if the fresh produce cost $6.00 instead of the $7.00 shown on the price tag.",
+        "Seven dollars is the price printed on the produce tag itself, not the leftover cash change the cashier hands back from a $10 bill.",
+        "Correct: Subtracting the $7.00 cost from the $10.00 bill gives $3.00 back in change."
+      ]
+    },
+    {
+      "id": "money-05",
+      "category": "money",
+      "title": "Checking If You Have Enough Cash",
+      "audioText": "You have fifteen dollars in cash: one ten-dollar bill and one five-dollar bill. Your clinic copay is thirteen dollars. Do you have enough money to pay?",
+      "visual": {
+        "type": "money",
+        "bills": [
+          10,
+          5
+        ],
+        "coins": [],
+        "priceTag": "$13.00",
+        "caption": "$15.00 cash for a $13.00 copay"
+      },
+      "prompt": "You have $15.00 in cash and your clinic copay is $13.00. Do you have enough money to pay?",
+      "choices": [
+        "No, you still need $2.00 more.",
+        "No, you still need $3.00 more.",
+        "Yes, you will have $2.00 left.",
+        "Yes, you will have $5.00 left."
+      ],
+      "answerIndex": 2,
+      "rationale": "Because $15.00 is greater than $13.00, you have enough cash and will receive $15.00 − $13.00 = $2.00 left over.",
+      "choiceRationales": [
+        "Fifteen dollars is larger than the $13.00 copay rather than smaller, so you do not owe an extra $2.00—you get $2.00 back.",
+        "You already hold $15.00 in cash ($10 plus $5), which easily covers a $13.00 bill instead of falling $3.00 short.",
+        "Correct: Your $15.00 covers the $13.00 clinic copay with $2.00 remaining in change.",
+        "Keeping the entire $5 bill would happen only if the copay were $10.00; paying $13.00 out of $15.00 leaves $2.00 instead of $5.00."
+      ]
+    },
+    {
+      "id": "clock-01",
+      "category": "clock",
+      "title": "Reading a Morning Hour",
+      "audioText": "Look at the clock for morning English class. The short hour hand points to nine, and the long minute hand points straight up to twelve. What time is it?",
+      "visual": {
+        "type": "clock",
+        "hour": 9,
+        "minute": 0,
+        "period": "a.m.",
+        "showDigital": false,
+        "badge": "English Class"
+      },
+      "prompt": "Look at the analog clock for morning English class. What time do the hands show?",
+      "choices": [
+        "8:00 a.m.",
+        "9:00 a.m.",
+        "12:00 p.m.",
+        "9:30 a.m."
+      ],
+      "answerIndex": 1,
+      "rationale": "The short hour hand points directly at 9 and the long minute hand points at 12 (zero minutes), showing 9:00 a.m.",
+      "choiceRationales": [
+        "Eight o’clock would place the short hour hand at 8, whereas here the short hour hand points squarely at the number 9.",
+        "Correct: With the short hand on 9 and the long minute hand straight up on 12, the morning clock reads 9:00 a.m.",
+        "Twelve noon places both the short hour hand and the long minute hand straight up on 12, rather than pointing the short hand at 9.",
+        "Nine-thirty would move the long minute hand all the way down to the 6 at the bottom of the clock face instead of up at 12."
+      ]
+    },
+    {
+      "id": "clock-02",
+      "category": "clock",
+      "title": "Reading Half Past the Hour",
+      "audioText": "Look at the clock for your afternoon clinic visit. The short hand is halfway between two and three, and the long minute hand points straight down to six. What time is it?",
+      "visual": {
+        "type": "clock",
+        "hour": 2,
+        "minute": 30,
+        "period": "p.m.",
+        "showDigital": false,
+        "badge": "Clinic Visit"
+      },
+      "prompt": "Look at the clock for your afternoon clinic visit. What time do the two hands show?",
+      "choices": [
+        "2:00 p.m.",
+        "3:30 p.m.",
+        "2:30 p.m.",
+        "6:10 p.m."
+      ],
+      "answerIndex": 2,
+      "rationale": "When the minute hand points down to 6, it is 30 minutes past the hour; because the hour hand is between 2 and 3, the time is 2:30 p.m.",
+      "choiceRationales": [
+        "Two o’clock puts the long minute hand straight up at 12, whereas here the minute hand points down at 6 for 30 minutes.",
+        "Three-thirty places the short hour hand past 3 (between 3 and 4), while on this clock the hour hand has not reached 3 yet.",
+        "Correct: The hour hand sits between 2 and 3 and the minute hand points to 6 (30 minutes), reading 2:30 p.m.",
+        "Six-ten reverses the two hands by treating the long minute hand at 6 as the hour hand instead of reading the short hand first."
+      ]
+    },
+    {
+      "id": "clock-03",
+      "category": "clock",
+      "title": "Reading Quarter Past Ten",
+      "audioText": "Check the morning appointment clock shown above. The short hand is past ten and the minute hand points to three, which means fifteen minutes. What time is your meeting?",
+      "visual": {
+        "type": "clock",
+        "hour": 10,
+        "minute": 15,
+        "period": "a.m.",
+        "showDigital": true,
+        "badge": "PAE Front Desk"
+      },
+      "prompt": "Check the morning appointment clock shown above. What time is your meeting at the desk?",
+      "choices": [
+        "10:03 a.m.",
+        "10:30 a.m.",
+        "10:45 a.m.",
+        "10:15 a.m."
+      ],
+      "answerIndex": 3,
+      "rationale": "Each number on the clock equals 5 minutes, so the minute hand pointing at 3 stands for 15 minutes past 10—10:15 a.m.",
+      "choiceRationales": [
+        "Ten-oh-three mistakes the numeral 3 on the clock face for 3 single minutes instead of counting by fives (5, 10, 15 minutes).",
+        "Ten-thirty corresponds to the minute hand pointing straight down to the 6 rather than over to the right at 3.",
+        "Ten-forty-five places the minute hand on the left side pointing at the 9, which is thirty minutes later than 10:15 a.m.",
+        "Correct: Pointing at the 3 marks 15 minutes past the hour (3 × 5 = 15), matching the 10:15 a.m. digital readout."
+      ]
+    },
+    {
+      "id": "clock-04",
+      "category": "clock",
+      "title": "Arriving Fifteen Minutes Early",
+      "audioText": "Your doctor visit starts at two o clock in the afternoon. If you arrive fifteen minutes early to check in, what time should you walk in?",
+      "visual": {
+        "type": "clock",
+        "hour": 2,
+        "minute": 0,
+        "period": "p.m.",
+        "showDigital": true,
+        "badge": "Doctor 2:00 p.m."
+      },
+      "prompt": "Your doctor visit starts at 2:00 p.m. If you arrive 15 minutes early, what time should you walk in?",
+      "choices": [
+        "1:45 p.m.",
+        "2:15 p.m.",
+        "1:30 p.m.",
+        "1:15 p.m."
+      ],
+      "answerIndex": 0,
+      "rationale": "Counting 15 minutes backward from 2:00 p.m. (60 minutes − 15 minutes = 45 minutes) brings you to 1:45 p.m.",
+      "choiceRationales": [
+        "Correct: Fifteen minutes before 2:00 p.m. is 1:45 p.m., giving time to show your ID and check in before the appointment.",
+        "Two-fifteen p.m. adds 15 minutes after the scheduled start time instead of subtracting, making you fifteen minutes late for the doctor.",
+        "One-thirty p.m. is a full half hour (30 minutes) earlier than the 2:00 p.m. appointment instead of arriving 15 minutes early as requested.",
+        "One-fifteen p.m. subtracts 45 minutes from 2:00 p.m. by mistake instead of subtracting 15 minutes from a standard 60-minute hour."
+      ]
+    },
+    {
+      "id": "clock-05",
+      "category": "clock",
+      "title": "Understanding a.m. and p.m.",
+      "audioText": "Your child’s school bus comes at seven thirty a.m. What part of the day does a.m. mean?",
+      "visual": {
+        "type": "clock",
+        "hour": 7,
+        "minute": 30,
+        "period": "a.m.",
+        "showDigital": true,
+        "badge": "School Bus"
+      },
+      "prompt": "Your child’s school bus comes at 7:30 a.m. What part of the day does a.m. mean?",
+      "choices": [
+        "In the evening after dinner",
+        "In the morning before noon",
+        "In the afternoon at dismissal",
+        "At midnight while sleeping"
+      ],
+      "answerIndex": 1,
+      "rationale": "Times labeled a.m. run from midnight until noon (12:00 p.m.), so 7:30 a.m. is in the morning before noon.",
+      "choiceRationales": [
+        "Evening hours after dinner use p.m. (such as 7:30 p.m.), not a.m., because they fall between noon and midnight.",
+        "Correct: The label a.m. covers morning hours before 12:00 noon, so 7:30 a.m. is morning school-bus time.",
+        "Afternoon school dismissal occurs after 12:00 noon and is written with p.m. (for example, 2:40 p.m.) rather than a.m.",
+        "Midnight is written as 12:00 a.m., whereas 7:30 a.m. is seven and a half hours later in the morning when families get ready."
+      ]
+    },
+    {
+      "id": "calendar-01",
+      "category": "calendar",
+      "title": "Finding the Day of the Week",
+      "audioText": "Find the circled date October fifteen on the calendar. Look straight up to the top of that column. Which day of the week is your clinic visit?",
+      "visual": {
+        "type": "calendar",
+        "month": "October",
+        "year": 2026,
+        "startDay": 4,
+        "daysInMonth": 31,
+        "highlightDay": 15,
+        "highlightLabel": "Clinic"
+      },
+      "prompt": "Find the circled date October 15 on the calendar. Which day of the week is your clinic visit?",
+      "choices": [
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Saturday"
+      ],
+      "answerIndex": 2,
+      "rationale": "Tracing straight up the column from October 15 reaches Thu (Thursday) at the top of the October 2026 calendar.",
+      "choiceRationales": [
+        "The Tuesday column on this October calendar holds dates 6, 13, 20, and 27—two days earlier than the circled October 15.",
+        "Wednesday holds October 7, 14, 21, and 28—one column to the left of the circled October 15 clinic appointment.",
+        "Correct: October 15 sits directly in the Thursday column (October 1, 8, 15, 22, 29).",
+        "Saturday sits two columns to the right and contains October 3, 10, 17, 24, and 31 rather than October 15."
+      ]
+    },
+    {
+      "id": "calendar-02",
+      "category": "calendar",
+      "title": "Counting One Week Later",
+      "audioText": "Today is Thursday, October fifteen. Your next class meets one full week later, right below it on the calendar. What is that date?",
+      "visual": {
+        "type": "calendar",
+        "month": "October",
+        "year": 2026,
+        "startDay": 4,
+        "daysInMonth": 31,
+        "highlightDay": 15,
+        "secondaryDay": 22,
+        "highlightLabel": "Today",
+        "secondaryLabel": "Class"
+      },
+      "prompt": "Today is Thursday, October 15. Your next class meets one full week later. What is that date?",
+      "choices": [
+        "October 16",
+        "October 20",
+        "October 21",
+        "October 22"
+      ],
+      "answerIndex": 3,
+      "rationale": "One full week equals 7 days, so moving one row down in the Thursday column adds 15 + 7 = October 22.",
+      "choiceRationales": [
+        "October 16 is the very next day (Friday)—just 1 day after October 15 rather than one full 7-day week later.",
+        "October 20 adds only 5 days to October 15 and lands on Tuesday instead of returning to Thursday one full week later.",
+        "October 21 adds only 6 days and lands on Wednesday, stopping one day short of a full 7-day week after Thursday, October 15.",
+        "Correct: Adding 7 days (one full week) to October 15 gives Thursday, October 22."
+      ]
+    },
+    {
+      "id": "calendar-03",
+      "category": "calendar",
+      "title": "Reading a Marked Calendar Note",
+      "audioText": "Look at the highlighted first day of November on the calendar. Read the short label on November one. What is marked for November first?",
+      "visual": {
+        "type": "calendar",
+        "month": "November",
+        "year": 2026,
+        "startDay": 0,
+        "daysInMonth": 30,
+        "highlightDay": 1,
+        "highlightLabel": "Rent Due"
+      },
+      "prompt": "Look at the highlighted first day of November on the calendar. What is marked for November 1?",
+      "choices": [
+        "Apartment rent is due",
+        "Clinic checkup is set",
+        "School office is open",
+        "Work shift is changed"
+      ],
+      "answerIndex": 0,
+      "rationale": "The highlighted label on November 1 reads \"Rent Due,\" reminding the household that monthly apartment rent is due on the 1st.",
+      "choiceRationales": [
+        "Correct: November 1 carries the Rent Due reminder, matching standard Maine monthly apartment lease due dates.",
+        "No medical appointment or clinic checkup appears on November 1; the highlighted label specifically marks Rent Due.",
+        "November 1 falls on a Sunday when offices are normally closed, and the calendar note specifically shows Rent Due.",
+        "A work schedule change is not listed anywhere on this November calendar square; the note marks monthly rent."
+      ]
+    },
+    {
+      "id": "calendar-04",
+      "category": "calendar",
+      "title": "Counting Days Until an Event",
+      "audioText": "Today is November ten, and the Portland Job Fair is on November fourteen. Count forward on the calendar. How many days away is the fair?",
+      "visual": {
+        "type": "calendar",
+        "month": "November",
+        "year": 2026,
+        "startDay": 0,
+        "daysInMonth": 30,
+        "highlightDay": 10,
+        "secondaryDay": 14,
+        "highlightLabel": "Today",
+        "secondaryLabel": "Job Fair"
+      },
+      "prompt": "Today is November 10 and the Portland Job Fair is on November 14. How many days away is the fair?",
+      "choices": [
+        "2 days away",
+        "4 days away",
+        "5 days away",
+        "7 days away"
+      ],
+      "answerIndex": 1,
+      "rationale": "Counting forward from November 10—11 (1), 12 (2), 13 (3), 14 (4)—shows the fair is 14 − 10 = 4 days away.",
+      "choiceRationales": [
+        "Two days after November 10 reaches only November 12, stopping two full days before the November 14 job fair.",
+        "Correct: Subtracting 10 from 14 (or counting 11, 12, 13, 14) shows the Portland Job Fair is 4 days away.",
+        "Five days counts November 10 itself in addition to the four days forward, landing on November 15 instead of November 14.",
+        "Seven days is a full week ahead (November 17), which is three days past the highlighted November 14 date."
+      ]
+    },
+    {
+      "id": "calendar-05",
+      "category": "calendar",
+      "title": "Writing a U.S. Form Date",
+      "audioText": "In the United States, forms write the month number first, then the day, then the year. October is month ten. How do you write October fifteen, twenty twenty-six?",
+      "visual": {
+        "type": "calendar",
+        "month": "October",
+        "year": 2026,
+        "startDay": 4,
+        "daysInMonth": 31,
+        "highlightDay": 15,
+        "highlightLabel": "Intake"
+      },
+      "prompt": "In the United States, forms write month first, then day, then year. How do you write October 15, 2026?",
+      "choices": [
+        "15/10/2026",
+        "2026/15/10",
+        "10/15/2026",
+        "10/26/2015"
+      ],
+      "answerIndex": 2,
+      "rationale": "October is the 10th month, followed by day 15 and year 2026, giving MM/DD/YYYY format: 10/15/2026.",
+      "choiceRationales": [
+        "Putting 15 first uses the day/month/year order common in many other countries, which U.S. clinic and job forms reject because there is no 15th month.",
+        "Starting with 2026 puts the year first and then reverses day and month instead of following U.S. month/day/year order.",
+        "Correct: U.S. forms follow Month/Day/Year—10 for October, 15 for the day, and 2026 for the year (10/15/2026).",
+        "Writing 10/26/2015 swaps the day (15) with the last two digits of the year (26), creating the wrong date in the wrong year."
+      ]
+    },
+    {
+      "id": "transit-01",
+      "category": "transit",
+      "title": "Reading a METRO Bus Route Sign",
+      "audioText": "Look at the Greater Portland Metro bus sign above. Which bus route goes to Congress and India for Portland Adult Education?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 1",
+        "destination": "Congress & India (PAE)",
+        "fare": "$2.00",
+        "bay": "Bay 2",
+        "departure": "8:15 a.m.",
+        "badge": "METRO Bus Sign"
+      },
+      "prompt": "Look at the Greater Portland METRO sign above. Which bus route goes to Congress and India for school?",
+      "choices": [
+        "Route 2",
+        "Route 5",
+        "Route 7",
+        "Route 1"
+      ],
+      "answerIndex": 3,
+      "rationale": "The top route badge on the METRO bus sign clearly displays Route 1 heading to Congress & India (PAE).",
+      "choiceRationales": [
+        "Route 2 confuses the boarding platform (Bay 2) with the bus route number; the bold route label at the top of the sign is Route 1.",
+        "Route 5 serves Maine Mall and Monument Square rather than matching the Route 1 badge shown on this Congress & India sign.",
+        "Route 7 is a different Greater Portland METRO line and does not appear anywhere on the route sign displayed above.",
+        "Correct: The METRO sign clearly lists Route 1 serving Congress & India near 14 Locust Street."
+      ]
+    },
+    {
+      "id": "transit-02",
+      "category": "transit",
+      "title": "Calculating Round-Trip Bus Fare",
+      "audioText": "One adult Metro bus ride costs two dollars. How much cash do you need to ride to class and ride back home?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 2",
+        "destination": "Forest Ave & Riverton",
+        "fare": "$2.00",
+        "bay": "Bay 5",
+        "departure": "9:00 a.m.",
+        "badge": "One-Way Fare $2.00"
+      },
+      "prompt": "One adult METRO bus ride costs $2.00. How much cash do you need to ride to class and ride back home?",
+      "choices": [
+        "$4.00",
+        "$2.00",
+        "$6.00",
+        "$1.00"
+      ],
+      "answerIndex": 0,
+      "rationale": "A round trip takes two separate rides—$2.00 going to class plus $2.00 returning home equals $4.00 total.",
+      "choiceRationales": [
+        "Correct: Two one-way rides at $2.00 each ($2.00 going + $2.00 returning) equal $4.00 total cash.",
+        "Two dollars pays for a single one-way ride to class and leaves you without bus fare for your return ride home afterward.",
+        "Six dollars would pay for three separate one-way METRO rides instead of just one trip to class and one return trip home.",
+        "One dollar is a single reduced fare for seniors or youth, not a full adult round-trip fare of two $2.00 rides."
+      ]
+    },
+    {
+      "id": "transit-03",
+      "category": "transit",
+      "title": "Finding Your Boarding Bay",
+      "audioText": "Check the Elm Street Pulse departure board above. At which bay does the four fifteen p.m. Route two bus board?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 2",
+        "destination": "Riverton Plaza",
+        "fare": "$2.00",
+        "bay": "Bay 5",
+        "departure": "4:15 p.m.",
+        "badge": "Elm Street Pulse"
+      },
+      "prompt": "Check the Elm Street Pulse departure board above. At which bay does the 4:15 p.m. Route 2 bus board?",
+      "choices": [
+        "Bay 2",
+        "Bay 5",
+        "Bay 4",
+        "Bay 1"
+      ],
+      "answerIndex": 1,
+      "rationale": "The Elm Street Pulse board lists Bay 5 as the boarding platform for the 4:15 p.m. Route 2 trip to Riverton Plaza.",
+      "choiceRationales": [
+        "Two is the bus route number (Route 2) shown at the top of the sign rather than the boarding bay number printed on the Pulse board.",
+        "Correct: The departure sign directs riders to wait at Bay 5 to board the 4:15 p.m. Route 2 bus.",
+        "Four comes from the afternoon departure hour (4:15 p.m.), not the boarding bay number shown on the Elm Street Pulse transit board.",
+        "Bay 1 is a different boarding platform at Elm Street Pulse and is not listed anywhere on the board for the 4:15 p.m. Riverton bus."
+      ]
+    },
+    {
+      "id": "transit-04",
+      "category": "transit",
+      "title": "Measuring Bus Ride Length",
+      "audioText": "The Route five bus leaves at seven ten a.m. and arrives at Monument Square at seven thirty a.m. How many minutes long is the ride?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 5",
+        "destination": "Monument Square",
+        "fare": "$2.00",
+        "bay": "Bay 1",
+        "departure": "7:10 a.m.",
+        "arrival": "7:30 a.m.",
+        "badge": "Morning Trip"
+      },
+      "prompt": "The Route 5 bus leaves at 7:10 a.m. and arrives at Monument Square at 7:30 a.m. How long is the ride?",
+      "choices": [
+        "10 minutes",
+        "15 minutes",
+        "20 minutes",
+        "30 minutes"
+      ],
+      "answerIndex": 2,
+      "rationale": "Subtracting departure minutes from arrival minutes within the 7:00 hour gives 30 − 10 = 20 minutes.",
+      "choiceRationales": [
+        "Ten minutes takes the bus only from 7:10 a.m. to 7:20 a.m., stopping ten minutes before the 7:30 a.m. arrival.",
+        "Fifteen minutes would arrive at Monument Square at 7:25 a.m. rather than at the posted 7:30 a.m. arrival time.",
+        "Correct: Going from 7:10 a.m. to 7:30 a.m. takes exactly 20 minutes (30 minus 10).",
+        "Thirty minutes counts from 7:00 a.m. to 7:30 a.m. and forgets that the Route 5 bus does not depart until 7:10 a.m."
+      ]
+    },
+    {
+      "id": "transit-05",
+      "category": "transit",
+      "title": "Preparing Exact Bus Fare",
+      "audioText": "The bus sign says drivers do not carry change for a two-dollar cash fare. How should a rider prepare before stepping on the bus?",
+      "visual": {
+        "type": "transit",
+        "route": "Route 7",
+        "destination": "Falmouth & Congress St",
+        "fare": "$2.00",
+        "bay": "Bay 3",
+        "departure": "10:00 a.m.",
+        "badge": "Exact Cash or Card"
+      },
+      "prompt": "The bus sign says drivers do not carry change for a $2.00 cash fare. How should a rider prepare?",
+      "choices": [
+        "Bring $2.00 exact cash or a smart card",
+        "Ask the bus driver to break a $20 bill",
+        "Pay the $2.00 bus fare at the next stop",
+        "Drop a $5 cash bill and wait for $3 back"
+      ],
+      "answerIndex": 0,
+      "rationale": "Because METRO drivers cannot make change, riders should board with $2.00 in exact bills/coins or tap a prepaid smart card.",
+      "choiceRationales": [
+        "Correct: Having exact $2.00 cash (bills or quarters) or a METRO smart card lets you board smoothly without needing change.",
+        "Bus drivers do not handle cash drawers or carry bills to break a $20 note, so asking for change at the door delays boarding.",
+        "Passengers pay their fare upon entering the front door rather than riding first and paying later at another stop.",
+        "Fareboxes accept bills without returning cash change, so dropping a $5 bill into the box will not give you $3 back."
+      ]
+    },
+    {
+      "id": "dosage-01",
+      "category": "dosage",
+      "title": "Reading a Liquid Medicine Cup",
+      "audioText": "Look at the liquid line on the clear medicine cup shown above. Read the milliliter mark at the top of the liquid. How many milliliters are poured in?",
+      "visual": {
+        "type": "dosage",
+        "form": "cup",
+        "medicine": "Children's Fever Liquid",
+        "doseText": "Give 5 mL by mouth",
+        "fillMl": 5,
+        "maxMl": 20,
+        "timesPerDay": 1
+      },
+      "prompt": "Look at the liquid line on the clear medicine cup shown above. How many milliliters are poured in?",
+      "choices": [
+        "2 mL",
+        "5 mL",
+        "10 mL",
+        "15 mL"
+      ],
+      "answerIndex": 1,
+      "rationale": "The top surface of the liquid sits directly on the 5 mL graduated line on the clear dosing cup.",
+      "choiceRationales": [
+        "Two milliliters sits well below the first major 5 mL tick mark on the clear medicine cup shown in the picture.",
+        "Correct: The liquid reaches the 5 mL mark on the dosing cup, matching the 5 mL printed label instruction.",
+        "Ten milliliters is twice as much liquid and would fill the dosing cup halfway up to the 10 mL line instead of 5 mL.",
+        "Fifteen milliliters is three times the poured dose and would fill the cup three-quarters of the way toward the 20 mL top."
+      ]
+    },
+    {
+      "id": "dosage-02",
+      "category": "dosage",
+      "title": "Counting Daily Tablets",
+      "audioText": "The pharmacy bottle says to take two tablets twice each day. That means two in the morning and two at night. How many tablets is that in one full day?",
+      "visual": {
+        "type": "dosage",
+        "form": "bottle",
+        "medicine": "Allergy Relief Tablets",
+        "doseText": "Take 2 tablets twice daily",
+        "tabletsPerDose": 2,
+        "timesPerDay": 2,
+        "days": 5
+      },
+      "prompt": "The pharmacy bottle says to take 2 tablets twice each day. How many tablets is that in one full day?",
+      "choices": [
+        "2 tablets",
+        "3 tablets",
+        "4 tablets",
+        "6 tablets"
+      ],
+      "answerIndex": 2,
+      "rationale": "Taking 2 tablets two times per day (twice daily) adds up to 2 + 2 = 4 tablets in one full day.",
+      "choiceRationales": [
+        "Two tablets covers just one single dose instead of both daily doses required by the word twice on the pharmacy label.",
+        "Three tablets adds 2 plus 1 by mistake instead of multiplying 2 tablets per dose by 2 separate doses across the full day.",
+        "Correct: Two tablets taken twice daily (morning + evening) total 2 × 2 = 4 tablets per full day.",
+        "Six tablets would match taking 2 tablets three times a day rather than taking 2 tablets twice a day as written on the label."
+      ]
+    },
+    {
+      "id": "dosage-03",
+      "category": "dosage",
+      "title": "Matching a Syrup Label to the Cup",
+      "audioText": "The cough syrup label directs ten milliliters per dose. Which mark on the medicine cup should you fill up to?",
+      "visual": {
+        "type": "dosage",
+        "form": "cup",
+        "medicine": "Cough Relief Syrup",
+        "doseText": "Take 10 mL every 8 hours",
+        "fillMl": 10,
+        "maxMl": 20,
+        "timesPerDay": 3
+      },
+      "prompt": "The cough syrup label directs 10 mL per dose. Which mark on the medicine cup should you fill up to?",
+      "choices": [
+        "The 5 mL mark",
+        "The 8 mL mark",
+        "The 15 mL mark",
+        "The 10 mL mark"
+      ],
+      "answerIndex": 3,
+      "rationale": "Pouring liquid up to the 10 mL line matches the prescribed 10 mL dose on the cough syrup label exactly.",
+      "choiceRationales": [
+        "Stopping at the 5 mL line gives only half of the prescribed cough syrup dose instead of pouring the full 10 mL listed on the bottle.",
+        "Eight refers to spacing cough syrup doses every 8 hours on the clock rather than measuring 8 milliliters inside the plastic dosing cup.",
+        "Filling up to the 15 mL line pours 50% more syrup than directed and risks taking too much medication in one dose.",
+        "Correct: Matching the liquid level to the 10 mL line delivers the exact dose printed on the bottle."
+      ]
+    },
+    {
+      "id": "dosage-04",
+      "category": "dosage",
+      "title": "Counting Pills for Five Days",
+      "audioText": "The antibiotic label says to take one tablet twice a day for five days. That is two tablets each day. How many tablets are needed for all five days?",
+      "visual": {
+        "type": "dosage",
+        "form": "bottle",
+        "medicine": "Antibiotic 500 mg",
+        "doseText": "Take 1 tablet twice a day for 5 days",
+        "tabletsPerDose": 1,
+        "timesPerDay": 2,
+        "days": 5
+      },
+      "prompt": "The label says to take 1 tablet twice a day for 5 days. How many tablets are needed for all 5 days?",
+      "choices": [
+        "10 tablets",
+        "5 tablets",
+        "7 tablets",
+        "15 tablets"
+      ],
+      "answerIndex": 0,
+      "rationale": "Taking 1 tablet twice a day equals 2 tablets per day; over 5 days, 2 × 5 = 10 tablets total.",
+      "choiceRationales": [
+        "Correct: At 2 tablets each day (1 morning + 1 evening), a 5-day course requires 2 × 5 = 10 tablets.",
+        "Five tablets assumes taking just 1 tablet per day instead of twice daily, leaving half the prescribed antibiotic doses missing.",
+        "Seven tablets adds 2 daily tablets plus 5 days instead of multiplying 2 tablets per day across all 5 days of treatment.",
+        "Fifteen tablets would be required if the bottle directed 3 tablets per day for 5 days rather than 1 tablet twice daily."
+      ]
+    },
+    {
+      "id": "dosage-05",
+      "category": "dosage",
+      "title": "Spacing Medicine Every Eight Hours",
+      "audioText": "You take your morning capsule at seven o clock a.m. The label says wait eight hours before the next dose. Count forward eight hours. When should you take the next capsule?",
+      "visual": {
+        "type": "dosage",
+        "form": "bottle",
+        "medicine": "Amoxicillin 500 mg",
+        "doseText": "Take 1 capsule every 8 hours",
+        "tabletsPerDose": 1,
+        "timesPerDay": 3,
+        "days": 7
+      },
+      "prompt": "You take your morning capsule at 7:00 a.m. and must wait 8 hours for the next dose. When should you take it?",
+      "choices": [
+        "11:00 a.m.",
+        "1:00 p.m.",
+        "2:00 p.m.",
+        "3:00 p.m."
+      ],
+      "answerIndex": 3,
+      "rationale": "Counting 8 hours forward from 7:00 a.m. crosses noon after 5 hours (12:00 p.m.) and continues 3 more hours to 3:00 p.m.",
+      "choiceRationales": [
+        "Eleven a.m. is only 4 hours after 7:00 a.m., which is half the required 8-hour waiting interval between capsules.",
+        "One p.m. is 6 hours after 7:00 a.m. (5 hours to noon plus 1 hour), taking the medicine two hours too early.",
+        "Two p.m. is 7 hours after 7:00 a.m. (5 hours to noon plus 2 hours), still one hour shy of an 8-hour spacing.",
+        "Correct: Five hours from 7:00 a.m. reaches 12:00 p.m. noon, and 3 more hours reaches 3:00 p.m. (8 hours total)."
+      ]
     }
   ]
 }

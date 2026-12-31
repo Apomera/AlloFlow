@@ -49,7 +49,7 @@ function browser(p, url = '') {
       Object.defineProperty(win.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
       win.navigator.share = async data => { shares.push(data); };
       win.URL.createObjectURL = blob => { files.push(blob); return 'blob:local'; };
-      win.HTMLAnchorElement.prototype.click = () => {};
+      win.HTMLAnchorElement.prototype.click = function () { if (this.download && files.length) files[files.length - 1].downloadName = this.download; };
       if (p) {
         win.localStorage.setItem(prefix + 'last', 'bus');
         win.localStorage.setItem(prefix + 'bus', JSON.stringify({format:'pae-practice-v1',type:'local',progress:p}));
@@ -80,7 +80,7 @@ describe('Guided learning continuity', () => {
       const preview = find('[data-do="hear-goal:' + key + '"]');
       expect(preview.getAttribute('aria-label')).toBe(course.ui.ar.listen + ' · ' + course.ui.ar[key]);
       await click('hear-goal:' + key);
-      expect(audio.at(-1).src).toBe('./pae_bridge_audio/' + key + '.mp3');
+      expect(audio.at(-1).src).toBe('./pae_bridge_audio/ar/' + key + '.mp3');
       expect(find('[data-do="goal:' + key + '"]').classList.contains('playing')).toBe(true);
       const heard = audio.length;
       audio.at(-1).onended();
@@ -101,7 +101,7 @@ describe('Guided learning continuity', () => {
     expect(find('#help-choose').getAttribute('aria-expanded')).toBe('true');
     expect(find('#help-box').textContent).toContain(course.cards['pol-09'].meaning.ar);
     expect(find('#help-box .keep')).toBeNull();
-    expect(audio.at(-1).src).toContain('helptext.mp3');
+    expect(audio.at(-1).src).toContain('/ar/helptext.mp3');
     audio.at(-1).onended();
     expect(audio.at(-1).src).toContain('/ar/pb-pol-09.mp3');
     audio.at(-1).onended();
@@ -126,11 +126,14 @@ describe('Guided learning continuity', () => {
     expect(audio).toHaveLength(count);
   });
 
-  it('shows the local words alongside English in a language with no installed voice', async () => {
+  it('plays recorded Khmer instructions and bilingual greeting before starting a goal', async () => {
     const { click, audio, find, w } = browser(null, '?lang=km');
     await click('help');
     expect(find('#help-box').textContent).toContain(course.cards['pol-09'].meaning.km);
-    expect(find('#help-box .say-pair')).toBeNull();
+    expect(find('#help-box .say-pair')).toBeTruthy();
+    expect(audio.at(-1).src).toContain('/km/helptext.mp3');
+    audio.at(-1).onended();
+    expect(audio.at(-1).src).toContain('/km/card-pol-09.mp3');
     audio.at(-1).onended();
     expect(audio.at(-1).src).toContain('/en/pb-pol-09.mp3');
     await click('goal:job');
@@ -270,14 +273,84 @@ describe('Guided learning continuity', () => {
     await click('unit:visit');
     expect(model.lesson(saved())).toMatchObject({id:'visit',sample:2,step:0});
   });
+
+  it('marks completed topics with accessible checkmark badges in focusScreen and shows calm progress & due-review pills on homeScreen', async () => {
+    // Brand-new goal shows no progress or due-review pills on homeScreen
+    const fresh = profile('english', 'en');
+    const freshView = browser(fresh);
+    await freshView.settle();
+    expect(freshView.find('.home-pills')).toBeNull();
+    // Complete one English topic ('hello') and queue a due revisit item
+    const p = profile('english', 'en');
+    model.start(p, '2026-12-20');
+    complete(p, '2026-12-20', (row, stage, q) => {
+      if (stage === 'picture') model.answer(p, (q.answer + 1) % q.choices.length, '2026-12-20');
+    });
+    expect(model.path(p).number).toBe(1);
+    expect(model.path(p).practiceAgain.length).toBeGreaterThan(0);
+    // Also record a completed topic in another goal ('job') to verify goal scoping
+    model.chooseGoal(p, 'job');
+    model.start(p, '2026-12-20');
+    complete(p, '2026-12-20');
+    model.chooseGoal(p, 'english');
+    const view = browser(p);
+    await view.settle();
+    expect(view.find('.home-pills')).toBeTruthy();
+    const pills = [...view.w.document.querySelectorAll('.home-pill')];
+    expect(pills).toHaveLength(2);
+    expect(pills[0].textContent).toContain(course.ui.en.lessons);
+    expect(pills[0].textContent).toContain('1');
+    expect(pills[1].classList.contains('is-due')).toBe(true);
+    expect(pills[1].textContent).toContain(course.ui.en.revisit);
+    // Open focusScreen -> only 'hello' has .topic.is-done + .topic-done checkmark & sr-only label
+    await view.click('focus');
+    const doneRows = [...view.w.document.querySelectorAll('.focus .topic.is-done')];
+    expect(doneRows).toHaveLength(1);
+    expect(doneRows[0].querySelector('[data-do="unit:hello"]')).toBeTruthy();
+    expect(doneRows[0].querySelector('.topic-done svg.i-check')).toBeTruthy();
+    expect(doneRows[0].querySelector('.topic-done .sr-only').textContent).toBe(course.ui.en.good);
+    expect(view.find('.focus [data-do="unit:route"]').closest('.topic').classList.contains('is-done')).toBe(false);
+    // Future due date suppresses the due-review pill while keeping the lessons-completed pill
+    model.path(p).practiceAgain.forEach(item => { item.due = '2099-01-01'; });
+    const futureView = browser(p);
+    await futureView.settle();
+    expect(futureView.w.document.querySelectorAll('.home-pill')).toHaveLength(1);
+    expect(futureView.find('.home-pill.is-due')).toBeNull();
+  });
+
+  it('shows active-goal progress bar on resultScreen after finishing a lesson', async () => {
+    const p = profile('english', 'ar');
+    model.start(p, date);
+    const list = model.activities(model.lesson(p), p.short);
+    while (model.lesson(p).step < list.length - 1) {
+      const { q } = task(p);
+      if (q.choices) model.answer(p, q.answer, date);
+      model.advance(p, date);
+    }
+    const { click, find, w } = browser(p);
+    await click('continue');
+    const finalQ = task(p).q;
+    if (finalQ.choices) await click('answer:' + finalQ.answer);
+    await click('next');
+    expect(w.document.body.dataset.screen).toBe('result');
+    const bar = find('.result-goal-progress');
+    expect(bar).toBeTruthy();
+    expect(bar.textContent).toContain(course.ui.ar.english);
+    expect(bar.textContent).toContain((1).toLocaleString('ar') + ' / ' + (12).toLocaleString('ar'));
+    const prog = bar.querySelector('progress');
+    expect(prog.getAttribute('value')).toBe('1');
+    expect(prog.getAttribute('max')).toBe('12');
+    expect(prog.getAttribute('aria-label')).toContain(course.ui.ar.english);
+  });
 });
 
 describe('Everyday phrase cards', () => {
   it('reuses only bilingual phrases and never imports free text, duplicate entries or unwanted card IDs', () => {
-    expect(model.phrases).toHaveLength(23);
+    expect(model.phrases).toHaveLength(36);
     const p = profile();
     for (const key of model.phrases) {
       expect(course.cards[key].native).toContain('pae_multilingual_audio/@/');
+      expect(course.cards[key].extraNative).toBe('pae_bridge_audio/@/card-' + key + '.mp3');
       for (const lang of course.languages.slice(1)) expect(course.cards[key].meaning[lang.code]).toBeTruthy();
     }
     delete p.phrases;
@@ -351,6 +424,86 @@ describe('Everyday phrase cards', () => {
     await click('phrases');
     expect(find('.phrase-paper li')).toBeNull();
     expect(find('[data-do="print"]')).toBeNull();
+  });
+
+  it('supports 0.75x slow playback toggle on My phrases and full-screen display card without touching lesson audio', async () => {
+    const { click, find, audio, saved, w } = browser(null, '?lang=ar');
+    await click('goal:english');
+    await click('keep:pol-09');
+    await click('menu');
+    await click('phrases');
+    expect(find('[data-do="speed"]')).toBeTruthy();
+    expect(find('[data-do="speed"]').dataset.slow).toBe('false');
+    find('#more-phrases').open = true;
+    const beforeToggle = audio.length;
+    await click('speed');
+    expect(find('[data-do="speed"]').dataset.slow).toBe('true');
+    expect(saved().slow).toBe(true);
+    expect(find('#more-phrases').open).toBe(true);
+    expect(w.document.activeElement.dataset.do).toBe('speed');
+    expect(audio).toHaveLength(beforeToggle);
+    await click('play:card-pol-09');
+    expect(audio.at(-1).playbackRate).toBe(0.75);
+    expect(audio.at(-1).preservesPitch).toBe(true);
+    await click('play:native-pol-09');
+    expect(audio.at(-1).playbackRate).toBe(0.75);
+    await click('show:pol-09');
+    expect(find('.display-card [data-do="speed"]')).toBeTruthy();
+    expect(find('.display-card [data-do="speed"]').dataset.slow).toBe('true');
+    expect(find('.display-card [data-do="speed"]').parentElement.dir).toBe('rtl');
+    await click('play:card-pol-09');
+    expect(audio.at(-1).playbackRate).toBe(0.75);
+    const beforeShowToggle = audio.length;
+    await click('speed');
+    expect(find('.display-card [data-do="speed"]').dataset.slow).toBe('false');
+    expect(saved().slow).toBe(false);
+    expect(audio).toHaveLength(beforeShowToggle);
+    await click('play:card-pol-09');
+    expect(audio.at(-1).playbackRate).toBe(1);
+    await click('back');
+    await click('quiet');
+    expect(find('[data-do="speed"]')).toBeNull();
+    await click('show:pol-09');
+    expect(find('[data-do="speed"]')).toBeNull();
+  });
+
+  it('filters everyday phrases by icon-paired category chips without hiding saved phrases and resets on endVisit', async () => {
+    const { click, find, w } = browser(null, '?lang=ar');
+    await click('goal:english');
+    await click('keep:pol-09');
+    await click('menu');
+    await click('phrases');
+    find('#more-phrases').open = true;
+    const group = find('#more-phrases .phrase-filters[role="group"]');
+    expect(group).toBeTruthy();
+    const chips = [...group.querySelectorAll('.phrase-chip')];
+    expect(chips).toHaveLength(6);
+    expect(find('[data-do="phrase-filter:"]').getAttribute('aria-pressed')).toBe('true');
+    const moreShows = () => [...w.document.querySelectorAll('#more-phrases [data-do^="show:"]')].map(b => b.dataset.do.slice(5));
+    expect(moreShows()).toHaveLength(35);
+    await click('phrase-filter:clinic');
+    expect(find('#more-phrases').open).toBe(true);
+    expect(find('[data-do="phrase-filter:clinic"]').getAttribute('aria-pressed')).toBe('true');
+    expect(w.document.activeElement.dataset.do).toBe('phrase-filter:clinic');
+    expect(moreShows()).toHaveLength(7);
+    expect(moreShows().every(k => k.startsWith('hlth-'))).toBe(true);
+    // Saved phrase at top remains visible even when filtered to another category
+    expect(find('.phrase-book > .phrase-list [data-do="show:pol-09"]')).toBeTruthy();
+    await click('phrase-filter:bus');
+    expect(moreShows()).toHaveLength(6);
+    expect(moreShows().every(k => k.startsWith('city-'))).toBe(true);
+    await click('phrase-filter:');
+    expect(moreShows()).toHaveLength(35);
+    await click('phrase-filter:work');
+    expect(moreShows().every(k => k.startsWith('work-'))).toBe(true);
+    // Switching people (endVisit) resets phraseFilter back to All
+    await click('people');
+    await click('guest');
+    await click('goal:english');
+    await click('menu');
+    await click('phrases');
+    expect(find('[data-do="phrase-filter:"]').getAttribute('aria-pressed')).toBe('true');
+    expect(moreShows()).toHaveLength(36);
   });
 });
 
@@ -449,6 +602,41 @@ describe('Showing a record on a borrowed phone', () => {
     await click('review');
     expect(receipt()).toContain('Bus 5');
     expect(find('#receipt').lang).toBe('ar');
+  });
+
+  it('shows per-goal progress bars and a quick Backup button on My learning record while keeping Teacher review single-goal', async () => {
+    const p = profile('english', 'en');
+    model.start(p, date);
+    complete(p);
+    model.chooseGoal(p, 'job');
+    model.start(p, date);
+    complete(p);
+    model.chooseGoal(p, 'english');
+    const { w, click, find, files } = browser(p);
+    await click('record');
+    const items = [...w.document.querySelectorAll('#receipt .goal-progress li')];
+    expect(items).toHaveLength(2);
+    expect(items[0].textContent).toContain(course.ui.en.english);
+    expect(items[0].textContent).toContain('1 / 12');
+    expect(items[0].querySelector('progress').getAttribute('value')).toBe('1');
+    expect(items[0].querySelector('progress').getAttribute('max')).toBe('12');
+    expect(items[1].textContent).toContain(course.ui.en.job);
+    expect(items[1].textContent).toContain('1 / 10');
+    expect(items[1].querySelector('progress').getAttribute('value')).toBe('1');
+    expect(items[1].querySelector('progress').getAttribute('max')).toBe('10');
+    // Quick Backup button is inside .no-print on personal record only
+    const backupBtn = find('.no-print [data-do="backup"]');
+    expect(backupBtn).toBeTruthy();
+    await click('backup');
+    expect(files).toHaveLength(1);
+    expect(files[0].downloadName).toMatch(/^AlloFlow-practice-.*\.json$/);
+    expect(await files[0].text()).toContain('pae-practice-v1');
+    // Teacher review remains single-goal with zero progress bars and no backup button
+    await click('review');
+    expect(find('.goal-progress')).toBeNull();
+    expect(find('[data-do="backup"]')).toBeNull();
+    expect(find('#receipt').textContent).toContain('Nice to meet you.');
+    expect(find('#receipt').textContent).not.toContain('resume');
   });
 
   it('never labels a historical response as independent when the old format only stored totals', async () => {

@@ -24,7 +24,7 @@ const diagnosticTvm = readJson('dev-tools/pae-study/diagnostic_and_tvm.json');
 const uiI18n = readJson('dev-tools/pae-study/ui_i18n.json');
 const studyHtml = readRaw('dev-tools/pae-study/study.html');
 
-const EXPECTED_LANGS = ['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw'];
+const EXPECTED_LANGS = ['en', 'fr', 'pt', 'es', 'ar', 'so', 'sw', 'ht', 'vi', 'zh', 'ln', 'rw', 'km', 'rn', 'ps', 'fa'];
 const EXPECTED_PATH_IDS = ['newcomer-starter', 'work-portland-life', 'citizenship-driving'];
 const VALID_STUDIO_TABS = new Set([
   'tab-dashboard',
@@ -71,7 +71,7 @@ const REQUIRED_I18N_KEYS = [
   'practiceOnly',
 ];
 
-describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 12-Lang i18n', () => {
+describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 16-Lang i18n', () => {
   it('contains 0 external URLs, 0 sensitive strings, and no duplicated bulk content blobs', () => {
     expect(URL_PATTERN.test(guidedRaw), 'guided_learning_paths.json must contain 0 external URLs').toBe(false);
     for (const pat of SENSITIVE_PATTERNS) {
@@ -83,7 +83,7 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
     }
   });
 
-  it('validates top-level metadata and complete 12-language i18n parity including Arabic RTL', () => {
+  it('validates top-level metadata and complete 16-language i18n parity including Arabic, Pashto, and Dari/Farsi RTL', () => {
     expect(guided.version).toBe('1.0.0');
     expect(guided.defaultLang).toBe('en');
     expect(guided.order).toEqual(EXPECTED_LANGS);
@@ -100,7 +100,7 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
       const uiLang = uiI18n.languages[code];
       expect(entry.code).toBe(code);
       expect(entry.nativeName).toBe(uiLang.nativeName);
-      expect(entry.dir).toBe(code === 'ar' ? 'rtl' : 'ltr');
+      expect(entry.dir).toBe(['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr');
       expect(entry.dir).toBe(uiLang.dir);
 
       for (const key of REQUIRED_I18N_KEYS) {
@@ -128,6 +128,12 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
         expect(pStrings.summary.trim().length).toBeGreaterThan(15);
         expect(pStrings.levelBadge.trim().length).toBeGreaterThan(3);
       }
+
+      expect(uiLang.strings.phrasebookTitle, `${code}.phrasebookTitle must reflect 16 languages`).toMatch(/(?:16|១៦|۱۶)/);
+      expect(uiLang.strings.phrasebookTitle, `${code}.phrasebookTitle must not have stale 12-language copy`).not.toMatch(/(?:12|១២|۱۲)/);
+      const newcomerSummary = entry.strings.paths['newcomer-starter'].summary;
+      expect(newcomerSummary, `${code}.newcomer-starter.summary must reflect 16 languages`).toMatch(/(?:16|១៦|۱۶)/);
+      expect(newcomerSummary, `${code}.newcomer-starter.summary must not have stale 12-language copy`).not.toMatch(/(?:12|១២|۱۲)/);
     }
   });
 
@@ -181,6 +187,11 @@ describe('PAE Guided Learning Paths Data — 3 Paths × 12 Lessons × 4 Steps + 
 
     expect(totalLessons).toBe(36);
     expect(totalSteps).toBe(144);
+    expect(guided.paths[0].summary).toContain('16-language');
+    expect(guided.paths[0].summary).not.toMatch(/\b12-language\b/i);
+    for (const lesson of guided.paths[0].lessons) {
+      expect(lesson.steps[1].title).toBe('16-Language Portland Phrases');
+    }
   });
 
   it('verifies EVERY single referenced ID exists in the real PAE JSON files', () => {

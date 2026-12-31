@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe('PAE Learning Lab Wave B — Undeniable Adult Ed Suite', () => {
-  it('preserves strict CSP SHA-256, zero storage/network/eval/URL invariants, 12-lang Wave B i18n, and 237 total studio audio IDs', () => {
+  it('preserves strict CSP SHA-256, zero storage/network/eval/URL invariants, 16-lang Wave B i18n, and 237 total studio audio IDs', () => {
     expect(page.includes("default-src 'none'")).toBe(true);
     expect(page.includes("connect-src 'none'")).toBe(true);
     expect(page.includes("base-uri 'none'")).toBe(true);
@@ -53,8 +53,8 @@ describe('PAE Learning Lab Wave B — Undeniable Adult Ed Suite', () => {
     expect(/\beval\s*\(|\bFunction\s*\(/.test(scriptBody)).toBe(false);
     expect(/https?:\/\//i.test(scriptBody)).toBe(false);
 
-    // 12 PPS languages have all >=97 keys including Wave B UI strings
-    expect(data.i18n.order).toHaveLength(12);
+    // 16 PAE languages have all >=97 keys including Wave B UI strings
+    expect(data.i18n.order).toHaveLength(16);
     expect(Object.keys(data.i18n.languages.en.strings).length).toBeGreaterThanOrEqual(97);
     for (const code of data.i18n.order) {
       expect(data.i18n.languages[code].strings.prelitTitle.length).toBeGreaterThan(3);

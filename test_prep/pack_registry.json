@@ -1506,6 +1506,26 @@
       "portfolioCategories": [
         "k12-college-readiness"
       ]
+    },
+    {
+      "id": "pae-casas-applied-documents-pilot",
+      "sourcePath": "test_prep/pae-casas-applied-documents-pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "pae-maine-workforce-esol-pilot",
+      "sourcePath": "test_prep/pae-maine-workforce-esol-pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
     }
   ]
 }

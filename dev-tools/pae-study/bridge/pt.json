@@ -157,5 +157,11 @@
   "morePhrases": "Mais frases",
   "phraseTip": "Salve frases para encontrá-las aqui. Toque em um cartão para mostrar a frase em inglês a alguém.",
   "showPhrase": "Mostrar em inglês",
-  "allPhrases": "Frases do dia a dia"
+  "allPhrases": "Frases do dia a dia",
+  "storageFull": "O espaço do celular está cheio. Libere espaço ou tente baixar o Estudo guiado, que é menor.",
+  "practiceSay": "Praticar falando",
+  "sayNow": "Fale em voz alta agora",
+  "largeText": "Texto grande",
+  "highContrast": "Alto contraste",
+  "printSummary": "Imprimir resumo de estudos"
 }
