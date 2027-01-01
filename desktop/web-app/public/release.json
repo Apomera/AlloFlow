@@ -1,6 +1,6 @@
 {
-  "version": "1.47",
-  "canvas_url": "https://share.gemini.google/C4YuchpnPn5h",
-  "released": "2026-12-29T16:18:34.756Z",
-  "notes": "Consolidated multi-agent release: Packets Waves 1-9 (22-language RTL, UDL bar, audio shards, HS Math RTI), STEM Packets & 154-tool WCAG/i18n hardening, MCPB Phase 4, and export security parity"
+  "version": "1.48",
+  "canvas_url": "https://share.gemini.google/i2Aau7gXdOeQ",
+  "released": "2027-01-01T19:51:56.662Z",
+  "notes": "Consolidated v1.48 release: WCAG/reflow, Lesson Map, i18n, Story Trail, Packets arch-rethink, PPS pilot 401 gate, MCPB showcase & Pre-Human OCR QA, Reading Library & Angles dark-mode fixes"
 }

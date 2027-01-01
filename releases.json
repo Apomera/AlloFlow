@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20270101T195156Z_v1_48",
+    "version": "1.48",
+    "canvas_url": "https://share.gemini.google/i2Aau7gXdOeQ",
+    "released": "2027-01-01T19:51:56.662Z",
+    "notes": "Consolidated v1.48 release: WCAG/reflow, Lesson Map, i18n, Story Trail, Packets arch-rethink, PPS pilot 401 gate, MCPB showcase & Pre-Human OCR QA, Reading Library & Angles dark-mode fixes"
+  },
+  {
     "id": "rel_20261229T161834Z_v1_47",
     "version": "1.47",
     "canvas_url": "https://share.gemini.google/C4YuchpnPn5h",
