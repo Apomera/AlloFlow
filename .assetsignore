@@ -899,3 +899,11 @@ allopacks/*.IMAGES.md
 # Modular English UI string source files (build input for dev-tools/build_ui_strings.cjs;
 # compiled to ui_strings_core.js + ui_strings_stem.p*.js at build time, never fetched raw).
 i18n_src/
+
+# Standalone Packets/PPS Pilot audio trees and dedicated remediation showcase kits (~13,146 files).
+# Not fetched from alloflow-cdn.pages.dev by AlloFlowANTI.txt; served on alloflow-packets.pages.dev
+# (with packed .mp3pack), alloflow-pps-pilot.pages.dev, and dedicated showcase Cloudflare Pages sites.
+# Kept in Git, excluded from alloflow-cdn upload so static-file count stays safely under 18,500 / 20,000.
+allopedia_audio/
+pae_bridge_audio/
+review_kits/

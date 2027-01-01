@@ -220,9 +220,11 @@ fi
 # invisible to local npm 11 checks). Bypass: SKIP_CDN_DEPLOYABLE=1 ./deploy.sh
 if [[ "${SKIP_CDN_DEPLOYABLE:-0}" != "1" ]]; then
   echo ""
-  echo "=== Step 0.7: CDN-deployability gate (asset size + npm-10 lock) ==="
+  echo "=== Step 0.7: CDN-deployability gate (asset size, npm-10 lock, CF Pages file budget) ==="
   node dev-tools/check_cdn_deployable.cjs --quiet
   echo "  ✓ CDN-deployable: no ≥25MiB tracked files; root lock passes npm-10 ci."
+  node dev-tools/prune_pages_assets.cjs
+  echo "  ✓ Cloudflare Pages file budget clean (kept files under CI/CF 20,000-file limit)."
 fi
 
 # ── Step 0.75: host comment budget (ADVISORY) ───────────────────────
