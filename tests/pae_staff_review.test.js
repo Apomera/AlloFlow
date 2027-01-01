@@ -378,6 +378,79 @@ describe('Local language review', () => {
     change('#section', 'replies');
     expect(count()).toBe(47);
   });
+
+  it('embeds collapsible Library Spoken Guides (8) and Bilingual Survival Math Prompts (25) with inline audio, edits, audio flags, and JSON round-trip', async () => {
+    const { get, change, exportFile, read, w } = staff();
+    // Verify strict SHA-256 CSP on language-review.html itself.
+    const styleBody = w.document.querySelector('style').textContent;
+    const scriptBody = w.document.querySelector('script:not([type])').textContent;
+    expect(review).toContain("'sha256-" + createHash('sha256').update(styleBody).digest('base64') + "'");
+    expect(review).toContain("'sha256-" + createHash('sha256').update(scriptBody).digest('base64') + "'");
+
+    change('#language', 'ar');
+    const libDetails = get('#lib-guide-review');
+    const lesllaDetails = get('#leslla-num-review');
+    expect(libDetails.tagName).toBe('DETAILS');
+    expect(lesllaDetails.tagName).toBe('DETAILS');
+    expect(libDetails.open).toBe(false);
+    expect(lesllaDetails.open).toBe(false);
+
+    const libRows = [...w.document.querySelectorAll('#lib-guide-rows > li')];
+    const lesllaRows = [...w.document.querySelectorAll('#leslla-num-rows > li')];
+    expect(libRows).toHaveLength(8);
+    expect(lesllaRows).toHaveLength(25);
+
+    // Inline <audio> tags point to exact ../site/pae_bridge_audio/<lang>/... paths (EN reference + target language).
+    const arWelcomeRow = libRows.find(li => li.dataset.reviewId === 'libGuide.libGuideWelcome');
+    expect(arWelcomeRow).toBeTruthy();
+    const welcomeAudios = [...arWelcomeRow.querySelectorAll('audio.extra-audio')].map(a => a.getAttribute('src'));
+    expect(welcomeAudios).toEqual([
+      '../site/pae_bridge_audio/lib-guide-welcome.mp3',
+      '../site/pae_bridge_audio/ar/lib-guide-welcome.mp3',
+    ]);
+    expect(arWelcomeRow.querySelector('textarea').dir).toBe('rtl');
+
+    const arMoneyRow = lesllaRows.find(li => li.dataset.reviewId === 'lesllaNum.money-01');
+    expect(arMoneyRow).toBeTruthy();
+    const moneyAudios = [...arMoneyRow.querySelectorAll('audio.extra-audio')].map(a => a.getAttribute('src'));
+    expect(moneyAudios).toEqual([
+      '../site/pae_bridge_audio/leslla-num-money-01.mp3',
+      '../site/pae_bridge_audio/ar/leslla-num-money-01.mp3',
+    ]);
+    expect(arMoneyRow.querySelector('textarea').dir).toBe('rtl');
+
+    // Edit libGuide text + flag audio -> result 'both'; flag lesllaNum audio only -> result 'sound'.
+    const editedWelcome = 'أهلاً بكم في مكتبة الدراسة لتعليم الكبار في بورتلاند.';
+    const welcomeTextarea = arWelcomeRow.querySelector('textarea');
+    welcomeTextarea.value = editedWelcome;
+    welcomeTextarea.dispatchEvent(new w.Event('input'));
+    const welcomeFlag = arWelcomeRow.querySelector('input[type="checkbox"]');
+    welcomeFlag.checked = true;
+    welcomeFlag.dispatchEvent(new w.Event('change'));
+
+    const moneyFlag = arMoneyRow.querySelector('input[type="checkbox"]');
+    moneyFlag.checked = true;
+    moneyFlag.dispatchEvent(new w.Event('change'));
+
+    const exported = await exportFile();
+    expect(exported.language).toBe('ar');
+    expect(exported.items).toEqual([
+      { id: 'libGuide.libGuideWelcome', result: 'both', note: editedWelcome },
+      { id: 'lesllaNum.money-01', result: 'sound', note: '' },
+    ]);
+
+    // Reopen exported JSON in a fresh sheet and verify both libGuide.* and lesllaNum.* restore cleanly.
+    const fresh = staff();
+    expect(await fresh.read(exported)).toMatch(/Opened 2/);
+    expect(fresh.get('#language').value).toBe('ar');
+    const restoredWelcome = fresh.w.document.querySelector('#lib-guide-rows > li[data-review-id="libGuide.libGuideWelcome"]');
+    const restoredMoney = fresh.w.document.querySelector('#leslla-num-rows > li[data-review-id="lesllaNum.money-01"]');
+    expect(restoredWelcome.querySelector('textarea').value).toBe(editedWelcome);
+    expect(restoredWelcome.querySelector('input[type="checkbox"]').checked).toBe(true);
+    expect(restoredMoney.querySelector('input[type="checkbox"]').checked).toBe(true);
+    expect(await fresh.exportFile()).toEqual(exported);
+    expect(w.localStorage.length + w.sessionStorage.length).toBe(0);
+  });
 });
 
 describe('Everyday phrase sheets', () => {
@@ -440,6 +513,10 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
       fs.copyFileSync(path.join(bridgeSrc, code + '.json'), path.join(bridgeDest, code + '.json'));
     }
     fs.copyFileSync(path.join(bridgeSrc, 'extra-glosses.json'), path.join(bridgeDest, 'extra-glosses.json'));
+    const studyDest = path.join(tmp, 'dev-tools', 'pae-study');
+    const studySrc = path.join(repoRoot, 'dev-tools', 'pae-study');
+    fs.copyFileSync(path.join(studySrc, 'ui_i18n.json'), path.join(studyDest, 'ui_i18n.json'));
+    fs.copyFileSync(path.join(studySrc, 'preliterate_phonics.json'), path.join(studyDest, 'preliterate_phonics.json'));
     const inputDir = path.join(tmp, 'reviews');
     fs.mkdirSync(inputDir, { recursive: true });
     const writeReview = (name, payload) => {
@@ -1011,6 +1088,121 @@ describe('Language review CLI (apply_pae_language_review.cjs)', () => {
       mismatched: 0,
       allValid: true,
     });
+  });
+
+  it('validates, dry-runs, applies, and builds exact selective --force --ids re-record commands for libGuide.* and lesllaNum.* items', () => {
+    const { tmp, writeReview } = makeTempWorkspace();
+    const edition = reviewCli.computeCurrentEdition(tmp);
+
+    const uiBeforePath = path.join(tmp, 'dev-tools', 'pae-study', 'ui_i18n.json');
+    const prelitBeforePath = path.join(tmp, 'dev-tools', 'pae-study', 'preliterate_phonics.json');
+    const uiBeforeRaw = fs.readFileSync(uiBeforePath, 'utf8');
+    const prelitBeforeRaw = fs.readFileSync(prelitBeforePath, 'utf8');
+
+    const copyAudio = rel => {
+      const dest = path.join(tmp, rel);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(path.join(repoRoot, rel), dest);
+    };
+    copyAudio('pae_bridge_audio/ar/lib-guide-welcome.mp3');
+    copyAudio('pae_bridge_audio/ar/leslla-num-money-01.mp3');
+    copyAudio('pae_bridge_audio/so/leslla-num-clock-02.mp3');
+
+    const editedArGuide = 'أهلاً بك في مكتبة بورتلاند لتعليم الكبار. اختر هدفك اليومي وابدأ بهدوء.';
+    const editedArMath = 'عد الأوراق النقدية على الطاولة. لديك ورقتان من فئة دولار واحد وورقة واحدة من فئة خمسة دولارات.';
+    const arFile = writeReview('ar-library-review.json', {
+      format: 'pae-language-review-v1',
+      edition,
+      language: 'ar',
+      items: [
+        { id: 'libGuide.libGuideWelcome', result: 'words', note: editedArGuide },
+        { id: 'lesllaNum.money-01', result: 'both', note: editedArMath },
+      ],
+    });
+    const soFile = writeReview('so-library-review.json', {
+      format: 'pae-language-review-v1',
+      edition,
+      language: 'so',
+      items: [
+        { id: 'lesllaNum.clock-02', result: 'sound', note: 'Slow down clock reading slightly' },
+      ],
+    });
+
+    // 1. Dry-run + --validate-audio must not mutate ui_i18n.json or preliterate_phonics.json.
+    const reportPath = path.join(tmp, 'out', 'lib-review-report.json');
+    const queuePath = path.join(tmp, 'out', 'lib-review-queue.md');
+    const dryStdout = execFileSync(process.execPath, [
+      cliPath,
+      '--root=' + tmp,
+      '--validate-audio',
+      '--report-json=' + reportPath,
+      '--queue-md=' + queuePath,
+      arFile, soFile,
+    ], { encoding: 'utf8' });
+
+    expect(fs.readFileSync(uiBeforePath, 'utf8')).toBe(uiBeforeRaw);
+    expect(fs.readFileSync(prelitBeforePath, 'utf8')).toBe(prelitBeforeRaw);
+
+    const expectedCmd = 'node dev-tools/build_pae_bridge_audio.cjs --force --ids ar/leslla-num-money-01,ar/lib-guide-welcome,so/leslla-num-clock-02';
+    expect(dryStdout).toContain(expectedCmd);
+    expect(dryStdout).toContain('Audio validation (--validate-audio): 3 checked · 3 exist · 0 missing · 3 manifestMatch');
+
+    const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+    expect(report.selectiveBridgeClipIds).toEqual([
+      'ar/leslla-num-money-01',
+      'ar/lib-guide-welcome',
+      'so/leslla-num-clock-02',
+    ]);
+    expect(report.selectiveReRecordCommand).toBe(expectedCmd);
+    expect(report.audioValidation.allValid).toBe(true);
+
+    const queueMd = fs.readFileSync(queuePath, 'utf8');
+    expect(queueMd).toContain('## Selective Re-Recording Command');
+    expect(queueMd).toContain(expectedCmd);
+
+    // 2. --apply atomically updates ONLY the targeted keys in ui_i18n.json and preliterate_phonics.json.
+    const applyStdout = execFileSync(process.execPath, [
+      cliPath,
+      '--root=' + tmp,
+      '--apply',
+      arFile, soFile,
+    ], { encoding: 'utf8' });
+    expect(applyStdout).toContain('Applied 2 text update(s) across 2 file(s):');
+    expect(applyStdout).toContain(expectedCmd);
+
+    const uiAfter = JSON.parse(fs.readFileSync(uiBeforePath, 'utf8'));
+    const uiBefore = JSON.parse(uiBeforeRaw);
+    expect(uiAfter.languages.ar.strings.libGuideWelcome).toBe(editedArGuide);
+    expect(uiAfter.languages.ar.strings.libGuideEsol).toBe(uiBefore.languages.ar.strings.libGuideEsol);
+    expect(Object.keys(uiAfter.languages.ar.strings)).toEqual(Object.keys(uiBefore.languages.ar.strings));
+
+    const prelitAfter = JSON.parse(fs.readFileSync(prelitBeforePath, 'utf8'));
+    const prelitBefore = JSON.parse(prelitBeforeRaw);
+    const moneyAfter = prelitAfter.survivalNumeracy.find(r => r.id === 'money-01');
+    const moneyBefore = prelitBefore.survivalNumeracy.find(r => r.id === 'money-01');
+    expect(moneyAfter.localizedAudioText.ar).toBe(editedArMath);
+    expect(moneyAfter.localizedAudioText.so).toBe(moneyBefore.localizedAudioText.so);
+    expect(moneyAfter.audioText).toBe(moneyBefore.audioText);
+    expect(prelitAfter.survivalNumeracy).toHaveLength(prelitBefore.survivalNumeracy.length);
+
+    // 3. Reject unknown libGuide / lesllaNum IDs and PII inside proposed text.
+    const badIdFile = writeReview('bad-extra-id.json', {
+      format: 'pae-language-review-v1',
+      edition,
+      language: 'ar',
+      items: [{ id: 'libGuide.notARealKey', result: 'words', note: 'Bad key' }],
+    });
+    expect(() => reviewCli.loadAndValidateReviews([badIdFile], { root: tmp })).toThrow(/unknown item id/);
+
+    const piiFile = writeReview('pii-extra.json', {
+      format: 'pae-language-review-v1',
+      edition,
+      language: 'ar',
+      items: [{ id: 'libGuide.libGuideEsol', result: 'words', note: 'Email student@example.org for help' }],
+    });
+    const piiValidated = reviewCli.loadAndValidateReviews([piiFile], { root: tmp });
+    const piiPlan = reviewCli.planReviewUpdates(piiValidated, { root: tmp });
+    expect(() => reviewCli.applyReviewPlan(piiPlan, { root: tmp, dryRun: false })).toThrow(/potential PII/);
   });
 });
 

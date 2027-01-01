@@ -26,6 +26,17 @@ const FOLLOW_UP_COMMANDS = [
   'node dev-tools/package_pae_pilot.cjs',
 ];
 const BRIDGE_AUDIO_COMMAND = 'node dev-tools/build_pae_bridge_audio.cjs';
+const LIB_GUIDE_SLUGS = Object.freeze([
+  ['welcome', 'libGuideWelcome'],
+  ['esol', 'libGuideEsol'],
+  ['hiset', 'libGuideHiset'],
+  ['casas', 'libGuideCasas'],
+  ['uscis', 'libGuideUscis'],
+  ['diglit', 'libGuideDiglit'],
+  ['career', 'libGuideCareer'],
+  ['hours', 'libGuideHours'],
+]);
+const LIB_GUIDE_SLUG_BY_KEY = new Map(LIB_GUIDE_SLUGS.map(([slug, key]) => [key, slug]));
 
 const RETRYABLE_FS_CODES = new Set(['EBUSY', 'EPERM', 'EACCES', 'UNKNOWN']);
 const WAIT_BUFFER = new Int32Array(new SharedArrayBuffer(4));
@@ -139,6 +150,66 @@ function loadReviewContext(rootOrOptions = DEFAULT_ROOT) {
   const wordsById = new Map(words);
   const repliesById = new Map(replies.map(([key, label, spokenText, audio]) => [key, { key, label, spoken: spokenText, audio }]));
 
+  const uiI18nPath = path.join(root, 'dev-tools', 'pae-study', 'ui_i18n.json');
+  const prelitPath = path.join(root, 'dev-tools', 'pae-study', 'preliterate_phonics.json');
+  const uiI18n = opts.uiI18n || (fs.existsSync(uiI18nPath) ? readJsonFile(uiI18nPath, 'dev-tools/pae-study/ui_i18n.json') : null);
+  const prelitPhonics = opts.prelitPhonics || (fs.existsSync(prelitPath) ? readJsonFile(prelitPath, 'dev-tools/pae-study/preliterate_phonics.json') : null);
+
+  const libGuidesByKey = new Map();
+  if (uiI18n && uiI18n.languages && uiI18n.languages.en && uiI18n.languages.en.strings) {
+    for (const [slug, key] of LIB_GUIDE_SLUGS) {
+      if (typeof uiI18n.languages.en.strings[key] !== 'string') continue;
+      const local = {};
+      const audio = {};
+      const clipIds = {};
+      for (const { code } of languages) {
+        local[code] = uiI18n.languages?.[code]?.strings?.[key] || '';
+        const clipId = code === 'en' ? `lib-guide-${slug}` : `${code}/lib-guide-${slug}`;
+        clipIds[code] = clipId;
+        const clip = prompts.clips[clipId];
+        audio[code] = clip ? 'pae_bridge_audio/' + clip.file : `pae_bridge_audio/${clipId}.mp3`;
+      }
+      libGuidesByKey.set(key, {
+        slug,
+        key,
+        en: uiI18n.languages.en.strings[key],
+        enAudio: audio.en || `pae_bridge_audio/lib-guide-${slug}.mp3`,
+        local,
+        audio,
+        clipIds,
+      });
+    }
+  }
+
+  const lesllaNumsById = new Map();
+  if (prelitPhonics && Array.isArray(prelitPhonics.survivalNumeracy)) {
+    for (const row of prelitPhonics.survivalNumeracy) {
+      if (!row || typeof row.id !== 'string') continue;
+      const local = { en: row.audioText || '' };
+      const audio = {};
+      const clipIds = {};
+      for (const { code } of languages) {
+        if (code !== 'en') {
+          local[code] = row.localizedAudioText?.[code] || '';
+        }
+        const clipId = code === 'en' ? `leslla-num-${row.id}` : `${code}/leslla-num-${row.id}`;
+        clipIds[code] = clipId;
+        const clip = prompts.clips[clipId];
+        audio[code] = clip ? 'pae_bridge_audio/' + clip.file : `pae_bridge_audio/${clipId}.mp3`;
+      }
+      lesllaNumsById.set(row.id, {
+        id: row.id,
+        category: row.category || '',
+        title: row.title || row.id,
+        en: row.audioText || '',
+        enAudio: audio.en || `pae_bridge_audio/leslla-num-${row.id}.mp3`,
+        local,
+        audio,
+        clipIds,
+      });
+    }
+  }
+
   function knownItems(code) {
     const lang = languagesByCode.get(code);
     if (!lang || !ui[code]) return new Set();
@@ -147,6 +218,8 @@ function loadReviewContext(rootOrOptions = DEFAULT_ROOT) {
       ...keys.map(id => 'text.' + id),
       ...words.map(([id]) => 'word.' + id),
       ...replies.map(([id]) => 'choice.' + id),
+      ...[...libGuidesByKey.keys()].map(key => 'libGuide.' + key),
+      ...[...lesllaNumsById.keys()].map(id => 'lesllaNum.' + id),
     ]);
   }
 
@@ -163,6 +236,8 @@ function loadReviewContext(rootOrOptions = DEFAULT_ROOT) {
     localRecordings,
     replies,
     repliesById,
+    libGuidesByKey,
+    lesllaNumsById,
     cards,
     spoken,
     spokenLocal,
@@ -494,6 +569,9 @@ function resolveItemMapping(context, language, id) {
           : `Local UI prompt uses device voice for ${langObj.englishName} (${language}) — no recorded MP3 for ${id}.`;
       }
     }
+    const bridgeClipId = language === 'en'
+      ? (enAudio ? (key === 'intro' ? 'startintro' : key) : null)
+      : (localAudio ? `${language}/${key === 'intro' ? 'startintro' : key}` : null);
     return {
       kind: 'bridge_ui',
       key,
@@ -505,7 +583,55 @@ function resolveItemMapping(context, language, id) {
       audioPaths: localAudio ? [localAudio] : (enAudio ? [enAudio] : []),
       englishAudioPath: enAudio,
       localAudioPath: localAudio,
+      bridgeClipId,
       deviceVoiceNote,
+    };
+  }
+
+  if (id.startsWith('libGuide.')) {
+    const key = id.slice(9);
+    const guideEntry = context.libGuidesByKey.get(key);
+    if (!guideEntry) throw new Error(`Unknown library spoken guide ${key}`);
+    const audioPath = guideEntry.audio[language] || null;
+    const bridgeClipId = guideEntry.clipIds[language] || (language === 'en' ? `lib-guide-${guideEntry.slug}` : `${language}/lib-guide-${guideEntry.slug}`);
+    return {
+      kind: 'lib_guide',
+      key,
+      slug: guideEntry.slug,
+      sourceFile: 'dev-tools/pae-study/ui_i18n.json',
+      sourcePath: `languages.${language}.strings.${key}`,
+      autoApplicable: true,
+      englishText: guideEntry.en,
+      localText: guideEntry.local[language] || '',
+      audioPaths: audioPath ? [audioPath] : [],
+      englishAudioPath: guideEntry.enAudio,
+      localAudioPath: language === 'en' ? null : audioPath,
+      bridgeClipId,
+      deviceVoiceNote: null,
+    };
+  }
+
+  if (id.startsWith('lesllaNum.')) {
+    const drillId = id.slice(10);
+    const drill = context.lesllaNumsById.get(drillId);
+    if (!drill) throw new Error(`Unknown LESLLA survival math prompt ${drillId}`);
+    const audioPath = drill.audio[language] || null;
+    const bridgeClipId = drill.clipIds[language] || (language === 'en' ? `leslla-num-${drillId}` : `${language}/leslla-num-${drillId}`);
+    return {
+      kind: 'leslla_num',
+      key: drillId,
+      sourceFile: 'dev-tools/pae-study/preliterate_phonics.json',
+      sourcePath: language === 'en'
+        ? `survivalNumeracy[id="${drillId}"].audioText`
+        : `survivalNumeracy[id="${drillId}"].localizedAudioText.${language}`,
+      autoApplicable: true,
+      englishText: drill.en,
+      localText: drill.local[language] || '',
+      audioPaths: audioPath ? [audioPath] : [],
+      englishAudioPath: drill.enAudio,
+      localAudioPath: language === 'en' ? null : audioPath,
+      bridgeClipId,
+      deviceVoiceNote: null,
     };
   }
 
@@ -562,6 +688,7 @@ function resolveItemMapping(context, language, id) {
         audioPaths: localAudioPath ? [localAudioPath] : [],
         englishAudioPath: card.audio,
         localAudioPath,
+        bridgeClipId: localAudioPath ? `${language}/card-${wordId}` : null,
         deviceVoiceNote: localAudioPath
           ? null
           : `Device voice only for ${langObj.englishName} (${language}) — no recorded local MP3 (English reference clip: ${card.audio}).`,
@@ -604,6 +731,7 @@ function resolveItemMapping(context, language, id) {
       audioPaths: [reply.audio],
       englishAudioPath: reply.audio,
       localAudioPath: null,
+      bridgeClipId: choiceKey,
       deviceVoiceNote: null,
     };
   }
@@ -647,6 +775,7 @@ function planReviewUpdates(validated, options = {}) {
   const manualReviewItems = [];
   const rerecordingQueue = [];
   const uniqueAudioSet = new Set();
+  const selectiveBridgeClipIdsSet = new Set();
   const targetFileSet = new Set();
 
   for (const item of validated.mergedItems) {
@@ -688,6 +817,15 @@ function planReviewUpdates(validated, options = {}) {
             currentDiskText = diskObj[item.language]?.[mapping.key];
           } else if (mapping.kind === 'extra_gloss') {
             currentDiskText = diskObj[item.language]?.meaning?.[mapping.key];
+          } else if (mapping.kind === 'lib_guide') {
+            currentDiskText = diskObj.languages?.[item.language]?.strings?.[mapping.key];
+          } else if (mapping.kind === 'leslla_num') {
+            const row = Array.isArray(diskObj.survivalNumeracy)
+              ? diskObj.survivalNumeracy.find(entry => entry && entry.id === mapping.key)
+              : null;
+            currentDiskText = item.language === 'en'
+              ? row?.audioText
+              : row?.localizedAudioText?.[item.language];
           }
           if (typeof currentDiskText !== 'string') {
             throw new Error(`Missing target key ${mapping.sourcePath} in ${mapping.sourceFile}`);
@@ -706,6 +844,12 @@ function planReviewUpdates(validated, options = {}) {
               sources: item.sources,
             });
           } else {
+            if (mapping.bridgeClipId) {
+              selectiveBridgeClipIdsSet.add(mapping.bridgeClipId);
+              if (mapping.kind === 'lib_guide' || mapping.kind === 'leslla_num') {
+                for (const mp3 of mapping.audioPaths) uniqueAudioSet.add(mp3);
+              }
+            }
             textUpdates.push({
               language: item.language,
               englishName: langObj.englishName,
@@ -720,6 +864,7 @@ function planReviewUpdates(validated, options = {}) {
               englishText: mapping.englishText,
               englishAudioAdvisory: item.language === 'en' && mapping.englishAudioPath ? mapping.englishAudioPath : null,
               localAudioAdvisory: item.language !== 'en' && mapping.localAudioPath ? mapping.localAudioPath : null,
+              bridgeClipId: mapping.bridgeClipId || null,
               sources: item.sources,
             });
             targetFileSet.add(mapping.sourceFile);
@@ -778,6 +923,7 @@ function planReviewUpdates(validated, options = {}) {
 
     if (wantsAudioReview) {
       for (const mp3 of mapping.audioPaths) uniqueAudioSet.add(mp3);
+      if (mapping.bridgeClipId) selectiveBridgeClipIdsSet.add(mapping.bridgeClipId);
       rerecordingQueue.push({
         language: item.language,
         englishName: langObj.englishName,
@@ -788,6 +934,7 @@ function planReviewUpdates(validated, options = {}) {
         audioPaths: mapping.audioPaths,
         localAudioPath: mapping.localAudioPath,
         englishAudioPath: mapping.englishAudioPath,
+        bridgeClipId: mapping.bridgeClipId || null,
         deviceVoiceNote: mapping.deviceVoiceNote,
         englishText: mapping.englishText,
         localText: mapping.localText,
@@ -804,6 +951,10 @@ function planReviewUpdates(validated, options = {}) {
   }
 
   const uniqueAudioPaths = [...uniqueAudioSet].sort();
+  const selectiveBridgeClipIds = [...selectiveBridgeClipIdsSet].sort();
+  const selectiveReRecordCommand = selectiveBridgeClipIds.length > 0
+    ? `${BRIDGE_AUDIO_COMMAND} --force --ids ${selectiveBridgeClipIds.join(',')}`
+    : null;
   triage.autoTextUpdates = textUpdates.length;
   triage.unchangedTextUpdates = unchangedUpdates.length;
   triage.manualReviewCount = manualReviewItems.length;
@@ -824,6 +975,8 @@ function planReviewUpdates(validated, options = {}) {
     manualReviewItems,
     rerecordingQueue,
     uniqueAudioPaths,
+    selectiveBridgeClipIds,
+    selectiveReRecordCommand,
     targetFiles: [...targetFileSet].sort(),
   };
 }
@@ -851,10 +1004,12 @@ function assertSafeTranslationValue(value, contextLabel) {
 function applyReviewPlan(plan, options = {}) {
   const root = path.resolve(options.root || plan.root || DEFAULT_ROOT);
   const dryRun = Boolean(options.dryRun);
-  const needsBridgeAudioRegen = plan.textUpdates.some(u => u.englishAudioAdvisory || u.localAudioAdvisory) ||
+  const selectiveCommand = plan.selectiveReRecordCommand || null;
+  const needsBridgeAudioRegen = Boolean(selectiveCommand) ||
+    plan.textUpdates.some(u => u.englishAudioAdvisory || u.localAudioAdvisory) ||
     plan.rerecordingQueue.some(q => q.audioPaths.some(p => p.startsWith('pae_bridge_audio/')));
   const followUpCommands = needsBridgeAudioRegen
-    ? [BRIDGE_AUDIO_COMMAND, ...FOLLOW_UP_COMMANDS]
+    ? [selectiveCommand || BRIDGE_AUDIO_COMMAND, ...FOLLOW_UP_COMMANDS]
     : [...FOLLOW_UP_COMMANDS];
 
   if (dryRun) {
@@ -945,6 +1100,82 @@ function applyReviewPlan(plan, options = {}) {
       for (const key of afterKeys) {
         if (typeof after[key] !== 'string' || !after[key].trim()) {
           throw new Error(`Invalid empty translation for key ${key} in ${relFile}`);
+        }
+      }
+    } else if (relFile === 'dev-tools/pae-study/ui_i18n.json') {
+      const expectedLangOrder = Object.keys(before.languages || {});
+      for (const update of updates) {
+        assertSafeTranslationValue(update.proposedText, `${relFile} (${update.jsonPath})`);
+        if (update.kind !== 'lib_guide' || !LIB_GUIDE_SLUG_BY_KEY.has(update.key)) {
+          throw new Error(`Refusing to update non-libGuide key ${update.key} in ${relFile}`);
+        }
+        const targetStrings = after.languages?.[update.language]?.strings;
+        if (!targetStrings || !Object.prototype.hasOwnProperty.call(targetStrings, update.key)) {
+          throw new Error(`Missing key ${update.jsonPath} in ${relFile}`);
+        }
+        targetStrings[update.key] = update.proposedText;
+      }
+      if (JSON.stringify(Object.keys(after.languages || {})) !== JSON.stringify(expectedLangOrder)) {
+        throw new Error(`Language key mismatch while updating ${relFile}`);
+      }
+      for (const code of expectedLangOrder) {
+        const beforeKeys = Object.keys(before.languages[code].strings || {});
+        const afterKeys = Object.keys(after.languages[code].strings || {});
+        if (JSON.stringify(afterKeys) !== JSON.stringify(beforeKeys)) {
+          throw new Error(`String key mismatch for ${code} in ${relFile}`);
+        }
+        for (const [, key] of LIB_GUIDE_SLUGS) {
+          const val = after.languages[code].strings[key];
+          if (typeof val !== 'string' || !val.trim()) {
+            throw new Error(`Invalid empty ${code}.${key} in ${relFile}`);
+          }
+        }
+      }
+    } else if (relFile === 'dev-tools/pae-study/preliterate_phonics.json') {
+      if (!Array.isArray(after.survivalNumeracy) || !Array.isArray(before.survivalNumeracy)) {
+        throw new Error(`Missing survivalNumeracy array in ${relFile}`);
+      }
+      const byId = new Map(after.survivalNumeracy.map(row => [row.id, row]));
+      for (const update of updates) {
+        assertSafeTranslationValue(update.proposedText, `${relFile} (${update.jsonPath})`);
+        if (update.kind !== 'leslla_num') {
+          throw new Error(`Unsupported update kind ${update.kind} for ${relFile}`);
+        }
+        const row = byId.get(update.key);
+        if (!row) {
+          throw new Error(`Missing survivalNumeracy item ${update.key} in ${relFile}`);
+        }
+        if (update.language === 'en') {
+          if (typeof row.audioText !== 'string') {
+            throw new Error(`Missing audioText for ${update.key} in ${relFile}`);
+          }
+          row.audioText = update.proposedText;
+        } else {
+          if (!row.localizedAudioText || !Object.prototype.hasOwnProperty.call(row.localizedAudioText, update.language)) {
+            throw new Error(`Missing localizedAudioText.${update.language} for ${update.key} in ${relFile}`);
+          }
+          row.localizedAudioText[update.language] = update.proposedText;
+        }
+      }
+      if (after.survivalNumeracy.length !== before.survivalNumeracy.length) {
+        throw new Error(`survivalNumeracy length mismatch while updating ${relFile}`);
+      }
+      for (let idx = 0; idx < after.survivalNumeracy.length; idx += 1) {
+        const cur = after.survivalNumeracy[idx];
+        const orig = before.survivalNumeracy[idx];
+        if (cur.id !== orig.id) throw new Error(`survivalNumeracy order mismatch at index ${idx} in ${relFile}`);
+        if (typeof cur.audioText !== 'string' || !cur.audioText.trim()) {
+          throw new Error(`Empty audioText for ${cur.id} in ${relFile}`);
+        }
+        if (orig.localizedAudioText) {
+          if (JSON.stringify(Object.keys(cur.localizedAudioText || {})) !== JSON.stringify(Object.keys(orig.localizedAudioText))) {
+            throw new Error(`localizedAudioText key mismatch for ${cur.id} in ${relFile}`);
+          }
+          for (const [langCode, val] of Object.entries(cur.localizedAudioText)) {
+            if (typeof val !== 'string' || !val.trim()) {
+              throw new Error(`Empty localizedAudioText.${langCode} for ${cur.id} in ${relFile}`);
+            }
+          }
         }
       }
     } else {
@@ -1160,6 +1391,15 @@ function formatQueueMarkdown(plan, audioValidation = null) {
     lines.push('');
   }
 
+  if (plan.selectiveReRecordCommand) {
+    lines.push('## Selective Re-Recording Command');
+    lines.push('');
+    lines.push('```sh');
+    lines.push(plan.selectiveReRecordCommand);
+    lines.push('```');
+    lines.push('');
+  }
+
   if (audioValidation) {
     lines.push('## Audio Validation (`--validate-audio`)');
     lines.push('');
@@ -1184,7 +1424,7 @@ function usageText() {
     '  node dev-tools/apply_pae_language_review.cjs [--apply] [--allow-edition-mismatch] [--validate-audio] [--report-json=<path>] [--queue-md=<path>] <review1.json> [review2.json ...]',
     '',
     'Options:',
-    '  --apply                     Atomically apply planned text updates to bridge/<lang>.json and bridge/extra-glosses.json (default is safe dry-run)',
+    '  --apply                     Atomically apply planned text updates to bridge/<lang>.json, extra-glosses.json, ui_i18n.json (libGuide.*), and preliterate_phonics.json (lesllaNum.*) (default is safe dry-run)',
     '  --dry-run                   Preview triage, diff, and re-recording queue without writing repo files (default)',
     '  --allow-edition-mismatch    Proceed with a warning if review edition differs from current pae-study.html / manifests',
     '  --validate-audio            Verify every queued MP3 path against disk and audio manifest.json (reports exists/missing/manifestMatch)',
@@ -1316,6 +1556,12 @@ function formatConsoleSummary(plan, applyResult, audioValidation = null) {
     }
   }
 
+  if (plan.selectiveReRecordCommand) {
+    lines.push('');
+    lines.push('Selective bridge audio re-recording command:');
+    lines.push(`  ${plan.selectiveReRecordCommand}`);
+  }
+
   if (audioValidation) {
     lines.push('');
     lines.push(`Audio validation (--validate-audio): ${audioValidation.checked} checked · ${audioValidation.exists} exist · ${audioValidation.missing} missing · ${audioValidation.manifestMatch} manifestMatch`);
@@ -1375,6 +1621,8 @@ function runCli(argv = process.argv.slice(2)) {
       manualReviewItems: plan.manualReviewItems,
       rerecordingQueue: plan.rerecordingQueue,
       uniqueAudioPaths: plan.uniqueAudioPaths,
+      selectiveBridgeClipIds: plan.selectiveBridgeClipIds,
+      selectiveReRecordCommand: plan.selectiveReRecordCommand,
       ...(audioValidation ? { audioValidation } : {}),
       applied: applyResult,
     };
@@ -1415,6 +1663,7 @@ module.exports = {
   SUPPORTED_LANGUAGES,
   VALID_RESULTS,
   MAX_NOTE_LENGTH,
+  LIB_GUIDE_SLUGS,
   FOLLOW_UP_COMMANDS,
   loadReviewContext,
   computeCurrentEdition,

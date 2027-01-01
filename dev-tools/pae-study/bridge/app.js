@@ -14,9 +14,23 @@ const fromLink = supported(requestedLanguage) ? requestedLanguage : '';
 const browserLanguage = (navigator.language || 'en').split('-')[0];
 const preferred = fromLink || (supported(browserLanguage) ? browserLanguage : 'en');
 const initialShared = params.get('shared') === '1';
+const incomingTheme = (params.get('theme') || '').toLowerCase();
+const initialContrast = incomingTheme === 'contrast';
+const initialNight = incomingTheme === 'night';
+const initialLarge = params.get('large') === '1';
+const initialQuiet = params.get('quiet') === '1';
+const incomingGoal = (params.get('goal') || '').toLowerCase();
+const initialGoal = model.goals.includes(incomingGoal) ? incomingGoal : '';
 const localKit = location.protocol === 'file:';
 const thresholds = [30, 60, 180, 600];
-let p = model.fresh(preferred);
+function applyIncomingComfort(target) {
+  if (initialContrast) { target.contrast = true; target.night = false; }
+  else if (initialNight) { target.night = true; target.contrast = false; }
+  if (initialLarge) target.large = true;
+  if (initialQuiet) target.quiet = true;
+  return target;
+}
+let p = applyIncomingComfort(model.fresh(preferred));
 let screen = 'language', previous = [], currentError = '', busy = false, attempt = -1;
 let pinTask, pendingImport, pendingAction, lastTime = null, bannerTimer, lastBadge = 0, closingVisit;
 let testResult = '', testLanguage = '', libraryNotice = false;
@@ -121,13 +135,29 @@ function routeLibrary() {
   const url = new URL('./pae-library.html', location.href);
   if (fromLink) url.searchParams.set('lang', fromLink);
   if (initialShared) url.searchParams.set('shared', '1');
+  if (initialGoal) url.searchParams.set('goal', initialGoal);
+  if (initialContrast) url.searchParams.set('theme', 'contrast');
+  else if (initialNight) url.searchParams.set('theme', 'night');
+  if (initialLarge) url.searchParams.set('large', '1');
+  if (initialQuiet) url.searchParams.set('quiet', '1');
   if (hash !== '#library') url.hash = hash;
   location.replace(url.href);
   return true;
 }
+function libraryHref() {
+  const query = new URLSearchParams();
+  query.set('lang', p.lang);
+  if (initialShared || vault.shared()) query.set('shared', '1');
+  if (p.goal && model.goals.includes(p.goal)) query.set('goal', p.goal);
+  if (p.contrast) query.set('theme', 'contrast');
+  else if (p.night) query.set('theme', 'night');
+  if (p.large) query.set('large', '1');
+  if (p.quiet) query.set('quiet', '1');
+  return './pae-library.html?' + query.toString();
+}
 function linkLibrary(css = '') {
   const note = language(p.lang).libraryNote;
-  const link = './pae-library.html?lang=' + p.lang + (initialShared ? '&amp;shared=1' : '');
+  const link = escapeText(libraryHref());
   return '<a class="library ' + css + '" href="' + link + '">' + icon('book') +
     '<span>' + escapeText(t('library')) + (note ? '<small>' + escapeText(note) + '</small>' : '') + '</span></a>';
 }
@@ -1031,7 +1061,7 @@ function setGoal(goal) {
 function startVisit(person) {
   vault.reset(person);
   const selected = pickerLanguage || fromLink;
-  p = { ...model.fresh(selected || preferred), quiet: p.quiet };
+  p = { ...model.fresh(selected || preferred), quiet: p.quiet, large: p.large, contrast: p.contrast, night: p.night };
   currentError = '';
   pendingImport = pinTask = null;
   lastBadge = 0;
@@ -1076,9 +1106,14 @@ function endVisit(externalChange = false) {
   return closingVisit;
 }
 function resume(data) {
-  // Respect a request for silence before unlocking. Use the profile's
-  // own language and keep a previously quiet profile quiet.
-  if (!p.goal && p.quiet) data.quiet = true;
+  // Respect a request for silence or display comfort before unlocking. Use the
+  // profile's own language and keep a previously quiet profile quiet.
+  if (!p.goal) {
+    if (p.quiet) data.quiet = true;
+    if (p.large) data.large = true;
+    if (p.contrast) { data.contrast = true; data.night = false; }
+    else if (p.night) { data.night = true; data.contrast = false; }
+  }
   p = data;
   currentError = '';
   pendingImport = pinTask = null;
@@ -1109,7 +1144,7 @@ async function submitCode() {
       if (!current()) return endVisit();
       resume(data);
     } else if (action === 'new') {
-      const fresh = { ...model.fresh(p.lang), quiet: p.quiet };
+      const fresh = { ...model.fresh(p.lang), quiet: p.quiet, large: p.large, contrast: p.contrast, night: p.night };
       vault.reset(name);
       await vault.protect(fresh, code);
       if (!current()) return endVisit();
@@ -1525,7 +1560,15 @@ window.addEventListener('pageshow', () => {
 window.addEventListener('storage', changedElsewhere);
 window.addEventListener('online', updateDownloadStatus);
 window.addEventListener('offline', updateDownloadStatus);
-window.addEventListener('hashchange', routeLibrary);
+function handleHash() {
+  if (location.hash === '#library-offline') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    explainMissingLibrary();
+    return true;
+  }
+  return routeLibrary();
+}
+window.addEventListener('hashchange', handleHash);
 
 async function boot() {
   if (routeLibrary()) return;
@@ -1536,6 +1579,7 @@ async function boot() {
     try {
       const restored = await vault.open(last);
       if (fromLink) restored.lang = fromLink;
+      applyIncomingComfort(restored);
       resume(restored);
       return;
     } catch (_) { go('people', true); notify(t('invalid')); return; }

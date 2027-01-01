@@ -226,6 +226,8 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(h.requests).toEqual([]);
     expect(h.fetch('pae-study.html', { method: 'POST' })).toBeUndefined();
     for (const bad of ['pae-study.html?v=abc123', 'pae-study.html?name=123', 'pae-library.html?lang=xx',
+      'pae-library.html?goal=unknown', 'pae-library.html?theme=rainbow', 'pae-library.html?large=2',
+      'pae-study.html?quiet=0', 'pae-library.html?lang=en&goal=english&email=a@b.example',
       'pae_audio/not-in-manifest.mp3', 'pae_bridge_audio/goal.mp3?x=1', 'pae_audio/manifest.json',
       'index.html', 'sub/pae-study.html', 'https://other.example/pae-study.html']) expect(h.fetch(bad)).toBeUndefined();
   });
@@ -298,7 +300,15 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect((await h.message({ ...check, mode: 'guided', homeLang: 'ar' })).at(-1)).toMatchObject({ ready: true, libraryReady: false });
     h.offline();
     h.requests.length = 0;
-    for (const url of ['pae-study.html?lang=ar', 'pae-study.html?lang=pt-BR', 'pae-study?v=1234abcd', 'pae-study.html?shared=1', 'pae-library.html?lang=en']) {
+    for (const url of [
+      'pae-study.html?lang=ar',
+      'pae-study.html?lang=pt-BR',
+      'pae-study?v=1234abcd',
+      'pae-study.html?shared=1',
+      'pae-study.html?lang=ar&theme=night&large=1&quiet=1',
+      'pae-library.html?lang=en',
+      'pae-library.html?lang=en&goal=english&theme=contrast&large=1&quiet=1',
+    ]) {
       const bytes = await (await h.fetch(url)).text();
       expect(sha256(bytes)).toBe(sha256(readFileSync(resolve(root, url.includes('library') ? 'pae-library.html' : 'pae-study.html'))));
     }
@@ -335,6 +345,11 @@ describe('Wave G — PAE Opt-In Offline Home Service Worker & CSP Security', () 
     expect(result.status).toBe(302);
     expect(result.headers.get('location')).toBe(h.url('pae-study.html?lang=ar&shared=1#library-offline'));
     expect(await (await h.fetch(result.headers.get('location'))).text()).toBe(html);
+    const handoffLink = 'pae-library.html?lang=ar&goal=english&theme=night&large=1&quiet=1&shared=1&v=abcdef12';
+    const handoffRedirect = await h.fetch(handoffLink);
+    expect(handoffRedirect.status).toBe(302);
+    expect(handoffRedirect.headers.get('location')).toBe(h.url('pae-study.html?lang=ar&shared=1&theme=night&large=1&quiet=1#library-offline'));
+    expect(await (await h.fetch(handoffRedirect.headers.get('location'))).text()).toBe(html);
     await expect(h.fetch(link, { mode: 'cors' })).rejects.toThrow('Offline');
   }, 20000);
 

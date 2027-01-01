@@ -690,3 +690,168 @@ describe('Showing a record on a borrowed phone', () => {
     expect(other.list()).toHaveLength(1);
   }, 40000);
 });
+
+describe('Bridge <-> Library continuity handoff (Phase 20)', () => {
+  it('appends active allowlisted goal, theme, large, quiet, lang, and shared params to outgoing pae-library.html links', async () => {
+    const { click, find } = browser(null, '?lang=ar');
+    // Before choosing a goal or toggling comfort: only lang is emitted
+    const initialUrl = new URL(find('a.library').href);
+    expect(initialUrl.pathname).toMatch(/\/pae-library\.html$/);
+    expect(initialUrl.searchParams.get('lang')).toBe('ar');
+    expect(initialUrl.searchParams.has('goal')).toBe(false);
+    expect(initialUrl.searchParams.has('theme')).toBe(false);
+    expect(initialUrl.searchParams.has('large')).toBe(false);
+    expect(initialUrl.searchParams.has('quiet')).toBe(false);
+    expect(initialUrl.searchParams.has('shared')).toBe(false);
+
+    // Choose a goal and toggle night + large + quiet in menu
+    await click('goal:citizen');
+    await click('menu');
+    await click('night');
+    await click('large');
+    await click('quiet');
+    const nightUrl = new URL(find('a.library').href);
+    expect(nightUrl.searchParams.get('lang')).toBe('ar');
+    expect(nightUrl.searchParams.get('goal')).toBe('citizen');
+    expect(nightUrl.searchParams.get('theme')).toBe('night');
+    expect(nightUrl.searchParams.get('large')).toBe('1');
+    expect(nightUrl.searchParams.get('quiet')).toBe('1');
+    expect(nightUrl.searchParams.has('shared')).toBe(false);
+
+    // Switching to high contrast replaces theme=night with theme=contrast
+    await click('contrast');
+    const contrastUrl = new URL(find('a.library').href);
+    expect(contrastUrl.searchParams.get('theme')).toBe('contrast');
+    expect(contrastUrl.searchParams.get('goal')).toBe('citizen');
+    expect(contrastUrl.searchParams.get('large')).toBe('1');
+    expect(contrastUrl.searchParams.get('quiet')).toBe('1');
+
+    // Verify all 6 allowlisted goals serialize cleanly
+    for (const goal of ['english', 'school', 'citizen', 'drive', 'health', 'job']) {
+      const p = profile(goal, 'so');
+      const view = browser(p);
+      await view.settle();
+      const url = new URL(view.find('a.library').href);
+      expect(url.searchParams.get('lang')).toBe('so');
+      expect(url.searchParams.get('goal')).toBe(goal);
+    }
+  });
+
+  it('restores incoming allowlisted theme, large, and quiet params on boot for both personal and restored profiles', async () => {
+    // Fresh personal visit with night + large + quiet
+    const fresh = browser(null, '?lang=fa&theme=night&large=1&quiet=1');
+    await fresh.settle();
+    expect(fresh.w.document.documentElement.dataset.night).toBe('true');
+    expect(fresh.w.document.documentElement.dataset.contrast).toBe('');
+    expect(fresh.w.document.documentElement.dataset.large).toBe('true');
+    expect(fresh.find('[data-do="quiet"]').getAttribute('aria-pressed')).toBe('true');
+    const outFresh = new URL(fresh.find('a.library').href);
+    expect(outFresh.searchParams.get('theme')).toBe('night');
+    expect(outFresh.searchParams.get('large')).toBe('1');
+    expect(outFresh.searchParams.get('quiet')).toBe('1');
+
+    // Existing saved profile with night=true overridden on return by ?theme=contrast&large=1
+    const existing = profile('health', 'es');
+    existing.night = true;
+    const returned = browser(existing, '?lang=es&theme=contrast&large=1');
+    await returned.settle();
+    expect(returned.w.document.body.dataset.screen).toBe('home');
+    expect(returned.w.document.documentElement.dataset.contrast).toBe('high');
+    expect(returned.w.document.documentElement.dataset.night).toBe('');
+    expect(returned.w.document.documentElement.dataset.large).toBe('true');
+    const outReturned = new URL(returned.find('a.library').href);
+    expect(outReturned.searchParams.get('lang')).toBe('es');
+    expect(outReturned.searchParams.get('goal')).toBe('health');
+    expect(outReturned.searchParams.get('theme')).toBe('contrast');
+    expect(outReturned.searchParams.get('large')).toBe('1');
+    expect(outReturned.searchParams.has('quiet')).toBe(false);
+  });
+
+  it('sanitizes incoming params strictly by allowlist and ignores unknown values or PII', async () => {
+    const view = browser(
+      null,
+      '?lang=ar&theme=evil<script>&large=yes&quiet=true&goal=admin&name=Alice+Smith&email=a@b.test'
+    );
+    await view.settle();
+    expect(view.w.document.documentElement.dataset.night).toBe('');
+    expect(view.w.document.documentElement.dataset.contrast).toBe('');
+    expect(view.w.document.documentElement.dataset.large).toBe('');
+    expect(view.find('[data-do="quiet"]').getAttribute('aria-pressed')).toBe('false');
+    const href = view.find('a.library').href;
+    expect(href).toBe('https://example.test/app/pae-library.html?lang=ar');
+    expect(href).not.toMatch(/evil|script|Alice|email|admin|large|quiet|theme/i);
+  });
+
+  it('preserves incoming comfort under shared=1 without writing profile or comfort keys to browser storage and resets cleanly on endVisit', async () => {
+    const { w, click, find, settle } = browser(null, '?shared=1&lang=so&theme=night&large=1&quiet=1');
+    await settle();
+    expect(w.document.body.dataset.screen).toBe('people');
+    expect(w.document.documentElement.dataset.night).toBe('true');
+    expect(w.document.documentElement.dataset.large).toBe('true');
+    expect(find('[data-do="quiet"]').getAttribute('aria-pressed')).toBe('true');
+    expect(w.sessionStorage.length).toBe(0);
+    // Only the 1-byte shared-device mode flag may exist; zero learner profile or comfort keys
+    expect(w.localStorage.length).toBe(1);
+    expect(w.localStorage.key(0)).toBe(prefix + 'shared');
+
+    // Entering guest mode preserves comfort settings across the visit without touching storage
+    await click('guest');
+    expect(w.document.body.dataset.screen).toBe('goal');
+    expect(w.document.documentElement.dataset.night).toBe('true');
+    expect(w.document.documentElement.dataset.large).toBe('true');
+    await click('goal:drive');
+    const outShared = new URL(find('a.library').href);
+    expect(outShared.searchParams.get('lang')).toBe('so');
+    expect(outShared.searchParams.get('shared')).toBe('1');
+    expect(outShared.searchParams.get('goal')).toBe('drive');
+    expect(outShared.searchParams.get('theme')).toBe('night');
+    expect(outShared.searchParams.get('large')).toBe('1');
+    expect(outShared.searchParams.get('quiet')).toBe('1');
+    expect(w.localStorage.length).toBe(1);
+    expect(w.sessionStorage.length).toBe(0);
+
+    // Ending the guest visit wipes comfort settings cleanly for the next visitor
+    await click('people');
+    await click('confirmed');
+    expect(w.document.body.dataset.screen).toBe('people');
+    expect(w.document.documentElement.dataset.night).toBe('');
+    expect(w.document.documentElement.dataset.large).toBe('');
+    expect(find('[data-do="quiet"]').getAttribute('aria-pressed')).toBe('false');
+    expect(w.localStorage.length).toBe(1);
+    expect(w.sessionStorage.length).toBe(0);
+  });
+
+  it('includes all 45 Phase 20 static study.html UI keys across all 16 locales in ui_i18n.json with libGuide* intact', () => {
+    const uiI18n = require('../dev-tools/pae-study/ui_i18n.json');
+    expect(uiI18n.order).toHaveLength(16);
+    const phase20Keys = [
+      'comfortBarLabel', 'comfortScreenReader', 'comfortGuidedReader', 'comfortHighContrast', 'comfortThemeLight',
+      'comfortThemeWarm', 'comfortThemeNight', 'comfortThemeAaa', 'comfortReadingRuler',
+      'comfortDyslexiaSpacing', 'comfortLargeText', 'comfortFocusMode', 'comfortProjectorMode',
+      'comfortStartTour', 'dashGoalHeading', 'dashQuickFindHeading', 'dashDiagnosticHeading',
+      'dashDiagnosticStartBtn', 'dashDiagnosticRetakeBtn', 'dashStudyPlanHeading',
+      'dashPracticeRunnerHeading', 'dashBackupHeading', 'dashOfflinePackHeading',
+      'dashSummarySlipHeading', 'dashClearAllBtn', 'dashReturnGuidedBtn',
+      'prelitSubAlphabet', 'prelitSubSightWords', 'prelitSubSigns', 'prelitSubSpoken',
+      'prelitSubMath', 'prelitSubNumbers', 'prelitSubTapSpeak',
+      'secEsolHeading', 'secReadAlongHeading', 'secPronunciationHeading', 'secHisetHeading',
+      'secHisetEssayHeading', 'secHisetChartsHeading', 'secCasasHeading', 'secUscisHeading',
+      'secDiglitHeading', 'secPpsParentHeading', 'secCareerHeading', 'secPaycheckHeading',
+      'secHoursHeading'
+    ];
+    const enCount = Object.keys(uiI18n.languages.en.strings).length;
+    expect(enCount).toBe(338);
+    for (const code of uiI18n.order) {
+      const strings = uiI18n.languages[code].strings;
+      expect(Object.keys(strings)).toHaveLength(enCount);
+      for (const k of phase20Keys) {
+        expect(typeof strings[k], `${code}.${k}`).toBe('string');
+        expect(strings[k].trim().length, `${code}.${k}`).toBeGreaterThan(0);
+        expect(strings[k]).not.toMatch(/https?:\/\/|www\.|<|>/i);
+      }
+      for (const g of ['libGuideWelcome', 'libGuideEsol', 'libGuideHiset', 'libGuideCasas', 'libGuideUscis', 'libGuideDiglit', 'libGuideCareer', 'libGuideHours']) {
+        expect(strings[g].trim().length, `${code}.${g}`).toBeGreaterThan(0);
+      }
+    }
+  });
+});

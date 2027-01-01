@@ -28,6 +28,9 @@ function cleanPath(url) {
           languages.includes(value.slice(0, 2).toLowerCase())) continue;
       if (key === 'v' && /^[a-f0-9]{8,64}$/.test(value)) continue;
       if (key === 'shared' && value === '1') continue;
+      if (key === 'goal' && /^(?:english|school|citizen|drive|health|job)$/.test(value)) continue;
+      if (key === 'theme' && /^(?:light|warm|night|contrast)$/.test(value)) continue;
+      if ((key === 'large' || key === 'quiet') && value === '1') continue;
       return '';
     }
   }
@@ -622,9 +625,9 @@ async function rangeResponse(response, range) {
 }
 function returnToGuide(request) {
   // A device may stay connected to Wi-Fi after the server becomes unreachable.
-  // Preserve a shared-device invitation, never an assignment or a profile.
+  // Preserve shared-device and non-PII reading comfort params, never a goal/assignment or profile.
   const source = new URL(request.url), target = new URL('pae-study.html', base);
-  for (const key of ['lang', 'shared']) {
+  for (const key of ['lang', 'shared', 'theme', 'large', 'quiet']) {
     if (source.searchParams.has(key)) target.searchParams.set(key, source.searchParams.get(key));
   }
   target.hash = 'library-offline';

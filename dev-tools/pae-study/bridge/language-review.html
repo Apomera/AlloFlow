@@ -43,6 +43,19 @@ li button{margin-top:.55rem;background:#d8eee8;color:#004e49}
 .note-tools select{width:min(100%,14rem);font-size:.96rem}
 .note-tools textarea{flex:1 1 18rem;resize:vertical;font-weight:400}
 .key .printed-note{display:none}
+.extra-review{margin:1rem 0;padding-bottom:.5rem}
+.extra-review p{margin:.25rem 0 .75rem;max-width:74ch}
+.extra-list{list-style:none;padding:0;margin:0 0 .75rem}
+.extra-item{display:grid;grid-template-columns:1fr 1fr;gap:.65rem 1.6rem;background:white;padding:1rem;margin:0 0 .7rem;border:1px solid #c2d4ce;border-radius:.75rem;break-inside:avoid}
+.extra-item.flagged{border-inline-start:.35rem solid #a4430e}
+.extra-item.checked{border-inline-start:.35rem solid #007060}
+.extra-audio{margin-top:.55rem;width:min(100%,24rem);height:42px}
+.extra-editor{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:.6rem 1rem;align-items:start;margin-top:.25rem}
+.extra-editor textarea{width:100%;resize:vertical;font-weight:400;min-height:4.2rem}
+.extra-flag{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:.4rem .75rem;border:1px solid #567773;border-radius:.6rem;background:#f9f8f2;font-weight:650;cursor:pointer;flex:none;width:auto}
+.extra-flag input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin:0;flex:none;accent-color:#00665e}
+.extra-status{grid-column:1/-1;font-size:.92rem;color:#07534e;font-weight:650}
+@media(max-width:36rem){.extra-item,.extra-editor{grid-template-columns:1fr}}
 #review-status{color:#07534e;font-weight:700}
 #overview table{width:100%;border-collapse:collapse;text-align:start;font-variant-numeric:tabular-nums}
 #overview th,#overview td{padding:.55rem .5rem;text-align:start;border-block-end:1px solid #8ca5a3;overflow-wrap:anywhere}
@@ -168,13 +181,23 @@ li.checked{border-inline-start:.35rem solid #007060}
 <audio controls id="player" aria-label="Selected recording" preload="none"></audio>
 </div>
 <ol id="rows" role="list"></ol>
+<details id="lib-guide-review" class="extra-review">
+<summary id="lib-guide-summary">Library Spoken Guides (8 items)</summary>
+<p>Review the 8 spoken Full Study Library tab guides for the selected language. Edit the target-language text or check <strong>Flag audio for re-recording</strong>; saved edits export in <code>PAE-language-review-&lt;lang&gt;.json</code> under <code>libGuide.*</code>.</p>
+<ol id="lib-guide-rows" class="extra-list" role="list"></ol>
+</details>
+<details id="leslla-num-review" class="extra-review">
+<summary id="leslla-num-summary">Bilingual Survival Math Prompts (25 items)</summary>
+<p>Review the 25 spoken LESLLA Survival Numeracy prompts for the selected language. Edit the target-language text or check <strong>Flag audio for re-recording</strong>; saved edits export in <code>PAE-language-review-&lt;lang&gt;.json</code> under <code>lesllaNum.*</code>.</p>
+<ol id="leslla-num-rows" class="extra-list" role="list"></ol>
+</details>
 </div>
 </main>
 <script type="application/json" id="content">__DATA__</script>
 <script>
 'use strict';
 __SOUND__
-const { languages, ui, words, recordings, localRecordings = {}, replies, edition } = JSON.parse(document.getElementById('content').textContent);
+const { languages, ui, words, recordings, localRecordings = {}, replies, libGuides = [], lesllaNums = [], edition } = JSON.parse(document.getElementById('content').textContent);
 const first = ['intro','lab','privacyNotice','language','preview','listen','stop','goal','english','school','citizen','drive','health','job',
   'help','helpText','quiet','short','continue','soundHelp','download','verify','ready','missing',
   'quietText','unmute','libraryOffline','audioTest','audioPlayed','audioYes','audioNo','audioTips','volatile',
@@ -226,6 +249,11 @@ function stop() {
     player.removeAttribute('src');
     player.load();
   }
+  for (const audioEl of document.querySelectorAll('.extra-audio')) {
+    if (!audioEl.paused) {
+      try { audioEl.pause(); } catch (_) {}
+    }
+  }
   el('sound').hidden = true;
 }
 function part(label, text, lang, dir, file, key) {
@@ -253,6 +281,183 @@ function part(label, text, lang, dir, file, key) {
   return cell;
 }
 __NOTES__
+function extraKnownItems() {
+  return [
+    ...libGuides.map(item => 'libGuide.' + item.key),
+    ...lesllaNums.map(item => 'lesllaNum.' + item.id),
+  ];
+}
+function syncExtraDraft(code, id, originalText, textarea, checkbox, statusEl, row) {
+  const entries = draft.get(code);
+  const edited = textarea.value.trim();
+  const changed = edited !== originalText.trim() && edited.length > 0;
+  const audioFlag = checkbox.checked;
+  edits++;
+  el('note-notice').textContent = '';
+  if (changed && audioFlag) {
+    entries.set(id, { result: 'both', note: edited });
+  } else if (changed) {
+    entries.set(id, { result: 'words', note: edited });
+  } else if (audioFlag) {
+    entries.set(id, { result: 'sound', note: '' });
+  } else {
+    entries.delete(id);
+  }
+  const marked = entries.get(id);
+  row.classList.toggle('flagged', Boolean(marked && marked.result !== 'clear'));
+  row.classList.toggle('checked', Boolean(marked && marked.result === 'clear'));
+  statusEl.textContent = !marked
+    ? 'Unchanged'
+    : marked.result === 'both'
+      ? 'Text edited · Audio flagged for re-recording'
+      : marked.result === 'words'
+        ? 'Text edited'
+        : marked.result === 'sound'
+          ? 'Audio flagged for re-recording'
+          : 'Clear';
+}
+function renderExtraSection(listEl, summaryEl, headingPrefix, code, dir, name, rows) {
+  listEl.replaceChildren();
+  const entries = draft.get(code);
+  let markedCount = 0;
+  for (const item of rows) {
+    const marked = entries.get(item.reviewId);
+    if (marked) markedCount++;
+    const li = make('li', '');
+    li.className = 'extra-item';
+    li.dataset.reviewId = item.reviewId;
+    if (marked && marked.result !== 'clear') li.classList.add('flagged');
+    if (marked && marked.result === 'clear') li.classList.add('checked');
+
+    const keyDiv = make('div', item.reviewId + (item.meta ? ' · ' + item.meta : ''));
+    keyDiv.className = 'key';
+
+    const enCell = make('div', '');
+    const enLabel = make('small', 'English reference');
+    const enLine = make('span', item.en);
+    enLine.lang = 'en';
+    enLine.dir = 'ltr';
+    enCell.append(enLabel, enLine);
+    if (item.enAudio) {
+      const enAudioEl = make('audio', '');
+      enAudioEl.className = 'extra-audio';
+      enAudioEl.controls = true;
+      enAudioEl.preload = 'none';
+      enAudioEl.src = '../site/' + item.enAudio;
+      enAudioEl.setAttribute('aria-label', 'English reference audio · ' + item.reviewId);
+      enCell.append(enAudioEl);
+    }
+
+    const localCell = make('div', '');
+    const localLabel = make('small', code === 'en' ? 'English script' : name + ' script');
+    const localText = make('span', item.localText);
+    localText.lang = code;
+    localText.dir = dir;
+    localCell.append(localLabel, localText);
+    if (item.localAudio) {
+      const audioEl = make('audio', '');
+      audioEl.className = 'extra-audio';
+      audioEl.controls = true;
+      audioEl.preload = 'none';
+      audioEl.src = '../site/' + item.localAudio;
+      audioEl.setAttribute('aria-label', (code === 'en' ? 'English audio' : name + ' audio') + ' · ' + item.reviewId);
+      localCell.append(audioEl);
+    }
+
+    const editor = make('div', '');
+    editor.className = 'extra-editor';
+    const textLabel = make('label', 'Suggested ' + (code === 'en' ? 'English' : name) + ' wording');
+    const textarea = make('textarea', '');
+    textarea.maxLength = 400;
+    textarea.rows = 3;
+    textarea.lang = code;
+    textarea.dir = dir;
+    textarea.setAttribute('aria-label', 'Edit ' + item.reviewId + ' wording');
+    textarea.value = marked && marked.note ? marked.note : item.localText;
+    textLabel.append(textarea);
+
+    const flagLabel = make('label', '');
+    flagLabel.className = 'extra-flag';
+    const checkbox = make('input', '');
+    checkbox.type = 'checkbox';
+    checkbox.setAttribute('aria-label', 'Flag audio for re-recording · ' + item.reviewId);
+    checkbox.checked = Boolean(marked && (marked.result === 'sound' || marked.result === 'both'));
+    flagLabel.append(checkbox, document.createTextNode('Flag audio for re-recording'));
+
+    const statusEl = make('div', !marked
+      ? 'Unchanged'
+      : marked.result === 'both'
+        ? 'Text edited · Audio flagged for re-recording'
+        : marked.result === 'words'
+          ? 'Text edited'
+          : marked.result === 'sound'
+            ? 'Audio flagged for re-recording'
+            : 'Clear');
+    statusEl.className = 'extra-status';
+
+    const update = () => {
+      syncExtraDraft(code, item.reviewId, item.localText, textarea, checkbox, statusEl, li);
+      let nextCount = 0;
+      for (const r of rows) {
+        if (entries.has(r.reviewId)) nextCount++;
+      }
+      summaryEl.textContent = headingPrefix + ' (' + rows.length + ' items' + (nextCount ? ' · ' + nextCount + ' marked' : '') + ')';
+    };
+    textarea.oninput = update;
+    checkbox.onchange = update;
+
+    editor.append(textLabel, flagLabel, statusEl);
+    li.append(keyDiv, enCell, localCell, editor);
+    listEl.append(li);
+  }
+  summaryEl.textContent = headingPrefix + ' (' + rows.length + ' items' + (markedCount ? ' · ' + markedCount + ' marked' : '') + ')';
+}
+function renderExtraSections() {
+  const { code, dir, name } = languages.find(item => item.code === el('language').value);
+  const libSection = el('lib-guide-review');
+  const lesllaSection = el('leslla-num-review');
+  libSection.hidden = libGuides.length === 0;
+  lesllaSection.hidden = lesllaNums.length === 0;
+  if (libGuides.length > 0) {
+    renderExtraSection(
+      el('lib-guide-rows'),
+      el('lib-guide-summary'),
+      'Library Spoken Guides',
+      code, dir, name,
+      libGuides.map(item => ({
+        reviewId: 'libGuide.' + item.key,
+        meta: 'lib-guide-' + item.slug,
+        en: item.en,
+        enAudio: item.enAudio,
+        localText: item.local[code] || '',
+        localAudio: item.audio[code] || '',
+      }))
+    );
+  }
+  if (lesllaNums.length > 0) {
+    renderExtraSection(
+      el('leslla-num-rows'),
+      el('leslla-num-summary'),
+      'Bilingual Survival Math Prompts',
+      code, dir, name,
+      lesllaNums.map(item => ({
+        reviewId: 'lesllaNum.' + item.id,
+        meta: item.title,
+        en: item.en,
+        enAudio: item.enAudio,
+        localText: item.local[code] || '',
+        localAudio: item.audio[code] || '',
+      }))
+    );
+  }
+}
+const extraIdsSet = new Set(extraKnownItems());
+const origKnownItems = knownItems;
+function allAllowedItems(code) {
+  const set = origKnownItems(code);
+  for (const id of extraIdsSet) set.add(id);
+  return set;
+}
 function render() {
   chooseSample();
   el('find-item').value = '';
@@ -304,7 +509,69 @@ function render() {
     el('rows').append(row);
   }
   filterRows();
+  renderExtraSections();
 }
+// Allow reopening review JSON files that include libGuide.* and lesllaNum.* items
+// while keeping the existing review-notes.js progress table counts 100% compatible.
+el('file-notes').onchange = async event => {
+  const files = Array.from(event.target.files);
+  event.target.value = '';
+  if (!files.length || el('load-notes').disabled) return;
+  const notice = el('note-notice');
+  if (files.length > languages.length) {
+    notice.textContent = 'Choose up to ' + languages.length + ' files at once. No notes changed.';
+    return;
+  }
+  el('load-notes').disabled = el('show-progress').disabled = true;
+  const before = edits;
+  try {
+    const batch = [];
+    for (const file of files) {
+      if (file.size > 1000000) throw Error('Large file');
+      batch.push(JSON.parse(await file.text()));
+    }
+    if (before !== edits) {
+      notice.textContent = 'The open review changed while reading files. Your edits are here. Please open the files again.';
+      return;
+    }
+    const pending = new Map();
+    for (const data of batch) {
+      if (data.format !== format || !draft.has(data.language) || !Array.isArray(data.items) || !data.items.length) throw Error('Wrong file');
+      if (data.edition !== edition) {
+        notice.textContent = 'Different wording or recordings. Open this review with its original kit. No notes changed.';
+        return;
+      }
+      const allowed = allAllowedItems(data.language);
+      const next = pending.get(data.language) || new Map(draft.get(data.language));
+      for (const item of data.items) {
+        if (!allowed.delete(item.id) || !item.result || !verdicts.has(item.result) || typeof item.note !== 'string' ||
+            item.note.length > 400 || (item.result === 'clear' && item.note)) throw Error('Invalid review');
+        const prior = next.get(item.id);
+        if (prior && (prior.result !== item.result || prior.note.trim() !== item.note.trim())) {
+          notice.textContent = 'Reviews disagree on ' + data.language + ' · ' + item.id + '. No notes changed. Use a separate tab to compare.';
+          return;
+        }
+        next.set(item.id, { result: item.result, note: item.note });
+      }
+      pending.set(data.language, next);
+    }
+    for (const [code, items] of pending) draft.set(code, items);
+    const [data] = batch;
+    if (batch.length > 1) {
+      render();
+      reviewProgress('Opened ' + batch.length + ' files. Identical marks count once.');
+    } else {
+      el('language').value = data.language;
+      el('filter').value = 'all';
+      render();
+      notice.textContent = 'Opened ' + data.items.length + ' marked items. Choose a section to continue.';
+    }
+  } catch (_) {
+    notice.textContent = 'Use a valid PAE language review file. No notes changed.';
+  } finally {
+    el('load-notes').disabled = el('show-progress').disabled = false;
+  }
+};
 for (const item of languages) {
   const label = item.englishName === item.name ? item.name : item.englishName + ' · \u2068' + item.name + '\u2069';
   el('language').add(new Option(label, item.code));

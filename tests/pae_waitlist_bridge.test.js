@@ -1524,14 +1524,14 @@ describe('Guided visits and private learning records', () => {
     expect(shared.win.document.body.dataset.screen).toBe('people');
     await shared.click('guest');
     await shared.click('goal:english');
-    expect(shared.find('a.library').href).toBe('https://example.test/learning/pae-library.html?lang=fa&shared=1');
+    expect(shared.find('a.library').href).toBe('https://example.test/learning/pae-library.html?lang=fa&shared=1&goal=english');
     expect(shared.win.localStorage.getItem(bus)).toBe(personal);
     expect(shared.win.localStorage.getItem(morning)).toBe(personal);
     const home = launch('',seed);
     await home.click('person:bus');
     expect(home.win.document.body.dataset.screen).toBe('home');
     expect(home.win.document.documentElement.lang).toBe('so');
-    expect(home.find('a.library').href).toBe('https://example.test/learning/pae-library.html?lang=so');
+    expect(home.find('a.library').href).toBe('https://example.test/learning/pae-library.html?lang=so&goal=job');
   });
 
   it('stops a pending code prompt if the profile was removed and replaced by an unlocked profile', async () => {

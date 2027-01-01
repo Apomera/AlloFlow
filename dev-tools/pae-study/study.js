@@ -517,10 +517,57 @@
     node.addEventListener('click', fn);
     return node;
   }
+  let politeAnnounceTimer = null;
+  function announcePolite(msg) {
+    const text = String(msg || '').trim();
+    const node = $('pae-polite-announcer');
+    if (!node) return;
+    clearTimeout(politeAnnounceTimer);
+    if (!text) {
+      node.textContent = '';
+      return;
+    }
+    politeAnnounceTimer = setTimeout(() => {
+      if (!$('pae-polite-announcer')) return;
+      $('pae-polite-announcer').textContent = '';
+      $('pae-polite-announcer').textContent = text;
+    }, 80);
+  }
   function notify(text) {
     clearTimeout(noticeTimeout);
     $('status').textContent = text;
     noticeTimeout = setTimeout(() => { $('status').textContent = ''; }, 5500);
+  }
+  function isReaderQuietActive() {
+    const doc = document.documentElement;
+    return Boolean(doc && (doc.dataset.udlSrQuiet === '1' || doc.dataset.alloSrQuiet === '1'));
+  }
+  function buildGuidedReturnHref() {
+    const guidedLang = guidedFallbackLang || uiLang || 'en';
+    const params = new URLSearchParams();
+    params.set('lang', guidedLang);
+    if (new URLSearchParams(window.location.search).get('shared') === '1') {
+      params.set('shared', '1');
+    }
+    if (activeColorTheme === 'night' || activeColorTheme === 'contrast') {
+      params.set('theme', activeColorTheme);
+    }
+    if (largeTextOn) params.set('large', '1');
+    if (isReaderQuietActive()) params.set('quiet', '1');
+    return './pae-study.html?' + params.toString();
+  }
+  function syncGuidedReturnLinks() {
+    const guidedHref = buildGuidedReturnHref();
+    const hideForLocalNonLib = location.protocol === 'file:' && !/\/pae-library\.html$/.test(location.pathname);
+    if ($('pae-return-guided')) {
+      $('pae-return-guided').href = guidedHref;
+      $('pae-return-guided').hidden = hideForLocalNonLib;
+    }
+    if ($('pae-guided-lang-return')) {
+      $('pae-guided-lang-return').href = guidedHref;
+      $('pae-guided-lang-return').hidden = hideForLocalNonLib;
+    }
+    return guidedHref;
   }
   function t(key, fallback) {
     const langObj = i18n?.languages?.[uiLang];
@@ -564,11 +611,40 @@
     }
     const retLink = $('pae-guided-lang-return');
     if (retLink) {
-      retLink.href = guidedHref || ('./pae-study.html?lang=' + meta.code);
+      retLink.href = guidedHref || buildGuidedReturnHref();
       retLink.textContent = meta.guideLabel + ' · Guided Learning (' + meta.nativeName + ')';
       retLink.hidden = location.protocol === 'file:' && !/\/pae-library\.html$/.test(location.pathname);
     }
     banner.hidden = false;
+  }
+
+  function syncGuidedReaderButtonLocale() {
+    const grBtn = $('gr-launch-btn');
+    if (!grBtn) return;
+    if (grBtn.dataset.i18n !== 'comfortGuidedReader') grBtn.dataset.i18n = 'comfortGuidedReader';
+    const baseLabel = t('comfortGuidedReader', 'Built-in Guided Reader');
+    const isOn = grBtn.getAttribute('aria-pressed') === 'true';
+    const nextText = isOn ? (baseLabel + ': On') : baseLabel;
+    if (grBtn.textContent !== nextText) grBtn.textContent = nextText;
+    if (uiLang === 'en') {
+      if (grBtn.getAttribute('lang') !== 'en') grBtn.setAttribute('lang', 'en');
+      if (grBtn.getAttribute('dir') !== 'ltr') grBtn.setAttribute('dir', 'ltr');
+    } else {
+      if (grBtn.hasAttribute('lang')) grBtn.removeAttribute('lang');
+      if (grBtn.hasAttribute('dir')) grBtn.removeAttribute('dir');
+    }
+  }
+
+  function localizePanel(panel) {
+    if (!panel) return;
+    for (const node of panel.querySelectorAll('[data-i18n]')) {
+      const key = node.dataset.i18n;
+      const translated = t(key, node.textContent);
+      if (translated) node.textContent = translated;
+    }
+    if (v4Addons && typeof v4Addons.localizeDom === 'function') {
+      v4Addons.localizeDom(panel, t);
+    }
   }
 
   function applyUiLang(code, opts = {}) {
@@ -580,11 +656,7 @@
     const langObj = i18n.languages[uiLang];
     document.documentElement.lang = uiLang;
     document.documentElement.dir = isRtlLang(uiLang) ? 'rtl' : 'ltr';
-    const guidedLang = guidedFallbackLang || uiLang;
-    const loaner = new URLSearchParams(window.location.search).get('shared') === '1';
-    const guidedHref = './pae-study.html?lang=' + guidedLang + (loaner ? '&shared=1' : '');
-    $('pae-return-guided').href = guidedHref;
-    $('pae-return-guided').hidden = location.protocol === 'file:' && !/\/pae-library\.html$/.test(location.pathname);
+    const guidedHref = syncGuidedReturnLinks();
     renderGuidedLangBanner(guidedHref);
     if (!isInitialBoot && offlineSwReg?.active) {
       offlineSwReady = false;
@@ -626,7 +698,7 @@
       const nextTsLang = uiLang === 'en' ? 'fr' : uiLang;
       tapSpeakLang = nextTsLang;
       if ($('tap-speak-lang')) $('tap-speak-lang').value = tapSpeakLang;
-      renderTapSpeakCards();
+      if (mountedStudioTabs.has('tab-esol')) renderTapSpeakCards();
     }
     if (!prelitGlossManual && prelitPhonics && prelitGlossLanguages().includes(uiLang)) {
       prelitGlossLang = uiLang;
@@ -637,7 +709,7 @@
       const wlChanged = uiLang !== wlWelcomeLang;
       wlWelcomeLang = uiLang;
       if ($('waitlist-welcome-lang')) $('waitlist-welcome-lang').value = wlWelcomeLang;
-      if (!isInitialBoot || wlChanged) renderWaitlistWelcomeCard();
+      if (mountedStudioTabs.has('tab-hours') && (!isInitialBoot || wlChanged)) renderWaitlistWelcomeCard();
     }
     renderOfflineSavedLangChips();
     renderOfflineTrackControls();
@@ -647,7 +719,8 @@
     renderPersonalStudyPlan();
     renderL1PhonologyAndCognates();
     updateActiveTimerPill();
-    renderWaitlistSummarySlip();
+    if (mountedStudioTabs.has('tab-hours')) renderWaitlistSummarySlip();
+    else renderTodaysGoalAndMilestones();
     if ($('pae-quick-find-input')) {
       $('pae-quick-find-input').placeholder = t(
         'quickFindPlaceholder',
@@ -679,7 +752,7 @@
     if ($('pae-view-mode-switch')) {
       $('pae-view-mode-switch').setAttribute('aria-label', t('viewModeGroupLabel', 'View mode'));
     }
-    if (prelitPhonics && !isInitialBoot) {
+    if (prelitPhonics && !isInitialBoot && mountedStudioTabs.has('tab-esol')) {
       renderPrelitAlphabet();
       renderPrelitSightWords();
       renderPrelitSigns();
@@ -692,6 +765,7 @@
     }
     renderHoursTracker();
     updateSaveButtonLabels();
+    syncGuidedReaderButtonLocale();
   }
 
   function updateSaveButtonLabels() {
@@ -725,13 +799,54 @@
     }
   }
 
+  let lastOverlayTrigger = null;
+  let lastOverlayTriggerLocator = null;
+  let lastTourTrigger = null;
+  function captureOverlayTrigger() {
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement && typeof active.focus === 'function') {
+      const inOverlay = active.closest && active.closest('#lesson, #quick-lesson-view, #esol-view, #diglit-view, #summary');
+      if (!inOverlay) {
+        lastOverlayTrigger = active;
+        if (active.id) {
+          const id = active.id;
+          lastOverlayTriggerLocator = () => $(id);
+        } else if (active.dataset && active.dataset.lessonDomain) {
+          const domId = active.dataset.lessonDomain;
+          const inCred = Boolean(active.closest && active.closest('#cred-domains'));
+          lastOverlayTriggerLocator = () => $(inCred ? 'cred-domains' : 'domains')?.querySelector('[data-lesson-domain="' + domId + '"]') || null;
+        } else if (active.closest && active.closest('[data-diglit-mod]')) {
+          const modId = active.closest('[data-diglit-mod]').dataset.diglitMod;
+          lastOverlayTriggerLocator = () => $('diglit-grid')?.querySelector('[data-diglit-mod="' + modId + '"] button') || null;
+        } else if (active.closest && active.closest('[data-esol-mod]')) {
+          const modId = active.closest('[data-esol-mod]').dataset.esolMod;
+          lastOverlayTriggerLocator = () => $('esol-grid')?.querySelector('[data-esol-mod="' + modId + '"] button') || null;
+        } else {
+          lastOverlayTriggerLocator = null;
+        }
+      }
+    }
+  }
+  function focusAccessibleTarget(node) {
+    if (!node || typeof node.focus !== 'function') return false;
+    const tag = node.tagName ? String(node.tagName).toUpperCase() : '';
+    if (!node.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(tag)) {
+      node.setAttribute('tabindex', '-1');
+    }
+    try {
+      node.focus({ preventScroll: true });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
   function view(id, focus) {
     for (const name of ['dashboard', 'lesson', 'quick-lesson-view', 'esol-view', 'diglit-view', 'summary']) {
       if ($(name)) $(name).hidden = name !== id;
     }
     $('file-actions').hidden = id !== 'dashboard';
     $('status').textContent = '';
-    if ($(focus)) $(focus).focus({ preventScroll: true });
+    if (focus && $(focus)) focusAccessibleTarget($(focus));
     window.scrollTo(0, 0);
   }
   function shuffle(items) {
@@ -1110,10 +1225,14 @@
     renderDigLitGrid();
     renderHoursTracker();
     renderPersonalStudyPlan();
-    renderWaitlistSummarySlip();
+    if (mountedStudioTabs.has('tab-hours')) {
+      renderWaitlistSummarySlip();
+      renderTvmTable();
+    } else {
+      renderTodaysGoalAndMilestones();
+    }
     renderCasasProgress();
     renderUscisProgress();
-    renderTvmTable();
   }
 
   function renderCredentials() {
@@ -1299,6 +1418,7 @@
   function openQuickLesson(domainId, isCred = false) {
     const lesson = domainLessonById[domainId];
     if (!lesson || !$('quick-lesson-view')) return;
+    captureOverlayTrigger();
     stopPlayback();
     activeQuickLesson = lesson;
     activeQuickLessonIsCred = Boolean(isCred);
@@ -1602,7 +1722,7 @@
       $('goal-focus-toggle').setAttribute('aria-pressed', String(enabled));
       $('goal-focus-toggle').textContent = enabled
         ? t('showAllToolsBtn', 'Show all tools')
-        : t('focusGoalBtn', 'Focus on my goal');
+        : t('comfortFocusMode', t('focusGoalBtn', 'Focus mode'));
     }
     const allowed = enabled ? new Set(GOAL_TAB_MAP[activeGoalId]) : null;
     if ($('studio-tabs')) {
@@ -1773,6 +1893,7 @@
       if (btn) btn.setAttribute('aria-pressed', String(key === activeColorTheme));
     }
     if ($('pae-contrast')) $('pae-contrast').setAttribute('aria-pressed', String(activeColorTheme === 'contrast'));
+    syncGuidedReturnLinks();
     if (!opts.silent) notify('Color theme: ' + activeColorTheme);
   }
 
@@ -1794,6 +1915,7 @@
     largeTextOn = Boolean(on);
     if (document.body) document.body.classList.toggle('large-text', largeTextOn);
     if ($('pae-large-text-toggle')) $('pae-large-text-toggle').setAttribute('aria-pressed', String(largeTextOn));
+    syncGuidedReturnLinks();
     if (!opts.silent) notify(largeTextOn ? 'Large text (1.2×) on.' : 'Large text off.');
   }
 
@@ -1868,13 +1990,18 @@
       targetEl.classList.add('is-tour-highlight');
       targetEl.scrollIntoView?.({ behavior: 'auto', block: 'start' });
     }
+    focusAccessibleTarget($('director-tour-title'));
+    announcePolite('Step ' + (directorTourStep + 1) + ' of ' + total + ': ' + stop.title);
   }
 
-  function startDirectorTour(stepIdx = 0) {
+  function startDirectorTour(stepIdx = 0, triggerEl = null) {
+    const active = triggerEl || document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement && !active.closest?.('#pae-director-tour')) {
+      lastTourTrigger = active;
+    }
     directorTourActive = true;
     directorTourStep = stepIdx;
     renderDirectorTourStep();
-    $('director-tour-title')?.focus?.({ preventScroll: true });
   }
 
   function stopDirectorTour() {
@@ -1882,8 +2009,17 @@
     directorTourActive = false;
     clearTourHighlight();
     if ($('pae-director-tour')) $('pae-director-tour').hidden = true;
+    const trigger = lastTourTrigger;
+    lastTourTrigger = null;
     home();
     setStudioTab('tab-dashboard', { scrollTop: true });
+    let restoreTarget = null;
+    if (trigger && document.contains(trigger)) {
+      const closedDetails = trigger.closest?.('details:not([open])');
+      restoreTarget = closedDetails ? (closedDetails.querySelector(':scope > summary') || $('title')) : trigger;
+    }
+    focusAccessibleTarget(restoreTarget || $('title'));
+    announcePolite('Director tour ended.');
   }
 
   function renderPersonalStudyPlan() {
@@ -2051,6 +2187,7 @@
 
   // ==================== FULL 4-PART USCIS NATURALIZATION SUITE ====================
   function setUscisTab(tabName) {
+    ensureTabMounted('tab-uscis');
     const names = ['civics', 'reading', 'writing', 'n400'];
     for (const name of names) {
       const btn = $('uscis-tab-' + name);
@@ -2114,9 +2251,11 @@
       : ('Showing ' + items.length + ' civics prompt' + (items.length === 1 ? '' : 's') + '.');
     if ($('civics-search-clear')) $('civics-search-clear').hidden = !rawQuery;
     if ($('civics-search-status')) {
-      $('civics-search-status').textContent = rawQuery
+      const statusMsg = rawQuery
         ? (items.length + ' of ' + civics.length + ' civics questions match “' + rawQuery + '”.')
         : '';
+      $('civics-search-status').textContent = statusMsg;
+      if (statusMsg) announcePolite(statusMsg);
     }
     $('civics-deck-grid').replaceChildren();
     if (!items.length) {
@@ -3007,6 +3146,7 @@
   }
 
   function openEsolModule(mod) {
+    captureOverlayTrigger();
     releaseAudio();
     activeEsolMod = mod;
     $('esol-track-badge').textContent = mod.trackLabel;
@@ -3163,6 +3303,7 @@
   }
 
   function openDigLitModule(mod) {
+    captureOverlayTrigger();
     releaseAudio();
     activeDigLitMod = mod;
     $('diglit-area-badge').textContent = mod.northstarStandard || mod.northstarArea;
@@ -3375,13 +3516,30 @@
     }
   }
 
-  function home() {
+  function home(opts = {}) {
     releaseAudio();
     round = null;
     activeEsolMod = null;
     activeDigLitMod = null;
+    activeQuickLesson = null;
     renderBoard();
-    view('dashboard', 'title');
+    const shouldRestore = Boolean(opts && opts.restoreFocus);
+    const savedTrigger = lastOverlayTrigger;
+    const savedLocator = lastOverlayTriggerLocator;
+    if (shouldRestore) {
+      lastOverlayTrigger = null;
+      lastOverlayTriggerLocator = null;
+    }
+    view('dashboard', shouldRestore ? null : 'title');
+    if (shouldRestore) {
+      const candidate = (savedTrigger && document.contains(savedTrigger))
+        ? savedTrigger
+        : (typeof savedLocator === 'function' ? savedLocator() : null);
+      const visibleCandidate = (candidate && document.contains(candidate) && !candidate.closest?.('[hidden], details:not([open])'))
+        ? candidate
+        : null;
+      focusAccessibleTarget(visibleCandidate || $('title'));
+    }
   }
   function setConfidenceChoice(level) {
     activeConfidence = (activeConfidence === level) ? null : level;
@@ -3403,6 +3561,7 @@
   }
 
   function practice(filter) {
+    captureOverlayTrigger();
     const activeTrack = filter.credential ? credPack : pack;
     const scoreMap = filter.credential ? credMarks : marks;
     let selected;
@@ -3420,6 +3579,7 @@
     renderQuestion();
   }
   function interview(total) {
+    captureOverlayTrigger();
     const only6520 = !!$('civics-6520')?.checked;
     let chosen;
     if (only6520) {
@@ -4646,13 +4806,18 @@
     renderDiagnosticResults();
     prelitDrillIdx = 0;
     if (prelitAudioFirst) setPrelitAudioFirst(false, { silent: true });
-    renderPrelitDrillStage();
-    renderTvmTable();
+    if (mountedStudioTabs.has('tab-esol')) renderPrelitDrillStage();
+    if (mountedStudioTabs.has('tab-hours')) renderTvmTable();
+    else if ($('tvm-total-hours') && diagnosticTvm?.tvmCatalog?.units) {
+      $('tvm-total-hours').textContent = '0 of ' + diagnosticTvm.tvmCatalog.units.length + ' units reviewed';
+    }
     activeAssignedPlaylist = null;
     renderAssignedPlaylistBanner();
-    clearRollupData(true);
-    clearJobSandboxForm();
-    resetDigLitTypingSandbox();
+    if (mountedStudioTabs.has('tab-hours')) clearRollupData(true);
+    if (mountedStudioTabs.has('tab-diglit')) {
+      clearJobSandboxForm();
+      resetDigLitTypingSandbox();
+    }
     pbSearchQuery = '';
     if ($('pb-search')) $('pb-search').value = '';
     renderPhrasebookGrid();
@@ -4660,12 +4825,15 @@
     tapSpeakLangManual = false;
     tapSpeakLang = uiLang === 'en' ? 'fr' : uiLang;
     if ($('tap-speak-lang')) $('tap-speak-lang').value = tapSpeakLang;
-    renderTapSpeakCards();
+    if (mountedStudioTabs.has('tab-esol')) renderTapSpeakCards();
     civicsSearchQuery = '';
     if ($('civics-search')) $('civics-search').value = '';
-    renderCivicsDeck();
+    if (mountedStudioTabs.has('tab-uscis')) renderCivicsDeck();
     clearQuickFind({ keepFocus: false });
-    if ($('sb-pw-input')) { $('sb-pw-input').value = ''; evaluatePracticePassword(''); }
+    if ($('sb-pw-input')) {
+      $('sb-pw-input').value = '';
+      if (mountedStudioTabs.has('tab-diglit')) evaluatePracticePassword('');
+    }
     hisetDraft = '';
     if ($('hiset-draft')) $('hiset-draft').value = '';
     for (const cb of document.querySelectorAll('#hiset-rubric-list input[type="checkbox"]')) cb.checked = false;
@@ -4696,22 +4864,31 @@
     }
     $('printed').replaceChildren();
     printMode = 'scorecard';
-    renderWaitlistSummarySlip();
+    if (mountedStudioTabs.has('tab-hours')) renderWaitlistSummarySlip();
+    else renderTodaysGoalAndMilestones();
     $('review').replaceChildren();
     $('result').textContent = '';
     renderCasasStage();
-    renderReadingCard();
-    renderWritingCard();
+    if (mountedStudioTabs.has('tab-uscis')) {
+      renderReadingCard();
+      renderWritingCard();
+    }
     updateHisetAnalysis();
     renderNmrcStage();
-    renderRoleplayList();
-    renderRoleplayStage();
-    renderShadowDrills();
-    renderEmailSandbox();
-    renderReplyBuilder();
-    renderFileOrganizer();
-    renderRoadSigns();
-    renderClinicalMath();
+    if (mountedStudioTabs.has('tab-esol')) {
+      renderRoleplayList();
+      renderRoleplayStage();
+      renderShadowDrills();
+    }
+    if (mountedStudioTabs.has('tab-diglit')) {
+      renderEmailSandbox();
+      renderReplyBuilder();
+      renderFileOrganizer();
+    }
+    if (mountedStudioTabs.has('tab-career')) {
+      renderRoadSigns();
+      renderClinicalMath();
+    }
     for (const det of document.querySelectorAll('details.pae-more-tools')) det.open = false;
     setProjectorMode(false, { silent: true });
     if (directorTourActive) stopDirectorTour();
@@ -4853,9 +5030,21 @@
       $('civics-6520').checked = $('uscis-6520-sync').checked;
     };
   }
-  $('home').onclick = $('done').onclick = $('esol-back').onclick = $('esol-done-btn').onclick = $('diglit-back').onclick = $('diglit-done-btn').onclick = home;
-  if ($('ql-back')) $('ql-back').onclick = home;
-  if ($('ql-done-btn')) $('ql-done-btn').onclick = home;
+  $('home').onclick = $('done').onclick = $('esol-back').onclick = $('esol-done-btn').onclick = $('diglit-back').onclick = $('diglit-done-btn').onclick = () => home({ restoreFocus: true });
+  if ($('ql-back')) $('ql-back').onclick = () => home({ restoreFocus: true });
+  if ($('ql-done-btn')) $('ql-done-btn').onclick = () => home({ restoreFocus: true });
+  if ($('pae-start-tour-btn')) {
+    $('pae-start-tour-btn').onclick = () => {
+      const trigger = $('pae-settings')?.open ? $('pae-settings-label') : $('pae-start-tour-btn');
+      if ($('pae-settings')) $('pae-settings').open = false;
+      startDirectorTour(0, trigger);
+    };
+  }
+  if ($('rp-record-btn')) {
+    $('rp-record-btn').onclick = () => {
+      toggleShadowRecord('roleplay', $('rp-mic-note'), $('rp-record-btn'), $('rp-play-mine'), $('rp-clear-mine'));
+    };
+  }
   $('check').onclick = $('reveal').onclick = feedback;
   $('advance').onclick = () => advance();
   $('got-it').onclick = () => advance(true);
@@ -4889,17 +5078,45 @@
       (shadowClip && !shadowClip.paused) ||
       (typeof window.speechSynthesis === 'object' && window.speechSynthesis && window.speechSynthesis.speaking)
     );
-    if (hasActiveStudyAudio) stopPlayback();
+    if (hasActiveStudyAudio) {
+      stopPlayback();
+      for (const sim of [rpVoiceSim, nmrcVoiceSim, n400VoiceSim]) {
+        if (sim && typeof sim.stopPlayback === 'function') {
+          try { sim.stopPlayback(); } catch (_) {}
+        }
+      }
+      return;
+    }
     for (const sim of [rpVoiceSim, nmrcVoiceSim, n400VoiceSim]) {
       if (sim && typeof sim.stopPlayback === 'function') {
         try { sim.stopPlayback(); } catch (_) {}
       }
     }
+    if (directorTourActive) {
+      stopDirectorTour();
+      return;
+    }
     if (projectorMode) {
       setProjectorMode(false);
       $('pae-projector-btn')?.focus?.();
+      return;
     }
-    if (directorTourActive) stopDirectorTour();
+    if ($('reset-check') && !$('reset-check').hidden) {
+      $('reset-check').hidden = true;
+      $('clear')?.setAttribute('aria-expanded', 'false');
+      $('clear')?.focus?.();
+      return;
+    }
+    if ($('pae-settings')?.open) {
+      $('pae-settings').open = false;
+      $('pae-settings-label')?.focus?.();
+      return;
+    }
+    const openOverlay = ['quick-lesson-view', 'lesson', 'esol-view', 'diglit-view', 'summary']
+      .find(id => $(id) && !$(id).hidden);
+    if (openOverlay) {
+      home({ restoreFocus: true });
+    }
   });
   $('record').onclick = record;
   $('replay').onclick = async () => {
@@ -5241,9 +5458,37 @@
     }
   }
 
+  const mountedStudioTabs = new Set();
+  if (typeof window !== 'undefined') {
+    window.__paePerf = Object.freeze({
+      mountedTabs: () => Array.from(mountedStudioTabs),
+      isTabMounted: tabId => mountedStudioTabs.has(tabId),
+    });
+  }
+
+  function ensureTabMounted(tabId) {
+    if (!STUDIO_TABS.includes(tabId)) return false;
+    if (mountedStudioTabs.has(tabId)) return false;
+    mountedStudioTabs.add(tabId);
+    const panel = $(tabId);
+    if (panel) panel.dataset.mounted = 'true';
+    const mounter = TAB_MOUNTERS[tabId];
+    if (typeof mounter === 'function') mounter();
+    if (tabId !== 'tab-dashboard' && panel) {
+      localizePanel(panel);
+      if (tabId === 'tab-esol' && numeracyCtrl && typeof numeracyCtrl.setUiLang === 'function') {
+        numeracyCtrl.setUiLang(uiLang);
+      }
+    }
+    return true;
+  }
+
   function setPaeViewMode(mode, opts = {}) {
     viewMode = mode === 'coach' ? 'coach' : 'learner';
-    if (viewMode === 'coach' && activeStudioTab === 'tab-hours') renderTvmTable();
+    if (viewMode === 'coach') {
+      ensureTabMounted('tab-hours');
+      if (activeStudioTab === 'tab-hours') renderTvmTable();
+    }
     document.documentElement.dataset.paeMode = viewMode;
     if (document.body) document.body.dataset.paeMode = viewMode;
     if ($('pae-mode-learner')) $('pae-mode-learner').setAttribute('aria-pressed', String(viewMode === 'learner'));
@@ -5304,6 +5549,7 @@
   function setStudioTab(tabId, opts = {}) {
     if (!STUDIO_TABS.includes(tabId)) return;
     if (activeStudioTab && activeStudioTab !== tabId) stopPlayback();
+    ensureTabMounted(tabId);
     activeStudioTab = tabId;
     if (tabId === 'tab-hours') renderTvmTable();
     for (const id of STUDIO_TABS) {
@@ -5319,6 +5565,7 @@
     }
     if (opts.scrollTop) window.scrollTo(0, 0);
   }
+  const switchStudioTab = setStudioTab;
 
   function initStudioTabs() {
     const bar = $('studio-tabs');
@@ -6146,9 +6393,11 @@
       : (vis.length + ' phrases · English ↔ ' + langMeta.nativeName);
     if ($('pb-search-clear')) $('pb-search-clear').hidden = !rawQuery;
     if ($('pb-search-status')) {
-      $('pb-search-status').textContent = rawQuery
+      const statusMsg = rawQuery
         ? (vis.length + ' of ' + phrasebook.phrases.length + ' phrases match “' + rawQuery + '”.')
         : '';
+      $('pb-search-status').textContent = statusMsg;
+      if (statusMsg) announcePolite(statusMsg);
     }
     $('pb-grid').replaceChildren();
     if (!vis.length) {
@@ -6771,18 +7020,20 @@
     }
   }
 
-  function initDigLitTypingSandbox() {
+  function initTypingLinkOfflineInterceptor() {
     const typingLink = $('typing-link');
-    if (typingLink) {
-      typingLink.addEventListener('click', event => {
-        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-        const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
-        if (!offline && !isFile && !offlineSwReady) return;
-        event.preventDefault();
-        openOfflineTypingSandbox();
-        notify('Built-in offline typing drill is ready below. Practice all 6 keyboard drills without internet.');
-      });
-    }
+    if (!typingLink) return;
+    typingLink.addEventListener('click', event => {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
+      if (!offline && !isFile && !offlineSwReady) return;
+      event.preventDefault();
+      openOfflineTypingSandbox();
+      notify('Built-in offline typing drill is ready below. Practice all 6 keyboard drills without internet.');
+    });
+  }
+
+  function initDigLitTypingSandbox() {
     if (!$('diglit-typing-sandbox')) return;
     if ($('diglit-typing-input')) {
       $('diglit-typing-input').oninput = evaluateTypingInput;
@@ -7578,6 +7829,7 @@
   }
 
   function setPrelitTab(tabName) {
+    ensureTabMounted('tab-esol');
     prelitTab = tabName;
     for (const name of ['alpha', 'sight', 'signs', 'drills', 'numeracy']) {
       const btn = $('prelit-tab-' + name);
@@ -9587,6 +9839,7 @@
   }
 
   function setCareerV4ExamTab(which) {
+    ensureTabMounted('tab-career');
     stopPlayback();
     const active = which === 'cdl' ? 'cdl' : 'cna';
     for (const key of ['cna', 'cdl']) {
@@ -9664,81 +9917,21 @@
     });
   }
 
-  function initV4Engines() {
+  function initBootV4Engines() {
     initGuidedPathsEngine();
     if (!v4Addons) return;
     if (typeof v4Addons.setTranslator === 'function') v4Addons.setTranslator(t, () => uiLang);
     initMobileAudioBar();
-    initWaitlistWelcomeCard();
     mountRoleplayVoiceSim();
     mountNmrcVoiceSim();
-    if ($('uscis-v4-dictation-mount') && uscisPrep?.writingSentences && typeof v4Addons.mountUscisDictationPad === 'function') {
-      uscisDictationPad = v4Addons.mountUscisDictationPad(
-        $('uscis-v4-dictation-mount'),
-        uscisPrep.writingSentences,
-        (item, opts) => speakOrPlayAudio('uscis-write-' + item.id, item.sentence, opts && opts.slow ? 0.75 : 1, 'uscis-audio-stop', 'uscis-audio-note'),
-      );
-    }
-    if ($('casas-v4-sim-mount') && casasPractice && typeof v4Addons.mountCasasSimulator === 'function') {
-      casasSim = v4Addons.mountCasasSimulator($('casas-v4-sim-mount'), casasPractice, {
-        formulaSheet: hisetWorkforceTools?.hisetFormulaSheet,
-        speakText: (text, opts) => speak(text, opts && opts.slow ? 0.75 : 1, 'casas-audio-stop', 'casas-audio-note'),
-        playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts && opts.slow ? 0.75 : 1, 'casas-audio-stop', 'casas-audio-note', opts?.onEnd),
-        onSelectPlaylist: playlistId => {
-          const resolved = resolvePlaylistFromCode(playlistId);
-          if (!resolved) return;
-          setPaeViewMode('learner', { silent: true });
-          activeAssignedPlaylist = resolved;
-          renderAssignedPlaylistBanner();
-          const firstUnit = resolved.units[0];
-          if (firstUnit && STUDIO_TABS.includes(firstUnit.tabTarget)) {
-            setStudioTab(firstUnit.tabTarget, { scrollTop: true });
-          }
-          notify('Opened recommended cohort playlist: ' + resolved.title + ' (' + resolved.shareCode + ').');
-        },
-      });
-    }
-    if ($('hiset-v4-calc-mount') && typeof v4Addons.mountScientificCalculator === 'function') {
-      hisetCalc = v4Addons.mountScientificCalculator($('hiset-v4-calc-mount'), hisetWorkforceTools?.hisetFormulaSheet);
-    }
+    mountN400VoiceSim();
     if ($('lesson-toolkit-mount') && typeof v4Addons.mountExamToolkit === 'function') {
       lessonToolkit = v4Addons.mountExamToolkit($('lesson-toolkit-mount'), hisetWorkforceTools?.hisetFormulaSheet);
     }
-    if ($('hiset-exam-toolkit-mount') && typeof v4Addons.mountExamToolkit === 'function') {
-      hisetExamToolkit = v4Addons.mountExamToolkit($('hiset-exam-toolkit-mount'), hisetWorkforceTools?.hisetFormulaSheet);
-    }
-    if ($('career-v4-exam-tabs')) {
-      for (const btn of $('career-v4-exam-tabs').children) {
-        btn.onclick = () => setCareerV4ExamTab(btn.dataset.v4ExamTab);
-      }
-      setCareerV4ExamTab('cna');
-    }
-    if ($('cna-timed-exam-mount') && hisetWorkforceTools?.timedCredentialExams?.maineCna && typeof v4Addons.mountTimedCredentialExam === 'function') {
-      cnaTimedExam = v4Addons.mountTimedCredentialExam(
-        $('cna-timed-exam-mount'),
-        hisetWorkforceTools.timedCredentialExams.maineCna,
-        {
-          audioPrefix: 'cna-exam-',
-          formulaSheet: hisetWorkforceTools?.hisetFormulaSheet,
-          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', 1, 'cred-exam-audio-stop', 'cred-exam-audio-note', opts?.onEnd),
-          stopItemAudio: stopPlayback,
-          onComplete: sum => notify('Maine CNA Timed Practice Exam: ' + sum.correct + '/' + sum.total + ' (' + sum.pct + '%).'),
-        },
-      );
-    }
-    if ($('cdl-timed-exam-mount') && hisetWorkforceTools?.timedCredentialExams?.maineCdl && typeof v4Addons.mountTimedCredentialExam === 'function') {
-      cdlTimedExam = v4Addons.mountTimedCredentialExam(
-        $('cdl-timed-exam-mount'),
-        hisetWorkforceTools.timedCredentialExams.maineCdl,
-        {
-          audioPrefix: 'cdl-exam-',
-          formulaSheet: hisetWorkforceTools?.hisetFormulaSheet,
-          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', 1, 'cred-exam-audio-stop', 'cred-exam-audio-note', opts?.onEnd),
-          stopItemAudio: stopPlayback,
-          onComplete: sum => notify('Maine CDL-B Timed Practice Exam: ' + sum.correct + '/' + sum.total + ' (' + sum.pct + '%).'),
-        },
-      );
-    }
+  }
+
+  function mountEsolV4Engines() {
+    if (!v4Addons) return;
     if ($('prelit-numeracy-mount') && Array.isArray(prelitPhonics?.survivalNumeracy) && typeof v4Addons.mountSurvivalNumeracy === 'function') {
       numeracyCtrl = v4Addons.mountSurvivalNumeracy(
         $('prelit-numeracy-mount'),
@@ -9749,7 +9942,8 @@
           playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, opts?.lang || 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'prelit-audio-stop', 'prelit-audio-note', opts?.onEnd),
           stopItemAudio: stopPlayback,
           onChange: () => {
-            renderWaitlistSummarySlip();
+            if (mountedStudioTabs.has('tab-hours')) renderWaitlistSummarySlip();
+            else renderTodaysGoalAndMilestones();
             renderPersonalStudyPlan();
             updateSaveButtonLabels();
           },
@@ -9764,7 +9958,8 @@
           playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'pron-audio-stop', 'pron-audio-note', opts?.onEnd),
           stopItemAudio: stopPlayback,
           onChange: () => {
-            renderWaitlistSummarySlip();
+            if (mountedStudioTabs.has('tab-hours')) renderWaitlistSummarySlip();
+            else renderTodaysGoalAndMilestones();
             renderPersonalStudyPlan();
             updateSaveButtonLabels();
           },
@@ -9779,7 +9974,8 @@
           playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'sg-audio-stop', 'sg-audio-note', opts?.onEnd),
           stopItemAudio: stopPlayback,
           onChange: () => {
-            renderWaitlistSummarySlip();
+            if (mountedStudioTabs.has('tab-hours')) renderWaitlistSummarySlip();
+            else renderTodaysGoalAndMilestones();
             renderPersonalStudyPlan();
             updateSaveButtonLabels();
           },
@@ -9802,7 +9998,8 @@
                 if (v === true) storiesDone[k] = true;
               }
             }
-            renderWaitlistSummarySlip();
+            if (mountedStudioTabs.has('tab-hours')) renderWaitlistSummarySlip();
+            else renderTodaysGoalAndMilestones();
             renderPersonalStudyPlan();
             updateSaveButtonLabels();
           },
@@ -9828,78 +10025,6 @@
           },
         },
       );
-    }
-    if ($('career-resume-mount') && careerResumeTemplates && typeof v4Addons.mountCareerResumeWorkshop === 'function') {
-      careerResumeCtrl = v4Addons.mountCareerResumeWorkshop(
-        $('career-resume-mount'),
-        careerResumeTemplates,
-        {
-          onPrint: (draft, mode) => {
-            lastResumePrint = { draft, mode };
-            printMode = 'resume';
-            printCareerResumeDraft(draft, mode);
-            window.print();
-          },
-          onDownloadTxt: (txt, mode) => {
-            const link = el('a');
-            try {
-              const name = mode === 'cover' ? ('AlloFlow-Maine-Cover-Letter-' + todayIso() + '.txt') : ('AlloFlow-Maine-Resume-' + todayIso() + '.txt');
-              link.href = URL.createObjectURL(new Blob([String(txt || '') + '\n'], { type: 'text/plain;charset=utf-8' }));
-              link.download = name;
-              document.body.append(link);
-              link.click();
-              notify('Downloaded plain-text ATS draft: ' + name + ' (nothing saved in browser storage).');
-            } catch (_) {
-              notify('Could not download the draft text file.');
-            } finally {
-              link.remove();
-              if (link.href) setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-            }
-          },
-        },
-      );
-    }
-    if ($('uscis-officer-mount') && Array.isArray(civics) && civics.length && typeof v4Addons.mountUscisOfficerMock === 'function') {
-      uscisOfficerCtrl = v4Addons.mountUscisOfficerMock(
-        $('uscis-officer-mount'),
-        civics,
-        {
-          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'uscis-audio-stop', 'uscis-audio-note', opts?.onEnd),
-          stopItemAudio: stopPlayback,
-        },
-      );
-    }
-    if ($('casas-listening-mount') && casasListening && typeof v4Addons.mountCasasListeningSteps === 'function') {
-      casasListenCtrl = v4Addons.mountCasasListeningSteps(
-        $('casas-listening-mount'),
-        casasListening,
-        {
-          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'casas-listen-audio-stop', 'casas-listen-audio-note', opts?.onEnd),
-          stopItemAudio: stopPlayback,
-        },
-      );
-    }
-    if ($('hiset-chart-lab-mount') && hisetLabs && typeof v4Addons.mountHisetChartLab === 'function') {
-      hisetChartLabCtrl = v4Addons.mountHisetChartLab(
-        $('hiset-chart-lab-mount'),
-        hisetLabs,
-        {
-          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'hiset-lab-audio-stop', 'hiset-lab-audio-note', opts?.onEnd),
-          stopItemAudio: stopPlayback,
-        },
-      );
-    }
-    if ($('hiset-model-essays-mount') && Array.isArray(hisetWriting?.modelEssays) && hisetWriting.modelEssays.length && typeof v4Addons.mountHisetModelEssays === 'function') {
-      hisetModelEssaysCtrl = v4Addons.mountHisetModelEssays(
-        $('hiset-model-essays-mount'),
-        hisetWriting.modelEssays,
-      );
-    }
-    if ($('maine-budget-mount') && typeof v4Addons.mountMaineBudgetLab === 'function') {
-      maineBudgetCtrl = v4Addons.mountMaineBudgetLab($('maine-budget-mount'), { t });
-    }
-    if ($('pps-parent-bridge-mount') && ppsParentBridge && typeof v4Addons.mountPpsParentBridge === 'function') {
-      ppsParentBridgeCtrl = v4Addons.mountPpsParentBridge($('pps-parent-bridge-mount'), ppsParentBridge, { t });
     }
     if (typeof v4Addons.createVoiceCompareWidget === 'function') {
       if ($('rp-voice-compare-mount')) {
@@ -9935,6 +10060,220 @@
       }
     }
   }
+
+  function mountHisetV4Engines() {
+    if (!v4Addons) return;
+    if ($('hiset-v4-calc-mount') && typeof v4Addons.mountScientificCalculator === 'function') {
+      hisetCalc = v4Addons.mountScientificCalculator($('hiset-v4-calc-mount'), hisetWorkforceTools?.hisetFormulaSheet);
+    }
+    if ($('hiset-exam-toolkit-mount') && typeof v4Addons.mountExamToolkit === 'function') {
+      hisetExamToolkit = v4Addons.mountExamToolkit($('hiset-exam-toolkit-mount'), hisetWorkforceTools?.hisetFormulaSheet);
+    }
+    if ($('hiset-chart-lab-mount') && hisetLabs && typeof v4Addons.mountHisetChartLab === 'function') {
+      hisetChartLabCtrl = v4Addons.mountHisetChartLab(
+        $('hiset-chart-lab-mount'),
+        hisetLabs,
+        {
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'hiset-lab-audio-stop', 'hiset-lab-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+        },
+      );
+    }
+    if ($('hiset-model-essays-mount') && Array.isArray(hisetWriting?.modelEssays) && hisetWriting.modelEssays.length && typeof v4Addons.mountHisetModelEssays === 'function') {
+      hisetModelEssaysCtrl = v4Addons.mountHisetModelEssays(
+        $('hiset-model-essays-mount'),
+        hisetWriting.modelEssays,
+      );
+    }
+  }
+
+  function mountCasasV4Engines() {
+    if (!v4Addons) return;
+    if ($('casas-v4-sim-mount') && casasPractice && typeof v4Addons.mountCasasSimulator === 'function') {
+      casasSim = v4Addons.mountCasasSimulator($('casas-v4-sim-mount'), casasPractice, {
+        formulaSheet: hisetWorkforceTools?.hisetFormulaSheet,
+        speakText: (text, opts) => speak(text, opts && opts.slow ? 0.75 : 1, 'casas-audio-stop', 'casas-audio-note'),
+        playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts && opts.slow ? 0.75 : 1, 'casas-audio-stop', 'casas-audio-note', opts?.onEnd),
+        onSelectPlaylist: playlistId => {
+          const resolved = resolvePlaylistFromCode(playlistId);
+          if (!resolved) return;
+          setPaeViewMode('learner', { silent: true });
+          activeAssignedPlaylist = resolved;
+          renderAssignedPlaylistBanner();
+          const firstUnit = resolved.units[0];
+          if (firstUnit && STUDIO_TABS.includes(firstUnit.tabTarget)) {
+            setStudioTab(firstUnit.tabTarget, { scrollTop: true });
+          }
+          notify('Opened recommended cohort playlist: ' + resolved.title + ' (' + resolved.shareCode + ').');
+        },
+      });
+    }
+    if ($('casas-listening-mount') && casasListening && typeof v4Addons.mountCasasListeningSteps === 'function') {
+      casasListenCtrl = v4Addons.mountCasasListeningSteps(
+        $('casas-listening-mount'),
+        casasListening,
+        {
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'casas-listen-audio-stop', 'casas-listen-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+        },
+      );
+    }
+  }
+
+  function mountUscisV4Engines() {
+    if (!v4Addons) return;
+    if ($('uscis-v4-dictation-mount') && uscisPrep?.writingSentences && typeof v4Addons.mountUscisDictationPad === 'function') {
+      uscisDictationPad = v4Addons.mountUscisDictationPad(
+        $('uscis-v4-dictation-mount'),
+        uscisPrep.writingSentences,
+        (item, opts) => speakOrPlayAudio('uscis-write-' + item.id, item.sentence, opts && opts.slow ? 0.75 : 1, 'uscis-audio-stop', 'uscis-audio-note'),
+      );
+    }
+    if ($('uscis-officer-mount') && Array.isArray(civics) && civics.length && typeof v4Addons.mountUscisOfficerMock === 'function') {
+      uscisOfficerCtrl = v4Addons.mountUscisOfficerMock(
+        $('uscis-officer-mount'),
+        civics,
+        {
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', opts?.rate || (opts?.slow ? 0.75 : 1), 'uscis-audio-stop', 'uscis-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+        },
+      );
+    }
+  }
+
+  function mountDigLitV4Engines() {
+    if (!v4Addons) return;
+    if ($('pps-parent-bridge-mount') && ppsParentBridge && typeof v4Addons.mountPpsParentBridge === 'function') {
+      ppsParentBridgeCtrl = v4Addons.mountPpsParentBridge($('pps-parent-bridge-mount'), ppsParentBridge, { t });
+    }
+  }
+
+  function mountCareerV4Engines() {
+    if ($('career-v4-exam-tabs')) {
+      for (const btn of $('career-v4-exam-tabs').children) {
+        btn.onclick = () => setCareerV4ExamTab(btn.dataset.v4ExamTab);
+      }
+      setCareerV4ExamTab('cna');
+    }
+    if (!v4Addons) return;
+    if ($('cna-timed-exam-mount') && hisetWorkforceTools?.timedCredentialExams?.maineCna && typeof v4Addons.mountTimedCredentialExam === 'function') {
+      cnaTimedExam = v4Addons.mountTimedCredentialExam(
+        $('cna-timed-exam-mount'),
+        hisetWorkforceTools.timedCredentialExams.maineCna,
+        {
+          audioPrefix: 'cna-exam-',
+          formulaSheet: hisetWorkforceTools?.hisetFormulaSheet,
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', 1, 'cred-exam-audio-stop', 'cred-exam-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+          onComplete: sum => notify('Maine CNA Timed Practice Exam: ' + sum.correct + '/' + sum.total + ' (' + sum.pct + '%).'),
+        },
+      );
+    }
+    if ($('cdl-timed-exam-mount') && hisetWorkforceTools?.timedCredentialExams?.maineCdl && typeof v4Addons.mountTimedCredentialExam === 'function') {
+      cdlTimedExam = v4Addons.mountTimedCredentialExam(
+        $('cdl-timed-exam-mount'),
+        hisetWorkforceTools.timedCredentialExams.maineCdl,
+        {
+          audioPrefix: 'cdl-exam-',
+          formulaSheet: hisetWorkforceTools?.hisetFormulaSheet,
+          playItemAudio: (url, text, opts) => playGuidedAudioUrl(url, text, 'en', 1, 'cred-exam-audio-stop', 'cred-exam-audio-note', opts?.onEnd),
+          stopItemAudio: stopPlayback,
+          onComplete: sum => notify('Maine CDL-B Timed Practice Exam: ' + sum.correct + '/' + sum.total + ' (' + sum.pct + '%).'),
+        },
+      );
+    }
+    if ($('career-resume-mount') && careerResumeTemplates && typeof v4Addons.mountCareerResumeWorkshop === 'function') {
+      careerResumeCtrl = v4Addons.mountCareerResumeWorkshop(
+        $('career-resume-mount'),
+        careerResumeTemplates,
+        {
+          onPrint: (draft, mode) => {
+            lastResumePrint = { draft, mode };
+            printMode = 'resume';
+            printCareerResumeDraft(draft, mode);
+            window.print();
+          },
+          onDownloadTxt: (txt, mode) => {
+            const link = el('a');
+            try {
+              const name = mode === 'cover' ? ('AlloFlow-Maine-Cover-Letter-' + todayIso() + '.txt') : ('AlloFlow-Maine-Resume-' + todayIso() + '.txt');
+              link.href = URL.createObjectURL(new Blob([String(txt || '') + '\n'], { type: 'text/plain;charset=utf-8' }));
+              link.download = name;
+              document.body.append(link);
+              link.click();
+              notify('Downloaded plain-text ATS draft: ' + name + ' (nothing saved in browser storage).');
+            } catch (_) {
+              notify('Could not download the draft text file.');
+            } finally {
+              link.remove();
+              if (link.href) setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+            }
+          },
+        },
+      );
+    }
+    if ($('maine-budget-mount') && typeof v4Addons.mountMaineBudgetLab === 'function') {
+      maineBudgetCtrl = v4Addons.mountMaineBudgetLab($('maine-budget-mount'), { t });
+    }
+  }
+
+  const TAB_MOUNTERS = {
+    'tab-dashboard': () => {},
+    'tab-esol': () => {
+      initPrelitPhonics();
+      mountEsolV4Engines();
+      initTapSpeakCards();
+      initRoleplaysAndShadowing();
+      renderL1PhonologyAndCognates();
+    },
+    'tab-hiset': () => {
+      initHisetExam();
+      mountHisetV4Engines();
+    },
+    'tab-casas': () => {
+      mountCasasV4Engines();
+    },
+    'tab-uscis': () => {
+      if ($('civics-search')) {
+        $('civics-search').oninput = () => {
+          civicsSearchQuery = $('civics-search').value;
+          renderCivicsDeck();
+        };
+      }
+      if ($('civics-search-clear')) {
+        $('civics-search-clear').onclick = () => {
+          civicsSearchQuery = '';
+          if ($('civics-search')) $('civics-search').value = '';
+          renderCivicsDeck();
+          $('civics-search')?.focus?.();
+        };
+      }
+      renderCivicsDeckFilters();
+      renderCivicsDeck();
+      renderReadingCard();
+      renderWritingCard();
+      renderN400Filters();
+      renderN400List();
+      mountUscisV4Engines();
+    },
+    'tab-diglit': () => {
+      initDigLitSandboxes();
+      initDigLitTypingSandbox();
+      mountDigLitV4Engines();
+    },
+    'tab-career': () => {
+      initRoadSigns();
+      initClinicalMath();
+      mountCareerV4Engines();
+    },
+    'tab-hours': () => {
+      initTvmLab();
+      initPlaylistDrawer();
+      initWaitlistWelcomeCard();
+      initCoachRollup();
+      renderWaitlistSummarySlip();
+    },
+  };
 
   function cleanupV4Engines(opts = {}) {
     const doReset = Boolean(opts && opts.reset);
@@ -9979,6 +10318,7 @@
     hideMobileAudioBar();
   }
 
+  let applyQuietComfort = null;
   // Keep reading comfort controls in memory (zero browser storage) and honor host UDL events.
   function initReadingComfort() {
     const doc = document.documentElement;
@@ -10000,7 +10340,10 @@
       }
       refreshVoice();
       window.AlloPacketGuidedReader?.syncSrQuiet?.();
+      syncGuidedReaderButtonLocale();
+      syncGuidedReturnLinks();
     }
+    applyQuietComfort = setQuiet;
     const fromHost = event => {
       const value = event.detail?.srQuiet ?? event.detail?.prefs?.srQuiet ?? host?.isScreenReaderQuiet?.();
       if (typeof value === 'boolean') setQuiet(value);
@@ -10031,6 +10374,70 @@
       if (r && r.height > 0) updateRulerFromY(r.top + r.height / 2);
     });
     setQuiet(readerQuiet() || initial.srQuiet === true || host?.isScreenReaderQuiet?.());
+    syncGuidedReaderButtonLocale();
+    if (typeof MutationObserver === 'function' && $('udl-comfort-bar')) {
+      const grObserver = new MutationObserver(() => syncGuidedReaderButtonLocale());
+      grObserver.observe($('udl-comfort-bar'), {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['aria-pressed'],
+      });
+    }
+    document.addEventListener('DOMContentLoaded', syncGuidedReaderButtonLocale, { once: true });
+    Promise.resolve().then(syncGuidedReaderButtonLocale);
+  }
+
+  function applyBridgeHandoffParams() {
+    const searchParams = new URLSearchParams(String(window.location?.search || ''));
+    const rawHash = String(window.location?.hash || '').replace(/^#/, '');
+    const hashParams = new URLSearchParams(rawHash);
+    const readParam = key => {
+      const fromSearch = searchParams.get(key);
+      if (fromSearch !== null && fromSearch !== '') return String(fromSearch).trim().toLowerCase();
+      const fromHash = hashParams.get(key);
+      return (fromHash !== null && fromHash !== '') ? String(fromHash).trim().toLowerCase() : '';
+    };
+    const themeParam = readParam('theme');
+    if (themeParam === 'light' || themeParam === 'warm' || themeParam === 'night' || themeParam === 'contrast') {
+      setColorTheme(themeParam, { silent: true });
+    }
+    const largeParam = readParam('large');
+    if (largeParam === '1' || largeParam === 'true') {
+      setLargeText(true, { silent: true });
+    }
+    const quietParam = readParam('quiet');
+    if ((quietParam === '1' || quietParam === 'true') && typeof applyQuietComfort === 'function') {
+      applyQuietComfort(true);
+    }
+    const hasExplicitHashNav = /(?:^|[&?;])(?:tab|sub|lesson|tour|playlist|path)=|^coach(?:[&?;]|$)|(?:[&?;])coach(?:[&?;]|$)/i.test(rawHash)
+      || searchParams.get('tour') === '1';
+    if (!hasExplicitHashNav) {
+      const goalParam = readParam('goal');
+      if (goalParam === 'english') {
+        selectStudyGoal('english', { silent: true });
+        setStudioTab('tab-esol', { scrollTop: false });
+      } else if (goalParam === 'school') {
+        selectStudyGoal('hiset', { silent: true });
+        setStudioTab('tab-hiset', { scrollTop: false });
+      } else if (goalParam === 'citizen') {
+        selectStudyGoal('citizenship', { silent: true });
+        setStudioTab('tab-uscis', { scrollTop: false });
+      } else if (goalParam === 'drive') {
+        selectStudyGoal('jobs', { silent: true });
+        setStudioTab('tab-career', { scrollTop: false });
+        setCareerV4ExamTab('cdl');
+      } else if (goalParam === 'health') {
+        selectStudyGoal('jobs', { silent: true });
+        setStudioTab('tab-career', { scrollTop: false });
+        setCareerV4ExamTab('cna');
+      } else if (goalParam === 'job') {
+        selectStudyGoal('jobs', { silent: true });
+        setStudioTab('tab-career', { scrollTop: false });
+      }
+    }
+    syncGuidedReturnLinks();
   }
 
   // ==================== PHASE 17 #1: INSTANT QUICK-FIND ACTIVITY SEARCH ====================
@@ -10042,7 +10449,10 @@
     const scrollTarget = $(opts.scrollId || focusId);
     scrollTarget?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
     const focusTarget = $(focusId);
-    focusTarget?.focus?.({ preventScroll: true });
+    if (focusTarget) {
+      focusAccessibleTarget(focusTarget);
+      announcePolite(focusTarget.textContent || '');
+    }
   }
 
   const QUICK_FIND_INDEX = [
@@ -10449,9 +10859,12 @@
       emptyLi.append(el('p', t('quickFindEmpty', 'No matching activity found. Try: resume, listening, math, N-400, stories, or offline.'), 'quick-find-empty'));
       list.append(emptyLi);
       if (status) status.textContent = '0 matches';
+      announcePolite('0 matches');
       return [];
     }
-    if (status) status.textContent = hits.length + (hits.length === 1 ? ' match' : ' matches');
+    const matchMsg = hits.length + (hits.length === 1 ? ' match' : ' matches');
+    if (status) status.textContent = matchMsg;
+    announcePolite(matchMsg);
     for (const { entry } of hits) {
       const li = el('li');
       const btn = document.createElement('button');
@@ -10468,6 +10881,10 @@
       btn.onclick = () => {
         const activeQuery = $('pae-quick-find-input')?.value || rawQuery;
         clearQuickFind({ keepFocus: false });
+        if ($('pae-quick-find-input')) {
+          lastOverlayTrigger = $('pae-quick-find-input');
+          lastOverlayTriggerLocator = () => $('pae-quick-find-input');
+        }
         entry.jump(activeQuery);
         notify('Opened ' + entry.title + '.');
       };
@@ -10651,66 +11068,42 @@
     renderTapSpeakCards();
   }
 
-  // Initial render
+  // Initial render (Phase 20: only #tab-dashboard mounts eagerly; inactive studio tabs mount on demand)
+  ensureTabMounted('tab-dashboard');
   initStudioTabs();
   initViewModeSwitch();
   initLanguageSwitcher();
   initQuickFindSearch();
   initHomeLanguageGuides();
-  initTapSpeakCards();
+  initTypingLinkOfflineInterceptor();
   renderWaitlist();
-  initPrelitPhonics();
   renderDigLitAreaFilters();
-  if ($('civics-search')) {
-    $('civics-search').oninput = () => {
-      civicsSearchQuery = $('civics-search').value;
-      renderCivicsDeck();
-    };
-  }
-  if ($('civics-search-clear')) {
-    $('civics-search-clear').onclick = () => {
-      civicsSearchQuery = '';
-      if ($('civics-search')) $('civics-search').value = '';
-      renderCivicsDeck();
-      $('civics-search')?.focus?.();
-    };
-  }
-  renderCivicsDeckFilters();
-  renderCivicsDeck();
-  renderReadingCard();
-  renderWritingCard();
-  renderN400Filters();
-  renderN400List();
   renderCasasFilters();
   renderCasasList();
   renderCasasStage();
   initDiagnosticEngine();
-  initHisetExam();
   initHisetWorkshop();
-  initRoleplaysAndShadowing();
   initPhrasebook();
-  initDigLitSandboxes();
-  initDigLitTypingSandbox();
-  initRoadSigns();
-  initClinicalMath();
   renderNmrcFilters();
   renderNmrcSelector();
   renderNmrcStage();
-  initTvmLab();
-  initPlaylistDrawer();
   renderAssignedPlaylistBanner();
-  initCoachRollup();
   renderTutorGuides();
   initOfflineHomeSw();
-  initV4Engines();
+  initBootV4Engines();
+  if (Object.keys(reviewNotes).length > 0 || activeAssignedPlaylist || Object.keys(assignedUnitDone).length > 0) {
+    ensureTabMounted('tab-hours');
+  }
   initActiveStudyTimer();
   updateTimerDisplay();
   refreshVoice();
   renderBoard();
   applyUiLang(uiLang, { isBoot: true });
   initReadingComfort();
+  applyBridgeHandoffParams();
   applyPlaylistFromHash();
   applyDeepLinkFromHash();
+  syncGuidedReturnLinks();
   window.addEventListener('hashchange', () => {
     applyLangFromLocationChange();
     applyPlaylistFromHash();

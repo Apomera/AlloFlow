@@ -1380,7 +1380,9 @@ describe('Adult education offline study file', () => {
       $('lesson-toolkit-mount').querySelector('[data-toolkit-calc-key="EVAL"]').click();
       expect($('lesson-toolkit-mount').querySelector('.pae-calc-readout-val').textContent).toBe('20');
       click('home');
+      click('studio-tab-hiset');
       expect($('hiset-exam-toolkit-mount').querySelector('.pae-toolkit-drawer')).not.toBeNull();
+      click('studio-tab-dashboard');
 
       // Oral interview hides Exam Toolkit
       click('oral10');
@@ -1949,6 +1951,10 @@ describe('Adult education offline study file', () => {
     }
 
     // 2. Switch across ar, so, km, fa -> spoken orientation URLs, live studio chrome, and Bilingual LESLLA audio
+    click('studio-tab-esol');
+    click('studio-tab-casas');
+    click('studio-tab-career');
+    click('studio-tab-dashboard');
     const setLang = code => {
       $('ui-lang').value = code;
       $('ui-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
@@ -2004,6 +2010,182 @@ describe('Adult education offline study file', () => {
     expect($('waitlist-slip-preview').querySelector('svg[data-diag-growth-svg="strands"]')).not.toBeNull();
     click('waitlist-slip-print-btn');
     expect($('printed').querySelector('svg[data-diag-growth-svg="strands"]')).not.toBeNull();
+  });
+
+  it('supports Phase 20 lazy tab mounting, Bridge<->Library continuity handoff, 45 static data-i18n bindings, <=6 polite live regions, and deterministic focus/Escape handoff', async () => {
+    const rawStudyHtml = readFileSync(resolve('dev-tools/pae-study/study.html'), 'utf8');
+    const rawI18n = JSON.parse(readFileSync(resolve('dev-tools/pae-study/ui_i18n.json'), 'utf8'));
+
+    // 1. Static study.html aria-live="polite" consolidated to <= 6 regions + dedicated announcer
+    const politeMatches = rawStudyHtml.match(/aria-live="polite"/g) || [];
+    expect(politeMatches.length).toBeLessThanOrEqual(6);
+    expect(politeMatches.length).toBeGreaterThanOrEqual(4);
+    expect(rawStudyHtml).toContain('id="pae-polite-announcer"');
+
+    // 2. Pillar 1: Lazy tab mounting — only #tab-dashboard mounts on boot; inactive tabs mount on demand
+    const boot = openFile({ url: 'https://alloflow.example/pae-library.html' });
+    expect(boot.win.__paePerf.mountedTabs()).toEqual(['tab-dashboard']);
+    expect(boot.win.__paePerf.isTabMounted('tab-dashboard')).toBe(true);
+    expect(boot.$('tab-dashboard').dataset.mounted).toBe('true');
+    for (const lazyTab of ['tab-esol', 'tab-hiset', 'tab-casas', 'tab-uscis', 'tab-diglit', 'tab-career', 'tab-hours']) {
+      expect(boot.win.__paePerf.isTabMounted(lazyTab), lazyTab).toBe(false);
+      expect(boot.$(lazyTab).dataset.mounted, lazyTab).toBeUndefined();
+    }
+    const bootNodes = boot.win.document.querySelectorAll('*').length;
+
+    // Clicking ESOL mounts tab-esol on demand
+    boot.click('studio-tab-esol');
+    expect(boot.win.__paePerf.isTabMounted('tab-esol')).toBe(true);
+    expect(boot.$('tab-esol').dataset.mounted).toBe('true');
+    expect(boot.$('prelit-alpha-grid').children.length).toBe(26);
+    expect(boot.$('read-along-lab-mount').children.length).toBeGreaterThan(0);
+
+    // Quick-Find jump mounts tab-uscis on demand, focuses target, and announces via #pae-polite-announcer
+    boot.click('studio-tab-dashboard');
+    const qfInput = boot.$('pae-quick-find-input');
+    qfInput.value = 'N-400';
+    qfInput.dispatchEvent(new boot.win.Event('input', { bubbles: true }));
+    await vi.waitFor(() => expect(boot.$('pae-polite-announcer').textContent).toMatch(/match/i));
+    const n400Hit = boot.$('pae-quick-find-list').querySelector('button.quick-find-hit');
+    n400Hit.click();
+    expect(boot.win.__paePerf.isTabMounted('tab-uscis')).toBe(true);
+    expect(boot.$('tab-uscis').dataset.mounted).toBe('true');
+    expect(boot.$('civics-deck-grid').children.length).toBe(100);
+    expect(boot.win.document.activeElement).toBe(boot.$('uscis-tab-n400'));
+
+    // Mount all remaining tabs and confirm substantial initial DOM node savings (>= 40%)
+    for (const tabBtn of ['studio-tab-hiset', 'studio-tab-casas', 'studio-tab-diglit', 'studio-tab-career', 'studio-tab-hours']) {
+      boot.click(tabBtn);
+    }
+    expect(boot.win.__paePerf.mountedTabs()).toHaveLength(8);
+    const fullNodes = boot.win.document.querySelectorAll('*').length;
+    expect(bootNodes).toBeLessThan(Math.round(fullNodes * 0.6));
+
+    // 3. Pillar 4: All 45 static data-i18n bindings present and localize cleanly across LTR (es) and RTL (ar)
+    const keys45 = [
+      'comfortBarLabel', 'comfortScreenReader', 'comfortHighContrast', 'comfortThemeLight', 'comfortThemeWarm',
+      'comfortThemeNight', 'comfortThemeAaa', 'comfortReadingRuler', 'comfortDyslexiaSpacing', 'comfortLargeText',
+      'comfortFocusMode', 'comfortProjectorMode', 'comfortStartTour',
+      'dashGoalHeading', 'dashQuickFindHeading', 'dashDiagnosticHeading', 'dashDiagnosticStartBtn',
+      'dashDiagnosticRetakeBtn', 'dashStudyPlanHeading', 'dashPracticeRunnerHeading', 'dashBackupHeading',
+      'dashOfflinePackHeading', 'dashSummarySlipHeading', 'dashClearAllBtn', 'dashReturnGuidedBtn',
+      'prelitSubAlphabet', 'prelitSubSightWords', 'prelitSubSigns', 'prelitSubSpoken', 'prelitSubMath',
+      'prelitSubNumbers', 'prelitSubTapSpeak',
+      'secEsolHeading', 'secReadAlongHeading', 'secPronunciationHeading', 'secHisetHeading',
+      'secHisetEssayHeading', 'secHisetChartsHeading', 'secCasasHeading', 'secUscisHeading',
+      'secDiglitHeading', 'secPpsParentHeading', 'secCareerHeading', 'secPaycheckHeading', 'secHoursHeading',
+    ];
+    expect(keys45).toHaveLength(45);
+    for (const code of ['es', 'ar']) {
+      boot.$('ui-lang').value = code;
+      boot.$('ui-lang').dispatchEvent(new boot.win.Event('change', { bubbles: true }));
+      const enStrs = rawI18n.languages.en.strings;
+      const locStrs = rawI18n.languages[code].strings;
+      for (const k of keys45) {
+        const node = boot.win.document.querySelector('[data-i18n="' + k + '"]');
+        expect(node, `${code} missing [data-i18n="${k}"]`).not.toBeNull();
+        expect(node.textContent, `${code}.${k}`).toBe(locStrs[k]);
+        expect(node.textContent, `${code}.${k} must differ from EN`).not.toBe(enStrs[k]);
+      }
+    }
+
+    // 4. Pillar 4: Deterministic keyboard focus handoff & Escape trigger restoration (Quick Lesson + Director Tour)
+    boot.$('ui-lang').value = 'en';
+    boot.$('ui-lang').dispatchEvent(new boot.win.Event('change', { bubbles: true }));
+    boot.click('studio-tab-dashboard');
+    const qlTrigger = boot.$('domains').querySelector('[data-lesson-domain="hiset-reading"]');
+    qlTrigger.focus();
+    qlTrigger.click();
+    expect(boot.$('quick-lesson-view').hidden).toBe(false);
+    expect(boot.win.document.activeElement).toBe(boot.$('ql-title'));
+    boot.win.document.dispatchEvent(new boot.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(boot.$('quick-lesson-view').hidden).toBe(true);
+    expect(boot.win.document.activeElement).toBe(boot.$('domains').querySelector('[data-lesson-domain="hiset-reading"]'));
+
+    // Quick-Find -> Quick Lesson -> Escape restores focus cleanly to #pae-quick-find-input
+    qfInput.focus();
+    qfInput.value = 'balance scale';
+    qfInput.dispatchEvent(new boot.win.Event('input', { bubbles: true }));
+    qfInput.dispatchEvent(new boot.win.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    boot.win.document.activeElement.click();
+    expect(boot.$('quick-lesson-view').hidden).toBe(false);
+    expect(boot.win.document.activeElement).toBe(boot.$('ql-title'));
+    boot.win.document.dispatchEvent(new boot.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(boot.$('quick-lesson-view').hidden).toBe(true);
+    expect(boot.win.document.activeElement).toBe(qfInput);
+
+    expect(boot.$('pae-director-tour').getAttribute('role')).toBe('region');
+    expect(boot.$('pae-director-tour').getAttribute('aria-label')).toBeTruthy();
+    boot.$('pae-settings').open = true;
+    boot.$('pae-start-tour-btn').focus();
+    boot.click('pae-start-tour-btn');
+    expect(boot.$('pae-director-tour').hidden).toBe(false);
+    expect(boot.win.document.activeElement).toBe(boot.$('director-tour-title'));
+    boot.click('tour-next');
+    expect(boot.$('tour-step-badge').textContent).toBe('Step 2 of 6');
+    expect(boot.win.document.activeElement).toBe(boot.$('director-tour-title'));
+    await vi.waitFor(() => expect(boot.$('pae-polite-announcer').textContent).toContain('Step 2 of 6'));
+    boot.win.document.dispatchEvent(new boot.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(boot.$('pae-director-tour').hidden).toBe(true);
+    expect(boot.win.document.activeElement).toBe(boot.$('pae-settings-label'));
+
+    // 5. Pillar 3: Bridge <-> Library continuity handoff (incoming params, goal routing, outgoing sync, hash precedence, sanitization)
+    const handoff = openFile({
+      url: 'https://alloflow.example/pae-library.html?lang=es&theme=night&large=1&quiet=1&goal=drive&shared=1',
+    });
+    expect(handoff.win.document.documentElement.lang).toBe('es');
+    expect(handoff.win.document.documentElement.dataset.theme).toBe('night');
+    expect(handoff.win.document.body.classList.contains('large-text')).toBe(true);
+    expect(handoff.win.document.documentElement.dataset.udlSrQuiet).toBe('1');
+    expect(handoff.$('tab-career').hidden).toBe(false);
+    expect(handoff.win.__paePerf.isTabMounted('tab-career')).toBe(true);
+    expect(handoff.$('v4-exam-tab-cdl').getAttribute('aria-selected')).toBe('true');
+    expect(handoff.$('cdl-timed-exam-mount').hidden).toBe(false);
+    const retUrl1 = new URL(handoff.$('pae-return-guided').href);
+    expect(retUrl1.searchParams.get('lang')).toBe('es');
+    expect(retUrl1.searchParams.get('shared')).toBe('1');
+    expect(retUrl1.searchParams.get('theme')).toBe('night');
+    expect(retUrl1.searchParams.get('large')).toBe('1');
+    expect(retUrl1.searchParams.get('quiet')).toBe('1');
+
+    // Dynamic outgoing sync when comfort controls change
+    handoff.click('pae-theme-contrast');
+    handoff.click('pae-large-text-toggle');
+    handoff.click('pae-sr-quiet');
+    const retUrl2 = new URL(handoff.$('pae-return-guided').href);
+    expect(retUrl2.searchParams.get('theme')).toBe('contrast');
+    expect(retUrl2.searchParams.get('large')).toBeNull();
+    expect(retUrl2.searchParams.get('quiet')).toBeNull();
+
+    // health goal -> Career + CNA timed exam; explicit hash overrides goal; malformed/PII params ignored
+    const health = openFile({ url: 'https://alloflow.example/pae-library.html?goal=health' });
+    expect(health.$('tab-career').hidden).toBe(false);
+    expect(health.$('v4-exam-tab-cna').getAttribute('aria-selected')).toBe('true');
+    expect(health.$('cna-timed-exam-mount').hidden).toBe(false);
+
+    const hashOverride = openFile({ url: 'https://alloflow.example/pae-library.html?theme=warm&goal=drive#tab=esol' });
+    expect(hashOverride.win.document.documentElement.dataset.theme).toBe('warm');
+    expect(hashOverride.$('tab-esol').hidden).toBe(false);
+    expect(hashOverride.win.__paePerf.isTabMounted('tab-career')).toBe(false);
+
+    const sanitized = openFile({ url: 'https://alloflow.example/pae-library.html?theme=evil&goal=hack&name=SecretName' });
+    expect(sanitized.win.document.documentElement.dataset.theme).toBeUndefined();
+    expect(sanitized.$('tab-dashboard').hidden).toBe(false);
+    expect(sanitized.$('pae-return-guided').href).not.toContain('SecretName');
+    expect(sanitized.$('pae-return-guided').href).not.toContain('evil');
+
+    // 6. RTL polish: Guided Reader launch button localizes via comfortGuidedReader + English USCIS intro carries lang=en dir=ltr
+    const arBoot = openFile({ url: 'https://alloflow.example/pae-library.html?lang=ar&goal=citizen' });
+    const grBtn = arBoot.$('gr-launch-btn');
+    if (grBtn) {
+      await vi.waitFor(() => expect(grBtn.textContent).toBe(rawI18n.languages.ar.strings.comfortGuidedReader));
+      expect(grBtn.dataset.i18n).toBe('comfortGuidedReader');
+      expect(grBtn.hasAttribute('dir')).toBe(false);
+    }
+    const uscisIntro = arBoot.$('uscis-suite').querySelector(':scope > p.small');
+    expect(uscisIntro).not.toBeNull();
+    expect(uscisIntro.getAttribute('lang')).toBe('en');
+    expect(uscisIntro.getAttribute('dir')).toBe('ltr');
   });
 });
 
