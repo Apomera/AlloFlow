@@ -19214,7 +19214,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyAlloPediaK3 = () => {
       if (!window.__alloRetryModule('AlloPediaK3')) loadModule('AlloPediaK3', 'https://alloflow-cdn.pages.dev/allopedia_k3_articles.js?v=a8d7c60e');
     };
-    window.__alloLazyReadingLibrary = () => { loadModule('ReadingLibrary', 'https://alloflow-cdn.pages.dev/reading_library_module.js?v=dd854631'); };
+    window.__alloLazyReadingLibrary = () => { loadModule('ReadingLibrary', 'https://alloflow-cdn.pages.dev/reading_library_module.js?v=10964b4b'); };
     if (window.__alloReadingLibraryRequested) window.__alloLazyReadingLibrary();
     loadModule('AccessibilityEvidence', 'https://alloflow-cdn.pages.dev/accessibility_evidence_module.js?v=9c3c4594d08c0e40cd10e0c543f5fd170e3f174b');
     loadModule('AccessibilityLab', 'https://alloflow-cdn.pages.dev/accessibility_lab_module.js?v=9c3c4594d08c0e40cd10e0c543f5fd170e3f174b');

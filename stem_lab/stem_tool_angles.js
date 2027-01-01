@@ -1795,9 +1795,9 @@ window.StemLab = window.StemLab || {
 
         var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
           ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
-        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
-        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#e2e8f0' : '#0f172a'));
-        var mutedInk = isContrast ? '#ffff00' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var bg = isContrast ? '#000000' : ((ast && ast.canvas) || (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : ((ast && (ast.ink || ast.text)) || (isDark ? '#e2e8f0' : '#0f172a'));
+        var mutedInk = isContrast ? '#ffff00' : ((ast && (ast.muted || ast.textSoft)) || (isDark ? '#94a3b8' : '#475569'));
         var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
         var colA = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0284c7');
         var colB = isContrast ? '#ffff00' : (isDark ? '#f59e0b' : '#d97706');
@@ -1924,9 +1924,9 @@ window.StemLab = window.StemLab || {
 
       var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
         ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
-      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#ffffff'));
-      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#e2e8f0' : '#0f172a'));
-      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var cardBg = isContrast ? '#000000' : ((astPal && astPal.panel) || (isDark ? '#1e293b' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : ((astPal && (astPal.ink || astPal.text)) || (isDark ? '#e2e8f0' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : ((astPal && astPal.border) || (isDark ? '#334155' : '#cbd5e1'));
       var btnStyle = {
         minHeight: 44, padding: '8px 11px', borderRadius: 10, cursor: 'pointer',
         background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#0f172a' : '#f1f5f9')),
@@ -1969,7 +1969,7 @@ window.StemLab = window.StemLab || {
           h('div', null,
             h('h3', { id: 'angles-theorem-heading', className: 'text-sm font-black' },
               t('stem.angles.kind_trans', 'Parallel lines') + ' · ' + t('stem.angles.lib_transversal', 'Transversal') + ' & ' + t('stem.angles.polygon_angle_sums', '\u2B21 Polygon angle sums')),
-            h('p', { id: 'angles-theorem-caption', className: 'text-xs', style: { color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+            h('p', { id: 'angles-theorem-caption', className: 'text-xs', style: { color: isContrast ? '#ffff00' : ((astPal && (astPal.muted || astPal.textSoft)) || (isDark ? '#cbd5e1' : '#475569')) } },
               pairSummary + ' · ' + polyLabel + ' — ' + polySumLine)
           ),
           h('div', { className: 'flex flex-wrap gap-1.5' },
@@ -1996,8 +1996,8 @@ window.StemLab = window.StemLab || {
                 document.body.removeChild(a);
                 setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
               } catch (_) {}
-            }, style: btnStyle }, '📊 CSV'),
-            h('button', { type: 'button', 'data-angles-print': 'true', onClick: function() { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, '🖨️ Print')
+            }, style: btnStyle }, t('stem.angles.export_csv', '📊 CSV')),
+            h('button', { type: 'button', 'data-angles-print': 'true', onClick: function() { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, t('stem.angles.print_btn', '🖨️ Print'))
           )
         ),
         h('div', { ref: wrapRef, style: { width: '100%', minWidth: 0 } },
@@ -3020,10 +3020,10 @@ window.StemLab = window.StemLab || {
         panel: '#000000', ink: '#ffffff', muted: '#e2e8f0', base: '#ffffff', ray: '#ffff00', draw: '#00ff00', hint: '#fbbf24',
         protFill: 'rgba(0,0,0,0.85)', protStroke: '#00ff00', tick: '#ffffff', inner: '#00ffff', outer: '#ffff00', vertex: '#ffffff', arc: '#ffff00', given: '#fbbf24', unknown: '#00ff00', line: '#ffffff', snap: '#00ff00'
       } : isDark ? {
-        panel: _angAst ? _angAst.canvas : '#0f172a', ink: _angAst ? _angAst.ink : '#e2e8f0', muted: _angAst ? _angAst.muted : '#cbd5e1', base: '#e2e8f0', ray: '#c4b5fd', draw: '#5eead4', hint: '#fbbf24',
+        panel: (_angAst && _angAst.canvas) || '#0f172a', ink: (_angAst && (_angAst.ink || _angAst.text)) || '#e2e8f0', muted: (_angAst && (_angAst.muted || _angAst.textSoft)) || '#cbd5e1', base: '#e2e8f0', ray: '#c4b5fd', draw: '#5eead4', hint: '#fbbf24',
         protFill: 'rgba(30,64,175,0.42)', protStroke: '#7dd3fc', tick: '#e2e8f0', inner: '#93c5fd', outer: '#fca5a5', vertex: '#f8fafc', arc: '#c4b5fd', given: '#fde68a', unknown: '#f9a8d4', line: '#cbd5e1', snap: '#86efac'
       } : {
-        panel: _angAst ? _angAst.canvas : '#ffffff', ink: _angAst ? _angAst.ink : '#1e293b', muted: _angAst ? _angAst.muted : '#475569', base: '#334155', ray: '#6d28d9', draw: '#0f766e', hint: '#92400e',
+        panel: (_angAst && _angAst.canvas) || '#ffffff', ink: (_angAst && (_angAst.ink || _angAst.text)) || '#1e293b', muted: (_angAst && (_angAst.muted || _angAst.textSoft)) || '#475569', base: '#334155', ray: '#6d28d9', draw: '#0f766e', hint: '#92400e',
         protFill: 'rgba(224,242,254,0.62)', protStroke: '#0369a1', tick: '#0f172a', inner: '#1d4ed8', outer: '#b91c1c', vertex: '#0f172a', arc: '#6d28d9', given: '#92400e', unknown: '#be185d', line: '#334155', snap: '#15803d'
       };
       // ── Optical Glass & Luminous Geometry SVG defs/helpers (skipped in High-Contrast) ──
